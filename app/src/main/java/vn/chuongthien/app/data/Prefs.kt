@@ -26,6 +26,10 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("testAt", 0L)
         set(v) = sp.edit().putLong("testAt", v).apply()
 
+    var popupDone: Boolean
+        get() = sp.getBoolean("popupDone", false)
+        set(v) = sp.edit().putBoolean("popupDone", v).apply()
+
     var autostartDone: Boolean
         get() = sp.getBoolean("autostartDone", false)
         set(v) = sp.edit().putBoolean("autostartDone", v).apply()

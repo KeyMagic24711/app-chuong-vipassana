@@ -264,11 +264,11 @@ fun CheckScreen(openDrawer: () -> Unit) {
                                         }
                                     }) { Text(it.button) }
                                     if (it.manual && opened) {
-                                        TextButton(onClick = { prefs.autostartDone = true; refresh++ }) { Text("Đã bật xong") }
+                                        TextButton(onClick = { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = true else prefs.autostartDone = true; refresh++ }) { Text("Đã bật xong") }
                                     }
                                 }
                             } else if (it.manual) {
-                                TextButton(onClick = { prefs.autostartDone = false; refresh++ }) { Text("Làm lại") }
+                                TextButton(onClick = { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = false else prefs.autostartDone = false; refresh++ }) { Text("Làm lại") }
                             }
                         }
                     }

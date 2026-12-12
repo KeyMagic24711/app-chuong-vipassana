@@ -179,6 +179,7 @@ class RingService : Service() {
                 val day = intent.getLongExtra(Scheduler.EXTRA_DAY, java.time.LocalDate.now().toEpochDay())
                 val title = intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty()
                 goForeground("Chuông", at, fullScreen = true)
+                showRingScreen()
                 if (active) finish(if (preview) "preview" else "replaced", stopService = false)
                 startRing(bellId, at, day, title)
             }
@@ -199,6 +200,18 @@ class RingService : Service() {
             else -> stopSelfNow()
         }
         return START_NOT_STICKY
+    }
+
+    /** Bật màn hình chuông lên ngay. Máy đang dùng thì thông báo toàn màn hình chỉ hiện một dòng,
+     *  nên mở thẳng màn hình chuông (được phép khi app có quyền hiện đè lên ứng dụng khác). */
+    private fun showRingScreen() {
+        try {
+            startActivity(
+                Intent(this, RingActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        } catch (_: Exception) {
+        }
     }
 
     private fun goForeground(title: String, at: Long, fullScreen: Boolean) {

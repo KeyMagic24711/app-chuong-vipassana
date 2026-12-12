@@ -27,7 +27,7 @@ object Seed {
     )
 
     /** Chế độ mặc định khi mới cài app (Lucas chốt 13/12/2026): 7 chuông ngày không có khóa thiền. */
-    const val NO_COURSE_NAME = "Ngày không có khoá thiền"
+    const val NO_COURSE_NAME = "Ngày thường"
     private val NO_COURSE = listOf(
         B("05:00", "Thức dậy 5.00", 9), B("05:20", "Thiền chung 5.30", 9), B("07:00", "Ăn sáng 7.00", 3),
         B("11:30", "Ăn trưa 11.30", 3), B("13:20", "Thiền chung 13.30", 3), B("17:30", "Ăn tối 17.30", 3),

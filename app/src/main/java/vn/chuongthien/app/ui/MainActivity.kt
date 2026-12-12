@@ -135,7 +135,7 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
         drawerContent = {
             ModalDrawerSheet {
                 Text(
-                    "Chuông Vipassana", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                    "Vipassana Bell", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(24.dp)
                 )
                 Screen.entries.forEach { s ->
