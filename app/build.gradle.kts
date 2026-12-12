@@ -1,3 +1,8 @@
+import java.security.SecureRandom
+import java.util.Base64
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,6 +11,21 @@ plugins {
 }
 
 val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+
+/**
+ * Mật khẩu quản trị mặc định lấy từ secret ADMIN_DEFAULT_PASSWORD lúc dựng, chỉ cất vào app dạng băm một chiều
+ * (PBKDF2, muối ngẫu nhiên). Không có secret thì để trống: app hỏi đặt mật khẩu lần đầu cần dùng.
+ */
+fun adminDefaultHash(): String {
+    val pw = System.getenv("ADMIN_DEFAULT_PASSWORD")?.trimEnd('\r', '\n')
+    if (pw.isNullOrEmpty()) return ""
+    val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+    val iter = 20000
+    val key = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+        .generateSecret(PBEKeySpec(pw.toCharArray(), salt, iter, 256)).encoded
+    val b64 = Base64.getEncoder()
+    return "pbkdf2:$iter:${b64.encodeToString(salt)}:${b64.encodeToString(key)}"
+}
 
 android {
     namespace = "vn.chuongthien.app"
@@ -17,6 +37,7 @@ android {
         targetSdk = 35
         versionCode = buildNumber
         versionName = "0.1.$buildNumber"
+        buildConfigField("String", "ADMIN_DEFAULT_HASH", "\"${adminDefaultHash()}\"")
     }
 
     signingConfigs {
@@ -68,6 +89,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")

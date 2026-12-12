@@ -27,13 +27,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import vn.chuongthien.app.alarm.Checks
 import vn.chuongthien.app.alarm.Output
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
+import vn.chuongthien.app.data.Ext
 import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
 import java.time.LocalDate
@@ -74,49 +73,70 @@ fun rememberOutputLine(): Pair<String, Boolean> {
     }
 }
 
+/** Dòng ngắn mô tả nhạc của chuông. */
+fun soundLabel(b: Bell, names: Map<Long, String>): String {
+    val e = Ext.parse(b.parts) ?: return names[b.ringtoneId] ?: "1 tiếng chuông"
+    return when (e.mode) {
+        Ext.ROTATE -> "Nhạc đổi theo ngày · " + (e.parts.firstOrNull()?.items?.size ?: 0) + " mục"
+        Ext.COMBO -> "Kết hợp ${e.parts.size} phần"
+        else -> names[e.parts.firstOrNull()?.items?.firstOrNull()?.firstOrNull() ?: b.ringtoneId] ?: "1 tiếng chuông"
+    }
+}
+
 @Composable
 fun TodayScreen(
     openDrawer: () -> Unit,
-    onEdit: (Long) -> Unit,
-    onAdd: (programId: Long, day: Int) -> Unit,
-    onDuplicate: (Long) -> Unit,
+    onEdit: (EditTarget) -> Unit,
     onOpenCheck: () -> Unit,
+    pauseAsk: Int,
 ) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val ringtones by db.ringtones().observeAll().collectAsState(initial = emptyList())
-    val programs by db.programs().observeAll().collectAsState(initial = emptyList())
-    val scope = rememberCoroutineScope()
+    val names = remember(ringtones) { ringtones.associate { it.id to it.name } }
+    val allBells by db.bells().observeAll().collectAsState(initial = emptyList())
+    val progIds by db.programs().observeIds().collectAsState(initial = emptyList())
+    val runs by db.runs().observeAll().collectAsState(initial = emptyList())
     val resume = rememberResumeTick()
     val banners = remember(resume) { Checks.banners(ctx) }
     val (outputText, outputWarn) = rememberOutputLine()
+    val prefs = remember { Prefs(ctx) }
+    val saver = rememberBellSaver()
 
     var now by remember { mutableStateOf(LocalTime.now()) }
+    var pauseTick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
         while (true) {
             now = LocalTime.now()
             delay(20_000)
         }
     }
+    val pauseUntil = remember(pauseTick, now, resume) { prefs.pauseUntil.takeIf { it > System.currentTimeMillis() } ?: 0L }
+
     /** Ngày đang xem, tính từ hôm nay */
     var offset by rememberSaveable { mutableIntStateOf(0) }
     val date = LocalDate.now().plusDays(offset.toLong())
-    var plan by remember { mutableStateOf<Plan.Day?>(null) }
-    LaunchedEffect(offset, resume, programs) { plan = Plan.on(ctx, date) }
-    val pl = plan
-    val bells by remember(pl?.program?.id, pl?.day) {
-        if (pl == null) flowOf(null) else db.bells().observeDay(pl.program.id, pl.day)
-    }.collectAsState(initial = null)
+    var plan by remember { mutableStateOf<Plan.DayPlan?>(null) }
+    var bells by remember { mutableStateOf<List<Pair<Bell, Plan.Day>>?>(null) }
+    LaunchedEffect(offset, resume, progIds, runs, allBells) {
+        plan = Plan.of(ctx, date)
+        bells = Plan.allBellsOn(ctx, date)
+    }
+    val pl = plan?.main
 
     var next by remember { mutableStateOf<Scheduler.Next?>(null) }
-    LaunchedEffect(bells, now) { next = Scheduler.computeNext(ctx) }
+    LaunchedEffect(bells, now, pauseTick) { next = Scheduler.computeNext(ctx) }
 
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
+    var showPause by remember { mutableStateOf(false) }
+    LaunchedEffect(pauseAsk) { if (pauseAsk > 0) showPause = true }
 
     Scaffold(
         topBar = { TopBar("Hôm nay", openDrawer) },
         floatingActionButton = {
-            if (pl != null) FloatingActionButton(onClick = { onAdd(pl.program.id, pl.day) }) { Icon(Icons.Filled.Add, "Thêm chuông") }
+            if (pl != null) FloatingActionButton(onClick = {
+                onEdit(EditTarget(programId = pl.program.id, day = pl.day, date = date.toEpochDay()))
+            }) { Icon(Icons.Filled.Add, "Thêm chuông") }
         },
     ) { pad ->
         LazyColumn(
@@ -137,6 +157,12 @@ fun TodayScreen(
                                 (if (offset == 0) " (hôm nay)" else "") + (pl?.let { " · " + it.kind } ?: ""),
                             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                         )
+                        val rest = plan?.rest
+                        val from = plan?.restFromMin
+                        if (rest != null && from != null && pl?.run != null) Text(
+                            "Sau đó: Chế độ mặc định · ${rest.program.name}",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                        )
                     }
                     IconButton(onClick = { offset++ }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Xem ngày sau") }
                 }
@@ -146,6 +172,23 @@ fun TodayScreen(
                     }
                 }
             } }
+            if (pauseUntil > 0) {
+                item(key = "pause") {
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+                        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Đang tạm tắt chuông đến ${Scheduler.hhmm(pauseUntil)}" +
+                                    (if (Plan.dateOf(pauseUntil) != LocalDate.now()) " ngày ${Scheduler.dayText(pauseUntil)}" else ""),
+                                Modifier.weight(1f), color = MaterialTheme.colorScheme.onTertiaryContainer, fontWeight = FontWeight.Medium,
+                            )
+                            TextButton(onClick = {
+                                prefs.pauseUntil = 0; prefs.pauseFrom = 0; pauseTick++
+                                Scheduler.rescheduleAsync(ctx, Scheduler.Mode.EDITED)
+                            }) { Text("Bật lại") }
+                        }
+                    }
+                }
+            }
             if (offset == 0) {
                 items(banners, key = { "b" + it.kind }) { b ->
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
@@ -200,20 +243,16 @@ fun TodayScreen(
                     )
                 }
             }
-            items(list.orEmpty(), key = { it.id }) { b ->
+            items(list.orEmpty(), key = { it.first.id }) { (b, d) ->
+                val ep = date.toEpochDay()
                 BellCard(
                     b = b,
-                    ringtoneName = ringtones.firstOrNull { it.id == b.ringtoneId }?.name ?: "1 tiếng chuông",
+                    ringtoneName = soundLabel(b, names) + if (d.run == null && pl?.run != null) " · Chế độ mặc định" else "",
                     past = offset == 0 && LocalTime.of(b.hour, b.minute) < now,
-                    onEdit = { onEdit(b.id) },
-                    onDuplicate = { onDuplicate(b.id) },
+                    onEdit = { onEdit(EditTarget(bellId = b.id, date = ep)) },
+                    onDuplicate = { onEdit(EditTarget(copyOf = b.id, date = ep)) },
                     onDelete = { deleteAsk = b },
-                    onToggle = { on ->
-                        scope.launch {
-                            db.bells().update(b.copy(enabled = on))
-                            Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-                        }
-                    },
+                    onToggle = { on -> saver.launch(b, b.copy(enabled = on), date) },
                 )
             }
             if (offset == 0 && banners.isNotEmpty()) {
@@ -227,10 +266,9 @@ fun TodayScreen(
     deleteAsk?.let { b ->
         DeleteBellDialog(b, onDismiss = { deleteAsk = null }) {
             deleteAsk = null
-            scope.launch {
-                db.bells().delete(b)
-                Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-            }
+            saver.launch(b, null, date)
         }
     }
+    BellSaverDialogs(saver)
+    if (showPause) PauseSheet(onDismiss = { showPause = false; pauseTick++ })
 }

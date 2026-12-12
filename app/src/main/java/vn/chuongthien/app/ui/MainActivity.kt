@@ -1,5 +1,6 @@
 package vn.chuongthien.app.ui
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -18,15 +19,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import vn.chuongthien.app.alarm.Checks
+import vn.chuongthien.app.alarm.Maint
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Prefs
 
 enum class Screen(val title: String, val icon: ImageVector) {
     TODAY("Hôm nay", Icons.Filled.Home),
+    /** Mục menu mở bảng Tạm tắt chuông ở màn Hôm nay, không phải một màn riêng */
+    PAUSE("Tạm tắt chuông", Icons.Filled.Notifications),
+    SCHEDULE("Lịch khai giảng", Icons.Filled.DateRange),
     PROGRAMS("Chương trình chuông", Icons.AutoMirrored.Filled.List),
-    RINGTONES("Nhạc chuông", Icons.Filled.Notifications),
+    RINGTONES("Nhạc chuông", Icons.Filled.PlayArrow),
+    HISTORY("Lịch sử chuông", Icons.Filled.Refresh),
     CHECK("Kiểm tra độ tin cậy", Icons.Filled.CheckCircle),
-    HISTORY("Lịch sử chuông", Icons.Filled.DateRange),
     SETTINGS("Cài đặt", Icons.Filled.Settings),
 }
 
@@ -36,14 +41,36 @@ sealed interface Sub {
     data class Prog(val id: Long) : Sub
     data class Day(val programId: Long, val day: Int) : Sub
     data object Create : Sub
+    data class Run(val id: Long) : Sub
+    data object Admin : Sub
 }
 
-/** Màn đang sửa chuông: id > 0 là sửa, 0 là thêm mới (vào ngày [day] của chương trình [programId]), copyOf > 0 là nhân bản. */
-data class EditTarget(val bellId: Long = 0, val copyOf: Long = 0, val programId: Long = 1, val day: Int = 0)
+/**
+ * Màn đang sửa chuông: id > 0 là sửa, 0 là thêm mới (vào ngày [day] của chương trình [programId]), copyOf > 0 là nhân bản.
+ * [date] (epochDay) có khi mở từ màn Hôm nay: để hỏi lưu riêng ngày đó hay mọi ngày.
+ */
+data class EditTarget(val bellId: Long = 0, val copyOf: Long = 0, val programId: Long = 1, val day: Int = 0, val date: Long? = null)
 
 class MainActivity : ComponentActivity() {
+    /** Màn cần mở khi bấm vào thông báo */
+    private val openRequest = mutableStateOf<Screen?>(null)
+
+    private fun readIntent(i: Intent?) {
+        openRequest.value = when (i?.getStringExtra(Maint.EXTRA_SCREEN)) {
+            "CHECK" -> Screen.CHECK
+            "SCHEDULE" -> Screen.SCHEDULE
+            else -> null
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readIntent(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        readIntent(intent)
         val prefs = Prefs(this)
         val firstRun = getSharedPreferences("ui", MODE_PRIVATE)
         val showCheckFirst = !firstRun.getBoolean("seenCheck", false) &&
@@ -56,6 +83,8 @@ class MainActivity : ComponentActivity() {
                 AppRoot(
                     startScreen = if (showCheckFirst) Screen.CHECK else Screen.TODAY,
                     onThemeChange = { prefs.themeMode = it; themeMode = it },
+                    openRequest = openRequest.value,
+                    onOpenHandled = { openRequest.value = null },
                 )
             }
         }
@@ -64,9 +93,13 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit) {
+fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Screen? = null, onOpenHandled: () -> Unit = {}) {
     var screen by rememberSaveable { mutableStateOf(startScreen) }
     val stack = remember { mutableStateListOf<Sub>() }
+    var pauseAsk by remember { mutableIntStateOf(0) }
+    LaunchedEffect(openRequest) {
+        if (openRequest != null) { stack.clear(); screen = openRequest; onOpenHandled() }
+    }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
@@ -88,6 +121,8 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit) {
             )
             is Sub.Day -> ProgramDayScreen(top.programId, top.day, onBack = pop, onEdit = edit, onAdd = add, onDuplicate = duplicate)
             Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
+            is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
+            Sub.Admin -> AdminScreen(onBack = pop)
         }
         return
     }
@@ -107,8 +142,11 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit) {
                     NavigationDrawerItem(
                         label = { Text(s.title) },
                         icon = { Icon(s.icon, null) },
-                        selected = s == screen,
-                        onClick = { screen = s; scope.launch { drawer.close() } },
+                        selected = s == screen && s != Screen.PAUSE,
+                        onClick = {
+                            if (s == Screen.PAUSE) { screen = Screen.TODAY; pauseAsk++ } else screen = s
+                            scope.launch { drawer.close() }
+                        },
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                 }
@@ -117,18 +155,23 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit) {
     ) {
         val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
         when (screen) {
-            Screen.TODAY -> TodayScreen(
+            Screen.TODAY, Screen.PAUSE -> TodayScreen(
                 openDrawer = openDrawer,
-                onEdit = edit,
-                onAdd = add,
-                onDuplicate = duplicate,
+                onEdit = { stack.add(Sub.Edit(it)) },
                 onOpenCheck = { screen = Screen.CHECK },
+                pauseAsk = pauseAsk,
             )
+            Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { stack.add(Sub.Run(0)) }, onOpen = { stack.add(Sub.Run(it)) })
             Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })
             Screen.RINGTONES -> RingtonesScreen(openDrawer)
             Screen.CHECK -> CheckScreen(openDrawer)
             Screen.HISTORY -> HistoryScreen(openDrawer)
-            Screen.SETTINGS -> SettingsScreen(openDrawer, onThemeChange)
+            Screen.SETTINGS -> SettingsScreen(
+                openDrawer, onThemeChange,
+                onOpenAdmin = { stack.add(Sub.Admin) },
+                onOpenCheck = { screen = Screen.CHECK },
+                onOpenHistory = { screen = Screen.HISTORY },
+            )
         }
     }
 }

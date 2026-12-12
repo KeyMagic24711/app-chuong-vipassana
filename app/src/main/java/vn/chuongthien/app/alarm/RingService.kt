@@ -29,7 +29,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.chuongthien.app.App
 import vn.chuongthien.app.R
+import androidx.core.content.ContextCompat
 import vn.chuongthien.app.data.AppDb
+import vn.chuongthien.app.data.Ext
+import vn.chuongthien.app.data.Timeline
 import vn.chuongthien.app.data.HistoryEntry
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Ringtone
@@ -46,13 +49,27 @@ class RingService : Service() {
         val output: String,
         val preview: Boolean,
         val warning: String? = null,
+        /** "Ngày 3 · Khoá 10 ngày" */
+        val plan: String = "",
+        /** Bài đang phát */
+        val track: String = "",
+        val startedAt: Long = 0,
+        /** Giờ tự tắt (phát hết bài cuối); 0 là chưa biết */
+        val autoOffAt: Long = 0,
+        /** Đang im lặng chờ tới giờ phần sau */
+        val waitingUntil: Long = 0,
+        /** Chạy thử nhanh: "3/14" */
+        val quick: String = "",
     )
 
     companion object {
         const val ACTION_RING = "vn.chuongthien.app.action.RING_NOW"
         const val ACTION_PREVIEW = "vn.chuongthien.app.action.PREVIEW"
         const val ACTION_STOP = "vn.chuongthien.app.action.STOP"
+        const val ACTION_QUICK = "vn.chuongthien.app.action.QUICK"
         const val EXTRA_RINGTONE_ID = "ringtoneId"
+        const val EXTRA_RINGTONE_IDS = "ringtoneIds"
+        const val QUICK_MS = 5000L
         const val FALLBACK_URI = "raw:bell_1"
 
         private val _state = MutableStateFlow<RingState?>(null)
@@ -62,9 +79,25 @@ class RingService : Service() {
             ctx.startService(Intent(ctx, RingService::class.java).setAction(ACTION_STOP))
         }
 
-        fun preview(ctx: Context, ringtoneId: Long) {
+        fun preview(ctx: Context, ringtoneId: Long) = preview(ctx, listOf(ringtoneId))
+
+        /** Phát thử các bài nối tiếp nhau (không chờ giờ). */
+        fun preview(ctx: Context, ids: List<Long>) {
             ctx.startService(
-                Intent(ctx, RingService::class.java).setAction(ACTION_PREVIEW).putExtra(EXTRA_RINGTONE_ID, ringtoneId)
+                Intent(ctx, RingService::class.java).setAction(ACTION_PREVIEW).putExtra(EXTRA_RINGTONE_IDS, ids.toLongArray())
+            )
+        }
+
+        const val EXTRA_PROGRAM = "program"
+
+        /**
+         * Chạy thử nhanh: phát lần lượt mọi chuông đang bật của một ngày, mỗi chuông 5 giây, đúng loa.
+         * [programId] > 0: Ngày [day] của chương trình đó; ngược lại [day] là ngày (epochDay) theo lịch.
+         */
+        fun quickTest(ctx: Context, programId: Long, day: Long) {
+            ContextCompat.startForegroundService(
+                ctx, Intent(ctx, RingService::class.java).setAction(ACTION_QUICK)
+                    .putExtra(EXTRA_PROGRAM, programId).putExtra(Scheduler.EXTRA_DAY, day)
             )
         }
 
@@ -106,6 +139,17 @@ class RingService : Service() {
     private var outputLabel = ""
     private var device: AudioDeviceInfo? = null
     private val details = mutableListOf<String>()
+    private var planTitle = ""
+    private var startedAt = 0L
+
+    /** Một bài trong hàng chờ: [at] > 0 là giờ phải bắt đầu (chờ im lặng nếu còn sớm), [maxMs] > 0 là cắt sau chừng ấy. */
+    private data class Item(val uri: String, val name: String, val at: Long = 0, val maxMs: Long = 0, val fallback: Boolean = true)
+    private var queue: List<Item> = emptyList()
+    private var pos = 0
+    private var quickTotal = 0
+    private var playedAny = false
+    private var waitingUntil = 0L
+    private var autoOffAt = 0L
     private val savedVolumes = mutableMapOf<Int, Int>()
     private var focusRequest: AudioFocusRequest? = null
 
@@ -132,15 +176,25 @@ class RingService : Service() {
             ACTION_RING -> {
                 val bellId = intent.getLongExtra(Scheduler.EXTRA_BELL_ID, Scheduler.TEST_BELL_ID)
                 val at = intent.getLongExtra(Scheduler.EXTRA_AT, System.currentTimeMillis())
+                val day = intent.getLongExtra(Scheduler.EXTRA_DAY, java.time.LocalDate.now().toEpochDay())
+                val title = intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty()
                 goForeground("Chuông", at, fullScreen = true)
                 if (active) finish(if (preview) "preview" else "replaced", stopService = false)
-                startRing(bellId, at)
+                startRing(bellId, at, day, title)
             }
             ACTION_PREVIEW -> {
-                val rid = intent.getLongExtra(EXTRA_RINGTONE_ID, 0)
+                val ids = intent.getLongArrayExtra(EXTRA_RINGTONE_IDS)?.toList()
+                    ?: listOf(intent.getLongExtra(EXTRA_RINGTONE_ID, 0))
                 goForeground("Phát thử", System.currentTimeMillis(), fullScreen = false)
                 if (active) finish(if (preview) "preview" else "replaced", stopService = false)
-                startPreview(rid)
+                startPreview(ids)
+            }
+            ACTION_QUICK -> {
+                val day = intent.getLongExtra(Scheduler.EXTRA_DAY, java.time.LocalDate.now().toEpochDay())
+                val pid = intent.getLongExtra(EXTRA_PROGRAM, 0)
+                goForeground("Chạy thử nhanh", System.currentTimeMillis(), fullScreen = false)
+                if (active) finish(if (preview) "preview" else "replaced", stopService = false)
+                startQuick(pid, day)
             }
             else -> stopSelfNow()
         }
@@ -179,54 +233,147 @@ class RingService : Service() {
         return b.build()
     }
 
-    private fun startRing(bellId: Long, at: Long) {
+    private fun startRing(bellId: Long, at: Long, day: Long, title: String) {
         val s = ++session
         scope.launch {
             val db = AppDb.get(this@RingService)
-            val (name, ringtone) = withContext(Dispatchers.IO) {
+            data class Load(val name: String?, val items: List<Item>, val missing: Boolean, val endAt: Long)
+            val load = withContext(Dispatchers.IO) {
+                val ringtones = db.ringtones().all().associateBy { it.id }
+                val dur: (Long) -> Long = { ringtones[it]?.durationMs ?: 0L }
                 if (bellId == Scheduler.TEST_BELL_ID) {
-                    Scheduler.TEST_NAME to db.ringtones().all().firstOrNull { it.uri == FALLBACK_URI }
-                } else {
-                    val bell = db.bells().get(bellId)
-                    if (bell == null || !bell.enabled) null to null
-                    else bell.name to db.ringtones().get(bell.ringtoneId)
+                    val r = ringtones.values.firstOrNull { it.uri == FALLBACK_URI }
+                    return@withContext Load(Scheduler.TEST_NAME, listOf(Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông")), false, 0)
                 }
+                val bell = db.bells().get(bellId)
+                if (bell == null || !bell.enabled) return@withContext Load(null, emptyList(), false, 0)
+                val ext = Ext.parse(bell.parts)
+                if (ext == null) {
+                    val r = ringtones[bell.ringtoneId]
+                    return@withContext Load(bell.name, listOf(Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông", fallback = r != null)), r == null, 0)
+                }
+                val tl = Timeline.of(bell, ext, dur, day)
+                // Bài đổi theo ngày: chuông đã thật sự kêu hôm nay
+                if (ext.parts.any { it.rotate }) db.bells().update(bell.copy(parts = ext.played(day).toJson()))
+                val dayStart = java.time.LocalDate.ofEpochDay(day).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                var missing = false
+                val items = tl.segs.map { seg ->
+                    val r = ringtones[seg.ringtoneId]
+                    if (r == null) missing = true
+                    Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông", at = dayStart + seg.startMs, fallback = r != null)
+                }
+                Load(bell.name, items, missing, dayStart + tl.endMs)
             }
             if (s != session) return@launch
-            if (name == null) {
+            if (load.name == null) {
                 // Chuông đã bị xóa hoặc tắt sau khi hẹn
                 stopSelfNow()
                 return@launch
             }
-            begin(name, at, preview = false)
+            begin(load.name, at, preview = false, title = title, holdMs = load.endAt - System.currentTimeMillis())
+            autoOffAt = load.endAt
             val late = System.currentTimeMillis() - at
             if (late > 2 * 60_000L) details += "Kêu trễ ${late / 60_000} phút"
-            if (ringtone == null) details += "Nhạc chuông đã bị xóa, đã phát 1 tiếng chuông thay vào"
-            play(ringtone?.uri ?: FALLBACK_URI, fallbackAllowed = ringtone != null)
+            if (load.missing) details += "Nhạc chuông đã bị xóa, đã phát 1 tiếng chuông thay vào"
+            queue = load.items
+            pos = 0
+            playCurrent()
         }
     }
 
-    private fun startPreview(ringtoneId: Long) {
+    private fun startPreview(ids: List<Long>) {
         val s = ++session
         scope.launch {
-            val r: Ringtone? = withContext(Dispatchers.IO) { AppDb.get(this@RingService).ringtones().get(ringtoneId) }
+            val all = withContext(Dispatchers.IO) { AppDb.get(this@RingService).ringtones().all().associateBy { it.id } }
             if (s != session) return@launch
-            begin(r?.name ?: "Phát thử", System.currentTimeMillis(), preview = true)
-            play(r?.uri ?: FALLBACK_URI, fallbackAllowed = r != null)
+            val items = ids.map { id -> all[id].let { r -> Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông", fallback = r != null) } }
+            begin(items.firstOrNull()?.name ?: "Phát thử", System.currentTimeMillis(), preview = true)
+            queue = items.ifEmpty { listOf(Item(FALLBACK_URI, "1 tiếng chuông")) }
+            pos = 0
+            playCurrent()
         }
     }
 
-    private fun begin(name: String, at: Long, preview: Boolean) {
+    private fun startQuick(programId: Long, day: Long) {
+        val s = ++session
+        scope.launch {
+            val items = withContext(Dispatchers.IO) {
+                val ctx = this@RingService
+                val ringtones = AppDb.get(ctx).ringtones().all().associateBy { it.id }
+                val dur: (Long) -> Long = { ringtones[it]?.durationMs ?: 0L }
+                val today = java.time.LocalDate.now().toEpochDay()
+                val bells = if (programId > 0) AppDb.get(ctx).bells().day(programId, day.toInt()).filter { it.enabled }
+                else vn.chuongthien.app.data.Plan.bellsOn(ctx, java.time.LocalDate.ofEpochDay(day)).map { it.first }
+                bells.map { b ->
+                    val first = Timeline.of(b, Ext.parse(b.parts), dur, if (programId > 0) today else day).segs.firstOrNull()?.ringtoneId ?: b.ringtoneId
+                    val r = ringtones[first]
+                    Item(r?.uri ?: FALLBACK_URI, "%02d:%02d %s".format(b.hour, b.minute, b.name), maxMs = QUICK_MS, fallback = r != null)
+                }
+            }
+            if (s != session) return@launch
+            if (items.isEmpty()) {
+                stopSelfNow()
+                return@launch
+            }
+            begin("Chạy thử nhanh", System.currentTimeMillis(), preview = true)
+            queue = items
+            quickTotal = items.size
+            pos = 0
+            playCurrent()
+        }
+    }
+
+    /** Phát bài thứ [pos] của hàng chờ; còn sớm thì im lặng chờ tới giờ. */
+    private fun playCurrent() {
+        val item = queue.getOrNull(pos) ?: run { finish(if (preview) "preview" else if (playedAny) "played" else "failed"); return }
+        val wait = item.at - System.currentTimeMillis()
+        if (item.at > 0 && wait > 1500) {
+            waitingUntil = item.at
+            publish()
+            val mySession = session
+            handler.postDelayed({ if (session == mySession && active) { waitingUntil = 0; playCurrent() } }, wait)
+            return
+        }
+        waitingUntil = 0
+        if (pos > 0) {
+            // Bài sau: loa đã thức, không cần phát im 1 giây
+        }
+        play(item.uri, fallbackAllowed = item.fallback)
+        if (item.maxMs > 0) {
+            val mp = player
+            handler.postDelayed({ if (mp != null && player === mp) nextItem() }, item.maxMs)
+        }
+    }
+
+    /** Xong một bài: sang bài kế tiếp hoặc kết thúc. */
+    private fun nextItem() {
+        player?.let {
+            try { it.stop() } catch (_: Exception) {}
+            it.release()
+        }
+        player = null
+        pos++
+        if (pos >= queue.size) finish(if (preview) "preview" else "played")
+        else playCurrent()
+    }
+
+    private fun begin(name: String, at: Long, preview: Boolean, title: String = "", holdMs: Long = 0) {
         active = true
         this.preview = preview
         bellName = name
         scheduledAt = at
+        planTitle = title
+        startedAt = System.currentTimeMillis()
+        playedAny = false
+        autoOffAt = 0
+        waitingUntil = 0
+        quickTotal = 0
         details.clear()
-        if (wakeLock == null) {
-            wakeLock = getSystemService(PowerManager::class.java)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ChuongThien:ring")
-                .apply { acquire(60 * 60_000L) }
-        }
+        val hold = (holdMs + 15 * 60_000L).coerceIn(60 * 60_000L, 6 * 3600_000L)
+        wakeLock?.let { if (it.isHeld) it.release() }
+        wakeLock = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ChuongThien:ring")
+            .apply { acquire(hold) }
     }
 
     private fun attributes(external: Boolean): AudioAttributes =
@@ -291,12 +438,13 @@ class RingService : Service() {
                 play(FALLBACK_URI, fallbackAllowed = false, forceSpeaker = forceSpeaker)
             } else {
                 details += "Không phát được nhạc chuông"
-                finish("failed")
+                if (pos + 1 < queue.size) nextItem() else finish(if (playedAny) "played" else "failed")
             }
             return
         }
         player = mp
-        mp.setOnCompletionListener { if (player === it) finish(if (preview) "preview" else "played") }
+        playedAny = true
+        mp.setOnCompletionListener { if (player === it) nextItem() }
         mp.setOnErrorListener { p, _, _ ->
             if (player === p) {
                 player = null
@@ -306,7 +454,7 @@ class RingService : Service() {
                     play(FALLBACK_URI, fallbackAllowed = false, forceSpeaker = forceSpeaker)
                 } else {
                     details += "Không phát được nhạc chuông"
-                    finish("failed")
+                    nextItem()
                 }
             }
             true
@@ -356,6 +504,12 @@ class RingService : Service() {
             output = outputLabel,
             preview = preview,
             warning = details.lastOrNull { it.startsWith("Mất kết nối") || it.startsWith("Chưa nối") },
+            plan = planTitle,
+            track = queue.getOrNull(pos)?.name.orEmpty(),
+            startedAt = startedAt,
+            autoOffAt = autoOffAt,
+            waitingUntil = waitingUntil,
+            quick = if (quickTotal > 0) "${pos + 1}/$quickTotal" else "",
         )
         if (!preview) {
             getSystemService(android.app.NotificationManager::class.java)
@@ -381,6 +535,11 @@ class RingService : Service() {
         focusRequest = null
         restoreVolumes()
         if (!preview) {
+            val el = Timeline.length(System.currentTimeMillis() - startedAt)
+            when (status) {
+                "played" -> details += "Phát hết, dài $el"
+                "stopped" -> details += "Dừng sau $el"
+            }
             val entry = HistoryEntry(
                 bellName = bellName,
                 scheduledAt = scheduledAt,
@@ -393,6 +552,9 @@ class RingService : Service() {
         }
         outputLabel = ""
         details.clear()
+        queue = emptyList()
+        pos = 0
+        waitingUntil = 0
         _state.value = null
         if (stopService) stopSelfNow()
     }

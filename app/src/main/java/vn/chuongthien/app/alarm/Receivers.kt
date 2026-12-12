@@ -22,6 +22,8 @@ class AlarmReceiver : BroadcastReceiver() {
             .setAction(RingService.ACTION_RING)
             .putExtra(Scheduler.EXTRA_BELL_ID, bellId)
             .putExtra(Scheduler.EXTRA_AT, at)
+            .putExtra(Scheduler.EXTRA_DAY, intent.getLongExtra(Scheduler.EXTRA_DAY, java.time.LocalDate.now().toEpochDay()))
+            .putExtra(Scheduler.EXTRA_TITLE, intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty())
         try {
             ContextCompat.startForegroundService(app, svc)
         } catch (e: Exception) {
@@ -31,7 +33,7 @@ class AlarmReceiver : BroadcastReceiver() {
         Scheduler.scope.launch {
             try {
                 if (bellId == Scheduler.TEST_BELL_ID) vn.chuongthien.app.data.Prefs(app).testAt = 0
-                Scheduler.onFired(app, at)
+                Scheduler.onFired(app, at, bellId)
                 Checks.dailyCheck(app)
             } finally {
                 pending.finish()
@@ -48,6 +50,8 @@ class BootReceiver : BroadcastReceiver() {
         Scheduler.scope.launch {
             try {
                 Scheduler.reschedule(app, Scheduler.Mode.SYSTEM)
+                try { Maint.run(app) } catch (_: Exception) {}
+                Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
                 if (intent.action == Intent.ACTION_BOOT_COMPLETED) Checks.dailyCheck(app)
             } finally {
                 pending.finish()
