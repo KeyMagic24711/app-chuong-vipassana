@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      chi_kiem_tra_khoa:
+        description: "Chỉ kiểm tra khóa ký, không dựng APK"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,7 +36,12 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           if [ -n "$SIGNING_KEYSTORE_BASE64" ] && [ -n "$SIGNING_STORE_PASSWORD" ] && [ -n "$SIGNING_KEY_ALIAS" ] && [ -n "$SIGNING_KEY_PASSWORD" ]; then
-            echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            # Chuỗi base64 tạo trên Windows có thể kèm xuống dòng CRLF hoặc dòng -----BEGIN/END-----: bỏ hết trước khi giải
+            printf '%s' "$SIGNING_KEYSTORE_BASE64" | tr -d '\r' | sed '/-----/d' | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/release.jks"
+            if ! keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass:env SIGNING_STORE_PASSWORD -alias "$SIGNING_KEY_ALIAS" > /dev/null 2>&1; then
+              echo "::error::Không mở được khóa ký (sai mật khẩu, sai bí danh hoặc chuỗi base64 hỏng)"
+              exit 1
+            fi
             echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
             echo "Ký bằng khóa cố định"
           else
@@ -39,6 +49,7 @@ jobs:
           fi
 
       - name: Dựng APK
+        if: ${{ !inputs.chi_kiem_tra_khoa }}
         env:
           KEYSTORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
@@ -46,6 +57,7 @@ jobs:
         run: gradle --no-daemon assembleRelease
 
       - name: Đặt tên file
+        if: ${{ !inputs.chi_kiem_tra_khoa }}
         id: name
         run: |
           V="0.1.${GITHUB_RUN_NUMBER}"
@@ -54,11 +66,13 @@ jobs:
           echo "version=$V" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.chi_kiem_tra_khoa }}
         with:
           name: ${{ steps.name.outputs.file }}
           path: ${{ steps.name.outputs.file }}
 
       - name: Tạo bản phát hành
+        if: ${{ !inputs.chi_kiem_tra_khoa }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
