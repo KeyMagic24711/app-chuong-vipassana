@@ -75,7 +75,7 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit) {
         drawerContent = {
             ModalDrawerSheet {
                 Text(
-                    "Chuông Thiền", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                    "Chuông Vipassana", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(24.dp)
                 )
                 Screen.entries.forEach { s ->
