@@ -57,6 +57,11 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alarm.MaintReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <receiver
             android:name=".alarm.BootReceiver"
             android:directBootAware="true"
             android:exported="true">

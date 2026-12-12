@@ -9,6 +9,10 @@ on:
         description: "Chỉ kiểm tra khóa ký, không dựng APK"
         type: boolean
         default: false
+      khong_phat_hanh:
+        description: "Dựng APK để kiểm tra, không tạo bản phát hành"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -54,7 +58,10 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: gradle --no-daemon assembleRelease
+          ADMIN_DEFAULT_PASSWORD: ${{ secrets.ADMIN_DEFAULT_PASSWORD }}
+        run: |
+          if [ -n "$ADMIN_DEFAULT_PASSWORD" ]; then echo "Mật khẩu Quản trị mặc định: có"; else echo "::warning::Chưa có secret ADMIN_DEFAULT_PASSWORD, app sẽ hỏi đặt mật khẩu lần đầu"; fi
+          gradle --no-daemon assembleRelease
 
       - name: Đặt tên file
         if: ${{ !inputs.chi_kiem_tra_khoa }}
@@ -72,7 +79,7 @@ jobs:
           path: ${{ steps.name.outputs.file }}
 
       - name: Tạo bản phát hành
-        if: ${{ !inputs.chi_kiem_tra_khoa }}
+        if: ${{ !inputs.chi_kiem_tra_khoa && !inputs.khong_phat_hanh }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

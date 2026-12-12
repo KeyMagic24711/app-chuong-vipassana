@@ -1,0 +1,200 @@
+package vn.chuongthien.app.alarm
+
+import android.app.AlarmManager
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.MediaMetadataRetriever
+import android.os.BatteryManager
+import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import vn.chuongthien.app.App
+import vn.chuongthien.app.R
+import vn.chuongthien.app.data.AppDb
+import vn.chuongthien.app.data.Backup
+import vn.chuongthien.app.data.Courses
+import vn.chuongthien.app.data.Plan
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.ui.MainActivity
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+
+/**
+ * Việc chạy nền theo giờ: 0h (tạo bản chạy riêng của khóa, dọn dữ liệu cũ, tự sao lưu)
+ * và 20:00 (nhắc trước ngày khai giảng, nhắc cắm sạc).
+ */
+object Maint {
+    const val ACTION = "vn.chuongthien.app.action.MAINT"
+    const val EXTRA_SCREEN = "screen"
+    private val lock = Mutex()
+
+    private fun pending(ctx: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            ctx, 110, Intent(ctx, MaintReceiver::class.java).setAction(ACTION),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    /** Hẹn lần chạy kế tiếp: 00:00:30 hoặc 20:00. */
+    fun schedule(ctx: Context) {
+        val zone = ZoneId.systemDefault()
+        val now = LocalDateTime.now()
+        val at = listOf(
+            now.toLocalDate().atTime(20, 0),
+            now.toLocalDate().plusDays(1).atTime(0, 0, 30),
+        ).filter { it.isAfter(now.plusSeconds(5)) }
+            .minOf { it.atZone(zone).toInstant().toEpochMilli() }
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        try {
+            if (Scheduler.canExact(ctx)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx))
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx))
+        } catch (e: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx))
+        }
+    }
+
+    /** Chạy mọi việc tới hạn; gọi lúc mở app, sau khởi động máy và theo giờ hẹn. */
+    suspend fun run(ctx: Context) = lock.withLock {
+        Courses.ensureCopies(ctx)
+        Courses.housekeeping(ctx)
+        fillDurations(ctx)
+        val p = Prefs(ctx)
+        val today = LocalDate.now().toEpochDay()
+        if (p.autoBackup && p.lastBackupDay != today) {
+            if (Backup.auto(ctx) == null) p.lastBackupDay = today
+        }
+        if (LocalTime.now() >= LocalTime.of(20, 0)) {
+            eveReminders(ctx)
+            batteryReminder(ctx)
+        }
+    }
+
+    /** Thời lượng nhạc chuông có sẵn và nhạc đã thêm mà chưa đọc được. */
+    suspend fun fillDurations(ctx: Context) {
+        val db = AppDb.get(ctx)
+        db.ringtones().all().filter { it.durationMs <= 0 }.forEach { r ->
+            val ms = durationOf(ctx, r.uri)
+            if (ms > 0) db.ringtones().update(r.copy(durationMs = ms))
+        }
+    }
+
+    fun durationOf(ctx: Context, uri: String): Long {
+        val u = RingService.uriFor(ctx, uri) ?: return 0
+        val mmr = MediaMetadataRetriever()
+        return try {
+            mmr.setDataSource(ctx, u)
+            mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
+        } catch (e: Exception) {
+            0
+        } finally {
+            try { mmr.release() } catch (_: Exception) {}
+        }
+    }
+
+    private fun openApp(ctx: Context, code: Int, screen: String? = null): PendingIntent {
+        val i = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        if (screen != null) i.putExtra(EXTRA_SCREEN, screen)
+        return PendingIntent.getActivity(ctx, code, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    private fun notify(ctx: Context, id: Int, title: String, text: String, actions: List<Pair<String, PendingIntent>> = emptyList(), tap: PendingIntent = openApp(ctx, 300)) {
+        if (!Scheduler.canNotify(ctx)) return
+        val b = NotificationCompat.Builder(ctx, App.CH_REMIND)
+            .setSmallIcon(R.drawable.ic_bell)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+        actions.forEach { (label, pi) -> b.addAction(0, label, pi) }
+        ctx.getSystemService(NotificationManager::class.java).notify(id, b.build())
+    }
+
+    /** 20:00 hôm trước ngày khai giảng. */
+    private suspend fun eveReminders(ctx: Context) {
+        val db = AppDb.get(ctx)
+        val tomorrow = LocalDate.now().plusDays(1)
+        db.runs().all().filter { it.remind && !it.remindSent && it.startDay == tomorrow.toEpochDay() && it.endedAt == 0L }.forEach { r ->
+            val first = Plan.bellsOn(ctx, tomorrow).firstOrNull()?.first
+            val firstText = first?.let { " Chuông đầu tiên: %02d:%02d %s.".format(it.hour, it.minute, it.name) }.orEmpty()
+            notify(
+                ctx, App.NOTIF_REMIND + r.id.toInt() % 1000,
+                "Mai khai giảng ${r.name}",
+                "Từ ${Courses.weekday(tomorrow)} ${Courses.dm(tomorrow.toEpochDay())} chuông chạy theo ${r.name}.$firstText Máy cần cắm sạc và nối sẵn loa.",
+                listOf(
+                    "Kiểm tra độ tin cậy" to openApp(ctx, 301, "CHECK"),
+                    "Xem lịch" to openApp(ctx, 302, "SCHEDULE"),
+                ),
+                openApp(ctx, 302, "SCHEDULE"),
+            )
+            db.runs().update(r.copy(remindSent = true))
+        }
+    }
+
+    data class Battery(val pct: Int, val charging: Boolean)
+
+    fun battery(ctx: Context): Battery {
+        val i = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val level = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = i?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val plugged = (i?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+        val pct = if (level >= 0 && scale > 0) level * 100 / scale else 100
+        return Battery(pct, plugged)
+    }
+
+    /** Tối mà pin dưới 30%, chưa cắm sạc, và sáng mai có chuông: nhắc một lần. */
+    private suspend fun batteryReminder(ctx: Context) {
+        val p = Prefs(ctx)
+        val today = LocalDate.now().toEpochDay()
+        if (p.lastBatteryWarnDay == today) return
+        val b = battery(ctx)
+        if (b.charging || b.pct >= 30) return
+        val next = Scheduler.computeNext(ctx) ?: return
+        if (next.at - System.currentTimeMillis() > 16 * 3600_000L) return
+        p.lastBatteryWarnDay = today
+        notify(
+            ctx, App.NOTIF_BATTERY, "Pin còn ${b.pct}%, chưa cắm sạc",
+            "Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} không bị lỡ.",
+        )
+    }
+
+    /** Sau khi một chuông kêu: nếu đó là chuông cuối của khóa thì báo khóa đã kết thúc. */
+    suspend fun afterBell(ctx: Context, at: Long, bellId: Long, next: Scheduler.Next?) {
+        val db = AppDb.get(ctx)
+        val date = Plan.dateOf(at)
+        val plan = Plan.of(ctx, date)
+        val run = plan.main.run ?: return
+        if (run.endNotified || plan.slots.size < 2) return
+        val courseBells = plan.slots[0].let { s -> db.bells().day(s.day.program.id, s.day.day).filter { it.enabled && s.has(it) } }
+        val last = courseBells.maxWithOrNull(compareBy({ it.hour }, { it.minute }, { it.id })) ?: return
+        if (last.id != bellId) return
+        db.runs().get(run.id)?.let { db.runs().update(it.copy(endNotified = true)) }
+        val rest = plan.rest ?: return
+        val nextText = next?.bell?.let { " Chuông kế tiếp: ${Scheduler.hhmm(next.at)} ${it.name}." }.orEmpty()
+        notify(
+            ctx, App.NOTIF_END, "${run.name} đã kết thúc",
+            "Chuông đã về Chế độ mặc định: ${rest.program.name}.$nextText",
+        )
+    }
+}
+
+class MaintReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        Scheduler.scope.launch {
+            try {
+                Maint.run(app)
+                Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}

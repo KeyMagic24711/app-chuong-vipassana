@@ -4,23 +4,33 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import kotlinx.coroutines.launch
+import vn.chuongthien.app.alarm.Maint
 import vn.chuongthien.app.alarm.Scheduler
 
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
         createChannels(this)
-        Scheduler.rescheduleAsync(this, detectMissed = false)
+        val app = this
+        Scheduler.scope.launch {
+            try { Maint.run(app) } catch (_: Exception) {}
+            Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
+        }
     }
 
     companion object {
         const val CH_RING = "chuong_keu"
         const val CH_STATUS = "trang_thai"
         const val CH_WARN = "canh_bao"
+        const val CH_REMIND = "nhac_viec"
 
         const val NOTIF_STATUS = 1
         const val NOTIF_RING = 2
         const val NOTIF_WARN = 3
+        const val NOTIF_END = 5
+        const val NOTIF_BATTERY = 6
+        const val NOTIF_REMIND = 1000
 
         fun createChannels(ctx: Context) {
             val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -37,7 +47,10 @@ class App : Application() {
             val warn = NotificationChannel(CH_WARN, "Cảnh báo", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "Báo khi có việc làm chuông có thể kêu trễ hoặc không kêu"
             }
-            nm.createNotificationChannels(listOf(ring, status, warn))
+            val remind = NotificationChannel(CH_REMIND, "Nhắc khai giảng, kết thúc khóa, pin", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Nhắc tối hôm trước ngày khai giảng, báo khóa thiền đã kết thúc, nhắc cắm sạc"
+            }
+            nm.createNotificationChannels(listOf(ring, status, warn, remind))
         }
     }
 }

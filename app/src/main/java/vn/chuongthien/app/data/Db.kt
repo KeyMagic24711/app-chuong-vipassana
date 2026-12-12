@@ -28,7 +28,13 @@ data class Program(
     /** Tên riêng của từng ngày (Ngày đến, Ngày Vipassana...), cách nhau bằng xuống dòng. */
     val dayLabels: String = "",
     val createdAt: Long = System.currentTimeMillis(),
+    /** Bản chạy riêng của một khóa đang chạy: id chương trình gốc. Không hiện trong danh sách. */
+    val runOf: Long? = null,
+    /** Chuông riêng của một ngày (epochDay) thay cho Chế độ mặc định. Không hiện trong danh sách. */
+    val forDay: Long? = null,
 ) {
+    val hidden get() = runOf != null || forDay != null
+
     fun labels(): List<String> = List(dayCount) { dayLabels.split("\n").getOrNull(it).orEmpty() }
     fun label(day: Int): String = labels().getOrNull(day).orEmpty()
     fun withLabels(l: List<String>) = copy(dayLabels = joinLabels(l))
@@ -49,6 +55,29 @@ data class Bell(
     @ColumnInfo(defaultValue = "1") val programId: Long = Seed.DEFAULT_ID,
     /** Ngày trong chương trình, tính từ 0 */
     @ColumnInfo(defaultValue = "0") val day: Int = 0,
+    /** Cài đặt mở rộng (JSON, xem Ext); null là phát một nhạc chuông lúc giờ chuông. */
+    val parts: String? = null,
+)
+
+/** Một lần khai giảng: khóa thiền [programId] bắt đầu (Ngày 0) vào ngày [startDay]. */
+@Entity(tableName = "course_run")
+data class CourseRun(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val programId: Long,
+    /** Tên chương trình lúc đặt lịch, để còn hiện khi chương trình gốc đã đổi tên hoặc bị xóa */
+    val name: String,
+    /** epochDay của Ngày 0 */
+    val startDay: Long,
+    /** Chương trình bản chạy riêng (0: chưa tạo, -1: đã dọn sau khi khóa xong) */
+    val copyId: Long = 0,
+    /** Số ngày của khóa, chốt lúc tạo bản chạy riêng (0: lấy theo chương trình gốc) */
+    val dayCount: Int = 0,
+    val remind: Boolean = true,
+    val remindSent: Boolean = false,
+    /** Thời điểm dừng tay; 0 là chưa dừng */
+    val endedAt: Long = 0,
+    val endNotified: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis(),
 )
 
 @Entity(tableName = "history", indices = [Index("at")])
@@ -65,11 +94,20 @@ data class HistoryEntry(
 
 @Dao
 interface ProgramDao {
-    @Query("SELECT * FROM program ORDER BY isCourse DESC, createdAt ASC, id ASC")
+    @Query("SELECT * FROM program WHERE runOf IS NULL AND forDay IS NULL ORDER BY isCourse DESC, createdAt ASC, id ASC")
     fun observeAll(): Flow<List<Program>>
 
-    @Query("SELECT * FROM program ORDER BY isCourse DESC, createdAt ASC, id ASC")
+    @Query("SELECT * FROM program WHERE runOf IS NULL AND forDay IS NULL ORDER BY isCourse DESC, createdAt ASC, id ASC")
     suspend fun all(): List<Program>
+
+    @Query("SELECT * FROM program WHERE forDay = :day LIMIT 1")
+    suspend fun forDay(day: Long): Program?
+
+    @Query("SELECT * FROM program WHERE forDay IS NOT NULL AND forDay < :day")
+    suspend fun overridesBefore(day: Long): List<Program>
+
+    @Query("SELECT id FROM program")
+    fun observeIds(): Flow<List<Long>>
 
     @Query("SELECT * FROM program WHERE id = :id")
     fun observe(id: Long): Flow<Program?>
@@ -158,6 +196,33 @@ interface BellDao {
 
     @Query("DELETE FROM bell WHERE programId = :programId")
     suspend fun deleteProgram(programId: Long)
+
+    @Query("SELECT * FROM bell WHERE parts IS NOT NULL")
+    suspend fun withParts(): List<Bell>
+
+    @Query("SELECT COUNT(*) FROM bell WHERE programId = :programId AND day = :day")
+    suspend fun countDay(programId: Long, day: Int): Int
+}
+
+@Dao
+interface CourseRunDao {
+    @Query("SELECT * FROM course_run ORDER BY startDay ASC, id ASC")
+    fun observeAll(): Flow<List<CourseRun>>
+
+    @Query("SELECT * FROM course_run ORDER BY startDay ASC, id ASC")
+    suspend fun all(): List<CourseRun>
+
+    @Query("SELECT * FROM course_run WHERE id = :id")
+    suspend fun get(id: Long): CourseRun?
+
+    @Insert
+    suspend fun insert(r: CourseRun): Long
+
+    @Update
+    suspend fun update(r: CourseRun)
+
+    @Delete
+    suspend fun delete(r: CourseRun)
 }
 
 @Dao
@@ -172,9 +237,10 @@ interface HistoryDao {
     suspend fun deleteBefore(before: Long)
 }
 
-@Database(entities = [Ringtone::class, Program::class, Bell::class, HistoryEntry::class], version = 2, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 3, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun programs(): ProgramDao
+    abstract fun runs(): CourseRunDao
     abstract fun ringtones(): RingtoneDao
     abstract fun bells(): BellDao
     abstract fun history(): HistoryDao
@@ -208,6 +274,22 @@ abstract class AppDb : RoomDatabase() {
             }
         }
 
+        /** Bước 2–4: lịch khai giảng, bản chạy riêng của khóa, chuông riêng một ngày, cài đặt mở rộng của chuông. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `runOf` INTEGER")
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `forDay` INTEGER")
+                db.execSQL("ALTER TABLE `bell` ADD COLUMN `parts` TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `course_run` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`programId` INTEGER NOT NULL, `name` TEXT NOT NULL, `startDay` INTEGER NOT NULL, " +
+                        "`copyId` INTEGER NOT NULL, `dayCount` INTEGER NOT NULL, `remind` INTEGER NOT NULL, " +
+                        "`remindSent` INTEGER NOT NULL, `endedAt` INTEGER NOT NULL, `endNotified` INTEGER NOT NULL, " +
+                        "`createdAt` INTEGER NOT NULL)"
+                )
+            }
+        }
+
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")
                 .addCallback(object : RoomDatabase.Callback() {
@@ -219,11 +301,11 @@ abstract class AppDb : RoomDatabase() {
                                 arrayOf<Any>(name, uri, now)
                             )
                         }
-                        Seed.defaultProgram(db, now)
+                        Seed.noCourseDay(db, now)
                         Seed.course10(db, now)
                     }
                 })
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build().also { inst = it }
         }
     }

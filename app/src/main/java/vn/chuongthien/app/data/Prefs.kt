@@ -43,4 +43,62 @@ class Prefs(ctx: Context) {
     var defaultProgramId: Long
         get() = sp.getLong("defaultProgramId", Seed.DEFAULT_ID)
         set(v) = sp.edit().putLong("defaultProgramId", v).apply()
+
+    /** Tạm tắt chuông: không chuông nào kêu trong [pauseFrom, pauseUntil). 0 là không tạm tắt. */
+    var pauseFrom: Long
+        get() = sp.getLong("pauseFrom", 0L)
+        set(v) = sp.edit().putLong("pauseFrom", v).apply()
+
+    var pauseUntil: Long
+        get() = sp.getLong("pauseUntil", 0L)
+        set(v) = sp.edit().putLong("pauseUntil", v).apply()
+
+    fun paused(at: Long): Boolean = pauseUntil > 0 && at >= pauseFrom && at < pauseUntil
+
+    /** Mật khẩu Quản trị đã đổi (chuỗi băm PBKDF2); rỗng là dùng mật khẩu mặc định. */
+    var adminHash: String
+        get() = sp.getString("adminHash", "").orEmpty()
+        set(v) = sp.edit().putString("adminHash", v).apply()
+
+    /** Thư mục sao lưu (Storage Access Framework) */
+    var backupTreeUri: String
+        get() = sp.getString("backupTreeUri", "").orEmpty()
+        set(v) = sp.edit().putString("backupTreeUri", v).apply()
+
+    var autoBackup: Boolean
+        get() = sp.getBoolean("autoBackup", false)
+        set(v) = sp.edit().putBoolean("autoBackup", v).apply()
+
+    var lastBackupAt: Long
+        get() = sp.getLong("lastBackupAt", 0L)
+        set(v) = sp.edit().putLong("lastBackupAt", v).apply()
+
+    var lastBackupDay: Long
+        get() = sp.getLong("lastBackupDay", -1L)
+        set(v) = sp.edit().putLong("lastBackupDay", v).apply()
+
+    var lastBackupError: String
+        get() = sp.getString("lastBackupError", "").orEmpty()
+        set(v) = sp.edit().putString("lastBackupError", v).apply()
+
+    var lastBatteryWarnDay: Long
+        get() = sp.getLong("lastBatteryWarnDay", -1L)
+        set(v) = sp.edit().putLong("lastBatteryWarnDay", v).apply()
+
+    var durationsFilled: Boolean
+        get() = sp.getBoolean("durationsFilled", false)
+        set(v) = sp.edit().putBoolean("durationsFilled", v).apply()
+
+    /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
+    fun exportMap(): Map<String, Any> = mapOf(
+        "externalOnly" to externalOnly, "volumePct" to volumePct, "themeMode" to themeMode,
+        "defaultProgramId" to defaultProgramId,
+    )
+
+    fun importMap(m: Map<String, Any?>) {
+        (m["externalOnly"] as? Boolean)?.let { externalOnly = it }
+        (m["volumePct"] as? Number)?.let { volumePct = it.toInt() }
+        (m["themeMode"] as? Number)?.let { themeMode = it.toInt() }
+        (m["defaultProgramId"] as? Number)?.let { defaultProgramId = it.toLong() }
+    }
 }

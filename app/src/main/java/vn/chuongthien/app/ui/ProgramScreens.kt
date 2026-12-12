@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Prefs
@@ -184,8 +185,10 @@ private fun Tag(text: String, strong: Boolean) {
 @Composable
 private fun DayBells(
     programId: Long, day: Int, header: @Composable () -> Unit, pad: PaddingValues,
-    onEdit: (Long) -> Unit, onDuplicate: (Long) -> Unit,
+    onEdit: (Long) -> Unit, onDuplicate: (Long) -> Unit, isCourse: Boolean = false,
 ) {
+    val gate = rememberGate()
+    fun guarded(reason: String, action: () -> Unit) = if (isCourse) gate.require(reason, action) else action()
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
@@ -217,9 +220,11 @@ private fun DayBells(
                 onDuplicate = { onDuplicate(b.id) },
                 onDelete = { deleteAsk = b },
                 onToggle = { on ->
-                    scope.launch {
-                        db.bells().update(b.copy(enabled = on))
-                        Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                    guarded("Bật/tắt chuông trong chương trình khóa thiền cần mật khẩu quản trị.") {
+                        scope.launch {
+                            db.bells().update(b.copy(enabled = on))
+                            Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                        }
                     }
                 },
             )
@@ -228,12 +233,15 @@ private fun DayBells(
     deleteAsk?.let { b ->
         DeleteBellDialog(b, onDismiss = { deleteAsk = null }) {
             deleteAsk = null
-            scope.launch {
-                db.bells().delete(b)
-                Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+            guarded("Xóa chuông trong chương trình khóa thiền cần mật khẩu quản trị.") {
+                scope.launch {
+                    db.bells().delete(b)
+                    Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                }
             }
         }
     }
+    GateDialog(gate)
 }
 
 /** Một chương trình: khóa thiền thì hiện danh sách ngày, chế độ mặc định thì hiện chuông của ngày duy nhất. */
@@ -366,7 +374,7 @@ fun ProgramDayScreen(
         DayBells(programId, day, header = {
             val label = p.label(day)
             if (label.isNotEmpty()) Text(label, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Medium)
-        }, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate)
+        }, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate, isCourse = p.isCourse)
     }
     if (options && p != null) DayOptions(p, day, onDismiss = { options = false }, onDeleted = onBack)
 }
@@ -382,6 +390,17 @@ private fun ProgramOptions(
     var info by remember { mutableStateOf<String?>(null) }
     var rename by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
+    val gate = rememberGate()
+    fun guarded(action: () -> Unit) =
+        if (p.isCourse) gate.require("Sửa chương trình khóa thiền cần mật khẩu quản trị.", action) else action()
+    /** Chương trình đang có trong Lịch khai giảng thì không cho xóa hay bỏ khóa thiền. */
+    fun unlessScheduled(what: String, action: () -> Unit) {
+        scope.launch {
+            val i = Courses.inSchedule(ctx, p.id)
+            if (i != null) info = "Chương trình này đang có trong Lịch khai giảng (khóa ${Courses.dm(i.first)} đến ${Courses.dm(i.last)}) nên không $what được. Xóa khóa đó khỏi Lịch khai giảng trước."
+            else action()
+        }
+    }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(bottom = 24.dp)) {
@@ -395,7 +414,8 @@ private fun ProgramOptions(
                         when {
                             !on && p.dayCount > 1 -> info = "Chương trình nhiều ngày phải là khóa thiền. Chế độ mặc định chỉ có một ngày, lặp lại mỗi ngày."
                             on && isDefault -> info = "Chương trình này đang là Chế độ mặc định nên không đổi thành khóa thiền được. Đặt chương trình khác làm Chế độ mặc định trước."
-                            else -> scope.launch { ProgramOps.setCourse(ctx, p, on) }
+                            !on -> unlessScheduled("bỏ khóa thiền") { guarded { scope.launch { ProgramOps.setCourse(ctx, p, false) } } }
+                            else -> scope.launch { ProgramOps.setCourse(ctx, p, true) }
                         }
                     })
                 },
@@ -407,7 +427,7 @@ private fun ProgramOptions(
                     modifier = if (isDefault) Modifier else Modifier.clickable { onSetDefault(); onDismiss() },
                 )
             }
-            ListItem(headlineContent = { Text("Đổi tên chương trình") }, modifier = Modifier.clickable { rename = true })
+            ListItem(headlineContent = { Text("Đổi tên chương trình") }, modifier = Modifier.clickable { guarded { rename = true } })
             ListItem(
                 headlineContent = { Text("Nhân bản chương trình") },
                 supportingContent = { Text("Tạo bản sao để sửa thành chương trình khác") },
@@ -423,13 +443,14 @@ private fun ProgramOptions(
                 headlineContent = { Text("Xóa chương trình", color = MaterialTheme.colorScheme.error) },
                 modifier = Modifier.clickable {
                     if (isDefault) info = "Chương trình này đang là Chế độ mặc định nên không xóa được. Đặt chương trình khác làm Chế độ mặc định trước."
-                    else askDelete = true
+                    else unlessScheduled("xóa") { guarded { askDelete = true } }
                 },
             )
         }
     }
 
     info?.let { InfoDialog(it) { info = null } }
+    GateDialog(gate)
     if (rename) {
         TextDialog(
             title = "Đổi tên chương trình", label = "Tên chương trình", initial = p.name,
@@ -465,6 +486,8 @@ private fun DayOptions(p: Program, day: Int, onDismiss: () -> Unit, onDeleted: (
     var label by remember { mutableStateOf(p.label(day)) }
     val targets = remember { mutableStateListOf<Int>() }
     var askDelete by remember { mutableStateOf(false) }
+    val gate = rememberGate()
+    val reason = "Sửa chương trình khóa thiền cần mật khẩu quản trị."
 
     fun saveLabel() {
         if (label.trim() != p.label(day)) scope.launch { ProgramOps.renameDay(ctx, p, day, label) }
@@ -509,8 +532,10 @@ private fun DayOptions(p: Program, day: Int, onDismiss: () -> Unit, onDeleted: (
                 TextButton(onClick = {
                     saveLabel()
                     val t = targets.toList()
-                    scope.launch { ProgramOps.copyDay(ctx, p, day, t) }
-                    onDismiss()
+                    gate.require(reason) {
+                        scope.launch { ProgramOps.copyDay(ctx, p, day, t) }
+                        onDismiss()
+                    }
                 }) { Text("Sao chép sang ${targets.size} ngày") }
             }
         },
@@ -531,14 +556,17 @@ private fun DayOptions(p: Program, day: Int, onDismiss: () -> Unit, onDeleted: (
             confirmButton = {
                 TextButton(onClick = {
                     askDelete = false
-                    scope.launch { ProgramOps.deleteDay(ctx, p, day) }
-                    onDismiss()
-                    onDeleted()
+                    gate.require(reason) {
+                        scope.launch { ProgramOps.deleteDay(ctx, p, day) }
+                        onDismiss()
+                        onDeleted()
+                    }
                 }) { Text("Xóa ngày", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Không xóa") } },
         )
     }
+    GateDialog(gate)
 }
 
 @Composable

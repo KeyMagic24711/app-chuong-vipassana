@@ -166,6 +166,7 @@ object Checks {
         if (!batteryOk(ctx)) add(Banner(Kind.BATTERY, "Máy đang hạn chế pin của app. Chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu.", "Cho phép"))
         if (!notificationsOk(ctx)) add(Banner(Kind.NOTIF, "Máy đã tắt thông báo của app. Chuông vẫn kêu nhưng màn hình không sáng lên và không có nút Dừng chuông.", "Bật lại thông báo"))
         else if (!fullScreenOk(ctx)) add(Banner(Kind.FULLSCREEN, "Máy đã tắt quyền hiện chuông lên màn hình khóa. Chuông vẫn kêu nhưng màn hình không tự sáng.", "Bật lại quyền"))
+        if (!autoTimeOk(ctx)) add(Banner(Kind.AUTOTIME, "Giờ của máy đang chỉnh bằng tay. Giờ máy lệch thì chuông kêu lệch theo.", "Bật giờ tự động"))
     }
 
     /** Kiểm tra mỗi ngày: có việc hỏng thì báo một lần trong ngày. */

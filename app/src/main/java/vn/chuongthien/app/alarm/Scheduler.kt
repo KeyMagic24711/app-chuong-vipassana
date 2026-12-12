@@ -21,6 +21,8 @@ import vn.chuongthien.app.App
 import vn.chuongthien.app.R
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
+import vn.chuongthien.app.data.Ext
+import vn.chuongthien.app.data.Timeline
 import vn.chuongthien.app.data.HistoryEntry
 import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
@@ -36,13 +38,24 @@ object Scheduler {
     const val ACTION_RING = "vn.chuongthien.app.action.RING"
     const val EXTRA_BELL_ID = "bellId"
     const val EXTRA_AT = "at"
+    const val EXTRA_DAY = "day"
+    const val EXTRA_TITLE = "title"
     const val TEST_BELL_ID = -1L
     const val TEST_NAME = "Thử chuông sau 2 phút"
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
 
-    data class Next(val at: Long, val bell: Bell?, val plan: String = "") {
+    data class Next(
+        val at: Long,
+        val bell: Bell?,
+        val plan: String = "",
+        /** Ngày (epochDay) của lần kêu, để tính bài đổi theo ngày */
+        val day: Long = 0,
+        /** Khóa thiền (id lịch khai giảng) nếu chuông thuộc khóa */
+        val runId: Long = 0,
+        val paused: Boolean = false,
+    ) {
         val isTest get() = bell == null
     }
 
@@ -51,32 +64,50 @@ object Scheduler {
 
     private fun dateOf(t: Long): LocalDate = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalDate()
 
-    /** Các chuông kêu trong ngày [date], theo chương trình chạy ngày đó. */
-    private suspend fun onDate(ctx: Context, date: LocalDate): List<Next> {
+    /** Thời lượng nhạc chuông (mili giây) theo id. */
+    suspend fun durations(ctx: Context): (Long) -> Long {
+        val m = AppDb.get(ctx).ringtones().all().associate { it.id to it.durationMs }
+        return { m[it] ?: 0L }
+    }
+
+    /** Giờ bắt đầu thật của chuông (chuông "Kết thúc lúc" bắt đầu sớm hơn giờ chuông). */
+    fun startOf(date: LocalDate, b: Bell, dur: (Long) -> Long): Long {
         val zone = ZoneId.systemDefault()
-        val plan = Plan.on(ctx, date)
-        return AppDb.get(ctx).bells().day(plan.program.id, plan.day).filter { it.enabled }.map {
-            Next(date.atTime(it.hour, it.minute).atZone(zone).toInstant().toEpochMilli(), it, plan.title)
+        val ext = Ext.parse(b.parts)
+        val ms = if (ext == null) (b.hour * 3600L + b.minute * 60L) * 1000L
+        else Timeline.of(b, ext, dur, date.toEpochDay()).startMs
+        return date.atStartOfDay(zone).toInstant().toEpochMilli() + ms
+    }
+
+    /** Các chuông kêu trong ngày [date], theo chương trình chạy ngày đó (kể cả chuông đang tạm tắt). */
+    suspend fun onDate(ctx: Context, date: LocalDate, dur: (Long) -> Long): List<Next> {
+        val p = Prefs(ctx)
+        return Plan.bellsOn(ctx, date).map { (b, d) ->
+            val at = startOf(date, b, dur)
+            Next(at, b, d.title, date.toEpochDay(), d.run?.id ?: 0, p.paused(at))
         }
     }
 
     /** Mọi lần kêu trong khoảng (from, to]. */
     private suspend fun occurrences(ctx: Context, from: Long, to: Long): List<Next> {
+        val dur = durations(ctx)
         val out = mutableListOf<Next>()
         var d = dateOf(from)
         val last = dateOf(to)
         while (!d.isAfter(last)) {
-            out += onDate(ctx, d).filter { it.at > from && it.at <= to }
+            out += onDate(ctx, d, dur).filter { it.at > from && it.at <= to }
             d = d.plusDays(1)
         }
         return out.sortedBy { it.at }
     }
 
-    suspend fun computeNext(ctx: Context, after: Long = System.currentTimeMillis()): Next? {
+    /** Chuông kế tiếp sẽ thật sự kêu (bỏ qua chuông trong lúc tạm tắt). */
+    suspend fun computeNext(ctx: Context, after: Long = System.currentTimeMillis(), includePaused: Boolean = false): Next? {
+        val dur = durations(ctx)
         var best: Next? = null
         var d = dateOf(after)
         for (i in 0..14) {
-            best = onDate(ctx, d).filter { it.at > after }
+            best = onDate(ctx, d, dur).filter { it.at > after && (includePaused || !it.paused) }
                 .minWithOrNull(compareBy<Next> { it.at }.thenBy { it.bell?.id ?: 0L })
             if (best != null) break
             d = d.plusDays(1)
@@ -85,6 +116,9 @@ object Scheduler {
         if (test > after && (best == null || test < best.at)) best = Next(test, null)
         return best
     }
+
+    /** Các lần kêu từ [from] tới [to] (để hiện chuông sẽ bị bỏ khi tạm tắt). */
+    suspend fun between(ctx: Context, from: Long, to: Long): List<Next> = occurrences(ctx, from, to)
 
     enum class Mode {
         /** Chỉ hẹn lại, không đụng tới sổ chuông lỡ */
@@ -115,11 +149,13 @@ object Scheduler {
     }
 
     /** Gọi khi chuông lúc [at] kêu: ghi các chuông bị lỡ trước đó rồi hẹn chuông kế tiếp. */
-    suspend fun onFired(ctx: Context, at: Long) = lock.withLock {
+    suspend fun onFired(ctx: Context, at: Long, bellId: Long = 0) = lock.withLock {
         recordMissedUpTo(ctx, at - 1)
         val p = Prefs(ctx)
         if (p.lastCheckedAt < at) p.lastCheckedAt = at
-        schedule(ctx, computeNext(ctx, maxOf(at, System.currentTimeMillis())))
+        val next = computeNext(ctx, maxOf(at, System.currentTimeMillis()))
+        schedule(ctx, next)
+        if (bellId > 0) Maint.afterBell(ctx, at, bellId, next)
     }
 
     private suspend fun recordMissedUpTo(ctx: Context, to: Long) {
@@ -133,7 +169,8 @@ object Scheduler {
         if (to > from) {
             occurrences(ctx, from, to).forEach { n ->
                 val b = n.bell ?: return@forEach
-                db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = missedReason(n.at, bootAt)))
+                if (n.paused) db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "off", detail = "Đang tạm tắt chuông"))
+                else db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = missedReason(n.at, bootAt)))
             }
         }
         val test = p.testAt
@@ -142,6 +179,7 @@ object Scheduler {
             p.testAt = 0
         }
         if (to > p.lastCheckedAt) p.lastCheckedAt = to
+        if (p.pauseUntil in 1..to) { p.pauseUntil = 0; p.pauseFrom = 0 }
         db.history().deleteBefore(now - 30L * 24 * 3600_000L)
     }
 
@@ -154,6 +192,8 @@ object Scheduler {
         if (next != null) {
             i.putExtra(EXTRA_BELL_ID, next.bell?.id ?: TEST_BELL_ID)
             i.putExtra(EXTRA_AT, next.at)
+            i.putExtra(EXTRA_DAY, next.day)
+            i.putExtra(EXTRA_TITLE, next.plan)
         }
         return PendingIntent.getBroadcast(ctx, 100, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
@@ -181,6 +221,7 @@ object Scheduler {
             }
         }
         postStatus(ctx, next)
+        Maint.schedule(ctx)
     }
 
     fun canNotify(ctx: Context): Boolean =
@@ -213,7 +254,9 @@ object Scheduler {
                 p.externalOnly -> "Chưa nối được loa Bluetooth. Chuông sẽ kêu ở loa điện thoại."
                 else -> "Sẽ phát ở loa điện thoại"
             }
-            text = if (next.plan.isNotEmpty()) "${next.plan}\n$out" else out
+            val pause = Prefs(ctx).pauseUntil.takeIf { it > System.currentTimeMillis() }
+                ?.let { "Đang tạm tắt chuông đến ${hhmm(it)}${if (dateOf(it) != today) " ngày " + dayText(it) else ""}\n" }.orEmpty()
+            text = pause + (if (next.plan.isNotEmpty()) "${next.plan}\n$out" else out)
         }
         val open = PendingIntent.getActivity(
             ctx, 102, Intent(ctx, MainActivity::class.java),
