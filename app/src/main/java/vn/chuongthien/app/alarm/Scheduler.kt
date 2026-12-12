@@ -1,0 +1,230 @@
+package vn.chuongthien.app.alarm
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.SystemClock
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import vn.chuongthien.app.App
+import vn.chuongthien.app.R
+import vn.chuongthien.app.data.AppDb
+import vn.chuongthien.app.data.Bell
+import vn.chuongthien.app.data.HistoryEntry
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.ui.MainActivity
+import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Date
+import java.util.Locale
+
+object Scheduler {
+    const val ACTION_RING = "vn.chuongthien.app.action.RING"
+    const val EXTRA_BELL_ID = "bellId"
+    const val EXTRA_AT = "at"
+    const val TEST_BELL_ID = -1L
+    const val TEST_NAME = "Thử chuông sau 2 phút"
+
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val lock = Mutex()
+
+    data class Next(val at: Long, val bell: Bell?) {
+        val isTest get() = bell == null
+    }
+
+    fun hhmm(t: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(t))
+    fun dayText(t: Long): String = SimpleDateFormat("dd/MM", Locale.getDefault()).format(Date(t))
+
+    /** Lần kêu kế tiếp của chuông, lớn hơn hẳn [after]. */
+    fun nextOccurrence(b: Bell, after: Long): Long {
+        val zone = ZoneId.systemDefault()
+        var day = Instant.ofEpochMilli(after).atZone(zone).toLocalDate()
+        repeat(3) {
+            val t = day.atTime(b.hour, b.minute).atZone(zone).toInstant().toEpochMilli()
+            if (t > after) return t
+            day = day.plusDays(1)
+        }
+        return day.atTime(b.hour, b.minute).atZone(zone).toInstant().toEpochMilli()
+    }
+
+    /** Mọi lần kêu của chuông trong khoảng (from, to]. */
+    private fun occurrences(b: Bell, from: Long, to: Long): List<Long> {
+        val out = mutableListOf<Long>()
+        var t = nextOccurrence(b, from)
+        while (t <= to) {
+            out += t
+            t = nextOccurrence(b, t)
+        }
+        return out
+    }
+
+    suspend fun computeNext(ctx: Context, after: Long = System.currentTimeMillis()): Next? {
+        val bells = AppDb.get(ctx).bells().all().filter { it.enabled }
+        var best: Next? = bells
+            .map { Next(nextOccurrence(it, after), it) }
+            .minWithOrNull(compareBy<Next> { it.at }.thenBy { it.bell?.id ?: 0L })
+        val test = Prefs(ctx).testAt
+        if (test > after && (best == null || test < best.at)) best = Next(test, null)
+        return best
+    }
+
+    enum class Mode {
+        /** Chỉ hẹn lại, không đụng tới sổ chuông lỡ */
+        PLAIN,
+        /** Người dùng vừa sửa chuông: các chuông trước giờ này không tính là lỡ */
+        EDITED,
+        /** Sau khởi động máy hoặc đổi giờ: ghi những chuông đã lỡ */
+        SYSTEM,
+    }
+
+    fun rescheduleAsync(ctx: Context, detectMissed: Boolean) =
+        rescheduleAsync(ctx, if (detectMissed) Mode.SYSTEM else Mode.PLAIN)
+
+    fun rescheduleAsync(ctx: Context, mode: Mode) {
+        val app = ctx.applicationContext
+        scope.launch { reschedule(app, mode) }
+    }
+
+    suspend fun reschedule(ctx: Context, mode: Mode) = lock.withLock {
+        val p = Prefs(ctx)
+        val now = System.currentTimeMillis()
+        when (mode) {
+            Mode.EDITED -> p.lastCheckedAt = now
+            Mode.SYSTEM -> recordMissedUpTo(ctx, now)
+            Mode.PLAIN -> if (p.lastCheckedAt == 0L) p.lastCheckedAt = now
+        }
+        schedule(ctx, computeNext(ctx, now))
+    }
+
+    /** Gọi khi chuông lúc [at] kêu: ghi các chuông bị lỡ trước đó rồi hẹn chuông kế tiếp. */
+    suspend fun onFired(ctx: Context, at: Long) = lock.withLock {
+        recordMissedUpTo(ctx, at - 1)
+        val p = Prefs(ctx)
+        if (p.lastCheckedAt < at) p.lastCheckedAt = at
+        schedule(ctx, computeNext(ctx, maxOf(at, System.currentTimeMillis())))
+    }
+
+    private suspend fun recordMissedUpTo(ctx: Context, to: Long) {
+        val p = Prefs(ctx)
+        val db = AppDb.get(ctx)
+        val now = System.currentTimeMillis()
+        var from = p.lastCheckedAt
+        if (from == 0L) from = to
+        from = maxOf(from, to - 24 * 3600_000L)
+        val bootAt = now - SystemClock.elapsedRealtime()
+        if (to > from) {
+            db.bells().all().filter { it.enabled }.forEach { b ->
+                occurrences(b, from, to).forEach { t ->
+                    db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = t, status = "missed", detail = missedReason(t, bootAt)))
+                }
+            }
+        }
+        val test = p.testAt
+        if (test in 1..to) {
+            db.history().insert(HistoryEntry(bellName = TEST_NAME, scheduledAt = test, status = "missed", detail = missedReason(test, bootAt)))
+            p.testAt = 0
+        }
+        if (to > p.lastCheckedAt) p.lastCheckedAt = to
+        db.history().deleteBefore(now - 30L * 24 * 3600_000L)
+    }
+
+    private fun missedReason(t: Long, bootAt: Long): String =
+        if (t < bootAt) "Máy tắt nguồn hoặc khởi động lại, mở lại lúc ${hhmm(bootAt)}"
+        else "Máy không cho app chạy đúng giờ"
+
+    private fun ringIntent(ctx: Context, next: Next?): PendingIntent {
+        val i = Intent(ctx, AlarmReceiver::class.java).setAction(ACTION_RING)
+        if (next != null) {
+            i.putExtra(EXTRA_BELL_ID, next.bell?.id ?: TEST_BELL_ID)
+            i.putExtra(EXTRA_AT, next.at)
+        }
+        return PendingIntent.getBroadcast(ctx, 100, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    fun canExact(ctx: Context): Boolean {
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        return Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+    }
+
+    private fun schedule(ctx: Context, next: Next?) {
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        val pi = ringIntent(ctx, next)
+        if (next == null) {
+            am.cancel(pi)
+        } else {
+            val show = PendingIntent.getActivity(
+                ctx, 101, Intent(ctx, MainActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            try {
+                if (canExact(ctx)) am.setAlarmClock(AlarmManager.AlarmClockInfo(next.at, show), pi)
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at, pi)
+            } catch (e: SecurityException) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at, pi)
+            }
+        }
+        postStatus(ctx, next)
+    }
+
+    fun canNotify(ctx: Context): Boolean =
+        (Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
+            ctx.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+
+    /** Thông báo cố định: chuông kế tiếp và loa sẽ phát. */
+    fun postStatus(ctx: Context, next: Next?) {
+        if (!canNotify(ctx)) return
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val title: String
+        val text: String
+        if (next == null) {
+            title = "Chưa có chuông nào được bật"
+            text = "Mở app để thêm chuông"
+        } else {
+            val today = LocalDate.now()
+            val day = Instant.ofEpochMilli(next.at).atZone(ZoneId.systemDefault()).toLocalDate()
+            val whenText = when (day) {
+                today -> hhmm(next.at)
+                today.plusDays(1) -> "${hhmm(next.at)} ngày mai"
+                else -> "${hhmm(next.at)} ngày ${dayText(next.at)}"
+            }
+            title = "Chuông kế tiếp $whenText · ${next.bell?.name ?: TEST_NAME}"
+            val p = Prefs(ctx)
+            val target = Output.pick(ctx, p.externalOnly)
+            text = when {
+                target.external -> "Sẽ phát qua ${target.label}"
+                p.externalOnly -> "Chưa nối được loa Bluetooth. Chuông sẽ kêu ở loa điện thoại."
+                else -> "Sẽ phát ở loa điện thoại"
+            }
+        }
+        val open = PendingIntent.getActivity(
+            ctx, 102, Intent(ctx, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n: Notification = NotificationCompat.Builder(ctx, App.CH_STATUS)
+            .setSmallIcon(R.drawable.ic_bell)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setContentIntent(open)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
+        nm.notify(App.NOTIF_STATUS, n)
+    }
+}
