@@ -26,7 +26,7 @@ import java.util.zip.ZipOutputStream
 object Backup {
     private const val SCHEMA = 3
     private val TABLES = listOf("ringtone", "program", "bell", "course_run")
-    const val PREFIX = "ChuongVipassana-"
+    const val PREFIX = "VipassanaBell-"
 
     fun fileName(now: Long = System.currentTimeMillis()): String =
         PREFIX + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date(now)) + ".zip"
@@ -101,7 +101,7 @@ object Backup {
                 }
             }
         }
-        val d = data ?: run { tmp.deleteRecursively(); throw IllegalArgumentException("File này không phải file sao lưu của Chuông Vipassana") }
+        val d = data ?: run { tmp.deleteRecursively(); throw IllegalArgumentException("File này không phải file sao lưu của Vipassana Bell") }
         if (d.optInt("schema", 0) > SCHEMA) {
             tmp.deleteRecursively()
             throw IllegalArgumentException("File sao lưu từ bản app mới hơn. Cập nhật app rồi nhập lại.")

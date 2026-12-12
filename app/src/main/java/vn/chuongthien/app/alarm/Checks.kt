@@ -18,7 +18,7 @@ import java.time.LocalDate
 
 /** Các việc cần làm để chuông kêu đúng giờ (màn Kiểm tra độ tin cậy). */
 object Checks {
-    enum class Kind { NOTIF, EXACT, FULLSCREEN, BATTERY, AUTOSTART, AUTOTIME }
+    enum class Kind { NOTIF, EXACT, FULLSCREEN, OVERLAY, POPUP, BATTERY, AUTOSTART, AUTOTIME }
 
     data class Item(
         val kind: Kind,
@@ -51,6 +51,9 @@ object Checks {
     fun fullScreenOk(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < 34 || ctx.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
 
+    /** Quyền hiện đè lên app khác: có quyền này thì màn hình chuông tự bật lên cả khi đang dùng máy. */
+    fun overlayOk(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
+
     fun batteryOk(ctx: Context): Boolean =
         ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
 
@@ -63,7 +66,13 @@ object Checks {
             Item(Kind.NOTIF, "Cho app hiện thông báo", "Để luôn thấy chuông kế tiếp trên thanh thông báo", notificationsOk(ctx), "Cho phép"),
             Item(Kind.EXACT, "Quyền hẹn giờ chuông", "Để chuông kêu đúng giờ, kể cả khi máy đang khóa", exactOk(ctx), "Cho phép"),
             Item(Kind.FULLSCREEN, "Hiện chuông lên màn hình khóa", "Màn hình tự sáng và có nút Dừng chuông", fullScreenOk(ctx), "Cho phép"),
+            Item(Kind.OVERLAY, "Hiện chuông đè lên ứng dụng khác", "Để màn hình chuông tự bật lên cả khi đang dùng máy, không chỉ hiện một dòng thông báo", overlayOk(ctx), "Cho phép"),
             Item(Kind.BATTERY, "Không cho máy tắt app để tiết kiệm pin", "Nếu máy tắt app, chuông có thể kêu trễ hoặc không kêu", batteryOk(ctx), "Cho phép"),
+        )
+        if (brand() == Brand.XIAOMI) list += Item(
+            Kind.POPUP, "Cho hiện cửa sổ khi chạy nền (Xiaomi)",
+            "Xiaomi chặn sẵn. Bấm Mở cài đặt, bật Hiển thị cửa sổ bật lên khi đang chạy trong nền và Hiển thị trên Màn hình khóa, nếu không thì màn hình chuông không tự bật lên",
+            p.popupDone, "Mở cài đặt", manual = true
         )
         when (brand()) {
             Brand.XIAOMI -> list += Item(
@@ -112,6 +121,14 @@ object Checks {
             listOf(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkgUri(ctx)), appDetails(ctx)) else listOf(appDetails(ctx))
         Kind.FULLSCREEN -> if (Build.VERSION.SDK_INT >= 34)
             listOf(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkgUri(ctx)), appDetails(ctx)) else listOf(appDetails(ctx))
+        Kind.OVERLAY -> listOf(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri(ctx)), appDetails(ctx))
+        Kind.POPUP -> listOf(
+            Intent("miui.intent.action.APP_PERM_EDITOR")
+                .setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
+                .putExtra("extra_pkgname", ctx.packageName),
+            Intent("miui.intent.action.APP_PERM_EDITOR").putExtra("extra_pkgname", ctx.packageName),
+            appDetails(ctx),
+        )
         Kind.BATTERY -> listOf(
             Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkgUri(ctx)),
             Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
