@@ -50,7 +50,7 @@ jobs:
         run: |
           V="0.1.${GITHUB_RUN_NUMBER}"
           cp app/build/outputs/apk/release/app-release.apk "ChuongThien-$V.apk"
-          echo "file=ChuongThien-$V.apk" >> "$GITHUB_OUTPUT"
+          echo "file=ChuongVipassana-$V.apk" >> "$GITHUB_OUTPUT"
           echo "version=$V" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
@@ -63,5 +63,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${{ steps.name.outputs.version }}" "${{ steps.name.outputs.file }}" \
-            --title "Chuông Thiền ${{ steps.name.outputs.version }}" \
+            --title "Chuông Vipassana ${{ steps.name.outputs.version }}" \
             --notes "Bản dựng tự động từ commit ${GITHUB_SHA::7}."
