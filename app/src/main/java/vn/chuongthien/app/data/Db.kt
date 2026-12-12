@@ -2,6 +2,7 @@ package vn.chuongthien.app.data
 
 import android.content.Context
 import androidx.room.*
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 import vn.chuongthien.app.dps
@@ -17,7 +18,27 @@ data class Ringtone(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
-@Entity(tableName = "bell")
+/** Chương trình chuông: một khóa thiền nhiều ngày, hoặc một ngày lặp lại (chế độ mặc định). */
+@Entity(tableName = "program")
+data class Program(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val isCourse: Boolean,
+    val dayCount: Int,
+    /** Tên riêng của từng ngày (Ngày đến, Ngày Vipassana...), cách nhau bằng xuống dòng. */
+    val dayLabels: String = "",
+    val createdAt: Long = System.currentTimeMillis(),
+) {
+    fun labels(): List<String> = List(dayCount) { dayLabels.split("\n").getOrNull(it).orEmpty() }
+    fun label(day: Int): String = labels().getOrNull(day).orEmpty()
+    fun withLabels(l: List<String>) = copy(dayLabels = joinLabels(l))
+
+    companion object {
+        fun joinLabels(l: List<String>) = l.joinToString("\n") { it.replace("\n", " ").trim() }
+    }
+}
+
+@Entity(tableName = "bell", indices = [Index(value = ["programId", "day"])])
 data class Bell(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val hour: Int,
@@ -25,6 +46,9 @@ data class Bell(
     val name: String,
     val ringtoneId: Long,
     val enabled: Boolean = true,
+    @ColumnInfo(defaultValue = "1") val programId: Long = Seed.DEFAULT_ID,
+    /** Ngày trong chương trình, tính từ 0 */
+    @ColumnInfo(defaultValue = "0") val day: Int = 0,
 )
 
 @Entity(tableName = "history", indices = [Index("at")])
@@ -38,6 +62,30 @@ data class HistoryEntry(
     val detail: String = "",
     val at: Long = System.currentTimeMillis(),
 )
+
+@Dao
+interface ProgramDao {
+    @Query("SELECT * FROM program ORDER BY isCourse DESC, createdAt ASC, id ASC")
+    fun observeAll(): Flow<List<Program>>
+
+    @Query("SELECT * FROM program ORDER BY isCourse DESC, createdAt ASC, id ASC")
+    suspend fun all(): List<Program>
+
+    @Query("SELECT * FROM program WHERE id = :id")
+    fun observe(id: Long): Flow<Program?>
+
+    @Query("SELECT * FROM program WHERE id = :id")
+    suspend fun get(id: Long): Program?
+
+    @Insert
+    suspend fun insert(p: Program): Long
+
+    @Update
+    suspend fun update(p: Program)
+
+    @Delete
+    suspend fun delete(p: Program)
+}
 
 @Dao
 interface RingtoneDao {
@@ -82,6 +130,34 @@ interface BellDao {
 
     @Delete
     suspend fun delete(b: Bell)
+
+    @Query("SELECT * FROM bell WHERE programId = :programId AND day = :day ORDER BY hour, minute, id")
+    fun observeDay(programId: Long, day: Int): Flow<List<Bell>>
+
+    @Query("SELECT * FROM bell WHERE programId = :programId AND day = :day ORDER BY hour, minute, id")
+    suspend fun day(programId: Long, day: Int): List<Bell>
+
+    @Query("SELECT * FROM bell WHERE programId = :programId ORDER BY day, hour, minute, id")
+    fun observeProgram(programId: Long): Flow<List<Bell>>
+
+    @Query("SELECT * FROM bell WHERE programId = :programId ORDER BY day, hour, minute, id")
+    suspend fun program(programId: Long): List<Bell>
+
+    @Insert
+    suspend fun insertAll(b: List<Bell>)
+
+    @Query("DELETE FROM bell WHERE programId = :programId AND day = :day")
+    suspend fun deleteDay(programId: Long, day: Int)
+
+    @Query("DELETE FROM bell WHERE programId = :programId AND day >= :fromDay")
+    suspend fun deleteFromDay(programId: Long, fromDay: Int)
+
+    /** Các ngày sau [day] lùi lên một số, dùng sau khi xóa một ngày. */
+    @Query("UPDATE bell SET day = day - 1 WHERE programId = :programId AND day > :day")
+    suspend fun shiftAfter(programId: Long, day: Int)
+
+    @Query("DELETE FROM bell WHERE programId = :programId")
+    suspend fun deleteProgram(programId: Long)
 }
 
 @Dao
@@ -96,8 +172,9 @@ interface HistoryDao {
     suspend fun deleteBefore(before: Long)
 }
 
-@Database(entities = [Ringtone::class, Bell::class, HistoryEntry::class], version = 1, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, HistoryEntry::class], version = 2, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
+    abstract fun programs(): ProgramDao
     abstract fun ringtones(): RingtoneDao
     abstract fun bells(): BellDao
     abstract fun history(): HistoryDao
@@ -113,6 +190,24 @@ abstract class AppDb : RoomDatabase() {
 
         @Volatile private var inst: AppDb? = null
 
+        private const val CREATE_PROGRAM =
+            "CREATE TABLE IF NOT EXISTS `program` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`name` TEXT NOT NULL, `isCourse` INTEGER NOT NULL, `dayCount` INTEGER NOT NULL, " +
+                "`dayLabels` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)"
+
+        /** Bản 0.1.x chỉ có một danh sách chuông hằng ngày: chuyển hết vào chương trình "Ngày thường". */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val now = System.currentTimeMillis()
+                db.execSQL(CREATE_PROGRAM)
+                db.execSQL("ALTER TABLE `bell` ADD COLUMN `programId` INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE `bell` ADD COLUMN `day` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_bell_programId_day` ON `bell` (`programId`, `day`)")
+                Seed.defaultProgram(db, now)
+                Seed.course10(db, now)
+            }
+        }
+
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")
                 .addCallback(object : RoomDatabase.Callback() {
@@ -124,8 +219,11 @@ abstract class AppDb : RoomDatabase() {
                                 arrayOf<Any>(name, uri, now)
                             )
                         }
+                        Seed.defaultProgram(db, now)
+                        Seed.course10(db, now)
                     }
                 })
+                .addMigrations(MIGRATION_1_2)
                 .build().also { inst = it }
         }
     }

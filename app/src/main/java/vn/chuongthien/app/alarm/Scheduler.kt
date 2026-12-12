@@ -22,6 +22,7 @@ import vn.chuongthien.app.R
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.HistoryEntry
+import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.ui.MainActivity
 import java.text.SimpleDateFormat
@@ -41,41 +42,45 @@ object Scheduler {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
 
-    data class Next(val at: Long, val bell: Bell?) {
+    data class Next(val at: Long, val bell: Bell?, val plan: String = "") {
         val isTest get() = bell == null
     }
 
     fun hhmm(t: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(t))
     fun dayText(t: Long): String = SimpleDateFormat("dd/MM", Locale.getDefault()).format(Date(t))
 
-    /** Lần kêu kế tiếp của chuông, lớn hơn hẳn [after]. */
-    fun nextOccurrence(b: Bell, after: Long): Long {
+    private fun dateOf(t: Long): LocalDate = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalDate()
+
+    /** Các chuông kêu trong ngày [date], theo chương trình chạy ngày đó. */
+    private suspend fun onDate(ctx: Context, date: LocalDate): List<Next> {
         val zone = ZoneId.systemDefault()
-        var day = Instant.ofEpochMilli(after).atZone(zone).toLocalDate()
-        repeat(3) {
-            val t = day.atTime(b.hour, b.minute).atZone(zone).toInstant().toEpochMilli()
-            if (t > after) return t
-            day = day.plusDays(1)
+        val plan = Plan.on(ctx, date)
+        return AppDb.get(ctx).bells().day(plan.program.id, plan.day).filter { it.enabled }.map {
+            Next(date.atTime(it.hour, it.minute).atZone(zone).toInstant().toEpochMilli(), it, plan.title)
         }
-        return day.atTime(b.hour, b.minute).atZone(zone).toInstant().toEpochMilli()
     }
 
-    /** Mọi lần kêu của chuông trong khoảng (from, to]. */
-    private fun occurrences(b: Bell, from: Long, to: Long): List<Long> {
-        val out = mutableListOf<Long>()
-        var t = nextOccurrence(b, from)
-        while (t <= to) {
-            out += t
-            t = nextOccurrence(b, t)
+    /** Mọi lần kêu trong khoảng (from, to]. */
+    private suspend fun occurrences(ctx: Context, from: Long, to: Long): List<Next> {
+        val out = mutableListOf<Next>()
+        var d = dateOf(from)
+        val last = dateOf(to)
+        while (!d.isAfter(last)) {
+            out += onDate(ctx, d).filter { it.at > from && it.at <= to }
+            d = d.plusDays(1)
         }
-        return out
+        return out.sortedBy { it.at }
     }
 
     suspend fun computeNext(ctx: Context, after: Long = System.currentTimeMillis()): Next? {
-        val bells = AppDb.get(ctx).bells().all().filter { it.enabled }
-        var best: Next? = bells
-            .map { Next(nextOccurrence(it, after), it) }
-            .minWithOrNull(compareBy<Next> { it.at }.thenBy { it.bell?.id ?: 0L })
+        var best: Next? = null
+        var d = dateOf(after)
+        for (i in 0..14) {
+            best = onDate(ctx, d).filter { it.at > after }
+                .minWithOrNull(compareBy<Next> { it.at }.thenBy { it.bell?.id ?: 0L })
+            if (best != null) break
+            d = d.plusDays(1)
+        }
         val test = Prefs(ctx).testAt
         if (test > after && (best == null || test < best.at)) best = Next(test, null)
         return best
@@ -126,10 +131,9 @@ object Scheduler {
         from = maxOf(from, to - 24 * 3600_000L)
         val bootAt = now - SystemClock.elapsedRealtime()
         if (to > from) {
-            db.bells().all().filter { it.enabled }.forEach { b ->
-                occurrences(b, from, to).forEach { t ->
-                    db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = t, status = "missed", detail = missedReason(t, bootAt)))
-                }
+            occurrences(ctx, from, to).forEach { n ->
+                val b = n.bell ?: return@forEach
+                db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = missedReason(n.at, bootAt)))
             }
         }
         val test = p.testAt
@@ -204,11 +208,12 @@ object Scheduler {
             title = "Chuông kế tiếp $whenText · ${next.bell?.name ?: TEST_NAME}"
             val p = Prefs(ctx)
             val target = Output.pick(ctx, p.externalOnly)
-            text = when {
+            val out = when {
                 target.external -> "Sẽ phát qua ${target.label}"
                 p.externalOnly -> "Chưa nối được loa Bluetooth. Chuông sẽ kêu ở loa điện thoại."
                 else -> "Sẽ phát ở loa điện thoại"
             }
+            text = if (next.plan.isNotEmpty()) "${next.plan}\n$out" else out
         }
         val open = PendingIntent.getActivity(
             ctx, 102, Intent(ctx, MainActivity::class.java),
