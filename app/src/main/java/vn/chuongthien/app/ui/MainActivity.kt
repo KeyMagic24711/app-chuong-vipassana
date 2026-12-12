@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -22,14 +23,23 @@ import vn.chuongthien.app.data.Prefs
 
 enum class Screen(val title: String, val icon: ImageVector) {
     TODAY("Hôm nay", Icons.Filled.Home),
+    PROGRAMS("Chương trình chuông", Icons.AutoMirrored.Filled.List),
     RINGTONES("Nhạc chuông", Icons.Filled.Notifications),
     CHECK("Kiểm tra độ tin cậy", Icons.Filled.CheckCircle),
     HISTORY("Lịch sử chuông", Icons.Filled.DateRange),
     SETTINGS("Cài đặt", Icons.Filled.Settings),
 }
 
-/** Màn đang sửa chuông: id > 0 là sửa, 0 là thêm mới, copyOf > 0 là nhân bản. */
-data class EditTarget(val bellId: Long = 0, val copyOf: Long = 0)
+/** Các màn mở chồng lên màn chính. */
+sealed interface Sub {
+    data class Edit(val t: EditTarget) : Sub
+    data class Prog(val id: Long) : Sub
+    data class Day(val programId: Long, val day: Int) : Sub
+    data object Create : Sub
+}
+
+/** Màn đang sửa chuông: id > 0 là sửa, 0 là thêm mới (vào ngày [day] của chương trình [programId]), copyOf > 0 là nhân bản. */
+data class EditTarget(val bellId: Long = 0, val copyOf: Long = 0, val programId: Long = 1, val day: Int = 0)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,14 +66,29 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit) {
     var screen by rememberSaveable { mutableStateOf(startScreen) }
-    var edit by remember { mutableStateOf<EditTarget?>(null) }
+    val stack = remember { mutableStateListOf<Sub>() }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
+    val replaceTop: (Sub) -> Unit = { pop(); stack.add(it) }
+    val edit: (Long) -> Unit = { stack.add(Sub.Edit(EditTarget(bellId = it))) }
+    val add: (Long, Int) -> Unit = { pid, d -> stack.add(Sub.Edit(EditTarget(programId = pid, day = d))) }
+    val duplicate: (Long) -> Unit = { stack.add(Sub.Edit(EditTarget(copyOf = it))) }
 
-    val e = edit
-    if (e != null) {
-        BackHandler { edit = null }
-        EditBellScreen(target = e, onDone = { edit = null }, onDuplicate = { edit = EditTarget(copyOf = it) })
+    val top = stack.lastOrNull()
+    if (top != null) {
+        BackHandler { pop() }
+        when (top) {
+            is Sub.Edit -> EditBellScreen(target = top.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(EditTarget(copyOf = it))) })
+            is Sub.Prog -> ProgramScreen(
+                programId = top.id, onBack = pop,
+                onOpenDay = { stack.add(Sub.Day(top.id, it)) },
+                onEdit = edit, onAdd = add, onDuplicate = duplicate,
+                onOpenProgram = { replaceTop(Sub.Prog(it)) },
+            )
+            is Sub.Day -> ProgramDayScreen(top.programId, top.day, onBack = pop, onEdit = edit, onAdd = add, onDuplicate = duplicate)
+            Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
+        }
         return
     }
     BackHandler(enabled = drawer.isOpen || screen != Screen.TODAY) {
@@ -94,11 +119,12 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit) {
         when (screen) {
             Screen.TODAY -> TodayScreen(
                 openDrawer = openDrawer,
-                onEdit = { edit = EditTarget(bellId = it) },
-                onAdd = { edit = EditTarget() },
-                onDuplicate = { edit = EditTarget(copyOf = it) },
+                onEdit = edit,
+                onAdd = add,
+                onDuplicate = duplicate,
                 onOpenCheck = { screen = Screen.CHECK },
             )
+            Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })
             Screen.RINGTONES -> RingtonesScreen(openDrawer)
             Screen.CHECK -> CheckScreen(openDrawer)
             Screen.HISTORY -> HistoryScreen(openDrawer)

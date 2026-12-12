@@ -38,4 +38,9 @@ class Prefs(ctx: Context) {
     var themeMode: Int
         get() = sp.getInt("themeMode", 0)
         set(v) = sp.edit().putInt("themeMode", v).apply()
+
+    /** Chương trình một ngày chạy lặp khi không có khóa thiền nào. */
+    var defaultProgramId: Long
+        get() = sp.getLong("defaultProgramId", Seed.DEFAULT_ID)
+        set(v) = sp.edit().putLong("defaultProgramId", v).apply()
 }

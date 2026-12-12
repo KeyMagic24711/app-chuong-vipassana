@@ -38,6 +38,8 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var ringtoneId by remember(target) { mutableLongStateOf(0L) }
     var enabled by remember(target) { mutableStateOf(true) }
     var original by remember(target) { mutableStateOf<Bell?>(null) }
+    var programId by remember(target) { mutableLongStateOf(target.programId) }
+    var day by remember(target) { mutableIntStateOf(target.day) }
 
     LaunchedEffect(target) {
         val src = when {
@@ -53,6 +55,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 h = t / 60; m = t % 60
             }
             hour = h; minute = m; name = src.name; ringtoneId = src.ringtoneId; enabled = src.enabled
+            programId = src.programId; day = src.day
             if (target.bellId > 0) original = src
         } else {
             ringtoneId = db.ringtones().all().firstOrNull()?.id ?: 0L
@@ -154,6 +157,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                         val b = Bell(
                             id = original?.id ?: 0, hour = hour, minute = minute,
                             name = name.trim(), ringtoneId = ringtoneId, enabled = enabled,
+                            programId = programId, day = day,
                         )
                         if (original != null) db.bells().update(b) else db.bells().insert(b)
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
