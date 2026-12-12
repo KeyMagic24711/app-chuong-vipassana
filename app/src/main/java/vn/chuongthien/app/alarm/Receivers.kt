@@ -1,0 +1,57 @@
+package vn.chuongthien.app.alarm
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.ContextCompat
+import kotlinx.coroutines.launch
+
+/** Nhận giờ chuông từ AlarmManager. */
+class AlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Scheduler.ACTION_RING) return
+        val app = context.applicationContext
+        val bellId = intent.getLongExtra(Scheduler.EXTRA_BELL_ID, Long.MIN_VALUE)
+        val at = intent.getLongExtra(Scheduler.EXTRA_AT, System.currentTimeMillis())
+        if (bellId == Long.MIN_VALUE) {
+            Scheduler.rescheduleAsync(app, Scheduler.Mode.PLAIN)
+            return
+        }
+        // Bật dịch vụ phát chuông ngay, trong lúc Android còn cho phép.
+        val svc = Intent(app, RingService::class.java)
+            .setAction(RingService.ACTION_RING)
+            .putExtra(Scheduler.EXTRA_BELL_ID, bellId)
+            .putExtra(Scheduler.EXTRA_AT, at)
+        try {
+            ContextCompat.startForegroundService(app, svc)
+        } catch (e: Exception) {
+            RingService.recordFailure(app, bellId, at, "Máy không cho app bật chuông (${e.javaClass.simpleName})")
+        }
+        val pending = goAsync()
+        Scheduler.scope.launch {
+            try {
+                if (bellId == Scheduler.TEST_BELL_ID) vn.chuongthien.app.data.Prefs(app).testAt = 0
+                Scheduler.onFired(app, at)
+                Checks.dailyCheck(app)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}
+
+/** Khởi động máy, cập nhật app, đổi giờ: hẹn lại chuông và ghi chuông đã lỡ. */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext
+        val pending = goAsync()
+        Scheduler.scope.launch {
+            try {
+                Scheduler.reschedule(app, Scheduler.Mode.SYSTEM)
+                if (intent.action == Intent.ACTION_BOOT_COMPLETED) Checks.dailyCheck(app)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+}
