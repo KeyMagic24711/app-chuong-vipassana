@@ -49,7 +49,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
 
     Scaffold(
         topBar = { TopBar("Lịch khóa thiền", openDrawer, onHome = onHome) },
-        floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("+ Thêm lịch khai giảng") } },
+        floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("+ Thêm lịch mới") } },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             TabRow(selectedTabIndex = tab) {
@@ -79,7 +79,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                 val rest = shown.filter { it.state != Courses.RUNNING }
                 if (shown.isEmpty()) item(key = "empty") {
                     Text(
-                        if (tab == 0) "Chưa có lịch khai giảng nào. Bấm Thêm lịch khai giảng để chọn khóa thiền và ngày khai giảng."
+                        if (tab == 0) "Chưa có lịch khai giảng nào. Bấm Thêm lịch mới để chọn khóa thiền và ngày khai giảng."
                         else "Chưa có khóa nào đã qua.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp),
                     )
@@ -231,7 +231,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     var pickProg by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { TopBar(if (runId > 0) "Sửa lịch khai giảng" else "Thêm lịch khai giảng", onBack = onBack) }) { pad ->
+    Scaffold(topBar = { TopBar(if (runId > 0) "Sửa lịch khóa thiền" else "Thêm lịch mới", onBack = onBack) }) { pad ->
         if (!loaded) return@Scaffold
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
