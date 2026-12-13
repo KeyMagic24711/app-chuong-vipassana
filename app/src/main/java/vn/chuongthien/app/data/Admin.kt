@@ -44,15 +44,29 @@ object Admin {
             .replace(Regex("\\p{M}+"), "").replace('đ', 'd').replace('Đ', 'D')
             .uppercase().replace(Regex("\\s+"), " ").trim() == "XAC NHAN"
 
-    /** Mật khẩu đang dùng (để Quản trị bấm Hiện). null: đang dùng mật khẩu mặc định của bản cài hoặc không giải mã được. */
+    /** Mật khẩu đang dùng (để Quản trị bấm Hiện). null: không giải mã được. */
     fun reveal(ctx: Context): String? {
+        if (Prefs(ctx).adminHash.isEmpty()) return defaultPw()
         val enc = Prefs(ctx).adminSecret
-        if (enc.isEmpty() || Prefs(ctx).adminHash.isEmpty()) return null
+        if (enc.isEmpty()) return null
         return try {
             val p = enc.split(":")
             val c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
             c.init(javax.crypto.Cipher.DECRYPT_MODE, secretKey(), javax.crypto.spec.GCMParameterSpec(128, Base64.decode(p[0], Base64.NO_WRAP)))
             String(c.doFinal(Base64.decode(p[1], Base64.NO_WRAP)), Charsets.UTF_8)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** Mật khẩu mặc định của bản cài (null nếu bản dựng không kèm). */
+    private fun defaultPw(): String? {
+        val seen = BuildConfig.ADMIN_DEFAULT_SEEN
+        if (seen.isEmpty()) return null
+        return try {
+            val b = Base64.decode(seen, Base64.NO_WRAP)
+            val mask = "VipassanaBell".toByteArray(Charsets.UTF_8)
+            String(ByteArray(b.size) { (b[it].toInt() xor mask[it % mask.size].toInt()).toByte() }, Charsets.UTF_8)
         } catch (e: Exception) {
             null
         }

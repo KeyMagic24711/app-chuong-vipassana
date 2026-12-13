@@ -16,6 +16,18 @@ val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
  * Mật khẩu quản trị mặc định lấy từ secret ADMIN_DEFAULT_PASSWORD lúc dựng, chỉ cất vào app dạng băm một chiều
  * (PBKDF2, muối ngẫu nhiên). Không có secret thì để trống: app hỏi đặt mật khẩu lần đầu cần dùng.
  */
+/**
+ * Mật khẩu mặc định ở dạng xáo trộn nhẹ để Quản trị bấm Hiện xem được (danh sách sửa mã, mục 12: anh đã đồng ý
+ * rằng người rành kỹ thuật mở file APK vẫn có thể lấy được). Không có secret thì để trống.
+ */
+fun adminDefaultSeen(): String {
+    val pw = System.getenv("ADMIN_DEFAULT_PASSWORD")?.trimEnd('\r', '\n')
+    if (pw.isNullOrEmpty()) return ""
+    val b = pw.toByteArray(Charsets.UTF_8)
+    val mask = "VipassanaBell".toByteArray(Charsets.UTF_8)
+    return Base64.getEncoder().encodeToString(ByteArray(b.size) { (b[it].toInt() xor mask[it % mask.size].toInt()).toByte() })
+}
+
 fun adminDefaultHash(): String {
     val pw = System.getenv("ADMIN_DEFAULT_PASSWORD")?.trimEnd('\r', '\n')
     if (pw.isNullOrEmpty()) return ""
@@ -38,6 +50,7 @@ android {
         versionCode = buildNumber
         versionName = "0.1.$buildNumber"
         buildConfigField("String", "ADMIN_DEFAULT_HASH", "\"${adminDefaultHash()}\"")
+        buildConfigField("String", "ADMIN_DEFAULT_SEEN", "\"${adminDefaultSeen()}\"")
     }
 
     signingConfigs {

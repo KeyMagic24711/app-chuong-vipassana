@@ -1,5 +1,7 @@
 package vn.chuongthien.app
 
+import vn.chuongthien.app.data.Prefs
+
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,6 +13,7 @@ import vn.chuongthien.app.alarm.Scheduler
 class App : Application() {
     override fun onCreate() {
         super.onCreate()
+        Prefs(this).initExternalOnly(isUpgrade())
         createChannels(this)
         val app = this
         Scheduler.scope.launch {
@@ -18,6 +21,12 @@ class App : Application() {
             Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
         }
     }
+
+    /** Cài đè lên bản cũ (không phải cài mới). */
+    private fun isUpgrade(): Boolean = try {
+        val pi = packageManager.getPackageInfo(packageName, 0)
+        pi.lastUpdateTime > pi.firstInstallTime
+    } catch (_: Exception) { false }
 
     companion object {
         const val CH_RING = "chuong_keu"

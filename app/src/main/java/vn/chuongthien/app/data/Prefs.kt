@@ -13,8 +13,16 @@ class Prefs(ctx: Context) {
 
     /** Bật: chỉ phát qua dây cắm / Bluetooth; không nối gì thì phát loa điện thoại. */
     var externalOnly: Boolean
-        get() = sp.getBoolean("externalOnly", true)
+        get() = sp.getBoolean("externalOnly", false)
         set(v) = sp.edit().putBoolean("externalOnly", v).apply()
+
+    /**
+     * Công tắc Tắt loa ngoài: cài mới mặc định tắt như mockup; cài đè lên bản cũ thì giữ như cũ
+     * (bản cũ mặc định "chỉ phát qua tai nghe, Bluetooth", tức công tắc này bật).
+     */
+    fun initExternalOnly(upgrade: Boolean) {
+        if (!sp.contains("externalOnly")) sp.edit().putBoolean("externalOnly", upgrade).apply()
+    }
 
     var volumePct: Int
         get() = sp.getInt("volumePct", 80)

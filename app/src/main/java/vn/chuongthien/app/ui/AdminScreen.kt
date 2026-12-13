@@ -57,7 +57,7 @@ fun AdminScreen(onBack: () -> Unit) {
                     when {
                         !has -> "Chưa có mật khẩu"
                         show && current != null -> current
-                        show -> "Mật khẩu mặc định của bản cài"
+                        show -> "Không đọc được"
                         else -> "••••••"
                     },
                     Modifier.weight(1f),
@@ -69,7 +69,7 @@ fun AdminScreen(onBack: () -> Unit) {
             }
             Mut(
                 if (show && has && current == null)
-                    "Máy đang dùng mật khẩu mặc định đi kèm bản cài, app chỉ giữ dạng đã mã hóa một chiều nên không hiện được. Đặt mật khẩu mới bên dưới thì lần sau bấm Hiện sẽ xem được."
+                    "Máy này không đọc lại được mật khẩu đã lưu. Mật khẩu vẫn dùng được; muốn xem lại thì đặt mật khẩu mới bên dưới."
                 else "Bấm Hiện để xem mật khẩu đang dùng, phòng khi quên.",
                 size = 12f,
             )
