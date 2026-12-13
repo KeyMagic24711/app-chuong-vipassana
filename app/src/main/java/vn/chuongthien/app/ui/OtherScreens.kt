@@ -119,7 +119,7 @@ fun RingtonesScreen(openDrawer: () -> Unit, onHome: (() -> Unit)? = null) {
             ExtendedFloatingActionButton(
                 onClick = { picker.launch(arrayOf("audio/*")) },
                 icon = { Icon(Icons.Filled.Add, null) },
-                text = { Text("Thêm nhạc") },
+                text = { Text("Thêm nhạc chuông") },
             )
         },
     ) { pad ->
