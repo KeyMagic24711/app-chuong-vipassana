@@ -124,9 +124,19 @@ def them_khoa():
     except RuntimeError: tap_fab()
     shot_scroll("09-them-lich-co-khoa", 2)
     sh("input swipe 540 600 540 1800 300"); time.sleep(1)
+    try:
+        tap("ngày · Khóa thiền", contains=True); shot("27-chon-chuong-trinh-khoa"); back()
+    except Exception as e: log("không mở được hộp chọn chương trình", e)
+    try:
+        tap(r"(Thứ|Chủ nhật).*\d{4}", regex=True); shot("28-chon-ngay-khai-giang"); back()
+    except Exception as e: log("không mở được lịch chọn ngày", e)
+    sh("input swipe 540 600 540 1800 300"); time.sleep(1)
     scroll_to("Lưu"); tap("Lưu"); time.sleep(2)
     open(DONE_FLAG, "w").write("1")
     shot("08b-lich-khai-giang-sap-toi")
+    try:
+        tap("10 ngày", contains=True); shot_scroll("29-sua-lich-khai-giang", 2); back()
+    except Exception as e: log("không mở được Sửa lịch khai giảng", e)
     menu("Hôm nay"); shot_scroll("01b-hom-nay-truoc-khai-giang", 2)
 
 @step
@@ -146,8 +156,25 @@ def khoa_dang_chay():
     launch(); menu("Hôm nay"); shot_scroll("01c-hom-nay-khoa-dang-chay", 3)
     menu("Lịch khai giảng"); shot("08c-lich-khai-giang-dang-dien-ra")
     tap("Đổi ngày đang ở"); shot("25-doi-ngay-dang-o"); back()
+    sh("cmd statusbar expand-notifications"); time.sleep(2); shot("32b-thong-bao-khoa-dang-chay"); sh("cmd statusbar collapse"); time.sleep(1)
     launch(); menu("Lịch khai giảng")
     tap("Dừng khóa"); shot("26-dung-khoa"); back()
+
+@step
+def mat_khau_va_doi_ten():
+    launch(); menu("Chương trình chuông"); tap("10 ngày", contains=True)
+    tap("Tùy chọn chương trình"); tap("Đổi tên chương trình"); shot("30-hoi-mat-khau"); back(); back()
+
+@step
+def cai_dat_mo_rong():
+    launch(); menu("Hôm nay"); tap(r"^\d{1,2}:\d{2}$", regex=True)
+    scroll_to("Cài đặt mở rộng"); tap("Cài đặt mở rộng"); time.sleep(1)
+    shot_scroll("31-cai-dat-mo-rong", 4)
+
+@step
+def thong_bao():
+    sh("cmd statusbar expand-notifications"); time.sleep(2); shot("32-thong-bao")
+    sh("cmd statusbar collapse"); time.sleep(1)
 
 @step
 def chuong_keu_va_lich_su():
