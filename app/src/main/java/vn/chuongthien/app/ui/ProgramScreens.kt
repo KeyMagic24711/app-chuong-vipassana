@@ -1,25 +1,26 @@
 package vn.chuongthien.app.ui
 
 import android.content.Context
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -101,9 +102,9 @@ object ProgramOps {
         done(ctx)
     }
 
-    suspend fun duplicate(ctx: Context, p: Program): Long {
+    suspend fun duplicate(ctx: Context, p: Program, name: String = p.name + " (bản sao)"): Long {
         val db = AppDb.get(ctx)
-        val id = db.programs().insert(p.copy(id = 0, name = p.name + " (bản sao)", createdAt = System.currentTimeMillis()))
+        val id = db.programs().insert(p.copy(id = 0, name = name.ifBlank { p.name + " (bản sao)" }, createdAt = System.currentTimeMillis()))
         db.bells().insertAll(db.bells().program(p.id).map { it.copy(id = 0, programId = id) })
         done(ctx)
         return id
@@ -159,6 +160,64 @@ private fun dayLine(bells: List<Bell>): String =
     if (bells.isEmpty()) "Chưa có chuông"
     else "${bells.size} chuông · ${bells.first().hhmm()} – ${bells.last().hhmm()}"
 
+private const val COURSE_REASON = "Sửa chương trình khóa thiền cần mật khẩu quản trị."
+
+/** Đầu màn một ngày: nút quay lại, hai dòng tiêu đề ở giữa, nhà, ⋮. */
+@Composable
+private fun DayHead(t1: String, t2: String, onBack: () -> Unit, onMore: () -> Unit) {
+    val goHome = LocalGoHome.current
+    Row(
+        Modifier.fillMaxWidth().background(Tok.bg).statusBarsPadding().heightIn(min = 56.dp).padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onBack) { Icon(Ic.Back, "Quay lại", tint = Tok.accent) }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(t1, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Tok.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(t2, fontSize = 12.5.sp, color = Tok.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (goHome != null) IconButton(onClick = goHome) { Icon(Ic.Home, "Về Hôm nay", tint = Tok.accent) }
+        IconButton(onClick = onMore) { Icon(Ic.More, "Tùy chọn", tint = Tok.accent) }
+    }
+}
+
+/** Thẻ một dòng có mũi tên ›; giữ lâu mở menu nhỏ nếu có. */
+@Composable
+private fun ChevCard(
+    title: String,
+    sub: String,
+    onClick: () -> Unit,
+    badges: @Composable RowScope.() -> Unit = {},
+    leading: (@Composable () -> Unit)? = null,
+    menu: List<Pair<String, () -> Unit>> = emptyList(),
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier.fillMaxWidth().clip(R14).background(Tok.card).border(1.dp, Tok.line, R14)
+                .clickableLong(onClick, if (menu.isEmpty()) null else ({ open = true }))
+                .padding(start = 14.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (leading != null) leading()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = Tok.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (sub.isNotEmpty()) Text(sub, fontSize = 13.sp, color = Tok.ink2)
+            }
+            badges()
+            Icon(Ic.Chev, null, Modifier.size(18.dp), tint = Tok.ink3)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Tok.bg, shape = R12) {
+            menu.forEachIndexed { i, (label, act) ->
+                DropdownMenuItem(
+                    text = { Text(label, fontSize = 15.sp, color = if (i == menu.lastIndex && menu.size > 1) Tok.danger else Tok.ink) },
+                    onClick = { open = false; act() },
+                )
+            }
+        }
+    }
+}
+
 /** Màn "Chương trình chuông": danh sách các chương trình. */
 @Composable
 fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () -> Unit) {
@@ -170,61 +229,37 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
     val defaultId = remember(resume, programs) { Prefs(ctx).defaultProgramId }
 
     Scaffold(
+        containerColor = Tok.bg,
         topBar = { TopBar("Chương trình chuông", openDrawer) },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onCreate, icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Tạo chương trình") })
-        },
+        floatingActionButton = { LabelFab("Tạo chương trình", onCreate) },
     ) { pad ->
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                Text(
-                    "Mỗi chương trình là cách xếp chuông theo từng ngày của một khóa thiền. " +
-                        "Chế độ mặc định là một ngày, lặp lại mỗi ngày khi không có khóa nào.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Mut("Mỗi chương trình là một bộ giờ chuông xếp theo ngày. Chế độ mặc định là chương trình áp dụng khi không có khóa thiền nào được cài.")
             }
             items(programs, key = { it.id }) { p ->
                 val mine = bells.filter { it.programId == p.id }
-                val perDay = (0 until p.dayCount).map { d -> mine.count { it.day == d } }
                 val sub = if (p.isCourse) {
+                    val perDay = (0 until p.dayCount).map { d -> mine.count { it.day == d } }
                     val lo = perDay.minOrNull() ?: 0
                     val hi = perDay.maxOrNull() ?: 0
                     "${p.dayCount} ngày · " + (if (lo == hi) "$lo" else "$lo–$hi") + " chuông mỗi ngày"
                 } else "1 ngày, lặp hằng ngày · ${mine.size} chuông"
-                Card(
-                    Modifier.fillMaxWidth().clickable { onOpen(p.id) },
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(p.name, fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                            Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-                        }
-                        when {
-                            p.isCourse -> Tag("Khóa thiền", false)
-                            p.id == defaultId -> Tag("Chế độ mặc định", true)
-                        }
-                    }
-                }
+                ChevCard(p.name, sub, onClick = { onOpen(p.id) }, badges = {
+                    if (p.isCourse) MBadge("Khóa thiền")
+                    if (p.isShared) MBadge("Thiền chung")
+                    if (p.id == defaultId) MBadge("Chế độ mặc định", 1)
+                })
             }
         }
     }
 }
 
-@Composable
-private fun Tag(text: String, strong: Boolean) {
-    Surface(
-        color = if (strong) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = if (strong) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = MaterialTheme.shapes.small,
-    ) { Text(text, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)) }
-}
-
-/** Danh sách chuông của một ngày trong chương trình. */
+/** Danh sách chuông của một ngày trong chương trình, trình bày như Hôm nay. */
 @Composable
 private fun DayBells(
     programId: Long, day: Int, header: @Composable () -> Unit, pad: PaddingValues,
@@ -237,31 +272,23 @@ private fun DayBells(
     val scope = rememberCoroutineScope()
     val bells by remember(programId, day) { db.bells().observeDay(programId, day) }.collectAsState(initial = null)
     val ringtones by db.ringtones().observeAll().collectAsState(initial = emptyList())
+    val names = remember(ringtones) { ringtones.associate { it.id to it.name } }
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
 
     LazyColumn(
         Modifier.fillMaxSize().padding(pad),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item { header() }
         val list = bells
         if (list != null && list.isEmpty()) {
-            item {
-                Text(
-                    "Ngày này chưa có chuông nào. Bấm nút + để thêm chuông.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp),
-                )
-            }
+            item { Mut("Ngày này chưa có chuông nào. Bấm nút + để thêm chuông.", Modifier.padding(vertical = 24.dp)) }
         }
         items(list.orEmpty(), key = { it.id }) { b ->
-            BellCard(
-                b = b,
-                ringtoneName = ringtones.firstOrNull { it.id == b.ringtoneId }?.name ?: "1 tiếng chuông",
-                past = false,
-                onEdit = { onEdit(b.id) },
-                onDuplicate = { onDuplicate(b.id) },
-                onDelete = { deleteAsk = b },
+            BellRow(
+                time = b.hhmm(), name = b.name, sub = soundLabel(b, names), enabled = b.enabled,
+                onClick = { onEdit(b.id) },
                 onToggle = { on ->
                     guarded("Bật/tắt chuông trong chương trình khóa thiền cần mật khẩu quản trị.") {
                         scope.launch {
@@ -270,6 +297,7 @@ private fun DayBells(
                         }
                     }
                 },
+                menu = listOf("Sửa" to { onEdit(b.id) }, "Nhân bản" to { onDuplicate(b.id) }, "Xóa" to { deleteAsk = b }),
             )
         }
     }
@@ -287,8 +315,16 @@ private fun DayBells(
     GateDialog(gate)
 }
 
-/** Một chương trình: khóa thiền thì hiện danh sách ngày, chế độ mặc định thì hiện chuông của ngày duy nhất. */
-@OptIn(ExperimentalFoundationApi::class)
+/** Các việc trên một ngày của khóa thiền (menu giữ lâu và Tùy chọn của ngày dùng chung). */
+private class DayActs(
+    val setStart: (Int) -> Unit,
+    val insertBefore: (Int) -> Unit,
+    val insertAfter: (Int) -> Unit,
+    val rename: (Int) -> Unit,
+    val delete: (Int) -> Unit,
+)
+
+/** Một chương trình: khóa thiền thì hiện danh sách ngày, chương trình một ngày thì hiện chuông như Hôm nay. */
 @Composable
 fun ProgramScreen(
     programId: Long,
@@ -304,74 +340,103 @@ fun ProgramScreen(
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(initial = null)
     val bells by remember(programId) { db.bells().observeProgram(programId) }.collectAsState(initial = emptyList())
     var options by remember { mutableStateOf(false) }
-    var dayOptions by remember { mutableStateOf<Int?>(null) }
+    var renameDay by remember { mutableStateOf<Int?>(null) }
+    var deleteDay by remember { mutableStateOf<Int?>(null) }
     var defaultId by remember { mutableLongStateOf(Prefs(ctx).defaultProgramId) }
     val scope = rememberCoroutineScope()
+    val gate = rememberGate()
 
     val p = program
-    Scaffold(
-        topBar = {
-            TopBar(p?.name ?: "", onBack = onBack) {
-                IconButton(onClick = { options = true }) { Icon(Icons.Filled.MoreVert, "Tùy chọn chương trình") }
-            }
-        },
-        floatingActionButton = {
-            if (p != null && !p.isCourse) FloatingActionButton(onClick = { onAdd(p.id, 0) }) { Icon(Icons.Filled.Add, "Thêm chuông") }
-        },
-    ) { pad ->
-        if (p == null) return@Scaffold
-        if (!p.isCourse) {
-            DayBells(p.id, 0, header = { Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("1 ngày, lặp hằng ngày", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    if (p.id == defaultId) Tag("Chế độ mặc định", true)
+    val acts = remember(p) {
+        DayActs(
+            setStart = { d -> p?.let { pp -> gate.require(COURSE_REASON) { scope.launch { ProgramOps.setStartDay(ctx, pp, d) } } } },
+            insertBefore = { d -> p?.let { pp -> gate.require(COURSE_REASON) { scope.launch { ProgramOps.insertDay(ctx, pp, d) } } } },
+            insertAfter = { d -> p?.let { pp -> gate.require(COURSE_REASON) { scope.launch { ProgramOps.insertDay(ctx, pp, d + 1) } } } },
+            rename = { d -> renameDay = d },
+            delete = { d -> deleteDay = d },
+        )
+    }
+
+    if (p != null && !p.isCourse) {
+        val dayBells = bells.filter { it.day == 0 }
+        Scaffold(
+            containerColor = Tok.bg,
+            topBar = { DayHead(p.name, dayLine(dayBells), onBack) { options = true } },
+            floatingActionButton = { RoundFab({ onAdd(p.id, 0) }, "Thêm chuông") },
+        ) { pad ->
+            DayBells(p.id, 0, header = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Mut("1 ngày, lặp hằng ngày", Modifier.weight(1f))
+                    if (p.isShared) MBadge("Thiền chung")
+                    if (p.id == defaultId) MBadge("Chế độ mặc định", 1)
                 }
                 if (p.id != defaultId) {
-                    Text(
-                        "Chương trình này chưa chạy. Muốn dùng hằng ngày thì vào nút ⋮ chọn Đặt làm Chế độ mặc định.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-                    )
+                    Mut("Chương trình này chưa chạy. Muốn dùng hằng ngày thì bấm ⋮ rồi chọn Đặt làm Chế độ mặc định.", Modifier.padding(top = 6.dp))
                 }
-            } }, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate)
-        } else {
+            }, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate)
+        }
+    } else {
+        Scaffold(
+            containerColor = Tok.bg,
+            topBar = {
+                TopBar(p?.name ?: "", onBack = onBack) {
+                    IconButton(onClick = { options = true }) { Icon(Ic.More, "Tùy chọn chương trình") }
+                }
+            },
+        ) { pad ->
+            if (p == null) return@Scaffold
             LazyColumn(
                 Modifier.fillMaxSize().padding(pad),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("${p.dayCount} ngày", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                        Tag("Khóa thiền", false)
+                        Mut(
+                            if (p.dayCount == 1) "1 ngày, Ngày 0" else "${p.dayCount} ngày, từ Ngày ${p.firstNum} đến Ngày ${p.lastNum}",
+                            Modifier.weight(1f),
+                        )
+                        MBadge("Khóa thiền")
+                    }
+                }
+                item {
+                    val sl = p.label(p.start)
+                    MCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Ic.Flag, null, Modifier.size(16.dp), tint = Tok.gold)
+                            Text(
+                                "Ngày bắt đầu khóa: Ngày 0" + if (sl.isNotEmpty()) " · $sl" else "",
+                                fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Tok.ink,
+                            )
+                        }
+                        Mut("Là ngày khai giảng khi xếp lịch. Giữ lâu một ngày để chọn ngày khác.", size = 13f)
                     }
                 }
                 items((0 until p.dayCount).toList(), key = { it }) { d ->
-                    val dayBells = bells.filter { it.day == d }
                     val label = p.label(d)
-                    Card(
-                        Modifier.fillMaxWidth().combinedClickable(onClick = { onOpenDay(d) }, onLongClick = { dayOptions = d }),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    ) {
-                        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Ngày ${p.num(d)}", fontSize = 18.sp, fontWeight = FontWeight.Medium)
-                                Text(dayLine(dayBells), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-                            }
-                            if (label.isNotEmpty()) Tag(label, false)
-                        }
+                    val menu = buildList<Pair<String, () -> Unit>> {
+                        if (d != p.start) add("Đặt làm ngày bắt đầu khóa" to { acts.setStart(d) })
+                        add("Chèn ngày trước" to { acts.insertBefore(d) })
+                        add("Chèn ngày sau" to { acts.insertAfter(d) })
+                        add("Đổi tên ngày" to { acts.rename(d) })
+                        if (p.dayCount > 1) add("Xóa ngày" to { acts.delete(d) })
                     }
-                }
-                item { Column {
-                    OutlinedButton(onClick = { scope.launch { ProgramOps.addDay(ctx, p) } }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.Add, null)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Thêm ngày")
-                    }
-                    Text(
-                        "Chạm vào một ngày để xem và sửa chuông. Giữ lâu để đổi tên ngày, sao chép chuông sang ngày khác hoặc xóa ngày.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp),
+                    ChevCard(
+                        "Ngày ${p.num(d)}", dayLine(bells.filter { it.day == d }),
+                        onClick = { onOpenDay(d) },
+                        badges = {
+                            if (label.isNotEmpty()) MBadge(label)
+                            if (d == p.start) MBadge("Bắt đầu khóa", 1)
+                        },
+                        menu = menu,
                     )
-                } }
+                }
+                item {
+                    PBtn(
+                        "Thêm ngày", { gate.require(COURSE_REASON) { scope.launch { ProgramOps.addDay(ctx, p) } } },
+                        Modifier.fillMaxWidth().padding(top = 4.dp), kind = BK.OUT, icon = Ic.Plus,
+                    )
+                }
             }
         }
     }
@@ -380,20 +445,19 @@ fun ProgramScreen(
         ProgramOptions(
             p = p, isDefault = p.id == defaultId,
             onDismiss = { options = false },
-            onSetDefault = {
-                Prefs(ctx).defaultProgramId = p.id
-                defaultId = p.id
-                scope.launch { Scheduler.reschedule(ctx, Scheduler.Mode.EDITED) }
-            },
+            onDefaultChanged = { defaultId = Prefs(ctx).defaultProgramId },
             onDeleted = onBack,
             onDuplicated = onOpenProgram,
         )
     }
-    val d = dayOptions
-    if (d != null && p != null) DayOptions(p, d, onDismiss = { dayOptions = null })
+    if (p != null) {
+        renameDay?.let { d -> RenameDayDialog(p, d, gate) { renameDay = null } }
+        deleteDay?.let { d -> DeleteDayDialog(p, d, gate, onDismiss = { deleteDay = null }) }
+    }
+    GateDialog(gate)
 }
 
-/** Một ngày của khóa thiền. */
+/** Một ngày của khóa thiền: danh sách chuông như Hôm nay; ⋮ mở Tùy chọn của ngày. */
 @Composable
 fun ProgramDayScreen(
     programId: Long, day: Int, onBack: () -> Unit,
@@ -402,41 +466,61 @@ fun ProgramDayScreen(
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(initial = null)
+    val bells by remember(programId, day) { db.bells().observeDay(programId, day) }.collectAsState(initial = emptyList())
     var options by remember { mutableStateOf(false) }
+    var renameDay by remember { mutableStateOf<Int?>(null) }
+    var deleteDay by remember { mutableStateOf<Int?>(null) }
+    val scope = rememberCoroutineScope()
+    val gate = rememberGate()
     val p = program
+    val acts = remember(p) {
+        DayActs(
+            setStart = { d -> p?.let { pp -> gate.require(COURSE_REASON) { scope.launch { ProgramOps.setStartDay(ctx, pp, d) } } } },
+            insertBefore = { d -> p?.let { pp -> gate.require(COURSE_REASON) { scope.launch { ProgramOps.insertDay(ctx, pp, d) } } } },
+            insertAfter = { d -> p?.let { pp -> gate.require(COURSE_REASON) { scope.launch { ProgramOps.insertDay(ctx, pp, d + 1) } } } },
+            rename = { d -> renameDay = d },
+            delete = { d -> deleteDay = d },
+        )
+    }
     Scaffold(
-        topBar = {
-            TopBar("Ngày ${p?.num(day) ?: day} · ${p?.name ?: ""}", onBack = onBack) {
-                IconButton(onClick = { options = true }) { Icon(Icons.Filled.MoreVert, "Tùy chọn của ngày") }
-            }
-        },
-        floatingActionButton = { FloatingActionButton(onClick = { onAdd(programId, day) }) { Icon(Icons.Filled.Add, "Thêm chuông") } },
+        containerColor = Tok.bg,
+        topBar = { DayHead("Ngày ${p?.num(day) ?: day} · ${p?.name ?: ""}", dayLine(bells), onBack) { options = true } },
+        floatingActionButton = { RoundFab({ onAdd(programId, day) }, "Thêm chuông") },
     ) { pad ->
         if (p == null) return@Scaffold
         if (day >= p.dayCount) { LaunchedEffect(Unit) { onBack() }; return@Scaffold }
         DayBells(programId, day, header = {
             val label = p.label(day)
-            if (label.isNotEmpty()) Text(label, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Medium)
+            if (label.isNotEmpty() || day == p.start) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (label.isNotEmpty()) MBadge(label)
+                    if (day == p.start) MBadge("Bắt đầu khóa", 1)
+                }
+            }
         }, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate, isCourse = p.isCourse)
     }
-    if (options && p != null) DayOptions(p, day, onDismiss = { options = false }, onDeleted = onBack)
+    if (p != null) {
+        if (options) DayOptions(p, day, acts, onDismiss = { options = false })
+        renameDay?.let { d -> RenameDayDialog(p, d, gate) { renameDay = null } }
+        deleteDay?.let { d -> DeleteDayDialog(p, d, gate, onDismiss = { deleteDay = null }, onDeleted = onBack) }
+    }
+    GateDialog(gate)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProgramOptions(
     p: Program, isDefault: Boolean, onDismiss: () -> Unit,
-    onSetDefault: () -> Unit, onDeleted: () -> Unit, onDuplicated: (Long) -> Unit,
+    onDefaultChanged: () -> Unit, onDeleted: () -> Unit, onDuplicated: (Long) -> Unit,
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var info by remember { mutableStateOf<String?>(null) }
     var rename by remember { mutableStateOf(false) }
-    var askDelete by remember { mutableStateOf(false) }
+    var dup by remember { mutableStateOf(false) }
+    var askDelete by remember { mutableStateOf<List<Courses.Info>?>(null) }
     val gate = rememberGate()
-    fun guarded(action: () -> Unit) =
-        if (p.isCourse) gate.require("Sửa chương trình khóa thiền cần mật khẩu quản trị.", action) else action()
-    /** Chương trình đang có trong Lịch khóa thiền thì không cho xóa hay bỏ khóa thiền. */
+    fun guarded(action: () -> Unit) = if (p.isCourse) gate.require(COURSE_REASON, action) else action()
+    /** Chương trình đang có trong Lịch khóa thiền thì không cho bỏ khóa thiền. */
     fun unlessScheduled(what: String, action: () -> Unit) {
         scope.launch {
             val i = Courses.inSchedule(ctx, p.id)
@@ -444,51 +528,51 @@ private fun ProgramOptions(
             else action()
         }
     }
+    fun setDefault(on: Boolean) {
+        scope.launch {
+            ProgramOps.setDefault(ctx, if (on) p else null)
+            onDefaultChanged()
+        }
+        onDismiss()
+    }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(bottom = 24.dp)) {
-            Text("Tùy chọn chương trình", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 24.dp))
-            Text(p.name, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
-            ListItem(
-                headlineContent = { Text("Khóa thiền") },
-                supportingContent = { Text("Chạy theo Lịch khóa thiền; khi khóa đang chạy, mọi thay đổi phải xác nhận 2 lần") },
-                trailingContent = {
-                    Switch(checked = p.isCourse, onCheckedChange = { on ->
+    MSheet(onDismiss) {
+        H3("Tùy chọn chương trình")
+        Mut(p.name + if (isDefault) " · đang là Chế độ mặc định" else "")
+        Column {
+            LRow(
+                "Khóa thiền", "Chạy theo Lịch khóa thiền; khi khóa đang chạy, mỗi thay đổi phải xác nhận 2 lần",
+                trailing = {
+                    MSwitch(p.isCourse, { on ->
                         when {
-                            !on && p.dayCount > 1 -> info = "Chương trình nhiều ngày phải là khóa thiền. Chế độ mặc định chỉ có một ngày, lặp lại mỗi ngày."
-                            on && isDefault -> info = "Chương trình này đang là Chế độ mặc định nên không đổi thành khóa thiền được. Đặt chương trình khác làm Chế độ mặc định trước."
+                            !on && p.dayCount > 1 -> info = "Chương trình nhiều ngày phải là khóa thiền. Chương trình không phải khóa thiền chỉ có một ngày, lặp lại mỗi ngày."
+                            on && isDefault -> info = "Chương trình này đang là Chế độ mặc định nên không đổi thành khóa thiền được. Bỏ Chế độ mặc định trước."
                             !on -> unlessScheduled("bỏ khóa thiền") { guarded { scope.launch { ProgramOps.setCourse(ctx, p, false) } } }
                             else -> scope.launch { ProgramOps.setCourse(ctx, p, true) }
                         }
                     })
                 },
             )
-            if (!p.isCourse) {
-                ListItem(
-                    headlineContent = { Text(if (isDefault) "Đang là Chế độ mặc định" else "Đặt làm Chế độ mặc định") },
-                    supportingContent = { Text("Chạy lặp mỗi ngày khi không có khóa nào") },
-                    modifier = if (isDefault) Modifier else Modifier.clickable { onSetDefault(); onDismiss() },
-                )
+            if (isDefault) {
+                LRow("Đang là Chế độ mặc định", "Chạy lặp mỗi ngày khi không có khóa nào", trailing = { MBadge("Mặc định", 1) })
+                LRow("Bỏ Chế độ mặc định", "Khi không có khóa thiền nào chạy, sẽ không có chuông nào kêu", onClick = { setDefault(false) })
+            } else {
+                LRow("Đặt làm Chế độ mặc định", "Chạy lặp mỗi ngày khi không có khóa nào", onClick = {
+                    if (p.isCourse) info = "Chương trình Khóa thiền không đặt làm Chế độ mặc định được. Chọn một chương trình một ngày, hoặc tắt Khóa thiền nếu chương trình này chỉ có một ngày."
+                    else setDefault(true)
+                })
             }
-            ListItem(headlineContent = { Text("Đổi tên chương trình") }, modifier = Modifier.clickable { guarded { rename = true } })
-            ListItem(
-                headlineContent = { Text("Nhân bản chương trình") },
-                supportingContent = { Text("Tạo bản sao để sửa thành chương trình khác") },
-                modifier = Modifier.clickable {
-                    scope.launch {
-                        val id = ProgramOps.duplicate(ctx, p)
-                        onDismiss()
-                        onDuplicated(id)
-                    }
-                },
-            )
-            ListItem(
-                headlineContent = { Text("Xóa chương trình", color = MaterialTheme.colorScheme.error) },
-                modifier = Modifier.clickable {
-                    if (isDefault) info = "Chương trình này đang là Chế độ mặc định nên không xóa được. Đặt chương trình khác làm Chế độ mặc định trước."
-                    else unlessScheduled("xóa") { guarded { askDelete = true } }
-                },
-            )
+            LRow("Đổi tên chương trình", onClick = { guarded { rename = true } })
+            LRow("Nhân bản chương trình", "Tạo bản sao để sửa thành chương trình khác", onClick = { dup = true })
+            LRow("Xóa chương trình", titleColor = Tok.danger, divider = false, onClick = {
+                if (isDefault) info = "Chương trình này đang là Chế độ mặc định nên không xóa được. Bỏ Chế độ mặc định hoặc đặt chương trình khác làm Chế độ mặc định trước."
+                else scope.launch {
+                    val mine = Courses.list(ctx).filter { it.run.programId == p.id && it.state != Courses.DONE }
+                    val run = mine.firstOrNull { it.state == Courses.RUNNING }
+                    if (run != null) info = "Chương trình này đang chạy (khóa ${Courses.dm(run.first)} đến ${Courses.dm(run.last)}) nên không xóa được. Dừng khóa trước trong Lịch khóa thiền."
+                    else guarded { askDelete = mine }
+                }
+            })
         }
     }
 
@@ -500,271 +584,287 @@ private fun ProgramOptions(
             onDismiss = { rename = false },
         ) { scope.launch { ProgramOps.rename(ctx, p, it) }; rename = false }
     }
-    if (askDelete) {
-        AlertDialog(
-            onDismissRequest = { askDelete = false },
-            title = { Text("Xóa chương trình ${p.name}?") },
-            text = { Text("Toàn bộ ngày và chuông của chương trình này sẽ bị xóa, không lấy lại được.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    askDelete = false
+    if (dup) {
+        var name by remember { mutableStateOf(p.name + " (bản sao)") }
+        MDialog(
+            onDismiss = { dup = false },
+            title = "Nhân bản chương trình",
+            buttons = {
+                PBtn("Hủy", { dup = false }, kind = BK.GHOST)
+                PBtn("Tạo bản sao", {
+                    dup = false
                     scope.launch {
+                        val id = ProgramOps.duplicate(ctx, p, name.trim())
+                        onDismiss()
+                        onDuplicated(id)
+                    }
+                }, enabled = name.isNotBlank())
+            },
+        ) {
+            Mut("Tạo bản sao của ${p.name}, gồm ${p.dayCount} ngày và toàn bộ chuông.")
+            MField("Tên bản sao") { MText(name, { name = it }) }
+        }
+    }
+    askDelete?.let { runs ->
+        MDialog(
+            onDismiss = { askDelete = null },
+            title = "Xóa chương trình ${p.name}?",
+            buttons = {
+                PBtn("Không xóa", { askDelete = null }, kind = BK.GHOST)
+                PBtn("Xóa chương trình", {
+                    askDelete = null
+                    scope.launch {
+                        runs.forEach { Courses.delete(ctx, it.run) }
                         ProgramOps.delete(ctx, p)
                         onDismiss()
                         onDeleted()
                     }
-                }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
+                }, kind = BK.DANGER)
             },
-            dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Không xóa") } },
-        )
+        ) {
+            Mut("Xóa luôn ${p.dayCount} ngày và toàn bộ chuông trong chương trình. Không lấy lại được, trừ khi nhập lại file sao lưu.")
+            if (runs.isNotEmpty()) {
+                val list = runs.joinToString(", ") { "${Courses.dm(it.first)} → ${Courses.dm(it.last)}" }
+                WarnCard("Chương trình này đang có ${runs.size} lịch ($list). " + if (runs.size == 1) "Lịch đó sẽ bị xóa theo." else "Các lịch đó sẽ bị xóa theo.")
+            }
+        }
     }
 }
 
-/** Tùy chọn của một ngày: đổi tên, sao chép chuông sang ngày khác, xóa ngày. */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+/** Tùy chọn của một ngày: tên ngày, ngày bắt đầu khóa, chèn ngày, sao chép chuông sang ngày khác, xóa ngày. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DayOptions(p: Program, day: Int, onDismiss: () -> Unit, onDeleted: () -> Unit = {}) {
+private fun DayOptions(p: Program, day: Int, acts: DayActs, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var label by remember { mutableStateOf(p.label(day)) }
     val targets = remember { mutableStateListOf<Int>() }
-    var askDelete by remember { mutableStateOf(false) }
     val gate = rememberGate()
-    val reason = "Sửa chương trình khóa thiền cần mật khẩu quản trị."
+    val n = p.num(day)
 
     fun saveLabel() {
-        if (label.trim() != p.label(day)) scope.launch { ProgramOps.renameDay(ctx, p, day, label) }
+        if (label.trim() != p.label(day)) gate.require(COURSE_REASON) { scope.launch { ProgramOps.renameDay(ctx, p, day, label) } }
     }
+    fun close() { saveLabel(); onDismiss() }
 
-    AlertDialog(
-        onDismissRequest = { saveLabel(); onDismiss() },
-        title = {
-            Column {
-                Text("Tùy chọn của ngày")
-                Text("Ngày ${p.num(day)} · ${p.name}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = label, onValueChange = { label = it },
-                    label = { Text("Tên ngày") }, placeholder = { Text("Ví dụ: Ngày Vipassana") },
-                    singleLine = true, modifier = Modifier.fillMaxWidth(),
+    MDialog(
+        onDismiss = { close() },
+        title = "Tùy chọn của ngày",
+        buttons = {
+            if (p.dayCount > 1) {
+                Text(
+                    "Xóa ngày này", Modifier.weight(1f).clickable { onDismiss(); acts.delete(day) }.padding(vertical = 8.dp),
+                    color = Tok.danger, fontSize = 14.sp, fontWeight = FontWeight.Medium,
                 )
-                if (p.dayCount > 1) {
-                    Text("Sao chép chuông của Ngày ${p.num(day)} sang", fontWeight = FontWeight.Medium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (0 until p.dayCount).filter { it != day }.forEach { d ->
-                            FilterChip(
-                                selected = d in targets,
-                                onClick = { if (d in targets) targets.remove(d) else targets.add(d) },
-                                label = { Text("Ngày ${p.num(d)}") },
-                            )
-                        }
-                    }
-                    Text(
-                        "Chuông cũ của các ngày được chọn sẽ được thay bằng chuông của Ngày ${p.num(day)}.",
-                        fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    TextButton(onClick = { askDelete = true }) { Text("Xóa ngày này", color = MaterialTheme.colorScheme.error) }
-                }
             }
-        },
-        confirmButton = {
             if (targets.isNotEmpty()) {
-                TextButton(onClick = {
+                PBtn("Sao chép sang ${targets.size} ngày", {
                     saveLabel()
                     val t = targets.toList()
-                    gate.require(reason) {
+                    gate.require(COURSE_REASON) {
                         scope.launch { ProgramOps.copyDay(ctx, p, day, t) }
                         onDismiss()
                     }
-                }) { Text("Sao chép sang ${targets.size} ngày") }
-            }
+                }, size = 1)
+            } else PBtn("Đóng", { close() }, kind = BK.GHOST, size = 1)
         },
-        dismissButton = { TextButton(onClick = { saveLabel(); onDismiss() }) { Text("Đóng") } },
-    )
-
-    if (askDelete) {
-        val last = day == p.dayCount - 1
-        AlertDialog(
-            onDismissRequest = { askDelete = false },
-            title = { Text("Xóa Ngày ${p.num(day)}?") },
-            text = {
-                Text(
-                    "Các chuông của Ngày ${p.num(day)} sẽ bị xóa." +
-                        if (last) "" else " Các ngày sau lùi lên một số: Ngày ${p.num(day + 1)} thành Ngày ${p.num(day)}, và cứ thế."
+    ) {
+        Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Mut("Ngày $n · ${p.name}")
+            MText(label, { label = it }, placeholder = "Tên ngày")
+            Column {
+                if (day != p.start) {
+                    LRow(
+                        "Đặt làm ngày bắt đầu khóa",
+                        "Ngày này thành Ngày 0 (ngày khai giảng khi xếp lịch); các ngày đứng trước đánh số âm: Ngày -1, Ngày -2",
+                        leading = { Icon(Ic.Flag, null, Modifier.size(16.dp), tint = Tok.accent) },
+                        onClick = { close(); acts.setStart(day) },
+                    )
+                }
+                LRow(
+                    "Chèn ngày trước", "Thêm một ngày trống trước Ngày $n; các ngày sau tự đánh số lại",
+                    leading = { Icon(Ic.Plus, null, Modifier.size(16.dp), tint = Tok.accent) },
+                    onClick = { close(); acts.insertBefore(day) },
                 )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    askDelete = false
-                    gate.require(reason) {
-                        scope.launch { ProgramOps.deleteDay(ctx, p, day) }
-                        onDismiss()
-                        onDeleted()
+                LRow(
+                    "Chèn ngày sau", "Thêm một ngày trống sau Ngày $n",
+                    leading = { Icon(Ic.Plus, null, Modifier.size(16.dp), tint = Tok.accent) },
+                    onClick = { close(); acts.insertAfter(day) },
+                    divider = false,
+                )
+            }
+            if (p.dayCount > 1) {
+                Text("Sao chép chuông của Ngày $n sang", fontSize = 14.sp, color = Tok.ink)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (0 until p.dayCount).filter { it != day }.forEach { d ->
+                        MChip("Ngày ${p.num(d)}", d in targets, { if (d in targets) targets.remove(d) else targets.add(d) })
                     }
-                }) { Text("Xóa ngày", color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Không xóa") } },
-        )
+                }
+                Mut("Chuông cũ của các ngày được chọn sẽ được thay bằng chuông của Ngày $n.", size = 12.5f)
+            }
+        }
     }
     GateDialog(gate)
 }
 
 @Composable
+private fun RenameDayDialog(p: Program, day: Int, gate: Gate, onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var v by remember { mutableStateOf(p.label(day)) }
+    MDialog(
+        onDismiss = onDismiss,
+        title = "Đổi tên Ngày ${p.num(day)}",
+        buttons = {
+            PBtn("Hủy", onDismiss, kind = BK.GHOST)
+            PBtn("Lưu", {
+                onDismiss()
+                gate.require(COURSE_REASON) { scope.launch { ProgramOps.renameDay(ctx, p, day, v) } }
+            })
+        },
+    ) {
+        MField("Tên ngày") { MText(v, { v = it }, placeholder = "Ví dụ: Ngày Vipassana") }
+        Mut("Để trống nếu ngày này không cần tên riêng.", size = 12.5f)
+    }
+}
+
+@Composable
+private fun DeleteDayDialog(p: Program, day: Int, gate: Gate, onDismiss: () -> Unit, onDeleted: () -> Unit = {}) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val last = day == p.dayCount - 1
+    MDialog(
+        onDismiss = onDismiss,
+        title = "Xóa Ngày ${p.num(day)}?",
+        buttons = {
+            PBtn("Không xóa", onDismiss, kind = BK.GHOST)
+            PBtn("Xóa ngày", {
+                onDismiss()
+                gate.require(COURSE_REASON) {
+                    scope.launch { ProgramOps.deleteDay(ctx, p, day) }
+                    onDeleted()
+                }
+            }, kind = BK.DANGER)
+        },
+    ) {
+        Mut(
+            "Các chuông của Ngày ${p.num(day)} sẽ bị xóa." +
+                if (last) "" else " Các ngày sau tự đánh số lại."
+        )
+    }
+}
+
+@Composable
 fun InfoDialog(text: String, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        text = { Text(text) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Đã hiểu") } },
-    )
+    MDialog(onDismiss = onDismiss, title = "Chưa làm được", buttons = { PBtn("Đã hiểu", onDismiss) }) { Mut(text, size = 14.5f, color = Tok.ink) }
 }
 
 @Composable
 fun TextDialog(title: String, label: String, initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var v by remember { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { OutlinedTextField(value = v, onValueChange = { v = it }, label = { Text(label) }, singleLine = true) },
-        confirmButton = { TextButton(enabled = v.isNotBlank(), onClick = { onSave(v.trim()) }) { Text("Lưu") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } },
-    )
+    MDialog(
+        onDismiss = onDismiss,
+        title = title,
+        buttons = {
+            PBtn("Hủy", onDismiss, kind = BK.GHOST)
+            PBtn("Lưu", { onSave(v.trim()) }, enabled = v.isNotBlank())
+        },
+    ) { MField(label) { MText(v, { v = it }) } }
 }
 
-/** Màn "Tạo chương trình". */
+@Composable
+private fun li(t: String) = Text("•  $t", fontSize = 13.5.sp, lineHeight = 19.sp, color = Tok.ink)
+
+@Composable
+private fun hd(t: String) = Text(t, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = Tok.ink)
+
+/** Màn "Tạo chương trình": tên và hai ô tích Khóa thiền, Thiền chung (chỉ tích được một). */
 @Composable
 fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
     val ctx = LocalContext.current
-    val db = remember { AppDb.get(ctx) }
-    val programs by db.programs().observeAll().collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
 
     var name by remember { mutableStateOf("") }
     var nameError by remember { mutableStateOf(false) }
     var isCourse by remember { mutableStateOf(true) }
-    var days by remember { mutableIntStateOf(10) }
-    var copy by remember { mutableStateOf(false) }
-    var sourceId by remember { mutableLongStateOf(0L) }
-    var sourceDay by remember { mutableIntStateOf(0) }
-    var pickSource by remember { mutableStateOf(false) }
-    var pickDay by remember { mutableStateOf(false) }
+    var isShared by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var askBack by remember { mutableStateOf(false) }
 
-    val source = programs.firstOrNull { it.id == sourceId } ?: programs.firstOrNull()
-
-    fun create() {
-        if (name.isBlank()) { nameError = true; return }
+    fun create(after: (Long) -> Unit) {
+        if (name.isBlank()) { nameError = true; askBack = false; return }
         if (busy) return
         busy = true
         scope.launch {
-            val id = ProgramOps.create(ctx, name.trim(), isCourse, days, if (copy) source else null, sourceDay)
-            onCreated(id)
+            val id = ProgramOps.create(ctx, name.trim(), isCourse, 1, null, 0, isShared)
+            after(id)
         }
     }
+    val dirty = name.isNotBlank() && !busy
+    RegisterUnsaved(dirty = { name.isNotBlank() && !busy }, save = { done -> create { done() } })
+    val back: () -> Unit = { if (dirty) { askBack = true } else onBack() }
+    BackHandler { back() }
 
     Scaffold(
-        topBar = { TopBar("Tạo chương trình", onBack = onBack) { TextButton(onClick = { create() }) { Text("Tạo") } } },
+        containerColor = Tok.bg,
+        topBar = { TopBar("Tạo chương trình", onBack = back) },
     ) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
+            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            OutlinedTextField(
-                value = name, onValueChange = { name = it; nameError = false },
-                label = { Text("Tên chương trình") }, placeholder = { Text("Ví dụ: Khóa 3 ngày") },
-                isError = nameError, supportingText = { if (nameError) Text("Cần nhập tên chương trình") },
-                singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-
-            Text("Loại", fontWeight = FontWeight.Medium)
-            Choice(isCourse, "Khóa thiền", "Chạy theo Lịch khóa thiền; khi khóa đang chạy, mọi thay đổi phải xác nhận 2 lần") { isCourse = true }
-            Choice(!isCourse, "Chế độ mặc định", "Một ngày lặp lại mỗi ngày khi không có khóa nào") { isCourse = false }
-
-            if (isCourse) {
-                Text("Số ngày", fontWeight = FontWeight.Medium)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = { if (days > 1) days-- }) { Text("−", fontSize = 20.sp) }
-                    Text("$days", fontSize = 22.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 20.dp))
-                    OutlinedButton(onClick = { if (days < 60) days++ }) { Text("+", fontSize = 20.sp) }
-                    Spacer(Modifier.width(16.dp))
-                    Text(if (days == 1) "Ngày 0" else "Ngày 0 đến Ngày ${days - 1}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            MField("Tên chương trình") {
+                MText(name, { name = it; nameError = false }, placeholder = "Ví dụ: Khóa 3 ngày", error = nameError)
+                if (nameError) Text("Cần nhập tên chương trình", fontSize = 12.5.sp, color = Tok.danger, modifier = Modifier.padding(start = 2.dp))
             }
-
-            Text("Bắt đầu từ", fontWeight = FontWeight.Medium)
-            Choice(!copy, "Chương trình trống", "Tự thêm chuông cho từng ngày") { copy = false }
-            Choice(copy, "Sao chép từ chương trình có sẵn", "Lấy chuông có sẵn rồi sửa lại") {
-                copy = true
-                source?.let { if (isCourse && it.isCourse) days = it.dayCount }
-            }
-            if (copy && source != null) {
-                Box(Modifier.padding(start = 40.dp)) {
-                    OutlinedCard(Modifier.fillMaxWidth().clickable { pickSource = true }) {
-                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(source.name, Modifier.weight(1f))
-                            Icon(Icons.Filled.ArrowDropDown, null)
-                        }
+            CheckRow("Khóa thiền", "Tích ô này nếu chương trình dùng cho một khóa thiền.", isCourse, {
+                isCourse = !isCourse
+                if (isCourse) isShared = false
+            })
+            CheckRow("Thiền chung", "Tích ô này nếu chương trình dùng cho buổi thiền chung.", isShared, {
+                isShared = !isShared
+                if (isShared) isCourse = false
+            })
+            NoteBox {
+                when {
+                    isCourse -> {
+                        hd("Khi tích \"Khóa thiền\":")
+                        li("Chương trình chạy theo ngày: Ngày 0 là ngày khai giảng, rồi Ngày 1, Ngày 2…")
+                        li("Chỉ chạy khi được xếp vào Lịch khóa thiền. Ngoài thời gian đó app dùng Chế độ mặc định.")
+                        li("Sửa chương trình cần mật khẩu quản trị. Khi khóa đang chạy, mỗi thay đổi phải xác nhận 2 lần.")
+                        li("Đổi ngày đang ở hoặc dừng khóa cũng cần mật khẩu.")
+                        li("Hết chuông cuối của ngày cuối, từ sáng hôm sau app tự về Chế độ mặc định.")
+                        Spacer(Modifier.height(4.dp))
                     }
-                    DropdownMenu(expanded = pickSource, onDismissRequest = { pickSource = false }) {
-                        programs.forEach { s ->
-                            DropdownMenuItem(text = { Text(s.name) }, onClick = {
-                                sourceId = s.id; sourceDay = 0; pickSource = false
-                                if (isCourse && s.isCourse) days = s.dayCount
-                            })
-                        }
-                    }
-                }
-                if (!isCourse && source.dayCount > 1) {
-                    Box(Modifier.padding(start = 40.dp)) {
-                        OutlinedCard(Modifier.fillMaxWidth().clickable { pickDay = true }) {
-                            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("Lấy chuông của Ngày ${sourceDay.coerceAtMost(source.dayCount - 1)}", Modifier.weight(1f))
-                                Icon(Icons.Filled.ArrowDropDown, null)
-                            }
-                        }
-                        DropdownMenu(expanded = pickDay, onDismissRequest = { pickDay = false }) {
-                            (0 until source.dayCount).forEach { d ->
-                                DropdownMenuItem(text = { Text("Ngày $d") }, onClick = { sourceDay = d; pickDay = false })
-                            }
-                        }
+                    isShared -> {
+                        hd("Khi tích \"Thiền chung\":")
+                        li("Chương trình một ngày, lặp lại mỗi ngày như chương trình thường; đặt làm Chế độ mặc định được.")
+                        li("Thêm, sửa, xóa chuông không cần mật khẩu, không phải xác nhận 2 lần.")
+                        li("Khi chuông kêu, màn hình có thanh chạy cho thấy nhạc đã phát tới đâu, kéo thanh để tua tới hoặc lùi như nghe nhạc.")
                     }
                 }
-                if (isCourse && source.isCourse && days < source.dayCount) {
+                if (!isShared) {
                     Text(
-                        "Chỉ lấy chuông của Ngày 0 đến Ngày ${days - 1}; các ngày sau của ${source.name} không được sao chép.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(start = 40.dp),
-                    )
-                } else if (isCourse && !source.isCourse) {
-                    Text(
-                        "${source.name} chỉ có một ngày, nên chuông được chép vào Ngày 0.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(start = 40.dp),
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append("Không tích ô nào: ") }
+                            append("chương trình chỉ có một ngày, lặp lại mỗi ngày. Có thể đặt làm Chế độ mặc định trong danh sách chương trình.")
+                        },
+                        fontSize = 13.5.sp, lineHeight = 19.sp, color = Tok.ink,
                     )
                 }
             }
-
-            Text(
-                if (isCourse) "Tạo xong sẽ mở danh sách ngày để đặt tên ngày và thêm chuông."
-                else "Tạo xong sẽ mở danh sách chuông. Muốn dùng hằng ngày thì chọn Đặt làm Chế độ mặc định trong nút ⋮.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-            )
-            Button(onClick = { create() }, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Tạo") }
+            if (isCourse) Mut("Số ngày tự tính theo số ngày đã thêm vào chương trình.")
+            PBtn("Tạo", { create(onCreated) }, Modifier.fillMaxWidth(), enabled = !busy)
         }
     }
-}
-
-@Composable
-private fun Choice(selected: Boolean, title: String, sub: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().selectable(selected = selected, onClick = onClick).padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(title)
-            Text(sub, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    if (askBack) {
+        MDialog(
+            onDismiss = { askBack = false },
+            title = "Chưa tạo chương trình",
+            buttons = {
+                PBtn("Hủy", { askBack = false; onBack() }, kind = BK.GHOST)
+                PBtn("Tạo", { create(onCreated) })
+            },
+        ) { Mut("Bấm Tạo để tạo chương trình ${name.trim()}, hoặc Hủy để bỏ và quay lại.") }
     }
 }
