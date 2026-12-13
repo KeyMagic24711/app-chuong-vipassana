@@ -160,6 +160,7 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
                 onEdit = { stack.add(Sub.Edit(it)) },
                 onOpenCheck = { screen = Screen.CHECK },
                 pauseAsk = pauseAsk,
+                onPauseHandled = { pauseAsk = 0 },
             )
             Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { stack.add(Sub.Run(0)) }, onOpen = { stack.add(Sub.Run(it)) })
             Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })

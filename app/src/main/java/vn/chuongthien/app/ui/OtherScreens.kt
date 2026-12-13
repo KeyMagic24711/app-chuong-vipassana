@@ -355,7 +355,7 @@ private fun QuickTestCard() {
         db.programs().all().forEach { p ->
             for (d in 0 until p.dayCount) {
                 val n = db.bells().day(p.id, d).count { it.enabled }
-                val label = if (p.isCourse) "Ngày $d · ${p.name}" else p.name
+                val label = if (p.isCourse) "Ngày ${p.num(d)} · ${p.name}" else p.name
                 out += Opt(label, p.id, d.toLong(), n)
             }
         }

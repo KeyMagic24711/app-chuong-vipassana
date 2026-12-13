@@ -41,7 +41,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     var defName by remember { mutableStateOf("") }
     LaunchedEffect(runs, progIds, resume) {
         infos = Courses.list(ctx)
-        defName = Plan.defaultProgram(ctx).name
+        defName = Plan.defaultProgram(ctx)?.name.orEmpty()
     }
     var tab by remember { mutableIntStateOf(0) }
     var changeDay by remember { mutableStateOf<Courses.Info?>(null) }
@@ -123,9 +123,8 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val gate = rememberGate()
-    val total = i.days.coerceAtLeast((Courses.lastDay(i.run, i.program) - i.first + 1).toInt())
     var sel by remember { mutableIntStateOf(i.dayNow) }
-    val newLast = Courses.today() - sel + total - 1
+    val newLast = Courses.today() - sel + i.lastNum
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Đổi ngày đang ở") },
@@ -133,7 +132,7 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${i.run.name} · hôm nay ${Courses.dm(Courses.today())} đang là Ngày ${i.dayNow}")
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items((0 until total).toList()) { d ->
+                    items((i.firstNum..i.lastNum).toList()) { d ->
                         FilterChip(selected = sel == d, onClick = { sel = d }, label = { Text("Ngày $d") })
                     }
                 }
@@ -211,18 +210,19 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     }
     LaunchedEffect(courses) { if (programId == 0L) courses.firstOrNull()?.let { programId = it.id } }
     val prog: Program? = courses.firstOrNull { it.id == programId }
-    val last = start + (prog?.dayCount ?: 1) - 1
+    val (first, last) = prog?.let { Courses.span(it, start) } ?: (start to start)
     var endLine by remember { mutableStateOf("") }
     var defName by remember { mutableStateOf("") }
     var overlap by remember { mutableStateOf<Courses.Info?>(null) }
-    LaunchedEffect(programId, start) {
-        defName = Plan.defaultProgram(ctx).name
-        overlap = Courses.overlap(ctx, start, last, exceptId = runId)
+    LaunchedEffect(programId, start, prog) {
+        defName = Plan.defaultProgram(ctx)?.name.orEmpty()
+        overlap = Courses.overlap(ctx, first, last, exceptId = runId)
         val p = prog
         endLine = if (p == null) "" else {
             val lastDay = p.dayCount - 1
             val lastBell = db.bells().day(p.id, lastDay).filter { it.enabled }.maxByOrNull { it.hour * 60 + it.minute }
-            "Kết thúc: ${Courses.longDate(last)} (Ngày $lastDay)" +
+            (if (first < start) "Bắt đầu kêu chuông: ${Courses.longDate(first)} (Ngày ${p.firstNum}, trước ngày khai giảng).\n" else "") +
+                "Kết thúc: ${Courses.longDate(last)} (Ngày ${p.lastNum})" +
                 (lastBell?.let { ", sau chuông ${it.hhmm()} ${it.name}" } ?: "") +
                 ". Từ sáng hôm sau app tự về Chế độ mặc định: $defName."
         }
@@ -270,7 +270,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text("Nhắc trước ngày khai giảng")
                     Text(
-                        "1 ngày trước, lúc 20:00 · ${Courses.longDate(start - 1)}",
+                        "1 ngày trước, lúc 20:00 · ${Courses.longDate(first - 1)}",
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                     )
                 }

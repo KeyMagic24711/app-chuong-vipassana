@@ -116,11 +116,13 @@ object Maint {
         ctx.getSystemService(NotificationManager::class.java).notify(id, b.build())
     }
 
-    /** 20:00 hôm trước ngày khai giảng. */
+    /** 20:00 hôm trước ngày đầu tiên của khóa (ngày âm đầu tiên nếu chương trình có ngày âm). */
     private suspend fun eveReminders(ctx: Context) {
         val db = AppDb.get(ctx)
         val tomorrow = LocalDate.now().plusDays(1)
-        db.runs().all().filter { it.remind && !it.remindSent && it.startDay == tomorrow.toEpochDay() && it.endedAt == 0L }.forEach { r ->
+        db.runs().all().filter {
+            it.remind && !it.remindSent && it.endedAt == 0L && Plan.firstDay(it, Courses.programOf(db, it)) == tomorrow.toEpochDay()
+        }.forEach { r ->
             val first = Plan.bellsOn(ctx, tomorrow).firstOrNull()?.first
             val firstText = first?.let { " Chuông đầu tiên: %02d:%02d %s.".format(it.hour, it.minute, it.name) }.orEmpty()
             notify(
@@ -177,7 +179,9 @@ object Maint {
         if (last.id != bellId) return
         db.runs().get(run.id)?.let { db.runs().update(it.copy(endNotified = true)) }
         val nextText = next?.bell?.let { " Chuông kế tiếp: ${Scheduler.hhmm(next.at)} ${it.name}." }.orEmpty()
-        val text = if (lastDay) "Hôm nay không còn chuông nào. Từ sáng mai chuông chạy theo Chế độ mặc định: ${Plan.defaultProgram(ctx).name}.$nextText"
+        val def = Plan.defaultProgram(ctx)
+        val text = if (lastDay) "Hôm nay không còn chuông nào. " +
+            (if (def != null) "Từ sáng mai chuông chạy theo Chế độ mặc định: ${def.name}." else "Chưa chọn Chế độ mặc định nên từ sáng mai không có chuông nào.") + nextText
         else "Chuông đã về Chế độ mặc định: ${(plan.rest ?: return).program.name}.$nextText"
         notify(ctx, App.NOTIF_END, "${run.name} đã kết thúc", text)
     }

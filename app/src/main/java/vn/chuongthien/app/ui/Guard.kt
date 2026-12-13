@@ -185,8 +185,9 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
         when {
             p.runOf != null -> scope = job
             p.forDay != null -> { BellOps.direct(ctx, old, new); finish(job) }
+            p.isShared -> { BellOps.direct(ctx, old, new); finish(job) }
             p.isCourse -> gate.require("Chương trình ${p.name} đã bật Khóa thiền nên cần mật khẩu để sửa.") { run(job) { BellOps.direct(ctx, old, new) } }
-            date != null && Plan.defaultProgram(ctx).id == p.id -> scope = job
+            date != null && Plan.defaultProgram(ctx)?.id == p.id -> scope = job
             else -> { BellOps.direct(ctx, old, new); finish(job) }
         }
     }
@@ -236,12 +237,12 @@ fun BellSaverDialogs(s: BellSaver) {
             val date = j.date ?: LocalDate.now()
             val origName = remember(p.runOf) { mutableStateOf("") }
             LaunchedEffect(p.runOf) { origName.value = AppDb.get(ctx).programs().get(p.runOf!!)?.name ?: "" }
-            val dayText = "Ngày ${b.day}" + if (j.date != null) ", ${weekday(date)} ${Courses.dm(date.toEpochDay())}" else ""
+            val dayText = "Ngày ${p.num(b.day)}" + if (j.date != null) ", ${weekday(date)} ${Courses.dm(date.toEpochDay())}" else ""
             ScopeDialog(
                 title = "${s.verb(j)} chuông ${s.line(j)} cho",
                 options = listOf(
                     "Riêng khóa đang chạy" to "$dayText. Chương trình gốc ${origName.value} không đổi.",
-                    "Cả chương trình gốc" to "Ngày ${b.day} của ${origName.value}. Các khóa sau dùng chương trình này cũng đổi theo. Cần mật khẩu.",
+                    "Cả chương trình gốc" to "Ngày ${p.num(b.day)} của ${origName.value}. Các khóa sau dùng chương trình này cũng đổi theo. Cần mật khẩu.",
                 ),
                 onDismiss = { s.scope = null },
             ) { i ->
@@ -273,7 +274,7 @@ fun BellSaverDialogs(s: BellSaver) {
         Confirm2Dialog(
             title = "$what khóa đang chạy?",
             line = s.line(j),
-            note = "Ngày ${b.day} của khóa. Khóa đang chạy nên mọi thay đổi cần xác nhận hai lần.",
+            note = "Ngày ${j.program.num(b.day)} của khóa. Khóa đang chạy nên mọi thay đổi cần xác nhận hai lần.",
             onBack = { s.confirm = null },
         ) {
             s.confirm = null

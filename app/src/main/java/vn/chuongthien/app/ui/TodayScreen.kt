@@ -89,6 +89,7 @@ fun TodayScreen(
     onEdit: (EditTarget) -> Unit,
     onOpenCheck: () -> Unit,
     pauseAsk: Int,
+    onPauseHandled: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
@@ -129,12 +130,13 @@ fun TodayScreen(
 
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
     var showPause by remember { mutableStateOf(false) }
-    LaunchedEffect(pauseAsk) { if (pauseAsk > 0) showPause = true }
+    // Yêu cầu mở Tạm tắt chuông chỉ dùng một lần: mở bảng xong thì xóa yêu cầu, để về lại Hôm nay không tự hiện nữa.
+    LaunchedEffect(pauseAsk) { if (pauseAsk > 0) { showPause = true; onPauseHandled() } }
 
     Scaffold(
         topBar = { TopBar("Hôm nay", openDrawer) },
         floatingActionButton = {
-            if (pl != null) FloatingActionButton(onClick = {
+            if (pl != null && !pl.none) FloatingActionButton(onClick = {
                 onEdit(EditTarget(programId = pl.program.id, day = pl.day, date = date.toEpochDay()))
             }) { Icon(Icons.Filled.Add, "Thêm chuông") }
         },

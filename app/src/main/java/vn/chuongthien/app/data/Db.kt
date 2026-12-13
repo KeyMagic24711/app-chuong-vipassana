@@ -18,7 +18,11 @@ data class Ringtone(
     val createdAt: Long = System.currentTimeMillis(),
 )
 
-/** Chương trình chuông: một khóa thiền nhiều ngày, hoặc một ngày lặp lại (chế độ mặc định). */
+/**
+ * Chương trình chuông: một khóa thiền nhiều ngày, hoặc một ngày lặp lại (Chế độ mặc định, Thiền chung).
+ * Chuông lưu theo vị trí ngày trong danh sách (0, 1, 2...). Số ngày hiện cho người dùng tính từ ngày bắt đầu khóa:
+ * ngày ở vị trí [startIndex] là Ngày 0, các ngày đứng trước đánh số âm (Ngày -1, Ngày -2...).
+ */
 @Entity(tableName = "program")
 data class Program(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -32,8 +36,23 @@ data class Program(
     val runOf: Long? = null,
     /** Chuông riêng của một ngày (epochDay) thay cho Chế độ mặc định. Không hiện trong danh sách. */
     val forDay: Long? = null,
+    /** Vị trí của ngày bắt đầu khóa (Ngày 0) trong danh sách ngày. */
+    @ColumnInfo(defaultValue = "0") val startIndex: Int = 0,
+    /** Ngày bắt đầu khóa do người dùng chọn tay; chưa chọn tay thì luôn là ngày đầu tiên. */
+    @ColumnInfo(defaultValue = "0") val startManual: Boolean = false,
+    /** Thiền chung: một ngày lặp lại, sửa chuông không cần mật khẩu, khi chuông kêu có thanh tua. */
+    @ColumnInfo(defaultValue = "0") val isShared: Boolean = false,
 ) {
     val hidden get() = runOf != null || forDay != null
+
+    /** Vị trí ngày bắt đầu khóa, luôn nằm trong danh sách ngày. */
+    val start: Int get() = startIndex.coerceIn(0, (dayCount - 1).coerceAtLeast(0))
+    /** Số ngày hiện cho người dùng của ngày ở vị trí [index]. */
+    fun num(index: Int): Int = index - start
+    /** Vị trí trong danh sách của Ngày [num]. */
+    fun index(num: Int): Int = num + start
+    val firstNum: Int get() = -start
+    val lastNum: Int get() = dayCount - 1 - start
 
     fun labels(): List<String> = List(dayCount) { dayLabels.split("\n").getOrNull(it).orEmpty() }
     fun label(day: Int): String = labels().getOrNull(day).orEmpty()
@@ -190,6 +209,10 @@ interface BellDao {
     @Query("DELETE FROM bell WHERE programId = :programId AND day >= :fromDay")
     suspend fun deleteFromDay(programId: Long, fromDay: Int)
 
+    /** Các ngày từ [fromDay] trở đi lùi xuống một vị trí, dùng khi chèn một ngày. */
+    @Query("UPDATE bell SET day = day + 1 WHERE programId = :programId AND day >= :fromDay")
+    suspend fun shiftFrom(programId: Long, fromDay: Int)
+
     /** Các ngày sau [day] lùi lên một số, dùng sau khi xóa một ngày. */
     @Query("UPDATE bell SET day = day - 1 WHERE programId = :programId AND day > :day")
     suspend fun shiftAfter(programId: Long, day: Int)
@@ -237,7 +260,7 @@ interface HistoryDao {
     suspend fun deleteBefore(before: Long)
 }
 
-@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 3, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 4, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun programs(): ProgramDao
     abstract fun runs(): CourseRunDao
@@ -290,6 +313,15 @@ abstract class AppDb : RoomDatabase() {
             }
         }
 
+        /** Ngày bắt đầu khóa (Ngày 0, ngày âm) và loại Thiền chung. Dữ liệu cũ: ngày đầu tiên là ngày bắt đầu, lịch đã xếp chạy như cũ. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `startIndex` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `startManual` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `isShared` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")
                 .addCallback(object : RoomDatabase.Callback() {
@@ -305,7 +337,7 @@ abstract class AppDb : RoomDatabase() {
                         Seed.course10(db, now)
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build().also { inst = it }
         }
     }

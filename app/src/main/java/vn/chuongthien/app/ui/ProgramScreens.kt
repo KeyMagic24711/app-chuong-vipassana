@@ -36,13 +36,13 @@ object ProgramOps {
 
     suspend fun create(
         ctx: Context, name: String, isCourse: Boolean, days: Int,
-        source: Program?, sourceDay: Int,
+        source: Program?, sourceDay: Int, isShared: Boolean = false,
     ): Long {
         val db = AppDb.get(ctx)
         val count = if (isCourse) days else 1
         val labels = if (source != null && isCourse && source.isCourse) source.labels().take(count) else emptyList()
         val id = db.programs().insert(
-            Program(name = name, isCourse = isCourse, dayCount = count, dayLabels = Program.joinLabels(labels))
+            Program(name = name, isCourse = isCourse, dayCount = count, dayLabels = Program.joinLabels(labels), isShared = isShared && !isCourse)
         )
         if (source != null) {
             val bells = db.bells().program(source.id)
@@ -59,8 +59,45 @@ object ProgramOps {
         done(ctx)
     }
 
+    /** Khóa thiền và Thiền chung chỉ chọn được một. */
     suspend fun setCourse(ctx: Context, p: Program, on: Boolean) {
-        AppDb.get(ctx).programs().update(p.copy(isCourse = on))
+        AppDb.get(ctx).programs().update(p.copy(isCourse = on, isShared = p.isShared && !on))
+        done(ctx)
+    }
+
+    /** Thiền chung: một ngày lặp lại; chỉ bật được cho chương trình một ngày. */
+    suspend fun setShared(ctx: Context, p: Program, on: Boolean) {
+        AppDb.get(ctx).programs().update(p.copy(isShared = on && p.dayCount == 1, isCourse = p.isCourse && !on))
+        done(ctx)
+    }
+
+    suspend fun setDefault(ctx: Context, p: Program?) {
+        Prefs(ctx).defaultProgramId = p?.id ?: Prefs.NO_DEFAULT
+        done(ctx)
+    }
+
+    /** Ngày ở vị trí [index] thành Ngày 0 (ngày khai giảng); chuông trong từng ngày giữ nguyên. */
+    suspend fun setStartDay(ctx: Context, p: Program, index: Int) {
+        if (index !in 0 until p.dayCount) return
+        AppDb.get(ctx).programs().update(p.copy(startIndex = index, startManual = true))
+        done(ctx)
+    }
+
+    /**
+     * Chèn một ngày trống vào vị trí [at] (0: lên đầu). Chưa chọn tay ngày bắt đầu thì ngày đầu tiên luôn là ngày bắt đầu;
+     * đã chọn tay thì ngày bắt đầu giữ nguyên, ngày chèn lên trước nó đánh số âm.
+     */
+    suspend fun insertDay(ctx: Context, p: Program, at: Int) {
+        val pos = at.coerceIn(0, p.dayCount)
+        val db = AppDb.get(ctx)
+        db.bells().shiftFrom(p.id, pos)
+        val l = p.labels().toMutableList().also { it.add(pos, "") }
+        val start = when {
+            !p.startManual -> 0
+            pos <= p.start -> p.start + 1
+            else -> p.start
+        }
+        db.programs().update(p.copy(dayCount = p.dayCount + 1, startIndex = start).withLabels(l))
         done(ctx)
     }
 
@@ -96,7 +133,13 @@ object ProgramOps {
         db.bells().deleteDay(p.id, day)
         db.bells().shiftAfter(p.id, day)
         val l = p.labels().toMutableList().also { if (day in it.indices) it.removeAt(day) }
-        db.programs().update(p.copy(dayCount = p.dayCount - 1).withLabels(l))
+        // Xóa một ngày trước ngày bắt đầu thì ngày bắt đầu lùi lên một vị trí; xóa chính ngày bắt đầu thì ngày kế sau thành ngày bắt đầu.
+        val start = when {
+            !p.startManual -> 0
+            day < p.start -> p.start - 1
+            else -> p.start.coerceAtMost(p.dayCount - 2).coerceAtLeast(0)
+        }
+        db.programs().update(p.copy(dayCount = p.dayCount - 1, startIndex = start).withLabels(l))
         done(ctx)
     }
 
@@ -311,7 +354,7 @@ fun ProgramScreen(
                     ) {
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("Ngày $d", fontSize = 18.sp, fontWeight = FontWeight.Medium)
+                                Text("Ngày ${p.num(d)}", fontSize = 18.sp, fontWeight = FontWeight.Medium)
                                 Text(dayLine(dayBells), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                             }
                             if (label.isNotEmpty()) Tag(label, false)
@@ -363,7 +406,7 @@ fun ProgramDayScreen(
     val p = program
     Scaffold(
         topBar = {
-            TopBar("Ngày $day · ${p?.name ?: ""}", onBack = onBack) {
+            TopBar("Ngày ${p?.num(day) ?: day} · ${p?.name ?: ""}", onBack = onBack) {
                 IconButton(onClick = { options = true }) { Icon(Icons.Filled.MoreVert, "Tùy chọn của ngày") }
             }
         },
@@ -498,7 +541,7 @@ private fun DayOptions(p: Program, day: Int, onDismiss: () -> Unit, onDeleted: (
         title = {
             Column {
                 Text("Tùy chọn của ngày")
-                Text("Ngày $day · ${p.name}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Ngày ${p.num(day)} · ${p.name}", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         text = {
@@ -509,18 +552,18 @@ private fun DayOptions(p: Program, day: Int, onDismiss: () -> Unit, onDeleted: (
                     singleLine = true, modifier = Modifier.fillMaxWidth(),
                 )
                 if (p.dayCount > 1) {
-                    Text("Sao chép chuông của Ngày $day sang", fontWeight = FontWeight.Medium)
+                    Text("Sao chép chuông của Ngày ${p.num(day)} sang", fontWeight = FontWeight.Medium)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         (0 until p.dayCount).filter { it != day }.forEach { d ->
                             FilterChip(
                                 selected = d in targets,
                                 onClick = { if (d in targets) targets.remove(d) else targets.add(d) },
-                                label = { Text("Ngày $d") },
+                                label = { Text("Ngày ${p.num(d)}") },
                             )
                         }
                     }
                     Text(
-                        "Chuông cũ của các ngày được chọn sẽ được thay bằng chuông của Ngày $day.",
+                        "Chuông cũ của các ngày được chọn sẽ được thay bằng chuông của Ngày ${p.num(day)}.",
                         fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     TextButton(onClick = { askDelete = true }) { Text("Xóa ngày này", color = MaterialTheme.colorScheme.error) }
@@ -546,11 +589,11 @@ private fun DayOptions(p: Program, day: Int, onDismiss: () -> Unit, onDeleted: (
         val last = day == p.dayCount - 1
         AlertDialog(
             onDismissRequest = { askDelete = false },
-            title = { Text("Xóa Ngày $day?") },
+            title = { Text("Xóa Ngày ${p.num(day)}?") },
             text = {
                 Text(
-                    "Các chuông của Ngày $day sẽ bị xóa." +
-                        if (last) "" else " Các ngày sau lùi lên một số: Ngày ${day + 1} thành Ngày $day, và cứ thế."
+                    "Các chuông của Ngày ${p.num(day)} sẽ bị xóa." +
+                        if (last) "" else " Các ngày sau lùi lên một số: Ngày ${p.num(day + 1)} thành Ngày ${p.num(day)}, và cứ thế."
                 )
             },
             confirmButton = {

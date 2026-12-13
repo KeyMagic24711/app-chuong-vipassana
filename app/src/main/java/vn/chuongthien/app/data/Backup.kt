@@ -24,7 +24,7 @@ import java.util.zip.ZipOutputStream
  * lịch khai giảng, cài đặt) và thư mục nhac/ (các file nhạc đã thêm). Không có mật khẩu, không có Lịch sử chuông.
  */
 object Backup {
-    private const val SCHEMA = 3
+    private const val SCHEMA = 4
     private val TABLES = listOf("ringtone", "program", "bell", "course_run")
     const val PREFIX = "VipassanaBell-"
 

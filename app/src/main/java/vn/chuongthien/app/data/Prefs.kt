@@ -5,6 +5,10 @@ import android.content.SharedPreferences
 import vn.chuongthien.app.dps
 
 class Prefs(ctx: Context) {
+    companion object {
+        const val NO_DEFAULT = 0L
+    }
+
     private val sp: SharedPreferences = ctx.dps().getSharedPreferences("chuong", Context.MODE_PRIVATE)
 
     /** Bật: chỉ phát qua dây cắm / Bluetooth; không nối gì thì phát loa điện thoại. */
@@ -43,7 +47,7 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("themeMode", 0)
         set(v) = sp.edit().putInt("themeMode", v).apply()
 
-    /** Chương trình một ngày chạy lặp khi không có khóa thiền nào. */
+    /** Chương trình một ngày chạy lặp khi không có khóa thiền nào; [NO_DEFAULT] là không chọn Chế độ mặc định (không chuông nào kêu). */
     var defaultProgramId: Long
         get() = sp.getLong("defaultProgramId", Seed.DEFAULT_ID)
         set(v) = sp.edit().putLong("defaultProgramId", v).apply()
