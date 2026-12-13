@@ -32,7 +32,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "vn.chuongthien.app.grok"
+        applicationId = "vn.chuongthien.app"
         minSdk = 26
         targetSdk = 35
         versionCode = buildNumber
