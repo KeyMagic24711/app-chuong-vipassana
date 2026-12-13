@@ -1,0 +1,59 @@
+== hom_nay
+chụp 00-mo-app 247615
+chụp 01-hom-nay-1 250800
+chụp 01-hom-nay-2 220093
+== menu_trai
+chụp 02-menu 112216
+== tam_tat
+chụp 03-tam-tat 202814
+== giu_lau_chuong
+chụp 04-giu-lau-chuong 240603
+chụp 05-xoa-chuong-hoi-lai 211099
+== sua_chuong
+chụp 06-sua-chuong-1 121104
+chụp 06-sua-chuong-2 120635
+chụp 06-sua-chuong-3 120635
+== them_chuong
+chụp 07-them-chuong 102017
+== lich_khai_giang
+chụp 08-lich-khai-giang 67090
+chụp 09-them-lich-1 136382
+chụp 09-them-lich-2 136809
+== chuong_trinh
+chụp 10-chuong-trinh-1 115289
+chụp 10-chuong-trinh-2 115289
+== khoa_10_ngay
+chụp 11-khoa-10-ngay-1 174746
+chụp 11-khoa-10-ngay-2 192153
+chụp 11-khoa-10-ngay-3 192153
+chụp 12-tuy-chon-chuong-trinh 167823
+chụp 13-tuy-chon-ngay 160174
+chụp 14-mot-ngay-1 235928
+chụp 14-mot-ngay-2 241422
+chụp 15-tuy-chon-cua-ngay 197612
+== ngay_thuong
+chụp 16-ngay-thuong-1 213797
+chụp 16-ngay-thuong-2 213797
+== tao_chuong_trinh
+LỖI tao_chuong_trinh RuntimeError: không thấy: Tạo chương trình
+chụp loi-tao_chuong_trinh 115648
+== nhac_chuong
+chụp 18-nhac-chuong-1 149041
+chụp 18-nhac-chuong-2 149041
+== lich_su
+chụp 19-lich-su 45191
+== kiem_tra
+chụp 20-kiem-tra-1 231040
+chụp 20-kiem-tra-2 231262
+chụp 20-kiem-tra-3 260275
+chụp 20-kiem-tra-4 260275
+== cai_dat
+chụp 21-cai-dat-1 200879
+chụp 21-cai-dat-2 181974
+chụp 21-cai-dat-3 169883
+chụp 21-cai-dat-4 169883
+== quan_tri
+chụp 22-quan-tri 135499
+== chuong_keu
+chụp 23-chuong-keu 119941
+không bấm được Dừng
