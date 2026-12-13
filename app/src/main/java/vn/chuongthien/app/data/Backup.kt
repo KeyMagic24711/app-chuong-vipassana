@@ -204,6 +204,21 @@ object Backup {
         }.also { p.lastBackupError = it.orEmpty() }
     }
 
+    /** Các bản tự sao lưu trong thư mục đã chọn, mới nhất trước (tối đa 7). */
+    fun autoFiles(ctx: Context): List<Uri> {
+        val tree = Prefs(ctx).backupTreeUri
+        if (tree.isEmpty()) return emptyList()
+        return try {
+            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return emptyList()
+            dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
+                .sortedByDescending { it.name }
+                .take(7)
+                .map { it.uri }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
     fun folderLabel(ctx: Context): String {
         val tree = Prefs(ctx).backupTreeUri
         if (tree.isEmpty()) return "Chưa chọn"

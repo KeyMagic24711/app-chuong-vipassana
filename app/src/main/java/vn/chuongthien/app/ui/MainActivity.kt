@@ -55,6 +55,9 @@ sealed interface Sub {
     data class Run(val id: Long) : Sub
     data object Admin : Sub
     data object Start : Sub
+    data object ChangePw : Sub
+    data object Restore : Sub
+    data object Pin : Sub
 }
 
 /**
@@ -142,6 +145,9 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
                 is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
                 Sub.Admin -> AdminScreen(onBack = pop)
                 Sub.Start -> StartCourseScreen(onBack = pop, onStarted = home, onOpenRun = { replaceTop(Sub.Run(it)) })
+                Sub.ChangePw -> ChangePasswordScreen(onBack = pop)
+                Sub.Restore -> RestoreScreen(onBack = pop)
+                Sub.Pin -> PinScreen(onBack = pop)
             }
         } else {
             // Các màn mở từ menu: nút quay lại của máy hoặc vuốt cạnh màn hình về thẳng Hôm nay
@@ -186,6 +192,9 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
                         onOpenAdmin = { stack.add(Sub.Admin) },
                         onOpenCheck = { screen = Screen.CHECK },
                         onOpenHistory = { screen = Screen.HISTORY },
+                        onOpenChangePw = { stack.add(Sub.ChangePw) },
+                        onOpenRestore = { stack.add(Sub.Restore) },
+                        onOpenPin = { stack.add(Sub.Pin) },
                     )
                 }
             }
