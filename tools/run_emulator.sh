@@ -13,8 +13,8 @@ adb shell settings put system screen_off_timeout 1800000
 adb shell svc power stayon true
 adb shell input keyevent 82
 adb shell cmd uimode night no
-python3 tools/shots.py sang || true
+python3 tools/shots2.py sang || true
 adb shell cmd uimode night yes
 sleep 2
-python3 tools/shots.py toi || true
+python3 tools/shots2.py toi || true
 exit 0
