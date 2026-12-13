@@ -1,21 +1,26 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package vn.chuongthien.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.chuongthien.app.alarm.RingService
@@ -27,7 +32,90 @@ import vn.chuongthien.app.data.Ringtone
 import vn.chuongthien.app.data.Timeline
 import java.time.LocalDate
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Thẻ giờ của màn sửa chuông: nhãn ngày, giờ lớn (chạm để gõ), nút Phát thử. */
+@Composable
+private fun TimeCard(label: String, text: String, focus: Boolean, onTap: () -> Unit, play: (@Composable () -> Unit)?) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Tok.surface2).padding(14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (label.isNotEmpty()) Text(label, fontSize = 12.5.sp, color = Tok.ink2)
+        val gold = Tok.gold
+        Row(
+            Modifier.clickable(onClick = onTap).then(
+                if (focus) Modifier.drawBehind { drawRect(gold, topLeft = Offset(0f, size.height - 3.dp.toPx()), size = Size(size.width, 3.dp.toPx())) }
+                else Modifier
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text, fontSize = 60.sp, color = Tok.title, letterSpacing = 1.sp)
+            if (focus) Box(Modifier.padding(start = 3.dp).size(3.dp, 52.dp).background(Tok.gold))
+        }
+        play?.invoke()
+    }
+}
+
+/** Bàn phím số để gõ giờ chuông (màn Thêm chuông). */
+@Composable
+private fun KeyPad(onKey: (String) -> Unit) {
+    val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "Xong")
+    Column(
+        Modifier.fillMaxWidth().background(Tok.surface2).padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 22.dp)
+            .navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        HorizontalDivider(color = Tok.line)
+        keys.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { k ->
+                    val done = k == "Xong"
+                    Box(
+                        Modifier.weight(1f).clip(R12).background(if (done) Tok.primary else Tok.bg).clickable { onKey(k) }.padding(vertical = 15.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(k, fontSize = if (done) 16.sp else 22.sp, color = if (done) Tok.onPrimary else Tok.ink) }
+                }
+            }
+        }
+    }
+}
+
+/** Gõ số giờ: trả về chữ hiện ("05:2") hoặc null nếu phím không hợp lệ. */
+private fun typeKey(cur: String, k: String): String? = when {
+    k == "⌫" -> cur.dropLast(1)
+    cur.length >= 4 -> null
+    cur.isEmpty() && k.toInt() > 2 -> "0$k"
+    cur.length == 1 && cur[0] == '2' && k.toInt() > 3 -> null
+    cur.length == 2 && k.toInt() > 5 -> null
+    else -> cur + k
+}
+
+private fun showTyped(d: String): String = when {
+    d.length <= 1 -> d
+    d.length == 2 -> "$d:"
+    else -> d.substring(0, 2) + ":" + d.substring(2)
+}
+
+/** Chọn nhạc chuông: ô bấm, mở bảng danh sách nhạc kèm thời lượng. */
+@Composable
+fun RingtonePicker(ringtones: List<Ringtone>, selected: Long, label: String? = null, onPick: (Long) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    InputBox(onClick = { open = true }) {
+        Text(
+            label ?: ringtones.firstOrNull { it.id == selected }?.let { "${it.name} · ${Timeline.length(it.durationMs)}" } ?: "Chọn nhạc chuông",
+            Modifier.weight(1f), fontSize = 15.sp, color = Tok.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Icon(Ic.Chev, null, Modifier.size(18.dp), tint = Tok.ink3)
+    }
+    if (open) MSheet({ open = false }) {
+        H3("Nhạc chuông")
+        Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ringtones.forEach { r ->
+                OptRow(r.name, Timeline.length(r.durationMs), r.id == selected) { onPick(r.id); open = false }
+            }
+        }
+    }
+}
+
 @Composable
 fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -> Unit) {
     val ctx = LocalContext.current
@@ -49,6 +137,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var ext by remember(target) { mutableStateOf<Ext?>(null) }
     /** Chuông lúc mới mở màn, để biết có sửa gì chưa lưu */
     var base by remember(target) { mutableStateOf<Bell?>(null) }
+    /** Dòng nhỏ trên thẻ giờ: "Ngày 3 · Khóa 10 ngày" */
+    var dayLabel by remember(target) { mutableStateOf("") }
+    /** Đang gõ giờ bằng bàn phím số: các số đã gõ */
+    var typing by remember(target) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(target) {
         val src = when {
@@ -69,6 +161,16 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             if (target.bellId > 0) original = src
         } else {
             ringtoneId = db.ringtones().all().firstOrNull()?.id ?: 0L
+            typing = ""
+        }
+        val prog = db.programs().get(programId)
+        val run = prog?.runOf?.let { o -> db.runs().all().firstOrNull { it.copyId == prog.id } }
+        dayLabel = when {
+            prog == null -> ""
+            run != null -> "Ngày ${prog.num(day)} · ${run.name}"
+            prog.isCourse -> "Ngày ${prog.num(day)} · ${prog.name}"
+            prog.forDay != null -> "${weekday(LocalDate.ofEpochDay(prog.forDay))} ${vn.chuongthien.app.data.Courses.dm(prog.forDay)}"
+            else -> prog.name
         }
         base = Bell(
             id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim(), ringtoneId = ringtoneId,
@@ -77,10 +179,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         loaded = true
     }
 
-    var showTime by remember { mutableStateOf(false) }
-    var showMenu by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
-    var nameError by remember { mutableStateOf(false) }
     var extOpen by remember(target) { mutableStateOf(false) }
     LaunchedEffect(loaded) { if (loaded && ext != null) extOpen = true }
 
@@ -95,6 +194,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     }
     val durOf: (Long) -> Long = { id -> ringtones.firstOrNull { it.id == id }?.durationMs ?: 0L }
     val today = (date ?: LocalDate.now()).toEpochDay()
+    val hhmm = "%02d:%02d".format(hour, minute)
     val draft = Bell(
         id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim(), ringtoneId = ringtoneId,
         enabled = enabled, programId = programId, day = day, parts = ext?.toJson(),
@@ -102,83 +202,71 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val timeline = remember(draft, ringtones) { Timeline.of(draft, ext, durOf, today) }
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
+    val canSave = overlapAny == null && !emptyPart
+
+    /** Gõ xong giờ: nhận giờ nếu đủ số, rồi ẩn bàn phím. */
+    fun finishTyping() {
+        val d = typing ?: return
+        if (d.length >= 3) {
+            val digits = d.padEnd(4, '0')
+            hour = digits.substring(0, 2).toInt().coerceIn(0, 23)
+            minute = digits.substring(2, 4).toInt().coerceIn(0, 59)
+        }
+        typing = null
+    }
 
     val save: (() -> Unit) -> Unit = save@{ done ->
-        if (overlapAny != null || emptyPart) return@save
-        if (name.isBlank()) { nameError = true; return@save }
+        finishTyping()
+        if (!canSave) return@save
         val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
-        val b = draft.copy(ringtoneId = first ?: ringtoneId)
+        val nm = name.trim().ifEmpty { "Chuông %02d:%02d".format(hour, minute) }
+        val b = draft.copy(ringtoneId = first ?: ringtoneId, name = nm)
         saver.launch(original, b, date, done)
     }
     RegisterUnsaved(dirty = { loaded && base != null && base != draft }, save = save)
 
     Scaffold(
+        containerColor = Tok.bg,
         topBar = {
             TopBar(title, onBack = onDone) {
-                if (original != null) {
-                    Box {
-                        IconButton(onClick = { showMenu = true }) { Icon(Icons.Filled.MoreVert, "Thêm thao tác") }
-                        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                            DropdownMenuItem(text = { Text("Nhân bản") }, onClick = { showMenu = false; onDuplicate(target.bellId) })
-                            DropdownMenuItem(text = { Text("Xóa") }, onClick = { showMenu = false; askDelete = true })
-                        }
-                    }
-                }
+                PBtn("Lưu", { save(onDone) }, Modifier.padding(end = 8.dp), size = 1, enabled = canSave)
             }
         },
+        bottomBar = { if (typing != null) KeyPad { k -> if (k == "Xong") finishTyping() else typeKey(typing!!, k)?.let { typing = it } } },
     ) { pad ->
         if (!loaded) return@Scaffold
         Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("Giờ chuông", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                "%02d:%02d".format(hour, minute),
-                fontSize = 48.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable { showTime = true },
+            val previewing = ringing?.preview == true
+            TimeCard(
+                label = dayLabel,
+                text = typing?.let { showTyped(it) } ?: hhmm,
+                focus = typing != null,
+                onTap = { typing = "" },
+                play = {
+                    PBtn(
+                        if (previewing) "Dừng phát thử" else "Phát thử chuông này",
+                        {
+                            if (previewing) RingService.stop(ctx)
+                            else RingService.preview(ctx, timeline.segs.map { it.ringtoneId }.ifEmpty { listOf(ringtoneId) })
+                        },
+                        kind = BK.OUT, size = 1, icon = if (previewing) Ic.Stop else Ic.Play,
+                    )
+                    if (previewing) Mut("Đang phát ${ringing?.track.orEmpty()} qua ${ringing?.output}", size = 12.5f)
+                },
             )
-            OutlinedButton(onClick = { showTime = true }) { Text("Đổi giờ") }
 
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it; nameError = false },
-                label = { Text("Tên chuông") },
-                placeholder = { Text("Ví dụ: Thức dậy, Thiền chung") },
-                isError = nameError,
-                supportingText = { if (nameError) Text("Cần nhập tên chuông") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            MField("Tên chuông") {
+                MText(name, { name = it }, placeholder = "Để trống: Chuông $hhmm")
+            }
 
-            if (ext == null || ext?.mode == Ext.ONE) {
-                Text("Nhạc chuông", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (ext == null || ext?.mode == Ext.ONE) MField("Nhạc chuông") {
                 RingtonePicker(ringtones, ringtoneId) { id ->
                     ringtoneId = id
                     ext = ext?.let { e -> e.copy(parts = listOf(e.parts.first().copy(items = listOf(listOf(id))))) }
                 }
-            }
-
-            val previewing = ringing?.preview == true
-            Button(
-                onClick = {
-                    if (previewing) RingService.stop(ctx)
-                    else RingService.preview(ctx, timeline.segs.map { it.ringtoneId }.ifEmpty { listOf(ringtoneId) })
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-            ) {
-                if (!previewing) Icon(Icons.Filled.PlayArrow, null)
-                Spacer(Modifier.width(6.dp))
-                Text(if (previewing) "Dừng phát thử" else "Phát thử")
-            }
-            if (previewing) Text(
-                "Đang phát ${ringing?.track.orEmpty()} qua ${ringing?.output}",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Bật chuông này", Modifier.weight(1f))
-                Switch(checked = enabled, onCheckedChange = { enabled = it })
             }
 
             ExtEditor(
@@ -186,79 +274,23 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 ext = ext, ringtoneId = ringtoneId, ringtones = ringtones, today = today,
                 timeline = timeline, overlapPart = overlapAny, onChange = { ext = it },
             )
+            if (emptyPart) Text("Có phần hoặc ngày chưa chọn bài nào.", fontSize = 13.5.sp, color = Tok.danger)
 
-            if (overlapAny != null) Text(
-                "Phần ${overlapAny + 1} chồng giờ với phần trước. Sửa giờ của phần ${overlapAny + 1} rồi mới lưu được.",
-                color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Medium,
-            )
-            if (emptyPart) Text("Có phần hoặc ngày chưa chọn bài nào.", color = MaterialTheme.colorScheme.error)
-
-            Spacer(Modifier.height(8.dp))
-            Button(
-                enabled = overlapAny == null && !emptyPart,
-                onClick = { save(onDone) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text("Lưu") }
+            if (original != null) PBtn("Xóa chuông", { askDelete = true }, Modifier.fillMaxWidth(), kind = BK.DOUT)
         }
-    }
-
-    if (showTime) {
-        val st = rememberTimePickerState(initialHour = hour, initialMinute = minute, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { showTime = false },
-            title = { Text("Chọn giờ chuông") },
-            text = { TimePicker(state = st) },
-            confirmButton = { TextButton(onClick = { hour = st.hour; minute = st.minute; showTime = false }) { Text("Chọn") } },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text("Hủy") } },
-        )
     }
 
     if (askDelete) {
         val b = original
-        AlertDialog(
-            onDismissRequest = { askDelete = false },
-            title = { Text("Xóa chuông ${"%02d:%02d".format(hour, minute)} $name?") },
-            text = { Text("Chuông này sẽ không kêu nữa.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    askDelete = false
-                    if (b != null) saver.launch(b, null, date, onDone)
-                }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Không xóa") } },
-        )
+        DeleteBellDialog(b ?: draft, onDismiss = { askDelete = false }) {
+            askDelete = false
+            if (b != null) saver.launch(b, null, date, onDone)
+        }
     }
     BellSaverDialogs(saver)
 }
 
-@Composable
-fun RingtonePicker(ringtones: List<Ringtone>, selected: Long, label: String? = null, onPick: (Long) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        OutlinedCard(Modifier.fillMaxWidth().clickable { open = true }) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(label ?: ringtones.firstOrNull { it.id == selected }?.let { "${it.name} · ${Timeline.length(it.durationMs)}" } ?: "Chọn nhạc chuông", Modifier.weight(1f))
-                Icon(Icons.Filled.ArrowDropDown, null)
-            }
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            ringtones.forEach { r ->
-                DropdownMenuItem(text = { Text("${r.name} · ${Timeline.length(r.durationMs)}") }, onClick = { onPick(r.id); open = false })
-            }
-        }
-    }
-}
-
-private fun timingLabel(pi: Int, p: Part): String = when {
-    pi == 0 && p.timing == Part.END -> "Kết thúc lúc giờ chuông"
-    pi == 0 -> "Phát lúc giờ chuông"
-    p.timing == Part.START -> "Phát lúc " + Timeline.clock(p.sec * 1000L, seconds = false)
-    p.timing == Part.END -> "Kết thúc lúc " + Timeline.clock(p.sec * 1000L, seconds = false)
-    else -> "Nối ngay sau phần trước"
-}
-
-/** Cài đặt mở rộng: kiểu nhạc chuông, các phần, giờ phát và lịch phát hôm nay. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** Cài đặt mở rộng: thu gọn thì là một ô "Mở ▾"; mở ra có kiểu nhạc chuông và các phần phát theo thứ tự. */
 @Composable
 fun ExtEditor(
     open: Boolean,
@@ -276,99 +308,69 @@ fun ExtEditor(
     var timeFor by remember { mutableStateOf<Pair<Int, Int>?>(null) } // phần, kiểu
     var chooseFor by remember { mutableStateOf<Int?>(null) }
 
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clickable { onToggleOpen() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Cài đặt mở rộng", Modifier.weight(1f), fontWeight = FontWeight.Medium)
-            Text(if (open) "Thu gọn ▴" else "Mở ▾", color = MaterialTheme.colorScheme.primary)
+    if (!open) {
+        InputBox(onClick = onToggleOpen) {
+            Text("Cài đặt mở rộng", Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Tok.ink)
+            Text("Mở ▾", fontSize = 13.sp, color = Tok.ink2)
         }
-        if (open) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Kiểu nhạc chuông", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            val mode = ext?.mode ?: Ext.ONE
-            val modes = listOf(
-                Triple(Ext.ONE, "1 bài", "Phát một nhạc chuông"),
-                Triple(Ext.COMBO, "Kết hợp nhạc chuông", "Phát liên tiếp nhiều phần"),
-                Triple(Ext.ROTATE, "Nhạc chuông đổi theo ngày", "Mỗi ngày một mục, hết thì quay vòng"),
-            )
-            modes.forEach { (m, head, sub) ->
-                Row(
-                    Modifier.fillMaxWidth().selectable(selected = mode == m, onClick = {
-                        if (mode != m) {
-                            val base = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull() ?: ringtoneId
-                            onChange(
-                                when (m) {
-                                    Ext.ONE -> null
-                                    Ext.COMBO -> Ext(Ext.COMBO, listOf(Part(listOf(listOf(base)))))
-                                    else -> Ext(Ext.ROTATE, listOf(Part(listOf(listOf(base)), rotate = true)))
-                                }
-                            )
+    } else MCard(gap = 10.dp) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onToggleOpen), verticalAlignment = Alignment.CenterVertically) {
+            Text("Cài đặt mở rộng", Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Tok.ink)
+            Text("Thu gọn ▴", fontSize = 13.sp, color = Tok.ink2)
+        }
+        Sec("Kiểu nhạc chuông")
+        val mode = ext?.mode ?: Ext.ONE
+        listOf(Ext.ONE to "1 bài", Ext.COMBO to "Kết hợp nhạc chuông", Ext.ROTATE to "Nhạc chuông đổi theo ngày").forEach { (m, head) ->
+            OptRow(head, "", mode == m) {
+                if (mode != m) {
+                    val base = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull() ?: ringtoneId
+                    onChange(
+                        when (m) {
+                            Ext.ONE -> null
+                            Ext.COMBO -> Ext(Ext.COMBO, listOf(Part(listOf(listOf(base)))))
+                            else -> Ext(Ext.ROTATE, listOf(Part(listOf(listOf(base)), rotate = true)))
                         }
-                    }),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    RadioButton(selected = mode == m, onClick = null, modifier = Modifier.padding(top = 2.dp, end = 8.dp))
-                    Column {
-                        Text(head)
-                        Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                    }
-                }
-            }
-
-            if (ext == null || ext.mode == Ext.ONE) {
-                val end = ext?.parts?.firstOrNull()?.timing == Part.END
-                Text("Giờ phát", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !end, onClick = { onChange(null) }, label = { Text("Phát lúc giờ chuông") })
-                    FilterChip(selected = end, onClick = {
-                        onChange(Ext(Ext.ONE, listOf(Part(listOf(listOf(ringtoneId)), timing = Part.END))))
-                    }, label = { Text("Kết thúc lúc giờ chuông") })
-                }
-            } else {
-                ext.parts.forEachIndexed { pi, p ->
-                    PartCard(
-                        pi = pi, p = p, single = ext.mode == Ext.ROTATE, names = names, ringtones = ringtones, durOf = durOf,
-                        today = today, overlap = overlapPart == pi,
-                        onChange = { np -> onChange(ext.copy(parts = ext.parts.toMutableList().also { it[pi] = np })) },
-                        onRemove = if (ext.parts.size > 1) ({ onChange(ext.copy(parts = ext.parts.filterIndexed { i, _ -> i != pi })) }) else null,
-                        onTiming = { kind -> timeFor = pi to kind },
-                        onChooseToday = { chooseFor = pi },
                     )
                 }
-                if (ext.mode == Ext.COMBO) {
-                    var addOpen by remember { mutableStateOf(false) }
-                    Box {
-                        OutlinedButton(onClick = { addOpen = true }) { Text("+ Thêm phần") }
-                        DropdownMenu(expanded = addOpen, onDismissRequest = { addOpen = false }) {
-                            DropdownMenuItem(text = { Text("Một bài") }, onClick = {
-                                addOpen = false
-                                onChange(ext.copy(parts = ext.parts + Part(listOf(listOf(ringtoneId)), timing = Part.AFTER)))
-                            })
-                            DropdownMenuItem(text = { Text("Đổi theo ngày") }, onClick = {
-                                addOpen = false
-                                onChange(ext.copy(parts = ext.parts + Part(listOf(listOf(ringtoneId)), rotate = true, timing = Part.AFTER)))
-                            })
-                        }
+            }
+        }
+
+        if (ext == null || ext.mode == Ext.ONE) {
+            val end = ext?.parts?.firstOrNull()?.timing == Part.END
+            Sec("Giờ phát")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MChip("Phát lúc giờ chuông", !end, { onChange(null) }, Modifier.weight(1f))
+                MChip("Kết thúc lúc giờ chuông", end, {
+                    onChange(Ext(Ext.ONE, listOf(Part(listOf(listOf(ringtoneId)), timing = Part.END))))
+                }, Modifier.weight(1f))
+            }
+        } else {
+            Sec(if (ext.mode == Ext.ROTATE) "Danh sách nhạc" else "Các phần, phát theo thứ tự")
+            ext.parts.forEachIndexed { pi, p ->
+                PartCard(
+                    pi = pi, p = p, single = ext.mode == Ext.ROTATE, names = names, ringtones = ringtones, durOf = durOf,
+                    today = today, overlap = overlapPart == pi, timeline = timeline,
+                    onChange = { np -> onChange(ext.copy(parts = ext.parts.toMutableList().also { it[pi] = np })) },
+                    onRemove = if (ext.parts.size > 1) ({ onChange(ext.copy(parts = ext.parts.filterIndexed { i, _ -> i != pi })) }) else null,
+                    onTiming = { kind -> timeFor = pi to kind },
+                    onChooseToday = { chooseFor = pi },
+                )
+            }
+            if (ext.mode == Ext.COMBO) {
+                var addOpen by remember { mutableStateOf(false) }
+                Box {
+                    PBtn("+ Thêm phần", { addOpen = true }, Modifier.fillMaxWidth(), kind = BK.OUT)
+                    DropdownMenu(expanded = addOpen, onDismissRequest = { addOpen = false }, containerColor = Tok.bg) {
+                        DropdownMenuItem(text = { Text("Một bài") }, onClick = {
+                            addOpen = false
+                            onChange(ext.copy(parts = ext.parts + Part(listOf(listOf(ringtoneId)), timing = Part.AFTER)))
+                        })
+                        DropdownMenuItem(text = { Text("Đổi theo ngày") }, onClick = {
+                            addOpen = false
+                            onChange(ext.copy(parts = ext.parts + Part(listOf(listOf(ringtoneId)), rotate = true, timing = Part.AFTER)))
+                        })
                     }
                 }
-            }
-
-            // Lịch phát hôm nay
-            Text("Hôm nay sẽ phát:", fontWeight = FontWeight.Medium, modifier = Modifier.padding(top = 6.dp))
-            timeline.segs.forEachIndexed { i, seg ->
-                if (seg.waitBefore > 0) {
-                    Text(
-                        "${Timeline.clock(seg.startMs - seg.waitBefore)} – ${Timeline.clock(seg.startMs)} im lặng chờ",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-                    )
-                }
-                val red = overlapPart != null && seg.part == overlapPart
-                Text(
-                    "${Timeline.clock(seg.startMs)} – ${Timeline.clock(seg.startMs + seg.durMs)} ${names[seg.ringtoneId] ?: "1 tiếng chuông"}",
-                    fontSize = 14.sp, color = if (red) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                )
-                if (i == timeline.segs.lastIndex) Text(
-                    "xong đúng ${Timeline.clock(seg.startMs + seg.durMs)}",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-                )
             }
         }
     }
@@ -378,51 +380,41 @@ fun ExtEditor(
     if (tf != null && tp != null && ext != null) {
         val (pi, kind) = tf
         val st = rememberTimePickerState(initialHour = tp.sec / 3600, initialMinute = tp.sec / 60 % 60, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { timeFor = null },
-            title = { Text(if (kind == Part.END) "Phần ${pi + 1} kết thúc lúc" else "Phần ${pi + 1} phát lúc") },
-            text = { TimePicker(state = st) },
-            confirmButton = {
-                TextButton(onClick = {
+        MDialog(
+            onDismiss = { timeFor = null },
+            title = if (kind == Part.END) "Phần ${pi + 1} kết thúc lúc" else "Phần ${pi + 1} phát lúc",
+            buttons = {
+                PBtn("Hủy", { timeFor = null }, kind = BK.GHOST)
+                PBtn("Chọn", {
                     val np = tp.copy(timing = kind, sec = st.hour * 3600 + st.minute * 60)
                     onChange(ext.copy(parts = ext.parts.toMutableList().also { it[pi] = np }))
                     timeFor = null
-                }) { Text("Chọn") }
+                })
             },
-            dismissButton = { TextButton(onClick = { timeFor = null }) { Text("Hủy") } },
-        )
+        ) { TimeInput(state = st) }
     }
 
     val cf = chooseFor
     val cp = cf?.let { ext?.parts?.getOrNull(it) }
     if (cf != null && cp != null && ext != null) {
-        AlertDialog(
-            onDismissRequest = { chooseFor = null },
-            title = { Text("Đổi mục hôm nay") },
-            text = {
-                Column {
-                    cp.items.forEachIndexed { i, item ->
-                        Row(
-                            Modifier.fillMaxWidth().clickable {
-                                onChange(ext.copy(parts = ext.parts.toMutableList().also { it[cf] = cp.choose(i) }))
-                                chooseFor = null
-                            }.padding(vertical = 10.dp),
-                        ) {
-                            RadioButton(selected = cp.itemOn(today) == i, onClick = null, modifier = Modifier.padding(end = 8.dp))
-                            Text("Ngày ${i + 1} — " + item.joinToString(" + ") { names[it] ?: "?" })
-                        }
+        MDialog(
+            onDismiss = { chooseFor = null },
+            title = "Đổi mục hôm nay",
+            buttons = { PBtn("Đóng", { chooseFor = null }, kind = BK.GHOST) },
+        ) {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                cp.items.forEachIndexed { i, item ->
+                    OptRow("Ngày ${i + 1}", item.joinToString(" + ") { names[it] ?: "?" }, cp.itemOn(today) == i) {
+                        onChange(ext.copy(parts = ext.parts.toMutableList().also { it[cf] = cp.choose(i) }))
+                        chooseFor = null
                     }
-                    Text(
-                        "Những ngày sau đi tiếp từ mục này.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
-                    )
                 }
-            },
-            confirmButton = { TextButton(onClick = { chooseFor = null }) { Text("Đóng") } },
-        )
+            }
+        }
     }
 }
 
+/** Một phần của Cài đặt mở rộng (.part): nhãn Phần N và kiểu, nút xóa, bài, kiểu giờ và giờ. */
 @Composable
 private fun PartCard(
     pi: Int,
@@ -433,33 +425,54 @@ private fun PartCard(
     durOf: (Long) -> Long,
     today: Long,
     overlap: Boolean,
+    timeline: Timeline.Result,
     onChange: (Part) -> Unit,
     onRemove: (() -> Unit)?,
     onTiming: (Int) -> Unit,
     onChooseToday: () -> Unit,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (overlap) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainer
-        )
+    Column(
+        Modifier.fillMaxWidth().clip(R12).background(Tok.bg).border(1.dp, if (overlap) Tok.danger else Tok.line, R12).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    (if (single) "Danh sách nhạc" else "Phần ${pi + 1}") + " · " + if (p.rotate) "Đổi theo ngày" else "Một bài",
-                    Modifier.weight(1f), fontWeight = FontWeight.Medium,
-                )
-                if (onRemove != null) IconButton(onClick = onRemove) { Icon(Icons.Filled.Close, "Xóa phần ${pi + 1}") }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (!single) MBadge("Phần ${pi + 1}")
+            MBadge(if (p.rotate) "Đổi theo ngày" else "Một bài")
+            Spacer(Modifier.weight(1f))
+            if (onRemove != null) Icon(Ic.Trash, "Xóa phần ${pi + 1}", Modifier.size(17.dp).clickable(onClick = onRemove), tint = Tok.danger)
+        }
+        if (!p.rotate) {
+            ItemRow(null, p.items.firstOrNull().orEmpty(), names, ringtones, durOf,
+                onChange = { onChange(p.copy(items = listOf(it))) }, onRemove = null)
+        } else {
+            p.items.forEachIndexed { i, item ->
+                ItemRow("Ngày ${i + 1}", item, names, ringtones, durOf,
+                    onChange = { new -> onChange(p.copy(items = p.items.toMutableList().also { it[i] = new })) },
+                    onRemove = if (p.items.size > 1) ({
+                        val items = p.items.filterIndexed { k, _ -> k != i }
+                        onChange(p.copy(items = items, idx = p.idx.coerceAtMost(items.size - 1)))
+                    }) else null)
             }
-            var timingOpen by remember { mutableStateOf(false) }
-            Box {
-                OutlinedCard(Modifier.fillMaxWidth().clickable { timingOpen = true }) {
-                    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(timingLabel(pi, p), Modifier.weight(1f))
-                        Icon(Icons.Filled.ArrowDropDown, null)
-                    }
+            PBtn("+ Thêm ngày", { onChange(p.copy(items = p.items + listOf(p.items.lastOrNull().orEmpty()))) }, kind = BK.TONAL, size = 2)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Hôm nay phát Ngày ${p.itemOn(today) + 1} / ${p.items.size}", Modifier.weight(1f), fontSize = 13.5.sp, color = Tok.ink)
+                PBtn("Đổi", onChooseToday, kind = BK.GHOST, size = 2)
+            }
+        }
+        // Kiểu giờ (menu) và giờ
+        var timingOpen by remember { mutableStateOf(false) }
+        val seg = timeline.segs.firstOrNull { it.part == pi }
+        val shown = when {
+            p.timing == Part.END && pi == 0 -> null
+            p.timing == Part.START || p.timing == Part.END -> Timeline.clock(p.sec * 1000L, seconds = false)
+            else -> seg?.let { Timeline.clock(it.startMs, seconds = false) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f)) {
+                InputBox(onClick = { timingOpen = true }) {
+                    Text(timingMode(pi, p) + " ▾", fontSize = 14.sp, color = Tok.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                DropdownMenu(expanded = timingOpen, onDismissRequest = { timingOpen = false }) {
+                DropdownMenu(expanded = timingOpen, onDismissRequest = { timingOpen = false }, containerColor = Tok.bg) {
                     if (pi == 0) {
                         DropdownMenuItem(text = { Text("Phát lúc giờ chuông") }, onClick = { timingOpen = false; onChange(p.copy(timing = Part.START)) })
                         DropdownMenuItem(text = { Text("Kết thúc lúc giờ chuông") }, onClick = { timingOpen = false; onChange(p.copy(timing = Part.END)) })
@@ -470,30 +483,27 @@ private fun PartCard(
                     }
                 }
             }
-            if (!p.rotate) {
-                ItemRow(null, p.items.firstOrNull().orEmpty(), names, ringtones, durOf,
-                    onChange = { onChange(p.copy(items = listOf(it))) }, onRemove = null)
-            } else {
-                p.items.forEachIndexed { i, item ->
-                    ItemRow("Ngày ${i + 1}", item, names, ringtones, durOf,
-                        onChange = { new -> onChange(p.copy(items = p.items.toMutableList().also { it[i] = new })) },
-                        onRemove = if (p.items.size > 1) ({
-                            val items = p.items.filterIndexed { k, _ -> k != i }
-                            onChange(p.copy(items = items, idx = p.idx.coerceAtMost(items.size - 1)))
-                        }) else null)
-                }
-                TextButton(onClick = { onChange(p.copy(items = p.items + listOf(p.items.lastOrNull().orEmpty()))) }) { Text("+ Thêm ngày") }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Hôm nay phát Ngày ${p.itemOn(today) + 1} / ${p.items.size}", Modifier.weight(1f))
-                    TextButton(onClick = onChooseToday) { Text("Đổi") }
-                }
+            InputBox(
+                onClick = if (pi > 0 && p.timing != Part.AFTER) ({ onTiming(p.timing) }) else null,
+                error = overlap, modifier = Modifier.width(90.dp),
+            ) {
                 Text(
-                    "Qua 0h tự lên ngày kế tiếp, chỉ khi hôm đó chuông đã kêu. Hết danh sách thì quay lại Ngày 1.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
+                    shown ?: (seg?.let { Timeline.clock(it.startMs + durOf(it.ringtoneId), seconds = false) } ?: "--:--"),
+                    Modifier.fillMaxWidth(), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    color = if (overlap) Tok.danger else Tok.title, textAlign = TextAlign.Center,
                 )
             }
         }
+        if (overlap) Text("Phần ${pi + 1} chồng giờ với phần trước. Sửa giờ rồi mới lưu được.", fontSize = 13.sp, color = Tok.danger)
     }
+}
+
+private fun timingMode(pi: Int, p: Part): String = when {
+    pi == 0 && p.timing == Part.END -> "Kết thúc lúc"
+    pi == 0 -> "Phát lúc"
+    p.timing == Part.START -> "Phát lúc"
+    p.timing == Part.END -> "Kết thúc lúc"
+    else -> "Nối sau phần trước"
 }
 
 /** Một mục: một hay nhiều bài phát nối tiếp. */
@@ -507,13 +517,13 @@ private fun ItemRow(
     onChange: (List<Long>) -> Unit,
     onRemove: (() -> Unit)?,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (label != null || item.size > 1) Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                (label?.let { "$it — " } ?: "") + "${item.size} bài nối tiếp · ${Timeline.length(item.sumOf(durOf))}",
-                Modifier.weight(1f), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                (label?.let { "$it · " } ?: "") + "${item.size} bài · ${Timeline.length(item.sumOf(durOf))}",
+                Modifier.weight(1f), fontSize = 12.5.sp, color = Tok.ink2,
             )
-            if (onRemove != null) TextButton(onClick = onRemove) { Text("Xóa ngày", color = MaterialTheme.colorScheme.error) }
+            if (onRemove != null) PBtn("Xóa ngày", onRemove, kind = BK.GHOST, size = 2)
         }
         item.forEachIndexed { k, id ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -521,14 +531,14 @@ private fun ItemRow(
                     RingtonePicker(ringtones, id) { nid -> onChange(item.toMutableList().also { it[k] = nid }) }
                 }
                 if (item.size > 1) IconButton(onClick = { onChange(item.filterIndexed { i, _ -> i != k }) }) {
-                    Icon(Icons.Filled.Close, "Bỏ bài ${names[id] ?: ""}")
+                    Icon(Ic.Close, "Bỏ bài ${names[id] ?: ""}", tint = Tok.ink2)
                 }
             }
         }
         var addOpen by remember { mutableStateOf(false) }
         Box {
-            TextButton(onClick = { addOpen = true }) { Text("+ Thêm bài nối tiếp") }
-            DropdownMenu(expanded = addOpen, onDismissRequest = { addOpen = false }) {
+            PBtn("+ Thêm bài nối tiếp", { addOpen = true }, kind = BK.GHOST, size = 2)
+            DropdownMenu(expanded = addOpen, onDismissRequest = { addOpen = false }, containerColor = Tok.bg) {
                 ringtones.forEach { r ->
                     DropdownMenuItem(text = { Text("${r.name} · ${Timeline.length(r.durationMs)}") }, onClick = { addOpen = false; onChange(item + r.id) })
                 }
