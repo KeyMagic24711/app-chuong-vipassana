@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giải thích Cài đặt mở rộng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap&subset=vietnamese">
+<style>
+body{margin:0}
+.scr{--serif:'Roboto',system-ui,sans-serif;--bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F6F1E6;--tab:#EFE6D3;--line:#E7E2D7;--line-2:#D6CFBF;--ink:#1C2541;--ink-2:#6A6F7E;--ink-3:#9A9EAA;--title:#1F2D5C;--accent:#1F2D5C;--chip:#F1ECE0;--primary:#1F2D5C;--on-primary:#FFFFFF;--gold:#A8813A;--gold-2:#C9A55C;--sw-off:#C9C9CF;--nav-bg:#1F2D5C;--nav-ink:#D5DAEA;--nav-on:#3A4A7A;--danger:#B3261E;--danger-bg:#FBE7E5;--danger-line:#E7B4B0;--danger-ink:#7A1C15;--ok:#1E6B3A;--ok-bg:#E3F1E7;--scrim:rgba(20,26,45,.45);--shadow:rgba(20,26,45,.22);--on-gold:#FFFFFF;
+font-family:'Roboto',system-ui,sans-serif;color:var(--ink)}
+.scr.dark{--bg:#0F1426;--surface:#161C33;--surface-2:#1C2340;--tab:#1C2340;--line:#262E4A;--line-2:#36405F;--ink:#E6E8F0;--ink-2:#A3A9BC;--ink-3:#727A92;--title:#EDE4CF;--accent:#C9D3F2;--chip:#222B4A;--primary:#C9A55C;--on-primary:#0F1426;--gold:#C9A55C;--gold-2:#DDBF7E;--sw-off:#4A5270;--nav-bg:#0A0E1D;--nav-ink:#AEB5CB;--nav-on:#232C4C;--danger:#F2B8B5;--danger-bg:#3A1E22;--danger-line:#6B3036;--danger-ink:#F6D0CD;--ok:#9AD7AE;--ok-bg:#1B3326;--scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.5);--on-gold:#0F1426}
+button{font-family:inherit;cursor:pointer}
+.ttl{font-family:var(--serif);font-size:26px;font-weight:500;color:var(--title);flex:1;line-height:1.1}
+.sec{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--gold)}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.sw{width:44px;height:26px;border-radius:13px;border:0;padding:3px;display:flex;justify-content:flex-end;background:var(--primary);flex:none}
+.sw span{width:20px;height:20px;border-radius:10px;background:var(--on-primary);display:block}
+.sw.off{background:var(--sw-off);justify-content:flex-start}
+.sw.off span{background:#FFFFFF}
+.row{display:flex;align-items:center;gap:10px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}
+.tabs{display:flex;background:var(--tab);padding:0 8px;flex:none}
+.tabs a{flex:1;text-align:center;font-family:var(--serif);font-size:18px;color:var(--ink);text-decoration:none;padding:12px 4px 9px;border-bottom:3px solid transparent;min-height:44px;box-sizing:border-box;white-space:nowrap}
+.tabs a.on{font-weight:700;border-bottom-color:var(--gold);color:var(--title)}
+.navbar{position:absolute;left:0;right:0;bottom:0;height:72px;background:var(--nav-bg);display:flex;justify-content:space-around;align-items:center;padding:0 6px}
+.nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--nav-ink);text-decoration:none;min-width:76px;height:58px;border-radius:12px}
+.nav.on{background:var(--nav-on);color:#FFFFFF;font-weight:500}
+</style>
+</helmet>
+<div class="scr" style="width:390px;height:1000px;box-sizing:border-box;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;position:relative;overflow:hidden">
+<div style="position:absolute;inset:0;background:var(--scrim)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 20px 24px;display:flex;flex-direction:column;gap:14px">
+  <div style="width:40px;height:4px;border-radius:2px;background:var(--line-2);align-self:center"></div>
+  <div style="font-size:20px;font-weight:700;color:var(--accent)">Nhạc chuông đổi theo ngày</div>
+  <div style="font-size:14px;line-height:1.5;color:var(--ink)">Mỗi ngày Chuông phát một mục trong danh sách. Sang 0h app tự chuyển sang mục kế tiếp, hết danh sách thì quay lại mục 1. Mỗi mục có thể là một file hoặc nhiều file phát liên tiếp.</div>
+  <div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--bg);color:var(--ink)"><span style="font-size:13px;font-weight:700;width:58px">Ngày 1</span><span style="font-size:14px;flex:1">nhạc a + nhạc b</span></div><div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--primary);color:var(--on-primary)"><span style="font-size:13px;font-weight:700;width:58px">Ngày 2</span><span style="font-size:14px;flex:1">nhạc c + nhạc d</span><span style="font-size:11px;font-weight:600">hôm nay</span></div><div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--bg);color:var(--ink)"><span style="font-size:13px;font-weight:700;width:58px">Ngày 3</span><span style="font-size:14px;flex:1">nhạc a</span></div><div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--bg);color:var(--ink)"><span style="font-size:13px;font-weight:700;width:58px">Ngày 4</span><span style="font-size:14px;flex:1">quay lại Ngày 1</span></div></div>
+  <div style="font-size:13px;color:var(--ink-2)">Cần chỉnh thì dùng nút “Hôm nay phát mục số…”.</div>
+  <div style="height:1px;background:var(--line)"></div>
+  <div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:15px;font-weight:700">Kết hợp nhạc chuông</div><div style="font-size:14px;line-height:1.5;color:var(--ink)">Phát nhiều phần nối tiếp trong cùng một lần chuông, ví dụ bài tụng rồi đến bài thiền.</div></div><div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:15px;font-weight:700">Phần trong Kết hợp</div><div style="font-size:14px;line-height:1.5;color:var(--ink)">Mỗi phần là Một bài (ngày nào cũng giống nhau) hoặc Đổi theo ngày (có danh sách riêng, ví dụ phần 2 đổi bài mỗi ngày còn phần 1 giữ nguyên).</div></div><div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:15px;font-weight:700">Nối ngay sau / Phát lúc / Kết thúc lúc</div><div style="font-size:14px;line-height:1.5;color:var(--ink)">Nối ngay sau: phát liền khi phần trước xong. Phát lúc: bắt đầu đúng giờ đã chọn. Kết thúc lúc: app tự lấy độ dài file để tính giờ bắt đầu, sao cho phát xong đúng giờ đã chọn.</div></div>
+  <button style="height:52px;border-radius:6px;border:0;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:16px">Đã hiểu</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

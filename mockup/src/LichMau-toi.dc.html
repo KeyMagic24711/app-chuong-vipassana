@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chương trình chuông (tối)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap&subset=vietnamese">
+<style>
+body{margin:0}
+.scr{--serif:'Roboto',system-ui,sans-serif;--bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F6F1E6;--tab:#EFE6D3;--line:#E7E2D7;--line-2:#D6CFBF;--ink:#1C2541;--ink-2:#6A6F7E;--ink-3:#9A9EAA;--title:#1F2D5C;--accent:#1F2D5C;--chip:#F1ECE0;--primary:#1F2D5C;--on-primary:#FFFFFF;--gold:#A8813A;--gold-2:#C9A55C;--sw-off:#C9C9CF;--nav-bg:#1F2D5C;--nav-ink:#D5DAEA;--nav-on:#3A4A7A;--danger:#B3261E;--danger-bg:#FBE7E5;--danger-line:#E7B4B0;--danger-ink:#7A1C15;--ok:#1E6B3A;--ok-bg:#E3F1E7;--scrim:rgba(20,26,45,.45);--shadow:rgba(20,26,45,.22);--on-gold:#FFFFFF;
+font-family:'Roboto',system-ui,sans-serif;color:var(--ink)}
+.scr.dark{--bg:#0F1426;--surface:#161C33;--surface-2:#1C2340;--tab:#1C2340;--line:#262E4A;--line-2:#36405F;--ink:#E6E8F0;--ink-2:#A3A9BC;--ink-3:#727A92;--title:#EDE4CF;--accent:#C9D3F2;--chip:#222B4A;--primary:#C9A55C;--on-primary:#0F1426;--gold:#C9A55C;--gold-2:#DDBF7E;--sw-off:#4A5270;--nav-bg:#0A0E1D;--nav-ink:#AEB5CB;--nav-on:#232C4C;--danger:#F2B8B5;--danger-bg:#3A1E22;--danger-line:#6B3036;--danger-ink:#F6D0CD;--ok:#9AD7AE;--ok-bg:#1B3326;--scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.5);--on-gold:#0F1426}
+button{font-family:inherit;cursor:pointer}
+.ttl{font-family:var(--serif);font-size:26px;font-weight:500;color:var(--title);flex:1;line-height:1.1}
+.sec{font-family:var(--serif);font-size:20px;font-weight:600;color:var(--gold)}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.sw{width:44px;height:26px;border-radius:13px;border:0;padding:3px;display:flex;justify-content:flex-end;background:var(--primary);flex:none}
+.sw span{width:20px;height:20px;border-radius:10px;background:var(--on-primary);display:block}
+.sw.off{background:var(--sw-off);justify-content:flex-start}
+.sw.off span{background:#FFFFFF}
+.row{display:flex;align-items:center;gap:10px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}
+.tabs{display:flex;background:var(--tab);padding:0 8px;flex:none}
+.tabs a{flex:1;text-align:center;font-family:var(--serif);font-size:18px;color:var(--ink);text-decoration:none;padding:12px 4px 9px;border-bottom:3px solid transparent;min-height:44px;box-sizing:border-box;white-space:nowrap}
+.tabs a.on{font-weight:700;border-bottom-color:var(--gold);color:var(--title)}
+.navbar{position:absolute;left:0;right:0;bottom:0;height:72px;background:var(--nav-bg);display:flex;justify-content:space-around;align-items:center;padding:0 6px}
+.nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--nav-ink);text-decoration:none;min-width:76px;height:58px;border-radius:12px}
+.nav.on{background:var(--nav-on);color:#FFFFFF;font-weight:500}
+</style>
+</helmet>
+<div class="scr dark" style="width:390px;height:844px;box-sizing:border-box;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;position:relative;overflow:hidden">
+<div style="display:flex;align-items:center;gap:8px;padding:18px 16px 10px"><a href="PaMenu-toi.dc.html" class="ib" aria-label="Mở menu" style="text-decoration:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2.2" aria-hidden="true" style="stroke:var(--accent)"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a><span class="ttl">Chương trình chuông</span></div>
+<div style="padding:0 16px 8px;font-size:13px;line-height:1.45;color:var(--ink-2)">Mỗi chương trình là cách xếp chuông theo từng ngày của một khóa thiền.</div>
+<div style="display:flex;flex-direction:column;gap:0;padding:0 16px">
+<a href="CtKhoa-toi.dc.html" class="row" style="text-decoration:none;color:var(--ink);min-height:64px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><div style="font-size:17px;font-weight:600">Khóa 10 ngày</div><div style="font-size:13px;color:var(--ink-2)">12 ngày · 9 chuông mỗi ngày</div><div style="display:flex;gap:6px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.2" aria-hidden="true" style="stroke:var(--ink-2)"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="font-size:12px;color:var(--ink-2)">Khóa thiền</span></div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" aria-hidden="true" style="stroke:var(--ink-2)"><path d="M9 6l6 6-6 6"/></svg></a><a href="CtKhoa-toi.dc.html" class="row" style="text-decoration:none;color:var(--ink);min-height:64px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><div style="font-size:17px;font-weight:600">Khóa 3 ngày</div><div style="font-size:13px;color:var(--ink-2)">4 ngày · 9 chuông mỗi ngày</div><div style="display:flex;gap:6px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.2" aria-hidden="true" style="stroke:var(--ink-2)"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span style="font-size:12px;color:var(--ink-2)">Khóa thiền</span></div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" aria-hidden="true" style="stroke:var(--ink-2)"><path d="M9 6l6 6-6 6"/></svg></a><a href="CtKhoa-toi.dc.html" class="row" style="text-decoration:none;color:var(--ink);min-height:64px"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><div style="font-size:17px;font-weight:600">Ngày thường</div><div style="font-size:13px;color:var(--ink-2)">1 ngày, lặp hằng ngày · 4 chuông</div><div style="display:flex;gap:6px;align-items:center"><span style="font-size:11px;font-weight:600;border-radius:8px;padding:1px 7px;background:var(--primary);color:var(--on-primary)">Chế độ mặc định</span></div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2.2" aria-hidden="true" style="stroke:var(--ink-2)"><path d="M9 6l6 6-6 6"/></svg></a>
+</div><a href="#" style="position:absolute;right:16px;bottom:24px;height:52px;border-radius:26px;background:var(--gold);color:var(--on-gold);font-weight:600;font-size:15px;padding:0 20px;display:flex;align-items:center;text-decoration:none;box-shadow:0 4px 14px var(--shadow)">+ Tạo chương trình</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
