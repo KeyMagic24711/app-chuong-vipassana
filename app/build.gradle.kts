@@ -32,11 +32,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "vn.chuongthien.app"
+        applicationId = "vn.chuongthien.app.grok"
         minSdk = 26
         targetSdk = 35
         versionCode = buildNumber
-        versionName = "0.1.$buildNumber"
+        versionName = "0.1.$buildNumber-grok"
         buildConfigField("String", "ADMIN_DEFAULT_HASH", "\"${adminDefaultHash()}\"")
     }
 
