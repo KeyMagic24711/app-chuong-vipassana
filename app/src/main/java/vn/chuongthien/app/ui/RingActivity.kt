@@ -61,34 +61,18 @@ class RingActivity : ComponentActivity() {
                         val st = s
                         var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
                         LaunchedEffect(Unit) { while (true) { tick = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
-                        DharmaWheel(Modifier.size(96.dp), MaterialTheme.colorScheme.secondary)
-                        Spacer(Modifier.height(12.dp))
-                        if (!st?.plan.isNullOrEmpty()) Text(st!!.plan, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        DharmaWheel(Modifier.size(72.dp), MaterialTheme.colorScheme.secondary)
+                        Spacer(Modifier.height(16.dp))
+                        // Chỉ còn số đếm ngược lớn (theo mockup)
+                        val remain = if (st != null && st.startedAt > 0 && st.autoOffAt > tick) {
+                            ((st.autoOffAt - tick) / 1000).coerceAtLeast(0)
+                        } else 0L
                         Text(
-                            if (st != null) Scheduler.hhmm(st.at) else "",
-                            fontSize = 64.sp, fontWeight = FontWeight.Light,
+                            "%02d:%02d".format(remain / 60, remain % 60),
+                            fontSize = 72.sp, fontWeight = FontWeight.Light,
                             color = MaterialTheme.colorScheme.primary,
                         )
-                        Text(st?.title ?: "", fontSize = 26.sp, textAlign = TextAlign.Center)
-                        if (!st?.track.isNullOrEmpty()) Text("♪ ${st!!.track}", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                        Spacer(Modifier.height(16.dp))
-                        if (st != null && st.startedAt > 0) {
-                            Text(Timeline.length(tick - st.startedAt), fontSize = 22.sp, fontWeight = FontWeight.Medium)
-                            if (st.waitingUntil > tick) Text(
-                                "Im lặng chờ phần sau, phát lúc ${Timeline.clock(Plan.msOfDay(st.waitingUntil))}",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                            )
-                            if (st.autoOffAt > tick) Text(
-                                "Tự tắt lúc ${Timeline.clock(Plan.msOfDay(st.autoOffAt))}",
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        if (st != null) Text("Đang phát qua ${st.output}", textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        st?.warning?.let {
-                            Spacer(Modifier.height(8.dp))
-                            Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-                        }
+                        Text(st?.title ?: "", fontSize = 20.sp, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(48.dp))
                         Button(
                             onClick = { RingService.stop(this@RingActivity); finish() },
