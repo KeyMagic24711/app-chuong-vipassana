@@ -186,7 +186,7 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
             p.runOf != null -> scope = job
             p.forDay != null -> { BellOps.direct(ctx, old, new); finish(job) }
             p.isCourse -> gate.require("Chương trình ${p.name} đã bật Khóa thiền nên cần mật khẩu để sửa.") { run(job) { BellOps.direct(ctx, old, new) } }
-            date != null && Plan.defaultProgram(ctx).id == p.id -> scope = job
+            date != null && Plan.defaultProgram(ctx)?.id == p.id -> scope = job
             else -> { BellOps.direct(ctx, old, new); finish(job) }
         }
     }

@@ -3,7 +3,7 @@ package vn.chuongthien.app.data
 import android.content.Context
 import androidx.room.withTransaction
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import vn.chuongthien.app.Lang
 
 /** Lịch khai giảng: khóa thiền chạy theo ngày, bản chạy riêng của khóa đang chạy, chuông sửa riêng một ngày. */
 object Courses {
@@ -14,43 +14,59 @@ object Courses {
     data class Info(
         val run: CourseRun,
         val program: Program?,
+        /** epochDay của ngày đầu tiên trong danh sách (có thể là Ngày -1) */
         val first: Long,
         val last: Long,
         val state: Int,
-        /** Ngày đang ở (khi đang chạy) */
+        /** Số ngày đang ở (khi đang chạy): 0 là ngày khai giảng, âm là trước khai giảng */
         val dayNow: Int,
     ) {
         val days get() = (last - first + 1).toInt()
+        /** epochDay của Ngày 0 (ngày khai giảng) */
+        val zero get() = run.startDay
+        val name get() = runLabel(run.name)
+        val firstNum get() = (first - run.startDay).toInt()
+        val lastNum get() = (last - run.startDay).toInt()
     }
 
-    private val dm = DateTimeFormatter.ofPattern("dd/MM")
-    private val dmy = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-    fun dm(d: Long): String = LocalDate.ofEpochDay(d).format(dm)
-    fun dmy(d: Long): String = LocalDate.ofEpochDay(d).format(dmy)
-    fun weekday(d: LocalDate): String = when (d.dayOfWeek.value) {
-        1 -> "Thứ Hai"; 2 -> "Thứ Ba"; 3 -> "Thứ Tư"; 4 -> "Thứ Năm"; 5 -> "Thứ Sáu"; 6 -> "Thứ Bảy"; else -> "Chủ Nhật"
-    }
-    fun longDate(d: Long): String = LocalDate.ofEpochDay(d).let { "${weekday(it)} ${it.format(dmy)}" }
+    /** Tên khóa theo ngôn ngữ (chương trình có sẵn chưa đổi tên thì dịch). */
+    fun runLabel(name: String): String = Program(name = name, isCourse = true, dayCount = 1).label
+
+    fun dm(d: Long): String = Lang.dm(LocalDate.ofEpochDay(d))
+    fun dmy(d: Long): String = Lang.dmy(LocalDate.ofEpochDay(d))
+    fun weekday(d: LocalDate): String = Lang.weekday(d)
+    fun longDate(d: Long): String = Lang.longDate(LocalDate.ofEpochDay(d))
 
     fun today(): Long = LocalDate.now().toEpochDay()
 
     suspend fun programOf(db: AppDb, r: CourseRun): Program? =
         (if (r.copyId > 0) db.programs().get(r.copyId) else null) ?: db.programs().get(r.programId)
 
-    fun lastDay(r: CourseRun, p: Program?): Long =
-        r.startDay + (if (r.dayCount > 0) r.dayCount else p?.dayCount ?: 1) - 1
+    /** Số ngày đứng trước Ngày 0. */
+    fun pre(p: Program?): Int = if (p != null && p.isCourse) p.startIndex.coerceIn(0, (p.dayCount - 1).coerceAtLeast(0)) else 0
+
+    fun count(r: CourseRun, p: Program?): Int = if (r.dayCount > 0) r.dayCount else p?.dayCount ?: 1
+
+    /** Ngày đầu tiên chuông kêu (ngày đầu trong danh sách, có thể trước ngày khai giảng). */
+    fun firstDay(r: CourseRun, p: Program?): Long = r.startDay - pre(p)
+
+    fun lastDay(r: CourseRun, p: Program?): Long = firstDay(r, p) + count(r, p) - 1
+
+    /** Khoảng ngày khóa sẽ chạy nếu Ngày 0 là [zero]. */
+    fun range(p: Program, zero: Long): LongRange = (zero - pre(p))..(zero - pre(p) + p.dayCount - 1)
 
     fun info(r: CourseRun, p: Program?, today: Long = today()): Info {
+        val first = firstDay(r, p)
         val last0 = lastDay(r, p)
         val ended = if (r.endedAt > 0) Plan.dateOf(r.endedAt).toEpochDay() else Long.MAX_VALUE
         val last = minOf(last0, ended)
         val state = when {
             r.endedAt > 0 && ended <= today -> DONE
-            today < r.startDay -> UPCOMING
+            today < first -> UPCOMING
             today > last0 -> DONE
             else -> RUNNING
         }
-        return Info(r, p, r.startDay, last, state, (today - r.startDay).toInt())
+        return Info(r, p, first, last, state, (today - r.startDay).toInt())
     }
 
     suspend fun list(ctx: Context): List<Info> {
@@ -95,9 +111,15 @@ object Courses {
         AppDb.get(ctx).runs().update(r.copy(endedAt = System.currentTimeMillis(), endNotified = true))
     }
 
-    /** Từ hôm nay chuông chạy theo Ngày [newDay]. */
-    suspend fun changeDay(ctx: Context, r: CourseRun, newDay: Int) {
-        AppDb.get(ctx).runs().update(r.copy(startDay = today() - newDay))
+    /** Từ hôm nay chuông chạy theo Ngày [newNum] (số hiện cho người dùng, có thể âm). */
+    suspend fun changeDay(ctx: Context, r: CourseRun, newNum: Int) {
+        AppDb.get(ctx).runs().update(r.copy(startDay = today() - newNum))
+    }
+
+    /** Bắt đầu khóa ngay, không qua Lịch khóa thiền: hôm nay là Ngày [todayNum] của khóa. */
+    suspend fun startNow(ctx: Context, programId: Long, todayNum: Int): Long {
+        val id = add(ctx, programId, today() - todayNum, remind = false)
+        return id
     }
 
     /** Chép chương trình cùng mọi chuông. Trả về id mới và bảng đổi id chuông. */
@@ -121,7 +143,7 @@ object Courses {
         val t = today()
         db.withTransaction {
             db.runs().all().forEach { r ->
-                if (r.copyId != 0L || r.startDay > t) return@forEach
+                if (r.copyId != 0L) return@forEach
                 val p = db.programs().get(r.programId) ?: return@forEach
                 val i = info(r, p, t)
                 if (i.state != RUNNING) return@forEach
@@ -153,7 +175,11 @@ object Courses {
     suspend fun overrideFor(ctx: Context, day: Long): Pair<Program, Map<Long, Long>> {
         val db = AppDb.get(ctx)
         db.programs().forDay(day)?.let { return it to emptyMap() }
-        val def = Plan.defaultProgram(ctx)
+        val def = Plan.defaultProgram(ctx) ?: Plan.EMPTY
+        if (def.id <= 0) {
+            val id = db.programs().insert(Program(name = def.name, isCourse = false, dayCount = 1, forDay = day))
+            return db.programs().get(id)!! to emptyMap()
+        }
         val (id, map) = copyProgram(db, def, forDay = day)
         return db.programs().get(id)!! to map
     }
