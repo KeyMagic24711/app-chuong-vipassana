@@ -54,6 +54,7 @@ sealed interface Sub {
     data object Create : Sub
     data class Run(val id: Long) : Sub
     data object Admin : Sub
+    data object Start : Sub
 }
 
 /**
@@ -140,6 +141,7 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
                 Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
                 is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
                 Sub.Admin -> AdminScreen(onBack = pop)
+                Sub.Start -> StartCourseScreen(onBack = pop, onStarted = home, onOpenRun = { replaceTop(Sub.Run(it)) })
             }
         } else {
             // Các màn mở từ menu: nút quay lại của máy hoặc vuốt cạnh màn hình về thẳng Hôm nay
@@ -155,6 +157,10 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
                             if (s == Screen.PAUSE) { screen = Screen.TODAY; pauseAsk++ } else screen = s
                             scope.launch { drawer.close() }
                         },
+                        onStart = {
+                            stack.add(Sub.Start)
+                            scope.launch { drawer.close() }
+                        },
                     )
                 },
             ) {
@@ -168,6 +174,7 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
                         onPauseHandled = { pauseAsk = 0 },
                         onOpenHistory = { screen = Screen.HISTORY },
                         onAddRun = { stack.add(Sub.Run(0)) },
+                        onStartCourse = { stack.add(Sub.Start) },
                     )
                     Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { stack.add(Sub.Run(0)) }, onOpen = { stack.add(Sub.Run(it)) })
                     Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })
@@ -193,12 +200,14 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
 
 /** Menu ☰ như mockup: thẻ khóa đang chạy, các mục, cuối menu chọn Giao diện. */
 @Composable
-private fun AppDrawer(screen: Screen, open: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, onPick: (Screen) -> Unit) {
+private fun AppDrawer(screen: Screen, open: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, onPick: (Screen) -> Unit, onStart: () -> Unit) {
     val ctx = LocalContext.current
     var card by remember { mutableStateOf(Triple("", "", "")) }
+    var canStart by remember { mutableStateOf(false) }
     LaunchedEffect(open) {
         if (!open) return@LaunchedEffect
         val r = Courses.running(ctx)
+        canStart = r == null
         card = if (r != null) Triple(
             "Đang chạy", "${r.run.name} · Ngày ${r.dayNow}", "${Courses.dm(r.first)} đến ${Courses.dm(r.last)}",
         ) else {
@@ -218,7 +227,7 @@ private fun AppDrawer(screen: Screen, open: Boolean, themeMode: Int, onThemeChan
                 Spacer(Modifier.width(10.dp))
                 Text("Vipassana Bell", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Tok.title)
             }
-            if (card.second.isNotEmpty()) DrawerCard(card.first, card.second, card.third)
+            if (card.second.isNotEmpty()) DrawerCard(card.first, card.second, card.third, if (canStart) onStart else null)
             Screen.entries.filter { it.inMenu }.forEach { s ->
                 if (s.gapBefore) HorizontalDivider(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), color = Tok.line)
                 DrawerItem(s.icon, s.title, selected = s == screen && s != Screen.PAUSE, onClick = { onPick(s) })

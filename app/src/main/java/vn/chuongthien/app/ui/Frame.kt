@@ -111,7 +111,7 @@ fun Seg(options: List<String>, selected: Int, onSelect: (Int) -> Unit, small: Bo
 
 /** Thẻ đầu menu: khóa đang chạy hoặc Chế độ mặc định. */
 @Composable
-fun DrawerCard(top: String, main: String, sub: String) {
+fun DrawerCard(top: String, main: String, sub: String, onStart: (() -> Unit)? = null) {
     Row(
         Modifier.padding(start = 4.dp, end = 4.dp, bottom = 10.dp).fillMaxWidth()
             .height(IntrinsicSize.Min)
@@ -122,6 +122,7 @@ fun DrawerCard(top: String, main: String, sub: String) {
             Text(top, fontSize = 12.sp, color = Tok.ink2)
             Text(main, fontWeight = FontWeight.Bold, color = Tok.title)
             if (sub.isNotEmpty()) Text(sub, fontSize = 12.sp, color = Tok.ink2)
+            if (onStart != null) PBtn("Bắt đầu khóa thiền", onStart, Modifier.padding(top = 8.dp), size = 1, icon = Ic.Play)
         }
     }
 }
