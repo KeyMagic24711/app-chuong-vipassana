@@ -5,6 +5,71 @@ Bản gốc so sánh: `main` = 0.1.10 (commit `68757ef`). Kế hoạch sửa: `b
 
 ---
 
+## Lần 4 · commit `b4100c6` đến `1ac059c` · Nhóm 7 đến 11 và các chọn lựa ở mục 12
+
+### Nhóm 7: Màn chuông đang kêu (mockup 2, 2a)
+**Sửa**
+- Màn chuông kêu làm lại: nền chuyển màu, bánh xe Pháp vàng, giờ to, tên chuông, tên bài; nút DỪNG CHUÔNG tròn lớn ở dưới; dòng "Đang phát qua …".
+- Chuông thường: hiện số đếm lùi tới lúc tự tắt.
+
+**Làm thêm**
+- Chương trình Thiền chung có một bài: có thanh kéo để tua tới, lui trong bài, hiện thời gian đã phát / tổng.
+
+### Nhóm 8: Nhạc chuông (mockup 5, 37, 38)
+**Sửa**
+- Ô tìm nhạc chuông (gõ không dấu vẫn tìm được); hai phần "Có sẵn" và "Đã thêm" có số lượng; mỗi bài có thời lượng, nút nghe thử / dừng.
+- Nút "Thêm nhạc chuông" ở góc dưới.
+
+**Làm thêm**
+- Bảng thêm nhạc: nghe thử file vừa chọn, hiện thời lượng và dung lượng, đặt "Tên hiển thị". Bấm Hủy thì xóa file vừa chép vào.
+- Đổi tên, xóa bài đã thêm; xóa thì các chuông đang dùng bài đó chuyển sang chuông mặc định.
+
+### Nhóm 9: Cài đặt (mockup 4, 19a, 43, 44)
+**Sửa**
+- Cài đặt chia phần: Giao diện; Chuông (âm lượng, Tắt loa ngoài kèm loa đang nối, Phát thử 1 tiếng chuông); Sao lưu; Bảo mật; Khác (Khắc phục sự cố kèm số việc còn lại, Lịch sử chuông, Giữ app trên màn hình). Cuối màn là phiên bản; chạm 7 lần mở Quản trị, không hiện số đếm.
+
+**Làm thêm**
+- Màn "Khôi phục": liệt kê các bản sao lưu tự động, bấm Khôi phục thì hỏi lại rồi xác nhận quản trị.
+- Màn "Đổi mật khẩu quản trị": mật khẩu hiện tại, mật khẩu mới, nhập lại.
+- Màn "Giữ app trên màn hình": báo đã bật hay chưa, nút mở cài đặt máy.
+
+### Nhóm 10: Quản trị và mật khẩu (mockup 20, 20a, 20b, 26, 33)
+**Sửa**
+- Màn Quản trị: xem mật khẩu hiện tại (nút Hiện/Ẩn), đặt mật khẩu mới, hai công tắc.
+- Hộp nhập mật khẩu làm lại theo mockup; mở khóa sửa trong 10 phút (trước là 5).
+
+**Làm thêm**
+- Công tắc "Hỏi mật khẩu": tắt thì thay bằng gõ chữ XAC NHAN (gõ có dấu hay không đều được).
+- Công tắc "Sửa nhanh": sửa chuông của khóa đang chạy thì chỉ đổi cho hôm nay, không hỏi lần 2; màn sửa chuông hiện dòng "Chỉ đổi cho hôm nay, Ngày N…".
+- Mật khẩu được lưu mã hóa trong máy (Android Keystore) để Quản trị xem lại được.
+
+### Mục 12: các chọn lựa anh đã duyệt
+- "Tắt loa ngoài" mặc định **tắt** khi cài mới; máy đang dùng bản cũ thì giữ nguyên như trước.
+- Chưa đổi mật khẩu thì Quản trị hiện được mật khẩu mặc định (đọc từ trong APK, đã che bớt).
+
+### Nhóm 11: Khắc phục sự cố, Thiết lập ban đầu, Lịch sử, thông báo (mockup 17, 18, 30, 31)
+**Sửa**
+- Khắc phục sự cố: thẻ đỏ "Còn N việc cần làm…" hoặc thẻ xanh khi đã xong; mỗi quyền một dòng có dấu tích hoặc chấm than, nút bên phải; dòng pin; thẻ "Thử thật trên máy" và "Chạy thử nhanh một ngày".
+- Lịch sử chuông: có nút quay lại (về màn đã mở nó), nhóm theo ngày "Hôm nay · Thứ … dd/MM", mỗi dòng có nhãn Đã kêu / Dừng tay / Bị lỡ / Không kêu được…
+- Thông báo pin yếu: "Cắm sạc để chuông HH:mm không bị lỡ."
+
+**Làm thêm**
+- Màn "Thiết lập ban đầu" khi mở app lần đầu mà còn quyền chưa cho (không có nút quay lại, nút nhà); nút Xong vào Hôm nay. Thay cho việc mở thẳng Khắc phục sự cố như trước.
+- Thông báo "Lỡ N chuông lúc HH:mm" có nút "Xem lịch sử".
+
+### Em tự quyết, anh xem lại giúp
+- Khi tắt "Hỏi mật khẩu", các hộp hỏi lần 2 (xóa chuông, đổi chuông khóa đang chạy) cũng đòi gõ XAC NHAN, theo mockup 20a.
+- Bật "Sửa nhanh" thì xóa chuông của khóa đang chạy ở Hôm nay cũng không hỏi lần 2.
+- Cài đặt, Khắc phục sự cố vẫn mở menu ☰ ở góc trái như các màn trong menu (mockup vẽ mũi tên quay lại).
+
+### Chưa làm
+- Chọn ngôn ngữ (Việt, Anh) ở Cài đặt và menu: làm cùng bước tách chữ Việt và Anh (mockup 46, 46a).
+
+### Chưa kiểm tra
+- Nhóm 7 đến 11 chưa được biên dịch (máy này không dựng được app). Lần đẩy này sẽ chạy dựng thử trên GitHub để bắt lỗi.
+
+---
+
 ## Lần 3 · commit `8c2dea1` đến `b2ede7e` · Nhóm 3 đến 6
 
 Các màn dưới đây làm lại theo mockup đã duyệt, dùng chung bộ thành phần mới `ui/Kit.kt` (thẻ, nút viên thuốc, hộp thoại bo 24, bảng kéo lên, ô tích, nhãn, cảnh báo đỏ, dòng chuông...).
