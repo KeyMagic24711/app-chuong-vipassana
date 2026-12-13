@@ -131,7 +131,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 label = { Text("Tên chuông") },
                 placeholder = { Text("Ví dụ: Thức dậy, Thiền chung") },
                 isError = nameError,
-                supportingText = { if (nameError) Text("Cần nhập tên chuông") },
+                supportingText = { if (name.isBlank()) Text("Để trống sẽ đặt thành Chuông HH:MM") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -182,7 +182,8 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             Button(
                 enabled = overlapAny == null && !emptyPart,
                 onClick = {
-                    if (name.isBlank()) { nameError = true; return@Button }
+                    val finalName = if (name.isBlank()) "Chuông %02d:%02d".format(hour, minute) else name
+                    name = finalName
                     val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
                     val b = draft.copy(ringtoneId = first ?: ringtoneId)
                     saver.launch(original, b, date, onDone)
