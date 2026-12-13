@@ -15,10 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.chuongthien.app.alarm.RingService
-import vn.chuongthien.app.alarm.Scheduler
-import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
-import vn.chuongthien.app.data.Timeline
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color

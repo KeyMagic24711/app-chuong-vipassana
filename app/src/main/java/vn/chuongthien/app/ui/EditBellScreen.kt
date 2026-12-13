@@ -185,7 +185,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                     val finalName = if (name.isBlank()) "Chuông %02d:%02d".format(hour, minute) else name
                     name = finalName
                     val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
-                    val b = draft.copy(ringtoneId = first ?: ringtoneId)
+                    val b = draft.copy(name = finalName, ringtoneId = first ?: ringtoneId)
                     saver.launch(original, b, date, onDone)
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
