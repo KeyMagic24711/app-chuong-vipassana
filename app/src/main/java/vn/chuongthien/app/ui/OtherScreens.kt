@@ -247,7 +247,7 @@ fun CheckScreen(openDrawer: () -> Unit) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
                         Icon(
                             if (it.ok) Icons.Filled.CheckCircle else Icons.Filled.Warning, null,
-                            tint = if (it.ok) Ok else MaterialTheme.colorScheme.error,
+                            tint = if (it.ok) pal.ok else MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(end = 12.dp, top = 2.dp),
                         )
                         Column(Modifier.weight(1f)) {
@@ -314,7 +314,7 @@ private fun BatteryCard(resume: Int) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
             Icon(
                 if (low) Icons.Filled.Warning else Icons.Filled.CheckCircle, null,
-                tint = if (low) MaterialTheme.colorScheme.error else Ok,
+                tint = if (low) MaterialTheme.colorScheme.error else pal.ok,
                 modifier = Modifier.padding(end = 12.dp, top = 2.dp),
             )
             Column(Modifier.weight(1f)) {
