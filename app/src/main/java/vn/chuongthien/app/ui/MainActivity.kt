@@ -27,11 +27,10 @@ enum class Screen(val title: String, val icon: ImageVector) {
     TODAY("Hôm nay", Icons.Filled.Home),
     /** Mục menu mở bảng Tạm tắt chuông ở màn Hôm nay, không phải một màn riêng */
     PAUSE("Tạm tắt chuông", Icons.Filled.Notifications),
-    SCHEDULE("Lịch khai giảng", Icons.Filled.DateRange),
+    SCHEDULE("Lịch khóa thiền", Icons.Filled.DateRange),
     PROGRAMS("Chương trình chuông", Icons.AutoMirrored.Filled.List),
     RINGTONES("Nhạc chuông", Icons.Filled.PlayArrow),
-    HISTORY("Lịch sử chuông", Icons.Filled.Refresh),
-    CHECK("Kiểm tra độ tin cậy", Icons.Filled.CheckCircle),
+    CHECK("Khắc phục sự cố", Icons.Filled.CheckCircle),
     SETTINGS("Cài đặt", Icons.Filled.Settings),
 }
 
@@ -43,6 +42,7 @@ sealed interface Sub {
     data object Create : Sub
     data class Run(val id: Long) : Sub
     data object Admin : Sub
+    data object History : Sub
 }
 
 /**
@@ -123,6 +123,7 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
             Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
             is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
             Sub.Admin -> AdminScreen(onBack = pop)
+            Sub.History -> HistoryScreen(onBack = pop)
         }
         return
     }
@@ -154,6 +155,7 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
         },
     ) {
         val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
+        val goHome: () -> Unit = { stack.clear(); screen = Screen.TODAY }
         when (screen) {
             Screen.TODAY, Screen.PAUSE -> TodayScreen(
                 openDrawer = openDrawer,
@@ -166,12 +168,11 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
             Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })
             Screen.RINGTONES -> RingtonesScreen(openDrawer)
             Screen.CHECK -> CheckScreen(openDrawer)
-            Screen.HISTORY -> HistoryScreen(openDrawer)
             Screen.SETTINGS -> SettingsScreen(
                 openDrawer, onThemeChange,
                 onOpenAdmin = { stack.add(Sub.Admin) },
                 onOpenCheck = { screen = Screen.CHECK },
-                onOpenHistory = { screen = Screen.HISTORY },
+                onOpenHistory = { stack.add(Sub.History) },
             )
         }
     }
@@ -179,7 +180,13 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun TopBar(
+    title: String,
+    openDrawer: (() -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
+    onHome: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     TopAppBar(
         title = { Text(title) },
         navigationIcon = {
@@ -188,7 +195,12 @@ fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)
                 openDrawer != null -> IconButton(onClick = openDrawer) { Icon(Icons.Filled.Menu, "Mở menu") }
             }
         },
-        actions = actions,
+        actions = {
+            if (onHome != null) {
+                IconButton(onClick = onHome) { Icon(Icons.Filled.Home, "Về Hôm nay") }
+            }
+            actions()
+        },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,

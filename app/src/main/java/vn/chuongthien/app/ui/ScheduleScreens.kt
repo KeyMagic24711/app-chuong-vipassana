@@ -29,7 +29,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** Lịch khai giảng: các khóa sắp tới, khóa đang chạy, khóa đã qua. */
+/** Lịch khóa thiền: các khóa sắp tới, khóa đang chạy, khóa đã qua. */
 @Composable
 fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> Unit) {
     val ctx = LocalContext.current
@@ -48,7 +48,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     var stop by remember { mutableStateOf<Courses.Info?>(null) }
 
     Scaffold(
-        topBar = { TopBar("Lịch khai giảng", openDrawer) },
+        topBar = { TopBar("Lịch khóa thiền", openDrawer) },
         floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("+ Thêm lịch khai giảng") } },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {

@@ -230,7 +230,7 @@ fun CheckScreen(openDrawer: () -> Unit) {
     }
 
     val todo = items.count { !it.ok }
-    Scaffold(topBar = { TopBar("Kiểm tra độ tin cậy", openDrawer) }) { pad ->
+    Scaffold(topBar = { TopBar("Khắc phục sự cố", openDrawer) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -402,12 +402,12 @@ private fun statusText(h: HistoryEntry): String = when (h.status) {
 }
 
 @Composable
-fun HistoryScreen(openDrawer: () -> Unit) {
+fun HistoryScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val list by db.history().observeRecent().collectAsState(initial = null)
     val dayFmt = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy") }
-    Scaffold(topBar = { TopBar("Lịch sử chuông", openDrawer) }) { pad ->
+    Scaffold(topBar = { TopBar("Lịch sử chuông", onBack = onBack) }) { pad ->
         val l = list
         if (l != null && l.isEmpty()) {
             Text(
@@ -508,7 +508,7 @@ fun SettingsScreen(openDrawer: () -> Unit, onThemeChange: (Int) -> Unit, onOpenA
 
             HorizontalDivider()
             Text("Chuông", fontWeight = FontWeight.Medium)
-            TextButton(onClick = onOpenCheck) { Text("Kiểm tra độ tin cậy") }
+            TextButton(onClick = onOpenCheck) { Text("Khắc phục sự cố") }
             TextButton(onClick = onOpenHistory) { Text("Lịch sử chuông") }
 
             HorizontalDivider()

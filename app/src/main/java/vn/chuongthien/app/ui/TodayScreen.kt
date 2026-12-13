@@ -259,7 +259,7 @@ fun TodayScreen(
             }
             if (offset == 0 && banners.isNotEmpty()) {
                 item(key = "checklink") {
-                    TextButton(onClick = onOpenCheck) { Text("Xem màn Kiểm tra độ tin cậy") }
+                    TextButton(onClick = onOpenCheck) { Text("Khắc phục sự cố") }
                 }
             }
         }

@@ -7,8 +7,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-val Navy = Color(0xFF1F3A68)
-val Gold = Color(0xFFB08A3E)
+val Navy = Color(0xFF1F2D5C)
+val Gold = Color(0xFFA8813A)
 val Beige = Color(0xFFF4EFE4)
 val Danger = Color(0xFFB3261E)
 val Ok = Color(0xFF2E7D32)
