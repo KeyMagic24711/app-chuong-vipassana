@@ -39,6 +39,7 @@ class App : Application() {
         const val NOTIF_WARN = 3
         const val NOTIF_END = 5
         const val NOTIF_BATTERY = 6
+        const val NOTIF_MISSED = 7
         const val NOTIF_REMIND = 1000
 
         fun createChannels(ctx: Context) {

@@ -162,7 +162,21 @@ object Maint {
         p.lastBatteryWarnDay = today
         notify(
             ctx, App.NOTIF_BATTERY, "Pin còn ${b.pct}%, chưa cắm sạc",
-            "Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} không bị lỡ.",
+            "Cắm sạc để chuông ${Scheduler.hhmm(next.at)}${if (Plan.dateOf(next.at) != LocalDate.now()) " sáng mai" else ""} không bị lỡ.",
+        )
+    }
+
+    /** Báo chuông bị lỡ lên thanh thông báo (mockup 41), có nút Xem lịch sử. */
+    fun missedNotice(ctx: Context, missed: List<Pair<Long, String>>, reason: String) {
+        if (missed.isEmpty()) return
+        val first = missed.minBy { it.first }
+        val names = missed.sortedBy { it.first }.take(3).joinToString(", ") { "${Scheduler.hhmm(it.first)} ${it.second}" } +
+            if (missed.size > 3) " và ${missed.size - 3} chuông khác" else ""
+        val open = openApp(ctx, 301, "HISTORY")
+        notify(
+            ctx, App.NOTIF_MISSED, "Lỡ ${missed.size} chuông lúc ${Scheduler.hhmm(first.first)}",
+            "$names không kêu. ${reason.replaceFirstChar { it.uppercase() }}.",
+            actions = listOf("Xem lịch sử" to open), tap = open,
         )
     }
 

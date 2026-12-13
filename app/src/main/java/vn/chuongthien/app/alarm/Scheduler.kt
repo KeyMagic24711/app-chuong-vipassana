@@ -166,17 +166,25 @@ object Scheduler {
         if (from == 0L) from = to
         from = maxOf(from, to - 24 * 3600_000L)
         val bootAt = now - SystemClock.elapsedRealtime()
+        val missed = mutableListOf<Pair<Long, String>>()
         if (to > from) {
             occurrences(ctx, from, to).forEach { n ->
                 val b = n.bell ?: return@forEach
                 if (n.paused) db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "off", detail = "Đang tạm tắt chuông"))
-                else db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = missedReason(n.at, bootAt)))
+                else {
+                    db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = missedReason(n.at, bootAt)))
+                    missed += n.at to b.name
+                }
             }
         }
         val test = p.testAt
         if (test in 1..to) {
             db.history().insert(HistoryEntry(bellName = TEST_NAME, scheduledAt = test, status = "missed", detail = missedReason(test, bootAt)))
+            missed += test to TEST_NAME
             p.testAt = 0
+        }
+        if (missed.isNotEmpty()) {
+            Maint.missedNotice(ctx, missed, missedReason(missed.minOf { it.first }, bootAt).replaceFirstChar { it.lowercase() })
         }
         if (to > p.lastCheckedAt) p.lastCheckedAt = to
         if (p.pauseUntil in 1..to) { p.pauseUntil = 0; p.pauseFrom = 0 }

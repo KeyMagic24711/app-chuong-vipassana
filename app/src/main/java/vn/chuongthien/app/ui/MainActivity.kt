@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
         openRequest.value = when (i?.getStringExtra(Maint.EXTRA_SCREEN)) {
             "CHECK" -> Screen.CHECK
             "SCHEDULE" -> Screen.SCHEDULE
+            "HISTORY" -> Screen.HISTORY
             else -> null
         }
     }
@@ -88,15 +89,20 @@ class MainActivity : ComponentActivity() {
         readIntent(intent)
         val prefs = Prefs(this)
         val firstRun = getSharedPreferences("ui", MODE_PRIVATE)
-        val showCheckFirst = !firstRun.getBoolean("seenCheck", false) &&
-            Checks.items(this).any { !it.ok && !it.manual }
+        // Lần đầu mở app mà còn quyền chưa cho: hiện màn Thiết lập ban đầu (mockup 30)
+        val showSetup = !firstRun.getBoolean("seenCheck", false) &&
+            Checks.items(this).any { !it.ok }
         firstRun.edit().putBoolean("seenCheck", true).apply()
         Scheduler.rescheduleAsync(this, Scheduler.Mode.PLAIN)
         setContent {
             var themeMode by remember { mutableIntStateOf(prefs.themeMode) }
+            var setup by rememberSaveable { mutableStateOf(showSetup) }
             ChuongTheme(themeMode) {
-                AppRoot(
-                    startScreen = if (showCheckFirst) Screen.CHECK else Screen.TODAY,
+                if (setup) SetupScreen(onDone = {
+                    setup = false
+                    Scheduler.rescheduleAsync(this, Scheduler.Mode.PLAIN)
+                }) else AppRoot(
+                    startScreen = Screen.TODAY,
                     themeMode = themeMode,
                     onThemeChange = { prefs.themeMode = it; themeMode = it },
                     openRequest = openRequest.value,
@@ -112,6 +118,8 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
     var screen by rememberSaveable { mutableStateOf(startScreen) }
     val stack = remember { mutableStateListOf<Sub>() }
     var pauseAsk by remember { mutableIntStateOf(0) }
+    // Lịch sử có nút quay lại (mockup 17): về màn đã mở nó
+    var histFrom by rememberSaveable { mutableStateOf(Screen.TODAY) }
     LaunchedEffect(openRequest) {
         if (openRequest != null) { stack.clear(); screen = openRequest; onOpenHandled() }
     }
@@ -160,6 +168,7 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
                     AppDrawer(
                         screen = screen, open = drawer.isOpen, themeMode = themeMode, onThemeChange = onThemeChange,
                         onPick = { s ->
+                            if (s == Screen.HISTORY) histFrom = Screen.TODAY
                             if (s == Screen.PAUSE) { screen = Screen.TODAY; pauseAsk++ } else screen = s
                             scope.launch { drawer.close() }
                         },
@@ -178,7 +187,7 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
                         onOpenCheck = { screen = Screen.CHECK },
                         pauseAsk = pauseAsk,
                         onPauseHandled = { pauseAsk = 0 },
-                        onOpenHistory = { screen = Screen.HISTORY },
+                        onOpenHistory = { histFrom = Screen.TODAY; screen = Screen.HISTORY },
                         onAddRun = { stack.add(Sub.Run(0)) },
                         onStartCourse = { stack.add(Sub.Start) },
                     )
@@ -186,12 +195,12 @@ fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, o
                     Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })
                     Screen.RINGTONES -> RingtonesScreen(openDrawer)
                     Screen.CHECK -> CheckScreen(openDrawer)
-                    Screen.HISTORY -> HistoryScreen(openDrawer)
+                    Screen.HISTORY -> HistoryScreen(onBack = { screen = histFrom })
                     Screen.SETTINGS -> SettingsScreen(
                         openDrawer, onThemeChange,
                         onOpenAdmin = { stack.add(Sub.Admin) },
                         onOpenCheck = { screen = Screen.CHECK },
-                        onOpenHistory = { screen = Screen.HISTORY },
+                        onOpenHistory = { histFrom = Screen.SETTINGS; screen = Screen.HISTORY },
                         onOpenChangePw = { stack.add(Sub.ChangePw) },
                         onOpenRestore = { stack.add(Sub.Restore) },
                         onOpenPin = { stack.add(Sub.Pin) },
