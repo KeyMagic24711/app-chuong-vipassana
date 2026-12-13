@@ -47,6 +47,8 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var programId by remember(target) { mutableLongStateOf(target.programId) }
     var day by remember(target) { mutableIntStateOf(target.day) }
     var ext by remember(target) { mutableStateOf<Ext?>(null) }
+    /** Chuông lúc mới mở màn, để biết có sửa gì chưa lưu */
+    var base by remember(target) { mutableStateOf<Bell?>(null) }
 
     LaunchedEffect(target) {
         val src = when {
@@ -68,6 +70,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         } else {
             ringtoneId = db.ringtones().all().firstOrNull()?.id ?: 0L
         }
+        base = Bell(
+            id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim(), ringtoneId = ringtoneId,
+            enabled = enabled, programId = programId, day = day, parts = ext?.toJson(),
+        )
         loaded = true
     }
 
@@ -96,6 +102,15 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val timeline = remember(draft, ringtones) { Timeline.of(draft, ext, durOf, today) }
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
+
+    val save: (() -> Unit) -> Unit = save@{ done ->
+        if (overlapAny != null || emptyPart) return@save
+        if (name.isBlank()) { nameError = true; return@save }
+        val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
+        val b = draft.copy(ringtoneId = first ?: ringtoneId)
+        saver.launch(original, b, date, done)
+    }
+    RegisterUnsaved(dirty = { loaded && base != null && base != draft }, save = save)
 
     Scaffold(
         topBar = {
@@ -181,12 +196,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             Spacer(Modifier.height(8.dp))
             Button(
                 enabled = overlapAny == null && !emptyPart,
-                onClick = {
-                    if (name.isBlank()) { nameError = true; return@Button }
-                    val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
-                    val b = draft.copy(ringtoneId = first ?: ringtoneId)
-                    saver.launch(original, b, date, onDone)
-                },
+                onClick = { save(onDone) },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text("Lưu") }
         }

@@ -130,7 +130,7 @@ object Maint {
                 "Mai khai giảng ${r.name}",
                 "Từ ${Courses.weekday(tomorrow)} ${Courses.dm(tomorrow.toEpochDay())} chuông chạy theo ${r.name}.$firstText Máy cần cắm sạc và nối sẵn loa.",
                 listOf(
-                    "Kiểm tra độ tin cậy" to openApp(ctx, 301, "CHECK"),
+                    "Khắc phục sự cố" to openApp(ctx, 301, "CHECK"),
                     "Xem lịch" to openApp(ctx, 302, "SCHEDULE"),
                 ),
                 openApp(ctx, 302, "SCHEDULE"),

@@ -436,11 +436,11 @@ private fun ProgramOptions(
     val gate = rememberGate()
     fun guarded(action: () -> Unit) =
         if (p.isCourse) gate.require("Sửa chương trình khóa thiền cần mật khẩu quản trị.", action) else action()
-    /** Chương trình đang có trong Lịch khai giảng thì không cho xóa hay bỏ khóa thiền. */
+    /** Chương trình đang có trong Lịch khóa thiền thì không cho xóa hay bỏ khóa thiền. */
     fun unlessScheduled(what: String, action: () -> Unit) {
         scope.launch {
             val i = Courses.inSchedule(ctx, p.id)
-            if (i != null) info = "Chương trình này đang có trong Lịch khai giảng (khóa ${Courses.dm(i.first)} đến ${Courses.dm(i.last)}) nên không $what được. Xóa khóa đó khỏi Lịch khai giảng trước."
+            if (i != null) info = "Chương trình này đang có trong Lịch khóa thiền (khóa ${Courses.dm(i.first)} đến ${Courses.dm(i.last)}) nên không $what được. Xóa khóa đó khỏi Lịch khóa thiền trước."
             else action()
         }
     }
@@ -451,7 +451,7 @@ private fun ProgramOptions(
             Text(p.name, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
             ListItem(
                 headlineContent = { Text("Khóa thiền") },
-                supportingContent = { Text("Chạy theo Lịch khai giảng; khi khóa đang chạy, mọi thay đổi phải xác nhận 2 lần") },
+                supportingContent = { Text("Chạy theo Lịch khóa thiền; khi khóa đang chạy, mọi thay đổi phải xác nhận 2 lần") },
                 trailingContent = {
                     Switch(checked = p.isCourse, onCheckedChange = { on ->
                         when {
@@ -679,7 +679,7 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
             )
 
             Text("Loại", fontWeight = FontWeight.Medium)
-            Choice(isCourse, "Khóa thiền", "Chạy theo Lịch khai giảng; khi khóa đang chạy, mọi thay đổi phải xác nhận 2 lần") { isCourse = true }
+            Choice(isCourse, "Khóa thiền", "Chạy theo Lịch khóa thiền; khi khóa đang chạy, mọi thay đổi phải xác nhận 2 lần") { isCourse = true }
             Choice(!isCourse, "Chế độ mặc định", "Một ngày lặp lại mỗi ngày khi không có khóa nào") { isCourse = false }
 
             if (isCourse) {

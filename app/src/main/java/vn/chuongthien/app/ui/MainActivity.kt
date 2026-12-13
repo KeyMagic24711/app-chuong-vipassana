@@ -13,7 +13,14 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,18 +28,22 @@ import kotlinx.coroutines.launch
 import vn.chuongthien.app.alarm.Checks
 import vn.chuongthien.app.alarm.Maint
 import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.R
+import vn.chuongthien.app.data.Courses
+import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
 
-enum class Screen(val title: String, val icon: ImageVector) {
-    TODAY("Hôm nay", Icons.Filled.Home),
+/** Các màn chính. [inMenu] false: không có trong menu ☰ (Lịch sử chuông chỉ mở từ Cài đặt). [gapBefore]: có vạch ngăn phía trên. */
+enum class Screen(val title: String, val icon: ImageVector, val inMenu: Boolean = true, val gapBefore: Boolean = false) {
+    TODAY("Hôm nay", Ic.Bell),
     /** Mục menu mở bảng Tạm tắt chuông ở màn Hôm nay, không phải một màn riêng */
-    PAUSE("Tạm tắt chuông", Icons.Filled.Notifications),
-    SCHEDULE("Lịch khai giảng", Icons.Filled.DateRange),
-    PROGRAMS("Chương trình chuông", Icons.AutoMirrored.Filled.List),
-    RINGTONES("Nhạc chuông", Icons.Filled.PlayArrow),
-    HISTORY("Lịch sử chuông", Icons.Filled.Refresh),
-    CHECK("Kiểm tra độ tin cậy", Icons.Filled.CheckCircle),
-    SETTINGS("Cài đặt", Icons.Filled.Settings),
+    PAUSE("Tạm tắt chuông", Ic.Pause),
+    SCHEDULE("Lịch khóa thiền", Ic.Cal),
+    PROGRAMS("Chương trình chuông", Ic.ListI),
+    RINGTONES("Nhạc chuông", Ic.Music),
+    HISTORY("Lịch sử chuông", Ic.Hist, inMenu = false),
+    CHECK("Khắc phục sự cố", Ic.Shield, gapBefore = true),
+    SETTINGS("Cài đặt", Ic.Gear),
 }
 
 /** Các màn mở chồng lên màn chính. */
@@ -82,6 +93,7 @@ class MainActivity : ComponentActivity() {
             ChuongTheme(themeMode) {
                 AppRoot(
                     startScreen = if (showCheckFirst) Screen.CHECK else Screen.TODAY,
+                    themeMode = themeMode,
                     onThemeChange = { prefs.themeMode = it; themeMode = it },
                     openRequest = openRequest.value,
                     onOpenHandled = { openRequest.value = null },
@@ -91,9 +103,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Screen? = null, onOpenHandled: () -> Unit = {}) {
+fun AppRoot(startScreen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: Screen? = null, onOpenHandled: () -> Unit = {}) {
     var screen by rememberSaveable { mutableStateOf(startScreen) }
     val stack = remember { mutableStateListOf<Sub>() }
     var pauseAsk by remember { mutableIntStateOf(0) }
@@ -102,6 +113,10 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
     }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val unsaved = remember { Unsaved() }
+    var askUnsaved by remember { mutableStateOf(false) }
+    val home: () -> Unit = { askUnsaved = false; stack.clear(); screen = Screen.TODAY }
+    val goHome: () -> Unit = { if (unsaved.isDirty()) askUnsaved = true else home() }
     val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
     val replaceTop: (Sub) -> Unit = { pop(); stack.add(it) }
     val edit: (Long) -> Unit = { stack.add(Sub.Edit(EditTarget(bellId = it))) }
@@ -109,91 +124,109 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
     val duplicate: (Long) -> Unit = { stack.add(Sub.Edit(EditTarget(copyOf = it))) }
 
     val top = stack.lastOrNull()
-    if (top != null) {
-        BackHandler { pop() }
-        when (top) {
-            is Sub.Edit -> EditBellScreen(target = top.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(EditTarget(copyOf = it))) })
-            is Sub.Prog -> ProgramScreen(
-                programId = top.id, onBack = pop,
-                onOpenDay = { stack.add(Sub.Day(top.id, it)) },
-                onEdit = edit, onAdd = add, onDuplicate = duplicate,
-                onOpenProgram = { replaceTop(Sub.Prog(it)) },
-            )
-            is Sub.Day -> ProgramDayScreen(top.programId, top.day, onBack = pop, onEdit = edit, onAdd = add, onDuplicate = duplicate)
-            Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
-            is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
-            Sub.Admin -> AdminScreen(onBack = pop)
-        }
-        return
-    }
-    BackHandler(enabled = drawer.isOpen || screen != Screen.TODAY) {
-        if (drawer.isOpen) scope.launch { drawer.close() } else screen = Screen.TODAY
-    }
-
-    ModalNavigationDrawer(
-        drawerState = drawer,
-        drawerContent = {
-            ModalDrawerSheet {
-                Text(
-                    "Vipassana Bell", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(24.dp)
+    val atHome = top == null && (screen == Screen.TODAY || screen == Screen.PAUSE)
+    CompositionLocalProvider(LocalGoHome provides (if (atHome) null else goHome), LocalUnsaved provides unsaved) {
+        if (top != null) {
+            BackHandler { pop() }
+            when (top) {
+                is Sub.Edit -> EditBellScreen(target = top.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(EditTarget(copyOf = it))) })
+                is Sub.Prog -> ProgramScreen(
+                    programId = top.id, onBack = pop,
+                    onOpenDay = { stack.add(Sub.Day(top.id, it)) },
+                    onEdit = edit, onAdd = add, onDuplicate = duplicate,
+                    onOpenProgram = { replaceTop(Sub.Prog(it)) },
                 )
-                Screen.entries.forEach { s ->
-                    NavigationDrawerItem(
-                        label = { Text(s.title) },
-                        icon = { Icon(s.icon, null) },
-                        selected = s == screen && s != Screen.PAUSE,
-                        onClick = {
+                is Sub.Day -> ProgramDayScreen(top.programId, top.day, onBack = pop, onEdit = edit, onAdd = add, onDuplicate = duplicate)
+                Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
+                is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
+                Sub.Admin -> AdminScreen(onBack = pop)
+            }
+        } else {
+            // Các màn mở từ menu: nút quay lại của máy hoặc vuốt cạnh màn hình về thẳng Hôm nay
+            BackHandler(enabled = drawer.isOpen || screen != Screen.TODAY) {
+                if (drawer.isOpen) scope.launch { drawer.close() } else screen = Screen.TODAY
+            }
+            ModalNavigationDrawer(
+                drawerState = drawer,
+                drawerContent = {
+                    AppDrawer(
+                        screen = screen, open = drawer.isOpen, themeMode = themeMode, onThemeChange = onThemeChange,
+                        onPick = { s ->
                             if (s == Screen.PAUSE) { screen = Screen.TODAY; pauseAsk++ } else screen = s
                             scope.launch { drawer.close() }
                         },
-                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                },
+            ) {
+                val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
+                when (screen) {
+                    Screen.TODAY, Screen.PAUSE -> TodayScreen(
+                        openDrawer = openDrawer,
+                        onEdit = { stack.add(Sub.Edit(it)) },
+                        onOpenCheck = { screen = Screen.CHECK },
+                        pauseAsk = pauseAsk,
+                        onPauseHandled = { pauseAsk = 0 },
+                    )
+                    Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { stack.add(Sub.Run(0)) }, onOpen = { stack.add(Sub.Run(it)) })
+                    Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })
+                    Screen.RINGTONES -> RingtonesScreen(openDrawer)
+                    Screen.CHECK -> CheckScreen(openDrawer)
+                    Screen.HISTORY -> HistoryScreen(openDrawer)
+                    Screen.SETTINGS -> SettingsScreen(
+                        openDrawer, onThemeChange,
+                        onOpenAdmin = { stack.add(Sub.Admin) },
+                        onOpenCheck = { screen = Screen.CHECK },
+                        onOpenHistory = { screen = Screen.HISTORY },
                     )
                 }
             }
-        },
-    ) {
-        val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
-        when (screen) {
-            Screen.TODAY, Screen.PAUSE -> TodayScreen(
-                openDrawer = openDrawer,
-                onEdit = { stack.add(Sub.Edit(it)) },
-                onOpenCheck = { screen = Screen.CHECK },
-                pauseAsk = pauseAsk,
-                onPauseHandled = { pauseAsk = 0 },
-            )
-            Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { stack.add(Sub.Run(0)) }, onOpen = { stack.add(Sub.Run(it)) })
-            Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })
-            Screen.RINGTONES -> RingtonesScreen(openDrawer)
-            Screen.CHECK -> CheckScreen(openDrawer)
-            Screen.HISTORY -> HistoryScreen(openDrawer)
-            Screen.SETTINGS -> SettingsScreen(
-                openDrawer, onThemeChange,
-                onOpenAdmin = { stack.add(Sub.Admin) },
-                onOpenCheck = { screen = Screen.CHECK },
-                onOpenHistory = { screen = Screen.HISTORY },
-            )
         }
     }
+    if (askUnsaved) UnsavedDialog(
+        onCancel = home,
+        onSave = { askUnsaved = false; unsaved.save?.invoke { home() } },
+        onDismiss = { askUnsaved = false },
+    )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Menu ☰ như mockup: thẻ khóa đang chạy, các mục, cuối menu chọn Giao diện. */
 @Composable
-fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    TopAppBar(
-        title = { Text(title) },
-        navigationIcon = {
-            when {
-                onBack != null -> IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại") }
-                openDrawer != null -> IconButton(onClick = openDrawer) { Icon(Icons.Filled.Menu, "Mở menu") }
+private fun AppDrawer(screen: Screen, open: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, onPick: (Screen) -> Unit) {
+    val ctx = LocalContext.current
+    var card by remember { mutableStateOf(Triple("", "", "")) }
+    LaunchedEffect(open) {
+        if (!open) return@LaunchedEffect
+        val r = Courses.running(ctx)
+        card = if (r != null) Triple(
+            "Đang chạy", "${r.run.name} · Ngày ${r.dayNow}", "${Courses.dm(r.first)} đến ${Courses.dm(r.last)}",
+        ) else {
+            val d = Plan.defaultProgram(ctx)
+            if (d != null) Triple("Đang chạy", "Chế độ mặc định · ${d.name}", "Không có khóa thiền nào đang chạy")
+            else Triple("Không có khóa thiền nào đang chạy", "Chưa chọn Chế độ mặc định", "Hôm nay không có chuông nào")
+        }
+    }
+    ModalDrawerSheet(
+        drawerContainerColor = Tok.bg,
+        drawerShape = RoundedCornerShape(topEnd = 22.dp, bottomEnd = 22.dp),
+        modifier = Modifier.width(300.dp),
+    ) {
+        Column(Modifier.fillMaxHeight().padding(start = 14.dp, end = 14.dp, top = 28.dp, bottom = 20.dp)) {
+            Row(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_wheel), null, Modifier.size(38.dp), tint = Tok.gold)
+                Spacer(Modifier.width(10.dp))
+                Text("Vipassana Bell", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Tok.title)
             }
-        },
-        actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    )
+            if (card.second.isNotEmpty()) DrawerCard(card.first, card.second, card.third)
+            Screen.entries.filter { it.inMenu }.forEach { s ->
+                if (s.gapBefore) HorizontalDivider(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), color = Tok.line)
+                DrawerItem(s.icon, s.title, selected = s == screen && s != Screen.PAUSE, onClick = { onPick(s) })
+            }
+            Spacer(Modifier.weight(1f))
+            HorizontalDivider(color = Tok.line)
+            Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Giao diện", fontSize = 12.5.sp, color = Tok.ink2)
+                Seg(listOf("Theo máy", "Sáng", "Tối"), themeMode, onThemeChange, small = true)
+            }
+        }
+    }
 }

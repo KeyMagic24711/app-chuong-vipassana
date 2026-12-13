@@ -230,7 +230,7 @@ fun CheckScreen(openDrawer: () -> Unit) {
     }
 
     val todo = items.count { !it.ok }
-    Scaffold(topBar = { TopBar("Kiểm tra độ tin cậy", openDrawer) }) { pad ->
+    Scaffold(topBar = { TopBar("Khắc phục sự cố", openDrawer) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -508,7 +508,7 @@ fun SettingsScreen(openDrawer: () -> Unit, onThemeChange: (Int) -> Unit, onOpenA
 
             HorizontalDivider()
             Text("Chuông", fontWeight = FontWeight.Medium)
-            TextButton(onClick = onOpenCheck) { Text("Kiểm tra độ tin cậy") }
+            TextButton(onClick = onOpenCheck) { Text("Khắc phục sự cố") }
             TextButton(onClick = onOpenHistory) { Text("Lịch sử chuông") }
 
             HorizontalDivider()
@@ -608,7 +608,7 @@ private fun BackupSection() {
         OutlinedButton(onClick = { import.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }) { Text("Nhập từ file") }
     }
     Text(
-        "File sao lưu gồm mọi chương trình chuông, lịch khai giảng, nhạc chuông đã thêm và cài đặt. Nên chép file ra máy khác hoặc lên mạng. Đổi máy thì cài app rồi Nhập từ file.",
+        "File sao lưu gồm mọi chương trình chuông, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Nên chép file ra máy khác hoặc lên mạng. Đổi máy thì cài app rồi Nhập từ file.",
         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
     )
     msg?.let { Text(it, color = MaterialTheme.colorScheme.secondary) }
@@ -620,7 +620,7 @@ private fun BackupSection() {
             text = {
                 Text(
                     "File tạo lúc ${if (s.createdAt > 0) fmt.format(java.util.Date(s.createdAt)) else "không rõ"}: " +
-                        "${s.programs} chương trình, ${s.bells} chuông, ${s.runs} lịch khai giảng, ${s.music} nhạc chuông đã thêm.\n\n" +
+                        "${s.programs} chương trình, ${s.bells} chuông, ${s.runs} lịch khóa thiền, ${s.music} nhạc chuông đã thêm.\n\n" +
                         "Toàn bộ chuông, lịch và nhạc hiện có trong app sẽ bị thay bằng nội dung file này."
                 )
             },

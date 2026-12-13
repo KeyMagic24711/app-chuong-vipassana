@@ -48,8 +48,8 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     var stop by remember { mutableStateOf<Courses.Info?>(null) }
 
     Scaffold(
-        topBar = { TopBar("Lịch khai giảng", openDrawer) },
-        floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("+ Thêm lịch khai giảng") } },
+        topBar = { TopBar("Lịch khóa thiền", openDrawer) },
+        floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("+ Thêm lịch mới") } },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             TabRow(selectedTabIndex = tab) {
@@ -79,7 +79,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                 val rest = shown.filter { it.state != Courses.RUNNING }
                 if (shown.isEmpty()) item(key = "empty") {
                     Text(
-                        if (tab == 0) "Chưa có lịch khai giảng nào. Bấm Thêm lịch khai giảng để chọn khóa thiền và ngày khai giảng."
+                        if (tab == 0) "Chưa có lịch khóa thiền nào. Bấm Thêm lịch mới để chọn khóa thiền và ngày khai giảng."
                         else "Chưa có khóa nào đã qua.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp),
                     )
@@ -230,8 +230,22 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     var pickDate by remember { mutableStateOf(false) }
     var pickProg by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
+    /** Người dùng đã đổi gì trên màn này chưa (để hỏi khi bấm nhà) */
+    var touched by remember { mutableStateOf(false) }
+    val canSave = prog != null && overlap == null && start >= Courses.today()
+    val save: (() -> Unit) -> Unit = save@{ done ->
+        if (!canSave) return@save
+        scope.launch {
+            val r = run
+            if (r == null) Courses.add(ctx, programId, start, remind)
+            else Courses.update(ctx, r.copy(programId = programId, name = prog!!.name, startDay = start, remind = remind, remindSent = false))
+            Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+            done()
+        }
+    }
+    RegisterUnsaved(dirty = { touched }, save = save)
 
-    Scaffold(topBar = { TopBar(if (runId > 0) "Sửa lịch khai giảng" else "Thêm lịch khai giảng", onBack = onBack) }) { pad ->
+    Scaffold(topBar = { TopBar(if (runId > 0) "Sửa lịch khóa thiền" else "Thêm lịch khóa thiền", onBack = onBack) }) { pad ->
         if (!loaded) return@Scaffold
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -255,7 +269,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                 }
                 DropdownMenu(expanded = pickProg, onDismissRequest = { pickProg = false }) {
                     courses.forEach { p ->
-                        DropdownMenuItem(text = { Text("${p.name} · ${p.dayCount} ngày") }, onClick = { programId = p.id; pickProg = false })
+                        DropdownMenuItem(text = { Text("${p.name} · ${p.dayCount} ngày") }, onClick = { programId = p.id; pickProg = false; touched = true })
                     }
                 }
             }
@@ -274,7 +288,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                     )
                 }
-                Switch(checked = remind, onCheckedChange = { remind = it })
+                Switch(checked = remind, onCheckedChange = { remind = it; touched = true })
             }
 
             overlap?.let { o ->
@@ -286,19 +300,11 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             if (start < Courses.today()) Text("Ngày khai giảng đã qua. Chọn hôm nay hoặc ngày sau.", color = MaterialTheme.colorScheme.error)
 
             Button(
-                enabled = prog != null && overlap == null && start >= Courses.today(),
-                onClick = {
-                    scope.launch {
-                        val r = run
-                        if (r == null) Courses.add(ctx, programId, start, remind)
-                        else Courses.update(ctx, r.copy(programId = programId, name = prog!!.name, startDay = start, remind = remind, remindSent = false))
-                        Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-                        onBack()
-                    }
-                },
+                enabled = canSave,
+                onClick = { save(onBack) },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text("Lưu") }
-            if (run != null) TextButton(onClick = { askDelete = true }) { Text("Xóa lịch khai giảng này", color = MaterialTheme.colorScheme.error) }
+            if (run != null) TextButton(onClick = { askDelete = true }) { Text("Xóa lịch khóa thiền này", color = MaterialTheme.colorScheme.error) }
         }
     }
 
@@ -308,7 +314,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             onDismissRequest = { pickDate = false },
             confirmButton = {
                 TextButton(onClick = {
-                    st.selectedDateMillis?.let { start = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay() }
+                    st.selectedDateMillis?.let { start = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay(); touched = true }
                     pickDate = false
                 }) { Text("Chọn") }
             },
