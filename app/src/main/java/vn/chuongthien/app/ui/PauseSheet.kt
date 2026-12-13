@@ -32,23 +32,28 @@ fun PauseSheet(onDismiss: () -> Unit) {
     var running by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { running = Courses.running(ctx) != null }
 
-    data class Opt(val label: String, val until: Long)
-    val opts = buildList {
-        add(Opt("1 giờ", now + 3600_000L))
-        add(Opt("2 giờ", now + 2 * 3600_000L))
-        add(Opt("Hết hôm nay", endOfDay))
-        if (custom > 0) add(Opt("Đến ${Scheduler.hhmm(custom)}", custom))
-    }
-    val skipped = remember { mutableStateMapOf<Long, String>() }
-    LaunchedEffect(opts.map { it.until }) {
-        opts.forEach { o ->
-            val list = Scheduler.between(ctx, now, o.until).filter { it.bell != null }
-            skipped[o.until] = when {
+    // Lựa chọn: 0 = 1 giờ, 1 = Đến giờ đã chọn, 2 = Hết hôm nay
+    var sel by remember { mutableIntStateOf(0) }
+    val oneHour = now + 3600_000L
+    fun untilOf(i: Int) = when (i) { 0 -> oneHour; 1 -> custom; else -> endOfDay }
+    var skipText by remember { mutableStateOf("") }
+    var morning by remember { mutableStateOf("") }
+    LaunchedEffect(custom) {
+        if (custom > 0) {
+            val list = Scheduler.between(ctx, now, custom).filter { it.bell != null }
+            skipText = when {
                 list.isEmpty() -> "Không có chuông nào trong lúc này"
-                list.size <= 3 -> "Bỏ " + list.joinToString(", ") { "${Scheduler.hhmm(it.at)} ${it.bell!!.name}" }
+                list.size <= 3 -> {
+                    val parts = list.map { "${Scheduler.hhmm(it.at)} ${it.bell!!.name}" }
+                    "Bỏ " + if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + " và " + parts.last()
+                }
                 else -> "Bỏ ${list.size} chuông, từ ${Scheduler.hhmm(list.first().at)} đến ${Scheduler.hhmm(list.last().at)}"
             }
         }
+    }
+    LaunchedEffect(Unit) {
+        val first = Scheduler.between(ctx, endOfDay, endOfDay + 24 * 3600_000L).firstOrNull { it.bell != null }
+        morning = first?.let { "Bật lại ${Scheduler.hhmm(it.at)} sáng mai" } ?: "Bật lại lúc 0:00 đêm nay"
     }
 
     fun apply(until: Long) {
@@ -60,53 +65,58 @@ fun PauseSheet(onDismiss: () -> Unit) {
             onDismiss()
         }
     }
-    fun choose(until: Long) { if (running) confirm = until else apply(until) }
+    fun go() {
+        val until = untilOf(sel)
+        if (until <= 0) return
+        if (running) confirm = until else apply(until)
+    }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Tạm tắt chuông", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-            Text("Không chuông nào kêu trong lúc tạm tắt. Hết giờ thì tự bật lại.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
-            opts.forEach { o ->
-                Column(Modifier.fillMaxWidth().clickable { choose(o.until) }.padding(vertical = 10.dp)) {
-                    Text(o.label, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                    val sub = when (o.label) {
-                        "Hết hôm nay" -> "Bật lại lúc 0:00 đêm nay"
-                        else -> "Đến ${Scheduler.hhmm(o.until)}"
-                    }
-                    Text(sub + (skipped[o.until]?.let { " · $it" } ?: ""), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-                }
-                HorizontalDivider()
-            }
-            Column(Modifier.fillMaxWidth().clickable { pickTime = true }.padding(vertical = 10.dp)) {
-                Text("Chọn giờ…", fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                Text("Tạm tắt đến giờ tự chọn", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-            }
+    MSheet(onDismiss) {
+        H3("Tạm tắt chuông")
+        Mut("Không chuông nào kêu trong lúc tạm tắt. Hết giờ thì tự bật lại.")
+        OptRow("1 giờ", "Đến ${Scheduler.hhmm(oneHour)}", sel == 0) { sel = 0 }
+        if (custom > 0) OptRow("Đến ${Scheduler.hhmm(custom)}", skipText, sel == 1) { sel = 1 }
+        OptRow("Hết hôm nay", morning, sel == 2) { sel = 2 }
+        OptRow("Chọn giờ…", "", false) { pickTime = true }
+        if (running) Mut("Khóa đang chạy nên cần xác nhận lần 2.", size = 12.5f, color = Tok.ink3)
+        BRow {
+            PBtn("Hủy", onDismiss, kind = BK.GHOST)
+            PBtn("Tạm tắt", { go() })
         }
     }
 
     if (pickTime) {
         val st = rememberTimePickerState(initialHour = (LocalTime.now().hour + 1) % 24, initialMinute = 0, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { pickTime = false },
-            title = { Text("Tạm tắt đến") },
-            text = { TimePicker(state = st) },
-            confirmButton = {
-                TextButton(onClick = {
+        MDialog(
+            onDismiss = { pickTime = false },
+            title = "Tạm tắt đến",
+            buttons = {
+                PBtn("Hủy", { pickTime = false }, kind = BK.GHOST)
+                PBtn("Chọn", {
                     var t = LocalDate.now().atTime(st.hour, st.minute).atZone(zone).toInstant().toEpochMilli()
                     if (t <= System.currentTimeMillis()) t += 24 * 3600_000L
                     custom = t
+                    sel = 1
                     pickTime = false
-                }) { Text("Chọn") }
+                })
             },
-            dismissButton = { TextButton(onClick = { pickTime = false }) { Text("Hủy") } },
-        )
+        ) {
+            TimeInput(
+                state = st,
+                colors = TimePickerDefaults.colors(
+                    timeSelectorSelectedContainerColor = Tok.surface2,
+                    timeSelectorSelectedContentColor = Tok.title,
+                    timeSelectorUnselectedContainerColor = Tok.chip,
+                    timeSelectorUnselectedContentColor = Tok.ink,
+                ),
+            )
+        }
     }
 
     confirm?.let { until ->
         Confirm2Dialog(
             title = "Tạm tắt chuông khi đang có khóa thiền?",
-            line = "Đến ${Scheduler.hhmm(until)}" + (skipped[until]?.let { " · $it" } ?: ""),
+            line = "Đến ${Scheduler.hhmm(until)}" + (if (until == custom && skipText.isNotEmpty()) " · $skipText" else ""),
             note = "Khóa đang chạy nên cần xác nhận hai lần. Hết giờ thì chuông tự bật lại.",
             confirm = "Tạm tắt",
             onBack = { confirm = null },

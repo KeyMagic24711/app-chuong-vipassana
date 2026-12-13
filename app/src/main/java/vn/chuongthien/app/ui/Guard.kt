@@ -111,24 +111,19 @@ fun PwField(value: String, onChange: (String) -> Unit, label: String, modifier: 
 /* ---------- Xác nhận lần 2 ---------- */
 
 @Composable
-fun Confirm2Dialog(title: String, line: String, note: String, confirm: String = "Lưu thay đổi", onBack: () -> Unit, onOk: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onBack,
-        title = {
-            Column {
-                Text("XÁC NHẬN LẦN 2", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.error)
-                Text(title)
-            }
+fun Confirm2Dialog(title: String, line: String, note: String, confirm: String = "Lưu thay đổi", danger: Boolean = false, onBack: () -> Unit, onOk: () -> Unit) {
+    MDialog(
+        onDismiss = onBack,
+        title = title,
+        kick = "XÁC NHẬN LẦN 2",
+        buttons = {
+            PBtn("Quay lại", onBack, kind = BK.GHOST)
+            PBtn(confirm, onOk, kind = if (danger) BK.DANGER else BK.PRIMARY)
         },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (line.isNotEmpty()) Text(line, fontWeight = FontWeight.Medium)
-                Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        },
-        confirmButton = { Button(onClick = onOk) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onBack) { Text("Quay lại") } },
-    )
+    ) {
+        if (line.isNotEmpty()) Text(line, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Tok.ink)
+        Mut(note)
+    }
 }
 
 /** Hộp chọn một trong hai phạm vi. */
@@ -140,28 +135,16 @@ fun ScopeDialog(
     onPick: (Int) -> Unit,
 ) {
     var sel by remember { mutableIntStateOf(0) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                options.forEachIndexed { i, (head, sub) ->
-                    Row(
-                        Modifier.fillMaxWidth().selectable(selected = sel == i, onClick = { sel = i }).padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        RadioButton(selected = sel == i, onClick = { sel = i })
-                        Column(Modifier.padding(start = 4.dp, top = 10.dp)) {
-                            Text(head, fontWeight = FontWeight.Medium)
-                            Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-                        }
-                    }
-                }
-            }
+    MDialog(
+        onDismiss = onDismiss,
+        title = title,
+        buttons = {
+            PBtn("Hủy", onDismiss, kind = BK.GHOST)
+            PBtn("Tiếp tục", { onPick(sel) })
         },
-        confirmButton = { Button(onClick = { onPick(sel) }) { Text("Tiếp tục") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } },
-    )
+    ) {
+        options.forEachIndexed { i, (head, sub) -> OptRow(head, sub, sel == i) { sel = i } }
+    }
 }
 
 /* ---------- Lưu chuông theo phạm vi ---------- */
@@ -275,6 +258,8 @@ fun BellSaverDialogs(s: BellSaver) {
             title = "$what khóa đang chạy?",
             line = s.line(j),
             note = "Ngày ${j.program.num(b.day)} của khóa. Khóa đang chạy nên mọi thay đổi cần xác nhận hai lần.",
+            confirm = if (j.new == null) "Xóa chuông" else "Lưu thay đổi",
+            danger = j.new == null,
             onBack = { s.confirm = null },
         ) {
             s.confirm = null

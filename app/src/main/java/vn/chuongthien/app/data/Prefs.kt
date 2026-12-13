@@ -93,6 +93,16 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("lastBatteryWarnDay", -1L)
         set(v) = sp.edit().putLong("lastBatteryWarnDay", v).apply()
 
+    /** Báo chuông bị lỡ ở màn Hôm nay: các lần lỡ trước thời điểm này đã xem rồi. */
+    var missedSeenAt: Long
+        get() = sp.getLong("missedSeenAt", 0L)
+        set(v) = sp.edit().putLong("missedSeenAt", v).apply()
+
+    /** Ngày (epochDay) đã bấm Đã hiểu ở cảnh báo pin yếu. */
+    var batteryOkDay: Long
+        get() = sp.getLong("batteryOkDay", -1L)
+        set(v) = sp.edit().putLong("batteryOkDay", v).apply()
+
     var durationsFilled: Boolean
         get() = sp.getBoolean("durationsFilled", false)
         set(v) = sp.edit().putBoolean("durationsFilled", v).apply()
