@@ -70,6 +70,20 @@ class RingActivity : ComponentActivity() {
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Text(st?.title ?: "", fontSize = 20.sp, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (st?.seekable == true && st.durationMs > 0) {
+                            Spacer(Modifier.height(16.dp))
+                            var slide by remember(st.track) { mutableFloatStateOf(st.positionMs.toFloat()) }
+                            Text(
+                                "%02d:%02d / %02d:%02d".format(st.positionMs / 1000 / 60, (st.positionMs / 1000) % 60, st.durationMs / 1000 / 60, (st.durationMs / 1000) % 60),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Slider(
+                                value = slide.coerceIn(0f, st.durationMs.toFloat()),
+                                onValueChange = { slide = it },
+                                onValueChangeFinished = { RingService.seek(this@RingActivity, slide.toInt()) },
+                                valueRange = 0f..st.durationMs.toFloat(),
+                            )
+                        }
                         Spacer(Modifier.height(48.dp))
                         Button(
                             onClick = { RingService.stop(this@RingActivity); finish() },

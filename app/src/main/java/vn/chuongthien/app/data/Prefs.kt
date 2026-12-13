@@ -52,6 +52,16 @@ class Prefs(ctx: Context) {
         get() = sp.getString("language", "vi") ?: "vi"
         set(v) = sp.edit().putString("language", v).apply()
 
+    /** Bật: mọi việc cần mật khẩu phải nhập mật khẩu. Tắt: gõ chữ XAC NHAN. */
+    var askAdminPassword: Boolean
+        get() = sp.getBoolean("askAdminPassword", true)
+        set(v) = sp.edit().putBoolean("askAdminPassword", v).apply()
+
+    /** Bật: sửa chuông khi khóa đang chạy chỉ đổi cho hôm nay, không hỏi lần 2. */
+    var quickEdit: Boolean
+        get() = sp.getBoolean("quickEdit", false)
+        set(v) = sp.edit().putBoolean("quickEdit", v).apply()
+
     /** Chương trình một ngày chạy lặp khi không có khóa thiền nào; [NO_DEFAULT] là không chọn Chế độ mặc định (không chuông nào kêu). */
     var defaultProgramId: Long
         get() = sp.getLong("defaultProgramId", Seed.DEFAULT_ID)

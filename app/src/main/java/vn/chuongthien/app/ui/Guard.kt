@@ -25,12 +25,13 @@ import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.BellOps
 import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Plan
+import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Program
 import java.time.LocalDate
 
 /* ---------- Mật khẩu quản trị ---------- */
 
-/** Hỏi mật khẩu quản trị trước một việc. Đã mở khóa trong 5 phút thì làm luôn. */
+/** Hỏi mật khẩu quản trị trước một việc. Đã mở khóa trong 10 phút thì làm luôn. */
 class Gate {
     var pending by mutableStateOf<Pair<String, () -> Unit>?>(null)
         private set
@@ -57,6 +58,7 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val needSet = remember { !Admin.hasPassword(ctx) }
+    val askPw = remember { Prefs(ctx).askAdminPassword }
     var pw by remember { mutableStateOf("") }
     var pw2 by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -71,7 +73,7 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
                     "Máy này chưa có mật khẩu quản trị. Đặt mật khẩu để dùng cho các việc như dừng khóa, đổi ngày, sửa chương trình khóa thiền, nhập file sao lưu.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                 )
-                PwField(pw, { pw = it; error = null }, if (needSet) "Mật khẩu mới" else "Mật khẩu")
+                PwField(pw, { pw = it; error = null }, if (needSet) "Mật khẩu mới" else if (askPw) "Mật khẩu" else "Gõ XAC NHAN")
                 if (needSet) PwField(pw2, { pw2 = it; error = null }, "Nhập lại mật khẩu")
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
@@ -90,7 +92,7 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
                         if (needSet) { Admin.set(ctx, pw); true } else Admin.verify(ctx, pw)
                     }
                     busy = false
-                    if (ok) onOk() else error = "Mật khẩu không đúng"
+                    if (ok) onOk() else error = if (askPw) "Mật khẩu không đúng" else "Cần gõ đúng chữ XAC NHAN"
                 }
             }) { Text(if (busy) "Đang kiểm tra…" else "Xác nhận") }
         },
@@ -182,6 +184,11 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
         val pid = (new ?: old)?.programId ?: return
         val p = AppDb.get(ctx).programs().get(pid) ?: return
         val job = Job(old, new, p, date, done)
+        if (Prefs(ctx).quickEdit && date != null && p.runOf != null) {
+            BellOps.direct(ctx, old, new)
+            finish(job)
+            return
+        }
         when {
             p.runOf != null -> scope = job
             p.forDay != null -> { BellOps.direct(ctx, old, new); finish(job) }

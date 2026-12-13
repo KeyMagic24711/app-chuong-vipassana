@@ -13,6 +13,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -22,6 +23,19 @@ import vn.chuongthien.app.alarm.Checks
 import vn.chuongthien.app.alarm.Maint
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Prefs
+
+val LocalGoHome = staticCompositionLocalOf<(() -> Unit)?> { null }
+val LocalLang = staticCompositionLocalOf { "vi" }
+
+private fun screenTitle(s: Screen, en: Boolean): String = when (s) {
+    Screen.TODAY -> if (en) "Today" else "Hôm nay"
+    Screen.PAUSE -> if (en) "Pause bells" else "Tạm tắt chuông"
+    Screen.SCHEDULE -> if (en) "Course schedule" else "Lịch khóa thiền"
+    Screen.PROGRAMS -> if (en) "Bell programs" else "Chương trình chuông"
+    Screen.RINGTONES -> if (en) "Ringtones" else "Nhạc chuông"
+    Screen.CHECK -> if (en) "Fix problems" else "Khắc phục sự cố"
+    Screen.SETTINGS -> if (en) "Settings" else "Cài đặt"
+}
 
 enum class Screen(val title: String, val icon: ImageVector) {
     TODAY("Hôm nay", Icons.Filled.Home),
@@ -107,10 +121,16 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
     val edit: (Long) -> Unit = { stack.add(Sub.Edit(EditTarget(bellId = it))) }
     val add: (Long, Int) -> Unit = { pid, d -> stack.add(Sub.Edit(EditTarget(programId = pid, day = d))) }
     val duplicate: (Long) -> Unit = { stack.add(Sub.Edit(EditTarget(copyOf = it))) }
+    val goHome: () -> Unit = { stack.clear(); screen = Screen.TODAY }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { Prefs(ctx) }
+    var lang by remember { mutableStateOf(prefs.language) }
+    val en = lang == "en"
 
     val top = stack.lastOrNull()
     if (top != null) {
         BackHandler { pop() }
+        CompositionLocalProvider(LocalGoHome provides goHome, LocalLang provides lang) {
         when (top) {
             is Sub.Edit -> EditBellScreen(target = top.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(EditTarget(copyOf = it))) })
             is Sub.Prog -> ProgramScreen(
@@ -124,6 +144,7 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
             is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
             Sub.Admin -> AdminScreen(onBack = pop)
             Sub.History -> HistoryScreen(onBack = pop)
+        }
         }
         return
     }
@@ -141,7 +162,7 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
                 )
                 Screen.entries.forEach { s ->
                     NavigationDrawerItem(
-                        label = { Text(s.title) },
+                        label = { Text(screenTitle(s, en)) },
                         icon = { Icon(s.icon, null) },
                         selected = s == screen && s != Screen.PAUSE,
                         onClick = {
@@ -152,26 +173,22 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
                     )
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                // Ngôn ngữ và giao diện ngay cuối menu
-                val ctx = androidx.compose.ui.platform.LocalContext.current
-                val prefs = remember { vn.chuongthien.app.data.Prefs(ctx) }
-                var lang by remember { mutableStateOf(prefs.language) }
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = lang == "vi", onClick = { lang = "vi"; prefs.language = "vi" }, label = { Text("Tiếng Việt") })
                     FilterChip(selected = lang == "en", onClick = { lang = "en"; prefs.language = "en" }, label = { Text("English") })
                 }
                 var theme by remember { mutableIntStateOf(prefs.themeMode) }
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = theme == 0, onClick = { theme = 0; prefs.themeMode = 0; onThemeChange(0) }, label = { Text("Theo máy") })
-                    FilterChip(selected = theme == 1, onClick = { theme = 1; prefs.themeMode = 1; onThemeChange(1) }, label = { Text("Sáng") })
-                    FilterChip(selected = theme == 2, onClick = { theme = 2; prefs.themeMode = 2; onThemeChange(2) }, label = { Text("Tối") })
+                    FilterChip(selected = theme == 0, onClick = { theme = 0; prefs.themeMode = 0; onThemeChange(0) }, label = { Text(if (en) "System" else "Theo máy") })
+                    FilterChip(selected = theme == 1, onClick = { theme = 1; prefs.themeMode = 1; onThemeChange(1) }, label = { Text(if (en) "Light" else "Sáng") })
+                    FilterChip(selected = theme == 2, onClick = { theme = 2; prefs.themeMode = 2; onThemeChange(2) }, label = { Text(if (en) "Dark" else "Tối") })
                 }
                 Spacer(Modifier.height(16.dp))
             }
         },
     ) {
         val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
-        val goHome: () -> Unit = { stack.clear(); screen = Screen.TODAY }
+        CompositionLocalProvider(LocalGoHome provides goHome, LocalLang provides lang) {
         when (screen) {
             Screen.TODAY, Screen.PAUSE -> TodayScreen(
                 openDrawer = openDrawer,
@@ -192,6 +209,7 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
                 onHome = goHome,
             )
         }
+        }
     }
 }
 
@@ -204,6 +222,8 @@ fun TopBar(
     onHome: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val autoHome = LocalGoHome.current
+    val homeAction = onHome ?: if (onBack != null) autoHome else null
     TopAppBar(
         title = { Text(title) },
         navigationIcon = {
@@ -213,7 +233,9 @@ fun TopBar(
             }
         },
         actions = {
-            if (onHome != null) {
+            if (homeAction != null && openDrawer == null) {
+                IconButton(onClick = homeAction) { Icon(Icons.Filled.Home, "Về Hôm nay") }
+            } else if (onHome != null && openDrawer != null) {
                 IconButton(onClick = onHome) { Icon(Icons.Filled.Home, "Về Hôm nay") }
             }
             actions()

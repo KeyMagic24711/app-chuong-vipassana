@@ -16,7 +16,7 @@ object Admin {
     private const val ITER = 20000
     @Volatile private var unlockedUntil = 0L
 
-    /** Nhập đúng mật khẩu thì 5 phút sau không phải nhập lại. */
+    /** Nhập đúng mật khẩu thì 10 phút sau không phải nhập lại. */
     fun unlocked(): Boolean = System.currentTimeMillis() < unlockedUntil
     fun lock() { unlockedUntil = 0 }
 
@@ -28,14 +28,20 @@ object Admin {
 
     /** Chạy ngoài luồng giao diện (băm mất khoảng nửa giây). */
     fun verify(ctx: Context, pw: String): Boolean {
+        if (!Prefs(ctx).askAdminPassword) {
+            val ok = pw.trim().equals("XAC NHAN", ignoreCase = true)
+            if (ok) unlockedUntil = System.currentTimeMillis() + 10 * 60_000L
+            return ok
+        }
         val ok = check(pw, stored(ctx))
-        if (ok) unlockedUntil = System.currentTimeMillis() + 5 * 60_000L
+        if (ok) unlockedUntil = System.currentTimeMillis() + 10 * 60_000L
         return ok
     }
 
     fun set(ctx: Context, pw: String) {
         Prefs(ctx).adminHash = hash(pw)
-        unlockedUntil = System.currentTimeMillis() + 5 * 60_000L
+        PwVault.save(ctx, pw)
+        unlockedUntil = System.currentTimeMillis() + 10 * 60_000L
     }
 
     fun resetToDefault(ctx: Context) {

@@ -1,5 +1,6 @@
 package vn.chuongthien.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -23,6 +24,7 @@ import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Ext
 import vn.chuongthien.app.data.Part
+import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Ringtone
 import vn.chuongthien.app.data.Timeline
 import java.time.LocalDate
@@ -96,10 +98,19 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val timeline = remember(draft, ringtones) { Timeline.of(draft, ext, durOf, today) }
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
+    var snap by remember(target) { mutableStateOf<String?>(null) }
+    val nowSnap = "$hour|$minute|${name.trim()}|$ringtoneId|$enabled|$programId|$day|${ext?.toJson()}"
+    LaunchedEffect(loaded) { if (loaded && snap == null) snap = nowSnap }
+    val dirty = loaded && snap != null && snap != nowSnap
+    var leaveTo by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val home = LocalGoHome.current
+    fun askLeave(go: () -> Unit) { if (dirty) leaveTo = go else go() }
+    BackHandler { askLeave(onDone) }
+    val quick = remember { Prefs(ctx).quickEdit && date != null }
 
     Scaffold(
         topBar = {
-            TopBar(title, onBack = onDone) {
+            TopBar(title, onBack = { askLeave(onDone) }, onHome = home?.let { h -> { askLeave(h) } }) {
                 if (original != null) {
                     Box {
                         IconButton(onClick = { showMenu = true }) { Icon(Icons.Filled.MoreVert, "Thêm thao tác") }
@@ -117,6 +128,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            if (quick) Text(
+                "Chỉ đổi cho hôm nay. Không ghi vào chương trình gốc.",
+                color = MaterialTheme.colorScheme.primary, fontSize = 14.sp,
+            )
             Text("Giờ chuông", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 "%02d:%02d".format(hour, minute),
@@ -220,6 +235,25 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         )
     }
     BellSaverDialogs(saver)
+    leaveTo?.let { go ->
+        AlertDialog(
+            onDismissRequest = { leaveTo = null },
+            title = { Text("Chưa lưu thay đổi") },
+            text = { Text("Lưu trước khi rời màn này, hoặc hủy phần vừa sửa.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    leaveTo = null
+                    if (overlapAny != null || emptyPart) return@TextButton
+                    val finalName = if (name.isBlank()) "Chuông %02d:%02d".format(hour, minute) else name
+                    name = finalName
+                    val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
+                    val b = draft.copy(name = finalName, ringtoneId = first ?: ringtoneId)
+                    saver.launch(original, b, date, go)
+                }) { Text("Lưu") }
+            },
+            dismissButton = { TextButton(onClick = { leaveTo = null; go() }) { Text("Hủy") } },
+        )
+    }
 }
 
 @Composable

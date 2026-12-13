@@ -75,7 +75,7 @@ fun DeleteBellDialog(b: Bell, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Xóa chuông ${b.hhmm()} ${b.name}?") },
-        text = { Text("Chuông này sẽ không kêu nữa.") },
+        text = { Text("Xóa chuông ${b.hhmm()} ${b.name} khỏi danh sách này. Chương trình gốc không đổi nếu đây là chuông riêng của một ngày.") },
         confirmButton = { TextButton(onClick = onConfirm) { Text("Xóa", color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Không xóa") } },
     )

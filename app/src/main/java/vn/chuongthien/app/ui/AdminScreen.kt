@@ -14,6 +14,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.chuongthien.app.data.Admin
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.data.PwVault
 
 /** Quản trị (mở bằng cách chạm 7 lần vào dòng Phiên bản): đổi mật khẩu quản trị. */
 @Composable
@@ -26,6 +28,11 @@ fun AdminScreen(onBack: () -> Unit) {
     var new2 by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var busy by remember { mutableStateOf(false) }
+
+    val prefs = remember { Prefs(ctx) }
+    var askPw by remember { mutableStateOf(prefs.askAdminPassword) }
+    var quick by remember { mutableStateOf(prefs.quickEdit) }
+    var shown by remember { mutableStateOf<String?>(null) }
 
     Scaffold(topBar = { TopBar("Quản trị", onBack = onBack) }) { pad ->
         Column(
@@ -58,6 +65,31 @@ fun AdminScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text(if (busy) "Đang lưu…" else "Lưu mật khẩu mới") }
 
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Mật khẩu hiện tại", Modifier.weight(1f))
+                TextButton(onClick = { shown = if (shown == null) PwVault.load(ctx) ?: "" else null }) { Text(if (shown == null) "Hiện" else "Ẩn") }
+            }
+            if (shown != null) Text(
+                if (shown!!.isEmpty()) "Chưa lưu được mật khẩu dạng xem lại. Đặt mật khẩu mới ở trên rồi bấm Hiện." else shown!!,
+                fontWeight = FontWeight.Medium,
+            )
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text("Hỏi mật khẩu quản trị", Modifier.weight(1f))
+                Switch(checked = askPw, onCheckedChange = { askPw = it; prefs.askAdminPassword = it })
+            }
+            Text(
+                if (askPw) "Tắt thì mọi chỗ cần mật khẩu chỉ cần gõ XAC NHAN." else "Đang tắt: gõ XAC NHAN (không dấu) thay mật khẩu.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
+            )
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text("Sửa nhanh khi khóa đang chạy", Modifier.weight(1f))
+                Switch(checked = quick, onCheckedChange = { quick = it; prefs.quickEdit = it })
+            }
+            Text(
+                "Bật thì sửa chuông từ Hôm nay chỉ đổi cho hôm nay, không hỏi lần 2, không ghi vào chương trình gốc.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
+            )
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Text("Mật khẩu dùng khi", fontWeight = FontWeight.Medium)
             listOf(
