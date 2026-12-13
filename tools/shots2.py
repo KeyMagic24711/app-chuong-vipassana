@@ -77,7 +77,16 @@ def shot_scroll(name, pages=4):
 
 def back(): sh("input keyevent 4"); time.sleep(1.2)
 
+def clear_anr():
+    # máy ảo hay hiện "... isn't responding" của màn hình chính: bấm Wait cho tắt
+    for _ in range(3):
+        hit = [n for n in nodes() if n["t"] in ("Wait", "Close app")]
+        w = [n for n in hit if n["t"] == "Wait"]
+        if not hit: return
+        n = w[0] if w else hit[0]; sh(f"input tap {n['x']} {n['y']}"); time.sleep(1.5)
+
 def launch():
+    clear_anr()
     sh(f"am force-stop {PKG}"); time.sleep(0.5)
     sh(f"am start -W -n {PKG}/.ui.MainActivity"); time.sleep(4)
     # lần đầu app có thể mở màn Kiểm tra: quay về Hôm nay
@@ -87,6 +96,7 @@ def launch():
         pass
 
 def menu(item):
+    clear_anr()
     tap("Mở menu"); time.sleep(0.8); tap(item)
 
 def dump_debug(name):

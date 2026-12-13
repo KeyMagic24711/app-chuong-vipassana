@@ -12,6 +12,7 @@ adb shell dumpsys deviceidle whitelist +$P || true
 adb shell settings put system screen_off_timeout 1800000
 adb shell svc power stayon true
 adb shell input keyevent 82
+sleep 40
 adb shell cmd uimode night no
 python3 tools/shots2.py sang || true
 adb shell cmd uimode night yes
