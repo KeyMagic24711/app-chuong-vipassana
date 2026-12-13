@@ -223,8 +223,8 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             val lastDay = p.dayCount - 1
             val lastBell = db.bells().day(p.id, lastDay).filter { it.enabled }.maxByOrNull { it.hour * 60 + it.minute }
             "Kết thúc: ${Courses.longDate(last)} (Ngày $lastDay)" +
-                (lastBell?.let { ", ngay sau chuông ${it.hhmm()} ${it.name}" } ?: "") +
-                ". Sau đó app tự về Chế độ mặc định: $defName."
+                (lastBell?.let { ", sau chuông ${it.hhmm()} ${it.name}" } ?: "") +
+                ". Từ sáng hôm sau app tự về Chế độ mặc định: $defName."
         }
     }
     var pickDate by remember { mutableStateOf(false) }

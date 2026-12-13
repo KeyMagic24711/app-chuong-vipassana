@@ -170,17 +170,16 @@ object Maint {
         val date = Plan.dateOf(at)
         val plan = Plan.of(ctx, date)
         val run = plan.main.run ?: return
-        if (run.endNotified || plan.slots.size < 2) return
+        val lastDay = date.toEpochDay() == Courses.lastDay(run, plan.main.program)
+        if (run.endNotified || (!lastDay && plan.slots.size < 2)) return
         val courseBells = plan.slots[0].let { s -> db.bells().day(s.day.program.id, s.day.day).filter { it.enabled && s.has(it) } }
         val last = courseBells.maxWithOrNull(compareBy({ it.hour }, { it.minute }, { it.id })) ?: return
         if (last.id != bellId) return
         db.runs().get(run.id)?.let { db.runs().update(it.copy(endNotified = true)) }
-        val rest = plan.rest ?: return
         val nextText = next?.bell?.let { " Chuông kế tiếp: ${Scheduler.hhmm(next.at)} ${it.name}." }.orEmpty()
-        notify(
-            ctx, App.NOTIF_END, "${run.name} đã kết thúc",
-            "Chuông đã về Chế độ mặc định: ${rest.program.name}.$nextText",
-        )
+        val text = if (lastDay) "Hôm nay không còn chuông nào. Từ sáng mai chuông chạy theo Chế độ mặc định: ${Plan.defaultProgram(ctx).name}.$nextText"
+        else "Chuông đã về Chế độ mặc định: ${(plan.rest ?: return).program.name}.$nextText"
+        notify(ctx, App.NOTIF_END, "${run.name} đã kết thúc", text)
     }
 }
 
