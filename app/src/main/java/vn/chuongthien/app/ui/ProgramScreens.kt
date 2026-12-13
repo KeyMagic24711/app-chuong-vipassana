@@ -161,7 +161,7 @@ private fun dayLine(bells: List<Bell>): String =
 
 /** Màn "Chương trình chuông": danh sách các chương trình. */
 @Composable
-fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () -> Unit) {
+fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () -> Unit, onHome: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val programs by db.programs().observeAll().collectAsState(initial = emptyList())
@@ -170,7 +170,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
     val defaultId = remember(resume, programs) { Prefs(ctx).defaultProgramId }
 
     Scaffold(
-        topBar = { TopBar("Chương trình chuông", openDrawer) },
+        topBar = { TopBar("Chương trình chuông", openDrawer, onHome = onHome) },
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = onCreate, icon = { Icon(Icons.Filled.Add, null) }, text = { Text("Tạo chương trình") })
         },

@@ -47,6 +47,11 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("themeMode", 0)
         set(v) = sp.edit().putInt("themeMode", v).apply()
 
+    /** "vi" hoặc "en" */
+    var language: String
+        get() = sp.getString("language", "vi") ?: "vi"
+        set(v) = sp.edit().putString("language", v).apply()
+
     /** Chương trình một ngày chạy lặp khi không có khóa thiền nào; [NO_DEFAULT] là không chọn Chế độ mặc định (không chuông nào kêu). */
     var defaultProgramId: Long
         get() = sp.getLong("defaultProgramId", Seed.DEFAULT_ID)

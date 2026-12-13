@@ -151,6 +151,22 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
                         modifier = Modifier.padding(horizontal = 12.dp),
                     )
                 }
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                // Ngôn ngữ và giao diện ngay cuối menu
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val prefs = remember { vn.chuongthien.app.data.Prefs(ctx) }
+                var lang by remember { mutableStateOf(prefs.language) }
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = lang == "vi", onClick = { lang = "vi"; prefs.language = "vi" }, label = { Text("Tiếng Việt") })
+                    FilterChip(selected = lang == "en", onClick = { lang = "en"; prefs.language = "en" }, label = { Text("English") })
+                }
+                var theme by remember { mutableIntStateOf(prefs.themeMode) }
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = theme == 0, onClick = { theme = 0; prefs.themeMode = 0; onThemeChange(0) }, label = { Text("Theo máy") })
+                    FilterChip(selected = theme == 1, onClick = { theme = 1; prefs.themeMode = 1; onThemeChange(1) }, label = { Text("Sáng") })
+                    FilterChip(selected = theme == 2, onClick = { theme = 2; prefs.themeMode = 2; onThemeChange(2) }, label = { Text("Tối") })
+                }
+                Spacer(Modifier.height(16.dp))
             }
         },
     ) {
@@ -164,15 +180,16 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
                 pauseAsk = pauseAsk,
                 onPauseHandled = { pauseAsk = 0 },
             )
-            Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { stack.add(Sub.Run(0)) }, onOpen = { stack.add(Sub.Run(it)) })
-            Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })
-            Screen.RINGTONES -> RingtonesScreen(openDrawer)
-            Screen.CHECK -> CheckScreen(openDrawer)
+            Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { stack.add(Sub.Run(0)) }, onOpen = { stack.add(Sub.Run(it)) }, onHome = goHome)
+            Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) }, onHome = goHome)
+            Screen.RINGTONES -> RingtonesScreen(openDrawer, onHome = goHome)
+            Screen.CHECK -> CheckScreen(openDrawer, onHome = goHome)
             Screen.SETTINGS -> SettingsScreen(
                 openDrawer, onThemeChange,
                 onOpenAdmin = { stack.add(Sub.Admin) },
                 onOpenCheck = { screen = Screen.CHECK },
                 onOpenHistory = { stack.add(Sub.History) },
+                onHome = goHome,
             )
         }
     }

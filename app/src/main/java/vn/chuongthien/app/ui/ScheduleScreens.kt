@@ -31,7 +31,7 @@ import java.time.ZoneOffset
 
 /** Lịch khóa thiền: các khóa sắp tới, khóa đang chạy, khóa đã qua. */
 @Composable
-fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> Unit) {
+fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> Unit, onHome: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val runs by db.runs().observeAll().collectAsState(initial = emptyList())
@@ -48,7 +48,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     var stop by remember { mutableStateOf<Courses.Info?>(null) }
 
     Scaffold(
-        topBar = { TopBar("Lịch khóa thiền", openDrawer) },
+        topBar = { TopBar("Lịch khóa thiền", openDrawer, onHome = onHome) },
         floatingActionButton = { ExtendedFloatingActionButton(onClick = onAdd) { Text("+ Thêm lịch khai giảng") } },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {

@@ -86,7 +86,7 @@ private fun durText(ms: Long): String {
 }
 
 @Composable
-fun RingtonesScreen(openDrawer: () -> Unit) {
+fun RingtonesScreen(openDrawer: () -> Unit, onHome: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val list by db.ringtones().observeAll().collectAsState(initial = emptyList())
@@ -114,7 +114,7 @@ fun RingtonesScreen(openDrawer: () -> Unit) {
     }
 
     Scaffold(
-        topBar = { TopBar("Nhạc chuông", openDrawer) },
+        topBar = { TopBar("Nhạc chuông", openDrawer, onHome = onHome) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { picker.launch(arrayOf("audio/*")) },
@@ -213,7 +213,7 @@ fun RingtonesScreen(openDrawer: () -> Unit) {
 // ───────────────────────── Kiểm tra độ tin cậy ─────────────────────────
 
 @Composable
-fun CheckScreen(openDrawer: () -> Unit) {
+fun CheckScreen(openDrawer: () -> Unit, onHome: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val scope = rememberCoroutineScope()
@@ -230,7 +230,7 @@ fun CheckScreen(openDrawer: () -> Unit) {
     }
 
     val todo = items.count { !it.ok }
-    Scaffold(topBar = { TopBar("Khắc phục sự cố", openDrawer) }) { pad ->
+    Scaffold(topBar = { TopBar("Khắc phục sự cố", openDrawer, onHome = onHome) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -455,7 +455,7 @@ fun HistoryScreen(onBack: () -> Unit) {
 // ───────────────────────── Cài đặt ─────────────────────────
 
 @Composable
-fun SettingsScreen(openDrawer: () -> Unit, onThemeChange: (Int) -> Unit, onOpenAdmin: () -> Unit, onOpenCheck: () -> Unit, onOpenHistory: () -> Unit) {
+fun SettingsScreen(openDrawer: () -> Unit, onThemeChange: (Int) -> Unit, onOpenAdmin: () -> Unit, onOpenCheck: () -> Unit, onOpenHistory: () -> Unit, onHome: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     var externalOnly by remember { mutableStateOf(prefs.externalOnly) }
@@ -463,7 +463,7 @@ fun SettingsScreen(openDrawer: () -> Unit, onThemeChange: (Int) -> Unit, onOpenA
     var theme by remember { mutableIntStateOf(prefs.themeMode) }
     val (outputText, outputWarn) = rememberOutputLine()
 
-    Scaffold(topBar = { TopBar("Cài đặt", openDrawer) }) { pad ->
+    Scaffold(topBar = { TopBar("Cài đặt", openDrawer, onHome = onHome) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
