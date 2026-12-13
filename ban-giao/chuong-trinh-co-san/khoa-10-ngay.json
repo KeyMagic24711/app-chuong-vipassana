@@ -1,0 +1,791 @@
+{
+ "ten": "Khoá 10 ngày",
+ "soNgay": 12,
+ "coSan": true,
+ "suaNhanBanXoaDuoc": true,
+ "ketThuc": "ngay sau chuông 06:30 Ăn sáng của Ngày 11, app tự về Chế độ mặc định",
+ "nguon": "app Smart Alarm cũ của anh: nhóm 'Khoá thiền 10 ngày' và 'Ngày 0' (giờ kêu giữ nguyên)",
+ "anhDaChot": "12/12/2026",
+ "ngay": [
+  {
+   "ten": "Ngày 0",
+   "chuong": [
+    {
+     "gio": "05:00",
+     "ten": "Dậy 5:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "05:20",
+     "ten": "Thiền chung 5:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "07:00",
+     "ten": "Ăn sáng 7:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:30",
+     "ten": "Ăn trưa 11:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:30",
+     "ten": "Ăn tối 17:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "18:45",
+     "ten": "Họp định hướng 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "19:45",
+     "ten": "Lên thiền đường 20:00",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 1",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "09:05",
+     "ten": "Thiền 9:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "12:50",
+     "ten": "Thiền 13:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "14:15",
+     "ten": "Thiền 14:30",
+     "nhac": "1 tiếng chuông"
+    },
+    {
+     "gio": "14:20",
+     "ten": "Thiền chung 14:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "15:55",
+     "ten": "Thiền 15:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "21:00",
+     "ten": "Thiền ngắn cuối ngày 20:15",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 2",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "09:05",
+     "ten": "Thiền 9:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "12:50",
+     "ten": "Thiền 13:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "14:15",
+     "ten": "Thiền 14:30",
+     "nhac": "1 tiếng chuông"
+    },
+    {
+     "gio": "14:20",
+     "ten": "Thiền chung 14:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "15:55",
+     "ten": "Thiền 15:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "21:00",
+     "ten": "Thiền ngắn cuối ngày 20:15",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 3",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "09:05",
+     "ten": "Thiền 9:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "12:50",
+     "ten": "Thiền 13:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "14:15",
+     "ten": "Thiền 14:30",
+     "nhac": "1 tiếng chuông"
+    },
+    {
+     "gio": "14:20",
+     "ten": "Thiền chung 14:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "15:55",
+     "ten": "Thiền 15:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "21:00",
+     "ten": "Thiền ngắn cuối ngày 20:15",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 4 Vipassana",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "09:05",
+     "ten": "Thiền 9:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "12:50",
+     "ten": "Thiền 13:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "13:40",
+     "ten": "Thiền 14:00",
+     "nhac": "1 tiếng chuông"
+    },
+    {
+     "gio": "13:50",
+     "ten": "Thiền chung Vipassana 14:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "21:00",
+     "ten": "Thiền ngắn cuối ngày 20:15",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 5",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "09:05",
+     "ten": "Thiền 9:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "12:50",
+     "ten": "Thiền 13:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "14:15",
+     "ten": "Thiền 14:30",
+     "nhac": "1 tiếng chuông"
+    },
+    {
+     "gio": "14:20",
+     "ten": "Thiền chung 14:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "15:55",
+     "ten": "Thiền 15:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "21:00",
+     "ten": "Thiền ngắn cuối ngày 20:15",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 6",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "09:05",
+     "ten": "Thiền 9:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "12:50",
+     "ten": "Thiền 13:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "14:15",
+     "ten": "Thiền 14:30",
+     "nhac": "1 tiếng chuông"
+    },
+    {
+     "gio": "14:20",
+     "ten": "Thiền chung 14:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "15:55",
+     "ten": "Thiền 15:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "21:00",
+     "ten": "Thiền ngắn cuối ngày 20:15",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 7",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "09:05",
+     "ten": "Thiền 9:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "12:50",
+     "ten": "Thiền 13:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "14:15",
+     "ten": "Thiền 14:30",
+     "nhac": "1 tiếng chuông"
+    },
+    {
+     "gio": "14:20",
+     "ten": "Thiền chung 14:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "15:55",
+     "ten": "Thiền 15:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "21:00",
+     "ten": "Thiền ngắn cuối ngày 20:15",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 8",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "09:05",
+     "ten": "Thiền 9:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "12:50",
+     "ten": "Thiền 13:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "14:15",
+     "ten": "Thiền 14:30",
+     "nhac": "1 tiếng chuông"
+    },
+    {
+     "gio": "14:20",
+     "ten": "Thiền chung 14:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "15:55",
+     "ten": "Thiền 15:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "21:00",
+     "ten": "Thiền ngắn cuối ngày 20:15",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 9",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "09:05",
+     "ten": "Thiền 9:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "12:50",
+     "ten": "Thiền 13:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "14:15",
+     "ten": "Thiền 14:30",
+     "nhac": "1 tiếng chuông"
+    },
+    {
+     "gio": "14:20",
+     "ten": "Thiền chung 14:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "15:55",
+     "ten": "Thiền 15:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "21:00",
+     "ten": "Thiền ngắn cuối ngày 20:15",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 10",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "07:50",
+     "ten": "Thiền chung 8:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "11:00",
+     "ten": "Ăn trưa 11:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "14:20",
+     "ten": "Thiền chung 14:30",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:00",
+     "ten": "Ăn tối 17:00",
+     "nhac": "3 tiếng chuông"
+    },
+    {
+     "gio": "17:50",
+     "ten": "Thiền chung 18:00",
+     "nhac": "6 tiếng chuông"
+    },
+    {
+     "gio": "19:05",
+     "ten": "Pháp thoại 19:00",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  },
+  {
+   "ten": "Ngày 11",
+   "chuong": [
+    {
+     "gio": "04:00",
+     "ten": "Dậy 4:00",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "04:20",
+     "ten": "Thiền 4:30",
+     "nhac": "9 tiếng chuông"
+    },
+    {
+     "gio": "06:30",
+     "ten": "Ăn sáng 6:30",
+     "nhac": "3 tiếng chuông"
+    }
+   ]
+  }
+ ]
+}
