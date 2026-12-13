@@ -14,9 +14,11 @@ import javax.crypto.spec.PBEKeySpec
  */
 object Admin {
     private const val ITER = 20000
+    private const val UNLOCK_MS = 10 * 60_000L
+    private const val KEY_ALIAS = "vipassana_admin_pw"
     @Volatile private var unlockedUntil = 0L
 
-    /** Nhập đúng mật khẩu thì 5 phút sau không phải nhập lại. */
+    /** Nhập đúng mật khẩu thì 10 phút sau không phải nhập lại. */
     fun unlocked(): Boolean = System.currentTimeMillis() < unlockedUntil
     fun lock() { unlockedUntil = 0 }
 
@@ -29,17 +31,66 @@ object Admin {
     /** Chạy ngoài luồng giao diện (băm mất khoảng nửa giây). */
     fun verify(ctx: Context, pw: String): Boolean {
         val ok = check(pw, stored(ctx))
-        if (ok) unlockedUntil = System.currentTimeMillis() + 5 * 60_000L
+        if (ok) unlockedUntil = System.currentTimeMillis() + UNLOCK_MS
         return ok
     }
 
+    /** Có hỏi mật khẩu không; tắt thì chỉ cần gõ chữ XAC NHAN. */
+    fun ask(ctx: Context): Boolean = Prefs(ctx).askAdminPw
+
+    /** Chữ gõ có phải XAC NHAN không (không cần dấu, hoa thường đều được). */
+    fun typedOk(s: String): Boolean =
+        java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "").replace('đ', 'd').replace('Đ', 'D')
+            .uppercase().replace(Regex("\\s+"), " ").trim() == "XAC NHAN"
+
+    /** Mật khẩu đang dùng (để Quản trị bấm Hiện). null: đang dùng mật khẩu mặc định của bản cài hoặc không giải mã được. */
+    fun reveal(ctx: Context): String? {
+        val enc = Prefs(ctx).adminSecret
+        if (enc.isEmpty() || Prefs(ctx).adminHash.isEmpty()) return null
+        return try {
+            val p = enc.split(":")
+            val c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+            c.init(javax.crypto.Cipher.DECRYPT_MODE, secretKey(), javax.crypto.spec.GCMParameterSpec(128, Base64.decode(p[0], Base64.NO_WRAP)))
+            String(c.doFinal(Base64.decode(p[1], Base64.NO_WRAP)), Charsets.UTF_8)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun secretKey(): javax.crypto.SecretKey {
+        val ks = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (ks.getKey(KEY_ALIAS, null) as? javax.crypto.SecretKey)?.let { return it }
+        val g = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        g.init(
+            android.security.keystore.KeyGenParameterSpec.Builder(
+                KEY_ALIAS,
+                android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT,
+            )
+                .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+                .build()
+        )
+        return g.generateKey()
+    }
+
+    private fun encrypt(pw: String): String = try {
+        val c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(javax.crypto.Cipher.ENCRYPT_MODE, secretKey())
+        Base64.encodeToString(c.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(c.doFinal(pw.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
+    } catch (e: Exception) {
+        ""
+    }
+
     fun set(ctx: Context, pw: String) {
+        Prefs(ctx).adminSecret = encrypt(pw)
         Prefs(ctx).adminHash = hash(pw)
-        unlockedUntil = System.currentTimeMillis() + 5 * 60_000L
+        unlockedUntil = System.currentTimeMillis() + UNLOCK_MS
     }
 
     fun resetToDefault(ctx: Context) {
         Prefs(ctx).adminHash = ""
+        Prefs(ctx).adminSecret = ""
     }
 
     private fun derive(pw: String, salt: ByteArray, iter: Int): ByteArray =

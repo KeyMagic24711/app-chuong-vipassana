@@ -61,16 +61,24 @@ fun DeleteBellDialog(b: Bell, onDismiss: () -> Unit, onConfirm: () -> Unit) {
 fun DeleteBellDialog(b: Bell, d: Plan.Day, onDismiss: () -> Unit, onConfirm: (direct: Boolean) -> Unit) {
     val ctx = LocalContext.current
     val inRun = d.run != null && d.program.runOf != null
+    // Sửa nhanh (Quản trị): không xác nhận lần 2; tắt Hỏi mật khẩu: phải gõ XAC NHAN
+    val quick = remember { vn.chuongthien.app.data.Prefs(ctx).quickEdit }
+    val typedMode = remember { !vn.chuongthien.app.data.Admin.ask(ctx) }
+    val twice = inRun && !quick
+    var typed by remember { mutableStateOf("") }
     var orig by remember { mutableStateOf("") }
     LaunchedEffect(d.program.runOf) { d.program.runOf?.let { orig = AppDb.get(ctx).programs().get(it)?.name ?: d.run?.name.orEmpty() } }
     val when_ = "${weekday(d.date)} ${Courses.dm(d.epochDay)}"
     MDialog(
         onDismiss = onDismiss,
         title = "Xóa chuông ${b.hhmm()} ${b.name}?",
-        kick = if (inRun) "XÁC NHẬN LẦN 2" else null,
+        kick = if (twice) "XÁC NHẬN LẦN 2" else null,
         buttons = {
             PBtn("Quay lại", onDismiss, kind = BK.GHOST)
-            PBtn("Xóa chuông", { onConfirm(inRun) }, kind = BK.DANGER)
+            PBtn(
+                "Xóa chuông", { onConfirm(inRun) }, kind = BK.DANGER,
+                enabled = !(twice && typedMode) || vn.chuongthien.app.data.Admin.typedOk(typed),
+            )
         },
     ) {
         Mut(
@@ -80,5 +88,6 @@ fun DeleteBellDialog(b: Bell, d: Plan.Day, onDismiss: () -> Unit, onConfirm: (di
                 else -> "Chuông này sẽ không kêu nữa."
             }
         )
+        if (twice && typedMode) TypedField(typed, { typed = it }, "xóa")
     }
 }

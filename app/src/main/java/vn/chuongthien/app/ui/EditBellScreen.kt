@@ -139,6 +139,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var base by remember(target) { mutableStateOf<Bell?>(null) }
     /** Dòng nhỏ trên thẻ giờ: "Ngày 3 · Khóa 10 ngày" */
     var dayLabel by remember(target) { mutableStateOf("") }
+    var quickNote by remember(target) { mutableStateOf<String?>(null) }
     /** Đang gõ giờ bằng bàn phím số: các số đã gõ */
     var typing by remember(target) { mutableStateOf<String?>(null) }
 
@@ -171,6 +172,13 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             prog.isCourse -> "Ngày ${prog.num(day)} · ${prog.name}"
             prog.forDay != null -> "${weekday(LocalDate.ofEpochDay(prog.forDay))} ${vn.chuongthien.app.data.Courses.dm(prog.forDay)}"
             else -> prog.name
+        }
+        // Sửa nhanh khi khóa đang chạy (mockup 20b): chỉ đổi cho hôm đó, chương trình gốc giữ nguyên
+        if (prog?.runOf != null && vn.chuongthien.app.data.Prefs(ctx).quickEdit) {
+            val d = date ?: LocalDate.now()
+            val orig = db.programs().get(prog.runOf)?.name ?: run?.name.orEmpty()
+            val whenText = if (d == LocalDate.now()) "hôm nay" else "ngày ${vn.chuongthien.app.data.Courses.dm(d.toEpochDay())}"
+            quickNote = "Chỉ đổi cho $whenText, Ngày ${prog.num(day)} (${weekday(d)} ${vn.chuongthien.app.data.Courses.dm(d.toEpochDay())}). Chương trình gốc $orig giữ nguyên."
         }
         base = Bell(
             id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim(), ringtoneId = ringtoneId,
@@ -240,6 +248,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val previewing = ringing?.preview == true
+            quickNote?.let { InfoCard(it) }
             TimeCard(
                 label = dayLabel,
                 text = typing?.let { showTyped(it) } ?: hhmm,

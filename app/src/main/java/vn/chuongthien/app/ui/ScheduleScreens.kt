@@ -87,17 +87,29 @@ private fun ChooseCourseSheet(selected: Long, courses: List<Program>, onDismiss:
 }
 
 /** Ô mật khẩu ngay trong bảng. Đã mở khóa thì không hiện; máy chưa có mật khẩu thì hỏi đặt mật khẩu bằng hộp riêng. */
-private class PwState {
+/** Ô mật khẩu ngay trong hộp. [typed]: đã tắt Hỏi mật khẩu, chỉ cần gõ XAC NHAN. */
+private class PwState(val typed: Boolean) {
     var pw by mutableStateOf("")
     var error by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
-    val needed: Boolean = !Admin.unlocked()
+    val needed: Boolean = typed || !Admin.unlocked()
+}
+
+@Composable
+private fun rememberPw(): PwState {
+    val ctx = LocalContext.current
+    return remember { PwState(!Admin.ask(ctx)) }
 }
 
 @Composable
 private fun PwBox(s: PwState) {
     if (!s.needed) return
     val ctx = LocalContext.current
+    if (s.typed) {
+        TypedField(s.pw, { s.pw = it; s.error = null })
+        s.error?.let { Text(it, fontSize = 12.5.sp, color = Tok.danger, modifier = Modifier.padding(start = 2.dp)) }
+        return
+    }
     if (!Admin.hasPassword(ctx)) return
     MField("Mật khẩu quản trị") {
         MText(
@@ -105,11 +117,16 @@ private fun PwBox(s: PwState) {
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Password),
         )
         s.error?.let { Text(it, fontSize = 12.5.sp, color = Tok.danger, modifier = Modifier.padding(start = 2.dp)) }
+        Mut("Mở khóa sửa trong 10 phút, không phải nhập lại.", size = 12f)
     }
 }
 
 /** Kiểm tra mật khẩu trong ô rồi làm [action]. Máy chưa có mật khẩu thì chuyển sang hộp đặt mật khẩu của [gate]. */
 private fun checkPw(ctx: Context, s: PwState, gate: Gate, scope: kotlinx.coroutines.CoroutineScope, reason: String, action: () -> Unit) {
+    if (s.typed) {
+        if (Admin.typedOk(s.pw)) action() else s.error = "Gõ đúng chữ XAC NHAN để tiếp tục"
+        return
+    }
     if (!s.needed || Admin.unlocked()) { action(); return }
     if (!Admin.hasPassword(ctx)) { gate.require(reason, action); return }
     if (s.pw.isEmpty()) { s.error = "Nhập mật khẩu quản trị"; return }
@@ -240,7 +257,7 @@ fun ChangeDaySheet(i: Courses.Info, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val gate = rememberGate()
-    val pw = remember { PwState() }
+    val pw = rememberPw()
     var sel by remember { mutableIntStateOf(i.dayNow) }
     val newLast = Courses.today() - sel + i.lastNum
     MSheet(onDismiss) {
@@ -286,7 +303,7 @@ fun StopRunDialog(i: Courses.Info, defName: String?, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val gate = rememberGate()
-    val pw = remember { PwState() }
+    val pw = rememberPw()
     MDialog(
         onDismiss = onDismiss,
         title = "Dừng ${i.run.name}?",

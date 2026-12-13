@@ -32,7 +32,7 @@ import java.time.LocalDate
 
 /* ---------- Mật khẩu quản trị ---------- */
 
-/** Hỏi mật khẩu quản trị trước một việc. Đã mở khóa trong 5 phút thì làm luôn. */
+/** Hỏi mật khẩu quản trị trước một việc. Đã mở khóa trong 10 phút thì làm luôn. Tắt Hỏi mật khẩu thì hỏi gõ chữ XAC NHAN. */
 class Gate {
     var pending by mutableStateOf<Pair<String, () -> Unit>?>(null)
         private set
@@ -50,10 +50,52 @@ fun rememberGate(): Gate = remember { Gate() }
 @Composable
 fun GateDialog(gate: Gate) {
     val (reason, action) = gate.pending ?: return
-    PasswordDialog(reason, onDismiss = { gate.clear() }, onOk = { gate.clear(); action() })
+    val ctx = LocalContext.current
+    if (Admin.ask(ctx)) PasswordDialog(reason, onDismiss = { gate.clear() }, onOk = { gate.clear(); action() })
+    else TypedConfirmDialog(reason, onDismiss = { gate.clear() }, onOk = { gate.clear(); action() })
 }
 
-/** Ô nhập mật khẩu. Máy chưa có mật khẩu (bản dựng không kèm mật khẩu mặc định) thì cho đặt mật khẩu mới. */
+/** Mockup 20a: ô gõ chữ XAC NHAN, nút chỉ bấm được khi gõ đúng. */
+@Composable
+fun TypedField(value: String, onChange: (String) -> Unit, verb: String = "tiếp tục") {
+    Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            append("Gõ ")
+            pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold))
+            append("XAC NHAN")
+            pop()
+            append(" vào ô dưới để $verb:")
+        },
+        fontSize = 14.sp, color = Tok.ink,
+    )
+    MText(
+        value, onChange,
+        trailing = { if (Admin.typedOk(value)) Icon(Ic.Check, null, Modifier.size(18.dp), tint = Tok.ok) },
+    )
+    Mut("Không cần dấu, chữ hoa hay chữ thường đều được.", size = 12f)
+}
+
+/** Khi đã tắt Hỏi mật khẩu quản trị: việc trước cần mật khẩu giờ chỉ cần gõ XAC NHAN. */
+@Composable
+fun TypedConfirmDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
+    var typed by remember { mutableStateOf("") }
+    MDialog(
+        onDismiss = onDismiss,
+        title = "Xác nhận để tiếp tục",
+        kick = "XÁC NHẬN LẦN 2",
+        buttons = {
+            PBtn("Quay lại", onDismiss, kind = BK.GHOST)
+            PBtn("Tiếp tục", onOk, enabled = Admin.typedOk(typed))
+        },
+    ) {
+        Mut(reason.replace("cần mật khẩu", "cần xác nhận"), size = 14f)
+        TypedField(typed, { typed = it })
+    }
+}
+
+/**
+ * Mockup 33 (nhập mật khẩu) và 26 (máy chưa có mật khẩu thì đặt mật khẩu lần đầu).
+ */
 @Composable
 fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
     val ctx = LocalContext.current
@@ -63,41 +105,53 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
     var pw2 by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (needSet) "Đặt mật khẩu quản trị" else "Mật khẩu quản trị") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(reason)
-                if (needSet) Text(
-                    "Máy này chưa có mật khẩu quản trị. Đặt mật khẩu để dùng cho các việc như dừng khóa, đổi ngày, sửa chương trình khóa thiền, nhập file sao lưu.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-                )
-                PwField(pw, { pw = it; error = null }, if (needSet) "Mật khẩu mới" else "Mật khẩu")
-                if (needSet) PwField(pw2, { pw2 = it; error = null }, "Nhập lại mật khẩu")
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    val kb = KeyboardOptions(keyboardType = KeyboardType.Password)
+    val ok = {
+        var go = true
+        if (needSet) {
+            when {
+                pw.length < 4 -> { error = "Mật khẩu cần ít nhất 4 ký tự"; go = false }
+                pw != pw2 -> { error = "Hai lần nhập chưa giống nhau"; go = false }
             }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy && pw.isNotEmpty(), onClick = {
-                if (needSet) {
-                    when {
-                        pw.length < 4 -> { error = "Mật khẩu cần ít nhất 4 ký tự"; return@TextButton }
-                        pw != pw2 -> { error = "Hai lần nhập không giống nhau"; return@TextButton }
-                    }
+        }
+        if (go) {
+            busy = true
+            scope.launch {
+                val good = withContext(Dispatchers.Default) {
+                    if (needSet) { Admin.set(ctx, pw); true } else Admin.verify(ctx, pw)
                 }
-                busy = true
-                scope.launch {
-                    val ok = withContext(Dispatchers.Default) {
-                        if (needSet) { Admin.set(ctx, pw); true } else Admin.verify(ctx, pw)
-                    }
-                    busy = false
-                    if (ok) onOk() else error = "Mật khẩu không đúng"
-                }
-            }) { Text(if (busy) "Đang kiểm tra…" else "Xác nhận") }
+                busy = false
+                if (good) onOk() else error = "Mật khẩu không đúng"
+            }
+        }
+    }
+    MDialog(
+        onDismiss = onDismiss,
+        title = if (needSet) "Đặt mật khẩu quản trị" else "Nhập mật khẩu quản trị",
+        buttons = {
+            PBtn("Hủy", onDismiss, kind = BK.GHOST)
+            PBtn(
+                if (busy) "Đang kiểm tra…" else if (needSet) "Xác nhận" else "Mở khóa",
+                ok, enabled = !busy && pw.isNotEmpty(),
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } },
-    )
+    ) {
+        Mut(reason, size = 14f)
+        if (needSet) {
+            Mut(
+                "Máy này chưa có mật khẩu quản trị. Đặt mật khẩu để dùng cho các việc như dừng khóa, đổi ngày, sửa chương trình khóa thiền, nhập file sao lưu.",
+                size = 14f,
+            )
+            MText(pw, { pw = it; error = null }, placeholder = "Mật khẩu mới", password = true, keyboard = kb, error = error != null)
+            MText(pw2, { pw2 = it; error = null }, placeholder = "Nhập lại mật khẩu", password = true, keyboard = kb, error = error != null)
+        } else {
+            MField("Mật khẩu") {
+                MText(pw, { pw = it; error = null }, password = true, keyboard = kb, error = error != null)
+            }
+        }
+        error?.let { Text(it, fontSize = 12.5.sp, color = Tok.danger) }
+        if (!needSet) Mut("Mở khóa sửa trong 10 phút, không phải nhập lại.", size = 12f)
+    }
 }
 
 @Composable
@@ -114,17 +168,21 @@ fun PwField(value: String, onChange: (String) -> Unit, label: String, modifier: 
 
 @Composable
 fun Confirm2Dialog(title: String, line: String, note: String, confirm: String = "Lưu thay đổi", danger: Boolean = false, onBack: () -> Unit, onOk: () -> Unit) {
+    val ctx = LocalContext.current
+    val typedMode = remember { !Admin.ask(ctx) }
+    var typed by remember { mutableStateOf("") }
     MDialog(
         onDismiss = onBack,
         title = title,
         kick = "XÁC NHẬN LẦN 2",
         buttons = {
             PBtn("Quay lại", onBack, kind = BK.GHOST)
-            PBtn(confirm, onOk, kind = if (danger) BK.DANGER else BK.PRIMARY)
+            PBtn(confirm, onOk, kind = if (danger) BK.DANGER else BK.PRIMARY, enabled = !typedMode || Admin.typedOk(typed))
         },
     ) {
         if (line.isNotEmpty()) Text(line, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Tok.ink)
         Mut(note)
+        if (typedMode) TypedField(typed, { typed = it }, confirm.lowercase())
     }
 }
 
@@ -168,6 +226,7 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
         val p = AppDb.get(ctx).programs().get(pid) ?: return
         val job = Job(old, new, p, date, done)
         when {
+            p.runOf != null && vn.chuongthien.app.data.Prefs(ctx).quickEdit -> { BellOps.direct(ctx, old, new); finish(job) }
             p.runOf != null -> scope = job
             p.forDay != null -> { BellOps.direct(ctx, old, new); finish(job) }
             p.isShared -> { BellOps.direct(ctx, old, new); finish(job) }

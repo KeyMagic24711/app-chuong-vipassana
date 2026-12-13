@@ -68,6 +68,21 @@ class Prefs(ctx: Context) {
         get() = sp.getString("adminHash", "").orEmpty()
         set(v) = sp.edit().putString("adminHash", v).apply()
 
+    /** Mật khẩu Quản trị đã đổi, mã hóa bằng khóa riêng của máy (Android Keystore) để Quản trị bấm Hiện xem lại được. */
+    var adminSecret: String
+        get() = sp.getString("adminSecret", "").orEmpty()
+        set(v) = sp.edit().putString("adminSecret", v).apply()
+
+    /** Bật (mặc định): việc quan trọng hỏi mật khẩu quản trị. Tắt: chỉ cần gõ chữ XAC NHAN. */
+    var askAdminPw: Boolean
+        get() = sp.getBoolean("askAdminPw", true)
+        set(v) = sp.edit().putBoolean("askAdminPw", v).apply()
+
+    /** Sửa nhanh khi khóa đang chạy: thêm, sửa, xóa chuông chỉ cho hôm đó, không xác nhận lần 2. Mặc định tắt. */
+    var quickEdit: Boolean
+        get() = sp.getBoolean("quickEdit", false)
+        set(v) = sp.edit().putBoolean("quickEdit", v).apply()
+
     /** Thư mục sao lưu (Storage Access Framework) */
     var backupTreeUri: String
         get() = sp.getString("backupTreeUri", "").orEmpty()
