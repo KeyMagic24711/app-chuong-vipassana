@@ -7,9 +7,12 @@ import vn.chuongthien.app.dps
 class Prefs(ctx: Context) {
     private val sp: SharedPreferences = ctx.dps().getSharedPreferences("chuong", Context.MODE_PRIVATE)
 
-    /** Bật: chỉ phát qua dây cắm / Bluetooth; không nối gì thì phát loa điện thoại. */
+    /**
+     * "Tắt loa ngoài". Bật: có tai nghe dây hoặc Bluetooth thì chỉ phát ở đó, mất kết nối thì ra loa ngoài.
+     * Tắt: phát loa ngoài, có tai nghe thì phát cả hai. Máy cài mới mặc định tắt; máy đang dùng bản cũ giữ như cũ (bật).
+     */
     var externalOnly: Boolean
-        get() = sp.getBoolean("externalOnly", true)
+        get() = sp.getBoolean("externalOnly", sp.contains("lastCheckedAt"))
         set(v) = sp.edit().putBoolean("externalOnly", v).apply()
 
     var volumePct: Int
@@ -43,7 +46,22 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("themeMode", 0)
         set(v) = sp.edit().putInt("themeMode", v).apply()
 
-    /** Chương trình một ngày chạy lặp khi không có khóa thiền nào. */
+    /** "vi" hoặc "en" */
+    var lang: String
+        get() = sp.getString("lang", "vi") ?: "vi"
+        set(v) = sp.edit().putString("lang", v).apply()
+
+    /** Hỏi mật khẩu quản trị cho thao tác cần bảo vệ; tắt thì chỉ cần gõ chữ xác nhận. */
+    var askPassword: Boolean
+        get() = sp.getBoolean("askPassword", true)
+        set(v) = sp.edit().putBoolean("askPassword", v).apply()
+
+    /** Thêm/sửa chuông khi khóa đang chạy không cần xác nhận lần 2, không hỏi lưu vào chương trình gốc. */
+    var quickEdit: Boolean
+        get() = sp.getBoolean("quickEdit", false)
+        set(v) = sp.edit().putBoolean("quickEdit", v).apply()
+
+    /** Chương trình một ngày chạy lặp khi không có khóa thiền nào; 0 là không có Chế độ mặc định (không chuông nào kêu). */
     var defaultProgramId: Long
         get() = sp.getLong("defaultProgramId", Seed.DEFAULT_ID)
         set(v) = sp.edit().putLong("defaultProgramId", v).apply()
@@ -63,6 +81,11 @@ class Prefs(ctx: Context) {
     var adminHash: String
         get() = sp.getString("adminHash", "").orEmpty()
         set(v) = sp.edit().putString("adminHash", v).apply()
+
+    /** Mật khẩu quản trị đặt trên máy, mã hóa bằng khóa Android Keystore của máy (để Quản trị ẩn xem lại được). */
+    var adminEnc: String
+        get() = sp.getString("adminEnc", "").orEmpty()
+        set(v) = sp.edit().putString("adminEnc", v).apply()
 
     /** Thư mục sao lưu (Storage Access Framework) */
     var backupTreeUri: String
@@ -96,7 +119,7 @@ class Prefs(ctx: Context) {
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
         "externalOnly" to externalOnly, "volumePct" to volumePct, "themeMode" to themeMode,
-        "defaultProgramId" to defaultProgramId,
+        "defaultProgramId" to defaultProgramId, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit,
     )
 
     fun importMap(m: Map<String, Any?>) {
@@ -104,5 +127,8 @@ class Prefs(ctx: Context) {
         (m["volumePct"] as? Number)?.let { volumePct = it.toInt() }
         (m["themeMode"] as? Number)?.let { themeMode = it.toInt() }
         (m["defaultProgramId"] as? Number)?.let { defaultProgramId = it.toLong() }
+        (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" }?.let { lang = it }
+        (m["askPassword"] as? Boolean)?.let { askPassword = it }
+        (m["quickEdit"] as? Boolean)?.let { quickEdit = it }
     }
 }

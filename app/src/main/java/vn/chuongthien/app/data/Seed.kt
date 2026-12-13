@@ -9,7 +9,7 @@ object Seed {
 
     private class B(val time: String, val name: String, val bells: Int)
 
-    private const val K10_NAME = "Khoá 10 ngày"
+    const val K10_NAME = "Khoá 10 ngày"
     private val K10_LABELS = listOf("Ngày đến", "", "", "", "Ngày Vipassana", "", "", "", "", "", "", "Ngày về")
     private val K10: List<List<B>> = listOf(
         listOf(B("05:00", "Dậy 5:00", 9), B("05:20", "Thiền chung 5:30", 9), B("07:00", "Ăn sáng 7:00", 3), B("11:30", "Ăn trưa 11:30", 3), B("17:30", "Ăn tối 17:30", 3), B("18:45", "Họp định hướng 19:00", 3), B("19:45", "Lên thiền đường 20:00", 3)),

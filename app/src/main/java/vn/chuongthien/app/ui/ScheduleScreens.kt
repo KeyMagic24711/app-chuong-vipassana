@@ -41,7 +41,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     var defName by remember { mutableStateOf("") }
     LaunchedEffect(runs, progIds, resume) {
         infos = Courses.list(ctx)
-        defName = Plan.defaultProgram(ctx).name
+        defName = Plan.defaultProgram(ctx)?.label.orEmpty()
     }
     var tab by remember { mutableIntStateOf(0) }
     var changeDay by remember { mutableStateOf<Courses.Info?>(null) }
@@ -216,7 +216,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     var defName by remember { mutableStateOf("") }
     var overlap by remember { mutableStateOf<Courses.Info?>(null) }
     LaunchedEffect(programId, start) {
-        defName = Plan.defaultProgram(ctx).name
+        defName = Plan.defaultProgram(ctx)?.label.orEmpty()
         overlap = Courses.overlap(ctx, start, last, exceptId = runId)
         val p = prog
         endLine = if (p == null) "" else {

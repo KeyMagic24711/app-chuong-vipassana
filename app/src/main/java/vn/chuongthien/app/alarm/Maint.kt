@@ -1,5 +1,8 @@
 package vn.chuongthien.app.alarm
 
+import vn.chuongthien.app.Lang
+import vn.chuongthien.app.tr
+
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -116,20 +119,27 @@ object Maint {
         ctx.getSystemService(NotificationManager::class.java).notify(id, b.build())
     }
 
-    /** 20:00 hôm trước ngày khai giảng. */
+    /** 20:00 hôm trước ngày đầu tiên chuông của khóa kêu (Ngày -1 nếu có, không thì ngày khai giảng). */
     private suspend fun eveReminders(ctx: Context) {
         val db = AppDb.get(ctx)
         val tomorrow = LocalDate.now().plusDays(1)
-        db.runs().all().filter { it.remind && !it.remindSent && it.startDay == tomorrow.toEpochDay() && it.endedAt == 0L }.forEach { r ->
+        db.runs().all().filter { it.remind && !it.remindSent && it.endedAt == 0L }.forEach { r ->
+            val prog = Courses.programOf(db, r)
+            if (Courses.firstDay(r, prog) != tomorrow.toEpochDay()) return@forEach
+            val name = Courses.runLabel(r.name)
+            val num = (tomorrow.toEpochDay() - r.startDay).toInt()
             val first = Plan.bellsOn(ctx, tomorrow).firstOrNull()?.first
-            val firstText = first?.let { " Chuông đầu tiên: %02d:%02d %s.".format(it.hour, it.minute, it.name) }.orEmpty()
+            val firstText = first?.let { tr(" Chuông đầu tiên: %02d:%02d %s.", " First bell: %02d:%02d %s.").format(it.hour, it.minute, it.name) }.orEmpty()
             notify(
                 ctx, App.NOTIF_REMIND + r.id.toInt() % 1000,
-                "Mai khai giảng ${r.name}",
-                "Từ ${Courses.weekday(tomorrow)} ${Courses.dm(tomorrow.toEpochDay())} chuông chạy theo ${r.name}.$firstText Máy cần cắm sạc và nối sẵn loa.",
+                tr("Mai bắt đầu $name", "$name starts tomorrow"),
+                tr(
+                    "Từ ${Lang.shortDate(tomorrow)} (${Lang.dayName(num)}) chuông chạy theo $name.$firstText Máy cần cắm sạc và nối sẵn loa.",
+                    "From ${Lang.shortDate(tomorrow)} (${Lang.dayName(num)}) the bells follow $name.$firstText Keep the phone charging and the speaker connected.",
+                ),
                 listOf(
-                    "Kiểm tra độ tin cậy" to openApp(ctx, 301, "CHECK"),
-                    "Xem lịch" to openApp(ctx, 302, "SCHEDULE"),
+                    tr("Khắc phục sự cố", "Troubleshooting") to openApp(ctx, 301, "CHECK"),
+                    tr("Xem lịch", "View schedule") to openApp(ctx, 302, "SCHEDULE"),
                 ),
                 openApp(ctx, 302, "SCHEDULE"),
             )
@@ -159,8 +169,11 @@ object Maint {
         if (next.at - System.currentTimeMillis() > 16 * 3600_000L) return
         p.lastBatteryWarnDay = today
         notify(
-            ctx, App.NOTIF_BATTERY, "Pin còn ${b.pct}%, chưa cắm sạc",
-            "Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} không bị lỡ.",
+            ctx, App.NOTIF_BATTERY, tr("Pin còn ${b.pct}%, chưa cắm sạc", "Battery at ${b.pct}%, not charging"),
+            tr(
+                "Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} không bị lỡ.",
+                "Charge the phone overnight so the ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} bell is not missed.",
+            ),
         )
     }
 
@@ -176,10 +189,24 @@ object Maint {
         val last = courseBells.maxWithOrNull(compareBy({ it.hour }, { it.minute }, { it.id })) ?: return
         if (last.id != bellId) return
         db.runs().get(run.id)?.let { db.runs().update(it.copy(endNotified = true)) }
-        val nextText = next?.bell?.let { " Chuông kế tiếp: ${Scheduler.hhmm(next.at)} ${it.name}." }.orEmpty()
-        val text = if (lastDay) "Hôm nay không còn chuông nào. Từ sáng mai chuông chạy theo Chế độ mặc định: ${Plan.defaultProgram(ctx).name}.$nextText"
-        else "Chuông đã về Chế độ mặc định: ${(plan.rest ?: return).program.name}.$nextText"
-        notify(ctx, App.NOTIF_END, "${run.name} đã kết thúc", text)
+        val nextText = next?.bell?.let { tr(" Chuông kế tiếp: ", " Next bell: ") + "${Scheduler.hhmm(next.at)} ${it.name}." }.orEmpty()
+        val def = Plan.defaultProgram(ctx)
+        val text = when {
+            lastDay && def != null -> tr(
+                "Hôm nay không còn chuông nào. Từ sáng mai chuông chạy theo Chế độ mặc định: ${def.label}.$nextText",
+                "No more bells today. From tomorrow morning the bells follow the default mode: ${def.label}.$nextText",
+            )
+            lastDay -> tr(
+                "Hôm nay không còn chuông nào. Chưa chọn Chế độ mặc định nên từ mai không có chuông nào kêu.",
+                "No more bells today. No default mode is chosen, so no bells will ring from tomorrow.",
+            )
+            else -> {
+                val rest = plan.rest ?: return
+                if (rest.none) tr("Chưa chọn Chế độ mặc định nên không còn chuông nào kêu.", "No default mode is chosen, so no more bells will ring.")
+                else tr("Chuông đã về Chế độ mặc định: ", "The bells are back to the default mode: ") + rest.program.label + "." + nextText
+            }
+        }
+        notify(ctx, App.NOTIF_END, tr("${Courses.runLabel(run.name)} đã kết thúc", "${Courses.runLabel(run.name)} has ended"), text)
     }
 }
 

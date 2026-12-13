@@ -1,6 +1,7 @@
 package vn.chuongthien.app.ui
 
 import android.content.Context
+import androidx.room.withTransaction
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -34,19 +35,29 @@ import vn.chuongthien.app.data.Program
 object ProgramOps {
     private suspend fun done(ctx: Context) = Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
 
+    /**
+     * Tạo chương trình mới: chỉ có tên và loại (Khóa thiền nhiều ngày / Thiền chung / một ngày).
+     * Khóa thiền bắt đầu với một ngày (Ngày 0), thêm ngày sau. [source] chép từ chương trình có sẵn nếu có.
+     */
     suspend fun create(
-        ctx: Context, name: String, isCourse: Boolean, days: Int,
-        source: Program?, sourceDay: Int,
+        ctx: Context, name: String, isCourse: Boolean, groupSit: Boolean = false,
+        source: Program? = null, sourceDay: Int = 0,
     ): Long {
         val db = AppDb.get(ctx)
-        val count = if (isCourse) days else 1
-        val labels = if (source != null && isCourse && source.isCourse) source.labels().take(count) else emptyList()
+        val fromCourse = source != null && isCourse && source.isCourse
+        val count = if (fromCourse) source!!.dayCount else 1
+        val labels = if (fromCourse) source!!.labels() else emptyList()
         val id = db.programs().insert(
-            Program(name = name, isCourse = isCourse, dayCount = count, dayLabels = Program.joinLabels(labels))
+            Program(
+                name = name, isCourse = isCourse, dayCount = count, dayLabels = Program.joinLabels(labels),
+                groupSit = groupSit && !isCourse,
+                startIndex = if (fromCourse) source!!.startIndex else 0,
+                startPinned = if (fromCourse) source!!.startPinned else false,
+            )
         )
         if (source != null) {
             val bells = db.bells().program(source.id)
-            val copy = if (isCourse) bells.filter { it.day < count }.map { it.copy(id = 0, programId = id) }
+            val copy = if (fromCourse) bells.map { it.copy(id = 0, programId = id) }
             else bells.filter { it.day == sourceDay }.map { it.copy(id = 0, programId = id, day = 0) }
             db.bells().insertAll(copy)
         }
@@ -84,6 +95,31 @@ object ProgramOps {
         done(ctx)
     }
 
+    /**
+     * Chèn một ngày trống vào vị trí [at] (0 là đầu danh sách). Chưa chọn tay ngày bắt đầu thì ngày đầu danh sách
+     * vẫn là ngày bắt đầu khóa; đã chọn tay (giữ lâu) thì ngày bắt đầu giữ nguyên ngày đã chọn.
+     */
+    suspend fun insertDay(ctx: Context, p: Program, at: Int) {
+        val db = AppDb.get(ctx)
+        val pos = at.coerceIn(0, p.dayCount)
+        db.withTransaction {
+            db.bells().shiftFrom(p.id, pos)
+            val l = p.labels().toMutableList()
+            while (l.size < p.dayCount) l += ""
+            l.add(pos, "")
+            val start = if (p.startPinned && pos <= p.startIndex) p.startIndex + 1 else p.startIndex
+            db.programs().update(p.copy(dayCount = p.dayCount + 1, startIndex = start).withLabels(l))
+        }
+        done(ctx)
+    }
+
+    /** Chọn ngày [index] làm ngày bắt đầu khóa (Ngày 0, ngày khai giảng khi xếp lịch). */
+    suspend fun setStart(ctx: Context, p: Program, index: Int) {
+        if (index !in 0 until p.dayCount) return
+        AppDb.get(ctx).programs().update(p.copy(startIndex = index, startPinned = true))
+        done(ctx)
+    }
+
     suspend fun renameDay(ctx: Context, p: Program, day: Int, label: String) {
         val l = p.labels().toMutableList()
         if (day !in l.indices) return
@@ -96,7 +132,9 @@ object ProgramOps {
         db.bells().deleteDay(p.id, day)
         db.bells().shiftAfter(p.id, day)
         val l = p.labels().toMutableList().also { if (day in it.indices) it.removeAt(day) }
-        db.programs().update(p.copy(dayCount = p.dayCount - 1).withLabels(l))
+        val count = p.dayCount - 1
+        val start = (if (day < p.startIndex) p.startIndex - 1 else p.startIndex).coerceIn(0, (count - 1).coerceAtLeast(0))
+        db.programs().update(p.copy(dayCount = count, startIndex = start).withLabels(l))
         done(ctx)
     }
 
@@ -616,7 +654,7 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
         if (busy) return
         busy = true
         scope.launch {
-            val id = ProgramOps.create(ctx, name.trim(), isCourse, days, if (copy) source else null, sourceDay)
+            val id = ProgramOps.create(ctx, name.trim(), isCourse, false, if (copy) source else null, sourceDay)
             onCreated(id)
         }
     }

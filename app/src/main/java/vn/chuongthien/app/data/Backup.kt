@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.alarm.RingService
+import vn.chuongthien.app.tr
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -24,7 +25,8 @@ import java.util.zip.ZipOutputStream
  * lịch khai giảng, cài đặt) và thư mục nhac/ (các file nhạc đã thêm). Không có mật khẩu, không có Lịch sử chuông.
  */
 object Backup {
-    private const val SCHEMA = 3
+    /** 4: chương trình có ngày bắt đầu khóa (startIndex, startPinned) và loại Thiền chung (groupSit). */
+    private const val SCHEMA = 4
     private val TABLES = listOf("ringtone", "program", "bell", "course_run")
     const val PREFIX = "VipassanaBell-"
 
@@ -188,11 +190,11 @@ object Backup {
     fun auto(ctx: Context): String? {
         val p = Prefs(ctx)
         val tree = p.backupTreeUri
-        if (tree.isEmpty()) return "Chưa chọn thư mục sao lưu"
+        if (tree.isEmpty()) return tr("Chưa chọn thư mục sao lưu", "No backup folder chosen")
         return try {
-            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return "Không mở được thư mục sao lưu"
-            if (!dir.canWrite()) return "Thư mục sao lưu không còn quyền ghi. Vào Cài đặt chọn lại thư mục."
-            val f = dir.createFile("application/zip", fileName()) ?: return "Không tạo được file trong thư mục sao lưu"
+            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return tr("Không mở được thư mục sao lưu", "Cannot open the backup folder")
+            if (!dir.canWrite()) return tr("App không còn được ghi vào thư mục sao lưu. Vào Cài đặt chọn lại thư mục.", "The app can no longer write to the backup folder. Choose the folder again in Settings.")
+            val f = dir.createFile("application/zip", fileName()) ?: return tr("Không tạo được file trong thư mục sao lưu", "Cannot create a file in the backup folder")
             exportTo(ctx, f.uri)
             dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
                 .sortedByDescending { it.name }
@@ -200,13 +202,30 @@ object Backup {
                 .forEach { it.delete() }
             null
         } catch (e: Exception) {
-            "Sao lưu lỗi: ${e.message ?: e.javaClass.simpleName}"
+            tr("Sao lưu lỗi: ", "Backup failed: ") + (e.message ?: e.javaClass.simpleName)
         }.also { p.lastBackupError = it.orEmpty() }
+    }
+
+    data class AutoItem(val uri: Uri, val name: String, val at: Long, val size: Long)
+
+    /** Các bản tự sao lưu trong thư mục đã chọn, mới nhất trước (tối đa 7). */
+    fun autoList(ctx: Context): List<AutoItem> {
+        val tree = Prefs(ctx).backupTreeUri
+        if (tree.isEmpty()) return emptyList()
+        return try {
+            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return emptyList()
+            dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
+                .sortedByDescending { it.name }
+                .take(7)
+                .map { AutoItem(it.uri, it.name.orEmpty(), it.lastModified(), it.length()) }
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 
     fun folderLabel(ctx: Context): String {
         val tree = Prefs(ctx).backupTreeUri
-        if (tree.isEmpty()) return "Chưa chọn"
+        if (tree.isEmpty()) return tr("Chưa chọn", "Not chosen")
         return try {
             val id = android.provider.DocumentsContract.getTreeDocumentId(Uri.parse(tree))
             id.substringAfter(':', id).ifEmpty { "Bộ nhớ máy" }.let { "Bộ nhớ máy/$it" }

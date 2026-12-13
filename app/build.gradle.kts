@@ -27,6 +27,20 @@ fun adminDefaultHash(): String {
     return "pbkdf2:$iter:${b64.encodeToString(salt)}:${b64.encodeToString(key)}"
 }
 
+/**
+ * Bản che của mật khẩu mặc định để màn Quản trị ẩn "Hiện" được mật khẩu đang dùng (Lucas chấp nhận ai biết mẹo
+ * chạm 7 lần cũng xem được, 13/12/2026). Chỉ là XOR với khóa ngẫu nhiên lúc dựng, không phải mã hóa.
+ */
+fun adminDefaultMasked(): String {
+    val pw = System.getenv("ADMIN_DEFAULT_PASSWORD")?.trimEnd('\r', '\n')
+    if (pw.isNullOrEmpty()) return ""
+    val data = pw.toByteArray(Charsets.UTF_8)
+    val mask = ByteArray(data.size).also { SecureRandom().nextBytes(it) }
+    val out = ByteArray(data.size) { (data[it].toInt() xor mask[it].toInt()).toByte() }
+    val b64 = Base64.getEncoder()
+    return "${b64.encodeToString(mask)}:${b64.encodeToString(out)}"
+}
+
 android {
     namespace = "vn.chuongthien.app"
     compileSdk = 35
@@ -38,6 +52,7 @@ android {
         versionCode = buildNumber
         versionName = "0.1.$buildNumber"
         buildConfigField("String", "ADMIN_DEFAULT_HASH", "\"${adminDefaultHash()}\"")
+        buildConfigField("String", "ADMIN_DEFAULT_MASKED", "\"${adminDefaultMasked()}\"")
     }
 
     signingConfigs {

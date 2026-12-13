@@ -16,7 +16,13 @@ data class Ringtone(
     val durationMs: Long = 0,
     val builtIn: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
-)
+) {
+    /** Tên hiển thị: 4 nhạc có sẵn đổi tên theo ngôn ngữ. */
+    val label: String
+        get() = if (builtIn && uri.startsWith("raw:bell_")) uri.removePrefix("raw:bell_").let { n ->
+            vn.chuongthien.app.tr("$n tiếng chuông", if (n == "1") "1 bell strike" else "$n bell strikes")
+        } else name
+}
 
 /** Chương trình chuông: một khóa thiền nhiều ngày, hoặc một ngày lặp lại (chế độ mặc định). */
 @Entity(tableName = "program")
@@ -32,8 +38,33 @@ data class Program(
     val runOf: Long? = null,
     /** Chuông riêng của một ngày (epochDay) thay cho Chế độ mặc định. Không hiện trong danh sách. */
     val forDay: Long? = null,
+    /**
+     * Khóa thiền: ngày thứ mấy trong danh sách (tính từ 0) là ngày bắt đầu khóa, tức Ngày 0 (ngày khai giảng).
+     * Các ngày đứng trước đánh số âm: Ngày -1, Ngày -2 (Lucas chốt 13/12/2026).
+     */
+    @ColumnInfo(defaultValue = "0") val startIndex: Int = 0,
+    /** Đã chọn tay ngày bắt đầu (giữ lâu một ngày). Chưa chọn thì ngày bắt đầu luôn là ngày đầu tiên. */
+    @ColumnInfo(defaultValue = "0") val startPinned: Boolean = false,
+    /** Loại Thiền chung: một ngày lặp lại, sửa không cần mật khẩu, khi chuông kêu có thanh tua. */
+    @ColumnInfo(defaultValue = "0") val groupSit: Boolean = false,
 ) {
     val hidden get() = runOf != null || forDay != null
+
+    /** Số ngày hiện cho người dùng của ngày thứ [index] trong danh sách. */
+    fun num(index: Int): Int = if (isCourse) index - startIndex else index
+    /** Ngày thứ mấy trong danh sách của "Ngày [n]". */
+    fun indexOf(n: Int): Int = if (isCourse) n + startIndex else n
+    fun dayName(index: Int): String = vn.chuongthien.app.Lang.dayName(num(index))
+    val firstNum get() = num(0)
+    val lastNum get() = num(dayCount - 1)
+
+    /** Tên hiển thị: chương trình có sẵn chưa đổi tên thì đổi theo ngôn ngữ. */
+    val label: String
+        get() = when (name) {
+            Seed.NO_COURSE_NAME -> vn.chuongthien.app.tr(name, "Regular day")
+            Seed.K10_NAME -> vn.chuongthien.app.tr(name, "10-day course")
+            else -> name
+        }
 
     fun labels(): List<String> = List(dayCount) { dayLabels.split("\n").getOrNull(it).orEmpty() }
     fun label(day: Int): String = labels().getOrNull(day).orEmpty()
@@ -190,6 +221,10 @@ interface BellDao {
     @Query("DELETE FROM bell WHERE programId = :programId AND day >= :fromDay")
     suspend fun deleteFromDay(programId: Long, fromDay: Int)
 
+    /** Các ngày từ [fromDay] trở đi lùi xuống một số, dùng khi chèn một ngày vào chỗ [fromDay]. */
+    @Query("UPDATE bell SET day = day + 1 WHERE programId = :programId AND day >= :fromDay")
+    suspend fun shiftFrom(programId: Long, fromDay: Int)
+
     /** Các ngày sau [day] lùi lên một số, dùng sau khi xóa một ngày. */
     @Query("UPDATE bell SET day = day - 1 WHERE programId = :programId AND day > :day")
     suspend fun shiftAfter(programId: Long, day: Int)
@@ -233,11 +268,14 @@ interface HistoryDao {
     @Insert
     suspend fun insert(h: HistoryEntry): Long
 
+    @Query("SELECT * FROM history WHERE at >= :since ORDER BY at DESC")
+    fun observeSince(since: Long): Flow<List<HistoryEntry>>
+
     @Query("DELETE FROM history WHERE at < :before")
     suspend fun deleteBefore(before: Long)
 }
 
-@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 3, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 4, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun programs(): ProgramDao
     abstract fun runs(): CourseRunDao
@@ -290,6 +328,15 @@ abstract class AppDb : RoomDatabase() {
             }
         }
 
+        /** Ngày bắt đầu khóa (Ngày -1, Ngày 0) và loại Thiền chung. Dữ liệu cũ: ngày bắt đầu là ngày đầu tiên. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `startIndex` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `startPinned` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `groupSit` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")
                 .addCallback(object : RoomDatabase.Callback() {
@@ -305,7 +352,7 @@ abstract class AppDb : RoomDatabase() {
                         Seed.course10(db, now)
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build().also { inst = it }
         }
     }
