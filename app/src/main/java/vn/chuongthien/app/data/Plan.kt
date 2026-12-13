@@ -74,11 +74,9 @@ object Plan {
             if (d > endDay) continue
             val main = Day(prog, (d - r.startDay).toInt(), date, run = r)
             var cut = 24 * 60
-            if (d == endDay) cut = minuteOf(r.endedAt) + 1
-            if (d == last) {
-                val lastMin = db.bells().day(prog.id, main.day).filter { it.enabled }.maxOfOrNull { it.hour * 60 + it.minute } ?: -1
-                cut = minOf(cut, lastMin + 1)
-            }
+            // Dừng khóa giữa chừng: về Chế độ mặc định từ chuông kế tiếp.
+            // Ngày cuối khóa: cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau (Lucas chốt 13/12/2026).
+            if (d == endDay && d != last) cut = minuteOf(r.endedAt) + 1
             val slots = mutableListOf(Slot(main, 0, cut))
             if (cut < 24 * 60) slots += Slot(rest, cut, 24 * 60)
             return DayPlan(main, slots)
