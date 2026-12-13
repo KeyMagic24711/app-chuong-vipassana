@@ -136,6 +136,7 @@ fun TodayScreen(
     Scaffold(
         topBar = { TopBar("Hôm nay", openDrawer) },
         floatingActionButton = {
+            // Nút + tròn theo mockup
             if (pl != null && !pl.none) FloatingActionButton(onClick = {
                 onEdit(EditTarget(programId = pl.program.id, day = pl.day, date = date.toEpochDay()))
             }) { Icon(Icons.Filled.Add, "Thêm chuông") }
