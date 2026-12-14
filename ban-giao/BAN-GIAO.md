@@ -1,22 +1,23 @@
 # Bàn giao dự án Vipassana Bell
 
-Cập nhật: 13/12/2026, 14:50 (giờ Việt Nam). Người đặt yêu cầu: anh Lucas.
+Cập nhật: 14/12/2026, 15:40 (giờ Việt Nam), nhánh `mockup-14-12-2026`. Bản trước: 13/12/2026, 14:50, nhánh `ban-giao`. Người đặt yêu cầu: anh Lucas.
 
 File này để một phiên Claude khác (tài khoản khác) đọc rồi làm tiếp dự án mà không cần lịch sử trò chuyện cũ.
 
 ## Cách bắt đầu ở tài khoản mới
 
 1. Kết nối GitHub có quyền vào kho riêng tư `KeyMagic24711/app-chuong-vipassana`.
-2. Gửi Claude câu: "Đọc file ban-giao/BAN-GIAO.md ở nhánh ban-giao của kho KeyMagic24711/app-chuong-vipassana rồi làm tiếp dự án."
-3. Claude đọc hết file này, xem mockup (`ban-giao/mockup/index.html`) và danh sách sửa mã (`ban-giao/tai-lieu/danh-sach-sua-ma.md`), rồi báo anh đang làm tới đâu trước khi sửa gì.
+2. Gửi Claude câu: "Đọc file ban-giao/BAN-GIAO.md ở nhánh mockup-14-12-2026 của kho KeyMagic24711/app-chuong-vipassana rồi làm tiếp dự án."
+3. Claude đọc hết file này, xem mockup (`ban-giao/mockup/index.html`), danh sách sửa mã (`ban-giao/tai-lieu/danh-sach-sua-ma.md`) và thay đổi ngày 14/12 (`ban-giao/tai-lieu/thay-doi-14-12-2026.md`), rồi báo anh đang làm tới đâu trước khi sửa gì.
 
 ## Trong thư mục ban-giao có gì
 
 | Đường dẫn | Nội dung |
 |---|---|
 | `BAN-GIAO.md` | File này: tình trạng, việc dở, quy tắc anh đã chốt, cách dựng APK |
-| `mockup/index.html` | Bộ mockup hoàn chỉnh anh đã duyệt lúc 14:46 ngày 13/12/2026: 60 màn (màn 1 đến 47 và 13 màn phụ 9a, 11a, 12a, 15a, 19a, 20a, 20b, 21a, 31a, 46a, 47a, 47b, 47c), có nút đổi Sáng/Tối. Mở bằng trình duyệt. Đây là chuẩn giao diện |
-| `mockup/gen.py`, `mockup/style.css` | Mã sinh ra `index.html`. Sửa mockup thì sửa ở đây rồi chạy lại `python3 gen.py` |
+| `mockup/index.html` | Bộ mockup hoàn chỉnh, sửa theo ý anh ngày 14/12/2026: 63 màn, có nút đổi Sáng/Tối. Mở bằng trình duyệt. Đây là chuẩn giao diện. So với bản 13/12: bỏ màn 40 (báo chuông lỡ) và 47 (thẻ khóa trong menu); thêm 12b, 19b, 19c, 19d, 20c |
+| `mockup/gen.py`, `mockup/style.css` | Mã sinh ra `index.html`. Sửa mockup thì sửa ở đây rồi chạy lại `python3 gen.py` trong thư mục `mockup` |
+| `tai-lieu/thay-doi-14-12-2026.md` | 14 thay đổi logic anh chốt ngày 14/12/2026. Chỗ nào khác với danh sách sửa mã hay phần tóm tắt dưới đây thì theo file này |
 | `tai-lieu/danh-sach-sua-ma.md` | Danh sách việc cần sửa mã theo mockup đã duyệt, 12 nhóm. Đây là việc đang làm |
 | `tai-lieu/de-xuat-ban-dau.md` | Doc đề xuất ban đầu (12/12/2026). Nhiều chỗ đã cũ; chỗ nào khác với mockup, danh sách sửa mã hoặc file này thì theo ba thứ kia |
 | `chuong-trinh-co-san/khoa-10-ngay.json` | Dữ liệu chương trình có sẵn "Khoá 10 ngày" (đã nạp sẵn trong app, file `data/Seed.kt`) |
@@ -26,7 +27,7 @@ Mã app nằm ở thư mục gốc của kho (nhánh `main`), không nằm trong
 ## Tình trạng hiện tại
 
 - Bản đã phát hành mới nhất: **VipassanaBell-0.1.10** (commit `68757ef` trên `main`, release `v0.1.10`), ký bằng khóa cố định. Anh đã cài thử.
-- Mockup hoàn chỉnh: anh đã duyệt (14:46 ngày 13/12/2026), kể cả các ý mới về Ngày -1, ngày bắt đầu khóa và Bắt đầu khóa thiền ngay.
+- Mockup hoàn chỉnh: anh đã duyệt (14:46 ngày 13/12/2026), kể cả các ý mới về Ngày -1, ngày bắt đầu khóa và Bắt đầu khóa thiền ngay. Ngày 14/12/2026 anh góp ý tiếp và mockup đã sửa theo (xem `tai-lieu/thay-doi-14-12-2026.md`). Anh dặn: khi anh bảo thì lấy các ý này làm logic mới để sửa mã, chưa làm trước.
 - **Việc đang làm:** sửa mã theo `tai-lieu/danh-sach-sua-ma.md`, bắt đầu từ phần dữ liệu (ngày bắt đầu khóa, loại Thiền chung). Phần mã đang sửa ở tài khoản cũ CHƯA được đẩy lên GitHub (lúc viết file này anh chưa cho phép đẩy nhánh `sua-theo-mockup`). Nếu nhánh `sua-theo-mockup` chưa có trên kho thì coi như làm lại từ `main`.
 - Thứ tự còn lại: sửa mã theo 12 nhóm, tách chữ ra hai ngôn ngữ (Việt và Anh), báo anh trước khi đẩy mã lên GitHub, dựng APK, kiểm tra, gửi anh.
 
@@ -48,6 +49,8 @@ Mã app nằm ở thư mục gốc của kho (nhánh `main`), không nằm trong
 - Tên gọi đúng: "Chương trình chuông" (không dùng "Lịch mẫu"); "Lịch khóa thiền" (thay "Lịch khai giảng"), nút "Thêm lịch mới"; "Khắc phục sự cố" (thay "Kiểm tra độ tin cậy"); "Thiết lập ban đầu" (màn cấp quyền lần đầu); chương trình mặc định tên "Ngày thường"; giữ nguyên chữ "Đổi ngày đang ở".
 - Phong cách theo app Vipassana Meditation chính thức: nền trắng, tiêu đề navy, điểm nhấn vàng; có chế độ tối. Bánh xe Pháp, không dùng hoa sen. Font Roboto.
 - App có hai ngôn ngữ Tiếng Việt và English; chọn ngôn ngữ và Sáng/Tối ngay ở cuối menu ☰ (và trong Cài đặt).
+- Cài đặt (14/12): kiểu menu Android/Xiaomi, mỗi mục một dòng có biểu tượng, theo màu chung của app; Âm lượng chuông đầu tiên dạng thanh màu to; Phiên bản chỉ là chữ nhỏ cuối màn, không khung.
+- Hôm nay (14/12): chỉ một cảnh báo chung khi máy chặn app chạy nền, kèm nút Sửa ngay; không báo chuông lỡ, không báo mất kết nối loa. Menu ☰ không có thẻ khóa đang chạy.
 
 ## Những điều về tính năng anh đã chốt (tóm tắt)
 
@@ -63,10 +66,10 @@ Chi tiết từng màn xem mockup và danh sách sửa mã. Các điểm chính:
 - Ngày bắt đầu khóa là Ngày 0. Ngày đứng trước đánh số âm (Ngày -1...) có chuông riêng. Mặc định ngày bắt đầu là ngày đầu tiên trong danh sách; chèn ngày lên đầu thì ngày mới thành ngày bắt đầu, trừ khi đã chọn tay (giữ lâu một ngày, "Đặt làm ngày bắt đầu khóa").
 - Xếp lịch được cả hôm nay hoặc ngày đã qua; app hỏi lại "Bắt đầu từ ..., hôm nay là Ngày ... của ...". Chuông đã qua không kêu bù.
 - Bắt đầu khóa thiền ngay khi đang ở Chế độ mặc định; trùng lịch đã xếp thì báo đỏ, khóa nút, có nút sửa lịch kia.
-- Loại chương trình "Thiền chung": một ngày lặp lại; thêm, sửa, xóa không bị khóa; khi chuông kêu có thanh tua kéo được.
+- Loại chương trình "Thiền chung": thêm, sửa, xóa không bị khóa; khi chuông kêu có thanh tua kéo được. Mọi loại chương trình đều có nhiều ngày được; chương trình không phải Khóa thiền mà nhiều ngày thì chạy lần lượt rồi quay lại Ngày 1 (14/12).
 - Màn Chuông đang kêu chỉ còn số đếm ngược.
-- Mật khẩu quản trị: Cài đặt có "Đổi mật khẩu quản trị" (cần mật khẩu hiện tại). Chạm 7 lần dòng Phiên bản vào thẳng Quản trị, không hiện câu đếm lần, xem và đổi được mật khẩu (anh chấp nhận ai biết mẹo cũng xem được). Trong Quản trị: công tắc "Hỏi mật khẩu quản trị" (tắt thì gõ chữ XAC NHAN thay mật khẩu) và "Sửa nhanh khi khóa đang chạy" (mặc định tắt).
-- Sao lưu: xuất, nhập file; tự sao lưu 0h giữ 7 bản. Lịch sử chuông chỉ mở từ Cài đặt.
+- Mật khẩu quản trị: Cài đặt có "Đổi mật khẩu quản trị" (cần mật khẩu hiện tại); dòng này ẩn khi app không hỏi mật khẩu (14/12). Chạm 7 lần dòng Phiên bản vào thẳng Quản trị, không hiện câu đếm lần, xem và đổi được mật khẩu (anh chấp nhận ai biết mẹo cũng xem được). Trong Quản trị: mật khẩu hiện tại và ô đặt mật khẩu mới liền nhau; công tắc "Hỏi mật khẩu quản trị" (tắt thì gõ chữ XAC NHAN thay mật khẩu) và "Sửa nhanh khi khóa đang chạy" (mặc định tắt; bật thì bỏ qua mật khẩu và công tắc Hỏi mật khẩu chuyển xám, không bấm được).
+- Sao lưu: xuất, nhập file; tự sao lưu 0h chỉ khi dữ liệu có thay đổi, giữ 7 bản (14/12). Lịch sử chuông, Khắc phục sự cố, Nhạc chuông chỉ mở từ Cài đặt.
 - Không làm khóa màn hình; dùng Ghim màn hình của Android.
 - Về nhanh Hôm nay: biểu tượng nhà góc trên mọi màn và nút quay lại từ màn mở từ menu. Đang sửa chưa lưu mà bấm nhà thì hỏi Lưu hoặc Hủy, chọn nào cũng về Hôm nay.
 - Lỗi cần sửa ở 0.1.10: đã mở Tạm tắt chuông một lần thì mỗi lần về Hôm nay bảng Tạm tắt lại tự hiện (bộ đếm `pauseAsk` trong `MainActivity` không về 0).
@@ -82,7 +85,8 @@ Chi tiết từng màn xem mockup và danh sách sửa mã. Các điểm chính:
 ## Các nhánh trên kho
 
 - `main`: mã app, bản 0.1.10.
-- `ban-giao`: nhánh này, chỉ thêm thư mục `ban-giao`, không đổi mã app.
+- `mockup-14-12-2026`: nhánh này, tách từ `ban-giao`, cập nhật mockup và tài liệu ngày 14/12/2026. Không đổi mã app.
+- `ban-giao`: bản bàn giao ngày 13/12/2026.
 - `chup-man-hinh`: công cụ chụp màn hình app trên máy ảo. `anh-so-sanh`, `anh-bo-sung`: ảnh app 0.1.10 đã chụp.
 - `sua-theo-mockup`: nhánh dự kiến cho phần sửa mã theo mockup (có thể chưa tồn tại).
 
