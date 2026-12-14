@@ -180,7 +180,7 @@ def xr(icon,col,t,v='',right=None,sub=''):
     return f'<div class="xr"><span class="xi{" r" if col=="red" else ""}">{ic(icon,19,"currentColor",2)}</span><span class="xt">{E(t)}{ss}</span>{vv}{right if right is not None else chev()}</div>'
 def xg(*rows,label=''): return (f'<div class="xl">{E(label)}</div>' if label else '')+'<div class="xg">'+''.join(rows)+'</div>'
 def xpage(title,inner): return top(title,'back')+'<div class="body xp">'+inner+'</div>'
-VOLC='<div class="xg xpad"><div class="xvh"><span class="xi">'+ic("vol",19,"currentColor",2)+'</span><b>Âm lượng chuông</b><span class="xv vp">80%</span></div><div class="slider big vs"><span style="width:80%"></span><em>'+ic("vol",22,"#fff",2.2)+'</em><i style="left:80%"></i></div><small class="mut xs">Kêu cả khi máy để im lặng · kéo để chỉnh</small></div>'
+VOLC='<div class="xg xpad"><div class="xvh"><span class="xi">'+ic("vol",19,"currentColor",2)+'</span><b>Âm lượng chuông</b><span class="xv vp">80%</span></div><div class="slider big vs"><span style="width:80%"></span><i style="left:80%"></i></div><small class="mut xs">Kêu cả khi máy để im lặng · kéo để chỉnh</small></div>'
 cd=xpage("Cài đặt",VOLC+ xg(xr("shield","red","Khắc phục sự cố",'<i class="rdot"></i>2 việc'),xr("hist","blue","Lịch sử chuông"),xr("music","orange","Nhạc chuông","32 nhạc"),xr("spk","purple","Loa và tai nghe","Loa ngoài"),label="Chuông")+
  xg(xr("theme","indigo","Giao diện","Theo máy"),xr("globe","teal","Ngôn ngữ","Tiếng Việt"),label="Hiển thị")+
  xg(xr("save","green","Sao lưu và khôi phục","Tự động 0h"),xr("key","grey","Đổi mật khẩu quản trị"),xr("pin","slate","Ghim màn hình","Chưa bật"),label="Dữ liệu và bảo mật")+'<p class="ver">Vipassana Bell · Phiên bản 0.1.10</p>')

@@ -49,7 +49,7 @@ Mã app nằm ở thư mục gốc của kho (nhánh `main`), không nằm trong
 - Tên gọi đúng: "Chương trình chuông" (không dùng "Lịch mẫu"); "Lịch khóa thiền" (thay "Lịch khai giảng"), nút "Thêm lịch mới"; "Khắc phục sự cố" (thay "Kiểm tra độ tin cậy"); "Thiết lập ban đầu" (màn cấp quyền lần đầu); chương trình mặc định tên "Ngày thường"; giữ nguyên chữ "Đổi ngày đang ở".
 - Phong cách theo app Vipassana Meditation chính thức: nền trắng, tiêu đề navy, điểm nhấn vàng; có chế độ tối. Bánh xe Pháp, không dùng hoa sen. Font Roboto.
 - App có hai ngôn ngữ Tiếng Việt và English; chọn ngôn ngữ và Sáng/Tối ngay ở cuối menu ☰ (và trong Cài đặt).
-- Cài đặt (14/12): kiểu menu Android/Xiaomi, mỗi mục một dòng có biểu tượng, theo màu chung của app; Âm lượng chuông đầu tiên dạng thanh màu to; Phiên bản chỉ là chữ nhỏ cuối màn, không khung.
+- Cài đặt (14/12): kiểu menu Android/Xiaomi, mỗi mục một dòng có biểu tượng, theo màu chung của app; Âm lượng chuông đầu tiên dạng thanh gạt có nút tròn như bản cũ; Phiên bản chỉ là chữ nhỏ cuối màn, không khung.
 - Hôm nay (14/12): không chuyển ngày theo lịch, chỉ hiện chương trình đang chạy (khóa thiền nếu có, không thì chương trình mặc định); đổi chương trình là Hôm nay đổi theo ngay. Chương trình nhiều ngày thì mũi tên ‹ › để xem ngày khác của chương trình; chương trình 1 ngày thì không có mũi tên.
 - Hôm nay (14/12): chỉ một cảnh báo chung khi máy chặn app chạy nền, kèm nút Sửa ngay; không báo chuông lỡ, không báo mất kết nối loa. Menu ☰ không có thẻ khóa đang chạy.
 

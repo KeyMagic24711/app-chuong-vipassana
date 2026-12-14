@@ -188,9 +188,3 @@ body.dark .xi{color:var(--gold)}body.dark .xi.r{color:var(--danger)}
 .xvh .vp{font-size:16px;font-weight:700;color:var(--title)}
 .xt{min-width:0}
 .lrow.dis{opacity:.45;pointer-events:none}.lrow.dis .sw{filter:grayscale(1)}
-.slider.big{height:52px;border-radius:16px;background:var(--chip);margin:12px 0 4px;overflow:hidden}
-.slider.big span{border-radius:16px 6px 6px 16px;background:var(--primary)}
-.slider.big em{position:absolute;left:16px;top:15px;pointer-events:none;display:flex}
-body.dark .slider.big em svg{stroke:var(--on-primary)}
-.slider.big i{top:14px;width:4px;height:24px;border-radius:2px;margin-left:-12px;border:0;box-shadow:none;background:rgba(255,255,255,.85)}
-body.dark .slider.big i{background:rgba(15,20,38,.7)}
