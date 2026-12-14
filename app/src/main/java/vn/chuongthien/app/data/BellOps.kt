@@ -1,5 +1,7 @@
 package vn.chuongthien.app.data
 
+import vn.chuongthien.app.alarm.RingService
+import java.io.File
 import android.content.Context
 import androidx.room.withTransaction
 
@@ -53,4 +55,26 @@ object BellOps {
         val db = AppDb.get(ctx)
         return db.bells().countUsing(id) + db.bells().withParts().count { Ext.parse(it.parts)?.uses(id) == true }
     }
+
+    /** Xóa nhạc chuông người dùng đã thêm: chuông đang dùng nó chuyển sang 1 tiếng chuông, rồi xóa file. Nhạc có sẵn thì không xóa. */
+    suspend fun deleteRingtone(ctx: Context, r: Ringtone): Boolean {
+        if (r.builtIn) return false
+        val db = AppDb.get(ctx)
+        val fallback = db.ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }?.id ?: 0
+        replaceRingtone(ctx, r.id, fallback)
+        db.ringtones().delete(r)
+        musicFile(ctx, r)?.delete()
+        return true
+    }
+
+    /** Sửa nhạc chuông đã thêm: đổi tên, và nếu có [file] mới thì thay file (giữ id nên các chuông đang dùng tự đổi theo), xóa file cũ. */
+    suspend fun updateRingtone(ctx: Context, r: Ringtone, name: String, file: Ringtone? = null) {
+        if (r.builtIn) return
+        AppDb.get(ctx).ringtones().update(if (file == null) r.copy(name = name) else r.copy(name = name, uri = file.uri, durationMs = file.durationMs))
+        if (file != null && file.uri != r.uri) musicFile(ctx, r)?.delete()
+    }
+
+    /** File riêng trong app của nhạc đã thêm (null nếu là nhạc có sẵn). */
+    fun musicFile(ctx: Context, r: Ringtone): File? =
+        if (r.uri.startsWith("file:")) File(RingService.musicDir(ctx), r.uri.removePrefix("file:")) else null
 }

@@ -121,14 +121,15 @@ object Plan {
             if (d < first || d > last) continue
             val endDay = if (r.endedAt > 0) dateOf(r.endedAt).toEpochDay() else Long.MAX_VALUE
             if (d > endDay) continue
-            val main = Day(prog, (d - first).toInt(), date, run = r)
-            var cut = 24 * 60
-            // Dừng khóa giữa chừng: về Chế độ mặc định từ chuông kế tiếp.
-            // Ngày cuối khóa: cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau.
-            if (d == endDay && d != last) cut = minuteOf(r.endedAt) + 1
-            val slots = mutableListOf(Slot(main, 0, cut))
+            val course = Day(prog, (d - first).toInt(), date, run = r)
+            // Ngày cuối khóa (hết tự nhiên): cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau.
+            if (d != endDay) return DayPlan(course, listOf(Slot(course, 0, 24 * 60)))
+            // Ngày bấm Dừng khóa (kể cả ngày cuối): chuông trước lúc dừng vẫn thuộc khóa, từ phút kế tiếp là Chế độ mặc định
+            // (hoặc không có chuông nếu chưa đặt), và hôm nay hiện ngay như Chế độ mặc định.
+            val cut = (minuteOf(r.endedAt) + 1).coerceAtMost(24 * 60)
+            val slots = mutableListOf(Slot(course, 0, cut))
             if (cut < 24 * 60) slots += Slot(rest, cut, 24 * 60)
-            return DayPlan(main, slots)
+            return DayPlan(rest, slots)
         }
         return DayPlan(rest, listOf(Slot(rest, 0, 24 * 60)))
     }

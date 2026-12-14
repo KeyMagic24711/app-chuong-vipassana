@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.withTransaction
 import java.time.LocalDate
 import vn.chuongthien.app.Lang
+import vn.chuongthien.app.tr
 
 /** Lịch khai giảng: khóa thiền chạy theo ngày, bản chạy riêng của khóa đang chạy, chuông sửa riêng một ngày. */
 object Courses {
@@ -93,22 +94,42 @@ object Courses {
         return id
     }
 
+    /** Sửa lịch. Khóa đang chạy mà đổi ngày để hôm nay nằm ngoài khóa thì bỏ bản chạy riêng (lần chạy sau chép lại từ chương trình gốc). */
     suspend fun update(ctx: Context, r: CourseRun) {
-        AppDb.get(ctx).runs().update(r)
+        val db = AppDb.get(ctx)
+        val wasRunning = db.runs().all().firstOrNull { it.id == r.id }?.let { info(it, programOf(db, it)).state == RUNNING } == true
+        var saved = r
+        if (r.copyId > 0 && info(r, programOf(db, r)).state != RUNNING) {
+            dropProgram(db, r.copyId)
+            saved = r.copy(copyId = 0, dayCount = 0)
+        }
+        db.runs().update(saved)
+        if (wasRunning && info(saved, programOf(db, saved)).state != RUNNING) logEnd(ctx, saved.name, tr("Đổi ngày khóa, hôm nay không còn trong khóa", "Course dates changed, today is outside the course"))
         ensureCopies(ctx)
     }
 
     suspend fun delete(ctx: Context, r: CourseRun) {
         val db = AppDb.get(ctx)
+        val wasRunning = info(r, programOf(db, r)).state == RUNNING
         db.withTransaction {
             if (r.copyId > 0) dropProgram(db, r.copyId)
             db.runs().delete(r)
         }
+        if (wasRunning) logEnd(ctx, r.name, tr("Đã xóa khóa đang chạy", "Running course deleted"))
     }
 
     /** Dừng khóa đang chạy: các chuông còn lại của khóa không kêu, về Chế độ mặc định từ chuông kế tiếp. */
     suspend fun stop(ctx: Context, r: CourseRun) {
         AppDb.get(ctx).runs().update(r.copy(endedAt = System.currentTimeMillis(), endNotified = true))
+        logEnd(ctx, r.name, tr("Đã dừng khóa", "Course stopped"))
+    }
+
+    /** Ghi Lịch sử khi khóa đang chạy kết thúc giữa chừng, kèm chương trình chạy tiếp. */
+    private suspend fun logEnd(ctx: Context, name: String, why: String) {
+        val next = Plan.defaultProgram(ctx)?.let { tr("về Chế độ mặc định: ", "back to default mode: ") + it.label }
+            ?: tr("chưa đặt Chế độ mặc định, không còn chuông nào", "no default mode set, no more bells")
+        val now = System.currentTimeMillis()
+        AppDb.get(ctx).history().insert(HistoryEntry(bellName = runLabel(name), scheduledAt = now, status = "course", detail = "$why · $next", at = now))
     }
 
     /** Từ hôm nay chuông chạy theo Ngày [newNum] (số hiện cho người dùng, có thể âm). */

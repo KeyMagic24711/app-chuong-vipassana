@@ -1,6 +1,14 @@
 package vn.chuongthien.app.ui
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -166,7 +174,8 @@ fun programSub(p: Program, bells: List<Bell>): String {
 @Composable
 private fun KindBadges(p: Program, isDefault: Boolean) {
     if (!isDefault && !p.isCourse && !p.groupSit) return
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Xếp dọc để hai nhãn vẫn vừa khi chữ to.
+    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (isDefault) Badge(tr("Chế độ mặc định", "Default mode"), dark = true)
         if (p.isCourse) Badge(tr("Khóa thiền", "Course"))
         if (p.groupSit) Badge(tr("Thiền chung", "Group sitting"))
@@ -188,7 +197,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
     var opens by remember { mutableIntStateOf(0) }
 
     Scaffold(
-        containerColor = pal.surface2,
+        containerColor = pal.bg,
         topBar = { TopBar(tr("Chương trình chuông", "Bell programs"), openDrawer) },
         floatingActionButton = { GoldFab(tr("Tạo chương trình", "New program"), onCreate) },
     ) { pad ->
@@ -204,14 +213,15 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
             items(programs, key = { it.id }) { p ->
                 val isDefault = p.id == defaultId
                 Box {
-                    SoftCard(highlight = isDefault, onClick = { onOpen(p.id) }, onLongClick = { menu = p.id to ++opens }) {
+                    // Như mockup: nền trắng, thẻ be, nhãn Khóa thiền / Chế độ mặc định nằm bên phải cạnh mũi tên.
+                    SoftCard(onClick = { onOpen(p.id) }, onLongClick = { menu = p.id to ++opens }) {
                         Row(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(p.label, color = pal.ink, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(p.label, color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Muted(programSub(p, bells.filter { it.programId == p.id }), size = 13)
-                                KindBadges(p, isDefault)
                             }
-                            Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.size(18.dp))
+                            KindBadges(p, isDefault)
+                            Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.padding(start = 4.dp).size(18.dp))
                         }
                     }
                     menu?.takeIf { it.first == p.id }?.let { (_, n) ->
@@ -430,7 +440,7 @@ fun ProgramScreen(
     }
 
     Scaffold(
-        containerColor = pal.surface2,
+        containerColor = pal.bg,
         topBar = {
             TopBar(p?.label ?: "", onBack = onBack) {
                 Box {
@@ -455,12 +465,16 @@ fun ProgramScreen(
                 }
                 if (!p.isCourse && !isDefault) Muted(tr("Chương trình này chưa chạy. Muốn dùng hằng ngày thì bấm ⋮ và chọn Đặt làm Chế độ mặc định.",
                     "This program is not running. To use it daily, choose Set as default mode in the ⋮ menu."), size = 13)
-                if (p.isCourse && p.dayCount > 1) SoftCard(highlight = true) {
-                    Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        val l = p.shownLabel(p.startIndex)
-                        Text(tr("Ngày bắt đầu khóa: %s", "Opening day: %s").format(p.dayName(p.startIndex)) + (if (l.isNotEmpty()) " · $l" else ""),
-                            color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-                        Muted(tr("Là ngày khai giảng khi xếp lịch. Giữ lâu một ngày để chọn ngày khác.", "It is the opening day when scheduling. Hold a day to choose another."), size = 13)
+                // Như mockup: dòng Ngày bắt đầu khóa trong khung be, có cờ vàng.
+                if (p.isCourse && p.dayCount > 1) SoftCard {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                        Icon(Ico.Flag, null, tint = pal.gold, modifier = Modifier.padding(top = 2.dp, end = 8.dp).size(16.dp))
+                        Column {
+                            val l = p.shownLabel(p.startIndex)
+                            Text(tr("Ngày bắt đầu khóa: %s", "Opening day: %s").format(p.dayName(p.startIndex)) + (if (l.isNotEmpty()) " · $l" else ""),
+                                color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.5.sp)
+                            Muted(tr("Là ngày khai giảng khi xếp lịch. Giữ lâu một ngày để chọn ngày khác.", "It is the opening day when scheduling. Hold a day to choose another."), size = 13)
+                        }
                     }
                 }
             }
@@ -497,13 +511,16 @@ fun ProgramScreen(
                 SoftCard(highlight = d == todayIdx, onClick = { onOpenDay(d) }, onLongClick = { dayMenu = d to ++opens }) {
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(p.dayName(d) + if (label.isNotEmpty()) " · $label" else "", color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(p.dayName(d), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Muted(dayLine(bells.filter { it.day == d }), size = 13)
                         }
-                        when {
-                            p.isCourse && d == p.startIndex -> Badge(tr("Bắt đầu khóa", "Opening day"), dark = true)
-                            d == todayIdx -> Badge(tr("Hôm nay", "Today"), dark = true)
+                        // Như mockup: tên ngày là nhãn nhỏ bên phải, cạnh nhãn Bắt đầu khóa / Hôm nay.
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            if (label.isNotEmpty()) Badge(label, modifier = Modifier.widthIn(max = 120.dp))
+                            when {
+                                p.isCourse && d == p.startIndex -> Badge(tr("Bắt đầu khóa", "Opening day"), dark = true)
+                                d == todayIdx -> Badge(tr("Hôm nay", "Today"), dark = true)
+                            }
                         }
                         Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.padding(start = 6.dp).size(18.dp))
                     }
@@ -520,8 +537,6 @@ fun ProgramScreen(
                         if (p.isCourse) gate.require(tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password."), add)
                         else add()
                     }, icon = Ico.Plus)
-                    Muted(tr("Chạm vào một ngày để xem và sửa chuông. Giữ lâu để chèn ngày, đặt tên, chọn ngày bắt đầu khóa hoặc xóa ngày.",
-                        "Tap a day to view and edit its bells. Hold to insert, name, set the opening day or delete."), size = 13)
                 }
             }
         }
@@ -657,14 +672,16 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
         scope.launch { onCreated(ProgramOps.create(ctx, name.trim(), isCourse, groupSit)) }
     }
 
-    PageScaffold(tr("Tạo chương trình", "New program"), onBack) {
+    // Như mockup: nền trắng, nhãn trên ô tên, hai ô tích là hai thẻ riêng, giải thích trong khung be.
+    PageScaffold(tr("Tạo chương trình", "New program"), onBack, bg = pal.bg) {
+        Text(tr("Tên chương trình", "Program name"), Modifier.padding(start = 2.dp, top = 4.dp), color = pal.ink2, fontSize = 12.5.sp)
         OutlinedTextField(
             value = name, onValueChange = { name = it; nameError = false },
-            label = { Text(tr("Tên chương trình", "Program name")) }, placeholder = { Text(tr("Ví dụ: Khóa 3 ngày", "e.g. 3-day course")) },
+            placeholder = { Text(tr("Ví dụ: Khóa 3 ngày", "e.g. 3-day course")) }, shape = RoundedCornerShape(12.dp),
             isError = nameError, supportingText = { if (nameError) Text(tr("Cần nhập tên chương trình", "Enter a name")) },
             singleLine = true, modifier = Modifier.fillMaxWidth(),
         )
-        SettingGroup(null) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             CheckRow(isCourse, tr("Khóa thiền", "Course"), tr("Tích ô này nếu chương trình dùng cho một khóa thiền.", "Tick this if the program is for a meditation course.")) {
                 isCourse = it; if (it) groupSit = false
             }
@@ -689,16 +706,33 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
                 tr("Chương trình thường. Có thể đặt làm Chế độ mặc định trong danh sách chương trình.", "A normal program. It can be set as the default mode in the program list."),
             )
         }
-        Text(head, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
-        lines.forEach { Muted("• $it", size = 13) }
+        SoftCard {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(head, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                lines.forEach { Muted("• $it", size = 13) }
+                if (isCourse || groupSit) Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = pal.ink)) { append(tr("Không tích ô nào:", "Neither ticked:")) }
+                        append(tr(" chương trình thường. Có thể đặt làm Chế độ mặc định trong danh sách chương trình.", " a normal program. It can be set as the default mode in the program list."))
+                    },
+                    Modifier.padding(top = 6.dp), color = pal.ink2, fontSize = 13.sp,
+                )
+            }
+        }
         PrimaryButton(tr("Tạo", "Create"), { create() }, enabled = !busy)
     }
 }
 
 @Composable
 private fun CheckRow(checked: Boolean, title: String, sub: String, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(checked, onChange, colors = CheckboxDefaults.colors(checkedColor = pal.primary))
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(if (checked) pal.surface2 else pal.surface)
+            .border(1.dp, if (checked) pal.gold.copy(alpha = 0.6f) else pal.line, shape)
+            .toggleable(checked, role = Role.Checkbox, onValueChange = onChange).padding(horizontal = 4.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked, null, Modifier.padding(8.dp), colors = CheckboxDefaults.colors(checkedColor = pal.primary))
         Column(Modifier.padding(start = 4.dp)) {
             Text(title, color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
             Muted(sub, size = 12)

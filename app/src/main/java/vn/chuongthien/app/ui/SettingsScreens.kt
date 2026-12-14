@@ -16,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,10 +39,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Màn có cột cuộn, nền be, thanh tiêu đề có nút quay lại. */
+/** Màn có cột cuộn, nền be (hoặc [bg], vd. nền trắng như mockup), thanh tiêu đề có nút quay lại. */
 @Composable
-fun PageScaffold(title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    Scaffold(containerColor = pal.surface2, topBar = { TopBar(title, openDrawer = openDrawer, onBack = onBack) }) { pad ->
+fun PageScaffold(
+    title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, bg: Color = pal.surface2,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Scaffold(containerColor = bg, topBar = { TopBar(title, openDrawer = openDrawer, onBack = onBack) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp), content = content,

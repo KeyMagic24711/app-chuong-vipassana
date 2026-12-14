@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -95,7 +96,10 @@ fun RingtonesScreen(onBack: () -> Unit) {
     val ringing by RingService.state.collectAsState()
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
-    var rename by remember { mutableStateOf<Ringtone?>(null) }
+    /** Nhạc đã thêm đang sửa (tên, file), kèm file mới vừa chọn (chưa lưu) và tên file gốc của nó. */
+    var edit by remember { mutableStateOf<Ringtone?>(null) }
+    var editFile by remember { mutableStateOf<Pair<Ringtone, String>?>(null) }
+    var menuFor by remember { mutableLongStateOf(0L) }
     var delete by remember { mutableStateOf<Pair<Ringtone, Int>?>(null) }
     var query by remember { mutableStateOf("") }
     /** File vừa chọn đã chép vào app, chờ đặt tên hiển thị rồi lưu. */
@@ -124,6 +128,20 @@ fun RingtonesScreen(onBack: () -> Unit) {
         }
     }
 
+    // Chọn lại file cho nhạc đang sửa: chép vào app ngay, chỉ thay khi bấm Lưu (Hủy thì xóa bản chép).
+    val repick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val got = withContext(Dispatchers.IO) { try { importOne(ctx, uri) } catch (_: Exception) { null } }
+            val name = withContext(Dispatchers.IO) { displayName(ctx, uri) }
+            if (got == null) message = tr("Không đọc được: ", "Could not read: ") + name + tr(". File này không phải nhạc hoặc bị hỏng.", ". The file is not audio or is damaged.")
+            else {
+                editFile?.first?.let { old -> withContext(Dispatchers.IO) { BellOps.musicFile(ctx, old)?.delete() } }
+                editFile = got to name
+            }
+        }
+    }
+
     Scaffold(
         containerColor = pal.bg,
         topBar = { TopBar(tr("Nhạc chuông", "Bell sounds"), onBack = onBack) },
@@ -148,17 +166,29 @@ fun RingtonesScreen(onBack: () -> Unit) {
                 item(key = "h$head") { SectionLabel(head, right = rs.size.toString()) }
                 items(rs, key = { it.id }) { r ->
                     val playing = ringing?.preview == true && ringing?.track == r.label
-                    SoftCard {
+                    // Nhạc đã thêm: chạm để sửa (tên, file), giữ lâu để chọn Sửa hoặc Xóa. Nhạc có sẵn không sửa, không xóa được.
+                    Box {
+                    SoftCard(
+                        onClick = if (r.builtIn) null else ({ edit = r }),
+                        onLongClick = if (r.builtIn) null else ({ menuFor = r.id }),
+                    ) {
                         Row(Modifier.padding(start = 14.dp, end = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(r.label, Modifier.weight(1f), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
                             Muted(Timeline.length(r.durationMs), size = 13)
                             IconBtn(if (playing) Ico.Stop else Ico.Play, if (playing) tr("Dừng nghe thử", "Stop") else tr("Nghe thử", "Listen"),
                                 { if (playing) RingService.stop(ctx) else RingService.preview(ctx, listOf(r.id), r.label) }, size = 18.dp)
                             if (!r.builtIn) {
-                                IconBtn(Ico.Edit, tr("Đổi tên", "Rename"), { rename = r }, size = 18.dp)
+                                IconBtn(Ico.Edit, tr("Sửa", "Edit"), { edit = r }, size = 18.dp)
                                 IconBtn(Ico.Trash, tr("Xóa", "Delete"), { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } }, tint = pal.danger, size = 18.dp)
                             }
                         }
+                    }
+                    DropdownMenu(expanded = menuFor == r.id, onDismissRequest = { menuFor = 0L }, containerColor = pal.surface) {
+                        DropdownMenuItem(text = { Text(tr("Sửa tên hoặc file", "Edit name or file")) }, leadingIcon = { Icon(Ico.Edit, null, tint = pal.accent) },
+                            onClick = { menuFor = 0L; edit = r })
+                        DropdownMenuItem(text = { Text(tr("Xóa nhạc chuông", "Delete sound"), color = pal.danger) }, leadingIcon = { Icon(Ico.Trash, null, tint = pal.danger) },
+                            onClick = { menuFor = 0L; scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } })
+                    }
                     }
                 }
             }
@@ -182,10 +212,30 @@ fun RingtonesScreen(onBack: () -> Unit) {
         }
     }
 
-    rename?.let { r ->
-        TextDialog(tr("Đổi tên nhạc chuông", "Rename sound"), tr("Tên hiển thị", "Display name"), r.name, onDismiss = { rename = null }) { n ->
-            rename = null
-            scope.launch { db.ringtones().update(r.copy(name = n)) }
+    edit?.let { r ->
+        var text by remember(r.id) { mutableStateOf(r.name) }
+        val staged = editFile
+        val close = {
+            edit = null
+            editFile = null
+            if (RingService.state.value?.preview == true) RingService.stop(ctx)
+        }
+        AppDialog(tr("Sửa nhạc chuông", "Edit sound"), {
+            staged?.first?.let { f -> scope.launch(Dispatchers.IO) { BellOps.musicFile(ctx, f)?.delete() } }
+            close()
+        }, confirm = tr("Lưu", "Save"), confirmEnabled = text.isNotBlank(), onConfirm = {
+            close()
+            scope.launch {
+                BellOps.updateRingtone(ctx, r, text.trim(), staged?.first)
+                if (staged != null) Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+            }
+        }) {
+            OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(tr("Tên hiển thị", "Display name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Text(tr("File nhạc", "Sound file"), color = pal.ink2, fontSize = 12.5.sp)
+            Text(staged?.second ?: r.uri.removePrefix("file:").substringAfter('_'), color = pal.ink, fontWeight = FontWeight.Medium)
+            Muted(Timeline.length(staged?.first?.durationMs ?: r.durationMs) + if (staged != null) tr(" · file mới, bấm Lưu để thay", " · new file, tap Save to replace") else "", size = 13)
+            OutlineButton(tr("Chọn file khác", "Choose another file"), { repick.launch(arrayOf("audio/*")) }, icon = Ico.Music)
+            Muted(tr("Các chuông đang dùng nhạc này sẽ kêu bằng file mới.", "Bells using this sound will play the new file."), size = 13)
         }
     }
 
@@ -193,11 +243,9 @@ fun RingtonesScreen(onBack: () -> Unit) {
         AppDialog(tr("Xóa nhạc chuông %s?", "Delete sound %s?").format(r.label), { delete = null }, confirm = tr("Xóa", "Delete"), danger = true, dismiss = tr("Không xóa", "Keep"), onConfirm = {
             delete = null
             scope.launch {
-                val fallback = db.ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }
-                BellOps.replaceRingtone(ctx, r.id, fallback?.id ?: 0)
-                db.ringtones().delete(r)
+                if (ringing?.preview == true && ringing?.track == r.label) RingService.stop(ctx)
+                withContext(Dispatchers.IO) { BellOps.deleteRingtone(ctx, r) }
                 Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-                withContext(Dispatchers.IO) { File(RingService.musicDir(ctx), r.uri.removePrefix("file:")).delete() }
             }
         }) {
             Muted(
@@ -245,8 +293,8 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                 Icon(Ico.Warn, null, tint = pal.dangerInk, modifier = Modifier.size(20.dp))
                 Text(tr("Còn %d việc cần làm để chuông kêu đúng giờ. Nếu để vậy, chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu. Mỗi ngày app tự kiểm tra lại.", "%d things left so bells ring on time. Otherwise bells may ring late or not at all when the phone sits idle. The app checks again every day.").format(todo), color = pal.dangerInk, fontSize = 14.sp)
             }
-            // Như mockup: mọi việc gom trong một khung, mỗi dòng có dấu ✓ hoặc !, nút Cho phép nằm bên phải.
-            SoftCard {
+            // Như mockup: mọi việc gom trong một khung trắng viền nhạt, mỗi dòng có dấu ✓ hoặc !, nút Cho phép nằm bên phải.
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(pal.surface).border(1.dp, pal.line, RoundedCornerShape(14.dp))) {
                 items.forEachIndexed { idx, it ->
                     if (idx > 0) HorizontalDivider(color = pal.line, modifier = Modifier.padding(horizontal = 14.dp))
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -258,8 +306,8 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                             else Text("!", color = pal.danger, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(it.title, color = pal.ink, fontWeight = FontWeight.Medium)
-                            Muted(it.sub, size = 13)
+                            Text(it.title, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.5.sp)
+                            Muted(it.sub, size = 12)
                             if (!it.ok && it.manual && opened) {
                                 SmallPill(tr("Đã bật xong", "Done"), { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = true else prefs.autostartDone = true; refresh++ }, Modifier.padding(top = 8.dp), bg = pal.surface2, fg = pal.accent)
                             }
@@ -287,7 +335,9 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
             )
             BatteryCard(resume)
 
-            SectionLabel(tr("Thử thật trên máy", "Real test on this phone"), Modifier.padding(top = 6.dp))
+            // Như mockup: Thử thật và Chạy thử nhanh là hai thẻ be, tiêu đề đậm bên trong.
+            SoftCard { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(tr("Thử thật trên máy", "Real test on this phone"), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
             if (testAt > System.currentTimeMillis()) {
                 Muted(tr("Chuông thử sẽ kêu lúc ${Scheduler.hhmm(testAt)}. Tắt màn hình và đặt máy xuống, chờ chuông kêu.", "The test bell will ring at ${Scheduler.hhmm(testAt)}. Turn the screen off, put the phone down and wait."))
                 OutlineButton(tr("Hủy chuông thử", "Cancel test bell"), {
@@ -296,16 +346,18 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                 })
             } else {
                 Muted(
-                    tr("Bấm nút dưới đây, rồi tắt màn hình và đặt máy xuống. Sau 2 phút chuông phải kêu, ra đúng loa đang chọn.", "Tap the button below, then turn the screen off and put the phone down. After 2 minutes the bell must ring through the chosen speaker."),
+                    tr("Bấm nút, tắt màn hình và đặt máy xuống. Sau 2 phút chuông phải kêu và màn hình phải sáng.", "Tap the button, turn the screen off and put the phone down. After 2 minutes the bell must ring and the screen must light up."),
+                    size = 13,
                 )
                 PrimaryButton(tr("Thử chuông sau 2 phút", "Test a bell in 2 minutes"), {
                     val t = System.currentTimeMillis() + 2 * 60_000L
                     prefs.testAt = t; testAt = t
                     scope.launch { Scheduler.reschedule(ctx, Scheduler.Mode.PLAIN) }
-                }, Modifier.fillMaxWidth())
+                }, Modifier.fillMaxWidth(), soft = true)
             }
+            } }
 
-            QuickTestCard()
+            SoftCard { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { QuickTestCard() } }
             if (firstRun) {
                 PrimaryButton(tr("Xong", "Done"), onBack)
                 Muted(tr("Mục nào chưa cho phép vẫn xem lại được ở Cài đặt › Khắc phục sự cố.", "Anything left can be done later in Settings › Troubleshooting."), size = 12)
@@ -372,15 +424,15 @@ private fun QuickTestCard() {
         }
         opts = out
     }
-    SectionLabel(tr("Chạy thử nhanh một ngày", "Quick test of one day"), Modifier.padding(top = 6.dp))
+    Text(tr("Chạy thử nhanh một ngày", "Quick test of one day"), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
     Muted(
         tr("Phát lần lượt mọi chuông của một ngày, mỗi chuông 5 giây, đúng thứ tự và đúng loa. Dùng để soát file trước khi khai giảng.", "Plays every bell of one day in order, 5 seconds each, through the right speaker. Use it to check the files before a course."),
         size = 13,
     )
     val o = opts.getOrNull(sel)
     Box {
-        SoftCard(Modifier.fillMaxWidth().clickable { open = true }) {
-            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(pal.surface).border(1.dp, pal.line, RoundedCornerShape(12.dp)).clickable { open = true }) {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(o?.let { tr("${it.label} · ${it.count} chuông", "${it.label} · ${it.count} bells") } ?: "…", Modifier.weight(1f), color = pal.ink, fontWeight = FontWeight.Medium)
                 Icon(Ico.Down, null, tint = pal.ink3, modifier = Modifier.size(18.dp))
             }
@@ -406,14 +458,17 @@ private fun QuickTestCard() {
 
 // ───────────────────────── Lịch sử chuông ─────────────────────────
 
-/** Nhãn ngắn bên phải mỗi dòng Lịch sử chuông; [bad] là nhãn đỏ. */
-private fun statusBadge(h: HistoryEntry): Pair<String, Boolean> = when (h.status) {
-    "played", "replaced" -> tr("Đã kêu", "Rang") to false
-    "stopped" -> tr("Dừng tay", "Stopped") to false
-    "missed" -> tr("Bị lỡ", "Missed") to true
-    "failed" -> tr("Không kêu", "Failed") to true
-    "off" -> tr("Đã tắt", "Off") to false
-    else -> h.status to false
+/** Nhãn ngắn bên phải mỗi dòng Lịch sử chuông: màu xanh (đã kêu), đỏ (lỡ, không kêu) hoặc be (còn lại), như mockup. */
+private enum class Tone { GOOD, BAD, PLAIN }
+
+private fun statusBadge(h: HistoryEntry): Pair<String, Tone> = when (h.status) {
+    "played", "replaced" -> tr("Đã kêu", "Rang") to Tone.GOOD
+    "stopped" -> tr("Dừng tay", "Stopped") to Tone.PLAIN
+    "missed" -> tr("Bị lỡ", "Missed") to Tone.BAD
+    "failed" -> tr("Không kêu", "Failed") to Tone.BAD
+    "off" -> tr("Đã tắt", "Off") to Tone.PLAIN
+    "course" -> tr("Khóa thiền", "Course") to Tone.PLAIN
+    else -> h.status to Tone.PLAIN
 }
 
 @Composable
@@ -428,7 +483,7 @@ fun HistoryScreen(onBack: () -> Unit) {
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             item(key = "intro") {
                 Muted(tr("Ghi lại 30 ngày gần nhất: chuông đã kêu, bị lỡ hay bị dừng, phát ra loa nào.", "Keeps the last 30 days: bells that rang, were missed or stopped, and which speaker played them."), size = 13)
@@ -438,18 +493,20 @@ fun HistoryScreen(onBack: () -> Unit) {
                 item(key = "d$day") {
                     SectionLabel((if (day == today) tr("Hôm nay · ", "Today · ") else "") + Lang.shortDate(day))
                 }
+                // Như mockup: các dòng kẻ ngang trên nền trắng, giờ bên trái, nhãn màu bên phải.
                 items(entries, key = { it.id }) { h ->
-                    val (badge, bad) = statusBadge(h)
-                    SoftCard {
-                        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(Scheduler.hhmm(h.scheduledAt), color = pal.title, fontSize = 17.sp, fontWeight = FontWeight.Medium, modifier = Modifier.width(60.dp))
+                    val (badge, tone) = statusBadge(h)
+                    Column {
+                        Row(Modifier.padding(horizontal = 2.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(Scheduler.hhmm(h.scheduledAt), color = pal.title, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.widthIn(min = 56.dp).padding(end = 8.dp))
                             Column(Modifier.weight(1f).padding(end = 8.dp)) {
                                 Text(h.bellName, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                                 val line = listOf(h.output, h.detail).filter { it.isNotEmpty() }.joinToString(" · ")
                                 if (line.isNotEmpty()) Muted(line, size = 12)
                             }
-                            Badge(badge, bad = bad)
+                            Badge(badge, bad = tone == Tone.BAD, good = tone == Tone.GOOD)
                         }
+                        HorizontalDivider(color = pal.line)
                     }
                 }
             }
