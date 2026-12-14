@@ -18,7 +18,7 @@ import javax.crypto.spec.PBEKeySpec
 /**
  * Mật khẩu quản trị.
  * - Kiểm tra bằng chuỗi băm PBKDF2.
- * - Màn Quản trị ẩn (chạm 7 lần dòng Phiên bản) xem được mật khẩu đang dùng: mật khẩu đặt trên máy được cất
+ * - Màn Quản trị ẩn (chạm 10 lần dòng Phiên bản) xem được mật khẩu đang dùng: mật khẩu đặt trên máy được cất
  *   mã hóa bằng khóa Android Keystore của máy; mật khẩu mặc định lấy từ bản che lúc dựng APK.
  * - Tắt "Hỏi mật khẩu quản trị" thì các việc cần bảo vệ chỉ cần gõ chữ xác nhận ([CONFIRM_WORD]).
  */

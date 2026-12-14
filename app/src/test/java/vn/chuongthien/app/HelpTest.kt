@@ -23,12 +23,16 @@ class HelpTest {
         rule.setContent { ChuongTheme(1) { AdminScreen {} } }
         val key = "Tích: việc đó phải nhập mật khẩu quản trị"
         rule.onAllNodesWithText(key, substring = true).assertCountEquals(0)
-        // Quên mật khẩu, Hỏi mật khẩu, nhóm Thao tác, 5 nhóm, mỗi việc một nút, 2 mục kênh/lặng, Tạm tắt
+        // Quên mật khẩu, Hỏi mật khẩu, mục Thao tác (danh sách thu gọn), kênh/lặng, Tạm tắt
         val helps = rule.onAllNodesWithContentDescription("Giải thích")
-        assertTrue(helps.fetchSemanticsNodes().size >= 3 + 5 + vn.chuongthien.app.data.Act.entries.size)
+        assertTrue(helps.fetchSemanticsNodes().size >= 3)
         helps[2].performScrollTo().performClick()
         rule.onNodeWithText(key, substring = true).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onAllNodesWithText(key, substring = true).assertCountEquals(0)
+        // Mở danh sách: thêm 5 nhóm và mỗi việc một nút ?
+        val before = helps.fetchSemanticsNodes().size
+        rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
+        assertTrue(rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size >= before + 5 + vn.chuongthien.app.data.Act.entries.size)
     }
 }
