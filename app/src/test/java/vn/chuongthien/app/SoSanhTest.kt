@@ -79,4 +79,11 @@ class SoSanhTest {
     @Test fun adminOpen() = shot("quan-tri-mo-danh-sach", { rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick() }) { AdminScreen(n) }
     @Test fun check() = shot("khac-phuc") { CheckScreen(n, false) }
     @Test fun add() = shot("them-chuong") { EditBellScreen(EditTarget(programId = 1), n, {}) }
+    private fun ring(groupSit: Boolean) = vn.chuongthien.app.alarm.RingService.RingState(
+        title = "Thiền nhóm buổi sáng", at = System.currentTimeMillis(), output = "Loa Bluetooth: Loa hội trường", preview = true,
+        warning = "Mức âm lượng đang thấp, có thể nghe không rõ", plan = "Ngày 3 · Khoá 10 ngày", track = "Chuông chùa buổi sáng rất dài để thử xuống dòng cho chữ căn giữa",
+        autoOffAt = System.currentTimeMillis() + 95_000, audio = "Báo thức · 12/15", groupSit = groupSit,
+    )
+    @Test fun ringGroupSit() = shot("man-chuong-thien-chung") { RingContent(ring(true), {}, { 30_000 to 120_000 }) }
+    @Test fun ringCountdown() = shot("man-chuong-dem-nguoc") { RingContent(ring(false), {}) }
 }
