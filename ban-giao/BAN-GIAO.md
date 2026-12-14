@@ -9,6 +9,7 @@ File này để một phiên Claude khác (tài khoản khác) đọc rồi làm
 1. Kết nối GitHub có quyền vào kho riêng tư `KeyMagic24711/app-chuong-vipassana`.
 2. Gửi Claude câu: "Đọc file ban-giao/BAN-GIAO.md ở nhánh mockup-14-12-2026 của kho KeyMagic24711/app-chuong-vipassana rồi làm tiếp dự án."
 3. Claude đọc hết file này, xem mockup (`ban-giao/mockup/index.html`), danh sách sửa mã (`ban-giao/tai-lieu/danh-sach-sua-ma.md`) và thay đổi ngày 14/12 (`ban-giao/tai-lieu/thay-doi-14-12-2026.md`), rồi báo anh đang làm tới đâu trước khi sửa gì.
+| ban-giao/tai-lieu/doi-chieu-ma-0.1.10.md | Đối chiếu mã 0.1.10 với mockup: logic phải sửa và 8 chỗ ghi chú chưa có (2 chỗ chờ anh chọn) |
 
 ## Trong thư mục ban-giao có gì
 
