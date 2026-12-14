@@ -62,7 +62,7 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
     @Test fun programDefault() = shot("04-ngay-thuong") { ProgramScreen(1, n, {}, {}, { _, _ -> }, {}, {}) }
     @Test fun schedule() = shot("05-lich-khoa-thien") { ScheduleScreen(n, n, {}) }
     @Test fun addRun() = shot("06-them-lich") { AddRunScreen(0, n) }
-    @Test fun startCourse() = shot("07-bat-dau-khoa") { StartCourseScreen(n, {}) }
+    @Test fun startCourse() = shot("07-bat-dau-khoa") { StartCourseScreen(n) }
     @Test fun settings() = shot("08-cai-dat") { SettingsScreen(n, 0, {}, {}) }
     @Test fun speaker() = shot("09-loa") { SpeakerScreen(n) }
     @Test fun backup() = shot("10-sao-luu") { BackupScreen(n, n) }

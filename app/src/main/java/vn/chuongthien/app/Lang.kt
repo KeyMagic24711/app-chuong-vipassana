@@ -77,6 +77,17 @@ object Lang {
     fun dm(d: LocalDate): String = d.format(if (en) dmEn else dmVi)
     /** 13/12/2026 hoặc Dec 13, 2026 */
     fun dmy(d: LocalDate): String = d.format(if (en) dmyEn else dmyVi)
+    /** Ngày kiểu số, giống nhau ở hai ngôn ngữ: 13/12 */
+    fun dmNum(d: LocalDate): String = d.format(dmVi)
+    /** 13/12/2026 */
+    fun dmyNum(d: LocalDate): String = d.format(dmyVi)
+    /** T2…T7, CN hoặc Mon…Sun */
+    fun weekdayShort(d: LocalDate): String = if (en) d.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH)
+    else if (d.dayOfWeek.value == 7) "CN" else "T" + (d.dayOfWeek.value + 1)
+    /** CN 13/12/2026 hoặc Sun 13/12/2026 */
+    fun shortWeekDate(d: LocalDate): String = weekdayShort(d) + " " + dmyNum(d)
+    /** Thứ Bảy 12/12/2026 hoặc Saturday 12/12/2026 */
+    fun longWeekDate(d: LocalDate): String = weekday(d) + " " + dmyNum(d)
     /** Chủ Nhật 13/12/2026 hoặc Sunday, Dec 13, 2026 */
     fun longDate(d: LocalDate): String = if (en) "${weekday(d)}, ${dmy(d)}" else "${weekday(d)} ${dmy(d)}"
     /** Chủ Nhật 13/12 hoặc Sunday, Dec 13 */
