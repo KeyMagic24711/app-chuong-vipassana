@@ -20,7 +20,7 @@ Dữ liệu phải có một nguồn duy nhất. Giao diện tự cập nhật k
 - [x] Rà toàn bộ luồng khóa thiền như trên, ghi các lỗi tìm được vào cuối file này.
 - [x] Sửa, giữ nguyên giao diện đã chốt ở v1.1.
 - [x] Thêm test cho các luồng khóa thiền chính (mỗi lỗi một test).
-- [ ] Đẩy code, chờ workflow "Kiểm thử" trên GitHub chạy qua. ScreenshotTest thỉnh thoảng lỗi chập chờn, chạy lại job lỗi là được. Không chạy cả bộ test trên máy để tiết kiệm.
+- [x] Đẩy code, chờ workflow "Kiểm thử" trên GitHub chạy qua. ScreenshotTest thỉnh thoảng lỗi chập chờn, chạy lại job lỗi là được. Không chạy cả bộ test trên máy để tiết kiệm.
 - [ ] Chạy workflow "Dựng APK" với phiên bản 1.1a (versionCode tự tăng nên cài đè được mà giữ dữ liệu).
 - [ ] Tạo release `v1.1a` (bản chính thức, đặt Latest), ghi chú tiếng Việt, đính kèm APK.
 - [ ] Đánh dấu [x] vào file này sau mỗi bước rồi đẩy lên.
@@ -46,3 +46,7 @@ Lỗi tìm được và đã sửa:
 Giao diện: không đổi, trừ thẻ đỏ trùng lịch mới trong hộp thoại Đổi ngày đang ở (chỉ hiện khi trùng).
 
 Release v1.0 và v1.1: phiên làm việc này bị GitHub chặn sửa release, chưa đổi tên được thành "bản lỗi"; anh Việt tự đổi trên GitHub.
+
+### Lần đẩy 2: Kiểm thử đã qua
+"Kiểm thử" chạy qua trên commit a56d1ee (dựng, lint, unit test và test trên máy ảo đều xanh). Không đổi mã.
+Việc mới anh Việt giao (14/12): vẽ lại màn chuông đang kêu (bánh xe Dhamma, giờ to giữa màn hình, tên nhạc chuông nhỏ kèm dòng thời gian, nút Dừng gọn, 1 dòng nhỏ "Đang phát qua …"). Mẫu đã gửi anh duyệt; chỉ sửa mã sau khi anh duyệt, rồi mới dựng APK 1.1a.
