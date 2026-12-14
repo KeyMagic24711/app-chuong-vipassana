@@ -11,6 +11,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -125,11 +127,32 @@ fun Badge(text: String, dark: Boolean = false, bad: Boolean = false) {
 
 /** Đề mục vàng đồng. */
 @Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier, right: String? = null) {
+fun SectionLabel(text: String, modifier: Modifier = Modifier, right: String? = null, help: String? = null) {
     Row(modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f), color = pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(text, if (help == null) Modifier.weight(1f) else Modifier.weight(1f, fill = false), color = pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        if (help != null) { HelpButton(text, help); Spacer(Modifier.weight(0.001f)) }
         if (right != null) Text(right, color = pal.ink3, fontSize = 13.sp)
     }
+}
+
+/** Nút "?" nhỏ cạnh tiêu đề: chạm để xem lời giải thích trong hộp thoại, thay cho đoạn chữ dài luôn hiện. */
+@Composable
+fun HelpButton(title: String, help: String) {
+    var open by remember { mutableStateOf(false) }
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).clickable { open = true }.semantics { contentDescription = tr("Giải thích", "Help") },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(20.dp).border(1.5.dp, pal.ink3, CircleShape), contentAlignment = Alignment.Center) {
+            Text("?", color = pal.ink2, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+    if (open) AlertDialog(
+        onDismissRequest = { open = false }, containerColor = pal.card,
+        title = { Text(title, fontSize = 18.sp) },
+        text = { Text(help, color = pal.ink, fontSize = 15.sp, lineHeight = 21.sp) },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(tr("Đã hiểu", "OK")) } },
+    )
 }
 
 @Composable
@@ -220,7 +243,7 @@ fun AppDialog(
 @Composable
 fun SettingRow(
     icon: ImageVector, title: String, value: String = "", onClick: (() -> Unit)? = null, sub: String? = null,
-    danger: Boolean = false, dot: Boolean = false, trailing: (@Composable () -> Unit)? = null,
+    danger: Boolean = false, dot: Boolean = false, help: String? = null, trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
@@ -231,7 +254,11 @@ fun SettingRow(
             Icon(icon, null, tint = if (danger) pal.danger else pal.accent, modifier = Modifier.size(19.dp))
         }
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(title, color = pal.ink, fontSize = 15.5.sp)
+            if (help == null) Text(title, color = pal.ink, fontSize = 15.5.sp)
+            else Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.5.sp)
+                HelpButton(title, help)
+            }
             if (sub != null) Muted(sub, size = 12)
         }
         if (dot) Box(Modifier.padding(end = 6.dp).size(8.dp).clip(CircleShape).background(pal.danger))

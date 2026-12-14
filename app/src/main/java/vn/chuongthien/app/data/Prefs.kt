@@ -11,6 +11,16 @@ class Prefs(ctx: Context) {
      * "Tắt loa ngoài". Bật: có tai nghe dây hoặc Bluetooth thì chỉ phát ở đó, mất kết nối thì ra loa ngoài.
      * Tắt: phát loa ngoài, có tai nghe thì phát cả hai. Máy cài mới mặc định tắt; máy đang dùng bản cũ giữ như cũ (bật).
      */
+    /** Kênh phát cho tai nghe và loa Bluetooth: false = kênh nhạc (mặc định), true = kênh báo thức. */
+    var externalAlarm: Boolean
+        get() = sp.getBoolean("externalAlarm", false)
+        set(v) = sp.edit().putBoolean("externalAlarm", v).apply()
+
+    /** Thời gian phát im lặng để đánh thức loa Bluetooth trước khi kêu (ms): 0, 500, 1000 (mặc định) hoặc 2000. */
+    var btWakeMs: Int
+        get() = sp.getInt("btWakeMs", 1000)
+        set(v) = sp.edit().putInt("btWakeMs", v.coerceIn(0, 2000)).apply()
+
     var externalOnly: Boolean
         get() = sp.getBoolean("externalOnly", sp.contains("lastCheckedAt"))
         set(v) = sp.edit().putBoolean("externalOnly", v).apply()
@@ -169,12 +179,14 @@ class Prefs(ctx: Context) {
 
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
-        "externalOnly" to externalOnly, "volumePct" to volumePct, "themeMode" to themeMode,
+        "externalOnly" to externalOnly, "externalAlarm" to externalAlarm, "btWakeMs" to btWakeMs, "volumePct" to volumePct, "themeMode" to themeMode,
         "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit, "showPause" to showPause, "textSize" to textSize,
     )
 
     fun importMap(m: Map<String, Any?>) {
         (m["externalOnly"] as? Boolean)?.let { externalOnly = it }
+        (m["externalAlarm"] as? Boolean)?.let { externalAlarm = it }
+        (m["btWakeMs"] as? Number)?.let { btWakeMs = it.toInt() }
         (m["volumePct"] as? Number)?.let { volumePct = it.toInt() }
         (m["themeMode"] as? Number)?.let { themeMode = it.toInt() }
         (m["defaultProgramId"] as? Number)?.let { defaultProgramId = it.toLong() }

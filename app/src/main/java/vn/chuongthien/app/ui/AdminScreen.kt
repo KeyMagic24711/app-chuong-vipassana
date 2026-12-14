@@ -35,6 +35,9 @@ fun AdminScreen(onBack: () -> Unit) {
     var quick by remember { mutableStateOf(prefs.quickEdit) }
     var showPause by remember { mutableStateOf(prefs.showPause) }
     var pauseNote by remember { mutableStateOf<String?>(null) }
+    var extAlarm by remember { mutableStateOf(prefs.externalAlarm) }
+    val wakeSteps = listOf(0, 500, 1000, 2000)
+    var wake by remember { mutableIntStateOf(prefs.btWakeMs) }
     LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
 
     PageScaffold(tr("Quản trị", "Admin"), onBack) {
@@ -75,19 +78,20 @@ fun AdminScreen(onBack: () -> Unit) {
                 Ico.Lock, tr("Hỏi mật khẩu quản trị", "Ask for the admin password"),
                 sub = if (quick) tr("Không dùng được khi bật Sửa nhanh, vì Sửa nhanh đã bỏ qua việc hỏi mật khẩu. Tắt Sửa nhanh để chỉnh lại.",
                     "Unavailable while Quick edit is on, because Quick edit already skips the password.")
-                else tr("Tắt thì các việc cần mật khẩu chỉ cần gõ chữ XAC NHAN để xác nhận lần 2.",
+                else null,
+                help = tr("Tắt thì các việc cần mật khẩu chỉ cần gõ chữ XAC NHAN để xác nhận lần 2.",
                     "When off, actions that need the password only ask to type XAC NHAN."),
                 trailing = { AppSwitch(ask && !quick, { ask = it; prefs.askPassword = it }, enabled = !quick) },
             )
             SettingRow(
                 Ico.Edit, tr("Sửa nhanh khi khóa đang chạy", "Quick edit during a course"),
-                sub = tr("Bật: thêm, sửa, xóa chuông ở màn Hôm nay không cần mật khẩu, không xác nhận lần 2 và không hỏi lưu vào chương trình gốc. Thay đổi chỉ áp dụng cho khóa đang chạy, chương trình gốc giữ nguyên.",
+                help = tr("Bật: thêm, sửa, xóa chuông ở màn Hôm nay không cần mật khẩu, không xác nhận lần 2 và không hỏi lưu vào chương trình gốc. Thay đổi chỉ áp dụng cho khóa đang chạy, chương trình gốc giữ nguyên.",
                     "On: add, edit or delete bells from Today without the password or a second confirmation. Changes apply to the running course only; the original program stays the same."),
                 trailing = { AppSwitch(quick, { quick = it; prefs.quickEdit = it }) },
             )
             SettingRow(
                 Ico.Pause, tr("Hiện tính năng Tạm tắt chuông", "Show the Pause bells feature"),
-                sub = tr("Tắt (mặc định): mục Tạm tắt chuông ẩn khỏi menu. Nếu đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.",
+                help = tr("Tắt (mặc định): mục Tạm tắt chuông ẩn khỏi menu. Nếu đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.",
                     "Off (default): Pause bells is hidden from the menu. Turning this off while bells are paused resumes them at once."),
                 trailing = {
                     AppSwitch(showPause, { on ->
@@ -103,6 +107,18 @@ fun AdminScreen(onBack: () -> Unit) {
             )
         }
         pauseNote?.let { InfoCard(it, icon = Ico.Bell) }
+
+        SectionLabel(tr("Kênh phát cho tai nghe và loa Bluetooth", "Channel for headphones & Bluetooth speakers"), help = tr("Áp dụng khi bật chỉ phát qua tai nghe/loa Bluetooth (Tắt loa ngoài ở Cài đặt › Loa và tai nghe). Mặc định: kênh nhạc (media), loa điện thoại im khi có tai nghe/loa Bluetooth. Kênh báo thức kêu được khi Không làm phiền nhưng một số máy kêu cả loa điện thoại. Hãy thử từng kênh với nút Phát thử rồi chọn. Loa điện thoại luôn dùng kênh báo thức.",
+                "Applies when playing only through headphones/Bluetooth is on (Mute phone speaker in Settings › Speakers and headphones). Default: media channel; the phone speaker stays silent while headphones/Bluetooth are connected. The alarm channel rings through Do Not Disturb, but some phones also play it on the phone speaker. Try each with Play test, then choose. The phone speaker always uses the alarm channel."))
+        Segmented(listOf(tr("Kênh nhạc", "Media"), tr("Kênh báo thức", "Alarm")), if (extAlarm) 1 else 0) {
+            extAlarm = it == 1; prefs.externalAlarm = extAlarm
+        }
+
+        SectionLabel(tr("Thời gian lặng đánh thức loa Bluetooth", "Bluetooth speaker wake-up silence"), help = tr("Trước khi kêu qua loa Bluetooth, app phát một đoạn im lặng để loa thức dậy, nhờ vậy không mất tiếng đầu chuông. Mặc định 1 giây; loa nào vẫn mất đầu chuông thì chọn 2 giây.",
+                "Before ringing on a Bluetooth speaker the app plays a short silence to wake it, so the start of the bell is not lost. Default 1 s; choose 2 s if a speaker still cuts the start."))
+        Segmented(listOf(tr("Tắt", "Off"), tr("0,5 giây", "0.5 s"), tr("1 giây", "1 s"), tr("2 giây", "2 s")), wakeSteps.indexOf(wake).coerceAtLeast(0)) {
+            wake = wakeSteps[it]; prefs.btWakeMs = wake
+        }
 
         SectionLabel(tr("Mật khẩu dùng khi", "The password is needed to"))
         SoftCard {

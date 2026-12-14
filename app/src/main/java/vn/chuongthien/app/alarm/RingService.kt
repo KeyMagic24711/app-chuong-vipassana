@@ -67,6 +67,10 @@ class RingService : Service() {
     )
 
     companion object {
+        /** Luồng âm thanh để kêu: loa điện thoại luôn báo thức; tai nghe/loa ngoài là nhạc, trừ khi Quản trị chọn kênh báo thức. */
+        fun streamFor(external: Boolean, externalAlarm: Boolean): Int =
+            if (!external || externalAlarm) AudioManager.STREAM_ALARM else AudioManager.STREAM_MUSIC
+
         const val ACTION_RING = "vn.chuongthien.app.action.RING_NOW"
         const val ACTION_PREVIEW = "vn.chuongthien.app.action.PREVIEW"
         const val ACTION_STOP = "vn.chuongthien.app.action.STOP"
@@ -186,6 +190,10 @@ class RingService : Service() {
     private var focusRequest: AudioFocusRequest? = null
 
     private val deviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
+            if (active && onFallbackSpeaker && Prefs(this@RingService).externalOnly && Output.pick(this@RingService, true).external) switchBackToExternal()
+        }
+
         override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
             val d = device ?: return
             if (removedDevices.any { it.id == d.id }) switchToSpeaker()
@@ -431,14 +439,10 @@ class RingService : Service() {
             .apply { acquire(hold) }
     }
 
-    /**
-     * Loa điện thoại: báo thức. Tai nghe/loa ngoài: nhạc, vì Android hay phát báo thức ra cả loa điện thoại lẫn tai nghe
-     * (kể cả khi đã chọn thiết bị riêng) mà khi có tai nghe thì loa điện thoại phải im; API công khai không kiểm chứng được
-     * đường ra thật của báo thức, nên không dùng. Không làm phiền do [Dnd] lo, mức âm lượng bị kẹp thì [setVolume] ghi lại.
-     */
-    private fun attributes(external: Boolean): AudioAttributes =
+    /** Loa điện thoại luôn kênh báo thức; tai nghe/loa Bluetooth theo cài đặt trong Quản trị (mặc định kênh nhạc). */
+    private fun attributes(alarm: Boolean): AudioAttributes =
         AudioAttributes.Builder()
-            .setUsage(if (external) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM)
+            .setUsage(if (alarm) AudioAttributes.USAGE_ALARM else AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
             .build()
 
@@ -488,9 +492,11 @@ class RingService : Service() {
         if (!forceSpeaker && Prefs(this).externalOnly && !target.external) {
             details += tr("Chưa nối được loa Bluetooth hoặc dây cắm, đã kêu ở loa điện thoại", "Bluetooth or wired audio not connected; rang on the phone speaker")
         }
-        Dnd.open(this, target.external)?.let { if (it !in details) details += it }
-        val attrs = attributes(target.external)
-        setVolume(if (target.external) AudioManager.STREAM_MUSIC else AudioManager.STREAM_ALARM)
+        val stream = streamFor(target.external, Prefs(this).externalAlarm)
+        val alarm = stream == AudioManager.STREAM_ALARM
+        Dnd.open(this, external = !alarm)?.let { if (it !in details) details += it }
+        val attrs = attributes(alarm)
+        setVolume(stream)
         if (focusRequest == null) requestFocus(attrs)
 
         val mp = MediaPlayer()
@@ -532,19 +538,21 @@ class RingService : Service() {
             true
         }
         if (Build.VERSION.SDK_INT >= 28 && target.device != null) mp.setPreferredDevice(target.device)
+        // Đặt sẵn vị trí trước khi phát (0 hoặc chỗ đang kêu dở khi đổi loa); không tua trong lúc đang phát.
         if (startAt > 0) mp.seekTo(startAt)
-        if (target.bluetooth && startAt == 0) {
-            // Loa Bluetooth thường mất khoảng 1 giây đầu để thức dậy: phát im 1 giây rồi phát lại từ đầu.
-            mp.setVolume(0f, 0f)
-            mp.start()
-            handler.postDelayed({
-                if (player === mp) {
-                    try {
-                        mp.seekTo(0)
-                        mp.setVolume(1f, 1f)
-                    } catch (_: Exception) {}
-                }
-            }, 1000)
+        if (target.bluetooth) {
+            // Loa Bluetooth cần chừng một giây để thức dậy: phát trước một đoạn im lặng thật (file lang_2_giay, dài theo Quản trị) ra đúng loa đó,
+            // nối liền không khe hở sang trình phát chuông đã chuẩn bị sẵn. Không tua, không tắt/bật tiếng trong lúc phát
+            // (bản cũ phát chuông tắt tiếng rồi tua về 0 nên đầu chuông bị vấp, nghe như vọng).
+            val s = silenceFor(attrs, target.device, Prefs(this).btWakeMs)
+            if (s != null) {
+                s.setOnCompletionListener { if (silence === it) { silence = null; it.release() } }
+                silence = s
+                s.setNextMediaPlayer(mp)
+                s.start()
+            } else {
+                mp.start()
+            }
         } else {
             mp.start()
         }
@@ -552,21 +560,67 @@ class RingService : Service() {
         publish()
     }
 
+    /** Trình phát khoảng lặng đang đánh thức loa Bluetooth (trước khi chuông kêu). */
+    private var silence: MediaPlayer? = null
+
+    /** Trình phát [ms] mili giây im lặng ra [device] (tua sẵn trước khi phát); tắt hoặc lỗi thì trả về null để kêu chuông ngay. */
+    private fun silenceFor(attrs: AudioAttributes, device: AudioDeviceInfo?, ms: Int): MediaPlayer? {
+        stopSilence()
+        if (ms <= 0) return null
+        val s = MediaPlayer()
+        return try {
+            s.setAudioAttributes(attrs)
+            s.setDataSource(this, Uri.parse("android.resource://$packageName/${R.raw.lang_2_giay}"))
+            s.prepare()
+            val skip = s.duration - ms
+            if (skip > 0) s.seekTo(skip)
+            if (Build.VERSION.SDK_INT >= 28 && device != null) s.setPreferredDevice(device)
+            s
+        } catch (_: Exception) {
+            s.release()
+            null
+        }
+    }
+
+    private fun stopSilence() {
+        silence?.let { try { it.stop() } catch (_: Exception) {}; it.release() }
+        silence = null
+    }
+
     private var currentUri = FALLBACK_URI
 
-    private fun switchToSpeaker() {
+    /** Đang kêu ở loa điện thoại vì tai nghe/loa Bluetooth vừa mất kết nối. */
+    private var onFallbackSpeaker = false
+
+    /** Dừng trình phát hiện tại (kể cả đang chờ đánh thức loa) và phát tiếp từ đúng chỗ đó ở loa mới. */
+    private fun reroute(toSpeaker: Boolean, note: String) {
         val mp = player ?: return
         val pos = try { mp.currentPosition } catch (_: Exception) { 0 }
-        val lost = outputLabel
         player = null
         handler.removeCallbacksAndMessages(null)
+        stopSilence()
         try { mp.stop() } catch (_: Exception) {}
         mp.release()
-        details += tr("Mất kết nối $lost lúc ${Scheduler.hhmm(System.currentTimeMillis())}, chuyển sang loa điện thoại", "Lost $lost at ${Scheduler.hhmm(System.currentTimeMillis())}, switched to the phone speaker")
-        outputLabel = tr("$lost, rồi loa điện thoại", "$lost, then phone speaker")
+        details += note
+        onFallbackSpeaker = toSpeaker
         focusRequest?.let { am.abandonAudioFocusRequest(it) }
         focusRequest = null
-        play(currentUri, fallbackAllowed = true, startAt = pos, forceSpeaker = true)
+        play(currentUri, fallbackAllowed = true, startAt = pos, forceSpeaker = toSpeaker)
+    }
+
+    private fun switchToSpeaker() {
+        val lost = outputLabel
+        val now = Scheduler.hhmm(System.currentTimeMillis())
+        reroute(true, tr("Mất kết nối $lost lúc $now, chuyển sang loa điện thoại", "Lost $lost at $now, switched to the phone speaker"))
+        outputLabel = tr("$lost, rồi loa điện thoại", "$lost, then phone speaker")
+        publish()
+    }
+
+    /** Cắm lại tai nghe / nối lại loa Bluetooth trong lúc đang kêu ở loa điện thoại: chuyển về đó, loa điện thoại im. */
+    private fun switchBackToExternal() {
+        val now = Scheduler.hhmm(System.currentTimeMillis())
+        val label = Output.pick(this, true).label
+        reroute(false, tr("Cắm lại $label lúc $now, chuyển về $label", "$label reconnected at $now, switched back to it"))
     }
 
     private fun publish() {
@@ -600,6 +654,8 @@ class RingService : Service() {
         active = false
         session++
         handler.removeCallbacksAndMessages(null)
+        stopSilence()
+        onFallbackSpeaker = false
         Dnd.restore(this)
         player?.let {
             try { it.stop() } catch (_: Exception) {}
