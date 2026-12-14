@@ -156,7 +156,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 is Sub.Day -> ProgramDayScreen(top.programId, top.day, onBack = pop, onEdit = edit, onAdd = add, onDuplicate = duplicate)
                 Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
                 is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
-                Sub.StartNow -> StartCourseScreen(onBack = pop, onEditRun = { replaceTop(Sub.Run(it)) })
+                Sub.StartNow -> StartCourseScreen(onBack = pop)
                 Sub.Admin -> AdminScreen(onBack = pop)
                 is Sub.Check -> CheckScreen(onBack = pop, firstRun = top.firstRun)
                 Sub.Ringtones -> RingtonesScreen(onBack = pop)

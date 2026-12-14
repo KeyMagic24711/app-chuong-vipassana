@@ -273,14 +273,8 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     val first = range.first
     val last = range.last
     val today = Courses.today()
-    var endLine by remember { mutableStateOf("") }
     var overlap by remember { mutableStateOf<Courses.Info?>(null) }
-    LaunchedEffect(programId, start) {
-        val defName = Plan.defaultProgram(ctx)?.label.orEmpty()
-        overlap = Courses.overlap(ctx, first, last, exceptId = runId)
-        val p = prog
-        endLine = if (p == null) "" else endText(db, p, last, defName)
-    }
+    LaunchedEffect(programId, start) { overlap = Courses.overlap(ctx, first, last, exceptId = runId) }
     var pickDate by remember { mutableStateOf(false) }
     var pickProg by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
@@ -316,26 +310,16 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
         FieldTitle(tr("Ngày khai giảng (Ngày 0)", "Opening day (Day 0)"))
         PickCard(Courses.longDate(start), null) { pickDate = true }
         if (prog != null && first < start) Muted(
-            tr("Bắt đầu kêu chuông: %s (%s, trước ngày khai giảng).", "Bells start: %s (%s, before the opening day).").format(Courses.longDate(first), prog.dayName(0)), size = 13,
+            tr("Bắt đầu chuông: %s (%s)", "Bells start: %s (%s)").format(Lang.shortWeekDate(java.time.LocalDate.ofEpochDay(first)), prog.dayName(0)), size = 13,
         )
         overlap?.let { o ->
-            Text(
-                tr("Trùng với %s (%s → %s). Một lúc chỉ chạy được một khóa. Chọn ngày khác hoặc sửa lịch kia trước.",
-                    "Overlaps %s (%s → %s). Only one course can run at a time. Choose another day or edit that course first.").format(o.name, Courses.dm(o.first), Courses.dmy(o.last)),
-                color = pal.danger, fontSize = 14.sp, fontWeight = FontWeight.Medium,
-            )
+            ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
         }
-        if (last < today) Text(tr("Khóa này đã kết thúc trước hôm nay. Chọn ngày khai giảng khác.", "This course would already be over. Choose another opening day."), color = pal.danger, fontSize = 14.sp)
-        if (endLine.isNotEmpty()) Muted(endLine, size = 13)
-        if (prog != null) InfoCard(
-            tr("Lưu xong là xong: từ 0:00 ngày %s, app tự chạy chuông theo %s, không cần mở app hay bấm gì.",
-                "Once saved, nothing else to do: from 0:00 on %s the app rings the bells of %s by itself.").format(Courses.longDate(first), prog.label),
-            icon = Ico.Info,
-        )
+        if (last < today) ErrorCard(tr("Khóa này đã kết thúc. Chọn ngày khác.", "This course has ended. Choose another date."))
         SettingGroup(null, bg = pal.card) {
             SettingRow(
                 Ico.Bell, tr("Nhắc trước khi khóa bắt đầu", "Remind before the course starts"),
-                sub = tr("1 ngày trước, lúc 20:00 · %s", "1 day before, at 20:00 · %s").format(Courses.longDate(first - 1)),
+                sub = tr("1 ngày trước · 20:00 · %s", "1 day before · 20:00 · %s").format(Lang.longWeekDate(java.time.LocalDate.ofEpochDay(first - 1))),
                 trailing = { AppSwitch(remind, { remind = it }) },
             )
         }
@@ -408,14 +392,25 @@ private fun courseLine(p: Program): String =
     if (p.firstNum < 0) tr("%d ngày, từ %s · Khóa thiền", "%d days, from %s · Course").format(p.dayCount, p.dayName(0))
     else tr("%d ngày · Khóa thiền", "%d days · Course").format(p.dayCount)
 
-/** Dòng kết thúc khóa: ngày cuối, chuông cuối, rồi về Chế độ mặc định. */
-private suspend fun endText(db: AppDb, p: Program, last: Long, defName: String): String {
-    val lastDay = p.dayCount - 1
-    val lastBell = db.bells().day(p.id, lastDay).filter { it.enabled }.maxByOrNull { it.hour * 60 + it.minute }
-    return tr("Kết thúc: %s (%s)", "Ends: %s (%s)").format(Courses.longDate(last), p.dayName(lastDay)) +
-        (lastBell?.let { tr(", sau chuông %s %s", ", after bell %s %s").format(it.hhmm(), it.name) } ?: "") +
-        if (defName.isNotEmpty()) tr(". Từ sáng hôm sau app tự về Chế độ mặc định: %s.", ". From the next morning the app returns to the default mode: %s.").format(defName)
-        else tr(". Sau đó chưa chọn Chế độ mặc định nên không chuông nào kêu.", ". No default mode is chosen, so no bells ring after that.")
+/** Khoảng ngày của một khóa: năm chỉ hiện khi khác năm nay hoặc khóa bắc qua hai năm, ví dụ 21/12 - 02/01/2027. */
+private fun rangeText(first: Long, last: Long): String {
+    val a = java.time.LocalDate.ofEpochDay(first)
+    val b = java.time.LocalDate.ofEpochDay(last)
+    val sameYear = a.year == b.year
+    return (if (sameYear) Lang.dmNum(a) else Lang.dmyNum(a)) + " - " + (if (sameYear && b.year == java.time.LocalDate.now().year) Lang.dmNum(b) else Lang.dmyNum(b))
+}
+
+/** Thẻ lỗi đỏ, luôn hiện thẳng (không giấu sau nút ?). */
+@Composable
+private fun ErrorCard(text: String) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(pal.dangerBg).border(1.dp, pal.dangerLine, RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Ico.Warn, null, tint = pal.dangerInk, modifier = Modifier.size(20.dp))
+        Text(text, Modifier.weight(1f).padding(start = 10.dp), color = pal.dangerInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    }
 }
 
 @Composable
@@ -438,7 +433,7 @@ private fun PickCard(title: String, sub: String?, onClick: () -> Unit) {
 /** Bắt đầu khóa thiền ngay hôm nay (không qua Lịch khóa thiền): chọn chương trình và hôm nay là ngày nào của khóa. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun StartCourseScreen(onBack: () -> Unit, onEditRun: (Long) -> Unit) {
+fun StartCourseScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
@@ -456,11 +451,7 @@ fun StartCourseScreen(onBack: () -> Unit, onEditRun: (Long) -> Unit) {
     val last = first + (p?.dayCount ?: 1) - 1
     val zero = first + (p?.startIndex ?: 0)
     var overlap by remember { mutableStateOf<Courses.Info?>(null) }
-    var endLine by remember { mutableStateOf("") }
-    LaunchedEffect(programId, idx) {
-        overlap = if (p == null) null else Courses.overlap(ctx, first, last)
-        endLine = if (p == null) "" else endText(db, p, last, Plan.defaultProgram(ctx)?.label.orEmpty())
-    }
+    LaunchedEffect(programId, idx) { overlap = if (p == null) null else Courses.overlap(ctx, first, last) }
     var pickProg by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
 
@@ -484,13 +475,8 @@ fun StartCourseScreen(onBack: () -> Unit, onEditRun: (Long) -> Unit) {
                 tr("Ngày bắt đầu khóa (%s): %s", "Course start (%s): %s").format(Lang.dayName(0), Courses.longDate(zero)) +
                     when { zero == today -> tr(", hôm nay.", ", today."); zero == today + 1 -> tr(", ngày mai.", ", tomorrow."); else -> "." }, size = 13,
             )
-            if (endLine.isNotEmpty()) Muted(endLine, size = 13)
-            Muted(tr("Chuông chạy luôn từ chuông kế tiếp hôm nay. Khóa cũng hiện trong Lịch khóa thiền như một lịch đã xếp.",
-                "Bells follow the course from the next bell today. The course also appears in the schedule."), size = 13)
             overlap?.let { o ->
-                WarnCard(tr("Trùng với %s đã xếp lịch (%s → %s). Một lúc chỉ chạy được một khóa. Sửa hoặc xóa lịch kia trước.",
-                    "Overlaps %s already scheduled (%s → %s). Only one course can run at a time. Edit or delete it first.").format(o.name, Courses.dm(o.first), Courses.dmy(o.last)),
-                    tr("Sửa lịch kia", "Edit it")) { onEditRun(o.run.id) }
+                ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
             }
             PrimaryButton(tr("Bắt đầu khóa", "Start course"), { confirm = true }, enabled = overlap == null)
         }
