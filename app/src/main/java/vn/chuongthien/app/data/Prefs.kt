@@ -66,6 +66,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("quickEdit", false)
         set(v) = sp.edit().putBoolean("quickEdit", v).apply()
 
+    /** Cỡ chữ trong app: 0 Nhỏ, 1 Vừa (mặc định), 2 Lớn, 3 Rất lớn. */
+    var textSize: Int
+        get() = sp.getInt("textSize", 1).coerceIn(0, 3)
+        set(v) = sp.edit().putInt("textSize", v.coerceIn(0, 3)).apply()
+
     /** Hiện tính năng Tạm tắt chuông (mục menu). Mặc định ẩn, bật trong Quản trị. */
     var showPause: Boolean
         get() = sp.getBoolean("showPause", false)
@@ -155,7 +160,7 @@ class Prefs(ctx: Context) {
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
         "externalOnly" to externalOnly, "volumePct" to volumePct, "themeMode" to themeMode,
-        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit, "showPause" to showPause,
+        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit, "showPause" to showPause, "textSize" to textSize,
     )
 
     fun importMap(m: Map<String, Any?>) {
@@ -168,5 +173,6 @@ class Prefs(ctx: Context) {
         (m["askPassword"] as? Boolean)?.let { askPassword = it }
         (m["quickEdit"] as? Boolean)?.let { quickEdit = it }
         (m["showPause"] as? Boolean)?.let { showPause = it }
+        (m["textSize"] as? Number)?.let { textSize = it.toInt() }
     }
 }
