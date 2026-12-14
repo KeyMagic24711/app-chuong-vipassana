@@ -189,7 +189,7 @@ class UiFlowTest {
                 waitText("Tên chương trình")
                 rule.onAllNodes(hasSetTextAction())[0].performTextInput("Khóa thử ba ngày")
                 rule.onAllNodes(isToggleable())[0].performClick()
-                rule.onNodeWithText("Tạo").performClick()
+                rule.onNodeWithText("Tạo").performScrollTo().performClick()
                 // Khóa thiền mới: không có nút thêm chuông ngay, chỉ có hướng dẫn thêm ngày.
                 waitText("Chương trình chưa có chuông")
                 rule.onAllNodesWithContentDescription("Thêm chuông").assertCountEquals(0)
