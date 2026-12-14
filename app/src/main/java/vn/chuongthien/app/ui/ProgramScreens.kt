@@ -1,5 +1,6 @@
 package vn.chuongthien.app.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -213,7 +214,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
                     }
                     menu?.takeIf { it.first == p.id }?.let { (_, n) ->
                         key(n) {
-                            ProgramMenu(p, isDefault, onDismiss = { menu = null }, onDefaultChanged = { defaultId = it }, onDeleted = {}, onDuplicated = onOpen, anchored = true)
+                            ProgramMenu(p, isDefault, onDismiss = { menu = null }, onDefaultChanged = { defaultId = it }, onDeleted = {}, onDuplicated = onOpen)
                         }
                     }
                 }
@@ -225,38 +226,31 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
 /** Một mục menu: hiện trong menu sổ tại chỗ (giữ lâu) hoặc trong bảng tùy chọn (nút ⋮). */
 private class MenuItem(val icon: ImageVector, val title: String, val sub: String? = null, val danger: Boolean = false, val onClick: () -> Unit)
 
-/** Giữ lâu: menu nhỏ sổ ra ngay chỗ vừa giữ. Nút ⋮: bảng tùy chọn trượt từ dưới, có thêm [extra] (công tắc). */
+/** Bảng tùy chọn trượt từ dưới (giữ lâu một dòng hoặc nút ⋮), như v0.1.19; [extra] là các dòng công tắc. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun OptionsMenu(anchored: Boolean, open: Boolean, title: String, subtitle: String?, items: List<MenuItem>, onDismiss: () -> Unit, extra: @Composable () -> Unit = {}) {
-    if (anchored) {
-        DropdownMenu(expanded = open, onDismissRequest = onDismiss, containerColor = pal.card) {
-            items.forEach { m ->
-                DropdownMenuItem(text = { Text(m.title, color = if (m.danger) pal.danger else pal.ink) }, onClick = m.onClick)
-            }
-        }
-    } else if (open) {
-        val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = pal.card) {
-            Column(Modifier.padding(bottom = 24.dp).verticalScroll(rememberScrollState())) {
-                Text(title, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 20.dp))
-                if (subtitle != null) Muted(subtitle, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), size = 13)
-                extra()
-                items.forEach { m -> SettingRow(m.icon, m.title, sub = m.sub, danger = m.danger, onClick = m.onClick) }
-            }
+private fun OptionsMenu(open: Boolean, title: String, subtitle: String?, items: List<MenuItem>, onDismiss: () -> Unit, extra: @Composable () -> Unit = {}) {
+    if (!open) return
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = pal.card) {
+        Column(Modifier.padding(bottom = 24.dp).verticalScroll(rememberScrollState())) {
+            Text(title, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 20.dp))
+            if (subtitle != null) Muted(subtitle, Modifier.padding(horizontal = 20.dp, vertical = 4.dp), size = 13)
+            extra()
+            items.forEach { m -> SettingRow(m.icon, m.title, sub = m.sub, danger = m.danger, onClick = m.onClick) }
         }
     }
 }
 
 /**
- * Tùy chọn của một chương trình. [anchored]: giữ lâu ở danh sách, menu sổ tại chỗ (Chế độ mặc định, Đổi tên, Nhân bản, Xóa).
- * Ngược lại: nút ⋮ trong chương trình, bảng Tùy chọn chương trình có thêm công tắc Khóa thiền, Thiền chung.
+ * Tùy chọn của một chương trình (giữ lâu ở danh sách, hoặc nút ⋮): Chế độ mặc định, Đổi tên, Nhân bản, Xóa,
+ * cùng công tắc Khóa thiền, Thiền chung.
  * Mỗi lần mở là một phiên mới (gọi trong key()), đóng mọi hộp thoại thì gọi [onDismiss].
  */
 @Composable
 private fun ProgramMenu(
     p: Program, isDefault: Boolean, onDismiss: () -> Unit, onDefaultChanged: (Long) -> Unit,
-    onDeleted: () -> Unit, onDuplicated: (Long) -> Unit, anchored: Boolean = false,
+    onDeleted: () -> Unit, onDuplicated: (Long) -> Unit,
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -293,14 +287,14 @@ private fun ProgramMenu(
                 }
             }
         })
-        add(MenuItem(Ico.Edit, if (anchored) tr("Đổi tên", "Rename") else tr("Đổi tên chương trình", "Rename program")) { pick { guarded { rename = true } } })
-        add(MenuItem(Ico.Copy, if (anchored) tr("Nhân bản", "Duplicate") else tr("Nhân bản chương trình", "Duplicate program"),
+        add(MenuItem(Ico.Edit, tr("Đổi tên chương trình", "Rename program")) { pick { guarded { rename = true } } })
+        add(MenuItem(Ico.Copy, tr("Nhân bản chương trình", "Duplicate program"),
             sub = tr("Tạo bản sao để sửa thành chương trình khác", "Make a copy to edit into another program")) { pick { dup = true } })
-        add(MenuItem(Ico.Trash, if (anchored) tr("Xóa", "Delete") else tr("Xóa chương trình", "Delete program"), danger = true) {
+        add(MenuItem(Ico.Trash, tr("Xóa chương trình", "Delete program"), danger = true) {
             pick { unlessScheduled { guarded { askDelete = true } } }
         })
     }
-    OptionsMenu(anchored, open, p.label, tr("Tùy chọn chương trình", "Program options"), items, onDismiss) {
+    OptionsMenu(open, p.label, tr("Tùy chọn chương trình", "Program options"), items, onDismiss) {
         SettingRow(Ico.Cal, tr("Khóa thiền", "Course"),
             sub = tr("Chạy theo Lịch khóa thiền; khi khóa đang chạy, mỗi thay đổi phải xác nhận 2 lần", "Runs from the course schedule; while it runs every change needs a second confirmation"),
             trailing = {
@@ -362,7 +356,7 @@ private fun ProgramMenu(
 @Composable
 private fun DayBells(
     p: Program, day: Int, header: @Composable () -> Unit, pad: PaddingValues,
-    onEdit: (Long) -> Unit, onDuplicate: (Long) -> Unit,
+    onEdit: (Long) -> Unit, onDuplicate: (Long) -> Unit, onAdd: () -> Unit,
 ) {
     val gate = rememberGate()
     val reason = tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password.")
@@ -383,7 +377,10 @@ private fun DayBells(
         item { header() }
         val list = bells
         if (list != null && list.isEmpty()) item {
-            Muted(tr("Ngày này chưa có chuông nào. Bấm nút + để thêm chuông.", "No bells on this day yet. Tap + to add one."), Modifier.padding(vertical = 24.dp))
+            Column(Modifier.padding(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Muted(tr("Ngày này chưa có chuông nào.", "No bells on this day yet."))
+                PrimaryButton(tr("Thêm chuông", "Add bell"), onAdd, Modifier.fillMaxWidth())
+            }
         }
         items(list.orEmpty(), key = { it.id }) { b ->
             BellCard(
@@ -432,8 +429,16 @@ fun ProgramScreen(
 
     Scaffold(
         containerColor = pal.surface2,
-        topBar = { TopBar(p?.label ?: "", onBack = onBack) { IconBtn(Ico.More, tr("Tùy chọn chương trình", "Program options"), { menu = ++opens }) } },
-        floatingActionButton = { if (p != null && p.dayCount == 1) GoldFab("", { onAdd(p.id, 0) }, tr("Thêm chuông", "Add bell")) },
+        topBar = {
+            TopBar(p?.label ?: "", onBack = onBack) {
+                Box {
+                    IconBtn(Ico.More, tr("Tùy chọn chương trình", "Program options"), { menu = ++opens })
+                    if (menu > 0 && p != null) key(menu) { ProgramMenu(p, p.id == defaultId, onDismiss = { menu = 0 }, onDefaultChanged = { defaultId = it }, onDeleted = onBack, onDuplicated = onOpenProgram) }
+                }
+            }
+        },
+        // Chương trình Khóa thiền luôn đi theo ngày: thêm ngày trước, rồi chạm từng ngày để thêm chuông.
+        floatingActionButton = { if (p != null && p.dayCount == 1 && !p.isCourse) GoldFab("", { onAdd(p.id, 0) }, tr("Thêm chuông", "Add bell")) },
     ) { pad ->
         if (p == null) return@Scaffold
         val isDefault = p.id == defaultId
@@ -458,14 +463,32 @@ fun ProgramScreen(
                 }
             }
         }
-        if (p.dayCount == 1) {
-            DayBells(p, 0, header = head, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate)
+        if (p.dayCount == 1 && !p.isCourse) {
+            DayBells(p, 0, header = head, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate, onAdd = { onAdd(p.id, 0) })
         } else LazyColumn(
             Modifier.fillMaxSize().padding(pad),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item { head() }
+            if (bells.isEmpty()) item(key = "steps") {
+                SoftCard(highlight = true) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(tr("Chương trình chưa có chuông", "This program has no bells yet"), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+                        Muted(
+                            if (p.isCourse) tr("Bước 1: thêm đủ các ngày của khóa. Ngày 0 là ngày khai giảng; giữ lâu một ngày để chèn ngày trước hoặc sau. Bước 2: chạm vào từng ngày để thêm chuông.",
+                                "Step 1: add all the days of the course. Day 0 is the opening day; hold a day to insert one before or after. Step 2: tap each day to add its bells.")
+                            else tr("Bước 1: thêm đủ các ngày. Bước 2: chạm vào từng ngày để thêm chuông.", "Step 1: add the days. Step 2: tap each day to add its bells."),
+                            size = 13,
+                        )
+                        PrimaryButton(tr("Thêm ngày", "Add day"), {
+                            val add = { scope.launch { ProgramOps.insertDay(ctx, p, p.dayCount); tick++ }; Unit }
+                            if (p.isCourse) gate.require(tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password."), add)
+                            else add()
+                        }, Modifier.fillMaxWidth())
+                    }
+                }
+            }
             items((0 until p.dayCount).toList(), key = { it }) { d ->
                 val label = p.shownLabel(d)
                 Box {
@@ -484,7 +507,7 @@ fun ProgramScreen(
                     }
                 }
                 dayMenu?.takeIf { it.first == d }?.let { (_, n) ->
-                    key(n) { DayMenu(p, d, isToday = d == todayIdx, onDismiss = { dayMenu = null }, onChanged = { tick++ }, anchored = true) }
+                    key(n) { DayMenu(p, d, isToday = d == todayIdx, onDismiss = { dayMenu = null }, onChanged = { tick++ }) }
                 }
                 }
             }
@@ -502,7 +525,6 @@ fun ProgramScreen(
         }
     }
 
-    if (menu > 0 && p != null) key(menu) { ProgramMenu(p, p.id == defaultId, onDismiss = { menu = 0 }, onDefaultChanged = { defaultId = it }, onDeleted = onBack, onDuplicated = onOpenProgram) }
     GateDialog(gate)
 }
 
@@ -521,7 +543,10 @@ fun ProgramDayScreen(
         containerColor = pal.surface2,
         topBar = {
             TopBar(if (p != null) p.dayName(day) + " · " + p.label else "", onBack = onBack) {
-                IconBtn(Ico.More, tr("Tùy chọn của ngày", "Day options"), { menu++ })
+                Box {
+                    IconBtn(Ico.More, tr("Tùy chọn của ngày", "Day options"), { menu++ })
+                    if (menu > 0 && p != null) key(menu) { DayMenu(p, day, isToday = false, onDismiss = { menu = 0 }, onDeleted = onBack) }
+                }
             }
         },
         floatingActionButton = { GoldFab("", { onAdd(programId, day) }, tr("Thêm chuông", "Add bell")) },
@@ -531,18 +556,17 @@ fun ProgramDayScreen(
         DayBells(p, day, header = {
             val label = p.shownLabel(day)
             if (label.isNotEmpty()) Text(label, color = pal.gold, fontWeight = FontWeight.Medium)
-        }, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate)
+        }, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate, onAdd = { onAdd(programId, day) })
     }
-    if (menu > 0 && p != null) key(menu) { DayMenu(p, day, isToday = false, onDismiss = { menu = 0 }, onDeleted = onBack) }
 }
 
 /**
- * Tùy chọn của một ngày. [anchored]: giữ lâu ngày đó, menu sổ tại chỗ; ngược lại bảng Tùy chọn của ngày (nút ⋮).
+ * Tùy chọn của một ngày (giữ lâu ngày đó, hoặc nút ⋮).
  * Mỗi lần mở là một phiên mới (gọi trong key()).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Unit, onDeleted: () -> Unit = {}, onChanged: () -> Unit = {}, anchored: Boolean = false) {
+private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Unit, onDeleted: () -> Unit = {}, onChanged: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val gate = rememberGate()
@@ -569,11 +593,11 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
         add(MenuItem(Ico.Plus, tr("Chèn ngày sau", "Insert day after"), sub = tr("Thêm một ngày trống sau %s", "Adds an empty day after %s").format(name)) {
             act { ProgramOps.insertDay(ctx, p, day + 1) }
         })
-        add(MenuItem(Ico.Edit, if (anchored) tr("Đổi tên ngày", "Rename day") else tr("Tên ngày", "Day name"), sub = p.label(day).ifEmpty { null }) { open = false; guarded { rename = true } })
+        add(MenuItem(Ico.Edit, tr("Tên ngày", "Day name"), sub = p.label(day).ifEmpty { null }) { open = false; guarded { rename = true } })
         if (p.dayCount > 1) add(MenuItem(Ico.Copy, tr("Sao chép chuông của %s sang…", "Copy bells of %s to…").format(name)) { open = false; copy = true })
-        if (p.dayCount > 1) add(MenuItem(Ico.Trash, if (anchored) tr("Xóa ngày", "Delete day") else tr("Xóa ngày này", "Delete this day"), danger = true) { open = false; guarded { askDelete = true } })
+        if (p.dayCount > 1) add(MenuItem(Ico.Trash, tr("Xóa ngày này", "Delete this day"), danger = true) { open = false; guarded { askDelete = true } })
     }
-    OptionsMenu(anchored, open, name + " · " + p.label, tr("Tùy chọn của ngày", "Day options"), items, onDismiss)
+    OptionsMenu(open, name + " · " + p.label, tr("Tùy chọn của ngày", "Day options"), items, onDismiss)
 
     if (rename) TextDialog(tr("Tên ngày", "Day name"), tr("Ví dụ: Ngày Vipassana", "e.g. Vipassana day"), p.label(day), allowEmpty = true, onDismiss = { rename = false; onDismiss() }) {
         rename = false; scope.launch { ProgramOps.renameDay(ctx, p, day, it); onDismiss() }

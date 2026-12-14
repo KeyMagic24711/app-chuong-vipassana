@@ -105,8 +105,10 @@ class MainActivity : ComponentActivity() {
 fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String? = null, onOpenHandled: () -> Unit = {}) {
     var screen by rememberSaveable { mutableStateOf(Screen.TODAY) }
     val stack = remember { mutableStateListOf<Sub>().apply { if (firstRun) add(Sub.Check(firstRun = true)) } }
-    /** Bảng Tạm tắt chuông: mở đúng một lần mỗi khi bấm mục menu (sửa lỗi bảng tự hiện lại ở bản 0.1.10). */
-    var pauseOpen by rememberSaveable { mutableStateOf(false) }
+    // Chỉ mở bảng Tạm tắt khi vừa chọn mục đó trong menu (như bản v0.1.16): không lưu qua lần dựng lại màn,
+    // và tự hạ cờ khi chuyển màn, để chạm Hôm nay hay tiêu đề ngày không bật lại bảng này.
+    var pauseOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(screen, stack.size) { if (screen != Screen.TODAY || stack.isNotEmpty()) pauseOpen = false }
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { Prefs.pauseShown.value = Prefs(ctx).showPause }
     LaunchedEffect(openRequest) {
@@ -167,7 +169,7 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
                 screen = screen, themeMode = themeMode, onThemeChange = onThemeChange,
                 onPick = { s, pause ->
                     screen = s
-                    if (pause) pauseOpen = true
+                    pauseOpen = pause
                     scope.launch { drawer.close() }
                 },
             )

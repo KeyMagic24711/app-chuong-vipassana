@@ -43,6 +43,15 @@ class UiFlowTest {
     /** Dòng trong màn Cài đặt (chữ giống nhãn trong menu bên nên lọc theo vùng cuộn). */
     private fun settingsRow(t: String) = rule.onNode(hasText(t) and hasAnyAncestor(hasScrollAction())).performScrollTo().performClick()
 
+    /** Chụp cả màn máy ảo (kể cả màn chuông đang kêu ở task riêng) vào /sdcard/Download/vip-shots, CI kéo về làm artifact. */
+    private fun screencap(name: String) {
+        rule.waitForIdle(); Thread.sleep(800)
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        for (cmd in listOf("mkdir -p /sdcard/Download/vip-shots", "screencap -p /sdcard/Download/vip-shots/$name.png")) {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(cmd)).use { it.readBytes() }
+        }
+    }
+
     private fun inDialog(t: String) = rule.onNode(hasText(t) and hasAnyAncestor(isDialog())).performClick()
 
     private fun menu(item: String) {
@@ -66,6 +75,21 @@ class UiFlowTest {
             waitText("Bắt đầu khóa thiền")
             menu("Tạm tắt chuông"); waitText("Hết hôm nay")
             rule.onNodeWithText("Hủy").performClick()
+        }
+    }
+
+    /** Giữ lâu một ngày: bảng Tùy chọn của ngày (như v0.1.19), có Đặt làm ngày bắt đầu khóa và Chèn ngày. */
+    @Test fun longPressDayShowsDayOptions() {
+        launch().use {
+            waitText("Ngày thường")
+            menu("Chương trình chuông"); waitText("Khoá 10 ngày")
+            rule.onNodeWithText("Khoá 10 ngày").performClick(); waitText("Ngày bắt đầu khóa")
+            rule.onAllNodesWithText("Ngày 3", substring = true)[0].performScrollTo().performTouchInput { longClick() }
+            waitText("Đặt làm ngày bắt đầu khóa")
+            rule.onNodeWithText("Chèn ngày trước").assertIsDisplayed()
+            rule.onNodeWithText("Chèn ngày sau").assertIsDisplayed()
+            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            rule.waitUntil(5_000) { rule.onAllNodesWithText("Chèn ngày trước").fetchSemanticsNodes().isEmpty() }
         }
     }
 
@@ -113,11 +137,101 @@ class UiFlowTest {
             rule.onNodeWithText("Phát thử chuông này").performClick()
             waitText("DỪNG CHUÔNG"); waitText("PHÁT THỬ")
             assertTrue(RingService.state.value?.preview == true)
+            screencap("phat-thu-tu-sua-chuong")
             rule.onNodeWithContentDescription("Dừng chuông").performClick()
             rule.waitUntil(10_000) { RingService.state.value == null }
             waitText("Giờ chuông")
             assertEquals(history, runBlocking { AppDb.get(ctx).history().observeRecent().first().size })
             assertEquals(alarm, ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime)
+        }
+    }
+
+    /** Lỗi cũ (v0.1.19): chạm Hôm nay hoặc tiêu đề ngày lại tự mở bảng Tạm tắt chuông. */
+    @Test fun tappingTodayNeverOpensPause() {
+        launch(showPause = true).use { sc ->
+            waitText("Ngày thường")
+            menu("Tạm tắt chuông"); waitText("Hết hôm nay")
+            rule.onNodeWithText("Hủy").performClick()
+            rule.waitUntil(5_000) { rule.onAllNodesWithText("Hết hôm nay").fetchSemanticsNodes().isEmpty() }
+            rule.onAllNodesWithText("Ngày thường")[0].performClick()
+            menu("Hôm nay")
+            menu("Cài đặt"); waitText("Âm lượng chuông")
+            menu("Hôm nay"); waitText("Ngày thường")
+            rule.onAllNodesWithText("Ngày thường")[0].performClick()
+            sc.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+            waitText("Ngày thường")
+            sc.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+            waitText("Ngày thường")
+            rule.waitForIdle()
+            rule.onAllNodesWithText("Hết hôm nay").assertCountEquals(0)
+        }
+    }
+
+    /** Tạo khóa thiền đúng thứ tự: tạo chương trình → thêm ngày → chạm một ngày để thêm chuông → xếp lịch. */
+    @Test fun createCourseAddDaysThenBellsThenSchedule() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).quickEdit = true }
+        try {
+            launch().use {
+                waitText("Ngày thường")
+                menu("Chương trình chuông"); waitText("Tạo chương trình")
+                rule.onNodeWithText("Tạo chương trình").performClick()
+                waitText("Tên chương trình")
+                rule.onAllNodes(hasSetTextAction())[0].performTextInput("Khóa thử ba ngày")
+                rule.onAllNodes(isToggleable())[0].performClick()
+                rule.onNodeWithText("Tạo").performClick()
+                // Khóa thiền mới: không có nút thêm chuông ngay, chỉ có hướng dẫn thêm ngày.
+                waitText("Chương trình chưa có chuông")
+                rule.onAllNodesWithContentDescription("Thêm chuông").assertCountEquals(0)
+                repeat(2) {
+                    rule.onAllNodesWithText("Thêm ngày")[0].performScrollTo().performClick()
+                    rule.waitForIdle()
+                }
+                waitText("Ngày 2")
+                rule.onAllNodes(hasText("Ngày 1", substring = true) and hasClickAction())[0].performScrollTo().performClick()
+                waitText("Ngày này chưa có chuông nào")
+                rule.onNodeWithText("Thêm chuông").performClick()
+                waitText("Tên chuông")
+                val t = rule.onNodeWithTag("bell-time")
+                t.performClick(); rule.waitForIdle()
+                t.performTextInput("0500")
+                t.performImeAction()
+                waitText("05:00")
+                rule.onNodeWithText("Lưu").performClick()
+                rule.waitUntil(10_000) {
+                    runBlocking {
+                        val p = AppDb.get(ctx).programs().all().firstOrNull { it.name == "Khóa thử ba ngày" }
+                        p != null && p.isCourse && p.dayCount == 3 && AppDb.get(ctx).bells().program(p.id).any { it.day == 1 && it.hour == 5 && it.minute == 0 }
+                    }
+                }
+                rule.onNodeWithContentDescription("Về Hôm nay").performClick()
+                menu("Lịch khóa thiền"); waitText("Thêm lịch mới")
+                rule.onNodeWithText("Thêm lịch mới").performClick()
+                waitText("Chọn khóa thiền")
+                rule.onAllNodesWithText("Chọn khóa thiền")[0].performClick()
+                inDialog("Khóa thử ba ngày")
+                inDialog("Chọn")
+                rule.onNodeWithText("Lưu").performScrollTo().performClick()
+                rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).runs().all().any { it.name == "Khóa thử ba ngày" } } }
+            }
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).quickEdit = false }
+        }
+    }
+
+    /** Nghe thử ở màn Nhạc chuông cũng mở màn chuông đang kêu toàn màn hình, có nút Dừng. */
+    @Test fun previewFromSoundsOpensFullRingScreen() {
+        launch().use {
+            waitText("Ngày thường")
+            menu("Cài đặt"); waitText("Âm lượng chuông")
+            settingsRow("Nhạc chuông")
+            waitText("Có sẵn")
+            rule.onAllNodesWithContentDescription("Nghe thử")[0].performClick()
+            waitText("DỪNG CHUÔNG"); waitText("PHÁT THỬ")
+            assertTrue(RingService.state.value?.preview == true)
+            screencap("phat-thu-tu-nhac-chuong")
+            rule.onNodeWithContentDescription("Dừng chuông").performClick()
+            rule.waitUntil(10_000) { RingService.state.value == null }
+            waitText("Có sẵn")
         }
     }
 

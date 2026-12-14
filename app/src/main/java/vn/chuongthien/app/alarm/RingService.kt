@@ -81,8 +81,6 @@ class RingService : Service() {
             ctx.startService(Intent(ctx, RingService::class.java).setAction(ACTION_STOP))
         }
 
-        fun preview(ctx: Context, ringtoneId: Long) = preview(ctx, listOf(ringtoneId))
-
         /**
          * Phát thử các bài nối tiếp nhau (không chờ giờ). Có [title] thì màn hiện như chuông thật (tên, giờ [at], chương trình [plan]).
          * Phát thử không ghi Lịch sử chuông, không đổi lịch hẹn, không đụng Tạm tắt.

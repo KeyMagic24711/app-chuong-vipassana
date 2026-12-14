@@ -189,6 +189,7 @@ fun AppDialog(
     kicker: String? = null,
     danger: Boolean = false,
     confirmEnabled: Boolean = true,
+    onDismissButton: () -> Unit = onDismiss,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     AlertDialog(
@@ -206,7 +207,7 @@ fun AppDialog(
             if (confirm != null) PrimaryButton(confirm, onConfirm, enabled = confirmEnabled, danger = danger, fill = false)
         },
         dismissButton = {
-            if (dismiss != null) TextButton(onClick = onDismiss) { Text(dismiss, color = pal.accent, fontWeight = FontWeight.Medium) }
+            if (dismiss != null) TextButton(onClick = onDismissButton) { Text(dismiss, color = pal.accent, fontWeight = FontWeight.Medium) }
         },
     )
 }

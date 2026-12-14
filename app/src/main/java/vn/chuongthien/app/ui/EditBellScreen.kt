@@ -1,5 +1,8 @@
 package vn.chuongthien.app.ui
 
+import androidx.activity.compose.BackHandler
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.Lang
 import vn.chuongthien.app.tr
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -198,8 +201,16 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         onDispose { if (RingService.state.value?.preview == true) RingService.stop(ctx) }
     }
     var planText by remember { mutableStateOf("") }
+    var quickNote by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(programId, day) {
-        planText = db.programs().get(programId)?.let { p -> if (p.dayCount > 1) p.dayName(day) + " · " + p.label else p.label }.orEmpty()
+        val p = db.programs().get(programId)
+        planText = p?.let { if (it.dayCount > 1) it.dayName(day) + " · " + it.label else it.label }.orEmpty()
+        // Sửa nhanh: sửa thẳng bản chạy của khóa (chỉ ngày này), chương trình gốc không đổi.
+        val src = p?.runOf?.let { db.programs().get(it) }
+        quickNote = if (p != null && src != null && date != null && Prefs(ctx).quickEdit)
+            tr("Chỉ đổi cho hôm nay, %s (%s). Chương trình gốc %s giữ nguyên.", "Changes today only, %s (%s). The original program %s stays the same.")
+                .format(p.dayName(day), Lang.shortDate(date), src.label)
+        else null
     }
 
     val title = when {
@@ -218,6 +229,15 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
     val canSave = overlapAny == null && !emptyPart
 
+    // Rời màn khi còn thay đổi chưa lưu thì hỏi Lưu hay Hủy (mockup 45).
+    val snapshot = listOf(hour, minute, name.trim(), ringtoneId, ext?.toJson()).toString()
+    var initial by remember(target) { mutableStateOf<String?>(null) }
+    LaunchedEffect(loaded) { if (loaded) initial = snapshot }
+    val dirty = initial != null && initial != snapshot
+    var askLeave by remember { mutableStateOf(false) }
+    val leave = { if (dirty) { focus.clearFocus(); askLeave = true } else onDone() }
+    BackHandler(enabled = dirty) { leave() }
+
     // Bấm Lưu: rời ô giờ trước để giờ đang gõ dở được nhận, rồi mới lưu ở lượt sau.
     var pendingSave by remember { mutableStateOf(false) }
     LaunchedEffect(pendingSave, hour, minute) {
@@ -231,7 +251,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     Scaffold(
         containerColor = pal.bg,
         topBar = {
-            TopBar(title, onBack = onDone) {
+            TopBar(title, onBack = leave) {
                 if (original != null) {
                     Box {
                         IconBtn(Ico.More, tr("Thêm thao tác", "More actions"), { showMenu = true })
@@ -255,6 +275,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             val previewing = ringing?.preview == true
+            quickNote?.let { InfoCard(it, icon = Ico.Info) }
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(pal.surface2).padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -312,6 +333,13 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             if (original != null) OutlineButton(tr("Xóa chuông", "Delete bell"), { askDelete = true }, danger = true)
             Spacer(Modifier.height(8.dp))
         }
+    }
+
+    if (askLeave) AppDialog(tr("Chưa lưu thay đổi", "Unsaved changes"), { askLeave = false },
+        confirm = tr("Lưu", "Save"), confirmEnabled = canSave, dismiss = tr("Hủy", "Discard"),
+        onDismissButton = { askLeave = false; onDone() },
+        onConfirm = { askLeave = false; pendingSave = true }) {
+        Muted(tr("Chọn Lưu hoặc Hủy, app về màn Hôm nay ngay.", "Choose Save or Discard to go straight back to Today."))
     }
 
     if (askDelete) {
@@ -433,6 +461,7 @@ fun ExtEditor(
                     }, label = { Text(tr("Kết thúc lúc giờ chuông", "Ends at bell time")) })
                 }
             } else {
+                if (ext.mode != Ext.ROTATE) Text(tr("Các phần, phát theo thứ tự", "Parts, played in order"), color = pal.ink2, fontSize = 12.5.sp)
                 ext.parts.forEachIndexed { pi, p ->
                     PartCard(
                         pi = pi, p = p, single = ext.mode == Ext.ROTATE, names = names, ringtones = ringtones, durOf = durOf,

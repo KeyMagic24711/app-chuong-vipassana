@@ -54,6 +54,7 @@ fun AdminScreen(onBack: () -> Unit) {
                 if (current != null) SmallPill(if (show) tr("Ẩn", "Hide") else tr("Hiện", "Show"), { show = !show }, bg = pal.chip, fg = pal.accent)
             }
         }
+        Muted(tr("Bấm Hiện để xem mật khẩu đang dùng, phòng khi quên.", "Tap Show to see the password in use, in case it is forgotten."), size = 12)
         PwField(new1, { new1 = it; msg = null }, tr("Mật khẩu mới", "New password"))
         PwField(new2, { new2 = it; msg = null }, tr("Nhập lại mật khẩu mới", "Repeat new password"))
         msg?.let { (t, ok) -> Text(t, color = if (ok) pal.ok else pal.danger, fontSize = 14.sp) }
@@ -68,6 +69,17 @@ fun AdminScreen(onBack: () -> Unit) {
                 }
             }
         }, enabled = new1.isNotEmpty())
+        SectionLabel(tr("Mật khẩu dùng khi", "The password is needed to"))
+        SoftCard {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(
+                    tr("Dừng khóa đang chạy hoặc đổi sang khóa khác", "Stop the running course or switch to another"),
+                    tr("Đổi ngày đang ở của khóa đang chạy", "Change the current day of the running course"),
+                    tr("Sửa chương trình Khóa thiền", "Edit a course program"),
+                    tr("Nhập file sao lưu đè lên dữ liệu hiện có", "Import a backup over the current data"),
+                ).forEach { Text("•  $it", color = pal.ink2, fontSize = 14.sp) }
+            }
+        }
 
         SectionLabel(tr("Công tắc", "Switches"))
         SettingGroup(null) {
