@@ -171,10 +171,14 @@ fun GoldFab(label: String, onClick: () -> Unit, contentDescription: String = lab
             Icon(Ico.Plus, contentDescription, tint = fg)
         }
     } else {
-        ExtendedFloatingActionButton(
-            onClick = onClick, containerColor = pal.gold, contentColor = fg, shape = RoundedCornerShape(16.dp),
-            icon = { Icon(Ico.Plus, null, tint = fg, modifier = Modifier.size(20.dp)) }, text = { Text(label, fontWeight = FontWeight.Medium) },
-        )
+        // Tự dựng thay ExtendedFloatingActionButton: bản Material để chữ ngoài cây trợ năng, TalkBack và test không đọc được nhãn.
+        FloatingActionButton(onClick = onClick, containerColor = pal.gold, contentColor = fg, shape = RoundedCornerShape(16.dp)) {
+            Row(Modifier.padding(start = 16.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Ico.Plus, null, tint = fg, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(label, fontWeight = FontWeight.Medium)
+            }
+        }
     }
 }
 
