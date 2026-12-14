@@ -74,7 +74,6 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var showTime by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
-    var nameError by remember { mutableStateOf(false) }
     var extOpen by remember(target) { mutableStateOf(false) }
     LaunchedEffect(loaded) { if (loaded && ext != null) extOpen = true }
 
@@ -90,7 +89,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val durOf: (Long) -> Long = { id -> ringtones.firstOrNull { it.id == id }?.durationMs ?: 0L }
     val today = (date ?: LocalDate.now()).toEpochDay()
     val draft = Bell(
-        id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim(), ringtoneId = ringtoneId,
+        id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim().ifEmpty { "Chuông %02d:%02d".format(hour, minute) }, ringtoneId = ringtoneId,
         enabled = enabled, programId = programId, day = day, parts = ext?.toJson(),
     )
     val timeline = remember(draft, ringtones) { Timeline.of(draft, ext, durOf, today) }
@@ -127,11 +126,9 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
 
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it; nameError = false },
+                onValueChange = { name = it },
                 label = { Text("Tên chuông") },
-                placeholder = { Text("Ví dụ: Thức dậy, Thiền chung") },
-                isError = nameError,
-                supportingText = { if (nameError) Text("Cần nhập tên chuông") },
+                placeholder = { Text("Để trống: Chuông %02d:%02d".format(hour, minute)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -182,7 +179,6 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             Button(
                 enabled = overlapAny == null && !emptyPart,
                 onClick = {
-                    if (name.isBlank()) { nameError = true; return@Button }
                     val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
                     val b = draft.copy(ringtoneId = first ?: ringtoneId)
                     saver.launch(original, b, date, onDone)

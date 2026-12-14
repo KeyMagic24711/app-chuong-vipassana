@@ -50,9 +50,9 @@ class UiFlowTest {
             rule.onNodeWithText("Khoá 10 ngày").performClick(); waitText("Bắt đầu khóa")
             rule.onNodeWithContentDescription("Quay lại").performClick()
             menu("Cài đặt"); waitText("Âm lượng chuông")
-            rule.onNodeWithText("Khắc phục sự cố").performClick(); waitText("Cho phép")
+            rule.onNodeWithText("Khắc phục sự cố").performScrollTo().performClick(); waitText("Cho phép")
             rule.onNodeWithContentDescription("Quay lại").performClick()
-            rule.onNodeWithText("Sao lưu và khôi phục").performClick(); waitText("Xuất file sao lưu")
+            rule.onNodeWithText("Sao lưu và khôi phục").performScrollTo().performClick(); waitText("Xuất file sao lưu")
             rule.onNodeWithContentDescription("Về Hôm nay").performClick()
             waitText("Bắt đầu khóa thiền")
             menu("Tạm tắt chuông"); waitText("Hết hôm nay")
@@ -63,10 +63,12 @@ class UiFlowTest {
     @Test fun addBellFromToday() {
         launch().use {
             waitText("Ngày thường")
+            val before = runBlocking { AppDb.get(ctx).bells().all().size }
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
             waitText("Giờ chuông")
-            rule.onNodeWithText("Lưu").performClick()
-            rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().program(1).any { it.hour == 4 && it.minute == 0 } } }
+            rule.onNodeWithText("Lưu").performScrollTo().performClick()
+            rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().all().size == before + 1 } }
+            assertTrue(runBlocking { AppDb.get(ctx).bells().all().any { it.name.startsWith("Chuông ") } })
         }
     }
 
