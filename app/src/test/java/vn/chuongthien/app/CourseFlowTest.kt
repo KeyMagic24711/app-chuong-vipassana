@@ -16,7 +16,7 @@ import vn.chuongthien.app.data.Prefs
 
 import vn.chuongthien.app.ui.MainActivity
 
-/** Bản Robolectric của luồng tạo khóa thiền: tạo chương trình → thêm ngày → chạm ngày để thêm chuông. */
+/** Bản Robolectric của luồng tạo khóa thiền: tạo chương trình → thêm ngày → chạm ngày để thêm chuông → xếp lịch. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h800dp-xxhdpi")
@@ -65,6 +65,18 @@ class CourseFlowTest {
                     p != null && p.isCourse && p.dayCount == 3 && AppDb.get(ctx).bells().program(p.id).any { it.day == 1 && it.hour == 5 && it.minute == 0 }
                 }
             }
+            rule.onNodeWithContentDescription("Về Hôm nay").performClick()
+            rule.onNodeWithContentDescription("Mở menu").performClick()
+            rule.onNodeWithText("Lịch khóa thiền").performClick()
+            waitText("Thêm lịch mới")
+            rule.onNodeWithText("Thêm lịch mới").performClick()
+            waitText("Thêm lịch khóa thiền")
+            waitText("· Khóa thiền")
+            rule.onAllNodes(hasText("· Khóa thiền", substring = true) and hasClickAction())[0].performClick()
+            rule.onNode(hasText("Khóa thử ba ngày") and hasAnyAncestor(isDialog())).performClick()
+            rule.onNode(hasText("Chọn") and hasAnyAncestor(isDialog())).performClick()
+            rule.onNodeWithText("Lưu").performScrollTo().performClick()
+            rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).runs().all().any { it.name == "Khóa thử ba ngày" } } }
         }
     }
 }

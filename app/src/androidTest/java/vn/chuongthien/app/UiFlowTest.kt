@@ -206,8 +206,10 @@ class UiFlowTest {
                 rule.onNodeWithContentDescription("Về Hôm nay").performClick()
                 menu("Lịch khóa thiền"); waitText("Thêm lịch mới")
                 rule.onNodeWithText("Thêm lịch mới").performClick()
-                waitText("Chọn khóa thiền")
-                rule.onAllNodesWithText("Chọn khóa thiền")[0].performClick()
+                // Màn thêm lịch chọn sẵn một khóa; chạm ô chương trình để đổi sang khóa vừa tạo.
+                waitText("Thêm lịch khóa thiền")
+                waitText("· Khóa thiền")
+                rule.onAllNodes(hasText("· Khóa thiền", substring = true) and hasClickAction())[0].performClick()
                 inDialog("Khóa thử ba ngày")
                 inDialog("Chọn")
                 rule.onNodeWithText("Lưu").performScrollTo().performClick()
