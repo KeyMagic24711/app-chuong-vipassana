@@ -188,6 +188,11 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             if (target.bellId > 0) original = src
         } else {
             ringtoneId = db.ringtones().all().firstOrNull()?.id ?: 0L
+            // Chuông mới: gợi ý 30 phút sau chuông cuối của ngày (ngày trống thì 04:00), để không trùng giờ có sẵn.
+            val taken = db.bells().day(target.programId, target.day).map { it.hour * 60 + it.minute }.toSet()
+            var t = taken.maxOrNull()?.let { (it + 30).coerceAtMost(23 * 60 + 59) } ?: (4 * 60)
+            while (t in taken && t < 23 * 60 + 59) t++
+            hour = t / 60; minute = t % 60
         }
         loaded = true
     }
@@ -227,7 +232,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val timeline = remember(draft, ringtones) { Timeline.of(draft, ext, durOf, today) }
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
-    val canSave = overlapAny == null && !emptyPart
+    // Hai chuông cùng phút trong một ngày thì máy chỉ hẹn được một, nên không cho lưu trùng.
+    val sameDay by remember(programId, day) { db.bells().observeDay(programId, day) }.collectAsState(initial = emptyList())
+    val clash = sameDay.firstOrNull { it.id != (original?.id ?: 0L) && it.hour == hour && it.minute == minute }
+    val canSave = overlapAny == null && !emptyPart && clash == null
 
     // Rời màn khi còn thay đổi chưa lưu thì hỏi Lưu hay Hủy (mockup 45).
     val snapshot = listOf(hour, minute, name.trim(), ringtoneId, ext?.toJson()).toString()
@@ -303,7 +311,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             FieldLabel(tr("Tên chuông", "Bell name")) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = { name = it.take(60) },
                     placeholder = { Text(tr("Để trống: Chuông %02d:%02d", "Leave empty: Bell %02d:%02d").format(hour, minute), color = pal.ink3) },
                     singleLine = true, shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
@@ -328,6 +336,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                     .format(overlapAny + 1, overlapAny + 1),
                 color = pal.danger, fontWeight = FontWeight.Medium,
             )
+            clash?.let {
+                Text(tr("Ngày này đã có chuông %02d:%02d %s. Đổi giờ khác để hai chuông không trùng phút.", "This day already has a bell at %02d:%02d %s. Pick another time so two bells are not in the same minute.")
+                    .format(it.hour, it.minute, it.name), color = pal.danger, fontWeight = FontWeight.Medium)
+            }
             if (emptyPart) Text(tr("Có phần hoặc ngày chưa chọn bài nào.", "A part or day has no sound chosen."), color = pal.danger)
 
             if (original != null) OutlineButton(tr("Xóa chuông", "Delete bell"), { askDelete = true }, danger = true)
