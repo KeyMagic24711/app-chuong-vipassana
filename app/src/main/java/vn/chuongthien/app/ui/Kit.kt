@@ -105,9 +105,9 @@ fun InfoCard(text: String, icon: ImageVector = Ico.Cal, button: String? = null, 
 }
 
 @Composable
-fun SmallPill(text: String, onClick: () -> Unit, bg: Color = pal.primary, fg: Color = pal.onPrimary) {
+fun SmallPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, bg: Color = pal.primary, fg: Color = pal.onPrimary) {
     Box(
-        Modifier.clip(CircleShape).background(bg).clickable(onClick = onClick).heightIn(min = 36.dp).padding(horizontal = 14.dp),
+        modifier.clip(CircleShape).background(bg).clickable(onClick = onClick).heightIn(min = 36.dp).padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) { Text(text, color = fg, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
 }
