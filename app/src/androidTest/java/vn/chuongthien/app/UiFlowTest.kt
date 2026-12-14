@@ -120,7 +120,7 @@ class UiFlowTest {
             waitText("Ngày thường")
             val before = runBlocking { AppDb.get(ctx).bells().all().size }
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
-            waitText("Giờ chuông")
+            waitText("Tên chuông")
             rule.onNodeWithText("Lưu").performClick()
             rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().all().size == before + 1 } }
             assertTrue(runBlocking { AppDb.get(ctx).bells().all().any { it.name.startsWith("Chuông ") } })
@@ -133,14 +133,14 @@ class UiFlowTest {
             val history = runBlocking { AppDb.get(ctx).history().observeRecent().first().size }
             val alarm = ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
-            waitText("Giờ chuông")
+            waitText("Tên chuông")
             rule.onNodeWithText("Phát thử chuông này").performClick()
             waitText("DỪNG CHUÔNG"); waitText("PHÁT THỬ")
             assertTrue(RingService.state.value?.preview == true)
             screencap("phat-thu-tu-sua-chuong")
             rule.onNodeWithContentDescription("Dừng chuông").performClick()
             rule.waitUntil(10_000) { RingService.state.value == null }
-            waitText("Giờ chuông")
+            waitText("Tên chuông")
             assertEquals(history, runBlocking { AppDb.get(ctx).history().observeRecent().first().size })
             assertEquals(alarm, ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime)
         }
