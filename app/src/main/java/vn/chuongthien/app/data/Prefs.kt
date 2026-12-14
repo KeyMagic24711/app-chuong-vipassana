@@ -66,6 +66,16 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("defaultProgramId", Seed.DEFAULT_ID)
         set(v) = sp.edit().putLong("defaultProgramId", v).apply()
 
+    /** Mốc tính vòng của Chế độ mặc định nhiều ngày (epochDay của Ngày 1). */
+    var defaultAnchor: Long
+        get() = sp.getLong("defaultAnchor", 0L)
+        set(v) = sp.edit().putLong("defaultAnchor", v).apply()
+
+    /** Dấu nội dung của bản tự sao lưu gần nhất: không đổi thì không lưu bản mới. */
+    var lastBackupHash: String
+        get() = sp.getString("lastBackupHash", "").orEmpty()
+        set(v) = sp.edit().putString("lastBackupHash", v).apply()
+
     /** Tạm tắt chuông: không chuông nào kêu trong [pauseFrom, pauseUntil). 0 là không tạm tắt. */
     var pauseFrom: Long
         get() = sp.getLong("pauseFrom", 0L)
@@ -119,7 +129,7 @@ class Prefs(ctx: Context) {
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
         "externalOnly" to externalOnly, "volumePct" to volumePct, "themeMode" to themeMode,
-        "defaultProgramId" to defaultProgramId, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit,
+        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit,
     )
 
     fun importMap(m: Map<String, Any?>) {
@@ -127,6 +137,7 @@ class Prefs(ctx: Context) {
         (m["volumePct"] as? Number)?.let { volumePct = it.toInt() }
         (m["themeMode"] as? Number)?.let { themeMode = it.toInt() }
         (m["defaultProgramId"] as? Number)?.let { defaultProgramId = it.toLong() }
+        (m["defaultAnchor"] as? Number)?.let { defaultAnchor = it.toLong() }
         (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" }?.let { lang = it }
         (m["askPassword"] as? Boolean)?.let { askPassword = it }
         (m["quickEdit"] as? Boolean)?.let { quickEdit = it }

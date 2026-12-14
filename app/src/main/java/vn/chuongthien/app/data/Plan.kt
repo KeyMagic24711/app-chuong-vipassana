@@ -16,26 +16,24 @@ object Plan {
         val date: LocalDate,
         /** Khóa thiền đang chạy theo Lịch khóa thiền; null là Chế độ mặc định */
         val run: CourseRun? = null,
-        /** Chế độ mặc định đã sửa riêng cho ngày này */
-        val override: Boolean = false,
     ) {
         val isCourse get() = run != null
         /** Không có khóa và không có Chế độ mặc định: không chuông nào kêu */
         val none get() = run == null && program.id <= 0
-        /** Số ngày hiện cho người dùng (Ngày -1, Ngày 0, Ngày 3) */
-        val num get() = if (run != null) (date.toEpochDay() - run.startDay).toInt() else 0
+        /** Số ngày hiện cho người dùng (Ngày -1, Ngày 0, Ngày 3; chương trình thường: Ngày 1, Ngày 2) */
+        val num get() = if (run != null) (date.toEpochDay() - run.startDay).toInt() else program.num(day)
         val courseName get() = run?.let { Courses.runLabel(it.name) } ?: program.label
-        /** "Ngày 3 · Khoá 10 ngày" hoặc tên chương trình mặc định */
+        /** "Ngày 3 · Khoá 10 ngày", hoặc tên Chế độ mặc định (nhiều ngày thì kèm ngày) */
         val title: String
             get() = when {
                 run != null -> "${Lang.dayName(num)} · ${Courses.runLabel(run.name)}"
                 none -> tr("Không có chuông", "No bells")
-                override -> tr("${program.label} (sửa riêng ngày này)", "${program.label} (changed for this day)")
+                program.dayCount > 1 -> "${Lang.dayName(num)} · ${program.label}"
                 else -> program.label
             }
         val kind: String
             get() = when {
-                run != null -> tr("Khóa thiền", "Course")
+                run != null -> tr("Khóa thiền", "Meditation course")
                 none -> tr("Không có chương trình nào", "No program")
                 else -> tr("Chế độ mặc định", "Default mode")
             }
@@ -47,7 +45,7 @@ object Plan {
         fun has(b: Bell) = (b.hour * 60 + b.minute).let { it >= fromMin && it < toMin }
     }
 
-    /** [main]: chương trình chính của ngày. Ngày cuối khóa hoặc ngày dừng khóa có thêm phần Chế độ mặc định. */
+    /** [main]: chương trình chính của ngày. Ngày dừng khóa giữa chừng có thêm phần Chế độ mặc định. */
     data class DayPlan(val main: Day, val slots: List<Slot>) {
         val rest: Day? get() = slots.getOrNull(1)?.day
         val restFromMin: Int? get() = slots.getOrNull(1)?.fromMin
@@ -57,17 +55,49 @@ object Plan {
     val EMPTY = Program(id = -1, name = "", isCourse = false, dayCount = 1)
 
     /**
-     * Chương trình Chế độ mặc định; null là chưa chọn (Chế độ mặc định không bắt buộc, Lucas chốt 13/12/2026).
-     * Chương trình đã chọn bị xóa mất thì lấy chương trình một ngày đầu tiên còn lại.
+     * Chương trình Chế độ mặc định; null là chưa chọn (Chế độ mặc định không bắt buộc).
+     * Chương trình đã chọn bị xóa hoặc đổi thành khóa thiền thì coi như chưa chọn.
      */
     suspend fun defaultProgram(ctx: Context): Program? {
-        val db = AppDb.get(ctx)
         val p = Prefs(ctx)
         if (p.defaultProgramId <= 0) return null
-        db.programs().get(p.defaultProgramId)?.takeIf { !it.isCourse && !it.hidden }?.let { return it }
-        val other = db.programs().all().firstOrNull { !it.isCourse }
-        p.defaultProgramId = other?.id ?: 0
-        return other
+        val prog = AppDb.get(ctx).programs().get(p.defaultProgramId)?.takeIf { !it.isCourse && !it.hidden }
+        if (prog == null) p.defaultProgramId = 0
+        return prog
+    }
+
+    /** Đặt (hoặc bỏ, [id] = 0) Chế độ mặc định. Chương trình nhiều ngày bắt đầu từ Ngày 1 vào hôm nay. */
+    fun setDefault(ctx: Context, id: Long) {
+        val p = Prefs(ctx)
+        p.defaultProgramId = id
+        p.defaultAnchor = LocalDate.now().toEpochDay()
+    }
+
+    /**
+     * Chương trình thường nhiều ngày chạy vòng: Ngày 1 là ngày đặt làm Chế độ mặc định;
+     * sau mỗi khóa thiền thì bắt đầu lại từ Ngày 1 (khóa dừng giữa chừng: từ chính ngày dừng).
+     */
+    fun anchor(prefAnchor: Long, runEnds: List<Long>, d: Long): Long =
+        maxOf(prefAnchor, runEnds.filter { it <= d }.maxOrNull() ?: Long.MIN_VALUE)
+
+    /** Ngày thứ mấy (từ 0) của chương trình [count] ngày chạy vòng vào ngày [d]. */
+    fun cycleIndex(anchor: Long, count: Int, d: Long): Int = if (count <= 1) 0 else Math.floorMod(d - anchor, count.toLong()).toInt()
+
+    /** Ngày Chế độ mặc định bắt đầu lại sau mỗi khóa (để tính vòng). */
+    private suspend fun runRestarts(db: AppDb): List<Long> = db.runs().all().mapNotNull { r ->
+        val prog = Courses.programOf(db, r) ?: return@mapNotNull null
+        if (r.endedAt > 0) dateOf(r.endedAt).toEpochDay().coerceAtMost(Courses.lastDay(r, prog) + 1)
+        else Courses.lastDay(r, prog) + 1
+    }
+
+    /** "Đổi ngày đang ở" cho Chế độ mặc định chạy vòng: từ hôm nay chạy theo ngày thứ [index] (từ 0). */
+    suspend fun changeDefaultDay(ctx: Context, count: Int, index: Int) {
+        val today = LocalDate.now().toEpochDay()
+        val ends = runRestarts(AppDb.get(ctx)).filter { it <= today }
+        var a = today - index
+        val floor = ends.maxOrNull()
+        if (floor != null && a < floor) a += ((floor - a + count - 1) / count) * count
+        Prefs(ctx).defaultAnchor = a
     }
 
     /** Mili giây tính từ 0h của ngày chứa [t] (giờ máy). */
@@ -76,11 +106,18 @@ object Plan {
     fun dateOf(t: Long): LocalDate = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalDate()
     private fun minuteOf(t: Long): Int = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalTime().let { it.hour * 60 + it.minute }
 
+    /** Chế độ mặc định chạy vào [date] (ngày nào của chương trình). */
+    suspend fun defaultDay(ctx: Context, date: LocalDate): Day {
+        val prog = defaultProgram(ctx) ?: return Day(EMPTY, 0, date)
+        val d = date.toEpochDay()
+        val a = anchor(Prefs(ctx).defaultAnchor, runRestarts(AppDb.get(ctx)), d)
+        return Day(prog, cycleIndex(a, prog.dayCount, d), date)
+    }
+
     suspend fun of(ctx: Context, date: LocalDate): DayPlan {
         val db = AppDb.get(ctx)
         val d = date.toEpochDay()
-        val rest = db.programs().forDay(d)?.let { Day(it, 0, date, override = true) }
-            ?: Day(defaultProgram(ctx) ?: EMPTY, 0, date)
+        val rest = defaultDay(ctx, date)
         for (r in db.runs().all()) {
             val prog = Courses.programOf(db, r) ?: continue
             val first = Courses.firstDay(r, prog)
@@ -91,7 +128,7 @@ object Plan {
             val main = Day(prog, (d - first).toInt(), date, run = r)
             var cut = 24 * 60
             // Dừng khóa giữa chừng: về Chế độ mặc định từ chuông kế tiếp.
-            // Ngày cuối khóa: cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau (Lucas chốt 13/12/2026).
+            // Ngày cuối khóa: cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau.
             if (d == endDay && d != last) cut = minuteOf(r.endedAt) + 1
             val slots = mutableListOf(Slot(main, 0, cut))
             if (cut < 24 * 60) slots += Slot(rest, cut, 24 * 60)

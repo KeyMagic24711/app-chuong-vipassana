@@ -5,35 +5,31 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import vn.chuongthien.app.Lang
 import vn.chuongthien.app.alarm.Checks
 import vn.chuongthien.app.alarm.Maint
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.tr
 
-enum class Screen(val title: String, val icon: ImageVector) {
-    TODAY("Hôm nay", Icons.Filled.Home),
-    /** Mục menu mở bảng Tạm tắt chuông ở màn Hôm nay, không phải một màn riêng */
-    PAUSE("Tạm tắt chuông", Icons.Filled.Notifications),
-    SCHEDULE("Lịch khai giảng", Icons.Filled.DateRange),
-    PROGRAMS("Chương trình chuông", Icons.AutoMirrored.Filled.List),
-    RINGTONES("Nhạc chuông", Icons.Filled.PlayArrow),
-    HISTORY("Lịch sử chuông", Icons.Filled.Refresh),
-    CHECK("Kiểm tra độ tin cậy", Icons.Filled.CheckCircle),
-    SETTINGS("Cài đặt", Icons.Filled.Settings),
-}
+/** Các màn mở từ menu ☰. Nút quay lại ở các màn này về thẳng Hôm nay. */
+enum class Screen { TODAY, SCHEDULE, PROGRAMS, SETTINGS }
 
 /** Các màn mở chồng lên màn chính. */
 sealed interface Sub {
@@ -42,25 +38,30 @@ sealed interface Sub {
     data class Day(val programId: Long, val day: Int) : Sub
     data object Create : Sub
     data class Run(val id: Long) : Sub
+    data object StartNow : Sub
     data object Admin : Sub
+    data class Check(val firstRun: Boolean = false) : Sub
+    data object Ringtones : Sub
+    data object History : Sub
+    data object Speaker : Sub
+    data object Backup : Sub
+    data object Restore : Sub
+    data object ChangePw : Sub
+    data object Pin : Sub
 }
 
 /**
  * Màn đang sửa chuông: id > 0 là sửa, 0 là thêm mới (vào ngày [day] của chương trình [programId]), copyOf > 0 là nhân bản.
- * [date] (epochDay) có khi mở từ màn Hôm nay: để hỏi lưu riêng ngày đó hay mọi ngày.
+ * [date] (epochDay) có khi mở từ màn Hôm nay.
  */
 data class EditTarget(val bellId: Long = 0, val copyOf: Long = 0, val programId: Long = 1, val day: Int = 0, val date: Long? = null)
 
 class MainActivity : ComponentActivity() {
     /** Màn cần mở khi bấm vào thông báo */
-    private val openRequest = mutableStateOf<Screen?>(null)
+    private val openRequest = mutableStateOf<String?>(null)
 
     private fun readIntent(i: Intent?) {
-        openRequest.value = when (i?.getStringExtra(Maint.EXTRA_SCREEN)) {
-            "CHECK" -> Screen.CHECK
-            "SCHEDULE" -> Screen.SCHEDULE
-            else -> null
-        }
+        openRequest.value = i?.getStringExtra(Maint.EXTRA_SCREEN)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -72,16 +73,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         readIntent(intent)
         val prefs = Prefs(this)
-        val firstRun = getSharedPreferences("ui", MODE_PRIVATE)
-        val showCheckFirst = !firstRun.getBoolean("seenCheck", false) &&
+        val ui = getSharedPreferences("ui", MODE_PRIVATE)
+        val firstRun = savedInstanceState == null && !ui.getBoolean("seenCheck", false) &&
             Checks.items(this).any { !it.ok && !it.manual }
-        firstRun.edit().putBoolean("seenCheck", true).apply()
+        ui.edit().putBoolean("seenCheck", true).apply()
         Scheduler.rescheduleAsync(this, Scheduler.Mode.PLAIN)
         setContent {
             var themeMode by remember { mutableIntStateOf(prefs.themeMode) }
             ChuongTheme(themeMode) {
                 AppRoot(
-                    startScreen = if (showCheckFirst) Screen.CHECK else Screen.TODAY,
+                    firstRun = firstRun,
+                    themeMode = themeMode,
                     onThemeChange = { prefs.themeMode = it; themeMode = it },
                     openRequest = openRequest.value,
                     onOpenHandled = { openRequest.value = null },
@@ -91,38 +93,56 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Screen? = null, onOpenHandled: () -> Unit = {}) {
-    var screen by rememberSaveable { mutableStateOf(startScreen) }
-    val stack = remember { mutableStateListOf<Sub>() }
-    var pauseAsk by remember { mutableIntStateOf(0) }
+fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String? = null, onOpenHandled: () -> Unit = {}) {
+    var screen by rememberSaveable { mutableStateOf(Screen.TODAY) }
+    val stack = remember { mutableStateListOf<Sub>().apply { if (firstRun) add(Sub.Check(firstRun = true)) } }
+    /** Bảng Tạm tắt chuông: mở đúng một lần mỗi khi bấm mục menu (sửa lỗi bảng tự hiện lại ở bản 0.1.10). */
+    var pauseOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openRequest) {
-        if (openRequest != null) { stack.clear(); screen = openRequest; onOpenHandled() }
+        when (openRequest) {
+            "CHECK" -> { stack.clear(); screen = Screen.SETTINGS; stack.add(Sub.Check()) }
+            "SCHEDULE" -> { stack.clear(); screen = Screen.SCHEDULE }
+        }
+        if (openRequest != null) onOpenHandled()
     }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val goHome: () -> Unit = { stack.clear(); screen = Screen.TODAY }
     val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
+    val push: (Sub) -> Unit = { stack.add(it) }
     val replaceTop: (Sub) -> Unit = { pop(); stack.add(it) }
-    val edit: (Long) -> Unit = { stack.add(Sub.Edit(EditTarget(bellId = it))) }
-    val add: (Long, Int) -> Unit = { pid, d -> stack.add(Sub.Edit(EditTarget(programId = pid, day = d))) }
-    val duplicate: (Long) -> Unit = { stack.add(Sub.Edit(EditTarget(copyOf = it))) }
+    val edit: (Long) -> Unit = { push(Sub.Edit(EditTarget(bellId = it))) }
+    val add: (Long, Int) -> Unit = { pid, d -> push(Sub.Edit(EditTarget(programId = pid, day = d))) }
+    val duplicate: (Long) -> Unit = { push(Sub.Edit(EditTarget(copyOf = it))) }
 
     val top = stack.lastOrNull()
     if (top != null) {
-        BackHandler { pop() }
-        when (top) {
-            is Sub.Edit -> EditBellScreen(target = top.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(EditTarget(copyOf = it))) })
-            is Sub.Prog -> ProgramScreen(
-                programId = top.id, onBack = pop,
-                onOpenDay = { stack.add(Sub.Day(top.id, it)) },
-                onEdit = edit, onAdd = add, onDuplicate = duplicate,
-                onOpenProgram = { replaceTop(Sub.Prog(it)) },
-            )
-            is Sub.Day -> ProgramDayScreen(top.programId, top.day, onBack = pop, onEdit = edit, onAdd = add, onDuplicate = duplicate)
-            Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
-            is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
-            Sub.Admin -> AdminScreen(onBack = pop)
+        val firstRunTop = top is Sub.Check && top.firstRun
+        CompositionLocalProvider(LocalGoHome provides if (firstRunTop) null else goHome) {
+            BackHandler { pop() }
+            when (top) {
+                is Sub.Edit -> EditBellScreen(target = top.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(EditTarget(copyOf = it))) })
+                is Sub.Prog -> ProgramScreen(
+                    programId = top.id, onBack = pop,
+                    onOpenDay = { push(Sub.Day(top.id, it)) },
+                    onAdd = add, onEdit = edit, onDuplicate = duplicate,
+                    onOpenProgram = { replaceTop(Sub.Prog(it)) },
+                )
+                is Sub.Day -> ProgramDayScreen(top.programId, top.day, onBack = pop, onEdit = edit, onAdd = add, onDuplicate = duplicate)
+                Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
+                is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
+                Sub.StartNow -> StartCourseScreen(onBack = pop, onEditRun = { replaceTop(Sub.Run(it)) })
+                Sub.Admin -> AdminScreen(onBack = pop)
+                is Sub.Check -> CheckScreen(onBack = pop, firstRun = top.firstRun)
+                Sub.Ringtones -> RingtonesScreen(onBack = pop)
+                Sub.History -> HistoryScreen(onBack = pop)
+                Sub.Speaker -> SpeakerScreen(onBack = pop)
+                Sub.Backup -> BackupScreen(onBack = pop, onOpenRestore = { push(Sub.Restore) })
+                Sub.Restore -> RestoreScreen(onBack = pop)
+                Sub.ChangePw -> ChangePasswordScreen(onBack = pop)
+                Sub.Pin -> PinScreen(onBack = pop)
+            }
         }
         return
     }
@@ -133,66 +153,78 @@ fun AppRoot(startScreen: Screen, onThemeChange: (Int) -> Unit, openRequest: Scre
     ModalNavigationDrawer(
         drawerState = drawer,
         drawerContent = {
-            ModalDrawerSheet {
-                Text(
-                    "Vipassana Bell", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(24.dp)
-                )
-                Screen.entries.forEach { s ->
-                    NavigationDrawerItem(
-                        label = { Text(s.title) },
-                        icon = { Icon(s.icon, null) },
-                        selected = s == screen && s != Screen.PAUSE,
-                        onClick = {
-                            if (s == Screen.PAUSE) { screen = Screen.TODAY; pauseAsk++ } else screen = s
-                            scope.launch { drawer.close() }
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                }
-            }
+            AppDrawer(
+                screen = screen, themeMode = themeMode, onThemeChange = onThemeChange,
+                onPick = { s, pause ->
+                    screen = s
+                    if (pause) pauseOpen = true
+                    scope.launch { drawer.close() }
+                },
+            )
         },
     ) {
         val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
-        when (screen) {
-            Screen.TODAY, Screen.PAUSE -> TodayScreen(
-                openDrawer = openDrawer,
-                onEdit = { stack.add(Sub.Edit(it)) },
-                onOpenCheck = { screen = Screen.CHECK },
-                pauseAsk = pauseAsk,
-            )
-            Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { stack.add(Sub.Run(0)) }, onOpen = { stack.add(Sub.Run(it)) })
-            Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { stack.add(Sub.Prog(it)) }, onCreate = { stack.add(Sub.Create) })
-            Screen.RINGTONES -> RingtonesScreen(openDrawer)
-            Screen.CHECK -> CheckScreen(openDrawer)
-            Screen.HISTORY -> HistoryScreen(openDrawer)
-            Screen.SETTINGS -> SettingsScreen(
-                openDrawer, onThemeChange,
-                onOpenAdmin = { stack.add(Sub.Admin) },
-                onOpenCheck = { screen = Screen.CHECK },
-                onOpenHistory = { screen = Screen.HISTORY },
-            )
+        CompositionLocalProvider(LocalGoHome provides if (screen == Screen.TODAY) null else goHome) {
+            when (screen) {
+                Screen.TODAY -> TodayScreen(
+                    openDrawer = openDrawer,
+                    onEdit = { push(Sub.Edit(it)) },
+                    onOpenCheck = { push(Sub.Check()) },
+                    onStartCourse = { push(Sub.StartNow) },
+                    onPrograms = { screen = Screen.PROGRAMS },
+                    onSchedule = { screen = Screen.SCHEDULE; push(Sub.Run(0)) },
+                )
+                Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { push(Sub.Run(0)) }, onOpen = { push(Sub.Run(it)) })
+                Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { push(Sub.Prog(it)) }, onCreate = { push(Sub.Create) })
+                Screen.SETTINGS -> SettingsScreen(openDrawer, themeMode, onThemeChange, open = push)
+            }
+        }
+    }
+    if (pauseOpen) PauseSheet(onDismiss = { pauseOpen = false })
+}
+
+@Composable
+private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, onPick: (Screen, Boolean) -> Unit) {
+    val ctx = LocalContext.current
+    ModalDrawerSheet(drawerContainerColor = pal.surface, drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)) {
+        Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp)) {
+            Row(Modifier.padding(start = 10.dp, top = 24.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                DharmaWheel(Modifier.size(30.dp), pal.gold)
+                Text("Vipassana Bell", Modifier.padding(start = 12.dp), color = pal.title, fontSize = 19.sp, fontWeight = FontWeight.Medium)
+            }
+            DrawerItem(Ico.Bell, tr("Hôm nay", "Today"), screen == Screen.TODAY) { onPick(Screen.TODAY, false) }
+            DrawerItem(Ico.Pause, tr("Tạm tắt chuông", "Pause bells"), false) { onPick(Screen.TODAY, true) }
+            DrawerItem(Ico.Cal, tr("Lịch khóa thiền", "Course schedule"), screen == Screen.SCHEDULE) { onPick(Screen.SCHEDULE, false) }
+            DrawerItem(Ico.ListI, tr("Chương trình chuông", "Bell programs"), screen == Screen.PROGRAMS) { onPick(Screen.PROGRAMS, false) }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp, horizontal = 10.dp), color = pal.line)
+            DrawerItem(Ico.Gear, tr("Cài đặt", "Settings"), screen == Screen.SETTINGS) { onPick(Screen.SETTINGS, false) }
+            Spacer(Modifier.weight(1f))
+            HorizontalDivider(color = pal.line)
+            Column(Modifier.padding(10.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Muted(tr("Ngôn ngữ", "Language"), size = 12)
+                Segmented(listOf("Tiếng Việt", "English"), if (Lang.en) 1 else 0) { Lang.set(ctx, it == 1); relabelApp(ctx) }
+                Muted(tr("Giao diện", "Theme"), size = 12)
+                Segmented(listOf(tr("Theo máy", "Auto"), tr("Sáng", "Light"), tr("Tối", "Dark")), themeMode, onThemeChange)
+            }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Đổi ngôn ngữ: đặt lại tên kênh thông báo và thông báo chuông kế tiếp theo ngôn ngữ mới. */
+fun relabelApp(ctx: android.content.Context) {
+    vn.chuongthien.app.App.createChannels(ctx)
+    Scheduler.rescheduleAsync(ctx, Scheduler.Mode.PLAIN)
+}
+
 @Composable
-fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    TopAppBar(
-        title = { Text(title) },
-        navigationIcon = {
-            when {
-                onBack != null -> IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Quay lại") }
-                openDrawer != null -> IconButton(onClick = openDrawer) { Icon(Icons.Filled.Menu, "Mở menu") }
-            }
-        },
-        actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    )
+private fun DrawerItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (selected) pal.chip else pal.surface)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = if (selected) pal.title else pal.ink2, modifier = Modifier.size(21.dp))
+        Text(label, Modifier.padding(start = 14.dp), color = if (selected) pal.title else pal.ink, fontSize = 15.5.sp,
+            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal)
+    }
 }

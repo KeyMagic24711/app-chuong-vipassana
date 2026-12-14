@@ -1,33 +1,20 @@
 package vn.chuongthien.app.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.chuongthien.app.data.Bell
-import java.time.DayOfWeek
-import java.time.LocalDate
+import vn.chuongthien.app.tr
 
 fun Bell.hhmm() = "%02d:%02d".format(hour, minute)
 
-fun weekday(d: LocalDate): String = when (d.dayOfWeek) {
-    DayOfWeek.MONDAY -> "Thứ Hai"
-    DayOfWeek.TUESDAY -> "Thứ Ba"
-    DayOfWeek.WEDNESDAY -> "Thứ Tư"
-    DayOfWeek.THURSDAY -> "Thứ Năm"
-    DayOfWeek.FRIDAY -> "Thứ Sáu"
-    DayOfWeek.SATURDAY -> "Thứ Bảy"
-    else -> "Chủ nhật"
-}
-
-/** Một dòng chuông: chạm để sửa, giữ lâu để Sửa / Nhân bản / Xóa, công tắc để bật tắt. */
-@OptIn(ExperimentalFoundationApi::class)
+/** Một thẻ chuông: chạm để sửa, giữ lâu để Sửa / Nhân bản / Xóa (menu nhỏ ngay chỗ giữ), công tắc để bật tắt. */
 @Composable
 fun BellCard(
     b: Bell,
@@ -37,46 +24,49 @@ fun BellCard(
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
     onToggle: (Boolean) -> Unit,
+    next: Boolean = false,
 ) {
     var menu by remember { mutableStateOf(false) }
     Box {
-        Card(
-            modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onEdit, onLongClick = { menu = true }),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        ) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            b.hhmm(), fontSize = 24.sp, fontWeight = FontWeight.Medium,
-                            color = if (!b.enabled || past) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Text(b.name, fontSize = 18.sp, color = if (b.enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+        SoftCard(highlight = next, onClick = onEdit, onLongClick = { menu = true }) {
+            Row(Modifier.padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val dim = past || !b.enabled
+                Text(
+                    b.hhmm(), Modifier.widthIn(min = 64.dp), fontSize = 22.sp, fontWeight = FontWeight.Medium,
+                    color = if (dim) pal.ink3 else pal.title,
+                )
+                Column(Modifier.weight(1f).padding(start = 8.dp)) {
                     Text(
-                        "♪ " + ringtoneName + if (!b.enabled) " · Đang tắt" else if (past) " · Đã qua giờ hôm nay" else "",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
+                        b.name, color = if (dim) pal.ink2 else pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                    Muted(
+                        "♪ " + ringtoneName + when {
+                            !b.enabled -> tr(" · đang tắt", " · off")
+                            past -> tr(" · đã qua giờ", " · passed")
+                            else -> ""
+                        },
+                        size = 12,
                     )
                 }
-                Switch(checked = b.enabled, onCheckedChange = onToggle)
+                AppSwitch(b.enabled, onToggle)
             }
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text("Sửa") }, onClick = { menu = false; onEdit() })
-            DropdownMenuItem(text = { Text("Nhân bản") }, onClick = { menu = false; onDuplicate() })
-            DropdownMenuItem(text = { Text("Xóa") }, onClick = { menu = false; onDelete() })
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = pal.surface) {
+            DropdownMenuItem(text = { Text(tr("Sửa", "Edit")) }, onClick = { menu = false; onEdit() })
+            DropdownMenuItem(text = { Text(tr("Nhân bản", "Duplicate")) }, onClick = { menu = false; onDuplicate() })
+            DropdownMenuItem(text = { Text(tr("Xóa", "Delete"), color = pal.danger) }, onClick = { menu = false; onDelete() })
         }
     }
 }
 
+/** Hỏi lại trước khi xóa chuông; [where] nói rõ xóa ở đâu, chương trình gốc có đổi hay không. */
 @Composable
-fun DeleteBellDialog(b: Bell, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Xóa chuông ${b.hhmm()} ${b.name}?") },
-        text = { Text("Chuông này sẽ không kêu nữa.") },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Xóa", color = MaterialTheme.colorScheme.error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Không xóa") } },
-    )
+fun DeleteBellDialog(b: Bell, onDismiss: () -> Unit, where: String? = null, second: Boolean = false, onConfirm: () -> Unit) {
+    AppDialog(
+        title = tr("Xóa chuông ${b.hhmm()} ${b.name}?", "Delete bell ${b.hhmm()} ${b.name}?"),
+        kicker = if (second) tr("XÁC NHẬN LẦN 2", "CONFIRM AGAIN") else null,
+        onDismiss = onDismiss, dismiss = tr("Quay lại", "Back"),
+        confirm = tr("Xóa chuông", "Delete bell"), danger = true, onConfirm = onConfirm,
+    ) { Muted(where ?: tr("Chuông này sẽ không kêu nữa.", "This bell will no longer ring.")) }
 }

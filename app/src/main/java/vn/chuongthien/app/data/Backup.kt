@@ -52,14 +52,30 @@ object Backup {
         return arr
     }
 
-    fun write(ctx: Context, out: OutputStream) {
+    /** Dữ liệu cần sao lưu (bảng và cài đặt), chưa kèm giờ xuất. */
+    private fun content(ctx: Context): JSONObject {
         val db = AppDb.get(ctx).openHelper.readableDatabase
         val data = JSONObject()
+        TABLES.forEach { t -> data.put(t, rows(db.query("SELECT * FROM `$t`"))) }
+        data.put("prefs", JSONObject(Prefs(ctx).exportMap()))
+        return data
+    }
+
+    /** Dấu nội dung (bảng, cài đặt, tên và cỡ file nhạc): giống bản trước thì không cần lưu bản mới. */
+    fun fingerprint(ctx: Context): String {
+        val music = RingService.musicDir(ctx).listFiles()?.filter { it.isFile }?.sortedBy { it.name }
+            ?.joinToString("|") { "${it.name}:${it.length()}" }.orEmpty()
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        md.update(content(ctx).toString().toByteArray(Charsets.UTF_8))
+        md.update(music.toByteArray(Charsets.UTF_8))
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    fun write(ctx: Context, out: OutputStream) {
+        val data = content(ctx)
             .put("schema", SCHEMA)
             .put("app", BuildConfig.VERSION_NAME)
             .put("createdAt", System.currentTimeMillis())
-        TABLES.forEach { t -> data.put(t, rows(db.query("SELECT * FROM `$t`"))) }
-        data.put("prefs", JSONObject(Prefs(ctx).exportMap()))
         ZipOutputStream(out.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry("data.json"))
             zip.write(data.toString().toByteArray(Charsets.UTF_8))
@@ -194,8 +210,12 @@ object Backup {
         return try {
             val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return tr("Không mở được thư mục sao lưu", "Cannot open the backup folder")
             if (!dir.canWrite()) return tr("App không còn được ghi vào thư mục sao lưu. Vào Cài đặt chọn lại thư mục.", "The app can no longer write to the backup folder. Choose the folder again in Settings.")
+            val hash = fingerprint(ctx)
+            val hasOld = dir.listFiles().any { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
+            if (hash == p.lastBackupHash && hasOld) return null.also { p.lastBackupError = "" }
             val f = dir.createFile("application/zip", fileName()) ?: return tr("Không tạo được file trong thư mục sao lưu", "Cannot create a file in the backup folder")
             exportTo(ctx, f.uri)
+            p.lastBackupHash = hash
             dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
                 .sortedByDescending { it.name }
                 .drop(7)

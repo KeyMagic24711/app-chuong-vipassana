@@ -1,0 +1,289 @@
+package vn.chuongthien.app.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import vn.chuongthien.app.tr
+
+/* Bộ thành phần giao diện dùng chung, theo mockup đã duyệt: thẻ bo tròn 14, nút viên thuốc, hộp thoại bo 24. */
+
+/** Về nhanh màn Hôm nay; null khi đang ở Hôm nay (không hiện biểu tượng nhà). */
+val LocalGoHome = compositionLocalOf<(() -> Unit)?> { null }
+
+/** Thanh tiêu đề: nút menu hoặc quay lại, tiêu đề, biểu tượng nhà (trừ Hôm nay), các nút bên phải. */
+@Composable
+fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+    val home = LocalGoHome.current
+    Row(
+        Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 56.dp).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        when {
+            onBack != null -> IconBtn(Ico.Back, tr("Quay lại", "Back"), onBack)
+            openDrawer != null -> IconBtn(Ico.Menu, tr("Mở menu", "Open menu"), openDrawer)
+            else -> Spacer(Modifier.width(12.dp))
+        }
+        Text(
+            title, Modifier.weight(1f).padding(start = 4.dp), fontSize = 21.sp, fontWeight = FontWeight.Medium,
+            color = pal.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        if (home != null) IconBtn(Ico.Home, tr("Về Hôm nay", "Back to Today"), home)
+        actions()
+    }
+}
+
+@Composable
+fun IconBtn(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = pal.accent, size: Dp = 22.dp) {
+    IconButton(onClick = onClick) { Icon(icon, label, tint = tint, modifier = Modifier.size(size)) }
+}
+
+/** Thẻ bo tròn nền be; [highlight] là thẻ nổi bật (chuông kế tiếp) có viền vàng bên trái. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun SoftCard(
+    modifier: Modifier = Modifier,
+    highlight: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(14.dp)
+    var m = modifier.fillMaxWidth().clip(shape)
+        .background(if (highlight) pal.surface2 else pal.card)
+        .border(BorderStroke(1.dp, if (highlight) pal.gold.copy(alpha = 0.55f) else pal.line), shape)
+    if (onClick != null || onLongClick != null) m = m.combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick)
+    Row(m.height(IntrinsicSize.Min)) {
+        if (highlight) Box(Modifier.width(4.dp).fillMaxHeight().background(pal.gold))
+        Column(Modifier.weight(1f), content = content)
+    }
+}
+
+/** Cảnh báo: nền hồng nhạt, chữ đỏ đậm, luôn có nút sửa. */
+@Composable
+fun WarnCard(text: String, button: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(pal.dangerBg)
+            .border(1.dp, pal.dangerLine, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Ico.Warn, null, tint = pal.dangerInk, modifier = Modifier.size(20.dp))
+        Text(text, Modifier.weight(1f).padding(horizontal = 10.dp), color = pal.dangerInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        SmallPill(button, onClick, bg = pal.danger, fg = if (pal.dark) pal.bg else Color.White)
+    }
+}
+
+/** Thông tin: nền be, biểu tượng vàng, có thể kèm nút. */
+@Composable
+fun InfoCard(text: String, icon: ImageVector = Ico.Cal, button: String? = null, onClick: () -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(pal.surface2)
+            .border(1.dp, pal.gold.copy(alpha = 0.45f), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = pal.gold, modifier = Modifier.size(20.dp))
+        Text(text, Modifier.weight(1f).padding(horizontal = 10.dp), color = pal.ink, fontSize = 14.sp)
+        if (button != null) SmallPill(button, onClick, bg = pal.chip, fg = pal.accent)
+    }
+}
+
+@Composable
+fun SmallPill(text: String, onClick: () -> Unit, bg: Color = pal.primary, fg: Color = pal.onPrimary) {
+    Box(
+        Modifier.clip(CircleShape).background(bg).clickable(onClick = onClick).heightIn(min = 36.dp).padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(text, color = fg, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+}
+
+/** Nhãn nhỏ: Khóa thiền, Chế độ mặc định ([dark]), Chưa bật ([bad]). */
+@Composable
+fun Badge(text: String, dark: Boolean = false, bad: Boolean = false) {
+    val bg = when { bad -> pal.dangerBg; dark -> pal.primary; else -> pal.chip }
+    val fg = when { bad -> pal.danger; dark -> pal.onPrimary; else -> pal.ink2 }
+    Text(
+        text, Modifier.clip(CircleShape).background(bg).padding(horizontal = 9.dp, vertical = 3.dp),
+        color = fg, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+    )
+}
+
+/** Đề mục vàng đồng. */
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier, right: String? = null) {
+    Row(modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, Modifier.weight(1f), color = pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        if (right != null) Text(right, color = pal.ink3, fontSize = 13.sp)
+    }
+}
+
+@Composable
+fun Muted(text: String, modifier: Modifier = Modifier, size: Int = 14, color: Color = pal.ink2) =
+    Text(text, modifier, color = color, fontSize = size.sp, lineHeight = (size + 5).sp)
+
+/** Nút chính hình viên thuốc màu navy (tối: vàng đồng). */
+@Composable
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), enabled: Boolean = true, danger: Boolean = false) {
+    Button(
+        onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 48.dp), shape = CircleShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (danger) pal.danger else pal.primary, contentColor = if (danger) Color.White else pal.onPrimary,
+            disabledContainerColor = pal.line2, disabledContentColor = pal.ink3,
+        ),
+    ) { Text(text, fontWeight = FontWeight.Medium, fontSize = 15.sp) }
+}
+
+/** Nút phụ viền navy, hoặc viền đỏ ([danger]). */
+@Composable
+fun OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), danger: Boolean = false, enabled: Boolean = true, icon: ImageVector? = null) {
+    val c = if (danger) pal.danger else pal.accent
+    OutlinedButton(
+        onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 44.dp), shape = CircleShape,
+        border = BorderStroke(1.2.dp, if (enabled) c else pal.line2),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = c),
+    ) {
+        if (icon != null) { Icon(icon, null, Modifier.size(16.dp), tint = c); Spacer(Modifier.width(6.dp)) }
+        Text(text, fontWeight = FontWeight.Medium)
+    }
+}
+
+/** Nút nổi vàng đồng ở góc dưới phải; [label] rỗng là nút tròn chỉ có dấu +. */
+@Composable
+fun GoldFab(label: String, onClick: () -> Unit, contentDescription: String = label) {
+    val fg = if (pal.dark) pal.bg else Color.White
+    if (label.isEmpty()) {
+        FloatingActionButton(onClick = onClick, containerColor = pal.gold, contentColor = fg, shape = RoundedCornerShape(16.dp)) {
+            Icon(Ico.Plus, contentDescription, tint = fg)
+        }
+    } else {
+        ExtendedFloatingActionButton(
+            onClick = onClick, containerColor = pal.gold, contentColor = fg, shape = RoundedCornerShape(16.dp),
+            icon = { Icon(Ico.Plus, null, tint = fg, modifier = Modifier.size(20.dp)) }, text = { Text(label, fontWeight = FontWeight.Medium) },
+        )
+    }
+}
+
+/** Hộp thoại bo tròn 24: bên trái Hủy/Quay lại, bên phải việc chính. */
+@Composable
+fun AppDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    confirm: String? = null,
+    onConfirm: () -> Unit = {},
+    dismiss: String? = tr("Hủy", "Cancel"),
+    kicker: String? = null,
+    danger: Boolean = false,
+    confirmEnabled: Boolean = true,
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = pal.surface,
+        shape = RoundedCornerShape(24.dp),
+        title = {
+            Column {
+                if (kicker != null) Text(kicker, color = pal.danger, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
+                Text(title, color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+            }
+        },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content) },
+        confirmButton = {
+            if (confirm != null) PrimaryButton(confirm, onConfirm, Modifier, enabled = confirmEnabled, danger = danger)
+        },
+        dismissButton = {
+            if (dismiss != null) TextButton(onClick = onDismiss) { Text(dismiss, color = pal.accent, fontWeight = FontWeight.Medium) }
+        },
+    )
+}
+
+/** Dòng kiểu cài đặt Android: biểu tượng trên ô be, tiêu đề, giá trị nhạt bên phải, mũi tên. */
+@Composable
+fun SettingRow(
+    icon: ImageVector, title: String, value: String = "", onClick: (() -> Unit)? = null, sub: String? = null,
+    danger: Boolean = false, dot: Boolean = false, trailing: (@Composable () -> Unit)? = null,
+) {
+    Row(
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(if (danger) pal.dangerBg else pal.chip), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = if (danger) pal.danger else pal.accent, modifier = Modifier.size(19.dp))
+        }
+        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            Text(title, color = pal.ink, fontSize = 15.5.sp)
+            if (sub != null) Muted(sub, size = 12)
+        }
+        if (dot) Box(Modifier.padding(end = 6.dp).size(8.dp).clip(CircleShape).background(pal.danger))
+        if (value.isNotEmpty()) Text(value, color = pal.ink3, fontSize = 13.5.sp, maxLines = 1, modifier = Modifier.widthIn(max = 150.dp), overflow = TextOverflow.Ellipsis)
+        if (trailing != null) trailing() else if (onClick != null) Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.padding(start = 4.dp).size(18.dp))
+    }
+}
+
+/** Nhóm các dòng trong khung trắng bo tròn. */
+@Composable
+fun SettingGroup(title: String?, content: @Composable ColumnScope.() -> Unit) {
+    if (title != null) SectionLabel(title, Modifier.padding(start = 4.dp))
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface).border(1.dp, pal.line, RoundedCornerShape(16.dp)),
+        content = content,
+    )
+}
+
+/** Hàng nút chọn một (Tiếng Việt | English, Theo máy | Sáng | Tối). */
+@Composable
+fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(CircleShape).border(1.dp, pal.line2, CircleShape)) {
+        options.forEachIndexed { i, o ->
+            Box(
+                Modifier.weight(1f).background(if (i == selected) pal.primary else Color.Transparent).clickable { onSelect(i) }.padding(vertical = 9.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(o, color = if (i == selected) pal.onPrimary else pal.ink, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+        }
+    }
+}
+
+/** Công tắc theo màu app. */
+@Composable
+fun AppSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, enabled: Boolean = true) {
+    Switch(
+        checked = checked, onCheckedChange = onChange, enabled = enabled,
+        colors = SwitchDefaults.colors(
+            checkedTrackColor = pal.primary, checkedThumbColor = pal.onPrimary,
+            uncheckedTrackColor = pal.swOff, uncheckedThumbColor = Color.White, uncheckedBorderColor = Color.Transparent,
+        ),
+    )
+}
+
+/** Ô chọn kiểu thẻ có nút tròn (Tạm tắt chuông, Chọn khóa thiền). */
+@Composable
+fun RadioCard(selected: Boolean, title: String, sub: String?, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(if (selected) pal.surface2 else pal.surface)
+            .border(1.dp, if (selected) pal.gold.copy(alpha = 0.6f) else pal.line, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = pal.primary))
+        Column(Modifier.padding(start = 10.dp)) {
+            Text(title, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+            if (!sub.isNullOrEmpty()) Muted(sub, size = 13)
+        }
+    }
+}

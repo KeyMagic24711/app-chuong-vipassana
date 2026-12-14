@@ -51,9 +51,9 @@ data class Program(
     val hidden get() = runOf != null || forDay != null
 
     /** Số ngày hiện cho người dùng của ngày thứ [index] trong danh sách. */
-    fun num(index: Int): Int = if (isCourse) index - startIndex else index
+    fun num(index: Int): Int = if (isCourse) index - startIndex else index + 1
     /** Ngày thứ mấy trong danh sách của "Ngày [n]". */
-    fun indexOf(n: Int): Int = if (isCourse) n + startIndex else n
+    fun indexOf(n: Int): Int = if (isCourse) n + startIndex else n - 1
     fun dayName(index: Int): String = vn.chuongthien.app.Lang.dayName(num(index))
     val firstNum get() = num(0)
     val lastNum get() = num(dayCount - 1)
@@ -131,11 +131,9 @@ interface ProgramDao {
     @Query("SELECT * FROM program WHERE runOf IS NULL AND forDay IS NULL ORDER BY isCourse DESC, createdAt ASC, id ASC")
     suspend fun all(): List<Program>
 
-    @Query("SELECT * FROM program WHERE forDay = :day LIMIT 1")
-    suspend fun forDay(day: Long): Program?
-
-    @Query("SELECT * FROM program WHERE forDay IS NOT NULL AND forDay < :day")
-    suspend fun overridesBefore(day: Long): List<Program>
+    /** Bản chép riêng theo ngày lịch của bản cũ (không dùng nữa, dọn khi cập nhật). */
+    @Query("SELECT * FROM program WHERE forDay IS NOT NULL")
+    suspend fun overrides(): List<Program>
 
     @Query("SELECT id FROM program")
     fun observeIds(): Flow<List<Long>>
