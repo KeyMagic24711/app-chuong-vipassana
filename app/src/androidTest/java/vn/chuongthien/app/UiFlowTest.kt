@@ -57,6 +57,7 @@ class UiFlowTest {
     private fun inDialog(t: String) = rule.onNode(hasText(t) and hasAnyAncestor(isDialog())).performClick()
 
     private fun menu(item: String) {
+        rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Mở menu").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Mở menu").performClick()
         rule.onNodeWithText(item).performClick()
         rule.waitForIdle()
@@ -100,7 +101,9 @@ class UiFlowTest {
             waitText("Ngày thường")
             menu("Cài đặt"); waitText("Âm lượng chuông")
             settingsRow("Ngôn ngữ")
-            waitText("Theo máy")
+            waitText("English")
+            // 1.1a: chỉ còn Tiếng Việt và English, không còn "Theo máy".
+            rule.onAllNodesWithText("Theo máy").assertCountEquals(0)
             inDialog("English")
             waitText("Bell volume")
             rule.onNodeWithContentDescription("Open menu").performClick()

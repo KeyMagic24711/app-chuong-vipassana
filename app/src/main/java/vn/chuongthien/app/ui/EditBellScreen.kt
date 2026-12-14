@@ -682,8 +682,8 @@ private fun PartCard(
             }
         }
         val summary = if (p.rotate) {
-            val first = p.items.firstOrNull().orEmpty().joinToString(" + ") { names[it] ?: "?" }
-            tr("Đổi theo ngày: ", "By day: ") + first + tr(" · ${p.items.size} ngày", " · ${p.items.size} days")
+            val label = { item: List<Long> -> item.joinToString(" + ") { names[it] ?: "?" } }
+            tr("Đổi theo ngày: ", "By day: ") + dayRange(label(p.items.firstOrNull().orEmpty()), label(p.items.lastOrNull().orEmpty()))
         } else {
             val item = p.items.firstOrNull().orEmpty()
             item.joinToString(" + ") { names[it] ?: "?" } + " · " + Timeline.length(item.sumOf(durOf))
@@ -797,4 +797,16 @@ private fun ItemRow(
             }
         }
     }
+}
+
+/**
+ * Tóm tắt danh sách đổi theo ngày như mẫu anh Việt: "Bài thiền 1" … "Bài thiền 22" thành "Bài thiền 1–22";
+ * tên khác nhau thì "Bài A – Bài B"; chỉ một bài thì chỉ tên bài đó.
+ */
+internal fun dayRange(first: String, last: String): String {
+    if (first == last) return first
+    val num = Regex("""^(.*?)(\d+)$""")
+    val a = num.find(first); val b = num.find(last)
+    if (a != null && b != null && a.groupValues[1] == b.groupValues[1]) return first + "–" + b.groupValues[2]
+    return "$first – $last"
 }

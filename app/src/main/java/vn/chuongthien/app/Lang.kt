@@ -16,12 +16,13 @@ import java.util.Locale
 /**
  * Hai ngôn ngữ Tiếng Việt / English (Lucas chốt 13/12/2026). Chữ viết thẳng trong mã bằng [tr],
  * đổi ngôn ngữ là giao diện vẽ lại ngay vì [en] là state của Compose.
- * [mode]: "vi", "en" hoặc "system" (theo ngôn ngữ của máy). Android 13 trở lên: đồng bộ với mục
+ * [mode]: "vi" hoặc "en". Android 13 trở lên: đồng bộ với mục
  * Ngôn ngữ của ứng dụng trong Cài đặt của máy (LocaleManager), đổi ở đâu cũng được.
  */
 object Lang {
     const val VI = "vi"
     const val EN = "en"
+    /** Giá trị cũ "Theo máy", chỉ còn để đọc cài đặt từ bản 1.1 trở về trước. */
     const val SYSTEM = "system"
 
     var en by mutableStateOf(false)
@@ -34,34 +35,38 @@ object Lang {
         return !l.isEmpty && l[0].language == VI
     }
 
+    /** Lựa chọn cũ "Theo máy" (bản 1.1 trở về trước) đổi thành ngôn ngữ đang dùng của máy: Tiếng Việt nếu máy để tiếng Việt, còn lại English. */
+    private fun fixed(ctx: Context, m: String): String = when (m) {
+        VI, EN -> m
+        else -> if (systemIsVietnamese(ctx)) VI else EN
+    }
+
     fun load(ctx: Context) {
         val prefs = Prefs(ctx)
         if (Build.VERSION.SDK_INT >= 33) {
             val app = ctx.getSystemService(LocaleManager::class.java).applicationLocales
-            if (prefs.langSynced) {
-                prefs.lang = if (app.isEmpty) SYSTEM else if (app[0].language == EN) EN else VI
-            } else push(ctx, prefs.lang)
-        }
+            if (prefs.langSynced && !app.isEmpty) prefs.lang = if (app[0].language == EN) EN else VI
+            else { prefs.lang = fixed(ctx, prefs.lang); push(ctx, prefs.lang) }
+        } else prefs.lang = fixed(ctx, prefs.lang)
         mode = prefs.lang
-        en = when (mode) { EN -> true; SYSTEM -> !systemIsVietnamese(ctx); else -> false }
+        en = mode == EN
     }
 
     fun set(ctx: Context, newMode: String) {
-        Prefs(ctx).lang = newMode
-        if (Build.VERSION.SDK_INT >= 33) push(ctx, newMode)
+        Prefs(ctx).lang = fixed(ctx, newMode)
+        if (Build.VERSION.SDK_INT >= 33) push(ctx, Prefs(ctx).lang)
         load(ctx)
     }
 
     private fun push(ctx: Context, m: String) {
         if (Build.VERSION.SDK_INT < 33) return
-        ctx.getSystemService(LocaleManager::class.java).applicationLocales =
-            if (m == SYSTEM) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(m)
+        ctx.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(m)
         Prefs(ctx).langSynced = true
     }
 
-    /** Tên của các lựa chọn, theo thứ tự [VI], [EN], [SYSTEM]. */
-    val modes = listOf(VI, EN, SYSTEM)
-    fun modeName(m: String): String = when (m) { VI -> "Tiếng Việt"; EN -> "English"; else -> tr("Theo máy", "System") }
+    /** Chỉ hai lựa chọn, theo thứ tự [VI], [EN] (anh Việt bỏ "Theo máy" ở 1.1a). */
+    val modes = listOf(VI, EN)
+    fun modeName(m: String): String = if (m == EN) "English" else "Tiếng Việt"
 
     fun weekday(d: LocalDate): String = if (en) d.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH)
     else when (d.dayOfWeek.value) {
