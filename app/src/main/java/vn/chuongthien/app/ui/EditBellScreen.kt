@@ -1,17 +1,41 @@
 package vn.chuongthien.app.ui
 
 import vn.chuongthien.app.tr
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.chuongthien.app.alarm.RingService
@@ -23,11 +47,109 @@ import vn.chuongthien.app.data.Ringtone
 import vn.chuongthien.app.data.Timeline
 import java.time.LocalDate
 
+/**
+ * Gõ giờ chuông bằng bàn phím số của máy: chỉ giữ chữ số (tối đa 4), dấu hai chấm tự chèn khi hiện.
+ * "5" là 05:00, "530" là 05:30, "0530" là 05:30, "1230" là 12:30.
+ */
+object TimeInput {
+    fun digits(s: String): String = s.filter { it.isDigit() }.take(4)
+
+    fun parse(s: String): Pair<Int, Int>? {
+        val d = digits(s)
+        val (h, m) = when (d.length) {
+            1, 2 -> d.toInt() to 0
+            3 -> d.substring(0, 1).toInt() to d.substring(1).toInt()
+            4 -> d.substring(0, 2).toInt() to d.substring(2).toInt()
+            else -> return null
+        }
+        return if (h in 0..23 && m in 0..59) h to m else null
+    }
+
+    fun of(hour: Int, minute: Int) = "%02d%02d".format(hour, minute)
+
+    /** "0530" hiện là "05:30", "530" là "5:30"; 1–2 chữ số hiện nguyên. */
+    fun shown(s: String) = if (s.length < 3) s else s.substring(0, s.length - 2) + ":" + s.substring(s.length - 2)
+
+    val colon = VisualTransformation { t ->
+        val s = t.text
+        if (s.length < 3) TransformedText(t, OffsetMapping.Identity)
+        else {
+            val at = s.length - 2
+            TransformedText(
+                AnnotatedString(shown(s)),
+                object : OffsetMapping {
+                    override fun originalToTransformed(offset: Int) = if (offset <= at) offset else offset + 1
+                    override fun transformedToOriginal(offset: Int) = if (offset <= at) offset else offset - 1
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Ô giờ to trên thẻ giờ. Bấm vào: bàn phím số của máy hiện ra, cả giờ được bôi đen nên gõ là thay luôn.
+ * Không gõ gì mà rời đi thì giữ giờ cũ; gõ sai thì báo đỏ và giữ giờ cũ.
+ */
+@Composable
+fun TimeField(hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Modifier = Modifier) {
+    val focus = LocalFocusManager.current
+    var value by remember { mutableStateOf(TextFieldValue(TimeInput.of(hour, minute))) }
+    var focused by remember { mutableStateOf(false) }
+    var selectAll by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(hour, minute) { if (!focused) value = TextFieldValue(TimeInput.of(hour, minute)) }
+
+    fun commit() {
+        val typed = value.text
+        val p = TimeInput.parse(typed)
+        when {
+            typed == TimeInput.of(hour, minute) -> error = null
+            p != null -> { error = null; onChange(p.first, p.second) }
+            typed.isNotEmpty() -> error = tr("Giờ %s không hợp lệ, vẫn giữ %02d:%02d.", "Time %s is not valid; kept %02d:%02d.")
+                .format(TimeInput.shown(typed), hour, minute)
+        }
+        val (h, m) = p ?: (hour to minute)
+        value = TextFieldValue(TimeInput.of(h, m))
+    }
+
+    val live = value.text.isNotEmpty() && TimeInput.parse(value.text) == null
+    val gold = pal.gold
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        BasicTextField(
+            value = value,
+            onValueChange = { v ->
+                val d = TimeInput.digits(v.text)
+                value = if (selectAll && d == value.text) { selectAll = false; value.copy(selection = TextRange(0, d.length)) }
+                else { if (d != value.text) selectAll = false; TextFieldValue(d, TextRange(minOf(v.selection.end, d.length))) }
+            },
+            singleLine = true,
+            visualTransformation = TimeInput.colon,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+            textStyle = TextStyle(fontSize = 60.sp, fontWeight = FontWeight.Normal, color = pal.title, textAlign = TextAlign.Center, letterSpacing = 1.sp, fontFeatureSettings = "tnum"),
+            cursorBrush = SolidColor(gold),
+            modifier = Modifier.width(220.dp).testTag("bell-time")
+                .onFocusChanged { f ->
+                    if (f.isFocused && !focused) {
+                        selectAll = true
+                        value = value.copy(selection = TextRange(0, value.text.length))
+                    } else if (!f.isFocused && focused) commit()
+                    focused = f.isFocused
+                }
+                .drawBehind { if (focused) drawLine(gold, Offset(0f, size.height), Offset(size.width, size.height), 3.dp.toPx()) },
+        )
+        val msg = if (live && focused) tr("Gõ giờ dạng 0530 hoặc 530 (05:30), giờ 00–23, phút 00–59.", "Type the time like 0530 or 530 (05:30): hours 00–23, minutes 00–59.") else error
+        if (msg != null) Text(msg, Modifier.padding(top = 4.dp), color = pal.danger, fontSize = 13.sp, textAlign = TextAlign.Center)
+        else if (focused) Muted(tr("Gõ giờ rồi bấm Xong", "Type the time, then tap Done"), size = 12)
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
+    val focus = LocalFocusManager.current
     val ringtones by db.ringtones().observeAll().collectAsState(initial = emptyList())
     val ringing by RingService.state.collectAsState()
     val saver = rememberBellSaver()
@@ -67,7 +189,6 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         loaded = true
     }
 
-    var showTime by remember { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
     var extOpen by remember(target) { mutableStateOf(false) }
@@ -95,75 +216,84 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val timeline = remember(draft, ringtones) { Timeline.of(draft, ext, durOf, today) }
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
+    val canSave = overlapAny == null && !emptyPart
+
+    // Bấm Lưu: rời ô giờ trước để giờ đang gõ dở được nhận, rồi mới lưu ở lượt sau.
+    var pendingSave by remember { mutableStateOf(false) }
+    LaunchedEffect(pendingSave, hour, minute) {
+        if (pendingSave) {
+            pendingSave = false
+            val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
+            saver.launch(original, draft.copy(ringtoneId = first ?: ringtoneId), date, onDone)
+        }
+    }
 
     Scaffold(
+        containerColor = pal.bg,
         topBar = {
             TopBar(title, onBack = onDone) {
                 if (original != null) {
                     Box {
-                        IconButton(onClick = { showMenu = true }) { Icon(Ico.More, tr("Thêm thao tác", "More actions")) }
+                        IconBtn(Ico.More, tr("Thêm thao tác", "More actions"), { showMenu = true })
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                             DropdownMenuItem(text = { Text(tr("Nhân bản", "Duplicate")) }, onClick = { showMenu = false; onDuplicate(target.bellId) })
-                            DropdownMenuItem(text = { Text(tr("Xóa", "Delete")) }, onClick = { showMenu = false; askDelete = true })
                         }
                     }
+                }
+                Box(Modifier.padding(end = 8.dp)) {
+                    SmallPill(
+                        tr("Lưu", "Save"), { if (canSave) { focus.clearFocus(); pendingSave = true } },
+                        bg = if (canSave) pal.primary else pal.line2, fg = if (canSave) pal.onPrimary else pal.ink3,
+                    )
                 }
             }
         },
     ) { pad ->
         if (!loaded) return@Scaffold
         Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(tr("Giờ chuông", "Bell time"), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                "%02d:%02d".format(hour, minute),
-                fontSize = 48.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable { showTime = true },
-            )
-            OutlinedButton(onClick = { showTime = true }) { Text(tr("Đổi giờ", "Change time")) }
+            val previewing = ringing?.preview == true
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(pal.surface2).padding(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (planText.isNotEmpty()) Muted(planText, size = 12)
+                TimeField(hour, minute, { h, m -> hour = h; minute = m })
+                OutlinedButton(
+                    onClick = {
+                        if (previewing) RingService.stop(ctx)
+                        else RingService.previewWithScreen(
+                            ctx, timeline.segs.map { it.ringtoneId }.ifEmpty { listOf(ringtoneId) }, draft.name,
+                            LocalDate.ofEpochDay(today).atTime(hour, minute).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), planText,
+                        )
+                    },
+                    shape = CircleShape, border = BorderStroke(1.5.dp, pal.accent),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = pal.accent),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                ) {
+                    Icon(if (previewing) Ico.Stop else Ico.Play, null, Modifier.size(14.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (previewing) tr("Dừng phát thử", "Stop preview") else tr("Phát thử chuông này", "Preview this bell"), fontSize = 13.5.sp)
+                }
+            }
 
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text(tr("Tên chuông", "Bell name")) },
-                placeholder = { Text(tr("Để trống: Chuông %02d:%02d", "Leave empty: Bell %02d:%02d").format(hour, minute)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            FieldLabel(tr("Tên chuông", "Bell name")) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    placeholder = { Text(tr("Để trống: Chuông %02d:%02d", "Leave empty: Bell %02d:%02d").format(hour, minute), color = pal.ink3) },
+                    singleLine = true, shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
 
-            if (ext == null || ext?.mode == Ext.ONE) {
-                Text(tr("Nhạc chuông", "Bell sound"), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (ext == null || ext?.mode == Ext.ONE) FieldLabel(tr("Nhạc chuông", "Bell sound")) {
                 RingtonePicker(ringtones, ringtoneId) { id ->
                     ringtoneId = id
                     ext = ext?.let { e -> e.copy(parts = listOf(e.parts.first().copy(items = listOf(listOf(id))))) }
                 }
-            }
-
-            val previewing = ringing?.preview == true
-            Button(
-                onClick = {
-                    if (previewing) RingService.stop(ctx)
-                    else RingService.previewWithScreen(
-                        ctx, timeline.segs.map { it.ringtoneId }.ifEmpty { listOf(ringtoneId) }, draft.name,
-                        LocalDate.ofEpochDay(today).atTime(hour, minute).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), planText,
-                    )
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
-            ) {
-                if (!previewing) Icon(Ico.Play, null)
-                Spacer(Modifier.width(6.dp))
-                Text(if (previewing) tr("Dừng phát thử", "Stop preview") else tr("Phát thử", "Preview"))
-            }
-            if (previewing) Text(
-                tr("Đang phát ${ringing?.track.orEmpty()} qua ${ringing?.output}", "Playing ${ringing?.track.orEmpty()} through ${ringing?.output}"),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Bật chuông này", "Bell on"), Modifier.weight(1f))
-                Switch(checked = enabled, onCheckedChange = { enabled = it })
             }
 
             ExtEditor(
@@ -173,33 +303,15 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             )
 
             if (overlapAny != null) Text(
-                tr("Phần ${overlapAny + 1} chồng giờ với phần trước. Sửa giờ của phần ${overlapAny + 1} rồi mới lưu được.", "Part ${overlapAny + 1} overlaps the previous part. Change the time of part ${overlapAny + 1} before saving."),
-                color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Medium,
+                tr("Phần %d chồng giờ với phần trước. Sửa giờ của phần %d rồi mới lưu được.", "Part %d overlaps the previous part. Change the time of part %d before saving.")
+                    .format(overlapAny + 1, overlapAny + 1),
+                color = pal.danger, fontWeight = FontWeight.Medium,
             )
-            if (emptyPart) Text(tr("Có phần hoặc ngày chưa chọn bài nào.", "A part or day has no sound chosen."), color = MaterialTheme.colorScheme.error)
+            if (emptyPart) Text(tr("Có phần hoặc ngày chưa chọn bài nào.", "A part or day has no sound chosen."), color = pal.danger)
 
+            if (original != null) OutlineButton(tr("Xóa chuông", "Delete bell"), { askDelete = true }, danger = true)
             Spacer(Modifier.height(8.dp))
-            Button(
-                enabled = overlapAny == null && !emptyPart,
-                onClick = {
-                    val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
-                    val b = draft.copy(ringtoneId = first ?: ringtoneId)
-                    saver.launch(original, b, date, onDone)
-                },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text(tr("Lưu", "Save")) }
         }
-    }
-
-    if (showTime) {
-        val st = rememberTimePickerState(initialHour = hour, initialMinute = minute, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { showTime = false },
-            title = { Text(tr("Chọn giờ chuông", "Pick bell time")) },
-            text = { TimePicker(state = st) },
-            confirmButton = { TextButton(onClick = { hour = st.hour; minute = st.minute; showTime = false }) { Text(tr("Chọn", "Choose")) } },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text(tr("Hủy", "Cancel")) } },
-        )
     }
 
     if (askDelete) {
@@ -212,12 +324,21 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 TextButton(onClick = {
                     askDelete = false
                     if (b != null) saver.launch(b, null, date, onDone)
-                }) { Text(tr("Xóa", "Delete"), color = MaterialTheme.colorScheme.error) }
+                }) { Text(tr("Xóa", "Delete"), color = pal.danger) }
             },
             dismissButton = { TextButton(onClick = { askDelete = false }) { Text(tr("Không xóa", "Keep")) } },
         )
     }
     BellSaverDialogs(saver)
+}
+
+/** Nhãn nhỏ xám phía trên một ô nhập. */
+@Composable
+private fun FieldLabel(label: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(label, Modifier.padding(start = 2.dp), color = pal.ink2, fontSize = 12.5.sp)
+        content()
+    }
 }
 
 @Composable

@@ -66,6 +66,27 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("quickEdit", false)
         set(v) = sp.edit().putBoolean("quickEdit", v).apply()
 
+    /** Hiện tính năng Tạm tắt chuông (mục menu). Mặc định ẩn, bật trong Quản trị. */
+    var showPause: Boolean
+        get() = sp.getBoolean("showPause", false)
+        set(v) {
+            sp.edit().putBoolean("showPause", v).apply()
+            pauseShown.value = v
+        }
+
+    /** Tắt Tạm tắt chuông trong Quản trị: đang tạm tắt thì kết thúc luôn để chuông kêu lại. Trả về true nếu đã kết thúc một lần tạm tắt. */
+    fun hidePause(): Boolean {
+        showPause = false
+        val wasPaused = pauseUntil > System.currentTimeMillis()
+        pauseUntil = 0; pauseFrom = 0
+        return wasPaused
+    }
+
+    companion object {
+        /** Trạng thái hiện mục Tạm tắt chuông cho giao diện, đổi ngay khi bật/tắt trong Quản trị. */
+        val pauseShown = androidx.compose.runtime.mutableStateOf(false)
+    }
+
     /** Chương trình một ngày chạy lặp khi không có khóa thiền nào; 0 là không có Chế độ mặc định (không chuông nào kêu). */
     var defaultProgramId: Long
         get() = sp.getLong("defaultProgramId", Seed.DEFAULT_ID)
@@ -134,7 +155,7 @@ class Prefs(ctx: Context) {
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
         "externalOnly" to externalOnly, "volumePct" to volumePct, "themeMode" to themeMode,
-        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit,
+        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit, "showPause" to showPause,
     )
 
     fun importMap(m: Map<String, Any?>) {
@@ -146,5 +167,6 @@ class Prefs(ctx: Context) {
         (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" || it == "system" }?.let { lang = it }
         (m["askPassword"] as? Boolean)?.let { askPassword = it }
         (m["quickEdit"] as? Boolean)?.let { quickEdit = it }
+        (m["showPause"] as? Boolean)?.let { showPause = it }
     }
 }

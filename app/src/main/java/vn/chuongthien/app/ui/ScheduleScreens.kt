@@ -76,6 +76,10 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                     }
                 }
                 val rest = shown.filter { it.state != Courses.RUNNING }
+                if (tab == 0) item(key = "how") {
+                    Muted(tr("Khóa trong lịch tự bắt đầu lúc 0:00 ngày đầu khóa và tự về Chế độ mặc định từ 0:00 hôm sau ngày cuối khóa.",
+                        "Scheduled courses start by themselves at 0:00 on their first day and return to the default mode at 0:00 after the last day."), size = 13)
+                }
                 if (shown.isEmpty()) item(key = "empty") {
                     Text(
                         if (tab == 0) tr("Chưa có lịch khóa thiền nào. Bấm Thêm lịch khóa thiền để chọn khóa thiền và ngày bắt đầu.", "No courses scheduled yet. Tap Add course to choose a course and its start date.")
@@ -225,7 +229,8 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             val lastBell = db.bells().day(p.id, lastDay).filter { it.enabled }.maxByOrNull { it.hour * 60 + it.minute }
             tr("Kết thúc: ${Courses.longDate(last)} (${p.dayName(lastDay)})", "Ends: ${Courses.longDate(last)} (${p.dayName(lastDay)})") +
                 (lastBell?.let { tr(", sau chuông ${it.hhmm()} ${it.name}", ", after bell ${it.hhmm()} ${it.name}") } ?: "") +
-                tr(". Từ sáng hôm sau app tự về Chế độ mặc định: $defName.", ". From the next morning the app returns to the default mode: $defName.")
+                if (defName.isNotEmpty()) tr(". Từ 0:00 hôm sau app tự về Chế độ mặc định: %s.", ". From 0:00 the next day the app returns to the default mode: %s.").format(defName)
+                else tr(". Sau đó chưa chọn Chế độ mặc định nên không chuông nào kêu.", ". No default mode is chosen, so no bells ring after that.")
         }
     }
     var pickDate by remember { mutableStateOf(false) }
@@ -265,6 +270,12 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             OutlinedCard(Modifier.fillMaxWidth().clickable { pickDate = true }) {
                 Text(Courses.longDate(start), Modifier.padding(16.dp), fontSize = 18.sp, fontWeight = FontWeight.Medium)
             }
+            if (prog != null) InfoCard(
+                tr("Lưu xong là xong: từ 0:00 ngày %s (%s), app tự chạy chuông theo %s, không cần mở app hay bấm gì.",
+                    "Once saved, nothing else to do: from 0:00 on %s (%s) the app rings the bells of %s by itself.")
+                    .format(Courses.longDate(first), prog.dayName(0), prog.label),
+                icon = Ico.Info,
+            )
             if (endLine.isNotEmpty()) Text(endLine)
 
             Row(verticalAlignment = Alignment.CenterVertically) {

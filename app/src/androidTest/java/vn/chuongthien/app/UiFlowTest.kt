@@ -19,6 +19,9 @@ import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Plan
+import vn.chuongthien.app.data.Prefs
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.TextRange
 import vn.chuongthien.app.ui.MainActivity
 import java.time.LocalDate
 import java.time.LocalTime
@@ -29,8 +32,8 @@ class UiFlowTest {
     @get:Rule val rule = createEmptyComposeRule()
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
 
-    private fun launch(): ActivityScenario<MainActivity> {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { Lang.set(ctx, Lang.VI) }
+    private fun launch(showPause: Boolean = false): ActivityScenario<MainActivity> {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { Lang.set(ctx, Lang.VI); Prefs(ctx).showPause = showPause }
         ctx.getSharedPreferences("ui", 0).edit().putBoolean("seenCheck", true).commit()
         return ActivityScenario.launch(MainActivity::class.java)
     }
@@ -44,7 +47,7 @@ class UiFlowTest {
     }
 
     @Test fun walkEveryMainScreen() {
-        launch().use {
+        launch(showPause = true).use {
             waitText("Ngày thường")
             menu("Lịch khóa thiền"); waitText("Sắp tới")
             menu("Chương trình chuông"); waitText("Khoá 10 ngày")
@@ -89,7 +92,7 @@ class UiFlowTest {
             val before = runBlocking { AppDb.get(ctx).bells().all().size }
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
             waitText("Giờ chuông")
-            rule.onNodeWithText("Lưu").performScrollTo().performClick()
+            rule.onNodeWithText("Lưu").performClick()
             rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().all().size == before + 1 } }
             assertTrue(runBlocking { AppDb.get(ctx).bells().all().any { it.name.startsWith("Chuông ") } })
         }
@@ -102,7 +105,7 @@ class UiFlowTest {
             val alarm = ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
             waitText("Giờ chuông")
-            rule.onNodeWithText("Phát thử").performScrollTo().performClick()
+            rule.onNodeWithText("Phát thử chuông này").performClick()
             waitText("DỪNG CHUÔNG"); waitText("PHÁT THỬ")
             assertTrue(RingService.state.value?.preview == true)
             rule.onNodeWithContentDescription("Dừng chuông").performClick()
@@ -110,6 +113,45 @@ class UiFlowTest {
             waitText("Giờ chuông")
             assertEquals(history, runBlocking { AppDb.get(ctx).history().observeRecent().first().size })
             assertEquals(alarm, ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime)
+        }
+    }
+
+    @Test fun pauseHiddenByDefault() {
+        launch().use {
+            waitText("Ngày thường")
+            rule.onNodeWithContentDescription("Mở menu").performClick()
+            waitText("Lịch khóa thiền")
+            rule.onAllNodesWithText("Tạm tắt chuông").assertCountEquals(0)
+        }
+    }
+
+    @Test fun typeTimeWithPhoneKeyboardThenSave() {
+        launch().use {
+            waitText("Ngày thường")
+            rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
+            waitText("Tên chuông")
+            val t = rule.onNodeWithTag("bell-time")
+            t.performClick()
+            rule.waitForIdle()
+            t.assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(0, 4)))
+            t.performTextInput("347")
+            t.performImeAction()
+            waitText("03:47")
+            rule.onNodeWithText("Lưu").performClick()
+            rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().all().any { it.hour == 3 && it.minute == 47 } } }
+        }
+    }
+
+    @Test fun tapTimeAndLeaveKeepsTime() {
+        launch().use {
+            waitText("Ngày thường")
+            rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
+            waitText("Tên chuông")
+            rule.onNodeWithTag("bell-time").performClick()
+            rule.waitForIdle()
+            rule.onNodeWithTag("bell-time").performImeAction()
+            waitText("04:00")
+            rule.onNodeWithText("04:00").assertExists()
         }
     }
 
