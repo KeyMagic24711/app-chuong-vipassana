@@ -33,11 +33,13 @@ class RingUiTest {
         repeat(3) { rule.waitForIdle(); Thread.sleep(300) }
     }
 
-    @Test fun groupSitShowsSeekBarNotCountdown() {
+    @Test fun groupSitShowsSeekBarWithPositionAndLengthNoCountdown() {
         show(state(true))
         rule.onNode(seekBar).assertExists()
-        // Thời gian còn lại to, không kèm chữ: 2:00 - 0:30 = 1:30.
-        rule.onNodeWithText("1:30").assertExists()
+        // Dưới thanh kéo: đang phát tới 0:30 (trái), bài dài 2:00 (phải); không có bộ đếm còn lại 1:30 ở giữa.
+        rule.onNodeWithText("0:30").assertExists()
+        rule.onNodeWithText("2:00").assertExists()
+        rule.onNodeWithText("1:30").assertDoesNotExist()
         rule.onNodeWithText("còn", substring = true).assertDoesNotExist()
     }
 

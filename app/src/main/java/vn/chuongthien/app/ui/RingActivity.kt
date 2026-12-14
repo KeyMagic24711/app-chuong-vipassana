@@ -105,7 +105,7 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit, progress: () -> 
                 Spacer(Modifier.height(18.dp))
                 val p = prog
                 if (st?.groupSit == true && p != null && p.second > 0) {
-                    // Thiền chung: thanh tua kéo được (kiểu cũ), thời gian còn lại to bên dưới.
+                    // Thiền chung: thanh tua kéo được (kiểu cũ); dưới thanh: đang phát tới đâu (trái) và tổng thời gian bài (phải), không có bộ đếm giữa.
                     var drag by remember { mutableStateOf<Float?>(null) }
                     Slider(
                         value = drag ?: p.first.toFloat(), valueRange = 0f..p.second.toFloat(),
@@ -114,8 +114,10 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit, progress: () -> 
                         colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
                         modifier = Modifier.widthIn(max = 280.dp),
                     )
-                    val left = (p.second - (drag?.toInt() ?: p.first)).coerceAtLeast(0).toLong()
-                    Text(Lang.clock(left + 999), fontSize = 34.sp, color = pal.gold, letterSpacing = 1.sp)
+                    Row(Modifier.widthIn(max = 280.dp).fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(Lang.clock((drag?.toInt() ?: p.first).toLong()), fontSize = 14.sp, color = pal.ink2)
+                        Text(Lang.clock(p.second.toLong()), fontSize = 14.sp, color = pal.ink2)
+                    }
                 } else if (st != null && st.quick.isEmpty()) {
                     val left = when {
                         st.autoOffAt > tick -> st.autoOffAt - tick

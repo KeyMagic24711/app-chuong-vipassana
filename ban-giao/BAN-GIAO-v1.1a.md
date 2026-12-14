@@ -75,4 +75,6 @@ Sửa:
 
 Test mới: `LangTest` (3 test: chỉ hai ngôn ngữ, đổi "Theo máy" cũ ở Android 14 và Android 11), `ExtSummaryTest` (3 test).
 
+- **Màn chuông Thiền chung (có thanh kéo):** theo góp ý anh Việt, dưới thanh kéo hiện thời gian đang phát (trái) và tổng thời gian bài (phải), bỏ bộ đếm thời gian còn lại ở giữa. Test `RingUiTest.groupSitShowsSeekBarWithPositionAndLengthNoCountdown` kiểm tra 0:30 và 2:00 có, 1:30 không có.
+
 Mẫu giao diện chờ anh duyệt: màn chuông đang kêu, Cài đặt mở rộng, menu Ngôn ngữ.
