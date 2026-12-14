@@ -14,10 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,7 +31,6 @@ import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.alarm.Maint
 import vn.chuongthien.app.data.AppDb
-import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.BellOps
 import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.HistoryEntry
@@ -243,7 +238,7 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
                         Icon(
-                            if (it.ok) Icons.Filled.CheckCircle else Icons.Filled.Warning, null,
+                            if (it.ok) Ico.Check else Ico.Warn, null,
                             tint = if (it.ok) pal.ok else MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(end = 12.dp, top = 2.dp),
                         )
@@ -314,7 +309,7 @@ private fun BatteryCard(resume: Int) {
     Card(colors = CardDefaults.cardColors(containerColor = if (low) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainer)) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
             Icon(
-                if (low) Icons.Filled.Warning else Icons.Filled.CheckCircle, null,
+                if (low) Ico.Warn else Ico.Check, null,
                 tint = if (low) MaterialTheme.colorScheme.error else pal.ok,
                 modifier = Modifier.padding(end = 12.dp, top = 2.dp),
             )

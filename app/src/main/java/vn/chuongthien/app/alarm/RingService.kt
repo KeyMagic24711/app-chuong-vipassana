@@ -35,7 +35,6 @@ import vn.chuongthien.app.data.Ext
 import vn.chuongthien.app.data.Timeline
 import vn.chuongthien.app.data.HistoryEntry
 import vn.chuongthien.app.data.Prefs
-import vn.chuongthien.app.data.Ringtone
 import vn.chuongthien.app.dps
 import vn.chuongthien.app.ui.RingActivity
 import java.io.File

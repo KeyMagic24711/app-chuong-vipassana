@@ -183,7 +183,7 @@ fun TodayScreen(
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (viewing && main != null) {
+            if (viewing) {
                 item(key = "viewing") {
                     InfoCard(
                         tr("Đang xem ${Lang.dayName(viewNum)}. Chuông vẫn kêu theo ${Lang.dayName(main.num)} hôm nay.",

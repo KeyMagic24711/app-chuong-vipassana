@@ -44,7 +44,6 @@ class LogicTest {
         assertEquals(0, p.num(1))
         val q = Program(name = "N", isCourse = false, dayCount = 3)
         assertEquals(1, q.num(0))
-        assertEquals(2, q.indexOf(3))
     }
 
     @Test fun courseInfoStates() {

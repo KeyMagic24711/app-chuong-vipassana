@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- App phát hành ngoài Play Store; xin bỏ tối ưu pin là cần thiết để chuông kêu đúng giờ. -->
+    <issue id="BatteryLife" severity="ignore" />
+    <!-- Nhạc chuông có sẵn lưu trong dữ liệu theo tên (raw:bell_N), nên phải tìm theo tên. -->
+    <issue id="DiscouragedApi" severity="ignore" />
+    <!-- Bản mới hơn của các thư viện AndroidX cần compileSdk 36 / AGP 9; giữ bản hiện tại cho ổn định. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <!-- allowBackup=false là cố ý: app có sao lưu riêng; không cho Android tự sao lưu mật khẩu quản trị. -->
+    <issue id="DataExtractionRules" severity="ignore" />
+</lint>

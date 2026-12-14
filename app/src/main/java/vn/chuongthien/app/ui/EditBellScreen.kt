@@ -5,11 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -101,7 +96,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             TopBar(title, onBack = onDone) {
                 if (original != null) {
                     Box {
-                        IconButton(onClick = { showMenu = true }) { Icon(Icons.Filled.MoreVert, "Thêm thao tác") }
+                        IconButton(onClick = { showMenu = true }) { Icon(Ico.More, "Thêm thao tác") }
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                             DropdownMenuItem(text = { Text("Nhân bản") }, onClick = { showMenu = false; onDuplicate(target.bellId) })
                             DropdownMenuItem(text = { Text("Xóa") }, onClick = { showMenu = false; askDelete = true })
@@ -149,7 +144,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
             ) {
-                if (!previewing) Icon(Icons.Filled.PlayArrow, null)
+                if (!previewing) Icon(Ico.Play, null)
                 Spacer(Modifier.width(6.dp))
                 Text(if (previewing) "Dừng phát thử" else "Phát thử")
             }
@@ -224,7 +219,7 @@ fun RingtonePicker(ringtones: List<Ringtone>, selected: Long, label: String? = n
         OutlinedCard(Modifier.fillMaxWidth().clickable { open = true }) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(label ?: ringtones.firstOrNull { it.id == selected }?.let { "${it.name} · ${Timeline.length(it.durationMs)}" } ?: "Chọn nhạc chuông", Modifier.weight(1f))
-                Icon(Icons.Filled.ArrowDropDown, null)
+                Icon(Ico.Down, null)
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -435,14 +430,14 @@ private fun PartCard(
                     (if (single) "Danh sách nhạc" else "Phần ${pi + 1}") + " · " + if (p.rotate) "Đổi theo ngày" else "Một bài",
                     Modifier.weight(1f), fontWeight = FontWeight.Medium,
                 )
-                if (onRemove != null) IconButton(onClick = onRemove) { Icon(Icons.Filled.Close, "Xóa phần ${pi + 1}") }
+                if (onRemove != null) IconButton(onClick = onRemove) { Icon(Ico.X, "Xóa phần ${pi + 1}") }
             }
             var timingOpen by remember { mutableStateOf(false) }
             Box {
                 OutlinedCard(Modifier.fillMaxWidth().clickable { timingOpen = true }) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(timingLabel(pi, p), Modifier.weight(1f))
-                        Icon(Icons.Filled.ArrowDropDown, null)
+                        Icon(Ico.Down, null)
                     }
                 }
                 DropdownMenu(expanded = timingOpen, onDismissRequest = { timingOpen = false }) {
@@ -507,7 +502,7 @@ private fun ItemRow(
                     RingtonePicker(ringtones, id) { nid -> onChange(item.toMutableList().also { it[k] = nid }) }
                 }
                 if (item.size > 1) IconButton(onClick = { onChange(item.filterIndexed { i, _ -> i != k }) }) {
-                    Icon(Icons.Filled.Close, "Bỏ bài ${names[id] ?: ""}")
+                    Icon(Ico.X, "Bỏ bài ${names[id] ?: ""}")
                 }
             }
         }
