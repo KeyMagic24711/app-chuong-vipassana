@@ -215,6 +215,8 @@ class RingService : Service() {
                 startRing(bellId, at, day, title)
             }
             ACTION_PREVIEW -> {
+                // Chuông thật đang kêu thì bỏ qua nút nghe/phát thử, không để nó cắt ngang chuông thật.
+                if (active && !preview) return START_NOT_STICKY
                 val ids = intent.getLongArrayExtra(EXTRA_RINGTONE_IDS)?.toList()
                     ?: listOf(intent.getLongExtra(EXTRA_RINGTONE_ID, 0))
                 goForeground(tr("Phát thử", "Preview"), System.currentTimeMillis(), fullScreen = false)
@@ -552,7 +554,8 @@ class RingService : Service() {
             at = scheduledAt,
             output = outputLabel,
             preview = preview,
-            warning = details.lastOrNull { it.startsWith(tr("Mất kết nối", "Disconnected")) || it.startsWith(tr("Chưa nối", "Not connected")) },
+            // Khớp đúng đầu câu tiếng Anh ("Lost …", "Bluetooth or wired …"); trước đây so với chữ khác nên bản tiếng Anh không hiện cảnh báo.
+            warning = details.lastOrNull { it.startsWith(tr("Mất kết nối", "Lost ")) || it.startsWith(tr("Chưa nối", "Bluetooth or wired audio not")) },
             plan = planTitle,
             track = queue.getOrNull(pos)?.name.orEmpty(),
             startedAt = startedAt,
