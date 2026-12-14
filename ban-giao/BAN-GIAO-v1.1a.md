@@ -88,3 +88,4 @@ Mẫu giao diện (màn chuông đang kêu, Cài đặt mở rộng, menu Ngôn 
 - "+ Thêm phần" cao 40dp, chữ 15sp. "Hôm nay sẽ phát" chữ 13sp.
 - Test mới `ExtEditorUiTest`: đủ câu chữ của mẫu (Kiểu nhạc chuông, Các phần phát theo thứ tự, Bài tụng mở đầu · 12:30, Đổi theo ngày: Bài thiền 1–22, Phát lúc 18:00, Kết thúc lúc 19:00, + Thêm phần...).
 - Test máy ảo `previewFromSoundsPlaysInline`: chờ nút "Nghe thử" hiện ra rồi mới bấm (danh sách nhạc nạp chậm có lúc làm test lỗi, app không sai).
+- `Lang`: chỉ đặt ngôn ngữ cho app (LocaleManager) khi khác ngôn ngữ đang đặt, và không tự đặt lại khi người dùng xóa ngôn ngữ riêng của app trong Cài đặt máy (khi đó theo ngôn ngữ máy). Tránh màn hình vẽ lại liên tục; lần chạy unit test trước có 24 test treo vì việc này.
