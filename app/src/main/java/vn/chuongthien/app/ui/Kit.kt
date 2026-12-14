@@ -116,7 +116,7 @@ fun SmallPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 
 /** Nhãn nhỏ: Khóa thiền, Chế độ mặc định ([dark]), Chưa bật / Bị lỡ ([bad]), Đã kêu ([good]). */
 @Composable
-fun Badge(text: String, dark: Boolean = false, bad: Boolean = false, modifier: Modifier = Modifier, good: Boolean = false) {
+fun Badge(text: String, modifier: Modifier = Modifier, dark: Boolean = false, bad: Boolean = false, good: Boolean = false) {
     val bg = when { bad -> pal.dangerBg; good -> pal.okBg; dark -> pal.primary; else -> pal.chip }
     val fg = when { bad -> pal.danger; good -> pal.ok; dark -> pal.onPrimary; else -> pal.ink2 }
     Text(

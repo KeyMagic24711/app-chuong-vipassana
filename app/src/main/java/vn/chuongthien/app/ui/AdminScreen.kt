@@ -1,5 +1,8 @@
 package vn.chuongthien.app.ui
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -40,11 +43,15 @@ fun AdminScreen(onBack: () -> Unit) {
     var wake by remember { mutableIntStateOf(prefs.btWakeMs) }
     LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
 
-    PageScaffold(tr("Quản trị", "Admin"), onBack) {
-        InfoCard(tr("Lối vào ngầm: chạm 7 lần dòng Phiên bản ở cuối Cài đặt. Không hiện câu báo nào khi chạm, không cần mật khẩu.",
-            "Hidden entry: tap the version line at the bottom of Settings 7 times. No hint is shown and no password is needed."), icon = Ico.Info)
-        SectionLabel(tr("Mật khẩu quản trị hiện tại", "Current admin password"))
+    // Như mockup: nền trắng, khung be cho lời dẫn, các ô nhập viền nhạt, công tắc là dòng kẻ ngang (giải thích nằm sau nút ?).
+    PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {
         SoftCard {
+            Text(tr("Lối vào ngầm: chạm 7 lần dòng Phiên bản ở cuối Cài đặt. Không hiện câu báo nào khi chạm, không cần mật khẩu.",
+                "Hidden entry: tap the version line at the bottom of Settings 7 times. No hint is shown and no password is needed."),
+                Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = pal.ink2, fontSize = 13.sp)
+        }
+        SectionLabel(tr("Mật khẩu quản trị hiện tại", "Current admin password"))
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp, pal.line2, RoundedCornerShape(12.dp))) {
             Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     when {
@@ -58,8 +65,10 @@ fun AdminScreen(onBack: () -> Unit) {
             }
         }
         Muted(tr("Bấm Hiện để xem mật khẩu đang dùng, phòng khi quên.", "Tap Show to see the password in use, in case it is forgotten."), size = 12)
-        PwField(new1, { new1 = it; msg = null }, tr("Mật khẩu mới", "New password"))
-        PwField(new2, { new2 = it; msg = null }, tr("Nhập lại mật khẩu mới", "Repeat new password"))
+        FieldLabel(tr("Mật khẩu mới", "New password"))
+        PwField(new1, { new1 = it; msg = null }, null)
+        FieldLabel(tr("Nhập lại mật khẩu mới", "Repeat new password"))
+        PwField(new2, { new2 = it; msg = null }, null)
         msg?.let { (t, ok) -> Text(t, color = if (ok) pal.ok else pal.danger, fontSize = 14.sp) }
         PrimaryButton(tr("Lưu mật khẩu mới", "Save new password"), {
             when {
@@ -72,37 +81,40 @@ fun AdminScreen(onBack: () -> Unit) {
                 }
             }
         }, enabled = new1.isNotEmpty())
-        SectionLabel(tr("Công tắc", "Switches"))
-        SettingGroup(null) {
-            SettingRow(
-                Ico.Lock, tr("Hỏi mật khẩu quản trị", "Ask for the admin password"),
+        // Theo duyệt của anh Việt: công tắc Hỏi mật khẩu quản trị đứng riêng một mục, tách khỏi các công tắc khác.
+        SectionLabel(tr("Hỏi mật khẩu", "Password prompt"))
+        Column {
+            SwitchLine(
+                tr("Hỏi mật khẩu quản trị", "Ask for the admin password"),
                 sub = if (quick) tr("Không dùng được khi bật Sửa nhanh, vì Sửa nhanh đã bỏ qua việc hỏi mật khẩu. Tắt Sửa nhanh để chỉnh lại.",
                     "Unavailable while Quick edit is on, because Quick edit already skips the password.")
                 else null,
                 help = tr("Tắt thì các việc cần mật khẩu chỉ cần gõ chữ XAC NHAN để xác nhận lần 2.",
                     "When off, actions that need the password only ask to type XAC NHAN."),
-                trailing = { AppSwitch(ask && !quick, { ask = it; prefs.askPassword = it }, enabled = !quick) },
+                checked = ask && !quick, enabled = !quick, onChange = { ask = it; prefs.askPassword = it },
             )
-            SettingRow(
-                Ico.Edit, tr("Sửa nhanh khi khóa đang chạy", "Quick edit during a course"),
+        }
+        SectionLabel(tr("Công tắc", "Switches"))
+        Column {
+            SwitchLine(
+                tr("Sửa nhanh khi khóa đang chạy", "Quick edit during a course"),
                 help = tr("Bật: thêm, sửa, xóa chuông ở màn Hôm nay không cần mật khẩu, không xác nhận lần 2 và không hỏi lưu vào chương trình gốc. Thay đổi chỉ áp dụng cho khóa đang chạy, chương trình gốc giữ nguyên.",
                     "On: add, edit or delete bells from Today without the password or a second confirmation. Changes apply to the running course only; the original program stays the same."),
-                trailing = { AppSwitch(quick, { quick = it; prefs.quickEdit = it }) },
+                checked = quick, onChange = { quick = it; prefs.quickEdit = it },
             )
-            SettingRow(
-                Ico.Pause, tr("Hiện tính năng Tạm tắt chuông", "Show the Pause bells feature"),
+            SwitchLine(
+                tr("Hiện tính năng Tạm tắt chuông", "Show the Pause bells feature"),
                 help = tr("Tắt (mặc định): mục Tạm tắt chuông ẩn khỏi menu. Nếu đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.",
                     "Off (default): Pause bells is hidden from the menu. Turning this off while bells are paused resumes them at once."),
-                trailing = {
-                    AppSwitch(showPause, { on ->
-                        showPause = on
-                        pauseNote = null
-                        if (on) prefs.showPause = true
-                        else if (prefs.hidePause()) {
-                            Scheduler.rescheduleAsync(ctx, Scheduler.Mode.EDITED)
-                            pauseNote = tr("Đã hết tạm tắt: chuông kêu lại bình thường từ bây giờ.", "Pause ended: bells ring normally again from now.")
-                        }
-                    })
+                checked = showPause,
+                onChange = { on ->
+                    showPause = on
+                    pauseNote = null
+                    if (on) prefs.showPause = true
+                    else if (prefs.hidePause()) {
+                        Scheduler.rescheduleAsync(ctx, Scheduler.Mode.EDITED)
+                        pauseNote = tr("Đã hết tạm tắt: chuông kêu lại bình thường từ bây giờ.", "Pause ended: bells ring normally again from now.")
+                    }
                 },
             )
         }
@@ -121,15 +133,32 @@ fun AdminScreen(onBack: () -> Unit) {
         }
 
         SectionLabel(tr("Mật khẩu dùng khi", "The password is needed to"))
-        SoftCard {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf(
+        Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf(
                     tr("Dừng khóa đang chạy hoặc đổi sang khóa khác", "Stop the running course or switch to another"),
                     tr("Đổi ngày đang ở của khóa đang chạy", "Change the current day of the running course"),
                     tr("Sửa chương trình Khóa thiền", "Edit a course program"),
                     tr("Nhập file sao lưu đè lên dữ liệu hiện có", "Import a backup over the current data"),
-                ).forEach { Text("•  $it", color = pal.ink2, fontSize = 14.sp) }
-            }
+            ).forEach { Text("•  $it", color = pal.ink2, fontSize = 14.sp) }
         }
     }
+}
+
+@Composable
+private fun FieldLabel(t: String) = Text(t, Modifier.padding(start = 2.dp, top = 4.dp), color = pal.ink2, fontSize = 12.5.sp)
+
+/** Dòng công tắc kiểu mockup: tiêu đề (kèm nút ? giải thích), dòng trạng thái ngắn nếu có, công tắc bên phải, kẻ ngang bên dưới. */
+@Composable
+private fun SwitchLine(title: String, sub: String? = null, help: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                HelpButton(title, help)
+            }
+            if (sub != null) Muted(sub, size = 12)
+        }
+        AppSwitch(checked, onChange, enabled = enabled)
+    }
+    HorizontalDivider(color = pal.line)
 }

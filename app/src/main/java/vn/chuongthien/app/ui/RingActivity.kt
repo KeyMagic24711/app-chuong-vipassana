@@ -16,6 +16,9 @@ import androidx.compose.ui.semantics.semantics
 import vn.chuongthien.app.Lang
 import vn.chuongthien.app.tr
 import androidx.compose.material3.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,21 +83,21 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit) {
             kotlinx.coroutines.delay(250)
         }
     }
-    Surface(Modifier.fillMaxSize(), color = pal.bg) {
+    // Như mockup: nền trắng chuyển dần sang be, mọi thứ xếp gọn ở giữa, nút Dừng tròn vừa tay; Phát thử dùng đúng màn này.
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(pal.bg, pal.surface2)))) {
         Column(
-            Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 28.dp, vertical = 24.dp),
+            Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (st?.preview == true) Badge(tr("PHÁT THỬ · không ghi lịch sử", "PREVIEW · not logged"), dark = true)
             if (!st?.plan.isNullOrEmpty()) Muted(st!!.plan, size = 13)
-            Spacer(Modifier.height(16.dp))
-            DharmaWheel(Modifier.size(88.dp), pal.gold)
-            Spacer(Modifier.weight(0.4f))
-            Text(if (st != null) Scheduler.hhmm(st.at) else "", fontSize = 64.sp, fontWeight = FontWeight.Light, color = pal.title)
-            Box(Modifier.padding(vertical = 10.dp).width(56.dp).height(2.dp).background(pal.gold))
-            Text(st?.title.orEmpty(), fontSize = 26.sp, color = pal.title, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
-            if (!st?.track.isNullOrEmpty()) Muted("♪ " + st!!.track, size = 13)
+            Spacer(Modifier.height(24.dp))
+            DharmaWheel(Modifier.size(64.dp), pal.gold)
             Spacer(Modifier.height(20.dp))
+            Text(if (st != null) Scheduler.hhmm(st.at) else "", fontSize = 64.sp, fontWeight = FontWeight.Light, color = pal.title)
+            Box(Modifier.padding(vertical = 10.dp).width(48.dp).height(1.5.dp).background(pal.gold))
+            Text(st?.title.orEmpty(), fontSize = 22.sp, color = pal.title, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
+            if (!st?.track.isNullOrEmpty()) Muted("♪ " + st!!.track, size = 13)
+            Spacer(Modifier.height(18.dp))
             val p = prog
             if (st?.groupSit == true && p != null && p.second > 0) {
                 var drag by remember { mutableStateOf<Float?>(null) }
@@ -114,19 +117,19 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit) {
                     p != null && p.second > 0 -> (p.second - p.first).toLong()
                     else -> null
                 }
-                if (left != null) Text(Lang.clock(left + 999), fontSize = 44.sp, color = pal.gold, fontWeight = FontWeight.Medium)
+                if (left != null) Text(Lang.clock(left + 999), fontSize = 32.sp, color = pal.gold, fontWeight = FontWeight.Medium)
             } else if (st != null) Muted(st.quick, size = 16)
-            Spacer(Modifier.weight(0.6f))
+            Spacer(Modifier.height(24.dp))
             Box(
-                Modifier.size(176.dp).clip(CircleShape).background(pal.surface2).semantics { contentDescription = tr("Dừng chuông", "Stop bell") },
+                Modifier.size(136.dp).clip(CircleShape).background(pal.chip).semantics { contentDescription = tr("Dừng chuông", "Stop bell") },
                 contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(140.dp).clip(CircleShape).background(pal.primary).clickable(onClick = onStop), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(6.dp)).background(pal.onPrimary))
+                Box(Modifier.size(112.dp).clip(CircleShape).background(pal.primary).clickable(onClick = onStop), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(18.dp).clip(RoundedCornerShape(3.dp)).background(pal.onPrimary))
                 }
             }
             Text(tr("DỪNG CHUÔNG", "STOP BELL"), Modifier.padding(top = 14.dp), color = pal.title, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(24.dp))
             if (st != null && st.output.isNotEmpty()) Muted(tr("Đang phát qua ", "Playing through ") + st.output, size = 13)
             // Phát thử: hiện luồng và mức âm lượng thật để tự kiểm tra trên máy.
             if (st != null && st.preview && st.audio.isNotEmpty()) Muted(tr("Âm lượng ", "Volume ") + st.audio, size = 12)

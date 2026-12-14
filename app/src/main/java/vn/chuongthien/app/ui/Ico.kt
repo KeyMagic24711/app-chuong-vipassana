@@ -51,7 +51,6 @@ object Ico {
     val Hp by lazy { make("hp", "M4 15v-3a8 8 0 0 1 16 0v3 M4.5,14h1a1.5,1.5 0 0,1 1.5,1.5v3a1.5,1.5 0 0,1 -1.5,1.5h-1a1.5,1.5 0 0,1 -1.5,-1.5v-3a1.5,1.5 0 0,1 1.5,-1.5z M18.5,14h1a1.5,1.5 0 0,1 1.5,1.5v3a1.5,1.5 0 0,1 -1.5,1.5h-1a1.5,1.5 0 0,1 -1.5,-1.5v-3a1.5,1.5 0 0,1 1.5,-1.5z") }
     val Vol by lazy { make("vol", "M4 9v6h4l5 4V5L8 9z M16 8a6 6 0 0 1 0 8M18.5 5.5a9.5 9.5 0 0 1 0 13") }
     /** Loa nhỏ như mockup ở dòng "Ra loa…" của Hôm nay. */
-    val Speaker by lazy { make("speaker", "M4 9v6h4l5 4V5L8 9z M16 9a4 4 0 0 1 0 6") }
     val Lock by lazy { make("lock", "M7,11h10a2,2 0 0,1 2,2v5a2,2 0 0,1 -2,2h-10a2,2 0 0,1 -2,-2v-5a2,2 0 0,1 2,-2z M8 11V8a4 4 0 0 1 8 0v3") }
     val TextSize by lazy { make("textsize", "M4 7V5h11v2M9.5 5v14M7 19h5M14 12v-1.5h7V12M17.5 10.5V19M16 19h3") }
     val Globe by lazy { make("globe", "M3.5,12a8.5,8.5 0 1,0 17,0a8.5,8.5 0 1,0 -17,0 M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17") }

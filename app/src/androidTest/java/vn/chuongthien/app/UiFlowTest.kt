@@ -135,7 +135,7 @@ class UiFlowTest {
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
             waitText("Tên chuông")
             rule.onNodeWithText("Phát thử chuông này").performClick()
-            waitText("DỪNG CHUÔNG"); waitText("PHÁT THỬ")
+            waitText("DỪNG CHUÔNG")
             assertTrue(RingService.state.value?.preview == true)
             screencap("phat-thu-tu-sua-chuong")
             rule.onNodeWithContentDescription("Dừng chuông").performClick()

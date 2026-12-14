@@ -1,5 +1,6 @@
 package vn.chuongthien.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
@@ -269,6 +270,11 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     var pickProg by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
     var askPast by remember { mutableStateOf(false) }
+    var askLeave by remember { mutableStateOf(false) }
+    // Sửa lịch đã có mà đổi gì đó rồi bấm quay lại: hỏi trước khi bỏ thay đổi.
+    val dirty = run?.let { it.programId != programId || it.startDay != start || it.remind != remind } == true
+    val leave = { if (dirty) askLeave = true else onBack() }
+    BackHandler(enabled = dirty) { askLeave = true }
 
     fun save() = scope.launch {
         val r = run
@@ -279,7 +285,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     }
 
     // Nền trắng như mockup; màu be chỉ cho các ô chọn, khung thông tin và dòng công tắc.
-    PageScaffold(if (runId > 0) tr("Sửa lịch khóa thiền", "Edit course") else tr("Thêm lịch khóa thiền", "Add course"), onBack, bg = pal.bg) {
+    PageScaffold(if (runId > 0) tr("Sửa lịch khóa thiền", "Edit course") else tr("Thêm lịch khóa thiền", "Add course"), leave, bg = pal.bg) {
         if (!loaded) return@PageScaffold
         FieldTitle(tr("Chương trình chuông", "Bell program"))
         if (courses.isEmpty()) {
@@ -327,6 +333,11 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             courses.forEach { p -> RadioCard(p.id == sel, p.label, programSub(p, allBells.filter { it.programId == p.id })) { sel = p.id } }
         }
     }
+    if (askLeave) AppDialog(
+        tr("Bỏ thay đổi?", "Discard changes?"), { askLeave = false },
+        confirm = tr("Bỏ thay đổi", "Discard"), dismiss = tr("Ở lại sửa", "Keep editing"), danger = true,
+        onConfirm = { askLeave = false; onBack() },
+    ) { Muted(tr("Lịch khóa thiền chưa được lưu.", "The course has not been saved.")) }
     if (askPast && prog != null) {
         val n = Lang.dayName(prog.num((today - first).toInt()))
         AppDialog(
