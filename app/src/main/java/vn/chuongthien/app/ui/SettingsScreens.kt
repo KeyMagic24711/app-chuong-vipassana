@@ -4,7 +4,10 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -53,6 +56,7 @@ private fun pinningOn(ctx: android.content.Context): Boolean =
     try { Settings.System.getInt(ctx.contentResolver, "lock_to_app_enabled") == 1 } catch (_: Exception) { false }
 
 /** Cài đặt kiểu menu Android/Xiaomi: mỗi mục một dòng có biểu tượng, gom theo nhóm. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) -> Unit, open: (Sub) -> Unit) {
     val ctx = LocalContext.current
@@ -78,6 +82,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
                     value = volume, onValueChange = { volume = it }, valueRange = 10f..100f,
                     onValueChangeFinished = { prefs.volumePct = volume.toInt() },
                     colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
+                    thumb = { Box(Modifier.size(22.dp).clip(CircleShape).background(pal.primary)) },
                 )
                 Muted(tr("Kêu cả khi máy để im lặng · kéo để chỉnh", "Rings even in silent mode · drag to adjust"), size = 12)
             }

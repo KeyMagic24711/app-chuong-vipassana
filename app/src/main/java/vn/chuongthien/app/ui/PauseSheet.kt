@@ -90,7 +90,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) { Text(tr("Hủy", "Cancel"), color = pal.accent) }
                 Spacer(Modifier.width(8.dp))
-                PrimaryButton(tr("Tạm tắt", "Pause"), { chosen?.let { if (running) confirm = true else apply(it.until) } }, Modifier, enabled = chosen != null)
+                PrimaryButton(tr("Tạm tắt", "Pause"), { chosen?.let { if (running) confirm = true else apply(it.until) } }, enabled = chosen != null, fill = false)
             }
         }
     }
