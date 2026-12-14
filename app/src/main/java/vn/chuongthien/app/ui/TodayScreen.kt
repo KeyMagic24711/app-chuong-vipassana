@@ -249,7 +249,7 @@ fun TodayScreen(
                             Muted(tr("còn ", "in ") + Lang.duration(mins), size = 13)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Ico.Speaker, null, tint = pal.ink2, modifier = Modifier.size(14.dp))
+                            Icon(Ico.Spk, null, tint = pal.ink2, modifier = Modifier.size(14.dp))
                             Muted(" " + tr("Ra ", "To ") + outputText, size = 13)
                         }
                     }
