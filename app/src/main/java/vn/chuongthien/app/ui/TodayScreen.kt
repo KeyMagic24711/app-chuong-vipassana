@@ -248,7 +248,10 @@ fun TodayScreen(
                             val mins = ((nextToday.at - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
                             Muted(tr("còn ", "in ") + Lang.duration(mins), size = 13)
                         }
-                        Muted("🔈 " + tr("Ra ", "To ") + outputText, size = 13)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Ico.Speaker, null, tint = pal.ink2, modifier = Modifier.size(14.dp))
+                            Muted(" " + tr("Ra ", "To ") + outputText, size = 13)
+                        }
                     }
                 }
             }
@@ -279,14 +282,15 @@ fun TodayScreen(
                     )
                 }
             } else {
-                val list = bells.orEmpty()
+                // Không có chương trình nào chạy (vd. vừa Dừng khóa mà chưa đặt Chế độ mặc định): chỉ hiện trạng thái trống.
+                val list = if (main?.none == true) emptyList() else bells.orEmpty()
                 if (bells != null && list.isEmpty() && main?.none == false) item(key = "empty") {
                     Muted(tr("Ngày này chưa có chuông nào. Bấm nút + để thêm chuông.", "No bells on this day yet. Tap + to add one."),
                         Modifier.fillMaxWidth().padding(vertical = 32.dp))
                 }
                 var restShown = false
-                list.forEach { (b, d) ->
-                    if (d.run == null && main?.run != null && !restShown) {
+                list.forEachIndexed { idx, (b, d) ->
+                    if (d.run == null && idx > 0 && list[idx - 1].second.run != null && !restShown) {
                         restShown = true
                         item(key = "rest") { Muted(tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + d.program.label,
                             Modifier.fillMaxWidth().padding(vertical = 6.dp), size = 13) }

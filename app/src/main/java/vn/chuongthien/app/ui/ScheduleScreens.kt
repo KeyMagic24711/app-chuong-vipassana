@@ -207,7 +207,12 @@ fun StopRunDialog(i: Courses.Info, defName: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Dừng ${i.run.name}?", "Stop ${i.run.name}?")) },
-        text = { Text(tr("Các chuông còn lại của khóa sẽ không kêu nữa. App về Chế độ mặc định: $defName, từ chuông kế tiếp.", "The remaining bells of the course will not ring. The app returns to the default mode: $defName, from the next bell.")) },
+        text = {
+            Text(
+                if (defName.isNotEmpty()) tr("Các chuông còn lại của khóa sẽ không kêu nữa. App về Chế độ mặc định: $defName, từ chuông kế tiếp.", "The remaining bells of the course will not ring. The app returns to the default mode: $defName, from the next bell.")
+                else tr("Các chuông còn lại của khóa sẽ không kêu nữa. Chưa đặt Chế độ mặc định nên sau đó không có chuông nào.", "The remaining bells of the course will not ring. No default mode is set, so no bells will ring after that."),
+            )
+        },
         confirmButton = {
             Button(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
@@ -273,7 +278,8 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
         onBack()
     }
 
-    PageScaffold(if (runId > 0) tr("Sửa lịch khóa thiền", "Edit course") else tr("Thêm lịch khóa thiền", "Add course"), onBack) {
+    // Nền trắng như mockup; màu be chỉ cho các ô chọn, khung thông tin và dòng công tắc.
+    PageScaffold(if (runId > 0) tr("Sửa lịch khóa thiền", "Edit course") else tr("Thêm lịch khóa thiền", "Add course"), onBack, bg = pal.bg) {
         if (!loaded) return@PageScaffold
         FieldTitle(tr("Chương trình chuông", "Bell program"))
         if (courses.isEmpty()) {
@@ -302,7 +308,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                 "Once saved, nothing else to do: from 0:00 on %s the app rings the bells of %s by itself.").format(Courses.longDate(first), prog.label),
             icon = Ico.Info,
         )
-        SettingGroup(null) {
+        SettingGroup(null, bg = pal.card) {
             SettingRow(
                 Ico.Bell, tr("Nhắc trước khi khóa bắt đầu", "Remind before the course starts"),
                 sub = tr("1 ngày trước, lúc 20:00 · %s", "1 day before, at 20:00 · %s").format(Courses.longDate(first - 1)),

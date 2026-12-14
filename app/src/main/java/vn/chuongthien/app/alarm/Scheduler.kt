@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -44,7 +45,8 @@ object Scheduler {
     const val TEST_BELL_ID = -1L
     val TEST_NAME get() = tr("Thử chuông sau 2 phút", "Test a bell in 2 minutes")
 
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** Việc nền (hẹn lại chuông…): lỗi bất ngờ chỉ ghi log, không làm sập app; lần hẹn sau (mở app, khởi động máy, đổi giờ, chuông kêu) sẽ thử lại. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e -> android.util.Log.w("Scheduler", "Việc nền lỗi", e) })
     private val lock = Mutex()
 
     data class Next(

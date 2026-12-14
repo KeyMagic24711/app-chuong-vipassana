@@ -114,14 +114,14 @@ fun SmallPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     ) { Text(text, color = fg, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
 }
 
-/** Nhãn nhỏ: Khóa thiền, Chế độ mặc định ([dark]), Chưa bật ([bad]). */
+/** Nhãn nhỏ: Khóa thiền, Chế độ mặc định ([dark]), Chưa bật / Bị lỡ ([bad]), Đã kêu ([good]). */
 @Composable
-fun Badge(text: String, dark: Boolean = false, bad: Boolean = false) {
-    val bg = when { bad -> pal.dangerBg; dark -> pal.primary; else -> pal.chip }
-    val fg = when { bad -> pal.danger; dark -> pal.onPrimary; else -> pal.ink2 }
+fun Badge(text: String, dark: Boolean = false, bad: Boolean = false, modifier: Modifier = Modifier, good: Boolean = false) {
+    val bg = when { bad -> pal.dangerBg; good -> pal.okBg; dark -> pal.primary; else -> pal.chip }
+    val fg = when { bad -> pal.danger; good -> pal.ok; dark -> pal.onPrimary; else -> pal.ink2 }
     Text(
-        text, Modifier.clip(CircleShape).background(bg).padding(horizontal = 9.dp, vertical = 3.dp),
-        color = fg, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+        text, modifier.clip(CircleShape).background(bg).padding(horizontal = 9.dp, vertical = 3.dp),
+        color = fg, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
 }
 
@@ -161,11 +161,16 @@ fun Muted(text: String, modifier: Modifier = Modifier, size: Int = 14, color: Co
 
 /** Nút chính hình viên thuốc màu navy (tối: vàng đồng). */
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, fill: Boolean = true) {
+fun PrimaryButton(
+    text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, fill: Boolean = true,
+    /** Nút be chữ navy (nút phụ trong thẻ, như mockup Thử chuông sau 2 phút). */
+    soft: Boolean = false,
+) {
     Button(
         onClick = onClick, enabled = enabled, modifier = (if (fill) modifier.fillMaxWidth() else modifier).heightIn(min = 48.dp), shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (danger) pal.danger else pal.primary, contentColor = if (danger) Color.White else pal.onPrimary,
+            containerColor = when { danger -> pal.danger; soft -> pal.chip; else -> pal.primary },
+            contentColor = when { danger -> Color.White; soft -> pal.accent; else -> pal.onPrimary },
             disabledContainerColor = pal.line2, disabledContentColor = pal.ink3,
         ),
     ) { Text(text, fontWeight = FontWeight.Medium, fontSize = 15.sp) }
@@ -267,12 +272,12 @@ fun SettingRow(
     }
 }
 
-/** Nhóm các dòng trong khung trắng bo tròn. */
+/** Nhóm các dòng trong khung bo tròn, nền trắng (hoặc [bg]). */
 @Composable
-fun SettingGroup(title: String?, content: @Composable ColumnScope.() -> Unit) {
+fun SettingGroup(title: String?, bg: Color = pal.surface, content: @Composable ColumnScope.() -> Unit) {
     if (title != null) SectionLabel(title, Modifier.padding(start = 4.dp))
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface).border(1.dp, pal.line, RoundedCornerShape(16.dp)),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(bg).border(1.dp, pal.line, RoundedCornerShape(16.dp)),
         content = content,
     )
 }
