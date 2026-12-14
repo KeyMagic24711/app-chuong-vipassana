@@ -156,6 +156,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val ringtones by db.ringtones().observeAll().collectAsState(initial = emptyList())
     val ringing by RingService.state.collectAsState()
     val saver = rememberBellSaver()
+    val undo = LocalUndo.current
     val date = target.date?.let { LocalDate.ofEpochDay(it) }
 
     var loaded by remember(target) { mutableStateOf(false) }
@@ -210,12 +211,15 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     LaunchedEffect(programId, day) {
         val p = db.programs().get(programId)
         planText = p?.let { if (it.dayCount > 1) it.dayName(day) + " · " + it.label else it.label }.orEmpty()
-        // Sửa nhanh: sửa thẳng bản chạy của khóa (chỉ ngày này), chương trình gốc không đổi.
-        val src = p?.runOf?.let { db.programs().get(it) }
-        quickNote = if (p != null && src != null && date != null && Prefs(ctx).quickEdit)
-            tr("Chỉ đổi cho hôm nay, %s (%s). Chương trình gốc %s giữ nguyên.", "Changes today only, %s (%s). The original program %s stays the same.")
-                .format(p.dayName(day), Lang.shortDate(date), src.label)
-        else null
+        // Mở từ Hôm nay: chỉ đổi hôm nay (khóa đang chạy: chỉ khóa này), lịch gốc không đổi (xem TodayEdit).
+        val src = p?.runOf?.let { db.programs().get(it) } ?: p?.takeIf { !it.isCourse && !it.hidden }
+        quickNote = when {
+            p == null || src == null || date == null -> null
+            p.runOf != null && p.forDay == null -> tr("Chỉ đổi trong khóa đang chạy, %s. Lịch gốc %s giữ nguyên.", "Changes the running course only, %s. The original program %s stays the same.")
+                .format(p.dayName(day), src.label)
+            else -> tr("Chỉ đổi cho hôm nay (%s). Lịch gốc %s giữ nguyên.", "Changes today only (%s). The original program %s stays the same.")
+                .format(Lang.shortDate(date), src.label)
+        }
     }
 
     val title = when {
@@ -363,7 +367,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             confirmButton = {
                 TextButton(onClick = {
                     askDelete = false
-                    if (b != null) saver.launch(b, null, date, onDone)
+                    if (b != null) saver.launch(b, null, date, onDone, deleted = { undo.bellDeleted(ctx, it) })
                 }) { Text(tr("Xóa", "Delete"), color = pal.danger) }
             },
             dismissButton = { TextButton(onClick = { askDelete = false }) { Text(tr("Không xóa", "Keep")) } },

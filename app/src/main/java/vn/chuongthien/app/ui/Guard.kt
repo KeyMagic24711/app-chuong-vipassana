@@ -2,7 +2,6 @@ package vn.chuongthien.app.ui
 
 import android.content.Context
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,11 +18,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.Admin
+import vn.chuongthien.app.data.Lock
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.BellOps
 import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.data.TodayEdit
 import vn.chuongthien.app.tr
 import vn.chuongthien.app.data.Program
 import java.time.LocalDate
@@ -31,15 +33,19 @@ import java.time.LocalDate
 /* ---------- Mật khẩu quản trị ---------- */
 
 /**
- * Hỏi mật khẩu quản trị trước một việc. Đã mở khóa trong 10 phút, hoặc bật Sửa nhanh trong Quản trị, thì làm luôn.
- * Tắt "Hỏi mật khẩu quản trị" thì hộp thoại chỉ cần gõ chữ XAC NHAN.
+ * Hỏi trước một việc nếu việc đó được tích trong Quản trị › Thao tác cần mật khẩu (xem [Lock.ask]).
+ * Không tích thì làm luôn; tắt "Hỏi mật khẩu quản trị" thì chỉ cần gõ chữ XAC NHAN.
  */
 class Gate(private val ctx: Context) {
     var pending by mutableStateOf<Pair<String, () -> Unit>?>(null)
         private set
 
-    fun require(reason: String, action: () -> Unit) {
-        if (Admin.unlocked() || Prefs(ctx).quickEdit) action() else pending = reason to action
+    fun require(act: Act, reason: String, action: () -> Unit) = require(listOf(act), reason, action)
+
+    /** Hỏi nếu có ít nhất một việc trong [acts] được tích. */
+    fun require(acts: Collection<Act>, reason: String, action: () -> Unit) {
+        val p = Prefs(ctx)
+        if (Lock.ask(p.locked, acts, p.askPassword, Admin.unlocked()) == Lock.Ask.NONE) action() else pending = reason to action
     }
 
     fun clear() { pending = null }
@@ -62,12 +68,15 @@ fun GateDialog(gate: Gate) {
     PasswordDialog(reason, onDismiss = { gate.clear() }, onOk = { gate.clear(); action() })
 }
 
-/** Ô nhập mật khẩu. Máy chưa có mật khẩu (bản dựng không kèm mật khẩu mặc định) thì cho đặt mật khẩu mới. */
+/**
+ * Ô nhập mật khẩu. Máy chưa có mật khẩu (bản dựng không kèm mật khẩu mặc định) thì cho đặt mật khẩu mới.
+ * [always]: luôn hỏi mật khẩu thật (mở Quản trị), kể cả khi đã tắt "Hỏi mật khẩu quản trị".
+ */
 @Composable
-fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
+fun PasswordDialog(reason: String, onDismiss: () -> Unit, always: Boolean = false, onOk: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val typed = remember { !Admin.asks(ctx) }
+    val typed = remember { !always && !Admin.asks(ctx) }
     if (typed) {
         var word by remember { mutableStateOf("") }
         AppDialog(
@@ -102,7 +111,10 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
                 )
                 PwField(pw, { pw = it; error = null }, if (needSet) tr("Mật khẩu mới", "New password") else tr("Mật khẩu", "Password"))
                 if (needSet) PwField(pw2, { pw2 = it; error = null }, tr("Nhập lại mật khẩu", "Repeat password"))
-                if (!needSet) Muted(tr("Mở khóa sửa trong 10 phút, không phải nhập lại.", "Unlocks editing for 10 minutes."), size = 12)
+                if (!needSet) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Muted(tr("Mở khóa sửa trong 10 phút, không phải nhập lại.", "Unlocks editing for 10 minutes."), size = 12, modifier = Modifier.weight(1f))
+                    HelpButton(tr("Quên mật khẩu", "Forgotten password"), forgotHelp())
+                }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -128,6 +140,12 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
     )
 }
 
+/** Lời giải thích khi quên mật khẩu quản trị (không có lối tắt bỏ qua mật khẩu). */
+fun forgotHelp() = tr(
+    "Quên mật khẩu: hỏi người quản trị app. Nếu không ai nhớ: vào Cài đặt của Android › Ứng dụng › Chuông Thiền › Bộ nhớ › Xóa dữ liệu. App trở về như mới cài, mật khẩu về mật khẩu mặc định của bản cài (người phát hành app biết). Sau đó vào Cài đặt › Sao lưu và khôi phục, nhập lại file sao lưu gần nhất (dùng mật khẩu mặc định) để lấy lại chương trình, lịch khóa và cài đặt. File sao lưu không chứa mật khẩu.",
+    "Forgot the password: ask the app's administrator. If nobody remembers it: open Android Settings › Apps › Chuông Thiền › Storage › Clear data. The app returns to a fresh install and the password to the build's default password (known to whoever released the app). Then open Settings › Backup and restore and import the latest backup (using the default password) to get programs, courses and settings back. Backups do not contain the password.",
+)
+
 @Composable
 fun PwField(value: String, onChange: (String) -> Unit, label: String?) {
     OutlinedTextField(
@@ -151,89 +169,55 @@ fun Confirm2Dialog(title: String, line: String, note: String, confirm: String = 
     }
 }
 
-/** Hộp chọn một trong hai phạm vi. */
-@Composable
-fun ScopeDialog(
-    title: String,
-    options: List<Pair<String, String>>,
-    onDismiss: () -> Unit,
-    onPick: (Int) -> Unit,
-) {
-    var sel by remember { mutableIntStateOf(0) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                options.forEachIndexed { i, (head, sub) ->
-                    Row(
-                        Modifier.fillMaxWidth().selectable(selected = sel == i, onClick = { sel = i }).padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
-                        RadioButton(selected = sel == i, onClick = { sel = i })
-                        Column(Modifier.padding(start = 4.dp, top = 10.dp)) {
-                            Text(head, fontWeight = FontWeight.Medium)
-                            Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { Button(onClick = { onPick(sel) }) { Text(tr("Tiếp tục", "Continue")) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Hủy", "Cancel")) } },
-    )
-}
-
-/* ---------- Lưu chuông theo phạm vi ---------- */
+/* ---------- Lưu chuông ---------- */
 
 /**
- * Mọi thay đổi chuông (thêm, sửa, bật tắt, xóa) đi qua đây để hỏi đúng phạm vi:
- * khóa đang chạy hỏi riêng khóa hay cả chương trình gốc, Chế độ mặc định xem từ Hôm nay hỏi chỉ ngày đó hay mọi ngày,
- * chương trình khóa thiền gốc cần mật khẩu.
+ * Mọi thay đổi chuông (thêm, sửa, bật tắt, xóa) đi qua đây.
+ * Từ màn Hôm nay ([date] khác null): chỉ đổi hôm nay, không hỏi gì (xem [TodayEdit]); hỏi mật khẩu nếu tích "Sửa chuông của hôm nay".
+ * Từ màn chương trình: sửa thẳng chương trình, hỏi mật khẩu theo loại chương trình.
  */
 class BellSaver(private val ctx: Context, val gate: Gate, private val cs: CoroutineScope) {
-    /** old null là thêm, new null là xóa */
-    data class Job(val old: Bell?, val new: Bell?, val program: Program, val date: LocalDate?, val done: () -> Unit)
-
-    var scope by mutableStateOf<Job?>(null)
-    var confirm by mutableStateOf<Job?>(null)
-
-    suspend fun submit(old: Bell?, new: Bell?, date: LocalDate?, done: () -> Unit) {
+    suspend fun submit(old: Bell?, new: Bell?, date: LocalDate?, done: () -> Unit, deleted: (Bell) -> Unit = {}) {
         val pid = (new ?: old)?.programId ?: return
         val p = AppDb.get(ctx).programs().get(pid) ?: return
-        val job = Job(old, new, p, date, done)
-        when {
-            // Sửa nhanh: chỉ đổi khóa đang chạy, không hỏi lại, không lưu vào chương trình gốc.
-            p.runOf != null && Prefs(ctx).quickEdit -> { BellOps.direct(ctx, old, new); finish(job) }
-            p.runOf != null -> scope = job
-            p.isCourse -> gate.require(tr("Chương trình ${p.label} đã bật Khóa thiền nên cần mật khẩu để sửa.", "${p.label} is a course program, so editing needs the admin password.")) { run(job) { BellOps.direct(ctx, old, new) } }
-            else -> { BellOps.direct(ctx, old, new); finish(job) }
+        withContext(Dispatchers.Main) {
+            when {
+                // Bản riêng (khóa đang chạy, hoặc hôm nay của Chế độ mặc định đã sửa trước đó): ghi thẳng.
+                date != null && p.runOf != null -> gate.require(Act.TODAY_BELLS, todayReason()) { run(done, deleted) { BellOps.direct(ctx, old, new); old.takeIf { new == null } } }
+                // Chế độ mặc định, lần sửa đầu của hôm nay: tạo bản riêng của hôm nay rồi ghi vào đó.
+                date != null && !p.isCourse -> gate.require(Act.TODAY_BELLS, todayReason()) {
+                    run(done, deleted) {
+                        val (o, n) = TodayEdit.toToday(ctx, p, date.toEpochDay(), old, new)
+                        if (o != null || n != null) BellOps.direct(ctx, o, n)
+                        o.takeIf { new == null }
+                    }
+                }
+                else -> gate.require(
+                    Act.editProgram(p.isCourse),
+                    if (p.isCourse) tr("Chương trình Khóa thiền cần mật khẩu để sửa.", "Editing a course program needs the admin password.")
+                    else tr("Sửa chuông của chương trình cần mật khẩu quản trị.", "Editing a program's bells needs the admin password."),
+                ) { run(done, deleted) { BellOps.direct(ctx, old, new); old.takeIf { new == null } } }
+            }
         }
     }
 
-    fun run(job: Job, op: suspend () -> Unit) {
-        cs.launch { op(); finish(job) }
+    private fun todayReason() = tr("Sửa chuông của hôm nay cần mật khẩu quản trị.", "Changing today's bells needs the admin password.")
+
+    /** Chạy [op] (trả về dòng chuông vừa xóa, nếu là xóa), hẹn lại chuông, rồi báo [deleted] (để hiện Hoàn tác) và [done]. */
+    private fun run(done: () -> Unit, deleted: (Bell) -> Unit, op: suspend () -> Bell?) {
+        cs.launch {
+            val gone = op()
+            Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+            withContext(Dispatchers.Main) {
+                gone?.let(deleted)
+                done()
+            }
+        }
     }
 
     /** Gọi [submit] từ nơi không phải coroutine. */
-    fun launch(old: Bell?, new: Bell?, date: LocalDate?, done: () -> Unit = {}) {
-        cs.launch { submit(old, new, date, done) }
-    }
-
-    private suspend fun finish(job: Job) {
-        Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-        withContext(Dispatchers.Main) { job.done() }
-    }
-
-    fun verb(j: Job) = when {
-        j.new == null -> tr("Xóa", "Delete")
-        j.old == null -> tr("Thêm", "Add")
-        else -> tr("Lưu", "Save")
-    }
-
-    fun line(j: Job): String {
-        val b = j.new ?: j.old ?: return ""
-        return "${b.hhmm()} · ${b.name}"
+    fun launch(old: Bell?, new: Bell?, date: LocalDate?, done: () -> Unit = {}, deleted: (Bell) -> Unit = {}) {
+        cs.launch { submit(old, new, date, done, deleted) }
     }
 }
 
@@ -244,51 +228,6 @@ fun rememberBellSaver(gate: Gate = rememberGate()): BellSaver {
     return remember { BellSaver(ctx, gate, scope) }
 }
 
-/** Các hộp thoại của [BellSaver]; đặt một lần trong màn có dùng. */
+/** Hộp thoại của [BellSaver] (mật khẩu); đặt một lần trong màn có dùng. */
 @Composable
-fun BellSaverDialogs(s: BellSaver) {
-    val ctx = LocalContext.current
-    GateDialog(s.gate)
-    s.scope?.let { j ->
-        val b = j.new ?: j.old!!
-        val p = j.program
-        val origName = remember(p.runOf) { mutableStateOf("") }
-        LaunchedEffect(p.runOf) { origName.value = p.runOf?.let { AppDb.get(ctx).programs().get(it)?.label }.orEmpty() }
-        val dayName = p.dayName(b.day)
-        ScopeDialog(
-            title = tr("${s.verb(j)} chuông ${s.line(j)} cho", "${s.verb(j)} bell ${s.line(j)} for"),
-            options = listOf(
-                tr("Riêng khóa đang chạy", "Only the running course") to
-                    tr("$dayName. Chương trình gốc ${origName.value} không đổi.", "$dayName. The original program ${origName.value} stays the same."),
-                tr("Cả chương trình gốc", "Also the original program") to
-                    tr("$dayName của ${origName.value}. Các khóa sau dùng chương trình này cũng đổi theo. Cần mật khẩu.",
-                        "$dayName of ${origName.value}. Later courses using it change too. Needs the password."),
-            ),
-            onDismiss = { s.scope = null },
-        ) { i ->
-            s.scope = null
-            if (i == 0) s.confirm = j
-            else s.gate.require(tr("Sửa chương trình gốc ${origName.value} cần mật khẩu.", "Editing the original program needs the password.")) {
-                s.run(j) { BellOps.runAndOriginal(ctx, p, j.old, j.new) }
-            }
-        }
-    }
-    s.confirm?.let { j ->
-        val b = j.new ?: j.old!!
-        val what = when {
-            j.new == null -> tr("Xóa chuông khỏi khóa đang chạy?", "Delete the bell from the running course?")
-            j.old == null -> tr("Thêm chuông vào khóa đang chạy?", "Add the bell to the running course?")
-            else -> tr("Sửa chuông trong khóa đang chạy?", "Change the bell in the running course?")
-        }
-        Confirm2Dialog(
-            title = what,
-            line = s.line(j),
-            note = tr("${j.program.dayName(b.day)} của khóa. Khóa đang chạy nên mọi thay đổi cần xác nhận hai lần.",
-                "${j.program.dayName(b.day)} of the course. The course is running, so every change is confirmed twice."),
-            onBack = { s.confirm = null },
-        ) {
-            s.confirm = null
-            s.run(j) { BellOps.direct(ctx, j.old, j.new) }
-        }
-    }
-}
+fun BellSaverDialogs(s: BellSaver) = GateDialog(s.gate)

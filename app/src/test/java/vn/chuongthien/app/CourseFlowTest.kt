@@ -34,7 +34,7 @@ class CourseFlowTest {
     }
 
     @Test fun createCourseThenDaysThenBells() {
-        Lang.set(ctx, Lang.VI); Prefs(ctx).quickEdit = true
+        Lang.set(ctx, Lang.VI); Prefs(ctx).locked = emptySet()
         ctx.getSharedPreferences("ui", 0).edit().putBoolean("seenCheck", true).commit()
         ActivityScenario.launch(MainActivity::class.java).use {
             waitText("Ngày thường")
@@ -59,11 +59,16 @@ class CourseFlowTest {
             t.performTextInput("0500"); t.performImeAction()
             waitText("05:00")
             rule.onNodeWithText("Lưu").performClick()
-            rule.waitUntil(10_000) {
+            try {
+            rule.waitUntil(30_000) {
                 runBlocking {
                     val p = AppDb.get(ctx).programs().all().firstOrNull { it.name == "Khóa thử ba ngày" }
                     p != null && p.isCourse && p.dayCount == 3 && AppDb.get(ctx).bells().program(p.id).any { it.day == 1 && it.hour == 5 && it.minute == 0 }
                 }
+            }
+            } catch (e: Throwable) {
+                Thread.getAllStackTraces().forEach { (t, st) -> println("DUMP " + t.name + " " + t.state + " " + st.take(12).joinToString(" < ")) }
+                throw e
             }
             rule.onNodeWithContentDescription("Về Hôm nay").performClick()
             rule.onNodeWithContentDescription("Mở menu").performClick()

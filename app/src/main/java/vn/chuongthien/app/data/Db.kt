@@ -142,6 +142,10 @@ interface ProgramDao {
     @Query("SELECT * FROM program WHERE forDay IS NOT NULL")
     suspend fun overrides(): List<Program>
 
+    /** Bản riêng của ngày [day] (epochDay) cho Chế độ mặc định [src]. */
+    @Query("SELECT * FROM program WHERE forDay = :day AND runOf = :src LIMIT 1")
+    suspend fun overrideOf(src: Long, day: Long): Program?
+
     @Query("SELECT id FROM program")
     fun observeIds(): Flow<List<Long>>
 
@@ -270,6 +274,13 @@ interface HistoryDao {
 
     @Query("DELETE FROM history WHERE at < :before")
     suspend fun deleteBefore(before: Long)
+
+    @Query("SELECT MAX(id) FROM history")
+    suspend fun maxId(): Long?
+
+    /** Bỏ dòng "khóa kết thúc" ghi sau [after] (hoàn tác xóa khóa đang chạy). */
+    @Query("DELETE FROM history WHERE id > :after AND status = 'course'")
+    suspend fun deleteCourseLogsAfter(after: Long)
 }
 
 @Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 4, exportSchema = false)

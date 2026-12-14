@@ -1,5 +1,7 @@
 package vn.chuongthien.app
 
+import vn.chuongthien.app.data.Courses
+import vn.chuongthien.app.data.Seed
 import android.app.AlarmManager
 import android.content.pm.ActivityInfo
 import androidx.compose.ui.test.*
@@ -115,15 +117,24 @@ class UiFlowTest {
         }
     }
 
+    /** Thêm chuông ở Hôm nay: không hỏi gì, chỉ hôm nay có thêm chuông, lịch gốc giữ nguyên. */
     @Test fun addBellFromToday() {
-        launch().use {
-            waitText("Ngày thường")
-            val before = runBlocking { AppDb.get(ctx).bells().all().size }
-            rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
-            waitText("Tên chuông")
-            rule.onNodeWithText("Lưu").performClick()
-            rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().all().size == before + 1 } }
-            assertTrue(runBlocking { AppDb.get(ctx).bells().all().any { it.name.startsWith("Chuông ") } })
+        val db = AppDb.get(ctx)
+        val today = java.time.LocalDate.now()
+        try {
+            launch().use {
+                waitText("Ngày thường")
+                val todayBefore = runBlocking { Plan.allBellsOn(ctx, today).size }
+                val srcBefore = runBlocking { db.bells().program(Seed.DEFAULT_ID).size }
+                rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
+                waitText("Tên chuông")
+                rule.onNodeWithText("Lưu").performClick()
+                rule.waitUntil(10_000) { runBlocking { Plan.allBellsOn(ctx, today).size == todayBefore + 1 } }
+                assertEquals(srcBefore, runBlocking { db.bells().program(Seed.DEFAULT_ID).size })
+                waitText("Đã sửa riêng hôm nay")
+            }
+        } finally {
+            runBlocking { db.programs().overrides().forEach { Courses.dropProgram(db, it.id) } }
         }
     }
 
@@ -169,7 +180,7 @@ class UiFlowTest {
 
     /** Tạo khóa thiền đúng thứ tự: tạo chương trình → thêm ngày → chạm một ngày để thêm chuông → xếp lịch. */
     @Test fun createCourseAddDaysThenBellsThenSchedule() {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).quickEdit = true }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).locked = emptySet() }
         try {
             launch().use {
                 waitText("Ngày thường")
@@ -216,7 +227,7 @@ class UiFlowTest {
                 rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).runs().all().any { it.name == "Khóa thử ba ngày" } } }
             }
         } finally {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).quickEdit = false }
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).locked = vn.chuongthien.app.data.Act.DEFAULTS }
         }
     }
 
@@ -260,6 +271,7 @@ class UiFlowTest {
             waitText("03:47")
             rule.onNodeWithText("Lưu").performClick()
             rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().all().any { it.hour == 3 && it.minute == 47 } } }
+            runBlocking { AppDb.get(ctx).let { db -> db.programs().overrides().forEach { Courses.dropProgram(db, it.id) } } }
         }
     }
 

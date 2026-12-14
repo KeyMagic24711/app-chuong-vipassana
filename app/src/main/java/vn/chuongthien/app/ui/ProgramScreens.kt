@@ -1,5 +1,6 @@
 package vn.chuongthien.app.ui
 
+import vn.chuongthien.app.data.Undo
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +30,7 @@ import androidx.room.withTransaction
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Courses
@@ -273,9 +275,10 @@ private fun ProgramMenu(
     var askDelete by remember { mutableStateOf(false) }
     var askUnset by remember { mutableStateOf(false) }
     var delNote by remember { mutableStateOf("") }
+    val undo = LocalUndo.current
     val gate = rememberGate()
-    val reason = tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password.")
-    fun guarded(action: () -> Unit) = if (p.isCourse) gate.require(reason, action) else action()
+    val reason = programReason(p)
+    fun guarded(action: () -> Unit) = gate.require(Act.editProgram(p.isCourse), reason, action)
     /** Chương trình đang có trong Lịch khóa thiền thì không cho xóa hay bỏ Khóa thiền. */
     fun unlessScheduled(action: () -> Unit) {
         scope.launch {
@@ -292,30 +295,32 @@ private fun ProgramMenu(
         if (!p.isCourse) add(MenuItem(Ico.Star, if (isDefault) tr("Bỏ Chế độ mặc định", "Remove default mode") else tr("Đặt làm Chế độ mặc định", "Set as default mode"),
             sub = if (isDefault) null else tr("Chạy lặp mỗi ngày khi không có khóa nào", "Repeats every day when no course is on")) {
             pick {
-                if (isDefault) askUnset = true
-                else scope.launch {
-                    Plan.setDefault(ctx, p.id); onDefaultChanged(p.id)
-                    Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); onDismiss()
+                gate.require(Act.DEFAULT_MODE, defaultReason()) {
+                    if (isDefault) askUnset = true
+                    else scope.launch {
+                        Plan.setDefault(ctx, p.id); onDefaultChanged(p.id)
+                        Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); onDismiss()
+                    }
                 }
             }
         })
         add(MenuItem(Ico.Edit, tr("Đổi tên chương trình", "Rename program")) { pick { guarded { rename = true } } })
         add(MenuItem(Ico.Copy, tr("Nhân bản chương trình", "Duplicate program"),
-            sub = tr("Tạo bản sao để sửa thành chương trình khác", "Make a copy to edit into another program")) { pick { dup = true } })
+            sub = tr("Tạo bản sao để sửa thành chương trình khác", "Make a copy to edit into another program")) { pick { gate.require(Act.PROGRAM_EDIT, programReason(null)) { dup = true } } })
         add(MenuItem(Ico.Trash, tr("Xóa chương trình", "Delete program"), danger = true) {
-            pick { unlessScheduled { guarded { askDelete = true } } }
+            pick { unlessScheduled { gate.require(Act.PROGRAM_DELETE, tr("Xóa chương trình cần mật khẩu quản trị.", "Deleting a program needs the admin password.")) { askDelete = true } } }
         })
     }
     OptionsMenu(open, p.label, tr("Tùy chọn chương trình", "Program options"), items, onDismiss) {
         SettingRow(Ico.Cal, tr("Khóa thiền", "Course"),
-            sub = tr("Chạy theo Lịch khóa thiền; khi khóa đang chạy, mỗi thay đổi phải xác nhận 2 lần", "Runs from the course schedule; while it runs every change needs a second confirmation"),
+            sub = tr("Chạy theo Lịch khóa thiền; sửa chuông ở Hôm nay khi khóa đang chạy chỉ đổi khóa đó", "Runs from the course schedule; editing bells on Today during the course changes that course only"),
             trailing = {
                 AppSwitch(p.isCourse, { on ->
                     when {
                         on && isDefault -> info = tr("Chương trình này đang là Chế độ mặc định nên không đổi thành khóa thiền được. Bỏ Chế độ mặc định trước.",
                             "This program is the default mode, so it cannot become a course. Remove the default mode first.")
                         !on -> unlessScheduled { guarded { scope.launch { ProgramOps.setKind(ctx, p, false, p.groupSit) } } }
-                        else -> scope.launch { ProgramOps.setKind(ctx, p, true, false) }
+                        else -> guarded { scope.launch { ProgramOps.setKind(ctx, p, true, false) } }
                     }
                 })
             })
@@ -355,7 +360,16 @@ private fun ProgramMenu(
         AppDialog(tr("Xóa chương trình %s?", "Delete %s?").format(p.label), { askDelete = false; onDismiss() }, confirm = tr("Xóa chương trình", "Delete program"),
             dismiss = tr("Không xóa", "Keep"), danger = true, onConfirm = {
                 askDelete = false
-                scope.launch { ProgramOps.delete(ctx, p); if (isDefault) onDefaultChanged(0); onDismiss(); onDeleted() }
+                scope.launch {
+                    val snap = Undo.snapProgram(ctx, p)
+                    ProgramOps.delete(ctx, p)
+                    if (isDefault) onDefaultChanged(0)
+                    undo?.offer(UndoState.Item(tr("Đã xóa chương trình %s", "Program %s deleted").format(p.label), undo = {
+                        Undo.restoreProgram(ctx, snap)
+                        if (snap.wasDefault) onDefaultChanged(p.id)
+                    }))
+                    onDismiss(); onDeleted()
+                }
             }) {
             Muted(tr("Xóa luôn %d ngày và toàn bộ chuông trong chương trình. Không lấy lại được, trừ khi nhập lại file sao lưu.",
                 "Deletes its %d days and all bells. It cannot be undone except by importing a backup.").format(p.dayCount) +
@@ -371,8 +385,8 @@ private fun DayBells(
     onEdit: (Long) -> Unit, onDuplicate: (Long) -> Unit, onAdd: () -> Unit,
 ) {
     val gate = rememberGate()
-    val reason = tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password.")
-    fun guarded(action: () -> Unit) = if (p.isCourse) gate.require(reason, action) else action()
+    val reason = programReason(p)
+    fun guarded(action: () -> Unit) = gate.require(Act.editProgram(p.isCourse), reason, action)
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
@@ -499,8 +513,7 @@ fun ProgramScreen(
                         )
                         PrimaryButton(tr("Thêm ngày", "Add day"), {
                             val add = { scope.launch { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); tick++ }; Unit }
-                            if (p.isCourse) gate.require(tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password."), add)
-                            else add()
+                            gate.require(Act.editProgram(p.isCourse), programReason(p), add)
                         }, Modifier.fillMaxWidth())
                     }
                 }
@@ -534,8 +547,7 @@ fun ProgramScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlineButton(tr("Thêm ngày", "Add day"), {
                         val add = { scope.launch { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); tick++ }; Unit }
-                        if (p.isCourse) gate.require(tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password."), add)
-                        else add()
+                        gate.require(Act.editProgram(p.isCourse), programReason(p), add)
                     }, icon = Ico.Plus)
                 }
             }
@@ -588,8 +600,8 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
     val scope = rememberCoroutineScope()
     val gate = rememberGate()
     var open by remember { mutableStateOf(true) }
-    val reason = tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password.")
-    fun guarded(action: () -> Unit) = if (p.isCourse) gate.require(reason, action) else action()
+    val reason = programReason(p)
+    fun guarded(action: () -> Unit) = gate.require(Act.editProgram(p.isCourse), reason, action)
     fun act(op: suspend () -> Unit) { open = false; guarded { scope.launch { op(); onChanged(); onDismiss() } } }
     var rename by remember { mutableStateOf(false) }
     var copy by remember { mutableStateOf(false) }
@@ -602,7 +614,7 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
                 "This day becomes Day 0 (the opening day when scheduling); earlier days get negative numbers: Day -1, Day -2")) { act { ProgramOps.setStart(ctx, p, day) } })
         if (isDefault && !isToday) add(MenuItem(Ico.Flag, tr("Hôm nay chạy theo ngày này", "Run this day today"),
             sub = tr("Từ hôm nay chương trình chạy vòng tiếp từ %s", "From today the cycle continues from %s").format(name)) {
-            open = false; scope.launch { ProgramOps.runToday(ctx, p, day); onChanged(); onDismiss() }
+            open = false; gate.require(Act.DEFAULT_MODE, defaultReason()) { scope.launch { ProgramOps.runToday(ctx, p, day); onChanged(); onDismiss() } }
         })
         add(MenuItem(Ico.Plus, tr("Chèn ngày trước", "Insert day before"), sub = tr("Thêm một ngày trống trước %s; các ngày sau tự đánh số lại", "Adds an empty day before %s; later days are renumbered").format(name)) {
             act { ProgramOps.insertDay(ctx, p, day) }
@@ -654,6 +666,15 @@ fun TextDialog(title: String, label: String, initial: String, allowEmpty: Boolea
     }
 }
 
+/** Lý do hỏi mật khẩu khi sửa chương trình [p] (null: tạo hoặc nhân bản chương trình). */
+private fun programReason(p: Program?) = when {
+    p?.isCourse == true -> tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password.")
+    p == null -> tr("Tạo chương trình cần mật khẩu quản trị.", "Creating a program needs the admin password.")
+    else -> tr("Sửa chương trình cần mật khẩu quản trị.", "Editing a program needs the admin password.")
+}
+
+private fun defaultReason() = tr("Đổi Chế độ mặc định cần mật khẩu quản trị.", "Changing the default mode needs the admin password.")
+
 /** Màn "Tạo chương trình": chỉ có tên và hai ô tích Khóa thiền / Thiền chung. */
 @Composable
 fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
@@ -665,14 +686,18 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
     var groupSit by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
+    val gate = rememberGate()
     fun create() {
         if (name.isBlank()) { nameError = true; return }
         if (busy) return
-        busy = true
-        scope.launch { onCreated(ProgramOps.create(ctx, name.trim(), isCourse, groupSit)) }
+        gate.require(Act.PROGRAM_EDIT, programReason(null)) {
+            busy = true
+            scope.launch { onCreated(ProgramOps.create(ctx, name.trim(), isCourse, groupSit)) }
+        }
     }
 
     // Như mockup: nền trắng, nhãn trên ô tên, hai ô tích là hai thẻ riêng, giải thích trong khung be.
+    GateDialog(gate)
     PageScaffold(tr("Tạo chương trình", "New program"), onBack, bg = pal.bg) {
         Text(tr("Tên chương trình", "Program name"), Modifier.padding(start = 2.dp, top = 4.dp), color = pal.ink2, fontSize = 12.5.sp)
         OutlinedTextField(
@@ -693,13 +718,13 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
             isCourse -> tr("Khi tích \"Khóa thiền\":", "With \"Course\" ticked:") to listOf(
                 tr("Chương trình chạy theo ngày: Ngày 0 là ngày khai giảng, rồi Ngày 1, Ngày 2…", "The program runs by day: Day 0 is the opening day, then Day 1, Day 2…"),
                 tr("Chỉ chạy khi được xếp vào Lịch khóa thiền. Ngoài thời gian đó app dùng Chế độ mặc định.", "It runs only when put in the course schedule. Otherwise the app uses the default mode."),
-                tr("Sửa chương trình cần mật khẩu quản trị. Khi khóa đang chạy, mỗi thay đổi phải xác nhận 2 lần.", "Editing needs the admin password. While the course runs, every change needs a second confirmation."),
-                tr("Đổi ngày đang ở hoặc dừng khóa cũng cần mật khẩu.", "Changing the current day or stopping the course also needs the password."),
+                tr("Sửa chương trình cần mật khẩu quản trị (mặc định). Sửa chuông ở Hôm nay khi khóa đang chạy chỉ đổi khóa đó, chương trình giữ nguyên.", "Editing it needs the admin password (by default). Editing bells on Today during the course changes that course only; the program stays the same."),
+                tr("Đổi ngày đang ở hoặc dừng khóa cũng cần mật khẩu (mặc định).", "Changing the current day or stopping the course also needs the password (by default)."),
                 tr("Hết chuông cuối của ngày cuối, từ sáng hôm sau app tự về Chế độ mặc định.", "After the last bell of the last day, the app returns to the default mode the next morning."),
             )
             groupSit -> tr("Khi tích \"Thiền chung\":", "With \"Group sitting\" ticked:") to listOf(
                 tr("Đặt làm Chế độ mặc định được.", "It can be the default mode."),
-                tr("Thêm, sửa, xóa chuông không cần mật khẩu, không phải xác nhận 2 lần.", "Adding, editing or deleting bells needs no password or second confirmation."),
+                tr("Thêm, sửa, xóa chuông không cần mật khẩu (mặc định).", "Adding, editing or deleting bells needs no password (by default)."),
                 tr("Khi chuông kêu, màn hình có thanh chạy cho thấy nhạc đã phát tới đâu, kéo thanh để tua tới hoặc lùi như nghe nhạc.", "While a bell rings, a bar shows how far the sound has played; drag it to seek like a music player."),
             )
             else -> tr("Không tích ô nào:", "Neither ticked:") to listOf(

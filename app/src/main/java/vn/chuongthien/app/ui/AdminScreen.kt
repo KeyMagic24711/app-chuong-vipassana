@@ -1,5 +1,8 @@
 package vn.chuongthien.app.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import vn.chuongthien.app.data.Act
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -21,8 +24,8 @@ import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.tr
 
 /**
- * Quản trị (ẩn, chạm 7 lần dòng Phiên bản): xem và đặt mật khẩu, công tắc Hỏi mật khẩu quản trị và Sửa nhanh.
- * Bật Sửa nhanh thì app không hỏi mật khẩu nữa, nên công tắc Hỏi mật khẩu chuyển xám.
+ * Quản trị (ẩn, chạm 7 lần dòng Phiên bản): xem và đặt mật khẩu, Hỏi mật khẩu, Thao tác cần mật khẩu, các công tắc khác.
+ * Mở Quản trị luôn phải nhập mật khẩu (xem [AdminGate]). Mục "Thao tác cần mật khẩu" chọn việc nào phải hỏi.
  */
 @Composable
 fun AdminScreen(onBack: () -> Unit) {
@@ -35,7 +38,7 @@ fun AdminScreen(onBack: () -> Unit) {
     var new2 by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var ask by remember { mutableStateOf(prefs.askPassword) }
-    var quick by remember { mutableStateOf(prefs.quickEdit) }
+    var locked by remember { mutableStateOf(prefs.locked) }
     var showPause by remember { mutableStateOf(prefs.showPause) }
     var pauseNote by remember { mutableStateOf<String?>(null) }
     var extAlarm by remember { mutableStateOf(prefs.externalAlarm) }
@@ -46,8 +49,8 @@ fun AdminScreen(onBack: () -> Unit) {
     // Như mockup: nền trắng, khung be cho lời dẫn, các ô nhập viền nhạt, công tắc là dòng kẻ ngang (giải thích nằm sau nút ?).
     PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {
         SoftCard {
-            Text(tr("Lối vào ngầm: chạm 7 lần dòng Phiên bản ở cuối Cài đặt. Không hiện câu báo nào khi chạm, không cần mật khẩu.",
-                "Hidden entry: tap the version line at the bottom of Settings 7 times. No hint is shown and no password is needed."),
+            Text(tr("Lối vào ngầm: chạm 7 lần dòng Phiên bản ở cuối Cài đặt. Không hiện câu báo nào khi chạm; vào luôn phải nhập mật khẩu quản trị.",
+                "Hidden entry: tap the version line at the bottom of Settings 7 times. No hint is shown; entering always needs the admin password."),
                 Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = pal.ink2, fontSize = 13.sp)
         }
         SectionLabel(tr("Mật khẩu quản trị hiện tại", "Current admin password"))
@@ -64,7 +67,10 @@ fun AdminScreen(onBack: () -> Unit) {
                 if (current != null) SmallPill(if (show) tr("Ẩn", "Hide") else tr("Hiện", "Show"), { show = !show }, bg = pal.chip, fg = pal.accent)
             }
         }
-        Muted(tr("Bấm Hiện để xem mật khẩu đang dùng, phòng khi quên.", "Tap Show to see the password in use, in case it is forgotten."), size = 12)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Muted(tr("Bấm Hiện để xem mật khẩu đang dùng.", "Tap Show to see the password in use."), Modifier.weight(1f), size = 12)
+            HelpButton(tr("Quên mật khẩu", "Forgotten password"), forgotHelp())
+        }
         FieldLabel(tr("Mật khẩu mới", "New password"))
         PwField(new1, { new1 = it; msg = null }, null)
         FieldLabel(tr("Nhập lại mật khẩu mới", "Repeat new password"))
@@ -86,22 +92,33 @@ fun AdminScreen(onBack: () -> Unit) {
         Column {
             SwitchLine(
                 tr("Hỏi mật khẩu quản trị", "Ask for the admin password"),
-                sub = if (quick) tr("Không dùng được khi bật Sửa nhanh, vì Sửa nhanh đã bỏ qua việc hỏi mật khẩu. Tắt Sửa nhanh để chỉnh lại.",
-                    "Unavailable while Quick edit is on, because Quick edit already skips the password.")
-                else null,
-                help = tr("Tắt thì các việc cần mật khẩu chỉ cần gõ chữ XAC NHAN để xác nhận lần 2.",
-                    "When off, actions that need the password only ask to type XAC NHAN."),
-                checked = ask && !quick, enabled = !quick, onChange = { ask = it; prefs.askPassword = it },
+                help = tr("Bật (mặc định): các việc được tích ở mục Thao tác cần mật khẩu phải nhập mật khẩu; nhập đúng một lần thì 10 phút sau không hỏi lại. Tắt: các việc đó chỉ cần gõ chữ XAC NHAN, danh sách tích vẫn giữ nguyên để bật lại là dùng ngay. Dù bật hay tắt, mở Quản trị luôn cần mật khẩu.",
+                    "On (default): actions ticked under Actions that need the password ask for it; after one correct entry it is not asked again for 10 minutes. Off: those actions only ask to type XAC NHAN, and the ticks are kept for when you turn it back on. Either way, opening Admin always needs the password."),
+                checked = ask, onChange = { ask = it; prefs.askPassword = it },
             )
+        }
+        SectionLabel(tr("Thao tác cần mật khẩu", "Actions that need the password"), help = tr(
+            "Tích: việc đó phải nhập mật khẩu quản trị. Bỏ tích: làm ngay, không hỏi (các hộp hỏi lại như Xóa? vẫn còn). Mặc định tích sẵn các việc xóa, việc đổi khóa thiền, Chế độ mặc định, đưa thay đổi vào lịch gốc và nhập sao lưu. Mở Quản trị, đổi danh sách này và đổi mật khẩu luôn cần mật khẩu. Danh sách nằm trong file sao lưu.",
+            "Ticked: the action needs the admin password. Unticked: it runs at once without asking (confirmations such as Delete? remain). Ticked by default: deleting, changing courses, the default mode, saving to the original program and importing backups. Opening Admin, changing this list and changing the password always need the password. The list is included in backups."))
+        if (!ask) Muted(tr("Đang tắt Hỏi mật khẩu: các việc được tích chỉ cần gõ XAC NHAN.", "Password prompt is off: ticked actions only ask to type XAC NHAN."), size = 12)
+        ActGroups.forEach { (g, title, help) ->
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                HelpButton(title, help)
+            }
+            Act.entries.filter { it.group == g }.forEach { a ->
+                val (t, h) = actText(a)
+                CheckLine(t, h, a in locked) { on ->
+                    locked = if (on) locked + a else locked - a
+                    prefs.locked = locked
+                }
+            }
+        }
+        TextButton(onClick = { locked = Act.DEFAULTS; prefs.locked = locked }, enabled = locked != Act.DEFAULTS) {
+            Text(tr("Về mặc định", "Reset to defaults"))
         }
         SectionLabel(tr("Công tắc", "Switches"))
         Column {
-            SwitchLine(
-                tr("Sửa nhanh khi khóa đang chạy", "Quick edit during a course"),
-                help = tr("Bật: thêm, sửa, xóa chuông ở màn Hôm nay không cần mật khẩu, không xác nhận lần 2 và không hỏi lưu vào chương trình gốc. Thay đổi chỉ áp dụng cho khóa đang chạy, chương trình gốc giữ nguyên.",
-                    "On: add, edit or delete bells from Today without the password or a second confirmation. Changes apply to the running course only; the original program stays the same."),
-                checked = quick, onChange = { quick = it; prefs.quickEdit = it },
-            )
             SwitchLine(
                 tr("Hiện tính năng Tạm tắt chuông", "Show the Pause bells feature"),
                 help = tr("Tắt (mặc định): mục Tạm tắt chuông ẩn khỏi menu. Nếu đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.",
@@ -131,16 +148,6 @@ fun AdminScreen(onBack: () -> Unit) {
         Segmented(listOf(tr("Tắt", "Off"), tr("0,5 giây", "0.5 s"), tr("1 giây", "1 s"), tr("2 giây", "2 s")), wakeSteps.indexOf(wake).coerceAtLeast(0)) {
             wake = wakeSteps[it]; prefs.btWakeMs = wake
         }
-
-        SectionLabel(tr("Mật khẩu dùng khi", "The password is needed to"))
-        Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf(
-                    tr("Dừng khóa đang chạy hoặc đổi sang khóa khác", "Stop the running course or switch to another"),
-                    tr("Đổi ngày đang ở của khóa đang chạy", "Change the current day of the running course"),
-                    tr("Sửa chương trình Khóa thiền", "Edit a course program"),
-                    tr("Nhập file sao lưu đè lên dữ liệu hiện có", "Import a backup over the current data"),
-            ).forEach { Text("•  $it", color = pal.ink2, fontSize = 14.sp) }
-        }
     }
 }
 
@@ -161,4 +168,95 @@ private fun SwitchLine(title: String, sub: String? = null, help: String, checked
         AppSwitch(checked, onChange, enabled = enabled)
     }
     HorizontalDivider(color = pal.line)
+}
+
+/** Dòng ô tích: tên việc, nút ? giải thích, ô tích bên phải. */
+@Composable
+private fun CheckLine(title: String, help: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(checked, role = Role.Checkbox, onValueChange = onChange).padding(start = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, Modifier.weight(1f), color = pal.ink, fontSize = 14.5.sp)
+        HelpButton(title, help)
+        Checkbox(checked, null, colors = CheckboxDefaults.colors(checkedColor = pal.primary))
+    }
+    HorizontalDivider(color = pal.line)
+}
+
+/** Các nhóm của mục Thao tác cần mật khẩu: số nhóm, tên, giải thích. */
+private val ActGroups get() = listOf(
+    Triple(0, tr("Hôm nay", "Today"), tr("Các việc làm ở màn Hôm nay: sửa chuông của riêng hôm nay, đưa hôm nay vào lịch gốc, tạm tắt chuông.",
+        "Actions on the Today screen: changing today's bells, saving today to the original program, pausing bells.")),
+    Triple(1, tr("Lịch khóa thiền", "Course schedule"), tr("Xếp lịch, sửa, xóa, dừng khóa thiền và đổi ngày đang ở của khóa đang chạy.",
+        "Scheduling, editing, deleting and stopping courses, and changing the current day of the running course.")),
+    Triple(2, tr("Chương trình chuông", "Bell programs"), tr("Chế độ mặc định, tạo, sửa, xóa chương trình (gồm ngày và chuông của chương trình).",
+        "The default mode; creating, editing and deleting programs (including their days and bells).")),
+    Triple(3, tr("Nhạc chuông", "Bell sounds"), tr("Nhạc chuông do người dùng thêm. Nhạc có sẵn không sửa, không xóa được.",
+        "Sounds added by users. Built-in sounds cannot be edited or deleted.")),
+    Triple(4, tr("Cài đặt và dữ liệu", "Settings and data"), tr("Âm lượng, loa phát và việc nhập dữ liệu từ file sao lưu.",
+        "Volume, output and importing data from a backup.")),
+)
+
+/** Tên và lời giải thích của từng việc (song ngữ). */
+private fun actText(a: Act): Pair<String, String> = when (a) {
+    Act.TODAY_BELLS -> tr("Sửa chuông của hôm nay", "Change today's bells") to tr(
+        "Thêm, sửa, bật tắt, xóa chuông ở màn Hôm nay và Khôi phục ngày này theo lịch gốc. Các thay đổi này chỉ áp dụng cho hôm nay (khi có khóa: chỉ cho khóa đang chạy), lịch gốc giữ nguyên. Mặc định không tích để người hướng dẫn chỉnh nhanh trong ngày.",
+        "Adding, editing, switching or deleting bells on Today, and Restore this day from the original program. These change today only (during a course: only the running course); the original program stays the same. Unticked by default so the day can be adjusted quickly.")
+    Act.TODAY_TO_SOURCE -> tr("Cập nhật ngày này vào lịch gốc", "Save this day to the original program") to tr(
+        "Nút ⋮ › Cập nhật ngày này vào lịch gốc ở Hôm nay: chép cả ngày hôm nay thay cho ngày đó của chương trình gốc, nên mọi ngày/khóa sau dùng chương trình đó đều đổi theo. Mặc định tích.",
+        "Today › ⋮ › Save this day to the original program: copies the whole of today over that day of the original program, so every later day or course using it changes. Ticked by default.")
+    Act.PAUSE -> tr("Tạm tắt chuông và bật lại", "Pause and resume bells") to tr(
+        "Tạm tắt chuông (khi đã hiện tính năng này) và nút Bật lại ở Hôm nay. Trong lúc tạm tắt không chuông nào kêu.",
+        "Pausing bells (when the feature is shown) and the Resume button on Today. No bell rings while paused.")
+    Act.COURSE_SCHEDULE -> tr("Xếp lịch, sửa lịch, bắt đầu khóa", "Schedule, edit or start a course") to tr(
+        "Thêm hoặc sửa lịch khóa thiền và Bắt đầu khóa ngay. Đổi lịch làm khóa chạy vào ngày khác và tạm dừng Chế độ mặc định những ngày đó. Mặc định tích.",
+        "Adding or editing a course in the schedule, and Start a course now. It decides on which days the course runs instead of the default mode. Ticked by default.")
+    Act.COURSE_STOP -> tr("Dừng khóa đang chạy", "Stop the running course") to tr(
+        "Các chuông còn lại của khóa không kêu nữa, app về Chế độ mặc định ngay. Mặc định tích.",
+        "The rest of the course's bells will not ring; the app returns to the default mode at once. Ticked by default.")
+    Act.COURSE_DELETE -> tr("Xóa lịch khóa thiền", "Delete a course") to tr(
+        "Xóa một khóa khỏi Lịch khóa thiền (kể cả khóa đang chạy). Không lấy lại được trừ khi nhập file sao lưu. Mặc định tích.",
+        "Removes a course from the schedule (including a running one). It cannot be undone except from a backup. Ticked by default.")
+    Act.COURSE_DAY -> tr("Đổi ngày đang ở của khóa", "Change the course's current day") to tr(
+        "Từ hôm nay chuông chạy theo ngày khác của khóa và ngày kết thúc khóa dời theo. Mặc định tích.",
+        "From today bells follow another day of the course, and the end date moves accordingly. Ticked by default.")
+    Act.DEFAULT_MODE -> tr("Đặt, đổi, bỏ Chế độ mặc định", "Set, change or remove the default mode") to tr(
+        "Chế độ mặc định là chương trình kêu mỗi ngày khi không có khóa. Gồm cả Hôm nay chạy theo ngày này (đổi ngày của chương trình chạy vòng). Mặc định tích.",
+        "The default mode is the program that rings every day when no course runs. Includes Run this day today (moving a repeating program's day). Ticked by default.")
+    Act.COURSE_PROGRAM -> tr("Sửa chương trình Khóa thiền", "Edit a course program") to tr(
+        "Đổi tên, thêm, chèn, xóa ngày, thêm, sửa, xóa chuông, đổi ngày bắt đầu và tùy chọn của chương trình có tích Khóa thiền. Mọi khóa sau dùng chương trình đó đều đổi theo. Mặc định tích.",
+        "Renaming, adding, inserting or deleting days, editing bells, the opening day and options of a course program. Every later course using it changes. Ticked by default.")
+    Act.PROGRAM_EDIT -> tr("Tạo, sửa chương trình thường", "Create or edit regular programs") to tr(
+        "Tạo, nhân bản chương trình; sửa ngày, chuông, tên của chương trình không phải Khóa thiền (kể cả Chế độ mặc định, sửa từ màn Chương trình chuông). Mặc định không tích.",
+        "Creating or duplicating programs; editing days, bells and names of non-course programs (including the default mode, edited from Bell programs). Unticked by default.")
+    Act.PROGRAM_DELETE -> tr("Xóa chương trình", "Delete a program") to tr(
+        "Xóa cả chương trình cùng mọi ngày và chuông. Chương trình đang có trong Lịch khóa thiền thì app vẫn chặn không cho xóa. Mặc định tích.",
+        "Deletes a whole program with its days and bells. Programs in the course schedule still cannot be deleted. Ticked by default.")
+    Act.RINGTONE_EDIT -> tr("Thêm, sửa nhạc chuông", "Add or edit sounds") to tr(
+        "Thêm nhạc chuông mới, đổi tên, chọn file khác cho nhạc đã thêm. Chuông đang dùng nhạc đó sẽ kêu bằng file mới. Mặc định không tích.",
+        "Adding sounds, renaming them or choosing another file. Bells using that sound will play the new file. Unticked by default.")
+    Act.RINGTONE_DELETE -> tr("Xóa nhạc chuông", "Delete a sound") to tr(
+        "Xóa nhạc đã thêm; chuông đang dùng nhạc đó chuyển sang 1 tiếng chuông. Mặc định tích.",
+        "Deletes an added sound; bells using it switch to 1 bell strike. Ticked by default.")
+    Act.SOUND -> tr("Âm lượng và loa phát", "Volume and output") to tr(
+        "Thanh Âm lượng chuông và công tắc Tắt loa ngoài (chỉ phát qua tai nghe/loa Bluetooth). Đặt sai có thể làm chuông quá nhỏ hoặc không nghe ở phòng thiền. Mặc định không tích.",
+        "The Bell volume slider and Mute phone speaker (play only on headphones/Bluetooth). A wrong setting can make bells too quiet or inaudible in the hall. Unticked by default.")
+    Act.BACKUP_RESTORE -> tr("Nhập file sao lưu", "Import a backup") to tr(
+        "Nhập file sao lưu hoặc khôi phục bản tự sao lưu: thay toàn bộ chương trình, lịch khóa, nhạc chuông và cài đặt hiện có. Mặc định tích.",
+        "Importing a backup file or restoring an automatic backup: replaces all programs, courses, sounds and settings. Ticked by default.")
+}
+
+/**
+ * Cửa vào Quản trị: luôn hỏi mật khẩu thật (kể cả khi tắt Hỏi mật khẩu, kể cả vừa mở khóa 10 phút).
+ * Nằm ngay trong màn nên quay lại app sau khi Android thu hồi bộ nhớ cũng phải nhập lại.
+ */
+@Composable
+fun AdminGate(onBack: () -> Unit, content: @Composable () -> Unit) {
+    var ok by remember { mutableStateOf(false) }
+    if (ok) content()
+    else {
+        PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {}
+        PasswordDialog(tr("Mở Quản trị cần mật khẩu quản trị.", "Opening Admin needs the admin password."), onDismiss = onBack, always = true) { ok = true }
+    }
 }

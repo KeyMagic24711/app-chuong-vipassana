@@ -1,5 +1,6 @@
 package vn.chuongthien.app
 
+import vn.chuongthien.app.data.Undo
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -12,6 +13,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Lang.load(this)
+        Undo.clean(this)
         createChannels(this)
         val app = this
         Scheduler.scope.launch {

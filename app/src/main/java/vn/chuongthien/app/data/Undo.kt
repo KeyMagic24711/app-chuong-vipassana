@@ -1,0 +1,90 @@
+package vn.chuongthien.app.data
+
+import android.content.Context
+import androidx.room.withTransaction
+import vn.chuongthien.app.alarm.RingService
+import java.io.File
+
+/**
+ * Hoàn tác việc xóa (thanh "Đã xóa … · Hoàn tác" khoảng 5 giây).
+ * Xóa làm thật ngay (chuông bị hủy hẹn ngay); trước khi xóa chụp lại đúng các dòng sẽ mất, Hoàn tác chèn lại y như cũ
+ * (cùng id, cùng chương trình, ngày, liên kết) rồi hẹn lại chuông. Không bấm Hoàn tác thì xóa là xong.
+ */
+object Undo {
+    /** Chuông đã xóa: chèn lại đúng dòng cũ. */
+    suspend fun restoreBell(ctx: Context, b: Bell) {
+        AppDb.get(ctx).bells().insert(b)
+    }
+
+    data class ProgramSnap(val program: Program, val bells: List<Bell>, val wasDefault: Boolean, val anchor: Long)
+
+    suspend fun snapProgram(ctx: Context, p: Program): ProgramSnap {
+        val db = AppDb.get(ctx)
+        val prefs = Prefs(ctx)
+        return ProgramSnap(db.programs().get(p.id) ?: p, db.bells().program(p.id), prefs.defaultProgramId == p.id, prefs.defaultAnchor)
+    }
+
+    suspend fun restoreProgram(ctx: Context, s: ProgramSnap) {
+        val db = AppDb.get(ctx)
+        db.withTransaction {
+            db.programs().insert(s.program)
+            db.bells().insertAll(s.bells)
+        }
+        if (s.wasDefault) {
+            val prefs = Prefs(ctx)
+            prefs.defaultProgramId = s.program.id
+            prefs.defaultAnchor = s.anchor
+        }
+    }
+
+    data class RunSnap(val run: CourseRun, val copy: Program?, val copyBells: List<Bell>, val lastLog: Long)
+
+    suspend fun snapRun(ctx: Context, r: CourseRun): RunSnap {
+        val db = AppDb.get(ctx)
+        val run = db.runs().get(r.id) ?: r
+        val copy = run.copyId.takeIf { it > 0 }?.let { db.programs().get(it) }
+        return RunSnap(run, copy, copy?.let { db.bells().program(it.id) }.orEmpty(), db.history().maxId() ?: 0)
+    }
+
+    /** Khóa đang chạy bị xóa rồi hoàn tác: chạy tiếp đúng như trước (cả bản chạy riêng đã sửa), bỏ dòng Lịch sử "đã xóa". */
+    suspend fun restoreRun(ctx: Context, s: RunSnap) {
+        val db = AppDb.get(ctx)
+        db.withTransaction {
+            s.copy?.let { db.programs().insert(it); db.bells().insertAll(s.copyBells) }
+            db.runs().insert(s.run)
+            db.history().deleteCourseLogsAfter(s.lastLog)
+        }
+    }
+
+    data class SoundSnap(val sound: Ringtone, val bells: List<Bell>, val kept: File?)
+
+    /** Xóa nhạc đã thêm nhưng giữ file trong thư mục tạm để còn hoàn tác; [commitSound] xóa hẳn. */
+    suspend fun deleteSound(ctx: Context, r: Ringtone): SoundSnap? {
+        if (r.builtIn) return null
+        val db = AppDb.get(ctx)
+        val bells = db.bells().all().filter { it.ringtoneId == r.id || it.parts != null }
+        val kept = BellOps.musicFile(ctx, r)?.takeIf { it.exists() }?.let { f ->
+            File(ctx.cacheDir, "undo").apply { mkdirs() }.resolve(f.name).also { f.renameTo(it) }
+        }
+        BellOps.deleteRingtone(ctx, r)
+        return SoundSnap(r, bells, kept)
+    }
+
+    suspend fun restoreSound(ctx: Context, s: SoundSnap) {
+        val db = AppDb.get(ctx)
+        s.kept?.let { f -> BellOps.musicFile(ctx, s.sound)?.let { f.renameTo(it) } }
+        db.withTransaction {
+            db.ringtones().insert(s.sound)
+            s.bells.forEach { db.bells().update(it) }
+        }
+    }
+
+    fun commitSound(s: SoundSnap) {
+        s.kept?.delete()
+    }
+
+    /** Dọn file tạm còn sót (app bị tắt giữa lúc đang chờ hoàn tác). */
+    fun clean(ctx: Context) {
+        File(ctx.cacheDir, "undo").listFiles()?.forEach { it.delete() }
+    }
+}

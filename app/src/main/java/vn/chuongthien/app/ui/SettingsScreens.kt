@@ -30,6 +30,7 @@ import vn.chuongthien.app.Lang
 import vn.chuongthien.app.alarm.Checks
 import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.Admin
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Backup
@@ -72,9 +73,11 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     var pickSize by remember { mutableStateOf(false) }
     val todo = remember(resume) { Checks.items(ctx).count { !it.ok } }
     val music by AppDb.get(ctx).ringtones().observeAll().collectAsState(initial = emptyList())
-    val asks = remember(resume) { prefs.askPassword && !prefs.quickEdit }
+    val asks = remember(resume) { prefs.askPassword }
+    val gate = rememberGate()
     val (outText, outExt) = rememberOutputLine()
 
+    GateDialog(gate)
     PageScaffold(tr("Cài đặt", "Settings"), openDrawer = openDrawer) {
         SettingGroup(null) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
@@ -85,7 +88,11 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
                 }
                 Slider(
                     value = volume, onValueChange = { volume = it }, valueRange = 10f..100f,
-                    onValueChangeFinished = { prefs.volumePct = volume.toInt() },
+                    onValueChangeFinished = {
+                        val v = volume
+                        volume = prefs.volumePct.toFloat()
+                        gate.require(Act.SOUND, soundSettingReason()) { prefs.volumePct = v.toInt(); volume = v }
+                    },
                     colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
                     thumb = { Box(Modifier.size(22.dp).clip(CircleShape).background(pal.primary)) },
                 )
@@ -148,16 +155,20 @@ fun ChoiceDialog(title: String, options: List<String>, selected: Int, onDismiss:
     }
 }
 
+private fun soundSettingReason() = tr("Đổi âm lượng hoặc loa phát cần mật khẩu quản trị.", "Changing the volume or output needs the admin password.")
+
 /** Loa và tai nghe: Tắt loa ngoài, loa đang nối, phát thử 1 tiếng chuông. */
 @Composable
 fun SpeakerScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
+    val gate = rememberGate()
     val prefs = remember { Prefs(ctx) }
     var externalOnly by remember { mutableStateOf(prefs.externalOnly) }
     val (outText, outExt) = rememberOutputLine()
     val ringing by RingService.state.collectAsState()
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
+    GateDialog(gate)
     PageScaffold(tr("Loa và tai nghe", "Speakers and headphones"), onBack) {
         SettingGroup(null) {
             SettingRow(
@@ -165,9 +176,11 @@ fun SpeakerScreen(onBack: () -> Unit) {
                 sub = tr("Khi nối tai nghe dây hoặc Bluetooth thì chuông chỉ phát ra tai nghe hoặc loa Bluetooth. Mất kết nối thì quay lại phát ra loa ngoài.",
                     "With wired or Bluetooth audio connected, bells play only there. If it disconnects, the phone speaker is used again."),
                 trailing = {
-                    AppSwitch(externalOnly, {
-                        externalOnly = it; prefs.externalOnly = it
-                        Scheduler.rescheduleAsync(ctx, Scheduler.Mode.PLAIN)
+                    AppSwitch(externalOnly, { on ->
+                        gate.require(Act.SOUND, soundSettingReason()) {
+                            externalOnly = on; prefs.externalOnly = on
+                            Scheduler.rescheduleAsync(ctx, Scheduler.Mode.PLAIN)
+                        }
                     })
                 },
             )
@@ -270,7 +283,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
     importAsk?.let { (uri, s) ->
         ImportDialog(s, onDismiss = { importAsk = null }) {
             importAsk = null
-            gate.require(tr("Nhập file sao lưu cần mật khẩu quản trị.", "Importing a backup needs the admin password.")) {
+            gate.require(Act.BACKUP_RESTORE, tr("Nhập file sao lưu cần mật khẩu quản trị.", "Importing a backup needs the admin password.")) {
                 scope.launch {
                     msg = try {
                         withContext(Dispatchers.IO) { Backup.importFrom(ctx, uri) }
@@ -332,7 +345,7 @@ fun RestoreScreen(onBack: () -> Unit) {
     ask?.let { (item, s) ->
         ImportDialog(s, onDismiss = { ask = null }) {
             ask = null
-            gate.require(tr("Khôi phục bản sao lưu cần mật khẩu quản trị.", "Restoring needs the admin password.")) {
+            gate.require(Act.BACKUP_RESTORE, tr("Khôi phục bản sao lưu cần mật khẩu quản trị.", "Restoring needs the admin password.")) {
                 scope.launch {
                     msg = try {
                         withContext(Dispatchers.IO) { Backup.importFrom(ctx, item.uri) }

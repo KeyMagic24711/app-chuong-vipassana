@@ -188,7 +188,9 @@ object Courses {
                 }
                 if (i.last < t - 60) db.runs().delete(r)
             }
-            db.programs().overrides().forEach { dropProgram(db, it.id) }
+            // Bản riêng theo ngày của Chế độ mặc định: bỏ khi đã qua ngày hoặc không còn là Chế độ mặc định.
+            val def = Prefs(ctx).defaultProgramId
+            db.programs().overrides().filter { (it.forDay ?: 0) < t || it.runOf != def }.forEach { dropProgram(db, it.id) }
         }
     }
 }
