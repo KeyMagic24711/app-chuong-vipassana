@@ -242,6 +242,8 @@ class UiFlowTest {
             menu("Cài đặt"); waitText("Âm lượng chuông")
             settingsRow("Nhạc chuông")
             waitText("Có sẵn")
+            // Danh sách nhạc nạp từ cơ sở dữ liệu nên chờ nút Nghe thử hiện ra rồi mới bấm.
+            rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Nghe thử").fetchSemanticsNodes().isNotEmpty() }
             rule.onAllNodesWithContentDescription("Nghe thử")[0].performClick()
             rule.waitUntil(10_000) { RingService.state.value?.preview == true }
             rule.onAllNodesWithContentDescription("Dừng nghe thử").assertCountEquals(1)
