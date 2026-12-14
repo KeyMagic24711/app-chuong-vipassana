@@ -1,10 +1,9 @@
 package vn.chuongthien.app.ui
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -14,61 +13,74 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.chuongthien.app.data.Admin
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.tr
 
-/** Quản trị (mở bằng cách chạm 7 lần vào dòng Phiên bản): đổi mật khẩu quản trị. */
+/**
+ * Quản trị (ẩn, chạm 7 lần dòng Phiên bản): xem và đặt mật khẩu, công tắc Hỏi mật khẩu quản trị và Sửa nhanh.
+ * Bật Sửa nhanh thì app không hỏi mật khẩu nữa, nên công tắc Hỏi mật khẩu chuyển xám.
+ */
 @Composable
 fun AdminScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
+    val prefs = remember { Prefs(ctx) }
     val scope = rememberCoroutineScope()
-    val has = remember { Admin.hasPassword(ctx) }
-    var cur by remember { mutableStateOf("") }
+    var current by remember { mutableStateOf<String?>(null) }
+    var show by remember { mutableStateOf(false) }
     var new1 by remember { mutableStateOf("") }
     var new2 by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
-    var busy by remember { mutableStateOf(false) }
+    var ask by remember { mutableStateOf(prefs.askPassword) }
+    var quick by remember { mutableStateOf(prefs.quickEdit) }
+    LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
 
-    Scaffold(topBar = { TopBar("Quản trị", onBack = onBack) }) { pad ->
-        Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text("Đổi mật khẩu quản trị", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-            if (has) PwField(cur, { cur = it; msg = null }, "Mật khẩu hiện tại")
-            else Text("Máy này chưa có mật khẩu quản trị. Đặt mật khẩu mới dưới đây.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            PwField(new1, { new1 = it; msg = null }, "Mật khẩu mới")
-            PwField(new2, { new2 = it; msg = null }, "Nhập lại mật khẩu mới")
-            msg?.let { (t, ok) -> Text(t, color = if (ok) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error) }
-            Button(
-                enabled = !busy && new1.isNotEmpty() && (!has || cur.isNotEmpty()),
-                onClick = {
+    PageScaffold(tr("Quản trị", "Admin"), onBack) {
+        InfoCard(tr("Lối vào ngầm: chạm 7 lần dòng Phiên bản ở cuối Cài đặt. Không hiện câu báo nào khi chạm, không cần mật khẩu.",
+            "Hidden entry: tap the version line at the bottom of Settings 7 times. No hint is shown and no password is needed."), icon = Ico.Info)
+        SectionLabel(tr("Mật khẩu quản trị hiện tại", "Current admin password"))
+        SoftCard {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
                     when {
-                        new1.length < 4 -> { msg = "Mật khẩu mới cần ít nhất 4 ký tự" to false; return@Button }
-                        new1 != new2 -> { msg = "Hai lần nhập mật khẩu mới không giống nhau" to false; return@Button }
-                    }
-                    busy = true
-                    scope.launch {
-                        val ok = withContext(Dispatchers.Default) {
-                            if (has && !Admin.verify(ctx, cur)) false else { Admin.set(ctx, new1); true }
-                        }
-                        busy = false
-                        if (ok) { cur = ""; new1 = ""; new2 = ""; msg = "Đã lưu mật khẩu mới." to true }
-                        else msg = "Mật khẩu hiện tại không đúng" to false
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text(if (busy) "Đang lưu…" else "Lưu mật khẩu mới") }
+                        current == null -> tr("Chưa đặt mật khẩu", "No password set")
+                        show -> current!!
+                        else -> "•".repeat(current!!.length.coerceIn(4, 12))
+                    },
+                    Modifier.weight(1f), color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                )
+                if (current != null) SmallPill(if (show) tr("Ẩn", "Hide") else tr("Hiện", "Show"), { show = !show }, bg = pal.chip, fg = pal.accent)
+            }
+        }
+        PwField(new1, { new1 = it; msg = null }, tr("Mật khẩu mới", "New password"))
+        PwField(new2, { new2 = it; msg = null }, tr("Nhập lại mật khẩu mới", "Repeat new password"))
+        msg?.let { (t, ok) -> Text(t, color = if (ok) pal.ok else pal.danger, fontSize = 14.sp) }
+        PrimaryButton(tr("Lưu mật khẩu mới", "Save new password"), {
+            when {
+                new1.length < 4 -> msg = tr("Mật khẩu mới cần ít nhất 4 ký tự", "At least 4 characters") to false
+                new1 != new2 -> msg = tr("Hai lần nhập không giống nhau", "The two entries differ") to false
+                else -> scope.launch {
+                    withContext(Dispatchers.Default) { Admin.set(ctx, new1) }
+                    current = new1; new1 = ""; new2 = ""
+                    msg = tr("Đã lưu mật khẩu mới.", "New password saved.") to true
+                }
+            }
+        }, enabled = new1.isNotEmpty())
 
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            Text("Mật khẩu dùng khi", fontWeight = FontWeight.Medium)
-            listOf(
-                "Dừng khóa đang chạy",
-                "Đổi ngày đang ở của khóa",
-                "Sửa chương trình gốc đã bật Khóa thiền",
-                "Nhập file sao lưu",
-            ).forEach { Text("• $it") }
-            Text(
-                "Mới cài app thì dùng mật khẩu mặc định. Quên mật khẩu đã đổi thì phải cài lại app rồi nhập file sao lưu.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
+        SectionLabel(tr("Công tắc", "Switches"))
+        SettingGroup(null) {
+            SettingRow(
+                Ico.Lock, tr("Hỏi mật khẩu quản trị", "Ask for the admin password"),
+                sub = if (quick) tr("Không dùng được khi bật Sửa nhanh, vì Sửa nhanh đã bỏ qua việc hỏi mật khẩu. Tắt Sửa nhanh để chỉnh lại.",
+                    "Unavailable while Quick edit is on, because Quick edit already skips the password.")
+                else tr("Tắt thì các việc cần mật khẩu chỉ cần gõ chữ XAC NHAN để xác nhận lần 2.",
+                    "When off, actions that need the password only ask to type XAC NHAN."),
+                trailing = { AppSwitch(ask && !quick, { ask = it; prefs.askPassword = it }, enabled = !quick) },
+            )
+            SettingRow(
+                Ico.Edit, tr("Sửa nhanh khi khóa đang chạy", "Quick edit during a course"),
+                sub = tr("Bật: thêm, sửa, xóa chuông ở màn Hôm nay không cần mật khẩu, không xác nhận lần 2 và không hỏi lưu vào chương trình gốc. Thay đổi chỉ áp dụng cho khóa đang chạy, chương trình gốc giữ nguyên.",
+                    "On: add, edit or delete bells from Today without the password or a second confirmation. Changes apply to the running course only; the original program stays the same."),
+                trailing = { AppSwitch(quick, { quick = it; prefs.quickEdit = it }) },
             )
         }
     }

@@ -1,7 +1,8 @@
 package vn.chuongthien.app.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.tr
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -28,28 +30,40 @@ fun PauseSheet(onDismiss: () -> Unit) {
     val endOfDay = remember { LocalDate.now().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() }
     var custom by remember { mutableLongStateOf(0L) }
     var pickTime by remember { mutableStateOf(false) }
-    var confirm by remember { mutableStateOf<Long?>(null) }
+    var confirm by remember { mutableStateOf(false) }
     var running by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { running = Courses.running(ctx) != null }
+    var sel by remember { mutableIntStateOf(0) }
+    /** Giờ chuông thứ ba sắp tới trong hôm nay: "Đến giờ đó" bỏ đúng hai chuông kế tiếp. */
+    var third by remember { mutableLongStateOf(0L) }
+    var tomorrowFirst by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) {
+        running = Courses.running(ctx) != null
+        val today = Scheduler.between(ctx, now, endOfDay).filter { it.bell != null }
+        third = today.getOrNull(2)?.at ?: 0L
+        tomorrowFirst = Scheduler.computeNext(ctx, endOfDay - 1, includePaused = true)?.at ?: 0L
+    }
 
-    data class Opt(val label: String, val until: Long)
+    data class Opt(val label: String, val until: Long, val fixedSub: String? = null)
     val opts = buildList {
-        add(Opt("1 giờ", now + 3600_000L))
-        add(Opt("2 giờ", now + 2 * 3600_000L))
-        add(Opt("Hết hôm nay", endOfDay))
-        if (custom > 0) add(Opt("Đến ${Scheduler.hhmm(custom)}", custom))
+        add(Opt(tr("1 giờ", "1 hour"), now + 3600_000L))
+        if (third > now + 3600_000L) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(third), third))
+        add(Opt(tr("Hết hôm nay", "Rest of today"), endOfDay,
+            if (tomorrowFirst > 0) tr("Bật lại ${Scheduler.hhmm(tomorrowFirst)} sáng mai", "Back on at ${Scheduler.hhmm(tomorrowFirst)} tomorrow") else null))
+        if (custom > 0) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(custom), custom))
     }
     val skipped = remember { mutableStateMapOf<Long, String>() }
     LaunchedEffect(opts.map { it.until }) {
         opts.forEach { o ->
             val list = Scheduler.between(ctx, now, o.until).filter { it.bell != null }
             skipped[o.until] = when {
-                list.isEmpty() -> "Không có chuông nào trong lúc này"
-                list.size <= 3 -> "Bỏ " + list.joinToString(", ") { "${Scheduler.hhmm(it.at)} ${it.bell!!.name}" }
-                else -> "Bỏ ${list.size} chuông, từ ${Scheduler.hhmm(list.first().at)} đến ${Scheduler.hhmm(list.last().at)}"
+                list.isEmpty() -> tr("Không có chuông nào trong lúc này", "No bells in this time")
+                list.size <= 2 -> tr("Bỏ ", "Skips ") + list.joinToString(tr(" và ", " and ")) { "${Scheduler.hhmm(it.at)} ${it.bell!!.name}" }
+                else -> tr("Bỏ ${list.size} chuông, từ ${Scheduler.hhmm(list.first().at)} đến ${Scheduler.hhmm(list.last().at)}",
+                    "Skips ${list.size} bells, ${Scheduler.hhmm(list.first().at)} to ${Scheduler.hhmm(list.last().at)}")
             }
         }
     }
+    val chosen = opts.getOrNull(sel.coerceAtMost(opts.lastIndex))
 
     fun apply(until: Long) {
         val p = Prefs(ctx)
@@ -60,56 +74,49 @@ fun PauseSheet(onDismiss: () -> Unit) {
             onDismiss()
         }
     }
-    fun choose(until: Long) { if (running) confirm = until else apply(until) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Tạm tắt chuông", fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-            Text("Không chuông nào kêu trong lúc tạm tắt. Hết giờ thì tự bật lại.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.height(8.dp))
-            opts.forEach { o ->
-                Column(Modifier.fillMaxWidth().clickable { choose(o.until) }.padding(vertical = 10.dp)) {
-                    Text(o.label, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                    val sub = when (o.label) {
-                        "Hết hôm nay" -> "Bật lại lúc 0:00 đêm nay"
-                        else -> "Đến ${Scheduler.hhmm(o.until)}"
-                    }
-                    Text(sub + (skipped[o.until]?.let { " · $it" } ?: ""), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-                }
-                HorizontalDivider()
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = pal.surface) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(tr("Tạm tắt chuông", "Pause bells"), fontSize = 20.sp, fontWeight = FontWeight.Medium, color = pal.title)
+            Muted(tr("Không chuông nào kêu trong lúc tạm tắt. Hết giờ thì tự bật lại.", "No bell rings while paused. They come back on by themselves."), size = 13)
+            opts.forEachIndexed { i, o ->
+                RadioCard(sel == i, o.label, o.fixedSub?.let { f -> f + (skipped[o.until]?.let { " · $it" } ?: "") } ?: skipped[o.until]) { sel = i }
             }
-            Column(Modifier.fillMaxWidth().clickable { pickTime = true }.padding(vertical = 10.dp)) {
-                Text("Chọn giờ…", fontSize = 17.sp, fontWeight = FontWeight.Medium)
-                Text("Tạm tắt đến giờ tự chọn", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+            RadioCard(false, tr("Chọn giờ…", "Pick a time…"), null) { pickTime = true }
+            if (running) Muted(tr("Khóa đang chạy nên cần xác nhận lần 2.", "A course is running, so this needs a second confirmation."), size = 12)
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text(tr("Hủy", "Cancel"), color = pal.accent) }
+                Spacer(Modifier.width(8.dp))
+                PrimaryButton(tr("Tạm tắt", "Pause"), { chosen?.let { if (running) confirm = true else apply(it.until) } }, Modifier, enabled = chosen != null)
             }
         }
     }
 
     if (pickTime) {
         val st = rememberTimePickerState(initialHour = (LocalTime.now().hour + 1) % 24, initialMinute = 0, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { pickTime = false },
-            title = { Text("Tạm tắt đến") },
-            text = { TimePicker(state = st) },
-            confirmButton = {
-                TextButton(onClick = {
-                    var t = LocalDate.now().atTime(st.hour, st.minute).atZone(zone).toInstant().toEpochMilli()
-                    if (t <= System.currentTimeMillis()) t += 24 * 3600_000L
-                    custom = t
-                    pickTime = false
-                }) { Text("Chọn") }
+        AppDialog(
+            title = tr("Tạm tắt đến", "Pause until"), onDismiss = { pickTime = false }, confirm = tr("Chọn", "Choose"),
+            onConfirm = {
+                var t = LocalDate.now().atTime(st.hour, st.minute).atZone(zone).toInstant().toEpochMilli()
+                if (t <= System.currentTimeMillis()) t += 24 * 3600_000L
+                custom = t
+                sel = opts.size - (if (custom > 0) 1 else 0)
+                pickTime = false
             },
-            dismissButton = { TextButton(onClick = { pickTime = false }) { Text("Hủy") } },
-        )
+        ) { TimePicker(state = st) }
     }
+    LaunchedEffect(custom) { if (custom > 0) sel = opts.lastIndex }
 
-    confirm?.let { until ->
+    if (confirm) chosen?.let { o ->
         Confirm2Dialog(
-            title = "Tạm tắt chuông khi đang có khóa thiền?",
-            line = "Đến ${Scheduler.hhmm(until)}" + (skipped[until]?.let { " · $it" } ?: ""),
-            note = "Khóa đang chạy nên cần xác nhận hai lần. Hết giờ thì chuông tự bật lại.",
-            confirm = "Tạm tắt",
-            onBack = { confirm = null },
-        ) { confirm = null; apply(until) }
+            title = tr("Tạm tắt chuông khi đang có khóa thiền?", "Pause bells during a course?"),
+            line = o.label + (skipped[o.until]?.let { " · $it" } ?: ""),
+            note = tr("Hết giờ thì chuông tự bật lại.", "Bells come back on by themselves."),
+            confirm = tr("Tạm tắt", "Pause"),
+            onBack = { confirm = false },
+        ) { confirm = false; apply(o.until) }
     }
 }

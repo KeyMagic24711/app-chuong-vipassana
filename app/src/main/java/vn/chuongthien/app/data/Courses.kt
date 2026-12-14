@@ -153,7 +153,7 @@ object Courses {
         }
     }
 
-    /** Dọn bản chạy riêng của khóa đã xong, chuông sửa riêng của ngày đã qua, lịch đã qua quá 60 ngày. */
+    /** Dọn bản chạy riêng của khóa đã xong, bản chép theo ngày của bản cũ, lịch đã qua quá 60 ngày. */
     suspend fun housekeeping(ctx: Context) {
         val db = AppDb.get(ctx)
         val t = today()
@@ -167,20 +167,7 @@ object Courses {
                 }
                 if (i.last < t - 60) db.runs().delete(r)
             }
-            db.programs().overridesBefore(t).forEach { dropProgram(db, it.id) }
+            db.programs().overrides().forEach { dropProgram(db, it.id) }
         }
-    }
-
-    /** Chương trình chuông sửa riêng cho ngày [day] (chép từ Chế độ mặc định nếu chưa có). */
-    suspend fun overrideFor(ctx: Context, day: Long): Pair<Program, Map<Long, Long>> {
-        val db = AppDb.get(ctx)
-        db.programs().forDay(day)?.let { return it to emptyMap() }
-        val def = Plan.defaultProgram(ctx) ?: Plan.EMPTY
-        if (def.id <= 0) {
-            val id = db.programs().insert(Program(name = def.name, isCourse = false, dayCount = 1, forDay = day))
-            return db.programs().get(id)!! to emptyMap()
-        }
-        val (id, map) = copyProgram(db, def, forDay = day)
-        return db.programs().get(id)!! to map
     }
 }

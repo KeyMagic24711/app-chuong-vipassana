@@ -186,6 +186,14 @@ object Checks {
         if (!autoTimeOk(ctx)) add(Banner(Kind.AUTOTIME, "Giờ của máy đang chỉnh bằng tay. Giờ máy lệch thì chuông kêu lệch theo.", "Bật giờ tự động"))
     }
 
+    /**
+     * Máy đang chặn app chạy nền (vì bất cứ lý do gì): Hôm nay chỉ hiện một cảnh báo chung, chi tiết xem ở Khắc phục sự cố.
+     * Giờ chỉnh tay, pin yếu, mất file nhạc không tính ở đây.
+     */
+    fun restricted(ctx: Context): Boolean =
+        !exactOk(ctx) || !batteryOk(ctx) || !notificationsOk(ctx) || !fullScreenOk(ctx) ||
+            items(ctx).any { it.kind == Kind.AUTOSTART && !it.ok }
+
     /** Kiểm tra mỗi ngày: có việc hỏng thì báo một lần trong ngày. */
     fun dailyCheck(ctx: Context) {
         val bad = banners(ctx)

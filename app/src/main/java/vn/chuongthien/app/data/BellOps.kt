@@ -17,20 +17,6 @@ object BellOps {
         }
     }
 
-    /** Chỉ ngày [day]: chép Chế độ mặc định thành bản riêng của ngày đó rồi sửa trên bản riêng. */
-    suspend fun onlyDay(ctx: Context, day: Long, old: Bell?, new: Bell?) {
-        val db = AppDb.get(ctx)
-        db.withTransaction {
-            val (prog, map) = Courses.overrideFor(ctx, day)
-            val oldId = old?.let { map[it.id] ?: it.id.takeIf { _ -> it.programId == prog.id } }
-            when {
-                new == null -> oldId?.let { id -> db.bells().get(id)?.let { db.bells().delete(it) } }
-                oldId == null -> db.bells().insert(new.copy(id = 0, programId = prog.id, day = 0))
-                else -> db.bells().update(new.copy(id = oldId, programId = prog.id, day = 0))
-            }
-        }
-    }
-
     /** Khóa đang chạy, lưu cả chương trình gốc: sửa bản chạy riêng, rồi sửa chuông tương ứng trong chương trình gốc. */
     suspend fun runAndOriginal(ctx: Context, copy: Program, old: Bell?, new: Bell?) {
         val db = AppDb.get(ctx)

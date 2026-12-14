@@ -52,5 +52,14 @@ object Ico {
     val Lock by lazy { make("lock", "M7,11h10a2,2 0 0,1 2,2v5a2,2 0 0,1 -2,2h-10a2,2 0 0,1 -2,-2v-5a2,2 0 0,1 2,-2z M8 11V8a4 4 0 0 1 8 0v3") }
     val Batt by lazy { make("batt", "M5,7h12a2,2 0 0,1 2,2v6a2,2 0 0,1 -2,2h-12a2,2 0 0,1 -2,-2v-6a2,2 0 0,1 2,-2z M21 10v4") }
     val Clock by lazy { make("clock", "M4,12.0a8,8 0 1,0 16,0a8,8 0 1,0 -16,0 M12 8v4l3 2") }
+    val Globe by lazy { make("globe", "M3.5,12a8.5,8.5 0 1,0 17,0a8.5,8.5 0 1,0 -17,0 M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17") }
+    val Theme by lazy { make("theme", "M4,12a8,8 0 1,0 16,0a8,8 0 1,0 -16,0 M12 4a8 8 0 0 1 0 16z") }
+    val Save by lazy { make("save", "M12 4v10M8 10l4 4 4-4 M5 16v3h14v-3") }
+    val Key by lazy { make("key", "M4.5,14a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0 M10.5 11.5L19 3M16 6l2 2M14 8l2 2") }
+    val Pin by lazy { make("pin", "M9 3h6l-1 6 3 3H7l3-3z M12 12v9") }
+    val Info by lazy { make("info", "M3.5,12a8.5,8.5 0 1,0 17,0a8.5,8.5 0 1,0 -17,0 M12 11v6M12 7.5v.5") }
+    val Star by lazy { make("star", "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z") }
+    val Copy by lazy { make("copy", "M8 8h11v11H8z M5 16V5h11") }
+    val Users by lazy { make("users", "M6,8a3,3 0 1,0 6,0a3,3 0 1,0 -6,0 M3 19c0-3 2.7-5 6-5s6 2 6 5 M15 5.5a3 3 0 0 1 0 5.5M17 14c2.3.5 4 2.3 4 5") }
     val Home by lazy { make("home", "M4 11l8-7 8 7 M6 9.5V20h12V9.5 M10 20v-5h4v5") }
 }

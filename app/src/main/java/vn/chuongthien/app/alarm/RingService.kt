@@ -60,6 +60,8 @@ class RingService : Service() {
         val waitingUntil: Long = 0,
         /** Chạy thử nhanh: "3/14" */
         val quick: String = "",
+        /** Chuông của chương trình Thiền chung: màn chuông có thanh tua */
+        val groupSit: Boolean = false,
     )
 
     companion object {
@@ -121,6 +123,18 @@ class RingService : Service() {
             else -> null
         }
 
+        @Volatile private var current: RingService? = null
+
+        /** Vị trí và độ dài (mili giây) của bài đang phát; null khi không phát. Gọi trên luồng chính. */
+        fun progress(): Pair<Int, Int>? = current?.player?.let { p ->
+            try { p.currentPosition to p.duration } catch (_: IllegalStateException) { null }
+        }
+
+        /** Tua bài đang phát tới [ms] (thanh tua của chương trình Thiền chung). */
+        fun seekTo(ms: Int) {
+            current?.player?.let { p -> try { p.seekTo(ms) } catch (_: IllegalStateException) {} }
+        }
+
         fun musicDir(ctx: Context): File = File(ctx.dps().filesDir, "nhac").apply { mkdirs() }
     }
 
@@ -150,6 +164,7 @@ class RingService : Service() {
     private var playedAny = false
     private var waitingUntil = 0L
     private var autoOffAt = 0L
+    private var groupSit = false
     private val savedVolumes = mutableMapOf<Int, Int>()
     private var focusRequest: AudioFocusRequest? = null
 
@@ -163,6 +178,7 @@ class RingService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
+        current = this
         super.onCreate()
         am = getSystemService(AudioManager::class.java)
         am.registerAudioDeviceCallback(deviceCallback, handler)
@@ -250,7 +266,7 @@ class RingService : Service() {
         val s = ++session
         scope.launch {
             val db = AppDb.get(this@RingService)
-            data class Load(val name: String?, val items: List<Item>, val missing: Boolean, val endAt: Long)
+            data class Load(val name: String?, val items: List<Item>, val missing: Boolean, val endAt: Long, val groupSit: Boolean = false)
             val load = withContext(Dispatchers.IO) {
                 val ringtones = db.ringtones().all().associateBy { it.id }
                 val dur: (Long) -> Long = { ringtones[it]?.durationMs ?: 0L }
@@ -260,10 +276,11 @@ class RingService : Service() {
                 }
                 val bell = db.bells().get(bellId)
                 if (bell == null || !bell.enabled) return@withContext Load(null, emptyList(), false, 0)
+                val sit = db.programs().get(bell.programId)?.groupSit == true
                 val ext = Ext.parse(bell.parts)
                 if (ext == null) {
                     val r = ringtones[bell.ringtoneId]
-                    return@withContext Load(bell.name, listOf(Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông", fallback = r != null)), r == null, 0)
+                    return@withContext Load(bell.name, listOf(Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông", fallback = r != null)), r == null, 0, sit)
                 }
                 val tl = Timeline.of(bell, ext, dur, day)
                 // Bài đổi theo ngày: chuông đã thật sự kêu hôm nay
@@ -275,7 +292,7 @@ class RingService : Service() {
                     if (r == null) missing = true
                     Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông", at = dayStart + seg.startMs, fallback = r != null)
                 }
-                Load(bell.name, items, missing, dayStart + tl.endMs)
+                Load(bell.name, items, missing, dayStart + tl.endMs, sit)
             }
             if (s != session) return@launch
             if (load.name == null) {
@@ -285,6 +302,7 @@ class RingService : Service() {
             }
             begin(load.name, at, preview = false, title = title, holdMs = load.endAt - System.currentTimeMillis())
             autoOffAt = load.endAt
+            groupSit = load.groupSit
             val late = System.currentTimeMillis() - at
             if (late > 2 * 60_000L) details += "Kêu trễ ${late / 60_000} phút"
             if (load.missing) details += "Nhạc chuông đã bị xóa, đã phát 1 tiếng chuông thay vào"
@@ -379,6 +397,7 @@ class RingService : Service() {
         startedAt = System.currentTimeMillis()
         playedAny = false
         autoOffAt = 0
+        groupSit = false
         waitingUntil = 0
         quickTotal = 0
         details.clear()
@@ -523,6 +542,7 @@ class RingService : Service() {
             autoOffAt = autoOffAt,
             waitingUntil = waitingUntil,
             quick = if (quickTotal > 0) "${pos + 1}/$quickTotal" else "",
+            groupSit = groupSit,
         )
         if (!preview) {
             getSystemService(android.app.NotificationManager::class.java)
@@ -581,6 +601,7 @@ class RingService : Service() {
     }
 
     override fun onDestroy() {
+        if (current === this) current = null
         if (active) finish(if (preview) "preview" else "stopped", stopService = false)
         am.unregisterAudioDeviceCallback(deviceCallback)
         wakeLock?.let { if (it.isHeld) it.release() }

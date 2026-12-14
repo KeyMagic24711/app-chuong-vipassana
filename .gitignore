@@ -6,3 +6,8 @@ local.properties
 *.keystore
 .idea/
 *.iml
+.kotlin/
+*.apk
+*.aab
+*.p12
+signing.properties

@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import vn.chuongthien.app.BuildConfig
+import vn.chuongthien.app.tr
 import vn.chuongthien.app.alarm.Checks
 import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.alarm.Scheduler
@@ -86,7 +86,7 @@ private fun durText(ms: Long): String {
 }
 
 @Composable
-fun RingtonesScreen(openDrawer: () -> Unit) {
+fun RingtonesScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val list by db.ringtones().observeAll().collectAsState(initial = emptyList())
@@ -114,13 +114,10 @@ fun RingtonesScreen(openDrawer: () -> Unit) {
     }
 
     Scaffold(
-        topBar = { TopBar("Nhạc chuông", openDrawer) },
+        containerColor = pal.surface2,
+        topBar = { TopBar(tr("Nhạc chuông", "Bell sounds"), onBack = onBack) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { picker.launch(arrayOf("audio/*")) },
-                icon = { Icon(Icons.Filled.Add, null) },
-                text = { Text("Thêm nhạc") },
-            )
+            GoldFab(tr("Thêm nhạc", "Add sound"), { picker.launch(arrayOf("audio/*")) })
         },
     ) { pad ->
         LazyColumn(
@@ -213,7 +210,7 @@ fun RingtonesScreen(openDrawer: () -> Unit) {
 // ───────────────────────── Kiểm tra độ tin cậy ─────────────────────────
 
 @Composable
-fun CheckScreen(openDrawer: () -> Unit) {
+fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val scope = rememberCoroutineScope()
@@ -230,16 +227,16 @@ fun CheckScreen(openDrawer: () -> Unit) {
     }
 
     val todo = items.count { !it.ok }
-    Scaffold(topBar = { TopBar("Kiểm tra độ tin cậy", openDrawer) }) { pad ->
+    Scaffold(containerColor = pal.bg, topBar = { TopBar(if (firstRun) tr("Thiết lập ban đầu", "First setup") else tr("Khắc phục sự cố", "Troubleshooting"), onBack = if (firstRun) null else onBack) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 if (todo > 0)
-                    "Còn $todo việc cần làm để chuông kêu đúng giờ. Nếu để vậy, chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu. Mỗi ngày app tự kiểm tra lại, việc nào bị máy tắt đi sẽ báo ở màn Hôm nay."
+                    if (firstRun) "Cho phép các mục dưới đây để chuông kêu đúng giờ, kể cả khi máy khóa màn hình hoặc để yên lâu. Còn $todo việc." else "Còn $todo việc cần làm để chuông kêu đúng giờ. Nếu để vậy, chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu."
                 else
-                    "Đã xong mọi việc. Mỗi ngày app tự kiểm tra lại, việc nào bị máy tắt đi sẽ báo ở màn Hôm nay.",
+                    "Đã xong mọi việc. Mỗi ngày app tự kiểm tra lại, việc nào bị máy tắt đi sẽ có cảnh báo ở đầu Hôm nay.",
                 color = if (todo > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
             items.forEach { it ->
@@ -299,6 +296,10 @@ fun CheckScreen(openDrawer: () -> Unit) {
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             QuickTestCard()
+            if (firstRun) {
+                PrimaryButton(tr("Xong", "Done"), onBack)
+                Muted(tr("Mục nào chưa cho phép vẫn xem lại được ở Cài đặt › Khắc phục sự cố.", "Anything left can be done later in Settings › Troubleshooting."), size = 12)
+            }
         }
     }
 }
@@ -402,12 +403,12 @@ private fun statusText(h: HistoryEntry): String = when (h.status) {
 }
 
 @Composable
-fun HistoryScreen(openDrawer: () -> Unit) {
+fun HistoryScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val list by db.history().observeRecent().collectAsState(initial = null)
     val dayFmt = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy") }
-    Scaffold(topBar = { TopBar("Lịch sử chuông", openDrawer) }) { pad ->
+    Scaffold(topBar = { TopBar(tr("Lịch sử chuông", "Bell history"), onBack = onBack) }) { pad ->
         val l = list
         if (l != null && l.isEmpty()) {
             Text(
@@ -453,193 +454,3 @@ fun HistoryScreen(openDrawer: () -> Unit) {
 }
 
 // ───────────────────────── Cài đặt ─────────────────────────
-
-@Composable
-fun SettingsScreen(openDrawer: () -> Unit, onThemeChange: (Int) -> Unit, onOpenAdmin: () -> Unit, onOpenCheck: () -> Unit, onOpenHistory: () -> Unit) {
-    val ctx = LocalContext.current
-    val prefs = remember { Prefs(ctx) }
-    var externalOnly by remember { mutableStateOf(prefs.externalOnly) }
-    var volume by remember { mutableFloatStateOf(prefs.volumePct.toFloat()) }
-    var theme by remember { mutableIntStateOf(prefs.themeMode) }
-    val (outputText, outputWarn) = rememberOutputLine()
-
-    Scaffold(topBar = { TopBar("Cài đặt", openDrawer) }) { pad ->
-        Column(
-            Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Chỉ phát qua dây cắm / Bluetooth", fontWeight = FontWeight.Medium)
-                    Text(
-                        "Loa điện thoại im khi đã nối bộ khuếch đại. Không nối gì thì chuông kêu ở loa điện thoại để không mất chuông.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-                    )
-                }
-                Switch(checked = externalOnly, onCheckedChange = {
-                    externalOnly = it; prefs.externalOnly = it
-                    Scheduler.rescheduleAsync(ctx, Scheduler.Mode.PLAIN)
-                })
-            }
-            Text(outputText, color = if (outputWarn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-
-            HorizontalDivider()
-            Text("Âm lượng chuông: ${volume.toInt()}%", fontWeight = FontWeight.Medium)
-            Slider(
-                value = volume, onValueChange = { volume = it }, valueRange = 10f..100f, steps = 8,
-                onValueChangeFinished = { prefs.volumePct = volume.toInt() },
-            )
-            Text(
-                "Lúc chuông kêu, app đặt âm lượng theo mức này rồi trả lại như cũ. Bộ khuếch đại vẫn chỉnh bằng núm của máy.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-            )
-
-            HorizontalDivider()
-            Text("Giao diện", fontWeight = FontWeight.Medium)
-            listOf("Theo máy", "Sáng", "Tối").forEachIndexed { i, label ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = theme == i, onClick = { theme = i; onThemeChange(i) })
-                    Text(label)
-                }
-            }
-
-            HorizontalDivider()
-            BackupSection()
-
-            HorizontalDivider()
-            Text("Chuông", fontWeight = FontWeight.Medium)
-            TextButton(onClick = onOpenCheck) { Text("Kiểm tra độ tin cậy") }
-            TextButton(onClick = onOpenHistory) { Text("Lịch sử chuông") }
-
-            HorizontalDivider()
-            var taps by remember { mutableIntStateOf(0) }
-            var lastTap by remember { mutableLongStateOf(0L) }
-            Text(
-                "Phiên bản ${BuildConfig.VERSION_NAME}", color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth().clickable(
-                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
-                    indication = null,
-                ) {
-                    val now = System.currentTimeMillis()
-                    taps = if (now - lastTap < 1500) taps + 1 else 1
-                    lastTap = now
-                    if (taps >= 7) { taps = 0; onOpenAdmin() }
-                }.padding(vertical = 8.dp),
-            )
-        }
-    }
-}
-
-// ───────────────────────── Sao lưu và khôi phục ─────────────────────────
-
-@Composable
-private fun BackupSection() {
-    val ctx = LocalContext.current
-    val prefs = remember { Prefs(ctx) }
-    val scope = rememberCoroutineScope()
-    val gate = rememberGate()
-    var auto by remember { mutableStateOf(prefs.autoBackup) }
-    var folder by remember { mutableStateOf(Backup.folderLabel(ctx)) }
-    var lastAt by remember { mutableLongStateOf(prefs.lastBackupAt) }
-    var msg by remember { mutableStateOf<String?>(null) }
-    var importAsk by remember { mutableStateOf<Pair<android.net.Uri, Backup.Summary>?>(null) }
-    val fmt = remember { java.text.SimpleDateFormat("HH:mm dd/MM/yyyy", java.util.Locale.getDefault()) }
-
-    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        try {
-            ctx.contentResolver.takePersistableUriPermission(
-                uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            )
-        } catch (_: Exception) {}
-        prefs.backupTreeUri = uri.toString()
-        folder = Backup.folderLabel(ctx)
-        if (!auto) { auto = true; prefs.autoBackup = true }
-        scope.launch {
-            val err = withContext(Dispatchers.IO) { Backup.auto(ctx) }
-            lastAt = prefs.lastBackupAt
-            msg = err ?: "Đã sao lưu vào thư mục vừa chọn."
-        }
-    }
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            msg = try {
-                withContext(Dispatchers.IO) { Backup.exportTo(ctx, uri) }
-                lastAt = prefs.lastBackupAt
-                "Đã xuất file sao lưu."
-            } catch (e: Exception) { "Không xuất được file: ${e.message ?: "lỗi không rõ"}" }
-        }
-    }
-    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            try {
-                val s = withContext(Dispatchers.IO) { Backup.summary(ctx, uri) }
-                importAsk = uri to s
-            } catch (e: Exception) { msg = "File này không phải file sao lưu của app, hoặc đã hỏng. ${e.message ?: ""}".trim() }
-        }
-    }
-
-    Text("Sao lưu và khôi phục", fontWeight = FontWeight.Medium)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("Tự sao lưu mỗi ngày")
-            Text(
-                "Lúc 0h, giữ 7 bản gần nhất" + if (lastAt > 0) " · bản mới nhất ${fmt.format(java.util.Date(lastAt))}" else "",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-            )
-        }
-        Switch(checked = auto, onCheckedChange = {
-            if (it && prefs.backupTreeUri.isEmpty()) pickFolder.launch(null)
-            else { auto = it; prefs.autoBackup = it }
-        })
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("Thư mục sao lưu")
-            Text(folder, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-        }
-        TextButton(onClick = { pickFolder.launch(null) }) { Text(if (prefs.backupTreeUri.isEmpty()) "Chọn" else "Đổi") }
-    }
-    if (prefs.lastBackupError.isNotEmpty()) Text(prefs.lastBackupError, color = MaterialTheme.colorScheme.error, fontSize = 14.sp)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { export.launch(Backup.fileName()) }) { Text("Xuất file sao lưu") }
-        OutlinedButton(onClick = { import.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }) { Text("Nhập từ file") }
-    }
-    Text(
-        "File sao lưu gồm mọi chương trình chuông, lịch khai giảng, nhạc chuông đã thêm và cài đặt. Nên chép file ra máy khác hoặc lên mạng. Đổi máy thì cài app rồi Nhập từ file.",
-        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
-    )
-    msg?.let { Text(it, color = MaterialTheme.colorScheme.secondary) }
-
-    importAsk?.let { (uri, s) ->
-        AlertDialog(
-            onDismissRequest = { importAsk = null },
-            title = { Text("Nhập file sao lưu?") },
-            text = {
-                Text(
-                    "File tạo lúc ${if (s.createdAt > 0) fmt.format(java.util.Date(s.createdAt)) else "không rõ"}: " +
-                        "${s.programs} chương trình, ${s.bells} chuông, ${s.runs} lịch khai giảng, ${s.music} nhạc chuông đã thêm.\n\n" +
-                        "Toàn bộ chuông, lịch và nhạc hiện có trong app sẽ bị thay bằng nội dung file này."
-                )
-            },
-            confirmButton = {
-                Button(onClick = {
-                    importAsk = null
-                    gate.require("Nhập file sao lưu cần mật khẩu.") {
-                        scope.launch {
-                            msg = try {
-                                withContext(Dispatchers.IO) { Backup.importFrom(ctx, uri) }
-                                Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-                                "Đã nhập file sao lưu."
-                            } catch (e: Exception) { "Không nhập được: ${e.message ?: "lỗi không rõ"}" }
-                        }
-                    }
-                }) { Text("Nhập") }
-            },
-            dismissButton = { TextButton(onClick = { importAsk = null }) { Text("Hủy") } },
-        )
-    }
-    GateDialog(gate)
-}
