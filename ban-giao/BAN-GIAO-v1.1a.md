@@ -65,3 +65,14 @@ Ngoại lệ anh cho: hai màn dưới đây đổi giao diện trong 1.1a, còn
    Cách chạy không đổi (cùng dữ liệu Ext/Part), chỉ đổi giao diện.
 
 Test: `RingUiTest` sửa theo màn mới (nút tròn có chữ DỪNG, thời gian còn lại 1:30 không kèm chữ, thanh tua vẫn có ở Thiền chung); `UiFlowTest` tìm nút "DỪNG".
+
+## Lần đẩy 4 (14/12/2026)
+
+Sửa:
+- **Ngôn ngữ:** bỏ lựa chọn "Theo máy", chỉ còn Tiếng Việt và English (menu bên và Cài đặt), theo yêu cầu anh Việt. Máy đang để "Theo máy" từ bản cũ được đổi sang Tiếng Việt nếu máy để tiếng Việt, còn lại English. Android 13 trở lên: xóa ngôn ngữ riêng của app trong Cài đặt máy cũng ra một trong hai. Mục Giao diện (Theo máy, Sáng, Tối) giữ nguyên.
+- **Cài đặt mở rộng:** dòng tóm tắt danh sách đổi theo ngày ghi như mẫu: "Đổi theo ngày: Bài thiền 1–22" (trước là "… · N ngày").
+- **Test máy ảo:** `createCourseAddDaysThenBellsThenSchedule` lỗi ở lần đẩy 3 vì bấm nút menu khi màn chưa vẽ xong; hàm `menu()` giờ chờ nút "Mở menu" hiện ra rồi mới bấm. `switchLanguageBothWays` kiểm tra không còn "Theo máy".
+
+Test mới: `LangTest` (3 test: chỉ hai ngôn ngữ, đổi "Theo máy" cũ ở Android 14 và Android 11), `ExtSummaryTest` (3 test).
+
+Mẫu giao diện chờ anh duyệt: màn chuông đang kêu, Cài đặt mở rộng, menu Ngôn ngữ.
