@@ -13,6 +13,10 @@ on:
         description: "Dựng APK để kiểm tra, không tạo bản phát hành"
         type: boolean
         default: false
+      phien_ban:
+        description: "Tên phiên bản (vd 1.0). Để trống: 1.0.<số lần dựng>"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -59,6 +63,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           ADMIN_DEFAULT_PASSWORD: ${{ secrets.ADMIN_DEFAULT_PASSWORD }}
+          VERSION_NAME: ${{ inputs.phien_ban || format('1.0.{0}', github.run_number) }}
         run: |
           if [ -n "$ADMIN_DEFAULT_PASSWORD" ]; then echo "Mật khẩu Quản trị mặc định: có"; else echo "::warning::Chưa có secret ADMIN_DEFAULT_PASSWORD, app sẽ hỏi đặt mật khẩu lần đầu"; fi
           gradle --no-daemon assembleRelease
@@ -67,7 +72,7 @@ jobs:
         if: ${{ !inputs.chi_kiem_tra_khoa }}
         id: name
         run: |
-          V="0.1.${GITHUB_RUN_NUMBER}"
+          V="${{ inputs.phien_ban || format('1.0.{0}', github.run_number) }}"
           cp app/build/outputs/apk/release/app-release.apk "VipassanaBell-$V.apk"
           echo "file=VipassanaBell-$V.apk" >> "$GITHUB_OUTPUT"
           echo "version=$V" >> "$GITHUB_OUTPUT"
