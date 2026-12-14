@@ -23,7 +23,6 @@ import vn.chuongthien.app.data.Admin
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.BellOps
-import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.tr
 import vn.chuongthien.app.data.Program

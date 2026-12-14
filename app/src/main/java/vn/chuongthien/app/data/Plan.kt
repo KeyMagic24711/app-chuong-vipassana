@@ -48,7 +48,6 @@ object Plan {
     /** [main]: chương trình chính của ngày. Ngày dừng khóa giữa chừng có thêm phần Chế độ mặc định. */
     data class DayPlan(val main: Day, val slots: List<Slot>) {
         val rest: Day? get() = slots.getOrNull(1)?.day
-        val restFromMin: Int? get() = slots.getOrNull(1)?.fromMin
     }
 
     /** Chương trình ảo, không có chuông: dùng khi không chọn Chế độ mặc định. */
@@ -99,9 +98,6 @@ object Plan {
         if (floor != null && a < floor) a += ((floor - a + count - 1) / count) * count
         Prefs(ctx).defaultAnchor = a
     }
-
-    /** Mili giây tính từ 0h của ngày chứa [t] (giờ máy). */
-    fun msOfDay(t: Long): Long = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalTime().toNanoOfDay() / 1_000_000
 
     fun dateOf(t: Long): LocalDate = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalDate()
     private fun minuteOf(t: Long): Int = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalTime().let { it.hour * 60 + it.minute }

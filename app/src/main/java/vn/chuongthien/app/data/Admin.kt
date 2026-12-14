@@ -41,8 +41,6 @@ object Admin {
     private fun stored(ctx: Context): String = Prefs(ctx).adminHash.ifEmpty { BuildConfig.ADMIN_DEFAULT_HASH }
 
     fun hasPassword(ctx: Context): Boolean = stored(ctx).isNotEmpty()
-    fun hasDefault(): Boolean = BuildConfig.ADMIN_DEFAULT_HASH.isNotEmpty()
-    fun usingDefault(ctx: Context): Boolean = Prefs(ctx).adminHash.isEmpty()
 
     /** Chạy ngoài luồng giao diện (băm mất khoảng nửa giây). */
     fun verify(ctx: Context, pw: String): Boolean {
@@ -57,12 +55,6 @@ object Admin {
         p.adminHash = hash(pw)
         p.adminEnc = runCatching { encrypt(pw) }.getOrDefault("")
         unlock()
-    }
-
-    fun resetToDefault(ctx: Context) {
-        val p = Prefs(ctx)
-        p.adminHash = ""
-        p.adminEnc = ""
     }
 
     /**

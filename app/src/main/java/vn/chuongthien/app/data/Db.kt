@@ -52,8 +52,6 @@ data class Program(
 
     /** Số ngày hiện cho người dùng của ngày thứ [index] trong danh sách. */
     fun num(index: Int): Int = if (isCourse) index - startIndex else index + 1
-    /** Ngày thứ mấy trong danh sách của "Ngày [n]". */
-    fun indexOf(n: Int): Int = if (isCourse) n + startIndex else n - 1
     fun dayName(index: Int): String = vn.chuongthien.app.Lang.dayName(num(index))
     val firstNum get() = num(0)
     val lastNum get() = num(dayCount - 1)
@@ -216,9 +214,6 @@ interface BellDao {
     @Query("DELETE FROM bell WHERE programId = :programId AND day = :day")
     suspend fun deleteDay(programId: Long, day: Int)
 
-    @Query("DELETE FROM bell WHERE programId = :programId AND day >= :fromDay")
-    suspend fun deleteFromDay(programId: Long, fromDay: Int)
-
     /** Các ngày từ [fromDay] trở đi lùi xuống một số, dùng khi chèn một ngày vào chỗ [fromDay]. */
     @Query("UPDATE bell SET day = day + 1 WHERE programId = :programId AND day >= :fromDay")
     suspend fun shiftFrom(programId: Long, fromDay: Int)
@@ -233,8 +228,6 @@ interface BellDao {
     @Query("SELECT * FROM bell WHERE parts IS NOT NULL")
     suspend fun withParts(): List<Bell>
 
-    @Query("SELECT COUNT(*) FROM bell WHERE programId = :programId AND day = :day")
-    suspend fun countDay(programId: Long, day: Int): Int
 }
 
 @Dao
@@ -265,9 +258,6 @@ interface HistoryDao {
 
     @Insert
     suspend fun insert(h: HistoryEntry): Long
-
-    @Query("SELECT * FROM history WHERE at >= :since ORDER BY at DESC")
-    fun observeSince(since: Long): Flow<List<HistoryEntry>>
 
     @Query("DELETE FROM history WHERE at < :before")
     suspend fun deleteBefore(before: Long)

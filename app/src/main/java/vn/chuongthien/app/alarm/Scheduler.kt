@@ -56,7 +56,6 @@ object Scheduler {
         val runId: Long = 0,
         val paused: Boolean = false,
     ) {
-        val isTest get() = bell == null
     }
 
     fun hhmm(t: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(t))

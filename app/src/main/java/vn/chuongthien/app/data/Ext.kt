@@ -44,7 +44,6 @@ data class Ext(val mode: Int, val parts: List<Part>) {
     /** Các phần đổi theo ngày đã lên mục của hôm [day] (gọi khi chuông thật sự kêu). */
     fun played(day: Long) = copy(parts = parts.map { if (it.rotate) it.played(day) else it })
 
-    val endAligned get() = parts.firstOrNull()?.timing == Part.END
 }
 
 data class Part(

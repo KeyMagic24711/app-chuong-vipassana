@@ -25,8 +25,6 @@ object Lang {
         en = english
     }
 
-    val locale: Locale get() = if (en) Locale.ENGLISH else Locale("vi")
-
     fun weekday(d: LocalDate): String = if (en) d.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH)
     else when (d.dayOfWeek.value) {
         1 -> "Thứ Hai"; 2 -> "Thứ Ba"; 3 -> "Thứ Tư"; 4 -> "Thứ Năm"; 5 -> "Thứ Sáu"; 6 -> "Thứ Bảy"; else -> "Chủ Nhật"

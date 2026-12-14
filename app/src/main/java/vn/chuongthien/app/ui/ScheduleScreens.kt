@@ -6,10 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -254,7 +251,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                             Text(prog?.name ?: "Chọn chương trình", fontWeight = FontWeight.Medium)
                             prog?.let { Text("${it.dayCount} ngày · Khóa thiền", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) }
                         }
-                        Icon(Icons.Filled.ArrowDropDown, null)
+                        Icon(Ico.Down, null)
                     }
                 }
                 DropdownMenu(expanded = pickProg, onDismissRequest = { pickProg = false }) {

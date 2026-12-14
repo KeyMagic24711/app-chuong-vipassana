@@ -44,14 +44,11 @@ object Ico {
     val Warn by lazy { make("warn", "M12 4l9 16H3z M12 10v4M12 17v.5") }
     val Check by lazy { make("check", "M5 12l5 5 9-10") }
     val X by lazy { make("x", "M6 6l12 12M18 6L6 18") }
-    val Search by lazy { make("search", "M5,11.0a6,6 0 1,0 12,0a6,6 0 1,0 -12,0 M20 20l-4-4") }
     val Stop by lazy { make("stop", "M8.5,7h7a1.5,1.5 0 0,1 1.5,1.5v7a1.5,1.5 0 0,1 -1.5,1.5h-7a1.5,1.5 0 0,1 -1.5,-1.5v-7a1.5,1.5 0 0,1 1.5,-1.5z", true) }
     val Bt by lazy { make("bt", "M7 7l10 10-5 4V3l5 4L7 17") }
     val Hp by lazy { make("hp", "M4 15v-3a8 8 0 0 1 16 0v3 M4.5,14h1a1.5,1.5 0 0,1 1.5,1.5v3a1.5,1.5 0 0,1 -1.5,1.5h-1a1.5,1.5 0 0,1 -1.5,-1.5v-3a1.5,1.5 0 0,1 1.5,-1.5z M18.5,14h1a1.5,1.5 0 0,1 1.5,1.5v3a1.5,1.5 0 0,1 -1.5,1.5h-1a1.5,1.5 0 0,1 -1.5,-1.5v-3a1.5,1.5 0 0,1 1.5,-1.5z") }
     val Vol by lazy { make("vol", "M4 9v6h4l5 4V5L8 9z M16 8a6 6 0 0 1 0 8M18.5 5.5a9.5 9.5 0 0 1 0 13") }
     val Lock by lazy { make("lock", "M7,11h10a2,2 0 0,1 2,2v5a2,2 0 0,1 -2,2h-10a2,2 0 0,1 -2,-2v-5a2,2 0 0,1 2,-2z M8 11V8a4 4 0 0 1 8 0v3") }
-    val Batt by lazy { make("batt", "M5,7h12a2,2 0 0,1 2,2v6a2,2 0 0,1 -2,2h-12a2,2 0 0,1 -2,-2v-6a2,2 0 0,1 2,-2z M21 10v4") }
-    val Clock by lazy { make("clock", "M4,12.0a8,8 0 1,0 16,0a8,8 0 1,0 -16,0 M12 8v4l3 2") }
     val Globe by lazy { make("globe", "M3.5,12a8.5,8.5 0 1,0 17,0a8.5,8.5 0 1,0 -17,0 M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17") }
     val Theme by lazy { make("theme", "M4,12a8,8 0 1,0 16,0a8,8 0 1,0 -16,0 M12 4a8 8 0 0 1 0 16z") }
     val Save by lazy { make("save", "M12 4v10M8 10l4 4 4-4 M5 16v3h14v-3") }
