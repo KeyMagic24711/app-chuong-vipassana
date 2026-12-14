@@ -10,7 +10,12 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+/**
+ * versionCode luôn tăng để cài đè giữ dữ liệu: bản dựng trên GitHub = 100 + số lần dựng (bản cũ 0.1.19 là 19);
+ * dựng tại máy = số commit (chỉ để thử, luôn nhỏ hơn bản GitHub).
+ */
+val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.let { 100 + it }
+    ?: providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }.standardOutput.asText.get().trim().toInt()
 
 /**
  * Mật khẩu quản trị mặc định lấy từ secret ADMIN_DEFAULT_PASSWORD lúc dựng, chỉ cất vào app dạng băm một chiều
@@ -50,7 +55,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = buildNumber
-        versionName = "0.1.$buildNumber"
+        versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0"
         buildConfigField("String", "ADMIN_DEFAULT_HASH", "\"${adminDefaultHash()}\"")
         buildConfigField("String", "ADMIN_DEFAULT_MASKED", "\"${adminDefaultMasked()}\"")
     }
