@@ -40,6 +40,11 @@ class UiFlowTest {
 
     private fun waitText(t: String) = rule.waitUntil(10_000) { rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
+    /** Dòng trong màn Cài đặt (chữ giống nhãn trong menu bên nên lọc theo vùng cuộn). */
+    private fun settingsRow(t: String) = rule.onNode(hasText(t) and hasAnyAncestor(hasScrollAction())).performScrollTo().performClick()
+
+    private fun inDialog(t: String) = rule.onNode(hasText(t) and hasAnyAncestor(isDialog())).performClick()
+
     private fun menu(item: String) {
         rule.onNodeWithContentDescription("Mở menu").performClick()
         rule.onNodeWithText(item).performClick()
@@ -68,9 +73,9 @@ class UiFlowTest {
         launch().use {
             waitText("Ngày thường")
             menu("Cài đặt"); waitText("Âm lượng chuông")
-            rule.onNodeWithText("Ngôn ngữ").performScrollTo().performClick()
+            settingsRow("Ngôn ngữ")
             waitText("Theo máy")
-            rule.onNodeWithText("English").performClick()
+            inDialog("English")
             waitText("Bell volume")
             rule.onNodeWithContentDescription("Open menu").performClick()
             rule.onNodeWithText("Bell programs").performClick()
@@ -80,8 +85,8 @@ class UiFlowTest {
             waitText("Upcoming")
             rule.onNodeWithContentDescription("Open menu").performClick()
             rule.onNodeWithText("Settings").performClick()
-            rule.onNodeWithText("Language").performScrollTo().performClick()
-            rule.onNodeWithText("Tiếng Việt").performClick()
+            settingsRow("Language")
+            inDialog("Tiếng Việt")
             waitText("Âm lượng chuông")
         }
     }
