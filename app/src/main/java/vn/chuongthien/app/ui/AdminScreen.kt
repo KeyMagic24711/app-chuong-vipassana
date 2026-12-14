@@ -265,10 +265,9 @@ private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: St
             .semantics { stateDescription = if (open) tr("Đang mở", "Expanded") else tr("Đang thu gọn", "Collapsed") },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, Modifier.weight(1f, fill = false), color = pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(title, color = pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Medium, softWrap = false)
         HelpButton(title, help)
-        Spacer(Modifier.weight(1f))
-        Text(tr("%d/%d được tích", "%d/%d ticked").format(count, Act.entries.size), color = pal.ink3, fontSize = 13.sp)
+        Text("%d/%d".format(count, Act.entries.size), Modifier.weight(1f), color = pal.ink3, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         Icon(Ico.Down, if (open) tr("Thu gọn danh sách", "Collapse the list") else tr("Mở danh sách", "Expand the list"), tint = pal.ink3,
             modifier = Modifier.padding(start = 6.dp, end = 4.dp).size(20.dp).rotate(if (open) 180f else 0f))
     }

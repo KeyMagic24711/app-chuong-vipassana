@@ -76,6 +76,7 @@ class SoSanhTest {
     @Test fun create() = shot("tao-chuong-trinh") { CreateProgramScreen(n, {}) }
     @Test fun settings() = shot("cai-dat") { SettingsScreen(n, 0, {}, {}) }
     @Test fun admin() = shot("quan-tri") { AdminScreen(n) }
+    @Test fun adminOpen() = shot("quan-tri-mo-danh-sach", { rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick() }) { AdminScreen(n) }
     @Test fun check() = shot("khac-phuc") { CheckScreen(n, false) }
     @Test fun add() = shot("them-chuong") { EditBellScreen(EditTarget(programId = 1), n, {}) }
 }
