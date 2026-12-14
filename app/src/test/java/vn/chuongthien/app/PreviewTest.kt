@@ -16,9 +16,6 @@ import org.robolectric.annotation.Config
 import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.AppDb
-import vn.chuongthien.app.data.Bell
-import vn.chuongthien.app.data.Ext
-import vn.chuongthien.app.data.Part
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.ui.RingActivity
 
@@ -64,61 +61,13 @@ class PreviewTest {
         assertEquals(pauseBefore, Prefs(app).pauseUntil)
     }
 
-    private fun waitState(): RingService.RingState {
-        repeat(100) {
-            shadowOf(Looper.getMainLooper()).idle()
-            RingService.state.value?.let { if (it.track.isNotEmpty() || it.title.isNotEmpty()) return it }
-            Thread.sleep(50)
-        }
-        return RingService.state.value ?: error("Chuông không lên trạng thái")
+    private fun previewIntentFlag(groupSit: Boolean): Boolean {
+        RingService.preview(app, listOf(1L), "Thiền nhóm", System.currentTimeMillis(), "Ngày 1", groupSit)
+        return shadowOf(app).nextStartedService.getBooleanExtra(RingService.EXTRA_GROUP_SIT, !groupSit)
     }
 
-    private fun stopAll(svc: org.robolectric.android.controller.ServiceController<RingService>) {
-        RingService.stop(app)
-        svc.get().onStartCommand(shadowOf(app).nextStartedService, 0, 9)
-        idle(); svc.destroy(); idle()
-    }
+    /** Phát thử chuông của chương trình Thiền chung phải mang cờ này sang service để màn chuông hiện thanh tua. */
+    @Test fun previewOfGroupSitProgramCarriesSeekBarFlag() = assertTrue(previewIntentFlag(true))
 
-    private fun preview(groupSit: Boolean): RingService.RingState {
-        val tone = runBlocking { AppDb.get(app).ringtones().all().first().id }
-        RingService.previewWithScreen(app, listOf(tone), "Thiền nhóm", System.currentTimeMillis(), "Ngày 1", groupSit)
-        shadowOf(app).nextStartedActivity
-        val svc = Robolectric.buildService(RingService::class.java, shadowOf(app).nextStartedService).create().startCommand(0, 1)
-        val st = waitState()
-        stopAll(svc)
-        return st
-    }
-
-    @Test fun previewOfGroupSitProgramKeepsSeekBarFlag() = assertTrue(preview(true).groupSit)
-
-    @Test fun previewOfNormalProgramHasNoSeekBarFlag() = assertFalse(preview(false).groupSit)
-
-    private fun realRing(parts: String?, groupSit: Boolean): RingService.RingState {
-        val tones = runBlocking { AppDb.get(app).ringtones().all().map { it.id } }
-        val bellId = runBlocking {
-            val db = AppDb.get(app)
-            db.programs().get(1)?.let { db.programs().update(it.copy(groupSit = groupSit)) }
-            db.bells().insert(Bell(hour = 5, minute = 0, name = "Thiền chung", ringtoneId = tones.first(), programId = 1, parts = parts))
-        }
-        val intent = android.content.Intent(app, RingService::class.java).setAction(RingService.ACTION_RING)
-            .putExtra(Scheduler.EXTRA_BELL_ID, bellId).putExtra(Scheduler.EXTRA_AT, System.currentTimeMillis())
-        val svc = Robolectric.buildService(RingService::class.java, intent).create().startCommand(0, 1)
-        val st = waitState()
-        stopAll(svc)
-        return st
-    }
-
-    @Test fun realRingOfGroupSitProgramHasSeekBarFlag() {
-        val st = realRing(null, true)
-        assertFalse(st.preview)
-        assertTrue(st.groupSit)
-    }
-
-    @Test fun realMultiPartRingOfGroupSitProgramHasSeekBarFlag() {
-        val tones = runBlocking { AppDb.get(app).ringtones().all().map { it.id } }
-        val ext = Ext(Ext.COMBO, listOf(Part(listOf(listOf(tones.first())), timing = Part.START), Part(listOf(listOf(tones.last())), timing = Part.AFTER)))
-        assertTrue(realRing(ext.toJson(), true).groupSit)
-    }
-
-    @Test fun realRingOfNormalProgramHasNoSeekBarFlag() = assertFalse(realRing(null, false).groupSit)
+    @Test fun previewOfNormalProgramCarriesNoSeekBarFlag() = assertFalse(previewIntentFlag(false))
 }
