@@ -66,17 +66,74 @@ class LockUiTest {
         assertFalse(created())
     }
 
-    @Test fun passwordOffAsksOnlyConfirmWord() {
-        Prefs(ctx).locked = Act.DEFAULTS + Act.PROGRAM_EDIT
+    @Test fun passwordOffRunsTickedActionsDirectly() {
+        Prefs(ctx).locked = Act.entries.toSet()
         Prefs(ctx).askPassword = false
         try {
             val created = createProgram()
-            rule.onNodeWithText("Gõ XAC NHAN vào ô dưới để tiếp tục:").assertExists()
-            rule.onAllNodes(hasSetTextAction()).onLast().performTextInput("xac nhan")
-            rule.onAllNodesWithText("Xác nhận").filter(hasClickAction()).onLast().performClick()
             rule.waitUntil(5_000) { created() }
+            rule.onAllNodesWithText("Tạo chương trình cần mật khẩu quản trị.").assertCountEquals(0)
+            rule.onAllNodesWithText("XAC NHAN", substring = true).assertCountEquals(0)
         } finally {
             Prefs(ctx).askPassword = true
+        }
+    }
+
+    private fun adminScreenWithPassword(pw: String) {
+        Lang.set(ctx, Lang.VI)
+        Admin.secretKey = { javax.crypto.spec.SecretKeySpec(ByteArray(16) { it.toByte() }, "AES") }
+        runBlocking { Admin.set(ctx, pw) }
+        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+        rule.waitUntil(10_000) { runBlocking { Admin.current(ctx) } == pw }
+        rule.waitForIdle(); Thread.sleep(500); rule.waitForIdle()
+    }
+
+    @Test fun passwordFieldIsPrefilledHiddenAndEyeTogglesWithOneTap() {
+        try {
+            adminScreenWithPassword("matkhau1")
+            rule.onAllNodes(hasSetTextAction()).assertCountEquals(1)
+            rule.onAllNodesWithText("Nhập lại", substring = true).assertCountEquals(0)
+            rule.onAllNodesWithText("matkhau1").assertCountEquals(0)
+            rule.onNodeWithContentDescription("Hiện mật khẩu").performClick()
+            rule.onNodeWithText("matkhau1").assertExists()
+            rule.onNodeWithContentDescription("Ẩn mật khẩu").performClick()
+            rule.onAllNodesWithText("matkhau1").assertCountEquals(0)
+            rule.onAllNodesWithText("Hiện", substring = false).assertCountEquals(0)
+        } finally {
+            Prefs(ctx).adminHash = ""; Prefs(ctx).adminEnc = ""
+        }
+    }
+
+    @Test fun saveAppearsOnlyWhenChangedAndValidThenSaves() {
+        try {
+            adminScreenWithPassword("matkhau1")
+            val field = rule.onAllNodes(hasSetTextAction())[0]
+            rule.onAllNodesWithText("Lưu").assertCountEquals(0)
+            field.performTextInput("x")
+            rule.onAllNodesWithText("Lưu").assertCountEquals(1)
+            field.performTextReplacement("abc")
+            rule.onAllNodesWithText("Lưu").assertCountEquals(0)
+            rule.onNodeWithText("Mật khẩu cần ít nhất 4 ký tự").assertExists()
+            field.performTextReplacement("matkhau1")
+            rule.onAllNodesWithText("Lưu").assertCountEquals(0)
+            field.performTextReplacement("moi12345")
+            rule.onNodeWithText("Lưu").performScrollTo().performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithText("Đã lưu mật khẩu mới.").fetchSemanticsNodes().isNotEmpty() }
+            rule.onAllNodesWithText("Lưu").assertCountEquals(0)
+            assertTrue(runBlocking { Admin.verify(ctx, "moi12345") })
+        } finally {
+            Prefs(ctx).adminHash = ""; Prefs(ctx).adminEnc = ""
+        }
+    }
+
+    @Test fun unsavedEditIsDiscardedOnReopen() {
+        try {
+            adminScreenWithPassword("matkhau1")
+            rule.onAllNodes(hasSetTextAction())[0].performTextInput("zzz")
+            assertFalse(runBlocking { Admin.verify(ctx, "matkhau1zzz") })
+            assertTrue(runBlocking { Admin.verify(ctx, "matkhau1") })
+        } finally {
+            Prefs(ctx).adminHash = ""; Prefs(ctx).adminEnc = ""
         }
     }
 
@@ -113,7 +170,7 @@ class LockUiTest {
         Prefs(ctx).askPassword = false
         try {
             rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-            rule.onNodeWithText("Mật khẩu quản trị hiện tại").assertExists()
+            rule.onAllNodes(hasSetTextAction()).assertCountEquals(1)
             rule.onAllNodesWithText("Mở Quản trị cần mật khẩu quản trị.").assertCountEquals(0)
         } finally {
             Prefs(ctx).askPassword = true

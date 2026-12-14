@@ -128,7 +128,7 @@ class UiFlowTest {
                 val srcBefore = runBlocking { db.bells().program(Seed.DEFAULT_ID).size }
                 rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
                 waitText("Tên chuông")
-                rule.onNodeWithText("Lưu").performClick()
+                rule.onNodeWithText("Lưu").performScrollTo().performClick()
                 rule.waitUntil(10_000) { runBlocking { Plan.allBellsOn(ctx, today).size == todayBefore + 1 } }
                 assertEquals(srcBefore, runBlocking { db.bells().program(Seed.DEFAULT_ID).size })
                 waitText("Đã sửa riêng hôm nay")
@@ -207,7 +207,7 @@ class UiFlowTest {
                 t.performTextInput("0500")
                 t.performImeAction()
                 waitText("05:00")
-                rule.onNodeWithText("Lưu").performClick()
+                rule.onNodeWithText("Lưu").performScrollTo().performClick()
                 rule.waitUntil(10_000) {
                     runBlocking {
                         val p = AppDb.get(ctx).programs().all().firstOrNull { it.name == "Khóa thử ba ngày" }
@@ -269,7 +269,7 @@ class UiFlowTest {
             t.performTextInput("347")
             t.performImeAction()
             waitText("03:47")
-            rule.onNodeWithText("Lưu").performClick()
+            rule.onNodeWithText("Lưu").performScrollTo().performClick()
             rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().all().any { it.hour == 3 && it.minute == 47 } } }
             runBlocking { AppDb.get(ctx).let { db -> db.programs().overrides().forEach { Courses.dropProgram(db, it.id) } } }
         }

@@ -18,10 +18,9 @@ class LockTest {
         assertEquals(Ask.NONE, Lock.ask(setOf(Act.COURSE_STOP), listOf(Act.COURSE_STOP), askPassword = true, unlocked = true))
     }
 
-    @Test fun passwordOffKeepsTicksButOnlyAsksConfirmWord() {
-        assertEquals(Ask.CONFIRM_WORD, Lock.ask(setOf(Act.COURSE_STOP), listOf(Act.COURSE_STOP), askPassword = false, unlocked = false))
-        assertEquals(Ask.CONFIRM_WORD, Lock.ask(setOf(Act.COURSE_STOP), listOf(Act.COURSE_STOP), askPassword = false, unlocked = true))
-        assertEquals(Ask.NONE, Lock.ask(setOf(Act.COURSE_STOP), listOf(Act.PAUSE), askPassword = false, unlocked = false))
+    @Test fun passwordOffKeepsTicksButNeverAsks() {
+        assertEquals(Ask.NONE, Lock.ask(setOf(Act.COURSE_STOP), listOf(Act.COURSE_STOP), askPassword = false, unlocked = false))
+        assertEquals(Ask.NONE, Lock.ask(Act.entries.toSet(), Act.entries, askPassword = false, unlocked = false))
     }
 
     @Test fun anyCheckedInGroupAsks() {

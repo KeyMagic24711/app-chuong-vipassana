@@ -341,7 +341,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
         }
         Spacer(Modifier.height(4.dp))
         PrimaryButton(tr("Lưu", "Save"), { if (first <= today) askPast = true else save() }, enabled = prog != null && overlap == null && last >= today)
-        if (run != null) OutlineButton(tr("Xóa lịch này", "Delete this course"), { askDelete = true }, danger = true)
+        if (run != null) PrimaryButton(tr("Xóa lịch này", "Delete this course"), { askDelete = true }, danger = true)
     }
 
     if (pickProg) {

@@ -68,7 +68,7 @@ class CourseFlowTest {
             t.performClick(); rule.waitForIdle()
             t.performTextInput("0500"); t.performImeAction()
             waitText("05:00")
-            rule.onNodeWithText("Lưu").performClick()
+            rule.onNodeWithText("Lưu").performScrollTo().performClick()
             waitDb {
                 runBlocking {
                     val p = AppDb.get(ctx).programs().all().firstOrNull { it.name == "Khóa thử ba ngày" }

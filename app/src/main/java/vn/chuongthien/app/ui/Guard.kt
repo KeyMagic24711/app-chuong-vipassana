@@ -34,7 +34,7 @@ import java.time.LocalDate
 
 /**
  * Hỏi trước một việc nếu việc đó được tích trong Quản trị › Thao tác cần mật khẩu (xem [Lock.ask]).
- * Không tích thì làm luôn; tắt "Hỏi mật khẩu quản trị" thì chỉ cần gõ chữ XAC NHAN.
+ * Không tích thì làm luôn; tắt "Hỏi mật khẩu quản trị" thì việc nào cũng làm luôn.
  */
 class Gate(private val ctx: Context) {
     var pending by mutableStateOf<Pair<String, () -> Unit>?>(null)
@@ -57,11 +57,6 @@ fun rememberGate(): Gate {
     return remember { Gate(ctx) }
 }
 
-/** Chữ xác nhận khi không hỏi mật khẩu: không cần dấu, hoa thường đều được. */
-fun isConfirmWord(s: String): Boolean =
-    java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
-        .replace('đ', 'd').replace('Đ', 'D').trim().uppercase().replace(Regex("\\s+"), " ") == "XAC NHAN"
-
 @Composable
 fun GateDialog(gate: Gate) {
     val (reason, action) = gate.pending ?: return
@@ -70,27 +65,11 @@ fun GateDialog(gate: Gate) {
 
 /**
  * Ô nhập mật khẩu. Máy chưa có mật khẩu (bản dựng không kèm mật khẩu mặc định) thì cho đặt mật khẩu mới.
- * [always]: luôn hỏi mật khẩu thật (mở Quản trị), kể cả khi đã tắt "Hỏi mật khẩu quản trị".
  */
 @Composable
-fun PasswordDialog(reason: String, onDismiss: () -> Unit, always: Boolean = false, onOk: () -> Unit) {
+fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val typed = remember { !always && !Admin.asks(ctx) }
-    if (typed) {
-        var word by remember { mutableStateOf("") }
-        AppDialog(
-            title = tr("Xác nhận", "Confirm"), onDismiss = onDismiss,
-            confirm = tr("Xác nhận", "Confirm"), confirmEnabled = isConfirmWord(word), onConfirm = onOk,
-        ) {
-            Muted(reason)
-            Text(tr("Gõ XAC NHAN vào ô dưới để tiếp tục:", "Type XAC NHAN below to continue:"), color = pal.ink, fontSize = 14.sp)
-            OutlinedTextField(value = word, onValueChange = { word = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                trailingIcon = { if (isConfirmWord(word)) Icon(Ico.Check, null, tint = pal.ok) })
-            Muted(tr("Không cần dấu, chữ hoa hay chữ thường đều được.", "No accents needed, any letter case."), size = 12)
-        }
-        return
-    }
     val needSet = remember { !Admin.hasPassword(ctx) }
     var pw by remember { mutableStateOf("") }
     var pw2 by remember { mutableStateOf("") }
