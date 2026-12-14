@@ -36,9 +36,12 @@ object Lang {
     }
 
     /** Lựa chọn cũ "Theo máy" (bản 1.1 trở về trước) đổi thành ngôn ngữ đang dùng của máy: Tiếng Việt nếu máy để tiếng Việt, còn lại English. */
-    private fun fixed(ctx: Context, m: String): String = when (m) {
+    private fun fixed(ctx: Context, m: String): String = if (m == VI || m == EN) m else migrate(m, systemIsVietnamese(ctx))
+
+    /** [m] cũ ("system" hoặc lạ) thành [VI] nếu máy để tiếng Việt, còn lại [EN]; [VI], [EN] giữ nguyên. */
+    internal fun migrate(m: String, systemVietnamese: Boolean): String = when (m) {
         VI, EN -> m
-        else -> if (systemIsVietnamese(ctx)) VI else EN
+        else -> if (systemVietnamese) VI else EN
     }
 
     fun load(ctx: Context) {

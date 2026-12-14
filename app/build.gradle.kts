@@ -91,6 +91,8 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
+                // Lỗi thì in đủ nguyên nhân ra log của GitHub Actions (không tải được báo cáo test về).
+                it.testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; showCauses = true; showStackTraces = true }
                 it.systemProperty("roborazzi.test.record", "true")
                 it.systemProperty("shots.dir", System.getenv("SHOTS_DIR") ?: layout.buildDirectory.dir("shots").get().asFile.path)
                 it.maxHeapSize = "2g"

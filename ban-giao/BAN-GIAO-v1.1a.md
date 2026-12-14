@@ -73,7 +73,7 @@ Sửa:
 - **Cài đặt mở rộng:** dòng tóm tắt danh sách đổi theo ngày ghi như mẫu: "Đổi theo ngày: Bài thiền 1–22" (trước là "… · N ngày").
 - **Test máy ảo:** `createCourseAddDaysThenBellsThenSchedule` lỗi ở lần đẩy 3 vì bấm nút menu khi màn chưa vẽ xong; hàm `menu()` giờ chờ nút "Mở menu" hiện ra rồi mới bấm. `switchLanguageBothWays` kiểm tra hộp chọn ngôn ngữ không còn "Theo máy" (mục Giao diện vẫn giữ "Theo máy").
 
-Test mới: `LangTest` (3 test: chỉ hai ngôn ngữ, đổi "Theo máy" cũ ở Android 14 và Android 11), `ExtSummaryTest` (3 test).
+Test mới: `LangTest` (3 test: chỉ hai ngôn ngữ, "Theo máy" cũ theo ngôn ngữ máy, hai lựa chọn giữ nguyên), `ExtSummaryTest` (3 test).
 
 - **Màn chuông Thiền chung (có thanh kéo):** theo góp ý anh Việt, dưới thanh kéo hiện thời gian đang phát (trái) và tổng thời gian bài (phải), bỏ bộ đếm thời gian còn lại ở giữa. Test `RingUiTest.groupSitShowsSeekBarWithPositionAndLengthNoCountdown` kiểm tra 0:30 và 2:00 có, 1:30 không có.
 
@@ -89,3 +89,4 @@ Mẫu giao diện (màn chuông đang kêu, Cài đặt mở rộng, menu Ngôn 
 - Test mới `ExtEditorUiTest`: đủ câu chữ của mẫu (Kiểu nhạc chuông, Các phần phát theo thứ tự, Bài tụng mở đầu · 12:30, Đổi theo ngày: Bài thiền 1–22, Phát lúc 18:00, Kết thúc lúc 19:00, + Thêm phần...).
 - Test máy ảo `previewFromSoundsPlaysInline`: chờ nút "Nghe thử" hiện ra rồi mới bấm (danh sách nhạc nạp chậm có lúc làm test lỗi, app không sai).
 - `Lang`: chỉ đặt ngôn ngữ cho app (LocaleManager) khi khác ngôn ngữ đang đặt, và không tự đặt lại khi người dùng xóa ngôn ngữ riêng của app trong Cài đặt máy (khi đó theo ngôn ngữ máy). Tránh màn hình vẽ lại liên tục; lần chạy unit test trước có 24 test treo vì việc này.
+- `LangTest` không còn đổi ngôn ngữ thật của máy test (chỉ kiểm hàm đổi lựa chọn cũ), vì đổi ngôn ngữ trong Robolectric làm các test giao diện chạy sau bị treo. `build.gradle.kts`: test lỗi in đủ nguyên nhân ra log.

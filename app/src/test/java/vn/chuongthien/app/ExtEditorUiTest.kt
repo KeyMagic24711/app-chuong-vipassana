@@ -17,7 +17,7 @@ import vn.chuongthien.app.ui.ExtEditor
 
 /** Cài đặt mở rộng: câu chữ đúng như mẫu anh Việt duyệt ngày 14/12/2026. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = android.app.Application::class, qualifiers = "w390dp-h1200dp-xxhdpi")
+@Config(sdk = [34])
 class ExtEditorUiTest {
     @get:Rule val rule = createComposeRule()
 
