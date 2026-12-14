@@ -77,4 +77,13 @@ Test mới: `LangTest` (3 test: chỉ hai ngôn ngữ, đổi "Theo máy" cũ �
 
 - **Màn chuông Thiền chung (có thanh kéo):** theo góp ý anh Việt, dưới thanh kéo hiện thời gian đang phát (trái) và tổng thời gian bài (phải), bỏ bộ đếm thời gian còn lại ở giữa. Test `RingUiTest.groupSitShowsSeekBarWithPositionAndLengthNoCountdown` kiểm tra 0:30 và 2:00 có, 1:30 không có.
 
-Mẫu giao diện chờ anh duyệt: màn chuông đang kêu, Cài đặt mở rộng, menu Ngôn ngữ.
+Mẫu giao diện (màn chuông đang kêu, Cài đặt mở rộng, menu Ngôn ngữ) anh Việt duyệt 14/12/2026: https://claude.ai/artifact/MBKusDZabGDKYut1usunVo
+
+## Lần đẩy 5 (14/12/2026): Cài đặt mở rộng đúng kích thước mẫu đã duyệt
+
+- Khung: bo 22dp, lề 14dp, tiêu đề 16sp đậm, "Thu gọn ▴" 13sp; nhãn mục vàng 15sp.
+- Ba ô kiểu nhạc chuông cao 42dp, bo 14dp, nút tròn nhỏ 18dp, chữ 15sp.
+- Thẻ phần: bo 18dp, lề 10dp; nhãn nhỏ 12sp; nút xóa 20dp; các ô cao 46dp, bo 14dp, chữ 15sp; ô giờ rộng 87dp chữ đậm; "Phát lúc ▼".
+- Nhãn thứ hai của thẻ phần là số bài mỗi lần phát ("Một bài" hoặc "Nhiều bài"), như mẫu; danh sách đổi theo ngày ghi ở dòng bài.
+- "+ Thêm phần" cao 40dp, chữ 15sp. "Hôm nay sẽ phát" chữ 13sp.
+- Test mới `ExtEditorUiTest`: đủ câu chữ của mẫu (Kiểu nhạc chuông, Các phần phát theo thứ tự, Bài tụng mở đầu · 12:30, Đổi theo ngày: Bài thiền 1–22, Phát lúc 18:00, Kết thúc lúc 19:00, + Thêm phần...).

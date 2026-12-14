@@ -42,6 +42,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.chuongthien.app.alarm.RingService
@@ -408,7 +412,7 @@ fun RingtonePicker(ringtones: List<Ringtone>, selected: Long, label: String? = n
 /** Nhãn mục màu vàng trong Cài đặt mở rộng. */
 @Composable
 private fun ExtSection(text: String) {
-    Text(text, color = pal.gold, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
+    Text(text, color = pal.gold, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
 }
 
 /** Ô bo góc có viền của Cài đặt mở rộng; ô đang chọn có viền vàng, nền be. */
@@ -417,16 +421,19 @@ private fun ExtBox(
     modifier: Modifier = Modifier,
     selected: Boolean = false,
     bg: Color = pal.card,
+    line: Color = pal.line2,
+    height: Dp = 46.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(14.dp)
     Row(
         Modifier.clip(shape).background(if (selected) pal.surface2 else bg)
-            .border(if (selected) 1.5.dp else 1.dp, if (selected) pal.gold else pal.line2, shape)
+            .border(if (selected) 1.5.dp else 1.dp, if (selected) pal.gold else line, shape)
             .then(modifier)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 18.dp, vertical = 15.dp),
+            .heightIn(min = height)
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, content = content,
     )
 }
@@ -435,8 +442,8 @@ private fun ExtBox(
 @Composable
 private fun ExtChip(text: String) {
     Text(
-        text, Modifier.clip(CircleShape).background(pal.chip).padding(horizontal = 12.dp, vertical = 5.dp),
-        color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium,
+        text, Modifier.clip(CircleShape).background(pal.chip).padding(horizontal = 9.dp, vertical = 2.dp),
+        color = pal.title, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium,
     )
 }
 
@@ -470,13 +477,13 @@ fun ExtEditor(
     var chooseFor by remember { mutableStateOf<Int?>(null) }
     var detailFor by remember { mutableStateOf<Int?>(null) }
 
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(22.dp)
     Column(Modifier.fillMaxWidth().clip(shape).background(pal.card).border(1.dp, pal.line, shape)) {
-        Row(Modifier.fillMaxWidth().clickable { onToggleOpen() }.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("Cài đặt mở rộng", "Advanced settings"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = pal.title)
-            Text(if (open) tr("Thu gọn ▴", "Collapse ▴") else tr("Mở ▾", "Open ▾"), color = pal.ink2, fontSize = 15.sp)
+        Row(Modifier.fillMaxWidth().clickable { onToggleOpen() }.padding(horizontal = 14.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(tr("Cài đặt mở rộng", "Advanced settings"), Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = pal.title)
+            Text(if (open) tr("Thu gọn ▴", "Collapse ▴") else tr("Mở ▾", "Open ▾"), color = pal.ink2, fontSize = 13.sp)
         }
-        if (open) Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (open) Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ExtSection(tr("Kiểu nhạc chuông", "Sound type"))
             val mode = ext?.mode ?: Ext.ONE
             val modes = listOf(
@@ -486,7 +493,7 @@ fun ExtEditor(
             )
             modes.forEach { (m, head) ->
                 ExtBox(
-                    Modifier.fillMaxWidth().selectable(selected = mode == m, onClick = {
+                    Modifier.fillMaxWidth().selectable(selected = mode == m, role = Role.RadioButton, onClick = {
                         if (mode != m) {
                             val base = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull() ?: ringtoneId
                             onChange(
@@ -498,14 +505,15 @@ fun ExtEditor(
                             )
                         }
                     }),
-                    selected = mode == m,
+                    selected = mode == m, line = pal.line, height = 42.dp,
                 ) {
-                    RadioButton(
-                        selected = mode == m, onClick = null,
-                        colors = RadioButtonDefaults.colors(selectedColor = pal.primary, unselectedColor = pal.ink3),
-                    )
-                    Spacer(Modifier.width(14.dp))
-                    Text(head, fontSize = 17.sp, fontWeight = FontWeight.Medium, color = pal.ink)
+                    // Nút tròn nhỏ 18dp như mẫu (RadioButton của Material chiếm 48dp).
+                    Box(
+                        Modifier.size(18.dp).border(2.dp, if (mode == m) pal.primary else pal.ink3, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) { if (mode == m) Box(Modifier.size(8.dp).background(pal.primary, CircleShape)) }
+                    Spacer(Modifier.width(12.dp))
+                    Text(head, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = pal.ink)
                 }
             }
 
@@ -540,10 +548,10 @@ fun ExtEditor(
                     var addOpen by remember { mutableStateOf(false) }
                     Box(Modifier.fillMaxWidth()) {
                         OutlinedButton(
-                            onClick = { addOpen = true }, modifier = Modifier.fillMaxWidth().height(56.dp),
+                            onClick = { addOpen = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
                             shape = CircleShape, border = BorderStroke(1.5.dp, pal.primary),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = pal.primary),
-                        ) { Text(tr("+ Thêm phần", "+ Add part"), fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+                        ) { Text(tr("+ Thêm phần", "+ Add part"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
                         DropdownMenu(expanded = addOpen, onDismissRequest = { addOpen = false }) {
                             DropdownMenuItem(text = { Text(tr("Một bài", "One sound")) }, onClick = {
                                 addOpen = false
@@ -565,17 +573,17 @@ fun ExtEditor(
                     if (seg.waitBefore > 0) {
                         Text(
                             tr("${Timeline.clock(seg.startMs - seg.waitBefore)} – ${Timeline.clock(seg.startMs)} im lặng chờ", "${Timeline.clock(seg.startMs - seg.waitBefore)} – ${Timeline.clock(seg.startMs)} silent wait"),
-                            color = pal.ink2, fontSize = 14.sp,
+                            color = pal.ink2, fontSize = 13.sp,
                         )
                     }
                     val red = overlapPart != null && seg.part == overlapPart
                     Text(
                         "${Timeline.clock(seg.startMs)} – ${Timeline.clock(seg.startMs + seg.durMs)} ${names[seg.ringtoneId] ?: tr("1 tiếng chuông", "1 bell strike")}",
-                        fontSize = 14.sp, color = if (red) pal.danger else pal.ink,
+                        fontSize = 13.sp, color = if (red) pal.danger else pal.ink,
                     )
                     if (i == timeline.segs.lastIndex) Text(
                         tr("xong đúng ${Timeline.clock(seg.startMs + seg.durMs)}", "ends exactly ${Timeline.clock(seg.startMs + seg.durMs)}"),
-                        color = pal.ink2, fontSize = 14.sp,
+                        color = pal.ink2, fontSize = 13.sp,
                     )
                 }
             }
@@ -667,19 +675,22 @@ private fun PartCard(
     onTiming: (Int) -> Unit,
     onOpen: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(18.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(if (overlap) pal.dangerBg else pal.surface)
-            .border(1.dp, if (overlap) pal.dangerLine else pal.line, shape).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .border(1.dp, if (overlap) pal.dangerLine else pal.line, shape).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             ExtChip(if (single) tr("Danh sách nhạc", "Sound list") else tr("Phần ${pi + 1}", "Part ${pi + 1}"))
-            ExtChip(if (p.rotate) tr("Đổi theo ngày", "By day") else tr("Một bài", "One sound"))
+            // Như mẫu: nhãn thứ hai là số bài mỗi lần phát; đổi theo ngày ghi ở dòng bài bên dưới.
+            ExtChip(if (p.items.all { it.size <= 1 }) tr("Một bài", "One sound") else tr("Nhiều bài", "Several sounds"))
             Spacer(Modifier.weight(1f))
-            if (onRemove != null) IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) {
-                Icon(Ico.Trash, tr("Xóa phần ${pi + 1}", "Delete part ${pi + 1}"), tint = pal.danger)
-            }
+            if (onRemove != null) Box(
+                Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onRemove)
+                    .semantics { contentDescription = tr("Xóa phần ${pi + 1}", "Delete part ${pi + 1}") },
+                contentAlignment = Alignment.Center,
+            ) { Icon(Ico.Trash, null, Modifier.size(20.dp), tint = pal.danger) }
         }
         val summary = if (p.rotate) {
             val label = { item: List<Long> -> item.joinToString(" + ") { names[it] ?: "?" } }
@@ -689,15 +700,15 @@ private fun PartCard(
             item.joinToString(" + ") { names[it] ?: "?" } + " · " + Timeline.length(item.sumOf(durOf))
         }
         ExtBox(Modifier.fillMaxWidth(), bg = pal.surface, onClick = onOpen) {
-            Text(summary, Modifier.weight(1f), fontSize = 17.sp, color = pal.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(Ico.Chev, null, tint = pal.ink3)
+            Text(summary, Modifier.weight(1f), fontSize = 15.sp, color = pal.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(Ico.Chev, null, Modifier.size(18.dp), tint = pal.ink3)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             var timingOpen by remember { mutableStateOf(false) }
             Box(Modifier.weight(1f)) {
                 ExtBox(Modifier.fillMaxWidth(), bg = pal.surface, onClick = { timingOpen = true }) {
-                    Text(timingName(pi, p.timing), fontSize = 17.sp, color = pal.ink)
-                    Text(" ▾", fontSize = 13.sp, color = pal.ink)
+                    Text(timingName(pi, p.timing), fontSize = 15.sp, color = pal.ink)
+                    Text("▼", Modifier.padding(start = 5.dp), fontSize = 9.sp, color = pal.ink)
                 }
                 DropdownMenu(expanded = timingOpen, onDismissRequest = { timingOpen = false }) {
                     if (pi == 0) {
@@ -712,10 +723,10 @@ private fun PartCard(
             }
             // Ô giờ: phần đầu theo giờ chuông (sửa ở trên), phần sau chạm để đổi giờ; "Nối tiếp" chỉ hiện giờ bắt đầu.
             val fixed = pi > 0 && p.timing != Part.AFTER
-            ExtBox(Modifier.width(112.dp), bg = pal.surface, onClick = if (fixed) ({ onTiming(p.timing) }) else null) {
+            ExtBox(Modifier.width(87.dp), bg = pal.surface, onClick = if (fixed) ({ onTiming(p.timing) }) else null) {
                 Text(
                     at?.let { Timeline.clock(it, seconds = false) } ?: "--:--", Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                    textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontSize = 15.sp,
                     color = if (pi > 0 && !fixed) pal.ink2 else pal.ink,
                 )
             }
