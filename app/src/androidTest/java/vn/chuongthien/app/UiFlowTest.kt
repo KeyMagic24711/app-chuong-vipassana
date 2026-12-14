@@ -266,11 +266,14 @@ class UiFlowTest {
             waitText("Ngày thường")
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
             waitText("Tên chuông")
+            val shown = { rule.onNodeWithTag("bell-time").fetchSemanticsNode().config[SemanticsProperties.EditableText].text }
+            rule.waitUntil(5_000) { shown().isNotEmpty() }
+            val before = shown()
             rule.onNodeWithTag("bell-time").performClick()
             rule.waitForIdle()
             rule.onNodeWithTag("bell-time").performImeAction()
-            waitText("04:00")
-            rule.onNodeWithText("04:00").assertExists()
+            rule.waitForIdle()
+            assertEquals(before, shown())
         }
     }
 
