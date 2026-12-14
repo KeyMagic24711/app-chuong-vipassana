@@ -168,7 +168,7 @@ fun SpeakerScreen(onBack: () -> Unit) {
                 },
             )
             SettingRow(Ico.Bt, tr("Đang nối", "Connected"), if (outExt) outText else tr("Không có", "None"))
-            SettingRow(Ico.Play, tr("Phát thử 1 tiếng chuông", "Play 1 bell strike"), if (ringing?.preview == true) tr("Đang phát…", "Playing…") else "", {
+            SettingRow(Ico.Play, tr("Phát thử 1 tiếng chuông", "Play 1 bell strike"), ringing?.takeIf { it.preview }?.let { "${it.output} · ${it.audio}" } ?: "", {
                 if (ringing != null) RingService.stop(ctx)
                 else scope.launch { db.ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }?.let { RingService.preview(ctx, listOf(it.id)) } }
             })

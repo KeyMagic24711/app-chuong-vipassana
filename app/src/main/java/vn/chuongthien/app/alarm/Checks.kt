@@ -19,7 +19,7 @@ import java.time.LocalDate
 
 /** Các việc cần làm để chuông kêu đúng giờ (màn Kiểm tra độ tin cậy). */
 object Checks {
-    enum class Kind { NOTIF, EXACT, FULLSCREEN, OVERLAY, POPUP, BATTERY, AUTOSTART, AUTOTIME }
+    enum class Kind { NOTIF, EXACT, FULLSCREEN, OVERLAY, DND, POPUP, BATTERY, AUTOSTART, AUTOTIME }
 
     data class Item(
         val kind: Kind,
@@ -68,6 +68,7 @@ object Checks {
             Item(Kind.EXACT, tr("Quyền hẹn giờ chuông", "Exact alarm permission"), tr("Để chuông kêu đúng giờ, kể cả khi máy đang khóa", "So bells ring on time, even when the phone is locked"), exactOk(ctx), tr("Cho phép", "Allow")),
             Item(Kind.FULLSCREEN, tr("Hiện chuông lên màn hình khóa", "Show bells on the lock screen"), tr("Màn hình tự sáng và có nút Dừng chuông", "The screen turns on with a Stop bell button"), fullScreenOk(ctx), tr("Cho phép", "Allow")),
             Item(Kind.OVERLAY, tr("Hiện chuông đè lên ứng dụng khác", "Show bells over other apps"), tr("Để màn hình chuông tự bật lên cả khi đang dùng máy, không chỉ hiện một dòng thông báo", "So the bell screen pops up even while the phone is in use, not just a notification line"), overlayOk(ctx), tr("Cho phép", "Allow")),
+            Item(Kind.DND, tr("Cho phép kêu khi Không làm phiền", "Ring during Do Not Disturb"), tr("Máy bật Không làm phiền thì app tạm cho chuông kêu như báo thức, kêu xong trả lại như cũ", "When Do Not Disturb is on, the app briefly lets the bell ring like an alarm, then restores it"), Dnd.accessOk(ctx), tr("Cho phép", "Allow")),
             Item(Kind.BATTERY, tr("Không cho máy tắt app để tiết kiệm pin", "Don't let the phone stop the app to save battery"), tr("Nếu máy tắt app, chuông có thể kêu trễ hoặc không kêu", "If the phone stops the app, bells may ring late or not at all"), batteryOk(ctx), tr("Cho phép", "Allow")),
         )
         if (brand() == Brand.XIAOMI) list += Item(
@@ -136,6 +137,7 @@ object Checks {
             appDetails(ctx),
         )
         Kind.AUTOTIME -> listOf(Intent(Settings.ACTION_DATE_SETTINGS))
+        Kind.DND -> listOf(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), appDetails(ctx))
         Kind.AUTOSTART -> (when (brand()) {
             Brand.XIAOMI -> listOf(
                 cmp("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),

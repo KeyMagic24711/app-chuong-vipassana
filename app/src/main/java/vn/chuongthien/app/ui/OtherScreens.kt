@@ -280,6 +280,11 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                 }
             }
 
+            if (prefs.volumeCapPct > 0) InfoCard(
+                tr("Lần kêu gần nhất máy chỉ cho kêu ${prefs.volumeCapPct}% (app đặt ${prefs.volumePct}%). Nối tai nghe/loa như lúc kêu, bấm phím tăng âm lượng trên máy và bấm đồng ý cảnh báo âm lượng cao một lần; nếu đang Không làm phiền thì cấp quyền ở mục trên.",
+                    "Last time the phone allowed only ${prefs.volumeCapPct}% (app set ${prefs.volumePct}%). Connect the same headphones/speaker, press volume up and accept the high-volume warning once; if Do Not Disturb was on, grant the access above."),
+                icon = Ico.Warn,
+            )
             BatteryCard(resume)
 
             SectionLabel(tr("Thử thật trên máy", "Real test on this phone"), Modifier.padding(top = 6.dp))

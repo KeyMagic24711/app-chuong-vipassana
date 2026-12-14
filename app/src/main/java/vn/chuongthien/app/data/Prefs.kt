@@ -37,6 +37,16 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("autostartDone", false)
         set(v) = sp.edit().putBoolean("autostartDone", v).apply()
 
+    /** Chế độ Không làm phiền của máy trước khi app tạm đổi để kêu chuông; -1 là không đổi gì. */
+    var dndRestore: Int
+        get() = sp.getInt("dndRestore", -1)
+        set(v) = sp.edit().putInt("dndRestore", v).apply()
+
+    /** Lần kêu gần nhất qua tai nghe/loa ngoài máy chỉ cho đặt tới mức này (%) vì cảnh báo âm lượng cao; 0 là đủ mức. */
+    var volumeCapPct: Int
+        get() = sp.getInt("volumeCapPct", 0)
+        set(v) = sp.edit().putInt("volumeCapPct", v).apply()
+
     var lastWarnDay: Long
         get() = sp.getLong("lastWarnDay", 0L)
         set(v) = sp.edit().putLong("lastWarnDay", v).apply()

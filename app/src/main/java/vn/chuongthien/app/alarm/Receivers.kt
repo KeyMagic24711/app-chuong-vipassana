@@ -50,6 +50,7 @@ class BootReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Scheduler.scope.launch {
             try {
+                Dnd.restore(app)
                 Scheduler.reschedule(app, Scheduler.Mode.SYSTEM)
                 try { Maint.run(app) } catch (_: Exception) {}
                 Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
