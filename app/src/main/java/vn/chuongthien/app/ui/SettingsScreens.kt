@@ -173,7 +173,7 @@ fun SpeakerScreen(onBack: () -> Unit) {
         SettingGroup(null) {
             SettingRow(
                 Ico.Hp, tr("Tắt loa ngoài", "Mute phone speaker"),
-                sub = tr("Khi nối tai nghe dây hoặc Bluetooth thì chuông chỉ phát ra tai nghe hoặc loa Bluetooth. Mất kết nối thì quay lại phát ra loa ngoài.",
+                help = tr("Khi nối tai nghe dây hoặc Bluetooth thì chuông chỉ phát ra tai nghe hoặc loa Bluetooth. Mất kết nối thì quay lại phát ra loa ngoài.",
                     "With wired or Bluetooth audio connected, bells play only there. If it disconnects, the phone speaker is used again."),
                 trailing = {
                     AppSwitch(externalOnly, { on ->
@@ -256,8 +256,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
         SettingGroup(null) {
             SettingRow(
                 Ico.Save, tr("Tự sao lưu mỗi ngày", "Daily auto backup"),
-                sub = tr("Lúc 0h, chỉ lưu bản mới khi dữ liệu có thay đổi so với bản trước, giữ 7 bản gần nhất", "At 0:00, only when data changed since the last copy; keeps the latest 7") +
-                    (if (lastAt > 0) tr(" · bản mới nhất ", " · latest ") + backupFmt.format(Date(lastAt)) else ""),
+                help = tr("Lúc 0h, chỉ lưu bản mới khi dữ liệu có thay đổi so với bản trước, giữ 7 bản gần nhất.", "At 0:00, only when data changed since the last copy; keeps the latest 7."),
+                sub = if (lastAt > 0) tr("Bản mới nhất ", "Latest ") + backupFmt.format(Date(lastAt)) else null,
                 trailing = {
                     AppSwitch(auto, {
                         if (it && prefs.backupTreeUri.isEmpty()) pickFolder.launch(null) else { auto = it; prefs.autoBackup = it }
@@ -324,8 +324,8 @@ fun RestoreScreen(onBack: () -> Unit) {
     var msg by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { list = withContext(Dispatchers.IO) { Backup.autoList(ctx) } }
     PageScaffold(tr("Khôi phục bản tự sao lưu", "Restore an auto backup"), onBack) {
-        Muted(tr("App kiểm tra lúc 0h mỗi ngày, chỉ lưu bản mới khi dữ liệu có thay đổi, và giữ 7 bản gần nhất. Chọn một bản để khôi phục; cần mật khẩu quản trị.",
-            "Checked daily at 0:00; a new copy is saved only when data changed, the latest 7 are kept. Pick one to restore; needs the admin password."), size = 13)
+        SectionLabel(tr("Chọn một bản để khôi phục", "Pick a copy to restore"), help = tr("App kiểm tra lúc 0h mỗi ngày, chỉ lưu bản mới khi dữ liệu có thay đổi, và giữ 7 bản gần nhất. Chọn một bản để khôi phục; cần mật khẩu quản trị.",
+            "Checked daily at 0:00; a new copy is saved only when data changed, the latest 7 are kept. Pick one to restore; needs the admin password."))
         val l = list
         if (l != null && l.isEmpty()) Muted(tr("Chưa có bản tự sao lưu nào. Bật Tự sao lưu và chọn thư mục trước.", "No auto backups yet. Turn on auto backup and choose a folder first."))
         SettingGroup(null) {
@@ -411,9 +411,8 @@ fun PinScreen(onBack: () -> Unit) {
     val resume = rememberResumeTick()
     val on = remember(resume) { pinningOn(ctx) }
     PageScaffold(tr("Giữ app trên màn hình", "Keep the app on screen"), onBack) {
-        Muted(tr("Dùng khi để điện thoại ở hội trường: ghim app lên màn hình để không ai mở app khác hay vô tình tắt chuông. Chuông vẫn kêu bình thường.",
+        SectionLabel(tr("Cách ghim", "How to pin"), help = tr("Dùng khi để điện thoại ở hội trường: ghim app lên màn hình để không ai mở app khác hay vô tình tắt chuông. Chuông vẫn kêu bình thường.",
             "For a phone left in the hall: pin the app so nobody opens other apps or turns the bells off by accident. Bells ring as usual."))
-        SectionLabel(tr("Cách ghim", "How to pin"))
         SoftCard {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(

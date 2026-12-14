@@ -313,7 +313,7 @@ private fun ProgramMenu(
     }
     OptionsMenu(open, p.label, tr("Tùy chọn chương trình", "Program options"), items, onDismiss) {
         SettingRow(Ico.Cal, tr("Khóa thiền", "Course"),
-            sub = tr("Chạy theo Lịch khóa thiền; sửa chuông ở Hôm nay khi khóa đang chạy chỉ đổi khóa đó", "Runs from the course schedule; editing bells on Today during the course changes that course only"),
+            help = tr("Chạy theo Lịch khóa thiền; sửa chuông ở Hôm nay khi khóa đang chạy chỉ đổi khóa đó", "Runs from the course schedule; editing bells on Today during the course changes that course only"),
             trailing = {
                 AppSwitch(p.isCourse, { on ->
                     when {
@@ -325,7 +325,7 @@ private fun ProgramMenu(
                 })
             })
         SettingRow(Ico.Users, tr("Thiền chung", "Group sitting"),
-            sub = tr("Khi chuông kêu có thanh tua bài", "The ringing screen gets a seek bar"),
+            help = tr("Khi chuông kêu có thanh tua bài", "The ringing screen gets a seek bar"),
             trailing = { AppSwitch(p.groupSit, { on -> guarded { scope.launch { ProgramOps.setKind(ctx, p, if (on) false else p.isCourse, on) } } }) })
     }
 

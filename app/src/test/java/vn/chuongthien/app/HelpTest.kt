@@ -10,9 +10,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import vn.chuongthien.app.ui.AdminScreen
+import vn.chuongthien.app.ui.CheckScreen
 import vn.chuongthien.app.ui.ChuongTheme
 
-/** Quản trị: lời giải thích dài ẩn sau nút ?, chạm thì hiện hộp thoại, Đã hiểu để đóng. */
+/** Quản trị, Khắc phục sự cố: lời giải thích dài ẩn sau nút ?, chạm thì hiện hộp thoại, Đã hiểu để đóng. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
 class HelpTest {
@@ -30,5 +31,14 @@ class HelpTest {
         rule.onNodeWithText(key, substring = true).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onAllNodesWithText(key, substring = true).assertCountEquals(0)
+    }
+
+    @Test fun troubleshootingRowsUseHelp() {
+        Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
+        rule.setContent { ChuongTheme(1) { CheckScreen({}) } }
+        rule.onAllNodesWithText("Để luôn thấy chuông kế tiếp", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithContentDescription("Giải thích")[0].performClick()
+        rule.onNodeWithText("Để luôn thấy chuông kế tiếp", substring = true).assertExists()
+        rule.onNodeWithText("Đã hiểu").performClick()
     }
 }

@@ -315,8 +315,10 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                             else Text("!", color = pal.danger, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(it.title, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.5.sp)
-                            Muted(it.sub, size = 12)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(it.title, Modifier.weight(1f, fill = false), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.5.sp)
+                                HelpButton(it.title, it.sub)
+                            }
                             if (!it.ok && it.manual && opened) {
                                 SmallPill(tr("Đã bật xong", "Done"), { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = true else prefs.autostartDone = true; refresh++ }, Modifier.padding(top = 8.dp), bg = pal.surface2, fg = pal.accent)
                             }
@@ -346,7 +348,10 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
 
             // Như mockup: Thử thật và Chạy thử nhanh là hai thẻ be, tiêu đề đậm bên trong.
             SoftCard { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tr("Thử thật trên máy", "Real test on this phone"), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(tr("Thử thật trên máy", "Real test on this phone"), Modifier.weight(1f, fill = false), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+                HelpButton(tr("Thử thật trên máy", "Real test on this phone"), tr("Bấm nút, tắt màn hình và đặt máy xuống. Sau 2 phút chuông phải kêu, ra đúng loa đang chọn, và màn hình phải sáng.", "Tap the button, turn the screen off and put the phone down. After 2 minutes the bell must ring through the chosen speaker and the screen must light up."))
+            }
             if (testAt > System.currentTimeMillis()) {
                 Muted(tr("Chuông thử sẽ kêu lúc ${Scheduler.hhmm(testAt)}. Tắt màn hình và đặt máy xuống, chờ chuông kêu.", "The test bell will ring at ${Scheduler.hhmm(testAt)}. Turn the screen off, put the phone down and wait."))
                 OutlineButton(tr("Hủy chuông thử", "Cancel test bell"), {
@@ -354,10 +359,6 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                     Scheduler.rescheduleAsync(ctx, Scheduler.Mode.PLAIN)
                 })
             } else {
-                Muted(
-                    tr("Bấm nút, tắt màn hình và đặt máy xuống. Sau 2 phút chuông phải kêu và màn hình phải sáng.", "Tap the button, turn the screen off and put the phone down. After 2 minutes the bell must ring and the screen must light up."),
-                    size = 13,
-                )
                 PrimaryButton(tr("Thử chuông sau 2 phút", "Test a bell in 2 minutes"), {
                     val t = System.currentTimeMillis() + 2 * 60_000L
                     prefs.testAt = t; testAt = t
@@ -433,11 +434,10 @@ private fun QuickTestCard() {
         }
         opts = out
     }
-    Text(tr("Chạy thử nhanh một ngày", "Quick test of one day"), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-    Muted(
-        tr("Phát lần lượt mọi chuông của một ngày, mỗi chuông 5 giây, đúng thứ tự và đúng loa. Dùng để soát file trước khi khai giảng.", "Plays every bell of one day in order, 5 seconds each, through the right speaker. Use it to check the files before a course."),
-        size = 13,
-    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(tr("Chạy thử nhanh một ngày", "Quick test of one day"), Modifier.weight(1f, fill = false), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+        HelpButton(tr("Chạy thử nhanh một ngày", "Quick test of one day"), tr("Phát lần lượt mọi chuông của một ngày, mỗi chuông 5 giây, đúng thứ tự và đúng loa. Dùng để soát file trước khi khai giảng.", "Plays every bell of one day in order, 5 seconds each, through the right speaker. Use it to check the files before a course."))
+    }
     val o = opts.getOrNull(sel)
     Box {
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(pal.surface).border(1.dp, pal.line, RoundedCornerShape(12.dp)).clickable { open = true }) {
@@ -496,7 +496,7 @@ fun HistoryScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             item(key = "intro") {
-                Muted(tr("Ghi lại 30 ngày gần nhất: chuông đã kêu, bị lỡ hay bị dừng, phát ra loa nào.", "Keeps the last 30 days: bells that rang, were missed or stopped, and which speaker played them."), size = 13)
+                SectionLabel(tr("30 ngày gần nhất", "Last 30 days"), help = tr("Ghi lại 30 ngày gần nhất: chuông đã kêu, bị lỡ hay bị dừng, phát ra loa nào.", "Keeps the last 30 days: bells that rang, were missed or stopped, and which speaker played them."))
             }
             if (list != null && sorted.isEmpty()) item(key = "empty") { Muted(tr("Chưa có chuông nào kêu.", "No bells have rung yet."), Modifier.padding(vertical = 24.dp)) }
             groups.forEach { (day, entries) ->
