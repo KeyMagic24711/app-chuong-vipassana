@@ -196,6 +196,7 @@ object Backup {
                 val m = HashMap<String, Any?>()
                 o.keys().forEach { m[it] = o.get(it) }
                 Prefs(ctx).importMap(m)
+                vn.chuongthien.app.ui.TextSize.load(ctx)
             }
         } finally {
             l.music.deleteRecursively()

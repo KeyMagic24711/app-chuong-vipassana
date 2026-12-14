@@ -65,6 +65,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     var volume by remember { mutableFloatStateOf(prefs.volumePct.toFloat()) }
     var pickTheme by remember { mutableStateOf(false) }
     var pickLang by remember { mutableStateOf(false) }
+    var pickSize by remember { mutableStateOf(false) }
     val todo = remember(resume) { Checks.items(ctx).count { !it.ok } }
     val music by AppDb.get(ctx).ringtones().observeAll().collectAsState(initial = emptyList())
     val asks = remember(resume) { prefs.askPassword && !prefs.quickEdit }
@@ -97,6 +98,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         SettingGroup(tr("Hiển thị", "Display")) {
             SettingRow(Ico.Theme, tr("Giao diện", "Theme"), themeName(themeMode), { pickTheme = true })
             SettingRow(Ico.Globe, tr("Ngôn ngữ", "Language"), Lang.modeName(Lang.mode), { pickLang = true })
+            SettingRow(Ico.TextSize, tr("Cỡ chữ", "Text size"), TextSize.names[TextSize.current], { pickSize = true })
         }
         SettingGroup(tr("Dữ liệu và bảo mật", "Data and security")) {
             SettingRow(Ico.Save, tr("Sao lưu và khôi phục", "Backup and restore"),
@@ -120,6 +122,14 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     }
     if (pickTheme) ChoiceDialog(tr("Giao diện", "Theme"), listOf(themeName(0), themeName(1), themeName(2)), themeMode, { pickTheme = false }) {
         onThemeChange(it); pickTheme = false
+    }
+    if (pickSize) AppDialog(tr("Cỡ chữ", "Text size"), { pickSize = false }, confirm = tr("Xong", "Done"), onConfirm = { pickSize = false }, dismiss = null) {
+        TextSize.names.forEachIndexed { i, n ->
+            RadioCard(i == TextSize.current, n, if (i == 1) tr("Mặc định", "Default") else null) { TextSize.set(ctx, i) }
+        }
+        Muted(tr("Xem trước:", "Preview:"), size = 12)
+        Text(tr("04:30  Thiền sáng · còn 20 phút", "04:30  Morning sitting · in 20 min"), color = pal.title, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+        Muted(tr("Cỡ chữ đổi ngay trên mọi màn, cộng thêm với cỡ chữ của máy.", "Applies to every screen at once, on top of the phone's text size."), size = 12)
     }
     if (pickLang) ChoiceDialog(tr("Ngôn ngữ", "Language"), Lang.modes.map { Lang.modeName(it) }, Lang.modes.indexOf(Lang.mode), { pickLang = false }) {
         Lang.set(ctx, Lang.modes[it]); relabelApp(ctx); pickLang = false

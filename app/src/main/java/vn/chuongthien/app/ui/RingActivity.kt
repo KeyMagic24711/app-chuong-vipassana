@@ -47,6 +47,7 @@ class RingActivity : ComponentActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val mode = Prefs(this).themeMode
+        TextSize.load(this)
         setContent {
             ChuongTheme(mode) {
                 val s by RingService.state.collectAsState()

@@ -78,6 +78,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Lang.load(this)
+        TextSize.load(this)
         readIntent(intent)
         val prefs = Prefs(this)
         val ui = getSharedPreferences("ui", MODE_PRIVATE)

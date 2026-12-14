@@ -12,7 +12,12 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Density
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.tr
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -136,7 +141,25 @@ fun ChuongTheme(mode: Int = 0, content: @Composable () -> Unit) {
             c.isAppearanceLightNavigationBars = !p.dark
         }
     }
-    CompositionLocalProvider(LocalPal provides p) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalPal provides p, LocalDensity provides Density(d.density, d.fontScale * TextSize.factor)) {
         MaterialTheme(colorScheme = scheme(p), typography = Type, content = content)
+    }
+}
+
+/** Cỡ chữ trong app (Cài đặt › Cỡ chữ): nhân thêm vào cỡ chữ của máy. */
+object TextSize {
+    val factors = listOf(0.9f, 1f, 1.15f, 1.3f)
+    val names get() = listOf(tr("Nhỏ", "Small"), tr("Vừa", "Medium"), tr("Lớn", "Large"), tr("Rất lớn", "Extra large"))
+    private val index = mutableIntStateOf(1)
+    val current: Int get() = index.intValue
+    val factor: Float get() = factors[index.intValue]
+
+    fun load(ctx: android.content.Context) { index.intValue = Prefs(ctx).textSize }
+
+    fun set(ctx: android.content.Context, i: Int) {
+        val v = i.coerceIn(0, factors.lastIndex)
+        Prefs(ctx).textSize = v
+        index.intValue = v
     }
 }
