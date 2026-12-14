@@ -50,3 +50,18 @@ Release v1.0 và v1.1: phiên làm việc này bị GitHub chặn sửa release,
 ### Lần đẩy 2: Kiểm thử đã qua
 "Kiểm thử" chạy qua trên commit a56d1ee (dựng, lint, unit test và test trên máy ảo đều xanh). Không đổi mã.
 Việc mới anh Việt giao (14/12): vẽ lại màn chuông đang kêu (bánh xe Dhamma, giờ to giữa màn hình, tên nhạc chuông nhỏ kèm dòng thời gian, nút Dừng gọn, 1 dòng nhỏ "Đang phát qua …"). Mẫu đã gửi anh duyệt; chỉ sửa mã sau khi anh duyệt, rồi mới dựng APK 1.1a.
+
+### Lần đẩy 3: giao diện mới anh Việt giao thêm (14/12)
+Ngoại lệ anh cho: hai màn dưới đây đổi giao diện trong 1.1a, còn lại vẫn giữ nguyên v1.1.
+
+1. **Màn chuông đang kêu** (`ui/RingActivity.kt`, `RingContent`), theo mẫu anh duyệt (trang thiết kế "Màn chuông đang kêu: hiện tại và mẫu mới"):
+   bánh xe Dhamma trong hai vòng tròn; giờ chuông 104sp ở giữa; tên nhạc chuông nhỏ; chuông thường có dòng thời gian dạng sóng âm (phần đã phát màu vàng),
+   Thiền chung giữ thanh tua kéo được như cũ; thời gian còn lại to màu vàng, không có chữ "còn"; nút Dừng tròn, chữ "DỪNG" nằm trong nút;
+   dưới cùng một dòng nhỏ "Đang phát qua …" có biểu tượng loa. Bỏ dòng kế hoạch (Ngày N · khóa) và tên chuông để ít chữ. Phát thử vẫn hiện dòng Âm lượng, cảnh báo đỏ vẫn hiện.
+2. **Cài đặt mở rộng khi sửa chuông** (`ui/EditBellScreen.kt`, `ExtEditor`, `PartCard`, `PartSounds`), theo ảnh anh gửi:
+   khung bo tròn nền be; nhãn mục màu vàng ("Kiểu nhạc chuông", "Các phần, phát theo thứ tự", "Hôm nay sẽ phát"); ba ô chọn kiểu có viền, ô đang chọn viền vàng (bỏ dòng giải thích nhỏ);
+   mỗi phần là một thẻ trắng: nhãn "Phần N" và "Một bài"/"Đổi theo ngày", nút thùng rác đỏ; một dòng bài phát "Tên bài · thời lượng ›" (chạm mở hộp chọn bài, thêm bài nối tiếp, danh sách theo ngày, đổi mục hôm nay);
+   hàng "Phát lúc ▾ / Kết thúc lúc ▾ / Nối tiếp ▾" và ô giờ (phần 1 theo giờ chuông; phần sau chạm ô giờ để đổi); nút "+ Thêm phần" viền tròn rộng hết bề ngang.
+   Cách chạy không đổi (cùng dữ liệu Ext/Part), chỉ đổi giao diện.
+
+Test: `RingUiTest` sửa theo màn mới (nút tròn có chữ DỪNG, thời gian còn lại 1:30 không kèm chữ, thanh tua vẫn có ở Thiền chung); `UiFlowTest` tìm nút "DỪNG".

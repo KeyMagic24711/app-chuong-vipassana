@@ -146,10 +146,10 @@ class UiFlowTest {
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
             waitText("Tên chuông")
             rule.onNodeWithText("Phát thử chuông này").performClick()
-            waitText("Dừng chuông")
+            waitText("DỪNG")
             assertTrue(RingService.state.value?.preview == true)
             screencap("phat-thu-tu-sua-chuong")
-            rule.onNodeWithText("Dừng chuông").performClick()
+            rule.onNodeWithText("DỪNG").performClick()
             rule.waitUntil(10_000) { RingService.state.value == null }
             waitText("Tên chuông")
             assertEquals(history, runBlocking { AppDb.get(ctx).history().observeRecent().first().size })
@@ -241,7 +241,7 @@ class UiFlowTest {
             rule.onAllNodesWithContentDescription("Nghe thử")[0].performClick()
             rule.waitUntil(10_000) { RingService.state.value?.preview == true }
             rule.onAllNodesWithContentDescription("Dừng nghe thử").assertCountEquals(1)
-            rule.onAllNodesWithText("Dừng chuông").assertCountEquals(0)
+            rule.onAllNodesWithText("DỪNG").assertCountEquals(0)
             screencap("nghe-thu-nhac-chuong")
             rule.onNodeWithContentDescription("Dừng nghe thử").performClick()
             rule.waitUntil(10_000) { RingService.state.value == null }

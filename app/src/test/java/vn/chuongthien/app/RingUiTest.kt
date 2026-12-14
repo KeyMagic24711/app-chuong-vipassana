@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.ui.*
 
-/** Màn chuông: thanh tua cho Thiền chung, đếm ngược cho chuông thường, nút Dừng chuông rộng nằm cuối màn hình. */
+/** Màn chuông (mẫu 14/12/2026): thanh tua cho Thiền chung, đếm ngược to cho chuông thường, nút Dừng tròn có chữ DỪNG ở cuối màn hình. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "w360dp-h800dp-xxhdpi")
 class RingUiTest {
@@ -36,8 +36,9 @@ class RingUiTest {
     @Test fun groupSitShowsSeekBarNotCountdown() {
         show(state(true))
         rule.onNode(seekBar).assertExists()
-        rule.onNodeWithText("0:30").assertExists()
-        rule.onNodeWithText("2:00").assertExists()
+        // Thời gian còn lại to, không kèm chữ: 2:00 - 0:30 = 1:30.
+        rule.onNodeWithText("1:30").assertExists()
+        rule.onNodeWithText("còn", substring = true).assertDoesNotExist()
     }
 
     @Test fun normalBellShowsCountdownNotSeekBar() {
@@ -46,15 +47,15 @@ class RingUiTest {
         rule.onNodeWithText("0:30").assertDoesNotExist()
     }
 
-    @Test fun stopButtonIsWideLastElementAtTheBottomAndStops() {
+    @Test fun stopButtonIsRoundWithTextInsideAtTheBottomAndStops() {
         val stops = IntArray(1)
         show(state(false), stops)
         val root = rule.onRoot().getBoundsInRoot()
-        val b = rule.onNodeWithText("Dừng chuông").assertExists().getBoundsInRoot()
-        // Nút nằm sát đáy (chừa lề 24dp + thanh hệ thống) và rộng gần hết bề ngang.
-        assertTrue("đáy nút ${b.bottom} so với ${root.bottom}", root.bottom - b.bottom < 80.dp)
-        assertTrue(b.right - b.left > 200.dp)
-        rule.onNodeWithText("Dừng chuông").performClick()
+        // Chữ DỪNG nằm trong nút tròn (cùng một nút bấm), nút ở phần dưới màn hình.
+        val b = rule.onNodeWithText("DỪNG").assertExists().assertHasClickAction().getBoundsInRoot()
+        assertTrue("đáy nút ${b.bottom} so với ${root.bottom}", root.bottom - b.bottom < 160.dp)
+        assertTrue("rộng ${b.right - b.left}", b.right - b.left > 100.dp && b.right - b.left < 140.dp)
+        rule.onNodeWithText("DỪNG").performClick()
         assertEquals(1, stops[0])
         rule.onNodeWithText("DỪNG CHUÔNG").assertDoesNotExist()
     }
@@ -63,7 +64,7 @@ class RingUiTest {
         TextSize.set(ctx, 3)
         try {
             show(state(true).copy(warning = "Mức âm lượng đang thấp", plan = "Ngày 3 · Khoá 10 ngày"))
-            rule.onNodeWithText("Dừng chuông").performScrollTo().assertIsDisplayed()
+            rule.onNodeWithText("DỪNG").performScrollTo().assertIsDisplayed()
         } finally { TextSize.set(ctx, 1) }
     }
 }
