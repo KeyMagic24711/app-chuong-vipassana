@@ -218,20 +218,20 @@ class UiFlowTest {
         }
     }
 
-    /** Nghe thử ở màn Nhạc chuông cũng mở màn chuông đang kêu toàn màn hình, có nút Dừng. */
-    @Test fun previewFromSoundsOpensFullRingScreen() {
+    /** Nghe thử ở màn Nhạc chuông chỉ phát tiếng ngay tại dòng đó (bấm lại để dừng), không mở màn chuông đang kêu. */
+    @Test fun previewFromSoundsPlaysInline() {
         launch().use {
             waitText("Ngày thường")
             menu("Cài đặt"); waitText("Âm lượng chuông")
             settingsRow("Nhạc chuông")
             waitText("Có sẵn")
             rule.onAllNodesWithContentDescription("Nghe thử")[0].performClick()
-            waitText("DỪNG CHUÔNG"); waitText("PHÁT THỬ")
-            assertTrue(RingService.state.value?.preview == true)
-            screencap("phat-thu-tu-nhac-chuong")
-            rule.onNodeWithContentDescription("Dừng chuông").performClick()
+            rule.waitUntil(10_000) { RingService.state.value?.preview == true }
+            rule.onAllNodesWithContentDescription("Dừng nghe thử").assertCountEquals(1)
+            rule.onAllNodesWithText("DỪNG CHUÔNG").assertCountEquals(0)
+            screencap("nghe-thu-nhac-chuong")
+            rule.onNodeWithContentDescription("Dừng nghe thử").performClick()
             rule.waitUntil(10_000) { RingService.state.value == null }
-            waitText("Có sẵn")
         }
     }
 

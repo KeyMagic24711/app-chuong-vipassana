@@ -152,7 +152,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
                             Text(r.label, Modifier.weight(1f), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
                             Muted(Timeline.length(r.durationMs), size = 13)
                             IconBtn(if (playing) Ico.Stop else Ico.Play, if (playing) tr("Dừng nghe thử", "Stop") else tr("Nghe thử", "Listen"),
-                                { if (playing) RingService.stop(ctx) else RingService.previewWithScreen(ctx, listOf(r.id), r.label, System.currentTimeMillis(), tr("Nhạc chuông", "Bell sounds")) }, size = 18.dp)
+                                { if (playing) RingService.stop(ctx) else RingService.preview(ctx, listOf(r.id), r.label) }, size = 18.dp)
                             if (!r.builtIn) {
                                 IconBtn(Ico.Edit, tr("Đổi tên", "Rename"), { rename = r }, size = 18.dp)
                                 IconBtn(Ico.Trash, tr("Xóa", "Delete"), { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } }, tint = pal.danger, size = 18.dp)

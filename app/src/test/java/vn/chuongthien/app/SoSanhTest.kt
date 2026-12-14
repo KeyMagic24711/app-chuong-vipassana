@@ -1,0 +1,81 @@
+package vn.chuongthien.app
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.captureScreenRoboImage
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import vn.chuongthien.app.data.AppDb
+import vn.chuongthien.app.data.Courses
+import vn.chuongthien.app.ui.*
+
+/** Ảnh so sánh từng màn (có thao tác: giữ lâu, mở menu, hộp thoại) để anh Việt chọn giữa bản 0.1.19 và mockup. Cùng một file chạy ở cả hai bản. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w360dp-h800dp-xxhdpi")
+@OptIn(ExperimentalRoborazziApi::class)
+class SoSanhTest {
+    @get:Rule val rule = createComposeRule()
+    private val ctx get() = ApplicationProvider.getApplicationContext<android.app.Application>()
+    private val dir = (System.getProperty("shots.dir") ?: "build/shots") + "/so-sanh"
+    private val n = {}
+
+    private fun shot(name: String, act: () -> Unit = {}, content: @Composable () -> Unit) {
+        Lang.set(ctx, Lang.VI)
+        rule.setContent { ChuongTheme(1) { content() } }
+        repeat(3) { rule.waitForIdle(); Thread.sleep(150) }
+        act()
+        repeat(3) { rule.waitForIdle(); Thread.sleep(150) }
+        captureScreenRoboImage("$dir/$name.png")
+    }
+
+    private fun course() = runBlocking { if (Courses.list(ctx).none { it.state == Courses.RUNNING }) Courses.startNow(ctx, 2, 3) }
+
+    @Test fun todayCourse() { course(); shot("hom-nay-khoa") { TodayScreen(n, {}, n, n, n, n) } }
+    @Test fun menu() = shot("menu", { rule.onNodeWithContentDescription("Mở menu").performClick() }) { AppRoot(false, 1, {}) }
+    @Test fun editExisting() {
+        val id = runBlocking { AppDb.get(ctx).bells().all().filter { it.programId == 1L }.minBy { it.hour * 60 + it.minute }.id }
+        shot("sua-chuong-co-san") { EditBellScreen(EditTarget(bellId = id), n, {}) }
+    }
+    @Test fun scheduleRunning() { course(); runBlocking { Courses.add(ctx, 2, Courses.today() + 30, false); Courses.add(ctx, 2, Courses.today() + 60, false) }; shot("lich-khoa-dang-chay") { ScheduleScreen(n, n, {}) } }
+    @Test fun changeDay() { course(); shot("doi-ngay-dang-o", { rule.onNodeWithText("Đổi ngày đang ở").performScrollTo().performClick() }) { ScheduleScreen(n, n, {}) } }
+    @Test fun holdDay() = shot("giu-lau-ngay", { rule.onAllNodes(hasText("Ngày 1", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {
+        ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {})
+    }
+    @Test fun holdProgram() = shot("giu-lau-chuong-trinh", { rule.onAllNodes(hasText("Khoá 10 ngày", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {
+        ProgramsScreen(n, {}, n)
+    }
+    @Test fun programOptions() = shot("tuy-chon-chuong-trinh", { rule.onNodeWithContentDescription("Tùy chọn chương trình").performClick() }) {
+        ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {})
+    }
+    @Test fun pause() = shot("tam-tat") { PauseSheet(n) }
+    @Test fun ringtones() = shot("nhac-chuong") { RingtonesScreen(n) }
+    @Test fun history() {
+        runBlocking {
+            val h = AppDb.get(ctx).history()
+            val now = System.currentTimeMillis()
+            listOf(
+                vn.chuongthien.app.data.HistoryEntry(bellName = "Thiền nhóm", scheduledAt = now - 3_600_000, status = "played", output = "Loa Bluetooth: Loa hội trường"),
+                vn.chuongthien.app.data.HistoryEntry(bellName = "Ăn sáng", scheduledAt = now - 7_200_000, status = "stopped", output = "Loa điện thoại", detail = "Dừng sau 0:40"),
+                vn.chuongthien.app.data.HistoryEntry(bellName = "Thiền sáng", scheduledAt = now - 10_800_000, status = "missed", detail = "Máy tắt nguồn lúc đó"),
+                vn.chuongthien.app.data.HistoryEntry(bellName = "Thức dậy", scheduledAt = now - 90_000_000, status = "failed", output = "Loa điện thoại", detail = "Không đọc được file nhạc"),
+            ).forEach { h.insert(it) }
+        }
+        shot("lich-su") { HistoryScreen(n) }
+    }
+    @Test fun firstSetup() = shot("thiet-lap-ban-dau") { CheckScreen(n, true) }
+    @Test fun addRun() = shot("them-lich") { AddRunScreen(0, n) }
+    @Test fun create() = shot("tao-chuong-trinh") { CreateProgramScreen(n, {}) }
+    @Test fun settings() = shot("cai-dat") { SettingsScreen(n, 0, {}, {}) }
+    @Test fun admin() = shot("quan-tri") { AdminScreen(n) }
+    @Test fun check() = shot("khac-phuc") { CheckScreen(n, false) }
+    @Test fun add() = shot("them-chuong") { EditBellScreen(EditTarget(programId = 1), n, {}) }
+}

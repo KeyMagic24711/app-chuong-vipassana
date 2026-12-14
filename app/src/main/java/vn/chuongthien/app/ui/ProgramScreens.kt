@@ -80,9 +80,11 @@ object ProgramOps {
     /**
      * Chèn một ngày trống vào vị trí [at] (0 là đầu danh sách). Khóa thiền: ngày bắt đầu khóa giữ nguyên ngày đã chọn.
      * Chế độ mặc định đang chạy vòng: hôm nay vẫn chạy đúng ngày đang chạy.
+     * Đọc lại chương trình từ CSDL để bấm "Thêm ngày" liên tiếp không bị mất ngày (bản trên màn có thể chưa kịp cập nhật).
      */
-    suspend fun insertDay(ctx: Context, p: Program, at: Int) {
+    suspend fun insertDay(ctx: Context, old: Program, at: Int) {
         val db = AppDb.get(ctx)
+        val p = db.programs().get(old.id) ?: return
         val pos = at.coerceIn(0, p.dayCount)
         val cur = if (isRunningDefault(ctx, p)) todayIndex(ctx) else -1
         db.withTransaction {
@@ -482,7 +484,7 @@ fun ProgramScreen(
                             size = 13,
                         )
                         PrimaryButton(tr("Thêm ngày", "Add day"), {
-                            val add = { scope.launch { ProgramOps.insertDay(ctx, p, p.dayCount); tick++ }; Unit }
+                            val add = { scope.launch { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); tick++ }; Unit }
                             if (p.isCourse) gate.require(tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password."), add)
                             else add()
                         }, Modifier.fillMaxWidth())
@@ -514,7 +516,7 @@ fun ProgramScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlineButton(tr("Thêm ngày", "Add day"), {
-                        val add = { scope.launch { ProgramOps.insertDay(ctx, p, p.dayCount); tick++ }; Unit }
+                        val add = { scope.launch { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); tick++ }; Unit }
                         if (p.isCourse) gate.require(tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password."), add)
                         else add()
                     }, icon = Ico.Plus)

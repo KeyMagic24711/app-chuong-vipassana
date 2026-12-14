@@ -1,5 +1,10 @@
 package vn.chuongthien.app.ui
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,6 +35,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /** Lịch khóa thiền: khóa đang chạy, các khóa sắp tới theo tháng, khóa đã qua. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> Unit) {
     val ctx = LocalContext.current
@@ -68,16 +74,27 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                             Text(tr("Đang diễn ra", "Running now"), color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                             Text(running.name, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                             Muted(tr("%s → %s · đang ở %s", "%s → %s · now on %s").format(Courses.dmy(running.first), Courses.dmy(running.last), Lang.dayName(running.dayNow)), size = 13)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlineButton(tr("Đổi ngày đang ở", "Change current day"), { changeDay = running }, Modifier.weight(1f))
-                                OutlineButton(tr("Dừng khóa", "Stop course"), { stop = running }, Modifier.weight(1f), danger = true)
+                            // Thanh tiến độ của khóa như mockup #m8: số ngày đã qua trên tổng số ngày.
+                            val total = (running.last - running.first + 1).toFloat().coerceAtLeast(1f)
+                            val done = (Courses.today() - running.first + 1).toFloat().coerceIn(0f, total)
+                            Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(pal.line)) {
+                                Box(Modifier.fillMaxWidth(done / total).fillMaxHeight().background(pal.gold))
                             }
-                            Muted(
-                                if (defName.isNotEmpty()) tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + defName
-                                else tr("Sau đó: chưa chọn Chế độ mặc định, không chuông nào kêu", "Then: no default mode, no bells ring"), size = 13,
-                            )
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                SmallPill(tr("Đổi ngày đang ở", "Change current day"), { changeDay = running })
+                                Box(Modifier.clip(CircleShape).border(1.dp, pal.danger, CircleShape)) {
+                                    SmallPill(tr("Dừng khóa", "Stop course"), { stop = running }, bg = pal.card, fg = pal.danger)
+                                }
+                            }
                         }
                     }
+                }
+                if (running != null) item(key = "then") {
+                    Muted(
+                        if (defName.isNotEmpty()) tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + defName
+                        else tr("Sau đó: chưa chọn Chế độ mặc định, không chuông nào kêu", "Then: no default mode, no bells ring"),
+                        Modifier.padding(start = 4.dp), size = 13,
+                    )
                 }
                 if (tab == 0) item(key = "how") {
                     Muted(courseAutoNote(), size = 13)
