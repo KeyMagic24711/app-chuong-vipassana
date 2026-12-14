@@ -1,5 +1,6 @@
 package vn.chuongthien.app.alarm
 
+import vn.chuongthien.app.tr
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
@@ -41,7 +42,7 @@ object Scheduler {
     const val EXTRA_DAY = "day"
     const val EXTRA_TITLE = "title"
     const val TEST_BELL_ID = -1L
-    const val TEST_NAME = "Thử chuông sau 2 phút"
+    val TEST_NAME get() = tr("Thử chuông sau 2 phút", "Test a bell in 2 minutes")
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
@@ -168,7 +169,7 @@ object Scheduler {
         if (to > from) {
             occurrences(ctx, from, to).forEach { n ->
                 val b = n.bell ?: return@forEach
-                if (n.paused) db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "off", detail = "Đang tạm tắt chuông"))
+                if (n.paused) db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "off", detail = tr("Đang tạm tắt chuông", "Bells paused")))
                 else db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = missedReason(n.at, bootAt)))
             }
         }
@@ -183,8 +184,8 @@ object Scheduler {
     }
 
     private fun missedReason(t: Long, bootAt: Long): String =
-        if (t < bootAt) "Máy tắt nguồn hoặc khởi động lại, mở lại lúc ${hhmm(bootAt)}"
-        else "Máy không cho app chạy đúng giờ"
+        if (t < bootAt) tr("Máy tắt nguồn hoặc khởi động lại, mở lại lúc ${hhmm(bootAt)}", "Phone was off or restarted, back on at ${hhmm(bootAt)}")
+        else tr("Máy không cho app chạy đúng giờ", "The phone does not let the app run on time")
 
     private fun ringIntent(ctx: Context, next: Next?): PendingIntent {
         val i = Intent(ctx, AlarmReceiver::class.java).setAction(ACTION_RING)
@@ -235,26 +236,26 @@ object Scheduler {
         val title: String
         val text: String
         if (next == null) {
-            title = "Chưa có chuông nào được bật"
-            text = "Mở app để thêm chuông"
+            title = tr("Chưa có chuông nào được bật", "No bells are turned on")
+            text = tr("Mở app để thêm chuông", "Open the app to add bells")
         } else {
             val today = LocalDate.now()
             val day = Instant.ofEpochMilli(next.at).atZone(ZoneId.systemDefault()).toLocalDate()
             val whenText = when (day) {
                 today -> hhmm(next.at)
-                today.plusDays(1) -> "${hhmm(next.at)} ngày mai"
-                else -> "${hhmm(next.at)} ngày ${dayText(next.at)}"
+                today.plusDays(1) -> tr("${hhmm(next.at)} ngày mai", "${hhmm(next.at)} tomorrow")
+                else -> tr("${hhmm(next.at)} ngày ${dayText(next.at)}", "${hhmm(next.at)} on ${dayText(next.at)}")
             }
-            title = "Chuông kế tiếp $whenText · ${next.bell?.name ?: TEST_NAME}"
+            title = tr("Chuông kế tiếp $whenText · ${next.bell?.name ?: TEST_NAME}", "Next bell $whenText · ${next.bell?.name ?: TEST_NAME}")
             val p = Prefs(ctx)
             val target = Output.pick(ctx, p.externalOnly)
             val out = when {
-                target.external -> "Sẽ phát qua ${target.label}"
-                p.externalOnly -> "Chưa nối được loa Bluetooth. Chuông sẽ kêu ở loa điện thoại."
-                else -> "Sẽ phát ở loa điện thoại"
+                target.external -> tr("Sẽ phát qua ${target.label}", "Will play through ${target.label}")
+                p.externalOnly -> tr("Chưa nối được loa Bluetooth. Chuông sẽ kêu ở loa điện thoại.", "Bluetooth speaker not connected. The bell will ring on the phone speaker.")
+                else -> tr("Sẽ phát ở loa điện thoại", "Will play on the phone speaker")
             }
             val pause = Prefs(ctx).pauseUntil.takeIf { it > System.currentTimeMillis() }
-                ?.let { "Đang tạm tắt chuông đến ${hhmm(it)}${if (dateOf(it) != today) " ngày " + dayText(it) else ""}\n" }.orEmpty()
+                ?.let { tr("Đang tạm tắt chuông đến ", "Bells paused until ") + hhmm(it) + (if (dateOf(it) != today) tr(" ngày ", " on ") + dayText(it) else "") + "\n" }.orEmpty()
             text = pause + (if (next.plan.isNotEmpty()) "${next.plan}\n$out" else out)
         }
         val open = PendingIntent.getActivity(

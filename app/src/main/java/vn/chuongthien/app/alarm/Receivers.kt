@@ -1,5 +1,6 @@
 package vn.chuongthien.app.alarm
 
+import vn.chuongthien.app.tr
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -27,7 +28,7 @@ class AlarmReceiver : BroadcastReceiver() {
         try {
             ContextCompat.startForegroundService(app, svc)
         } catch (e: Exception) {
-            RingService.recordFailure(app, bellId, at, "Máy không cho app bật chuông (${e.javaClass.simpleName})")
+            RingService.recordFailure(app, bellId, at, tr("Máy không cho app bật chuông (${e.javaClass.simpleName})", "The phone does not let the app ring (${e.javaClass.simpleName})"))
         }
         val pending = goAsync()
         Scheduler.scope.launch {

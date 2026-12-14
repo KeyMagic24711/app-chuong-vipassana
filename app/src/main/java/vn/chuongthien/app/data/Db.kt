@@ -66,6 +66,15 @@ data class Program(
 
     fun labels(): List<String> = List(dayCount) { dayLabels.split("\n").getOrNull(it).orEmpty() }
     fun label(day: Int): String = labels().getOrNull(day).orEmpty()
+    /** Tên ngày để hiện: tên có sẵn của Khóa 10 ngày đổi theo ngôn ngữ. */
+    fun shownLabel(day: Int): String = label(day).let { l ->
+        when (l) {
+            "Ngày đến" -> vn.chuongthien.app.tr(l, "Arrival day")
+            "Ngày Vipassana" -> vn.chuongthien.app.tr(l, "Vipassana day")
+            "Ngày về" -> vn.chuongthien.app.tr(l, "Departure day")
+            else -> l
+        }
+    }
     fun withLabels(l: List<String>) = copy(dayLabels = joinLabels(l))
 
     companion object {

@@ -7,16 +7,18 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Plan
-import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.ui.MainActivity
 import java.time.LocalDate
 import java.time.LocalTime
@@ -28,8 +30,7 @@ class UiFlowTest {
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     private fun launch(): ActivityScenario<MainActivity> {
-        Prefs(ctx).lang = "vi"
-        Lang.load(ctx)
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { Lang.set(ctx, Lang.VI) }
         ctx.getSharedPreferences("ui", 0).edit().putBoolean("seenCheck", true).commit()
         return ActivityScenario.launch(MainActivity::class.java)
     }
@@ -60,6 +61,28 @@ class UiFlowTest {
         }
     }
 
+    @Test fun switchLanguageBothWays() {
+        launch().use {
+            waitText("Ngày thường")
+            menu("Cài đặt"); waitText("Âm lượng chuông")
+            rule.onNodeWithText("Ngôn ngữ").performScrollTo().performClick()
+            waitText("Theo máy")
+            rule.onNodeWithText("English").performClick()
+            waitText("Bell volume")
+            rule.onNodeWithContentDescription("Open menu").performClick()
+            rule.onNodeWithText("Bell programs").performClick()
+            waitText("10-day course")
+            rule.onNodeWithContentDescription("Open menu").performClick()
+            rule.onNodeWithText("Course schedule").performClick()
+            waitText("Upcoming")
+            rule.onNodeWithContentDescription("Open menu").performClick()
+            rule.onNodeWithText("Settings").performClick()
+            rule.onNodeWithText("Language").performScrollTo().performClick()
+            rule.onNodeWithText("Tiếng Việt").performClick()
+            waitText("Âm lượng chuông")
+        }
+    }
+
     @Test fun addBellFromToday() {
         launch().use {
             waitText("Ngày thường")
@@ -69,6 +92,24 @@ class UiFlowTest {
             rule.onNodeWithText("Lưu").performScrollTo().performClick()
             rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().all().size == before + 1 } }
             assertTrue(runBlocking { AppDb.get(ctx).bells().all().any { it.name.startsWith("Chuông ") } })
+        }
+    }
+
+    @Test fun previewShowsRealRingScreenWithoutTrace() {
+        launch().use {
+            waitText("Ngày thường")
+            val history = runBlocking { AppDb.get(ctx).history().observeRecent().first().size }
+            val alarm = ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
+            rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
+            waitText("Giờ chuông")
+            rule.onNodeWithText("Phát thử").performScrollTo().performClick()
+            waitText("DỪNG CHUÔNG"); waitText("PHÁT THỬ")
+            assertTrue(RingService.state.value?.preview == true)
+            rule.onNodeWithContentDescription("Dừng chuông").performClick()
+            rule.waitUntil(10_000) { RingService.state.value == null }
+            waitText("Giờ chuông")
+            assertEquals(history, runBlocking { AppDb.get(ctx).history().observeRecent().first().size })
+            assertEquals(alarm, ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime)
         }
     }
 
@@ -85,10 +126,11 @@ class UiFlowTest {
         launch().use { sc ->
             waitText("Ngày thường")
             menu("Cài đặt"); waitText("Âm lượng chuông")
+            rule.onNodeWithText("Loa và tai nghe").performScrollTo().performClick(); waitText("Tắt loa ngoài")
             sc.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
-            rule.waitForIdle(); waitText("Âm lượng chuông")
+            rule.waitForIdle(); waitText("Tắt loa ngoài")
             sc.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
-            rule.waitForIdle(); waitText("Âm lượng chuông")
+            rule.waitForIdle(); waitText("Tắt loa ngoài")
         }
     }
 }

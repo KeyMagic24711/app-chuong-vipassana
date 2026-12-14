@@ -170,7 +170,7 @@ private fun KindBadges(p: Program, isDefault: Boolean) {
     }
 }
 
-/** Màn "Chương trình chuông": danh sách các chương trình; giữ lâu để mở menu. */
+/** Màn tr("Chương trình chuông", "Bell program"): danh sách các chương trình; giữ lâu để mở menu. */
 @Composable
 fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () -> Unit) {
     val ctx = LocalContext.current
@@ -407,7 +407,7 @@ fun ProgramScreen(
         ) {
             item { head() }
             items((0 until p.dayCount).toList(), key = { it }) { d ->
-                val label = p.label(d)
+                val label = p.shownLabel(d)
                 SoftCard(highlight = d == todayIdx, onClick = { onOpenDay(d) }, onLongClick = { dayMenu = d }) {
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -465,7 +465,7 @@ fun ProgramDayScreen(
         if (p == null) return@Scaffold
         if (day >= p.dayCount) { LaunchedEffect(Unit) { onBack() }; return@Scaffold }
         DayBells(p, day, header = {
-            val label = p.label(day)
+            val label = p.shownLabel(day)
             if (label.isNotEmpty()) Text(label, color = pal.gold, fontWeight = FontWeight.Medium)
         }, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate)
     }

@@ -51,6 +51,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString("lang", "vi") ?: "vi"
         set(v) = sp.edit().putString("lang", v).apply()
 
+    /** Đã ghi ngôn ngữ vào cài đặt ngôn ngữ ứng dụng của Android 13+ chưa. */
+    var langSynced: Boolean
+        get() = sp.getBoolean("langSynced", false)
+        set(v) = sp.edit().putBoolean("langSynced", v).apply()
+
     /** Hỏi mật khẩu quản trị cho thao tác cần bảo vệ; tắt thì chỉ cần gõ chữ xác nhận. */
     var askPassword: Boolean
         get() = sp.getBoolean("askPassword", true)
@@ -138,7 +143,7 @@ class Prefs(ctx: Context) {
         (m["themeMode"] as? Number)?.let { themeMode = it.toInt() }
         (m["defaultProgramId"] as? Number)?.let { defaultProgramId = it.toLong() }
         (m["defaultAnchor"] as? Number)?.let { defaultAnchor = it.toLong() }
-        (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" }?.let { lang = it }
+        (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" || it == "system" }?.let { lang = it }
         (m["askPassword"] as? Boolean)?.let { askPassword = it }
         (m["quickEdit"] as? Boolean)?.let { quickEdit = it }
     }

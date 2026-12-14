@@ -1,5 +1,6 @@
 package vn.chuongthien.app.alarm
 
+import vn.chuongthien.app.tr
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
@@ -26,7 +27,7 @@ object Checks {
         val sub: String,
         val ok: Boolean,
         val button: String,
-        /** App không tự đọc được, cần người dùng bấm "Đã bật xong" */
+        /** App không tự đọc được, cần người dùng bấm tr("Đã bật xong", "Done") */
         val manual: Boolean = false,
     )
 
@@ -63,46 +64,46 @@ object Checks {
     fun items(ctx: Context): List<Item> {
         val p = Prefs(ctx)
         val list = mutableListOf(
-            Item(Kind.NOTIF, "Cho app hiện thông báo", "Để luôn thấy chuông kế tiếp trên thanh thông báo", notificationsOk(ctx), "Cho phép"),
-            Item(Kind.EXACT, "Quyền hẹn giờ chuông", "Để chuông kêu đúng giờ, kể cả khi máy đang khóa", exactOk(ctx), "Cho phép"),
-            Item(Kind.FULLSCREEN, "Hiện chuông lên màn hình khóa", "Màn hình tự sáng và có nút Dừng chuông", fullScreenOk(ctx), "Cho phép"),
-            Item(Kind.OVERLAY, "Hiện chuông đè lên ứng dụng khác", "Để màn hình chuông tự bật lên cả khi đang dùng máy, không chỉ hiện một dòng thông báo", overlayOk(ctx), "Cho phép"),
-            Item(Kind.BATTERY, "Không cho máy tắt app để tiết kiệm pin", "Nếu máy tắt app, chuông có thể kêu trễ hoặc không kêu", batteryOk(ctx), "Cho phép"),
+            Item(Kind.NOTIF, tr("Cho app hiện thông báo", "Allow notifications"), tr("Để luôn thấy chuông kế tiếp trên thanh thông báo", "To always see the next bell in the notification bar"), notificationsOk(ctx), tr("Cho phép", "Allow")),
+            Item(Kind.EXACT, tr("Quyền hẹn giờ chuông", "Exact alarm permission"), tr("Để chuông kêu đúng giờ, kể cả khi máy đang khóa", "So bells ring on time, even when the phone is locked"), exactOk(ctx), tr("Cho phép", "Allow")),
+            Item(Kind.FULLSCREEN, tr("Hiện chuông lên màn hình khóa", "Show bells on the lock screen"), tr("Màn hình tự sáng và có nút Dừng chuông", "The screen turns on with a Stop bell button"), fullScreenOk(ctx), tr("Cho phép", "Allow")),
+            Item(Kind.OVERLAY, tr("Hiện chuông đè lên ứng dụng khác", "Show bells over other apps"), tr("Để màn hình chuông tự bật lên cả khi đang dùng máy, không chỉ hiện một dòng thông báo", "So the bell screen pops up even while the phone is in use, not just a notification line"), overlayOk(ctx), tr("Cho phép", "Allow")),
+            Item(Kind.BATTERY, tr("Không cho máy tắt app để tiết kiệm pin", "Don't let the phone stop the app to save battery"), tr("Nếu máy tắt app, chuông có thể kêu trễ hoặc không kêu", "If the phone stops the app, bells may ring late or not at all"), batteryOk(ctx), tr("Cho phép", "Allow")),
         )
         if (brand() == Brand.XIAOMI) list += Item(
-            Kind.POPUP, "Cho hiện cửa sổ khi chạy nền (Xiaomi)",
-            "Xiaomi chặn sẵn. Bấm Mở cài đặt, bật Hiển thị cửa sổ bật lên khi đang chạy trong nền và Hiển thị trên Màn hình khóa, nếu không thì màn hình chuông không tự bật lên",
-            p.popupDone, "Mở cài đặt", manual = true
+            Kind.POPUP, tr("Cho hiện cửa sổ khi chạy nền (Xiaomi)", "Allow pop-up windows in background (Xiaomi)"),
+            tr("Xiaomi chặn sẵn. Bấm Mở cài đặt, bật Hiển thị cửa sổ bật lên khi đang chạy trong nền và Hiển thị trên Màn hình khóa, nếu không thì màn hình chuông không tự bật lên", "Xiaomi blocks this by default. Tap Open settings and turn on Display pop-up windows while running in the background and Show on lock screen, otherwise the bell screen will not pop up"),
+            p.popupDone, tr("Mở cài đặt", "Open settings"), manual = true
         )
         when (brand()) {
             Brand.XIAOMI -> list += Item(
-                Kind.AUTOSTART, "Cho app tự chạy khi bật máy (Xiaomi)",
-                "Xiaomi tắt sẵn mục này. Bấm Mở cài đặt rồi bật lên, nếu không thì sau khi khởi động lại máy chuông sẽ không kêu",
-                p.autostartDone, "Mở cài đặt", manual = true
+                Kind.AUTOSTART, tr("Cho app tự chạy khi bật máy (Xiaomi)", "Allow autostart (Xiaomi)"),
+                tr("Xiaomi tắt sẵn mục này. Bấm Mở cài đặt rồi bật lên, nếu không thì sau khi khởi động lại máy chuông sẽ không kêu", "Xiaomi turns this off by default. Tap Open settings and turn it on, otherwise bells will not ring after a restart"),
+                p.autostartDone, tr("Mở cài đặt", "Open settings"), manual = true
             )
             Brand.OPPO -> list += Item(
-                Kind.AUTOSTART, "Cho app tự chạy và chạy trong nền (Oppo)",
-                "Oppo tắt sẵn mục này. Bấm Mở cài đặt, bật Tự khởi chạy và Hoạt động trong nền, nếu không thì chuông có thể không kêu",
-                p.autostartDone, "Mở cài đặt", manual = true
+                Kind.AUTOSTART, tr("Cho app tự chạy và chạy trong nền (Oppo)", "Allow autostart and background activity (Oppo)"),
+                tr("Oppo tắt sẵn mục này. Bấm Mở cài đặt, bật Tự khởi chạy và Hoạt động trong nền, nếu không thì chuông có thể không kêu", "Oppo turns this off by default. Tap Open settings, turn on Auto launch and Background activity, otherwise bells may not ring"),
+                p.autostartDone, tr("Mở cài đặt", "Open settings"), manual = true
             )
             Brand.VIVO -> list += Item(
-                Kind.AUTOSTART, "Cho app tự chạy khi bật máy (Vivo)",
-                "Vivo tắt sẵn mục này. Bấm Mở cài đặt rồi bật lên, nếu không thì sau khi khởi động lại máy chuông sẽ không kêu",
-                p.autostartDone, "Mở cài đặt", manual = true
+                Kind.AUTOSTART, tr("Cho app tự chạy khi bật máy (Vivo)", "Allow autostart (Vivo)"),
+                tr("Vivo tắt sẵn mục này. Bấm Mở cài đặt rồi bật lên, nếu không thì sau khi khởi động lại máy chuông sẽ không kêu", "Vivo turns this off by default. Tap Open settings and turn it on, otherwise bells will not ring after a restart"),
+                p.autostartDone, tr("Mở cài đặt", "Open settings"), manual = true
             )
             Brand.HUAWEI -> list += Item(
-                Kind.AUTOSTART, "Cho app tự chạy khi bật máy (Huawei)",
-                "Bấm Mở cài đặt, tìm app này và chọn Quản lý thủ công, bật cả ba mục, nếu không thì chuông có thể không kêu",
-                p.autostartDone, "Mở cài đặt", manual = true
+                Kind.AUTOSTART, tr("Cho app tự chạy khi bật máy (Huawei)", "Allow autostart (Huawei)"),
+                tr("Bấm Mở cài đặt, tìm app này và chọn Quản lý thủ công, bật cả ba mục, nếu không thì chuông có thể không kêu", "Tap Open settings, find this app, choose Manage manually and turn on all three, otherwise bells may not ring"),
+                p.autostartDone, tr("Mở cài đặt", "Open settings"), manual = true
             )
             Brand.SAMSUNG -> list += Item(
-                Kind.AUTOSTART, "Không cho máy cho app ngủ (Samsung)",
-                "Samsung có thể tự cho app vào danh sách ngủ. Bấm Mở cài đặt, gỡ app khỏi Ứng dụng ngủ và Ứng dụng ngủ sâu",
-                p.autostartDone, "Mở cài đặt", manual = true
+                Kind.AUTOSTART, tr("Không cho máy cho app ngủ (Samsung)", "Keep the app out of sleeping apps (Samsung)"),
+                tr("Samsung có thể tự cho app vào danh sách ngủ. Bấm Mở cài đặt, gỡ app khỏi Ứng dụng ngủ và Ứng dụng ngủ sâu", "Samsung may put the app to sleep. Tap Open settings and remove it from Sleeping apps and Deep sleeping apps"),
+                p.autostartDone, tr("Mở cài đặt", "Open settings"), manual = true
             )
             Brand.OTHER -> {}
         }
-        list += Item(Kind.AUTOTIME, "Giờ của máy tự lấy theo mạng", "Giờ máy đúng thì chuông mới đúng giờ", autoTimeOk(ctx), "Mở cài đặt")
+        list += Item(Kind.AUTOTIME, tr("Giờ của máy tự lấy theo mạng", "Phone time set automatically from the network"), tr("Giờ máy đúng thì chuông mới đúng giờ", "Bells are only on time if the phone clock is right"), autoTimeOk(ctx), tr("Mở cài đặt", "Open settings"))
         return list
     }
 
@@ -179,11 +180,11 @@ object Checks {
     data class Banner(val kind: Kind, val text: String, val button: String)
 
     fun banners(ctx: Context): List<Banner> = buildList {
-        if (!exactOk(ctx)) add(Banner(Kind.EXACT, "Máy đã tắt quyền hẹn giờ chuông của app. Chuông có thể kêu trễ hoặc không kêu.", "Bật lại quyền"))
-        if (!batteryOk(ctx)) add(Banner(Kind.BATTERY, "Máy đang hạn chế pin của app. Chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu.", "Cho phép"))
-        if (!notificationsOk(ctx)) add(Banner(Kind.NOTIF, "Máy đã tắt thông báo của app. Chuông vẫn kêu nhưng màn hình không sáng lên và không có nút Dừng chuông.", "Bật lại thông báo"))
-        else if (!fullScreenOk(ctx)) add(Banner(Kind.FULLSCREEN, "Máy đã tắt quyền hiện chuông lên màn hình khóa. Chuông vẫn kêu nhưng màn hình không tự sáng.", "Bật lại quyền"))
-        if (!autoTimeOk(ctx)) add(Banner(Kind.AUTOTIME, "Giờ của máy đang chỉnh bằng tay. Giờ máy lệch thì chuông kêu lệch theo.", "Bật giờ tự động"))
+        if (!exactOk(ctx)) add(Banner(Kind.EXACT, tr("Máy đã tắt quyền hẹn giờ chuông của app. Chuông có thể kêu trễ hoặc không kêu.", "The phone turned off the app's exact alarm permission. Bells may ring late or not at all."), tr("Bật lại quyền", "Turn it back on")))
+        if (!batteryOk(ctx)) add(Banner(Kind.BATTERY, tr("Máy đang hạn chế pin của app. Chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu.", "The phone restricts the app's battery use. Bells may ring late or not at all when the phone sits idle."), tr("Cho phép", "Allow")))
+        if (!notificationsOk(ctx)) add(Banner(Kind.NOTIF, tr("Máy đã tắt thông báo của app. Chuông vẫn kêu nhưng màn hình không sáng lên và không có nút Dừng chuông.", "The phone turned off the app's notifications. Bells still ring but the screen does not light up and there is no Stop button."), tr("Bật lại thông báo", "Turn notifications back on")))
+        else if (!fullScreenOk(ctx)) add(Banner(Kind.FULLSCREEN, tr("Máy đã tắt quyền hiện chuông lên màn hình khóa. Chuông vẫn kêu nhưng màn hình không tự sáng.", "The phone turned off showing bells on the lock screen. Bells still ring but the screen does not light up."), tr("Bật lại quyền", "Turn it back on")))
+        if (!autoTimeOk(ctx)) add(Banner(Kind.AUTOTIME, tr("Giờ của máy đang chỉnh bằng tay. Giờ máy lệch thì chuông kêu lệch theo.", "The phone clock is set by hand. If it drifts, bells drift too."), tr("Bật giờ tự động", "Turn on automatic time")))
     }
 
     /**
@@ -208,7 +209,7 @@ object Checks {
         )
         val n = NotificationCompat.Builder(ctx, App.CH_WARN)
             .setSmallIcon(R.drawable.ic_bell)
-            .setContentTitle("Chuông có thể kêu trễ hoặc không kêu")
+            .setContentTitle(tr("Chuông có thể kêu trễ hoặc không kêu", "Bells may ring late or not at all"))
             .setContentText(bad.first().text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bad.joinToString("\n") { it.text }))
             .setContentIntent(open)

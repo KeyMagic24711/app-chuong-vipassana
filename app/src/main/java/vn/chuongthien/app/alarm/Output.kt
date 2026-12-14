@@ -1,5 +1,6 @@
 package vn.chuongthien.app.alarm
 
+import vn.chuongthien.app.tr
 import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -43,14 +44,14 @@ object Output {
     fun label(d: AudioDeviceInfo): String {
         val name = d.productName?.toString()?.trim().orEmpty()
         return when (d.type) {
-            in WIRED -> "Dây cắm"
-            in USB -> if (name.isNotEmpty()) "Dây cắm USB: $name" else "Dây cắm USB"
+            in WIRED -> tr("Dây cắm", "Wired")
+            in USB -> if (name.isNotEmpty()) tr("Dây cắm USB: $name", "USB audio: $name") else tr("Dây cắm USB", "USB audio")
             in BT -> if (name.isNotEmpty()) "Bluetooth: $name" else "Bluetooth"
-            else -> name.ifEmpty { "Loa ngoài" }
+            else -> name.ifEmpty { tr("Loa ngoài", "Phone speaker") }
         }
     }
 
-    const val SPEAKER = "Loa điện thoại"
+    val SPEAKER get() = tr("Loa điện thoại", "Phone speaker")
 
     fun pick(ctx: Context, externalOnly: Boolean): Target {
         if (!externalOnly) return Target(null, SPEAKER, external = false, bluetooth = false)

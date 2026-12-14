@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -39,7 +40,7 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
     private val dir = System.getProperty("shots.dir") ?: "build/shots"
 
     private fun shot(name: String, content: @Composable () -> Unit) {
-        Lang.en = en
+        Lang.set(ApplicationProvider.getApplicationContext(), if (en) Lang.EN else Lang.VI)
         rule.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
@@ -71,5 +72,9 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
     @Test fun ring() = shot("17-chuong-dang-keu") {
         RingContent(RingService.RingState(title = "Thiền nhóm", at = System.currentTimeMillis(), output = "Loa ngoài", preview = false,
             plan = "Ngày 3 · Khóa 10 ngày", track = "Tụng mở đầu", startedAt = System.currentTimeMillis(), autoOffAt = System.currentTimeMillis() + 754_000), n)
+    }
+    @Test fun ringPreview() = shot("18-phat-thu") {
+        RingContent(RingService.RingState(title = "Thức dậy", at = System.currentTimeMillis(), output = "Loa điện thoại", preview = true,
+            plan = "Ngày thường", track = "9 tiếng chuông", startedAt = System.currentTimeMillis()), n)
     }
 }

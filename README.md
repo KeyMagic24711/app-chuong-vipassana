@@ -29,7 +29,8 @@
 | 🛡️ **Khắc phục sự cố** | Kiểm tra quyền, pin, tự khởi động… và mở đúng chỗ cài đặt để sửa. |
 | 💾 **Sao lưu tự động** | 0h mỗi ngày, chỉ khi dữ liệu thay đổi, giữ 7 bản; xuất/nhập file khi đổi máy. |
 | 🔐 **Quản trị** | Mật khẩu bảo vệ khóa đang chạy; chế độ *Sửa nhanh* cho người trực. |
-| 🌗 **Sáng / Tối, Tiếng Việt / English** | Đổi ngay trong app, không cần cài lại. |
+| 🌗 **Sáng / Tối** | Theo máy hoặc chọn tay. |
+| 🌐 **Tiếng Việt / English / Theo máy** | Đổi ngay trong Cài đặt hoặc menu, không cần cài lại; Android 13+ còn đổi được ở *Cài đặt máy › Ứng dụng › Ngôn ngữ*. Thông báo, ngày tháng, tên nhạc có sẵn đổi theo. |
 
 ## 📲 Cài đặt
 
