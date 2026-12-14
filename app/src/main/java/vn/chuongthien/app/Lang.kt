@@ -45,8 +45,14 @@ object Lang {
         val prefs = Prefs(ctx)
         if (Build.VERSION.SDK_INT >= 33) {
             val app = ctx.getSystemService(LocaleManager::class.java).applicationLocales
-            if (prefs.langSynced && !app.isEmpty) prefs.lang = if (app[0].language == EN) EN else VI
-            else { prefs.lang = fixed(ctx, prefs.lang); push(ctx, prefs.lang) }
+            when {
+                // Đã đồng bộ: ngôn ngữ riêng của app trong Cài đặt máy là chuẩn.
+                prefs.langSynced && !app.isEmpty -> prefs.lang = if (app[0].language == EN) EN else VI
+                // Đã đồng bộ nhưng người dùng xóa ngôn ngữ riêng trong Cài đặt máy: theo ngôn ngữ máy, không đặt lại
+                // (đặt lại ngôn ngữ làm màn hình vẽ lại và gọi load lần nữa, dễ thành vòng lặp).
+                prefs.langSynced -> prefs.lang = fixed(ctx, Lang.SYSTEM)
+                else -> { prefs.lang = fixed(ctx, prefs.lang); push(ctx, prefs.lang) }
+            }
         } else prefs.lang = fixed(ctx, prefs.lang)
         mode = prefs.lang
         en = mode == EN
@@ -60,7 +66,10 @@ object Lang {
 
     private fun push(ctx: Context, m: String) {
         if (Build.VERSION.SDK_INT < 33) return
-        ctx.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(m)
+        val lm = ctx.getSystemService(LocaleManager::class.java)
+        val want = LocaleList.forLanguageTags(m)
+        // Chỉ đặt khi khác: đặt ngôn ngữ làm Activity vẽ lại.
+        if (lm.applicationLocales.isEmpty || lm.applicationLocales[0].language != want[0].language) lm.applicationLocales = want
         Prefs(ctx).langSynced = true
     }
 

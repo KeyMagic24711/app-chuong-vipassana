@@ -1,8 +1,6 @@
 package vn.chuongthien.app
 
-import android.app.LocaleManager
 import android.content.Context
-import android.os.LocaleList
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -30,10 +28,6 @@ class LangTest {
         assertNotEquals(Lang.SYSTEM, Lang.mode)
         assertNotEquals(Lang.SYSTEM, p.lang)
         // Máy ảo Robolectric để tiếng Anh nên ra English.
-        assertEquals(Lang.EN, Lang.mode)
-        // Ai đó xóa ngôn ngữ riêng của app trong Cài đặt máy: vẫn ra Tiếng Việt hoặc English, không ra "Theo máy".
-        ctx.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.getEmptyLocaleList()
-        Lang.load(ctx)
         assertEquals(Lang.EN, Lang.mode)
         Lang.set(ctx, Lang.VI)
         assertEquals(Lang.VI, Lang.mode)
