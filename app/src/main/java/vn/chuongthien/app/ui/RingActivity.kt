@@ -128,6 +128,8 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit) {
             Text(tr("DỪNG CHUÔNG", "STOP BELL"), Modifier.padding(top = 14.dp), color = pal.title, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
             Spacer(Modifier.height(18.dp))
             if (st != null && st.output.isNotEmpty()) Muted(tr("Đang phát qua ", "Playing through ") + st.output, size = 13)
+            // Phát thử: hiện luồng và mức âm lượng thật để tự kiểm tra trên máy.
+            if (st != null && st.preview && st.audio.isNotEmpty()) Muted(tr("Âm lượng ", "Volume ") + st.audio, size = 12)
             st?.warning?.let { Text(it, color = pal.danger, textAlign = TextAlign.Center, fontSize = 13.sp) }
         }
     }

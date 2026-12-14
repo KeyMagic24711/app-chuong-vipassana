@@ -62,6 +62,8 @@ class RingService : Service() {
         val quick: String = "",
         /** Chuông của chương trình Thiền chung: màn chuông có thanh tua */
         val groupSit: Boolean = false,
+        /** Luồng âm thanh và mức thật máy đang để, ví dụ "Báo thức · 12/15", để tự kiểm tra trên máy. */
+        val audio: String = "",
     )
 
     companion object {
@@ -197,6 +199,8 @@ class RingService : Service() {
         super.onCreate()
         am = getSystemService(AudioManager::class.java)
         am.registerAudioDeviceCallback(deviceCallback, handler)
+        // Lần trước bị tắt giữa lúc kêu thì Không làm phiền chưa được trả lại.
+        Dnd.restore(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -427,6 +431,11 @@ class RingService : Service() {
             .apply { acquire(hold) }
     }
 
+    /**
+     * Loa điện thoại: báo thức. Tai nghe/loa ngoài: nhạc, vì Android hay phát báo thức ra cả loa điện thoại lẫn tai nghe
+     * (kể cả khi đã chọn thiết bị riêng) mà khi có tai nghe thì loa điện thoại phải im; API công khai không kiểm chứng được
+     * đường ra thật của báo thức, nên không dùng. Không làm phiền do [Dnd] lo, mức âm lượng bị kẹp thì [setVolume] ghi lại.
+     */
     private fun attributes(external: Boolean): AudioAttributes =
         AudioAttributes.Builder()
             .setUsage(if (external) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM)
@@ -442,7 +451,18 @@ class RingService : Service() {
         } catch (e: SecurityException) {
             details += tr("Không chỉnh được âm lượng (máy đang ở chế độ Không làm phiền)", "Could not set the volume (Do Not Disturb is on)")
         }
+        // Đọc lại mức thật: máy có thể không cho đặt (tai nghe chưa bấm đồng ý cảnh báo âm lượng cao, Không làm phiền).
+        val got = am.getStreamVolume(stream)
+        audioInfo = (if (stream == AudioManager.STREAM_MUSIC) tr("Nhạc", "Media") else tr("Báo thức", "Alarm")) + " · $got/$max"
+        val capped = if (got < v) (got * 100 / max).coerceAtLeast(1) else 0
+        Prefs(this).volumeCapPct = capped
+        if (capped > 0) {
+            val note = tr("Máy chỉ cho kêu $capped% (app đặt ${Prefs(this).volumePct}%), cần bấm đồng ý cảnh báo âm lượng cao", "The phone allowed only $capped% (app set ${Prefs(this).volumePct}%); accept the high-volume warning")
+            if (note !in details) details += note
+        }
     }
+
+    private var audioInfo = ""
 
     private fun restoreVolumes() {
         savedVolumes.forEach { (stream, v) ->
@@ -468,6 +488,7 @@ class RingService : Service() {
         if (!forceSpeaker && Prefs(this).externalOnly && !target.external) {
             details += tr("Chưa nối được loa Bluetooth hoặc dây cắm, đã kêu ở loa điện thoại", "Bluetooth or wired audio not connected; rang on the phone speaker")
         }
+        Dnd.open(this, target.external)?.let { if (it !in details) details += it }
         val attrs = attributes(target.external)
         setVolume(if (target.external) AudioManager.STREAM_MUSIC else AudioManager.STREAM_ALARM)
         if (focusRequest == null) requestFocus(attrs)
@@ -563,6 +584,7 @@ class RingService : Service() {
             waitingUntil = waitingUntil,
             quick = if (quickTotal > 0) "${pos + 1}/$quickTotal" else "",
             groupSit = groupSit,
+            audio = audioInfo,
         )
         if (!preview) {
             getSystemService(android.app.NotificationManager::class.java)
@@ -578,6 +600,7 @@ class RingService : Service() {
         active = false
         session++
         handler.removeCallbacksAndMessages(null)
+        Dnd.restore(this)
         player?.let {
             try { it.stop() } catch (_: Exception) {}
             it.release()
