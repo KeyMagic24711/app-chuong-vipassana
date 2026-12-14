@@ -103,7 +103,8 @@ class UiFlowTest {
             settingsRow("Ngôn ngữ")
             waitText("English")
             // 1.1a: chỉ còn Tiếng Việt và English, không còn "Theo máy".
-            rule.onAllNodesWithText("Theo máy").assertCountEquals(0)
+            // (Mục Giao diện vẫn có "Theo máy" nên chỉ xét trong hộp chọn ngôn ngữ.)
+            rule.onAllNodes(hasText("Theo máy") and hasAnyAncestor(isDialog())).assertCountEquals(0)
             inDialog("English")
             waitText("Bell volume")
             rule.onNodeWithContentDescription("Open menu").performClick()

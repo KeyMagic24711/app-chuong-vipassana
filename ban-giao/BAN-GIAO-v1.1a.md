@@ -71,7 +71,7 @@ Test: `RingUiTest` sửa theo màn mới (nút tròn có chữ DỪNG, thời gi
 Sửa:
 - **Ngôn ngữ:** bỏ lựa chọn "Theo máy", chỉ còn Tiếng Việt và English (menu bên và Cài đặt), theo yêu cầu anh Việt. Máy đang để "Theo máy" từ bản cũ được đổi sang Tiếng Việt nếu máy để tiếng Việt, còn lại English. Android 13 trở lên: xóa ngôn ngữ riêng của app trong Cài đặt máy cũng ra một trong hai. Mục Giao diện (Theo máy, Sáng, Tối) giữ nguyên.
 - **Cài đặt mở rộng:** dòng tóm tắt danh sách đổi theo ngày ghi như mẫu: "Đổi theo ngày: Bài thiền 1–22" (trước là "… · N ngày").
-- **Test máy ảo:** `createCourseAddDaysThenBellsThenSchedule` lỗi ở lần đẩy 3 vì bấm nút menu khi màn chưa vẽ xong; hàm `menu()` giờ chờ nút "Mở menu" hiện ra rồi mới bấm. `switchLanguageBothWays` kiểm tra không còn "Theo máy".
+- **Test máy ảo:** `createCourseAddDaysThenBellsThenSchedule` lỗi ở lần đẩy 3 vì bấm nút menu khi màn chưa vẽ xong; hàm `menu()` giờ chờ nút "Mở menu" hiện ra rồi mới bấm. `switchLanguageBothWays` kiểm tra hộp chọn ngôn ngữ không còn "Theo máy" (mục Giao diện vẫn giữ "Theo máy").
 
 Test mới: `LangTest` (3 test: chỉ hai ngôn ngữ, đổi "Theo máy" cũ ở Android 14 và Android 11), `ExtSummaryTest` (3 test).
 
