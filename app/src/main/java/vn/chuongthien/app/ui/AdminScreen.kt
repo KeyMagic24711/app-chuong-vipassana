@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Admin
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.tr
@@ -32,6 +33,8 @@ fun AdminScreen(onBack: () -> Unit) {
     var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var ask by remember { mutableStateOf(prefs.askPassword) }
     var quick by remember { mutableStateOf(prefs.quickEdit) }
+    var showPause by remember { mutableStateOf(prefs.showPause) }
+    var pauseNote by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
 
     PageScaffold(tr("Quản trị", "Admin"), onBack) {
@@ -82,6 +85,23 @@ fun AdminScreen(onBack: () -> Unit) {
                     "On: add, edit or delete bells from Today without the password or a second confirmation. Changes apply to the running course only; the original program stays the same."),
                 trailing = { AppSwitch(quick, { quick = it; prefs.quickEdit = it }) },
             )
+            SettingRow(
+                Ico.Pause, tr("Hiện tính năng Tạm tắt chuông", "Show the Pause bells feature"),
+                sub = tr("Tắt (mặc định): mục Tạm tắt chuông ẩn khỏi menu. Nếu đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.",
+                    "Off (default): Pause bells is hidden from the menu. Turning this off while bells are paused resumes them at once."),
+                trailing = {
+                    AppSwitch(showPause, { on ->
+                        showPause = on
+                        pauseNote = null
+                        if (on) prefs.showPause = true
+                        else if (prefs.hidePause()) {
+                            Scheduler.rescheduleAsync(ctx, Scheduler.Mode.EDITED)
+                            pauseNote = tr("Đã hết tạm tắt: chuông kêu lại bình thường từ bây giờ.", "Pause ended: bells ring normally again from now.")
+                        }
+                    })
+                },
+            )
         }
+        pauseNote?.let { InfoCard(it, icon = Ico.Bell) }
     }
 }

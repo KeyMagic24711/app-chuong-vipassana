@@ -106,6 +106,8 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
     val stack = remember { mutableStateListOf<Sub>().apply { if (firstRun) add(Sub.Check(firstRun = true)) } }
     /** Bảng Tạm tắt chuông: mở đúng một lần mỗi khi bấm mục menu (sửa lỗi bảng tự hiện lại ở bản 0.1.10). */
     var pauseOpen by rememberSaveable { mutableStateOf(false) }
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) { Prefs.pauseShown.value = Prefs(ctx).showPause }
     LaunchedEffect(openRequest) {
         when (openRequest) {
             "CHECK" -> { stack.clear(); screen = Screen.SETTINGS; stack.add(Sub.Check()) }
@@ -187,7 +189,7 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
             }
         }
     }
-    if (pauseOpen) PauseSheet(onDismiss = { pauseOpen = false })
+    if (pauseOpen && Prefs.pauseShown.value) PauseSheet(onDismiss = { pauseOpen = false })
 }
 
 @Composable
@@ -200,7 +202,7 @@ private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Un
                 Text("Vipassana Bell", Modifier.padding(start = 12.dp), color = pal.title, fontSize = 19.sp, fontWeight = FontWeight.Medium)
             }
             DrawerItem(Ico.Bell, tr("Hôm nay", "Today"), screen == Screen.TODAY) { onPick(Screen.TODAY, false) }
-            DrawerItem(Ico.Pause, tr("Tạm tắt chuông", "Pause bells"), false) { onPick(Screen.TODAY, true) }
+            if (Prefs.pauseShown.value) DrawerItem(Ico.Pause, tr("Tạm tắt chuông", "Pause bells"), false) { onPick(Screen.TODAY, true) }
             DrawerItem(Ico.Cal, tr("Lịch khóa thiền", "Course schedule"), screen == Screen.SCHEDULE) { onPick(Screen.SCHEDULE, false) }
             DrawerItem(Ico.ListI, tr("Chương trình chuông", "Bell programs"), screen == Screen.PROGRAMS) { onPick(Screen.PROGRAMS, false) }
             HorizontalDivider(Modifier.padding(vertical = 8.dp, horizontal = 10.dp), color = pal.line)

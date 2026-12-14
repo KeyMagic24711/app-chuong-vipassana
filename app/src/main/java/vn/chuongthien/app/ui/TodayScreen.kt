@@ -212,8 +212,9 @@ fun TodayScreen(
             upcoming?.takeIf { !viewing }?.let { u ->
                 item(key = "upcoming") {
                     val d = LocalDate.ofEpochDay(u.first)
-                    val whenTxt = if (u.first == today.toEpochDay() + 1) tr("ngày mai, ", "tomorrow, ") + Lang.shortDate(d) else Lang.shortDate(d)
-                    InfoCard(tr("${u.name} bắt đầu $whenTxt.", "${u.name} starts $whenTxt."))
+                    val whenTxt = if (u.first == today.toEpochDay() + 1) tr("ngày mai, ", "tomorrow, ") + Lang.shortDate(d) else tr("ngày ", "on ") + Lang.shortDate(d)
+                    InfoCard(tr("%s tự bắt đầu lúc 0:00 %s. Đến giờ app tự chuyển sang chuông của khóa, không cần bấm gì.",
+                        "%s starts by itself at 0:00 %s. The app switches to the course bells on its own.").format(Courses.runLabel(u.name), whenTxt))
                 }
             }
             if (!viewing && main?.run != null && main.day == count - 1) {
