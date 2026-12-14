@@ -83,12 +83,6 @@ private fun importOne(ctx: Context, uri: Uri): Ringtone? {
     return Ringtone(name = base, uri = "file:$fileName", durationMs = dur)
 }
 
-private fun durText(ms: Long): String {
-    if (ms <= 0) return ""
-    val s = (ms + 500) / 1000
-    return if (s >= 60) tr("${s / 60} phút ${s % 60} giây", "${s / 60} min ${s % 60} s") else tr("$s giây", "$s s")
-}
-
 /** Nhạc chuông: hai nhóm Có sẵn và Đã thêm, mỗi nhạc ghi thời lượng; ô tìm; thêm nhạc thì đặt tên trước khi lưu. */
 @Composable
 fun RingtonesScreen(onBack: () -> Unit) {
