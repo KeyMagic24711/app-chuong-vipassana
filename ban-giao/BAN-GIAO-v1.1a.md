@@ -21,9 +21,9 @@ Dữ liệu phải có một nguồn duy nhất. Giao diện tự cập nhật k
 - [x] Sửa, giữ nguyên giao diện đã chốt ở v1.1.
 - [x] Thêm test cho các luồng khóa thiền chính (mỗi lỗi một test).
 - [x] Đẩy code, chờ workflow "Kiểm thử" trên GitHub chạy qua. ScreenshotTest thỉnh thoảng lỗi chập chờn, chạy lại job lỗi là được. Không chạy cả bộ test trên máy để tiết kiệm.
-- [ ] Chạy workflow "Dựng APK" với phiên bản 1.1a (versionCode tự tăng nên cài đè được mà giữ dữ liệu).
-- [ ] Tạo release `v1.1a` (bản chính thức, đặt Latest), ghi chú tiếng Việt, đính kèm APK.
-- [ ] Đánh dấu [x] vào file này sau mỗi bước rồi đẩy lên.
+- [x] Chạy workflow "Dựng APK" với phiên bản 1.1a (versionCode tự tăng nên cài đè được mà giữ dữ liệu).
+- [x] Tạo release `v1.1a` (bản chính thức, đặt Latest), ghi chú tiếng Việt, đính kèm APK. (Workflow tạo release từ commit 5f46c3c, kèm VipassanaBell-1.1a.apk, GitHub đang đặt Latest. Phiên làm việc này không sửa được ghi chú release, nên ghi chú chi tiết để anh Việt dán tay nằm ở mục "Ghi chú release v1.1a" dưới đây.)
+- [x] Đánh dấu [x] vào file này sau mỗi bước rồi đẩy lên.
 
 ## Sau khi xong 1.1a
 Làm bản 1.2 theo file `ban-giao/KE-HOACH-v1.2.md` trên chính nhánh này.
@@ -90,3 +90,16 @@ Mẫu giao diện (màn chuông đang kêu, Cài đặt mở rộng, menu Ngôn 
 - Test máy ảo `previewFromSoundsPlaysInline`: chờ nút "Nghe thử" hiện ra rồi mới bấm (danh sách nhạc nạp chậm có lúc làm test lỗi, app không sai).
 - `Lang`: chỉ đặt ngôn ngữ cho app (LocaleManager) khi khác ngôn ngữ đang đặt, và không tự đặt lại khi người dùng xóa ngôn ngữ riêng của app trong Cài đặt máy (khi đó theo ngôn ngữ máy). Tránh màn hình vẽ lại liên tục; lần chạy unit test trước có 24 test treo vì việc này.
 - `LangTest` không còn đổi ngôn ngữ thật của máy test (chỉ kiểm hàm đổi lựa chọn cũ), vì đổi ngôn ngữ trong Robolectric làm các test giao diện chạy sau bị treo. `build.gradle.kts`: test lỗi in đủ nguyên nhân ra log.
+
+## Ghi chú release v1.1a (để dán vào trang release)
+
+Vipassana Bell 1.1a, bản sửa lỗi của 1.1.
+
+- Sửa lỗi nghiêm trọng: đang ở Chế độ mặc định, bấm "Bắt đầu khóa thiền" hoặc đặt lịch khóa thiền thì app không chuyển sang khóa thiền. Lỗi này có từ bản 1.0.
+- Đổi ngày khóa thiền giờ báo khi trùng với khóa khác và không cho lưu.
+- Khóa đến ngày khi app đang mở giờ tự vào khóa đúng.
+- Màn chuông đang kêu làm lại: bánh xe Dhamma, giờ chuông to ở giữa, nút DỪNG tròn ở dưới, dòng nhỏ cho biết đang phát qua đâu. Thiền chung có thanh kéo, hiện thời gian đang phát và tổng thời gian bài.
+- Cài đặt mở rộng khi đặt nhạc chuông làm lại theo mẫu mới.
+- Ngôn ngữ chỉ còn Tiếng Việt và English (bỏ "Theo máy").
+
+Cài đè lên bản cũ được, giữ nguyên dữ liệu.
