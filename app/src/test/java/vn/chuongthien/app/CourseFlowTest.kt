@@ -33,6 +33,16 @@ class CourseFlowTest {
         throw AssertionError("Không thấy chữ: " + t)
     }
 
+    /** Chờ dữ liệu: cho luồng chính chạy giữa các lần hỏi (Robolectric chỉ chạy việc của luồng chính khi được idle). */
+    private fun waitDb(cond: () -> Boolean) {
+        repeat(300) {
+            rule.waitForIdle()
+            if (cond()) return
+            Thread.sleep(100)
+        }
+        throw AssertionError("Dữ liệu chưa như mong đợi")
+    }
+
     @Test fun createCourseThenDaysThenBells() {
         Lang.set(ctx, Lang.VI); Prefs(ctx).locked = emptySet()
         ctx.getSharedPreferences("ui", 0).edit().putBoolean("seenCheck", true).commit()
@@ -59,16 +69,11 @@ class CourseFlowTest {
             t.performTextInput("0500"); t.performImeAction()
             waitText("05:00")
             rule.onNodeWithText("Lưu").performClick()
-            try {
-            rule.waitUntil(30_000) {
+            waitDb {
                 runBlocking {
                     val p = AppDb.get(ctx).programs().all().firstOrNull { it.name == "Khóa thử ba ngày" }
                     p != null && p.isCourse && p.dayCount == 3 && AppDb.get(ctx).bells().program(p.id).any { it.day == 1 && it.hour == 5 && it.minute == 0 }
                 }
-            }
-            } catch (e: Throwable) {
-                Thread.getAllStackTraces().forEach { (t, st) -> println("DUMP " + t.name + " " + t.state + " " + st.take(12).joinToString(" < ")) }
-                throw e
             }
             rule.onNodeWithContentDescription("Về Hôm nay").performClick()
             rule.onNodeWithContentDescription("Mở menu").performClick()
@@ -81,7 +86,7 @@ class CourseFlowTest {
             rule.onNode(hasText("Khóa thử ba ngày") and hasAnyAncestor(isDialog())).performClick()
             rule.onNode(hasText("Chọn") and hasAnyAncestor(isDialog())).performClick()
             rule.onNodeWithText("Lưu").performScrollTo().performClick()
-            rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).runs().all().any { it.name == "Khóa thử ba ngày" } } }
+            waitDb { runBlocking { AppDb.get(ctx).runs().all().any { it.name == "Khóa thử ba ngày" } } }
         }
     }
 }
