@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 import vn.chuongthien.app.tr
 import vn.chuongthien.app.Lang
 import vn.chuongthien.app.data.Timeline
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import vn.chuongthien.app.alarm.Checks
 import vn.chuongthien.app.alarm.RingService
@@ -244,34 +245,36 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                 Icon(Ico.Warn, null, tint = pal.dangerInk, modifier = Modifier.size(20.dp))
                 Text(tr("Còn %d việc cần làm để chuông kêu đúng giờ. Nếu để vậy, chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu. Mỗi ngày app tự kiểm tra lại.", "%d things left so bells ring on time. Otherwise bells may ring late or not at all when the phone sits idle. The app checks again every day.").format(todo), color = pal.dangerInk, fontSize = 14.sp)
             }
-            items.forEach { it ->
-                SoftCard {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
-                        Icon(
-                            if (it.ok) Ico.Check else Ico.Warn, null,
-                            tint = if (it.ok) pal.ok else pal.danger,
-                            modifier = Modifier.padding(end = 12.dp, top = 2.dp),
-                        )
+            // Như mockup: mọi việc gom trong một khung, mỗi dòng có dấu ✓ hoặc !, nút Cho phép nằm bên phải.
+            SoftCard {
+                items.forEachIndexed { idx, it ->
+                    if (idx > 0) HorizontalDivider(color = pal.line, modifier = Modifier.padding(horizontal = 14.dp))
+                    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.padding(end = 12.dp).size(24.dp).background(if (it.ok) pal.okBg else pal.dangerBg, CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (it.ok) Icon(Ico.Check, null, tint = pal.ok, modifier = Modifier.size(16.dp))
+                            else Text("!", color = pal.danger, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        }
                         Column(Modifier.weight(1f)) {
                             Text(it.title, color = pal.ink, fontWeight = FontWeight.Medium)
                             Muted(it.sub, size = 13)
-                            if (!it.ok) {
-                                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    SmallPill(it.button, {
-                                        if (it.kind == Checks.Kind.NOTIF && Build.VERSION.SDK_INT >= 33) {
-                                            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                        } else {
-                                            Checks.open(ctx, it.kind)
-                                            if (it.manual) opened = true
-                                        }
-                                    })
-                                    if (it.manual && opened) {
-                                        SmallPill(tr("Đã bật xong", "Done"), { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = true else prefs.autostartDone = true; refresh++ }, bg = pal.surface2, fg = pal.accent)
-                                    }
-                                }
-                            } else if (it.manual) {
-                                TextButton(onClick = { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = false else prefs.autostartDone = false; refresh++ }) { Text(tr("Làm lại", "Redo")) }
+                            if (!it.ok && it.manual && opened) {
+                                SmallPill(tr("Đã bật xong", "Done"), { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = true else prefs.autostartDone = true; refresh++ }, Modifier.padding(top = 8.dp), bg = pal.surface2, fg = pal.accent)
                             }
+                        }
+                        if (!it.ok) {
+                            SmallPill(it.button, {
+                                if (it.kind == Checks.Kind.NOTIF && Build.VERSION.SDK_INT >= 33) {
+                                    notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    Checks.open(ctx, it.kind)
+                                    if (it.manual) opened = true
+                                }
+                            }, Modifier.padding(start = 10.dp))
+                        } else if (it.manual) {
+                            TextButton(onClick = { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = false else prefs.autostartDone = false; refresh++ }) { Text(tr("Làm lại", "Redo")) }
                         }
                     }
                 }

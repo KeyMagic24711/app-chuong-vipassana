@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -153,6 +152,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
 
 /** Đổi ngày đang ở của khóa đang chạy. */
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -166,9 +166,10 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(tr("${i.run.name} · hôm nay ${Courses.dm(Courses.today())} đang là Ngày ${i.dayNow}", "${i.run.name} · today ${Courses.dm(Courses.today())} is Day ${i.dayNow}"))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    // Đánh số theo chương trình (có thể bắt đầu từ Ngày -1); bản v0.1.16 luôn đếm từ Ngày 0 nên lệch khi có Ngày -1.
-                    items((i.firstNum until i.firstNum + total).toList()) { d ->
+                // Xếp chip xuống dòng như mockup để thấy đủ mọi ngày, không bị cắt ở mép.
+                // Đánh số theo chương trình (có thể bắt đầu từ Ngày -1); bản v0.1.16 luôn đếm từ Ngày 0 nên lệch khi có Ngày -1.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (d in i.firstNum until i.firstNum + total) {
                         FilterChip(selected = sel == d, onClick = { sel = d }, label = { Text(tr("Ngày $d", "Day $d")) })
                     }
                 }

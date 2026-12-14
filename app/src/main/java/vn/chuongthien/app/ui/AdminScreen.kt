@@ -69,18 +69,6 @@ fun AdminScreen(onBack: () -> Unit) {
                 }
             }
         }, enabled = new1.isNotEmpty())
-        SectionLabel(tr("Mật khẩu dùng khi", "The password is needed to"))
-        SoftCard {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf(
-                    tr("Dừng khóa đang chạy hoặc đổi sang khóa khác", "Stop the running course or switch to another"),
-                    tr("Đổi ngày đang ở của khóa đang chạy", "Change the current day of the running course"),
-                    tr("Sửa chương trình Khóa thiền", "Edit a course program"),
-                    tr("Nhập file sao lưu đè lên dữ liệu hiện có", "Import a backup over the current data"),
-                ).forEach { Text("•  $it", color = pal.ink2, fontSize = 14.sp) }
-            }
-        }
-
         SectionLabel(tr("Công tắc", "Switches"))
         SettingGroup(null) {
             SettingRow(
@@ -115,5 +103,17 @@ fun AdminScreen(onBack: () -> Unit) {
             )
         }
         pauseNote?.let { InfoCard(it, icon = Ico.Bell) }
+
+        SectionLabel(tr("Mật khẩu dùng khi", "The password is needed to"))
+        SoftCard {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(
+                    tr("Dừng khóa đang chạy hoặc đổi sang khóa khác", "Stop the running course or switch to another"),
+                    tr("Đổi ngày đang ở của khóa đang chạy", "Change the current day of the running course"),
+                    tr("Sửa chương trình Khóa thiền", "Edit a course program"),
+                    tr("Nhập file sao lưu đè lên dữ liệu hiện có", "Import a backup over the current data"),
+                ).forEach { Text("•  $it", color = pal.ink2, fontSize = 14.sp) }
+            }
+        }
     }
 }
