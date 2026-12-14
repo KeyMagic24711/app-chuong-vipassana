@@ -114,10 +114,14 @@ fun TodayScreen(
     var plan by remember { mutableStateOf<Plan.DayPlan?>(null) }
     var bells by remember { mutableStateOf<List<Pair<Bell, Plan.Day>>?>(null) }
     var upcoming by remember { mutableStateOf<Courses.Info?>(null) }
+    var upcomingFirstBell by remember { mutableStateOf<String?>(null) }
+    var defaultLabel by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(today, resume, progIds, runs, allBells, prefs.defaultProgramId) {
         plan = Plan.of(ctx, today)
         bells = Plan.allBellsOn(ctx, today)
         upcoming = Courses.list(ctx).filter { it.state == Courses.UPCOMING && it.first - today.toEpochDay() in 1..3 }.minByOrNull { it.first }
+        upcomingFirstBell = upcoming?.let { u -> Plan.bellsOn(ctx, LocalDate.ofEpochDay(u.first)).firstOrNull()?.first?.hhmm() }
+        defaultLabel = Plan.defaultProgram(ctx)?.label
     }
     val main = plan?.main
     val count = main?.program?.dayCount ?: 1
@@ -213,8 +217,13 @@ fun TodayScreen(
                 item(key = "upcoming") {
                     val d = LocalDate.ofEpochDay(u.first)
                     val whenTxt = if (u.first == today.toEpochDay() + 1) tr("ngày mai, ", "tomorrow, ") + Lang.shortDate(d) else tr("ngày ", "on ") + Lang.shortDate(d)
-                    InfoCard(tr("%s tự bắt đầu lúc 0:00 %s. Đến giờ app tự chuyển sang chuông của khóa, không cần bấm gì.",
-                        "%s starts by itself at 0:00 %s. The app switches to the course bells on its own.").format(Courses.runLabel(u.name), whenTxt))
+                    val head = if (u.first < u.zero) tr("%s bắt đầu %s (Ngày -1, trước ngày khai giảng).", "%s starts %s (Day -1, before opening day).")
+                        else tr("%s khai giảng %s.", "%s opens %s.")
+                    InfoCard(
+                        head.format(Courses.runLabel(u.name), whenTxt) +
+                            (upcomingFirstBell?.let { tr(" Chuông đầu tiên %s.", " First bell %s.").format(it) } ?: "") +
+                            tr(" Đến ngày, app tự chuyển sang chương trình của khóa, không cần bấm gì.", " On the day, the app switches to the course's program by itself."),
+                    )
                 }
             }
             if (!viewing && main?.run != null && main.day == count - 1) {
@@ -223,7 +232,8 @@ fun TodayScreen(
                     InfoCard(
                         tr("Hôm nay là ngày cuối. Khóa kết thúc", "Today is the last day. The course ends") +
                             (lastBell?.let { tr(" sau chuông ${it.hhmm()} ${it.name}", " after the ${it.hhmm()} ${it.name} bell") } ?: "") + ". " +
-                            tr("Từ sáng mai app chạy Chế độ mặc định.", "From tomorrow morning the default mode runs."),
+                            (defaultLabel?.let { tr("Từ sáng mai %s app chạy %s.", "From tomorrow morning, %s, the app runs %s.").format(Lang.dm(today.plusDays(1)), it) }
+                                ?: tr("Từ sáng mai chưa có Chế độ mặc định nên không chuông nào kêu.", "From tomorrow there is no default mode, so no bells ring.")),
                     )
                 }
             }
@@ -296,7 +306,7 @@ fun TodayScreen(
                     }
                 }
                 if (main?.run != null && main.day == count - 1 && list.isNotEmpty()) item(key = "end") {
-                    Muted(tr("Hết khóa · sáng mai bắt đầu Chế độ mặc định", "Course over · default mode starts tomorrow morning"),
+                    Muted(tr("Hết khóa · sáng mai bắt đầu %s", "Course over · tomorrow morning starts %s").format(defaultLabel ?: tr("Chế độ mặc định", "the default mode")),
                         Modifier.fillMaxWidth().padding(vertical = 8.dp), size = 13)
                 }
             }

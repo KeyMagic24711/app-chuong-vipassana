@@ -36,6 +36,7 @@ object Ico {
     val Flag by lazy { make("flag", "M5 21V4M5 4h11l-2 4 2 4H5") }
     val Cal by lazy { make("cal", "M6,5h12a2,2 0 0,1 2,2v11a2,2 0 0,1 -2,2h-12a2,2 0 0,1 -2,-2v-11a2,2 0 0,1 2,-2z M4 10h16M9 3v4M15 3v4") }
     val ListI by lazy { make("list", "M9 7h11M9 12h11M9 17h11M4 7h1M4 12h1M4 17h1") }
+    val Search by lazy { make("search", "M5,11a6,6 0 1,0 12,0a6,6 0 1,0 -12,0 M20 20l-4-4") }
     val Music by lazy { make("music", "M9 18V6l10-2v12 M5,18.0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M15,16.0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0") }
     val Hist by lazy { make("hist", "M4 12a8 8 0 1 0 3-6.2 M4 4v4h4M12 8v4l3 2") }
     val Shield by lazy { make("shield", "M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M9 12l2 2 4-4") }

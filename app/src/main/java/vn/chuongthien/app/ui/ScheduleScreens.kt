@@ -80,8 +80,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                     }
                 }
                 if (tab == 0) item(key = "how") {
-                    Muted(tr("Đã xếp lịch thì không cần làm gì thêm: khóa tự bắt đầu lúc 0:00 ngày đầu khóa và tự về Chế độ mặc định từ 0:00 hôm sau ngày cuối.",
-                        "Nothing else to do once scheduled: a course starts by itself at 0:00 on its first day and returns to the default mode at 0:00 after its last day."), size = 13)
+                    Muted(courseAutoNote(), size = 13)
                 }
                 val rest = shown.filter { it.state != Courses.RUNNING }
                 if (shown.isEmpty()) item(key = "empty") {
@@ -143,15 +142,16 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
     val gate = rememberGate()
     val total = i.days.coerceAtLeast((Courses.lastDay(i.run, i.program) - i.first + 1).toInt())
     var sel by remember { mutableIntStateOf(i.dayNow) }
-    val newLast = Courses.today() - sel + total - 1
+    val newLast = Courses.today() - sel + i.firstNum + total - 1
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = onDismiss, containerColor = pal.card,
         title = { Text(tr("Đổi ngày đang ở", "Change current day")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(tr("${i.run.name} · hôm nay ${Courses.dm(Courses.today())} đang là Ngày ${i.dayNow}", "${i.run.name} · today ${Courses.dm(Courses.today())} is Day ${i.dayNow}"))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items((0 until total).toList()) { d ->
+                    // Đánh số theo chương trình (có thể bắt đầu từ Ngày -1); bản v0.1.16 luôn đếm từ Ngày 0 nên lệch khi có Ngày -1.
+                    items((i.firstNum until i.firstNum + total).toList()) { d ->
                         FilterChip(selected = sel == d, onClick = { sel = d }, label = { Text(tr("Ngày $d", "Day $d")) })
                     }
                 }
@@ -461,3 +461,9 @@ fun StartCourseScreen(onBack: () -> Unit, onEditRun: (Long) -> Unit) {
         }
     }
 }
+
+/** Câu giải thích ở Lịch khóa thiền, khớp Plan.of: khóa phủ trọn các ngày của khóa, hết khóa thì từ 0:00 hôm sau về Chế độ mặc định. */
+fun courseAutoNote(): String = tr(
+    "Đến ngày đã xếp, app tự chạy chương trình khóa thiền; hết khóa tự về Chế độ mặc định.",
+    "On the scheduled day, the app runs the course's program, then returns to Default mode when it ends.",
+)

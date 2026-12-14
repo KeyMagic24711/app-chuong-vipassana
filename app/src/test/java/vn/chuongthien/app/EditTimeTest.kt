@@ -100,4 +100,33 @@ class EditTimeTest {
         p.importMap(mapOf("showPause" to true))
         assertTrue(p.showPause)
     }
+
+    @Test fun textSizePersistsAndRoundTripsThroughBackup() {
+        val p = Prefs(app)
+        assertEquals(1, p.textSize)
+        vn.chuongthien.app.ui.TextSize.set(app, 3)
+        assertEquals(1.3f, vn.chuongthien.app.ui.TextSize.factor)
+        val saved = p.exportMap()
+        assertEquals(3, saved["textSize"])
+        vn.chuongthien.app.ui.TextSize.set(app, 0)
+        p.importMap(saved)
+        vn.chuongthien.app.ui.TextSize.load(app)
+        assertEquals(3, vn.chuongthien.app.ui.TextSize.current)
+        vn.chuongthien.app.ui.TextSize.set(app, 9)
+        assertEquals(3, vn.chuongthien.app.ui.TextSize.current)
+        vn.chuongthien.app.ui.TextSize.set(app, 1)
+    }
+
+    @Test fun textSizeMultipliesSystemFontScale() {
+        vn.chuongthien.app.ui.TextSize.set(app, 2)
+        var seen = 0f
+        rule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(3f, 1.3f)) {
+                ChuongTheme(1) { seen = androidx.compose.ui.platform.LocalDensity.current.fontScale }
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(1.3f * 1.15f, seen, 0.001f)
+        vn.chuongthien.app.ui.TextSize.set(app, 1)
+    }
 }

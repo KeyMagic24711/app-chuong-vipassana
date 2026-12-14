@@ -65,9 +65,12 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: gradle --no-daemon connectedDebugAndroidTest
+          # Chạy test, rồi kéo ảnh chụp màn máy ảo (Phát thử mở màn chuông đang kêu) về, giữ mã lỗi của test.
+          script: bash -c 'gradle --no-daemon connectedDebugAndroidTest; s=$?; mkdir -p app/build/emulator-shots; adb pull /sdcard/Download/vip-shots/. app/build/emulator-shots/ || true; exit $s'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ket-qua-may-ao
-          path: app/build/reports/androidTests/
+          path: |
+            app/build/reports/androidTests/
+            app/build/emulator-shots/

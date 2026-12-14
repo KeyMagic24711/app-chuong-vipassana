@@ -21,17 +21,19 @@ import vn.chuongthien.app.ui.*
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h800dp-xxhdpi")
-class ScreenshotTest(private val variant: String, private val dark: Boolean, private val scale: Float, private val en: Boolean) {
+class ScreenshotTest(private val variant: String, private val dark: Boolean, private val scale: Float, private val en: Boolean, private val size: Int) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun data() = listOf(
-            arrayOf<Any>("sang", false, 1f, false),
-            arrayOf<Any>("toi", true, 1f, false),
-            arrayOf<Any>("chu-nho", false, 0.85f, false),
-            arrayOf<Any>("chu-lon", false, 1.3f, false),
-            arrayOf<Any>("en-sang", false, 1f, true),
-            arrayOf<Any>("en-toi", true, 1f, true),
+            arrayOf<Any>("sang", false, 1f, false, 1),
+            arrayOf<Any>("toi", true, 1f, false, 1),
+            arrayOf<Any>("chu-nho", false, 0.85f, false, 1),
+            arrayOf<Any>("chu-lon", false, 1.3f, false, 1),
+            // Cỡ chữ Rất lớn trong app cộng cỡ chữ máy 1.3: tổng 1.69 lần.
+            arrayOf<Any>("rat-lon", false, 1.3f, false, 3),
+            arrayOf<Any>("en-sang", false, 1f, true, 1),
+            arrayOf<Any>("en-toi", true, 1f, true, 1),
         )
     }
 
@@ -41,6 +43,7 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
 
     private fun shot(name: String, content: @Composable () -> Unit) {
         Lang.set(ApplicationProvider.getApplicationContext(), if (en) Lang.EN else Lang.VI)
+        TextSize.set(ApplicationProvider.getApplicationContext(), size)
         rule.setContent {
             val d = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(d.density, scale)) {
@@ -69,6 +72,8 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
     @Test fun create() = shot("14-tao-chuong-trinh") { CreateProgramScreen(n, {}) }
     @Test fun edit() = shot("15-sua-chuong") { EditBellScreen(EditTarget(programId = 1), n, {}) }
     @Test fun ringtones() = shot("16-nhac-chuong") { RingtonesScreen(n) }
+    @Test fun history() = shot("19-lich-su") { HistoryScreen(n) }
+    @Test fun firstSetup() = shot("20-thiet-lap-ban-dau") { CheckScreen(n, true) }
     @Test fun ring() = shot("17-chuong-dang-keu") {
         RingContent(RingService.RingState(title = "Thiền nhóm", at = System.currentTimeMillis(), output = "Loa ngoài", preview = false,
             plan = "Ngày 3 · Khóa 10 ngày", track = "Tụng mở đầu", startedAt = System.currentTimeMillis(), autoOffAt = System.currentTimeMillis() + 754_000), n)
