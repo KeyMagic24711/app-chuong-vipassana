@@ -103,8 +103,20 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String? = null, onOpenHandled: () -> Unit = {}) {
+    val undo = rememberUndoState()
+    CompositionLocalProvider(LocalUndo provides undo) {
+        Box(Modifier.fillMaxSize()) {
+            AppScreens(firstRun, themeMode, onThemeChange, openRequest, onOpenHandled, onNavigate = undo::navigated)
+            UndoHost(undo, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+        }
+    }
+}
+
+@Composable
+private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String?, onOpenHandled: () -> Unit, onNavigate: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf(Screen.TODAY) }
     val stack = remember { mutableStateListOf<Sub>().apply { if (firstRun) add(Sub.Check(firstRun = true)) } }
+    LaunchedEffect(screen, stack.lastOrNull(), stack.size) { onNavigate() }
     // Chỉ mở bảng Tạm tắt khi vừa chọn mục đó trong menu (như bản v0.1.16): không lưu qua lần dựng lại màn,
     // và tự hạ cờ khi chuyển màn, để chạm Hôm nay hay tiêu đề ngày không bật lại bảng này.
     var pauseOpen by remember { mutableStateOf(false) }
@@ -145,7 +157,7 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
                 Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
                 is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
                 Sub.StartNow -> StartCourseScreen(onBack = pop, onEditRun = { replaceTop(Sub.Run(it)) })
-                Sub.Admin -> AdminScreen(onBack = pop)
+                Sub.Admin -> AdminGate(onBack = pop) { AdminScreen(onBack = pop) }
                 is Sub.Check -> CheckScreen(onBack = pop, firstRun = top.firstRun)
                 Sub.Ringtones -> RingtonesScreen(onBack = pop)
                 Sub.History -> HistoryScreen(onBack = pop)
@@ -185,6 +197,7 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
                     onStartCourse = { push(Sub.StartNow) },
                     onPrograms = { screen = Screen.PROGRAMS },
                     onSchedule = { screen = Screen.SCHEDULE; push(Sub.Run(0)) },
+                    onOpenProgram = { push(Sub.Prog(it)) },
                 )
                 Screen.SCHEDULE -> ScheduleScreen(openDrawer, onAdd = { push(Sub.Run(0)) }, onOpen = { push(Sub.Run(it)) })
                 Screen.PROGRAMS -> ProgramsScreen(openDrawer, onOpen = { push(Sub.Prog(it)) }, onCreate = { push(Sub.Create) })

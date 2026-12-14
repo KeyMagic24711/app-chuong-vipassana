@@ -106,8 +106,10 @@ object Plan {
     suspend fun defaultDay(ctx: Context, date: LocalDate): Day {
         val prog = defaultProgram(ctx) ?: return Day(EMPTY, 0, date)
         val d = date.toEpochDay()
-        val a = anchor(Prefs(ctx).defaultAnchor, runRestarts(AppDb.get(ctx)), d)
-        return Day(prog, cycleIndex(a, prog.dayCount, d), date)
+        val db = AppDb.get(ctx)
+        val a = anchor(Prefs(ctx).defaultAnchor, runRestarts(db), d)
+        // Hôm nay đã sửa riêng ở màn Hôm nay thì chạy bản riêng đó (xem TodayEdit).
+        return Day(db.programs().overrideOf(prog.id, d) ?: prog, cycleIndex(a, prog.dayCount, d), date)
     }
 
     suspend fun of(ctx: Context, date: LocalDate): DayPlan {

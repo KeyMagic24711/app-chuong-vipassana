@@ -1,5 +1,6 @@
 package vn.chuongthien.app.ui
 
+import vn.chuongthien.app.data.Undo
 import android.Manifest
 import android.content.Context
 import android.media.MediaMetadataRetriever
@@ -30,6 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.chuongthien.app.tr
 import vn.chuongthien.app.Lang
+import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.Timeline
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -105,6 +107,8 @@ fun RingtonesScreen(onBack: () -> Unit) {
     /** File vừa chọn đã chép vào app, chờ đặt tên hiển thị rồi lưu. */
     var pending by remember { mutableStateOf<Pair<Ringtone, String>?>(null) }
     DisposableEffect(Unit) { onDispose { if (RingService.state.value?.preview == true) RingService.stop(ctx) } }
+    val gate = rememberGate()
+    val undo = LocalUndo.current
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
@@ -145,7 +149,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     Scaffold(
         containerColor = pal.bg,
         topBar = { TopBar(tr("Nhạc chuông", "Bell sounds"), onBack = onBack) },
-        floatingActionButton = { GoldFab(tr("Thêm nhạc chuông", "Add sound"), { picker.launch(arrayOf("audio/*")) }) },
+        floatingActionButton = { GoldFab(tr("Thêm nhạc chuông", "Add sound"), { gate.require(Act.RINGTONE_EDIT, soundReason()) { picker.launch(arrayOf("audio/*")) } }) },
     ) { pad ->
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
@@ -169,7 +173,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
                     // Nhạc đã thêm: chạm để sửa (tên, file), giữ lâu để chọn Sửa hoặc Xóa. Nhạc có sẵn không sửa, không xóa được.
                     Box {
                     SoftCard(
-                        onClick = if (r.builtIn) null else ({ edit = r }),
+                        onClick = if (r.builtIn) null else ({ gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }),
                         onLongClick = if (r.builtIn) null else ({ menuFor = r.id }),
                     ) {
                         Row(Modifier.padding(start = 14.dp, end = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -178,16 +182,16 @@ fun RingtonesScreen(onBack: () -> Unit) {
                             IconBtn(if (playing) Ico.Stop else Ico.Play, if (playing) tr("Dừng nghe thử", "Stop") else tr("Nghe thử", "Listen"),
                                 { if (playing) RingService.stop(ctx) else RingService.preview(ctx, listOf(r.id), r.label) }, size = 18.dp)
                             if (!r.builtIn) {
-                                IconBtn(Ico.Edit, tr("Sửa", "Edit"), { edit = r }, size = 18.dp)
-                                IconBtn(Ico.Trash, tr("Xóa", "Delete"), { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } }, tint = pal.danger, size = 18.dp)
+                                IconBtn(Ico.Edit, tr("Sửa", "Edit"), { gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }, size = 18.dp)
+                                IconBtn(Ico.Trash, tr("Xóa", "Delete"), { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu quản trị.", "Deleting a sound needs the admin password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } }, tint = pal.danger, size = 18.dp)
                             }
                         }
                     }
                     DropdownMenu(expanded = menuFor == r.id, onDismissRequest = { menuFor = 0L }, containerColor = pal.surface) {
                         DropdownMenuItem(text = { Text(tr("Sửa tên hoặc file", "Edit name or file")) }, leadingIcon = { Icon(Ico.Edit, null, tint = pal.accent) },
-                            onClick = { menuFor = 0L; edit = r })
+                            onClick = { menuFor = 0L; gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } })
                         DropdownMenuItem(text = { Text(tr("Xóa nhạc chuông", "Delete sound"), color = pal.danger) }, leadingIcon = { Icon(Ico.Trash, null, tint = pal.danger) },
-                            onClick = { menuFor = 0L; scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } })
+                            onClick = { menuFor = 0L; gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu quản trị.", "Deleting a sound needs the admin password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } })
                     }
                     }
                 }
@@ -239,13 +243,16 @@ fun RingtonesScreen(onBack: () -> Unit) {
         }
     }
 
+    GateDialog(gate)
     delete?.let { (r, used) ->
         AppDialog(tr("Xóa nhạc chuông %s?", "Delete sound %s?").format(r.label), { delete = null }, confirm = tr("Xóa", "Delete"), danger = true, dismiss = tr("Không xóa", "Keep"), onConfirm = {
             delete = null
             scope.launch {
                 if (ringing?.preview == true && ringing?.track == r.label) RingService.stop(ctx)
-                withContext(Dispatchers.IO) { BellOps.deleteRingtone(ctx, r) }
+                val snap = withContext(Dispatchers.IO) { Undo.deleteSound(ctx, r) }
                 Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                if (snap != null) undo?.offer(UndoState.Item(tr("Đã xóa nhạc chuông %s", "Sound %s deleted").format(r.label),
+                    undo = { withContext(Dispatchers.IO) { Undo.restoreSound(ctx, snap) } }, commit = { Undo.commitSound(snap) }))
             }
         }) {
             Muted(
@@ -255,6 +262,8 @@ fun RingtonesScreen(onBack: () -> Unit) {
         }
     }
 }
+
+private fun soundReason() = tr("Thêm hoặc sửa nhạc chuông cần mật khẩu quản trị.", "Adding or editing a sound needs the admin password.")
 
 // ───────────────────────── Kiểm tra độ tin cậy ─────────────────────────
 
@@ -468,6 +477,7 @@ private fun statusBadge(h: HistoryEntry): Pair<String, Tone> = when (h.status) {
     "failed" -> tr("Không kêu", "Failed") to Tone.BAD
     "off" -> tr("Đã tắt", "Off") to Tone.PLAIN
     "course" -> tr("Khóa thiền", "Course") to Tone.PLAIN
+    "program" -> tr("Lịch gốc", "Program") to Tone.PLAIN
     else -> h.status to Tone.PLAIN
 }
 

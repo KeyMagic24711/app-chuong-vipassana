@@ -194,7 +194,7 @@ object Backup {
             l.music.listFiles()?.forEach { f -> f.copyTo(File(dir, f.name), overwrite = true) }
             l.data.optJSONObject("prefs")?.let { o ->
                 val m = HashMap<String, Any?>()
-                o.keys().forEach { m[it] = o.get(it) }
+                o.keys().forEach { k -> m[k] = o.get(k).let { v -> if (v is JSONArray) List(v.length()) { i -> v.get(i) } else v } }
                 Prefs(ctx).importMap(m)
                 vn.chuongthien.app.ui.TextSize.load(ctx)
             }

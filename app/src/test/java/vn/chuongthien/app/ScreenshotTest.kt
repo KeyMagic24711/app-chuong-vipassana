@@ -56,7 +56,7 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
 
     private val n = {}
 
-    @Test fun today() = shot("01-hom-nay") { TodayScreen(n, {}, n, n, n, n) }
+    @Test fun today() = shot("01-hom-nay") { TodayScreen(n, {}, n, n, n, n, {}) }
     @Test fun programs() = shot("02-chuong-trinh") { ProgramsScreen(n, {}, n) }
     @Test fun program10() = shot("03-khoa-10-ngay") { ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {}) }
     @Test fun programDefault() = shot("04-ngay-thuong") { ProgramScreen(1, n, {}, {}, { _, _ -> }, {}, {}) }

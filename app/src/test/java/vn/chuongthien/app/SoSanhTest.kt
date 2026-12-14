@@ -39,7 +39,7 @@ class SoSanhTest {
 
     private fun course() = runBlocking { if (Courses.list(ctx).none { it.state == Courses.RUNNING }) Courses.startNow(ctx, 2, 3) }
 
-    @Test fun todayCourse() { course(); shot("hom-nay-khoa") { TodayScreen(n, {}, n, n, n, n) } }
+    @Test fun todayCourse() { course(); shot("hom-nay-khoa") { TodayScreen(n, {}, n, n, n, n, {}) } }
     @Test fun menu() = shot("menu", { rule.onNodeWithContentDescription("Mở menu").performClick() }) { AppRoot(false, 1, {}) }
     @Test fun editExisting() {
         val id = runBlocking { AppDb.get(ctx).bells().all().filter { it.programId == 1L }.minBy { it.hour * 60 + it.minute }.id }

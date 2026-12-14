@@ -81,12 +81,18 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("askPassword", true)
         set(v) = sp.edit().putBoolean("askPassword", v).apply()
 
-    /** Thêm/sửa chuông khi khóa đang chạy không cần xác nhận lần 2, không hỏi lưu vào chương trình gốc. */
-    var quickEdit: Boolean
-        get() = sp.getBoolean("quickEdit", false)
-        set(v) = sp.edit().putBoolean("quickEdit", v).apply()
+    /** Công tắc "Sửa nhanh" của bản cũ (bỏ qua mọi mật khẩu); chỉ còn đọc để chuyển sang [locked]. */
+    private val oldQuickEdit: Boolean get() = sp.getBoolean("quickEdit", false)
 
     /** Cỡ chữ trong app: 0 Nhỏ, 1 Vừa (mặc định), 2 Lớn, 3 Rất lớn. */
+    /** Thao tác cần mật khẩu. Chưa lưu lần nào (máy lên từ bản cũ) thì chọn sẵn theo [Lock.initial] rồi lưu luôn. */
+    var locked: Set<Act>
+        get() {
+            sp.getStringSet("locked", null)?.let { return Act.parse(it) }
+            return Lock.initial(oldQuickEdit).also { locked = it }
+        }
+        set(v) = sp.edit().putStringSet("locked", v.map { it.name }.toSet()).apply()
+
     var textSize: Int
         get() = sp.getInt("textSize", 1).coerceIn(0, 3)
         set(v) = sp.edit().putInt("textSize", v.coerceIn(0, 3)).apply()
@@ -180,7 +186,8 @@ class Prefs(ctx: Context) {
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
         "externalOnly" to externalOnly, "externalAlarm" to externalAlarm, "btWakeMs" to btWakeMs, "volumePct" to volumePct, "themeMode" to themeMode,
-        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit, "showPause" to showPause, "textSize" to textSize,
+        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "showPause" to showPause, "textSize" to textSize,
+        "locked" to locked.map { it.name }.sorted(),
     )
 
     fun importMap(m: Map<String, Any?>) {
@@ -193,8 +200,8 @@ class Prefs(ctx: Context) {
         (m["defaultAnchor"] as? Number)?.let { defaultAnchor = it.toLong() }
         (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" || it == "system" }?.let { lang = it }
         (m["askPassword"] as? Boolean)?.let { askPassword = it }
-        (m["quickEdit"] as? Boolean)?.let { quickEdit = it }
         (m["showPause"] as? Boolean)?.let { showPause = it }
+        (m["locked"] as? List<*>)?.let { locked = Act.parse(it.filterIsInstance<String>()) }
         (m["textSize"] as? Number)?.let { textSize = it.toInt() }
     }
 }

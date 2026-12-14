@@ -1,5 +1,6 @@
 package vn.chuongthien.app.ui
 
+import vn.chuongthien.app.data.Undo
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.CourseRun
 import vn.chuongthien.app.data.Courses
@@ -46,6 +48,8 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     val resume = rememberResumeTick()
     var infos by remember { mutableStateOf<List<Courses.Info>>(emptyList()) }
     var defName by remember { mutableStateOf("") }
+    val gate = rememberGate()
+    val undo = LocalUndo.current
     LaunchedEffect(runs, progIds, resume) {
         infos = Courses.list(ctx)
         defName = Plan.defaultProgram(ctx)?.label.orEmpty()
@@ -145,10 +149,21 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
             confirm = tr("Xóa lịch", "Delete"), danger = true, dismiss = tr("Không xóa", "Keep"),
             onConfirm = {
                 delete = null
-                scope.launch { Courses.delete(ctx, i.run); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED) }
+                gate.require(Act.COURSE_DELETE, tr("Xóa lịch khóa thiền cần mật khẩu quản trị.", "Deleting a course needs the admin password.")) {
+                    scope.launch { deleteRun(ctx, undo, i.run) }
+                }
             },
         ) { Muted(tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days.")) }
     }
+    GateDialog(gate)
+}
+
+/** Xóa một lịch khóa (kể cả khóa đang chạy) và cho hoàn tác: khóa chạy tiếp đúng như trước. */
+private suspend fun deleteRun(ctx: android.content.Context, undo: UndoState?, r: CourseRun) {
+    val snap = Undo.snapRun(ctx, r)
+    Courses.delete(ctx, r)
+    Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+    undo?.offer(UndoState.Item(tr("Đã xóa lịch %s", "Course %s deleted").format(Courses.runLabel(r.name)), undo = { Undo.restoreRun(ctx, snap) }))
 }
 
 /** Đổi ngày đang ở của khóa đang chạy. */
@@ -185,7 +200,7 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
         },
         confirmButton = {
             Button(enabled = sel != i.dayNow, onClick = {
-                gate.require(tr("Đổi ngày đang ở của khóa cần mật khẩu.", "Changing the current day of a course needs the password.")) {
+                gate.require(Act.COURSE_DAY, tr("Đổi ngày đang ở của khóa cần mật khẩu.", "Changing the current day of a course needs the password.")) {
                     scope.launch {
                         Courses.changeDay(ctx, i.run, sel)
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
@@ -218,7 +233,7 @@ fun StopRunDialog(i: Courses.Info, defName: String, onDismiss: () -> Unit) {
             Button(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 onClick = {
-                    gate.require(tr("Dừng khóa cần mật khẩu.", "Stopping a course needs the password.")) {
+                    gate.require(Act.COURSE_STOP, tr("Dừng khóa cần mật khẩu.", "Stopping a course needs the password.")) {
                         scope.launch {
                             Courses.stop(ctx, i.run)
                             Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
@@ -276,13 +291,16 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     val leave = { if (dirty) askLeave = true else onBack() }
     BackHandler(enabled = dirty) { askLeave = true }
 
-    fun save() = scope.launch {
+    val gate = rememberGate()
+    val undo = LocalUndo.current
+    fun saveNow() = scope.launch {
         val r = run
         if (r == null) Courses.add(ctx, programId, start, remind)
         else Courses.update(ctx, r.copy(programId = programId, name = prog!!.name, startDay = start, remind = remind, remindSent = false))
         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
         onBack()
     }
+    fun save() = gate.require(Act.COURSE_SCHEDULE, tr("Xếp lịch hoặc sửa lịch khóa thiền cần mật khẩu quản trị.", "Scheduling or editing a course needs the admin password.")) { saveNow() }
 
     // Nền trắng như mockup; màu be chỉ cho các ô chọn, khung thông tin và dòng công tắc.
     PageScaffold(if (runId > 0) tr("Sửa lịch khóa thiền", "Edit course") else tr("Thêm lịch khóa thiền", "Add course"), leave, bg = pal.bg) {
@@ -333,6 +351,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             courses.forEach { p -> RadioCard(p.id == sel, p.label, programSub(p, allBells.filter { it.programId == p.id })) { sel = p.id } }
         }
     }
+    GateDialog(gate)
     if (askLeave) AppDialog(
         tr("Bỏ thay đổi?", "Discard changes?"), { askLeave = false },
         confirm = tr("Bỏ thay đổi", "Discard"), dismiss = tr("Ở lại sửa", "Keep editing"), danger = true,
@@ -373,10 +392,11 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             confirm = tr("Xóa lịch", "Delete"), danger = true, dismiss = tr("Không xóa", "Keep"),
             onConfirm = {
                 askDelete = false
-                if (r != null) scope.launch {
-                    Courses.delete(ctx, r)
-                    Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-                    onBack()
+                if (r != null) gate.require(Act.COURSE_DELETE, tr("Xóa lịch khóa thiền cần mật khẩu quản trị.", "Deleting a course needs the admin password.")) {
+                    scope.launch {
+                        deleteRun(ctx, undo, r)
+                        onBack()
+                    }
                 }
             },
         ) { Muted(tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days.")) }
@@ -422,6 +442,7 @@ fun StartCourseScreen(onBack: () -> Unit, onEditRun: (Long) -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
+    val gate = rememberGate()
     val programs by db.programs().observeAll().collectAsState(initial = emptyList())
     val allBells by db.bells().observeAll().collectAsState(initial = emptyList())
     val courses = programs.filter { it.isCourse }
@@ -481,14 +502,17 @@ fun StartCourseScreen(onBack: () -> Unit, onEditRun: (Long) -> Unit) {
             courses.forEach { c -> RadioCard(c.id == sel, c.label, programSub(c, allBells.filter { it.programId == c.id })) { sel = c.id } }
         }
     }
+    GateDialog(gate)
     if (confirm && p != null) {
         val n = p.dayName(idx)
         AppDialog(tr("Bắt đầu %s?", "Start %s?").format(p.label), { confirm = false }, confirm = tr("Bắt đầu", "Start"), onConfirm = {
             confirm = false
-            scope.launch {
-                Courses.startNow(ctx, p.id, p.num(idx))
-                Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-                onBack()
+            gate.require(Act.COURSE_SCHEDULE, tr("Bắt đầu khóa cần mật khẩu quản trị.", "Starting a course needs the admin password.")) {
+                scope.launch {
+                    Courses.startNow(ctx, p.id, p.num(idx))
+                    Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                    onBack()
+                }
             }
         }) {
             Text(tr("Bắt đầu từ hôm nay, %s. Hôm nay là %s của %s.", "Starting today, %s. Today is %s of %s.").format(Courses.longDate(today), n, p.label), color = pal.ink)

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,12 +21,14 @@ class HelpTest {
     @Test fun helpOpensAndCloses() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen {} } }
-        rule.onAllNodesWithText("Bật: thêm, sửa, xóa chuông", substring = true).assertCountEquals(0)
+        val key = "Tích: việc đó phải nhập mật khẩu quản trị"
+        rule.onAllNodesWithText(key, substring = true).assertCountEquals(0)
+        // Quên mật khẩu, Hỏi mật khẩu, nhóm Thao tác, 5 nhóm, mỗi việc một nút, 2 mục kênh/lặng, Tạm tắt
         val helps = rule.onAllNodesWithContentDescription("Giải thích")
-        helps.assertCountEquals(5)
-        helps[1].performScrollTo().performClick()
-        rule.onNodeWithText("Bật: thêm, sửa, xóa chuông", substring = true).assertExists()
+        assertTrue(helps.fetchSemanticsNodes().size >= 3 + 5 + vn.chuongthien.app.data.Act.entries.size)
+        helps[2].performScrollTo().performClick()
+        rule.onNodeWithText(key, substring = true).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
-        rule.onAllNodesWithText("Bật: thêm, sửa, xóa chuông", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText(key, substring = true).assertCountEquals(0)
     }
 }

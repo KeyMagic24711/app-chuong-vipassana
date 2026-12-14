@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.tr
@@ -31,6 +32,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
     var custom by remember { mutableLongStateOf(0L) }
     var pickTime by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
+    val gate = rememberGate()
     var running by remember { mutableStateOf(false) }
     var sel by remember { mutableIntStateOf(0) }
     /** Giờ chuông thứ ba sắp tới trong hôm nay: "Đến giờ đó" bỏ đúng hai chuông kế tiếp. */
@@ -65,7 +67,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
     }
     val chosen = opts.getOrNull(sel.coerceAtMost(opts.lastIndex))
 
-    fun apply(until: Long) {
+    fun apply(until: Long) = gate.require(Act.PAUSE, tr("Tạm tắt chuông cần mật khẩu quản trị.", "Pausing bells needs the admin password.")) {
         val p = Prefs(ctx)
         p.pauseFrom = System.currentTimeMillis()
         p.pauseUntil = until
@@ -110,6 +112,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
     }
     LaunchedEffect(custom) { if (custom > 0) sel = opts.lastIndex }
 
+    GateDialog(gate)
     if (confirm) chosen?.let { o ->
         Confirm2Dialog(
             title = tr("Tạm tắt chuông khi đang có khóa thiền?", "Pause bells during a course?"),

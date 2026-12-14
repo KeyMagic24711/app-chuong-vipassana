@@ -19,26 +19,6 @@ object BellOps {
         }
     }
 
-    /** Khóa đang chạy, lưu cả chương trình gốc: sửa bản chạy riêng, rồi sửa chuông tương ứng trong chương trình gốc. */
-    suspend fun runAndOriginal(ctx: Context, copy: Program, old: Bell?, new: Bell?) {
-        val db = AppDb.get(ctx)
-        val origId = copy.runOf ?: return direct(ctx, old, new)
-        db.withTransaction {
-            direct(ctx, old, new)
-            val day = (new ?: old)!!.day
-            val match = old?.let { o ->
-                db.bells().day(origId, day).firstOrNull {
-                    it.hour == o.hour && it.minute == o.minute && it.name == o.name && it.ringtoneId == o.ringtoneId
-                }
-            }
-            when {
-                new == null -> match?.let { db.bells().delete(it) }
-                match == null -> db.bells().insert(new.copy(id = 0, programId = origId))
-                else -> db.bells().update(new.copy(id = match.id, programId = origId))
-            }
-        }
-    }
-
     /** Xóa nhạc chuông [id]: chuông nào dùng thì đổi sang [replacement]. */
     suspend fun replaceRingtone(ctx: Context, id: Long, replacement: Long) {
         val db = AppDb.get(ctx)
