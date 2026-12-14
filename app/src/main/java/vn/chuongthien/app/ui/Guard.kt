@@ -130,12 +130,12 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
 }
 
 @Composable
-fun PwField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier.fillMaxWidth()) {
+fun PwField(value: String, onChange: (String) -> Unit, label: String) {
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-        modifier = modifier,
+        modifier = Modifier.fillMaxWidth(),
     )
 }
 

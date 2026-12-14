@@ -81,7 +81,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                 val rest = shown.filter { it.state != Courses.RUNNING }
                 if (shown.isEmpty()) item(key = "empty") {
                     Text(
-                        if (tab == 0) "Chưa có lịch khóa thiền nào. Bấm Thêm lịch khóa thiền để chọn khóa thiền và ngày khai giảng."
+                        if (tab == 0) "Chưa có lịch khóa thiền nào. Bấm Thêm lịch khóa thiền để chọn khóa thiền và ngày bắt đầu."
                         else "Chưa có khóa nào đã qua.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp),
                     )

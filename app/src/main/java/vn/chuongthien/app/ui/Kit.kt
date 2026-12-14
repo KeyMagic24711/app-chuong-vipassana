@@ -138,9 +138,9 @@ fun Muted(text: String, modifier: Modifier = Modifier, size: Int = 14, color: Co
 
 /** Nút chính hình viên thuốc màu navy (tối: vàng đồng). */
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), enabled: Boolean = true, danger: Boolean = false) {
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, fill: Boolean = true) {
     Button(
-        onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 48.dp), shape = CircleShape,
+        onClick = onClick, enabled = enabled, modifier = (if (fill) modifier.fillMaxWidth() else modifier).heightIn(min = 48.dp), shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (danger) pal.danger else pal.primary, contentColor = if (danger) Color.White else pal.onPrimary,
             disabledContainerColor = pal.line2, disabledContentColor = pal.ink3,
@@ -150,10 +150,10 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 
 /** Nút phụ viền navy, hoặc viền đỏ ([danger]). */
 @Composable
-fun OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), danger: Boolean = false, enabled: Boolean = true, icon: ImageVector? = null) {
+fun OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, danger: Boolean = false, enabled: Boolean = true, icon: ImageVector? = null) {
     val c = if (danger) pal.danger else pal.accent
     OutlinedButton(
-        onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 44.dp), shape = CircleShape,
+        onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth().heightIn(min = 44.dp), shape = CircleShape,
         border = BorderStroke(1.2.dp, if (enabled) c else pal.line2),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = c),
     ) {
@@ -203,7 +203,7 @@ fun AppDialog(
         },
         text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content) },
         confirmButton = {
-            if (confirm != null) PrimaryButton(confirm, onConfirm, Modifier, enabled = confirmEnabled, danger = danger)
+            if (confirm != null) PrimaryButton(confirm, onConfirm, enabled = confirmEnabled, danger = danger, fill = false)
         },
         dismissButton = {
             if (dismiss != null) TextButton(onClick = onDismiss) { Text(dismiss, color = pal.accent, fontWeight = FontWeight.Medium) }

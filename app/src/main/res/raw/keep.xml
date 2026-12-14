@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nhạc chuông có sẵn được gọi theo tên (raw:bell_N lưu trong dữ liệu), nên giữ lại khi dựng. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/bell_*" />
