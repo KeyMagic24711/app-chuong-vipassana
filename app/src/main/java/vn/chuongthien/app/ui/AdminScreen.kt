@@ -6,6 +6,10 @@ import vn.chuongthien.app.data.Act
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,8 +28,9 @@ import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.tr
 
 /**
- * Quản trị (ẩn, chạm 7 lần dòng Phiên bản): xem và đặt mật khẩu, Hỏi mật khẩu, Thao tác cần mật khẩu, các công tắc khác.
- * Mở Quản trị luôn phải nhập mật khẩu (xem [AdminGate]). Mục "Thao tác cần mật khẩu" chọn việc nào phải hỏi.
+ * Quản trị (ẩn, chạm 10 lần dòng Phiên bản): xem và đặt mật khẩu, Hỏi mật khẩu, Thao tác cần mật khẩu, các công tắc khác.
+ * Lối chạm 10 lần mở thẳng, không bao giờ hỏi mật khẩu (dù Hỏi mật khẩu bật hay tắt, dù danh sách tích thế nào).
+ * Mục "Thao tác cần mật khẩu" chọn việc nào phải hỏi; mặc định thu gọn thành một dòng, chạm để mở ra.
  */
 @Composable
 fun AdminScreen(onBack: () -> Unit) {
@@ -38,6 +43,7 @@ fun AdminScreen(onBack: () -> Unit) {
     var new2 by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var ask by remember { mutableStateOf(prefs.askPassword) }
+    var actsOpen by rememberSaveable { mutableStateOf(false) }
     var locked by remember { mutableStateOf(prefs.locked) }
     var showPause by remember { mutableStateOf(prefs.showPause) }
     var pauseNote by remember { mutableStateOf<String?>(null) }
@@ -49,8 +55,8 @@ fun AdminScreen(onBack: () -> Unit) {
     // Như mockup: nền trắng, khung be cho lời dẫn, các ô nhập viền nhạt, công tắc là dòng kẻ ngang (giải thích nằm sau nút ?).
     PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {
         SoftCard {
-            Text(tr("Lối vào ngầm: chạm 7 lần dòng Phiên bản ở cuối Cài đặt. Không hiện câu báo nào khi chạm; vào luôn phải nhập mật khẩu quản trị.",
-                "Hidden entry: tap the version line at the bottom of Settings 7 times. No hint is shown; entering always needs the admin password."),
+            Text(tr("Lối vào ngầm: chạm 10 lần liên tiếp dòng Phiên bản ở cuối Cài đặt. Không hiện câu báo nào khi chạm; vào thẳng, không hỏi mật khẩu.",
+                "Hidden entry: tap the version line at the bottom of Settings 10 times in a row. No hint is shown; it opens directly without asking for the password."),
                 Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = pal.ink2, fontSize = 13.sp)
         }
         SectionLabel(tr("Mật khẩu quản trị hiện tại", "Current admin password"))
@@ -93,29 +99,31 @@ fun AdminScreen(onBack: () -> Unit) {
             SwitchLine(
                 tr("Hỏi mật khẩu quản trị", "Ask for the admin password"),
                 help = tr("Bật (mặc định): các việc được tích ở mục Thao tác cần mật khẩu phải nhập mật khẩu; nhập đúng một lần thì 10 phút sau không hỏi lại. Tắt: các việc đó chỉ cần gõ chữ XAC NHAN, danh sách tích vẫn giữ nguyên để bật lại là dùng ngay. Dù bật hay tắt, mở Quản trị luôn cần mật khẩu.",
-                    "On (default): actions ticked under Actions that need the password ask for it; after one correct entry it is not asked again for 10 minutes. Off: those actions only ask to type XAC NHAN, and the ticks are kept for when you turn it back on. Either way, opening Admin always needs the password."),
+                    "On (default): actions ticked under Actions that need the password ask for it; after one correct entry it is not asked again for 10 minutes. Off: those actions only ask to type XAC NHAN, and the ticks are kept for when you turn it back on."),
                 checked = ask, onChange = { ask = it; prefs.askPassword = it },
             )
         }
-        SectionLabel(tr("Thao tác cần mật khẩu", "Actions that need the password"), help = tr(
-            "Tích: việc đó phải nhập mật khẩu quản trị. Bỏ tích: làm ngay, không hỏi (các hộp hỏi lại như Xóa? vẫn còn). Mặc định tích sẵn các việc xóa, việc đổi khóa thiền, Chế độ mặc định, đưa thay đổi vào lịch gốc và nhập sao lưu. Mở Quản trị, đổi danh sách này và đổi mật khẩu luôn cần mật khẩu. Danh sách nằm trong file sao lưu.",
-            "Ticked: the action needs the admin password. Unticked: it runs at once without asking (confirmations such as Delete? remain). Ticked by default: deleting, changing courses, the default mode, saving to the original program and importing backups. Opening Admin, changing this list and changing the password always need the password. The list is included in backups."))
+        ActsHeader(actsOpen, locked.size, { actsOpen = !actsOpen }, help = tr(
+            "Tích: việc đó phải nhập mật khẩu quản trị. Bỏ tích: làm ngay, không hỏi (các hộp hỏi lại như Xóa? vẫn còn). Mặc định tích sẵn các việc xóa, việc đổi khóa thiền, Chế độ mặc định, đưa thay đổi vào lịch gốc và nhập sao lưu. Danh sách nằm trong file sao lưu.",
+            "Ticked: the action needs the admin password. Unticked: it runs at once without asking (confirmations such as Delete? remain). Ticked by default: deleting, changing courses, the default mode, saving to the original program and importing backups. The list is included in backups."))
         if (!ask) Muted(tr("Đang tắt Hỏi mật khẩu: các việc được tích chỉ cần gõ XAC NHAN.", "Password prompt is off: ticked actions only ask to type XAC NHAN."), size = 12)
-        ActGroups.forEach { (g, title, help) ->
-            Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                HelpButton(title, help)
-            }
-            Act.entries.filter { it.group == g }.forEach { a ->
-                val (t, h) = actText(a)
-                CheckLine(t, h, a in locked) { on ->
-                    locked = if (on) locked + a else locked - a
-                    prefs.locked = locked
+        if (actsOpen) {
+            ActGroups.forEach { (g, title, help) ->
+                Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, Modifier.weight(1f), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    HelpButton(title, help)
+                }
+                Act.entries.filter { it.group == g }.forEach { a ->
+                    val (t, h) = actText(a)
+                    CheckLine(t, h, a in locked) { on ->
+                        locked = if (on) locked + a else locked - a
+                        prefs.locked = locked
+                    }
                 }
             }
-        }
-        TextButton(onClick = { locked = Act.DEFAULTS; prefs.locked = locked }, enabled = locked != Act.DEFAULTS) {
-            Text(tr("Về mặc định", "Reset to defaults"))
+            TextButton(onClick = { locked = Act.DEFAULTS; prefs.locked = locked }, enabled = locked != Act.DEFAULTS) {
+                Text(tr("Về mặc định", "Reset to defaults"))
+            }
         }
         SectionLabel(tr("Công tắc", "Switches"))
         Column {
@@ -247,16 +255,21 @@ private fun actText(a: Act): Pair<String, String> = when (a) {
         "Importing a backup file or restoring an automatic backup: replaces all programs, courses, sounds and settings. Ticked by default.")
 }
 
-/**
- * Cửa vào Quản trị: luôn hỏi mật khẩu thật (kể cả khi tắt Hỏi mật khẩu, kể cả vừa mở khóa 10 phút).
- * Nằm ngay trong màn nên quay lại app sau khi Android thu hồi bộ nhớ cũng phải nhập lại.
- */
+/** Dòng tiêu đề mục Thao tác cần mật khẩu: chạm để mở/thu gọn danh sách, kèm số việc đang tích và nút ?. */
 @Composable
-fun AdminGate(onBack: () -> Unit, content: @Composable () -> Unit) {
-    var ok by remember { mutableStateOf(false) }
-    if (ok) content()
-    else {
-        PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {}
-        PasswordDialog(tr("Mở Quản trị cần mật khẩu quản trị.", "Opening Admin needs the admin password."), onDismiss = onBack, always = true) { ok = true }
+private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: String) {
+    val title = tr("Thao tác cần mật khẩu", "Actions that need the password")
+    Row(
+        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp).clip(RoundedCornerShape(10.dp))
+            .toggleable(open, role = Role.Button, onValueChange = { onToggle() })
+            .semantics { stateDescription = if (open) tr("Đang mở", "Expanded") else tr("Đang thu gọn", "Collapsed") },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, Modifier.weight(1f, fill = false), color = pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        HelpButton(title, help)
+        Spacer(Modifier.weight(1f))
+        Text(tr("%d/%d được tích", "%d/%d ticked").format(count, Act.entries.size), color = pal.ink3, fontSize = 13.sp)
+        Icon(Ico.Down, if (open) tr("Thu gọn danh sách", "Collapse the list") else tr("Mở danh sách", "Expand the list"), tint = pal.ink3,
+            modifier = Modifier.padding(start = 6.dp, end = 4.dp).size(20.dp).rotate(if (open) 180f else 0f))
     }
 }

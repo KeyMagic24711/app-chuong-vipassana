@@ -19,7 +19,9 @@ import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.TodayEdit
-import vn.chuongthien.app.ui.AdminGate
+import vn.chuongthien.app.ui.AdminScreen
+import vn.chuongthien.app.ui.SettingsScreen
+import vn.chuongthien.app.ui.Sub
 import vn.chuongthien.app.ui.ChuongTheme
 import vn.chuongthien.app.ui.CreateProgramScreen
 import vn.chuongthien.app.ui.TodayMenu
@@ -78,16 +80,55 @@ class LockUiTest {
         }
     }
 
-    @Test fun adminAlwaysAsksEvenWhenUnlockedOrPasswordOff() {
+    private fun settings(): () -> Sub? {
+        Lang.set(ctx, Lang.VI)
+        var opened: Sub? = null
+        rule.setContent { ChuongTheme(1) { SettingsScreen({}, 0, {}, { opened = it }) } }
+        return { opened }
+    }
+
+    private fun tapVersion(n: Int) = repeat(n) {
+        rule.onNodeWithText("Phiên bản", substring = true).performScrollTo().performClick()
+        rule.waitForIdle()
+    }
+
+    @Test fun tenTapsOpenAdminWithoutPassword() {
+        Prefs(ctx).askPassword = true
+        Prefs(ctx).locked = Act.entries.toSet()
+        Admin.lock()
+        val opened = settings()
+        tapVersion(10)
+        assertEquals(Sub.Admin, opened())
+        rule.onAllNodesWithText("Mở Quản trị cần mật khẩu quản trị.").assertCountEquals(0)
+    }
+
+    @Test fun nineTapsDoNotOpenAdmin() {
+        val opened = settings()
+        tapVersion(9)
+        assertNull(opened())
+    }
+
+    @Test fun adminScreenOpensDirectlyEvenWhenPasswordOff() {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).askPassword = false
         try {
-            rule.setContent { ChuongTheme(1) { AdminGate(onBack = {}) { androidx.compose.material3.Text("NỘI DUNG QUẢN TRỊ") } } }
-            rule.onAllNodesWithText("NỘI DUNG QUẢN TRỊ").assertCountEquals(0)
-            rule.onNodeWithText("Mở Quản trị cần mật khẩu quản trị.").assertExists()
+            rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+            rule.onNodeWithText("Mật khẩu quản trị hiện tại").assertExists()
+            rule.onAllNodesWithText("Mở Quản trị cần mật khẩu quản trị.").assertCountEquals(0)
         } finally {
             Prefs(ctx).askPassword = true
         }
+    }
+
+    @Test fun actionListIsCollapsedByDefaultAndExpands() {
+        Lang.set(ctx, Lang.VI)
+        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+        rule.onAllNodesWithText("Sửa chuông của hôm nay").assertCountEquals(0)
+        rule.onNodeWithText("Thao tác cần mật khẩu").assertExists()
+        rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
+        rule.onNodeWithText("Sửa chuông của hôm nay").performScrollTo().assertExists()
+        rule.onNodeWithContentDescription("Thu gọn danh sách").performScrollTo().performClick()
+        rule.onAllNodesWithText("Sửa chuông của hôm nay").assertCountEquals(0)
     }
 
     @Test fun todayMenuOffersUpdateOnlyWhenDayDiffers() {

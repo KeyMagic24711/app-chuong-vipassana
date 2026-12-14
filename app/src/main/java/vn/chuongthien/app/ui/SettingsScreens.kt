@@ -60,6 +60,9 @@ private fun themeName(m: Int) = when (m) { 1 -> tr("Sáng", "Light"); 2 -> tr("T
 private fun pinningOn(ctx: android.content.Context): Boolean =
     try { Settings.System.getInt(ctx.contentResolver, "lock_to_app_enabled") == 1 } catch (_: Exception) { false }
 
+/** Số lần chạm dòng Phiên bản để mở Quản trị; mở bằng lối này không hỏi mật khẩu. */
+const val ADMIN_TAPS = 10
+
 /** Cài đặt kiểu menu Android/Xiaomi: mỗi mục một dòng có biểu tượng, gom theo nhóm. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -126,7 +129,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
                 val now = System.currentTimeMillis()
                 taps = if (now - lastTap < 1500) taps + 1 else 1
                 lastTap = now
-                if (taps >= 7) { taps = 0; open(Sub.Admin) }
+                if (taps >= ADMIN_TAPS) { taps = 0; open(Sub.Admin) }
             }.padding(vertical = 18.dp),
             color = pal.ink3, fontSize = 12.sp, textAlign = TextAlign.Center,
         )
