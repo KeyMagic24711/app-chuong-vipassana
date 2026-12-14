@@ -112,23 +112,28 @@ object Plan {
         return Day(db.programs().overrideOf(prog.id, d) ?: prog, cycleIndex(a, prog.dayCount, d), date)
     }
 
+    /**
+     * Chương trình chạy vào [date]. Khóa nào đang chạy thì lấy theo [Courses.info] (một nguồn duy nhất, Lịch khóa thiền
+     * và Hôm nay đọc cùng một chỗ). Khóa còn chạy luôn đứng trước khóa đã dừng trong ngày: dừng một khóa rồi bắt đầu
+     * (hoặc xếp lịch) khóa khác ngay hôm đó thì khóa mới chạy, không bị khóa cũ che mất (lỗi 1.0, 1.1).
+     */
     suspend fun of(ctx: Context, date: LocalDate): DayPlan {
         val db = AppDb.get(ctx)
         val d = date.toEpochDay()
         val rest = defaultDay(ctx, date)
+        var stopped: Day? = null
         for (r in db.runs().all()) {
             val prog = Courses.programOf(db, r) ?: continue
-            val first = Courses.firstDay(r, prog)
-            val last = Courses.lastDay(r, prog)
-            if (d < first || d > last) continue
-            val endDay = if (r.endedAt > 0) dateOf(r.endedAt).toEpochDay() else Long.MAX_VALUE
-            if (d > endDay) continue
-            val course = Day(prog, (d - first).toInt(), date, run = r)
-            // Ngày cuối khóa (hết tự nhiên): cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau.
-            if (d != endDay) return DayPlan(course, listOf(Slot(course, 0, 24 * 60)))
-            // Ngày bấm Dừng khóa (kể cả ngày cuối): chuông trước lúc dừng vẫn thuộc khóa, từ phút kế tiếp là Chế độ mặc định
-            // (hoặc không có chuông nếu chưa đặt), và hôm nay hiện ngay như Chế độ mặc định.
-            val cut = (minuteOf(r.endedAt) + 1).coerceAtMost(24 * 60)
+            val i = Courses.info(r, prog, d)
+            val course = Day(prog, (d - i.first).toInt(), date, run = r)
+            // Khóa đang chạy phủ trọn ngày; ngày cuối khóa (hết tự nhiên) cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau.
+            if (i.state == Courses.RUNNING) return DayPlan(course, listOf(Slot(course, 0, 24 * 60)))
+            if (stopped == null && r.endedAt > 0 && dateOf(r.endedAt).toEpochDay() == d && d in i.first..Courses.lastDay(r, prog)) stopped = course
+        }
+        // Ngày bấm Dừng khóa (kể cả ngày cuối): chuông trước lúc dừng vẫn thuộc khóa, từ phút kế tiếp là Chế độ mặc định
+        // (hoặc không có chuông nếu chưa đặt), và hôm nay hiện ngay như Chế độ mặc định.
+        stopped?.let { course ->
+            val cut = (minuteOf(course.run!!.endedAt) + 1).coerceAtMost(24 * 60)
             val slots = mutableListOf(Slot(course, 0, cut))
             if (cut < 24 * 60) slots += Slot(rest, cut, 24 * 60)
             return DayPlan(rest, slots)

@@ -122,6 +122,8 @@ fun TodayScreen(
     var upcomingFirstBell by remember { mutableStateOf<String?>(null) }
     var defaultLabel by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(today, resume, progIds, runs, allBells, prefs.defaultProgramId) {
+        // Qua nửa đêm vào ngày khóa mà app vẫn mở: tạo bản chạy riêng trước, để sửa chuông hôm nay không đụng chương trình gốc.
+        Courses.ensureCopies(ctx)
         plan = Plan.of(ctx, today)
         bells = Plan.allBellsOn(ctx, today)
         upcoming = Courses.list(ctx).filter { it.state == Courses.UPCOMING && it.first - today.toEpochDay() in 1..3 }.minByOrNull { it.first }

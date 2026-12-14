@@ -16,10 +16,10 @@ Không chỉ vá chỗ này. Phải đọc và suy nghĩ kỹ lại **toàn bộ
 Dữ liệu phải có một nguồn duy nhất. Giao diện tự cập nhật khi dữ liệu đổi. Sửa tận gốc cho đúng và gọn, không chồng thêm bản vá.
 
 ## Việc cần làm
-- [ ] Tái hiện lỗi; so với v1.0 (commit abbedb8) xem bản 1.0 có bị không. Commit 124c270 của v1.1 đã viết lại màn Thêm/Sửa lịch và Bắt đầu khóa trong `ui/ScheduleScreens.kt`, nên xem kỹ.
-- [ ] Rà toàn bộ luồng khóa thiền như trên, ghi các lỗi tìm được vào cuối file này.
-- [ ] Sửa, giữ nguyên giao diện đã chốt ở v1.1.
-- [ ] Thêm test cho các luồng khóa thiền chính (mỗi lỗi một test).
+- [x] Tái hiện lỗi; so với v1.0 (commit abbedb8) xem bản 1.0 có bị không. Commit 124c270 của v1.1 đã viết lại màn Thêm/Sửa lịch và Bắt đầu khóa trong `ui/ScheduleScreens.kt`, nên xem kỹ.
+- [x] Rà toàn bộ luồng khóa thiền như trên, ghi các lỗi tìm được vào cuối file này.
+- [x] Sửa, giữ nguyên giao diện đã chốt ở v1.1.
+- [x] Thêm test cho các luồng khóa thiền chính (mỗi lỗi một test).
 - [ ] Đẩy code, chờ workflow "Kiểm thử" trên GitHub chạy qua. ScreenshotTest thỉnh thoảng lỗi chập chờn, chạy lại job lỗi là được. Không chạy cả bộ test trên máy để tiết kiệm.
 - [ ] Chạy workflow "Dựng APK" với phiên bản 1.1a (versionCode tự tăng nên cài đè được mà giữ dữ liệu).
 - [ ] Tạo release `v1.1a` (bản chính thức, đặt Latest), ghi chú tiếng Việt, đính kèm APK.
@@ -30,3 +30,19 @@ Làm bản 1.2 theo file `ban-giao/KE-HOACH-v1.2.md` trên chính nhánh này.
 
 ## Cấm
 Không sửa hay xóa nhánh main, mockup-14-12-2026, sua-theo-mockup và các tag từ v0.1.16 trở về trước. Không commit APK, keystore hay mật khẩu.
+
+## Kết quả rà soát (14/12/2026, ghi theo từng lần đẩy)
+
+### Lần đẩy 1: sửa gốc lỗi và thêm test
+Tái hiện: không dựng được app trên máy làm việc (không tải được Android SDK), nên tái hiện bằng test Robolectric chạy trên GitHub (`CourseStartTest`). So với 1.0 (abbedb8): `Plan.kt` và `Courses.kt` giống hệt 1.1, nên **bản 1.0 cũng bị lỗi 1**. Commit 124c270 chỉ đổi giao diện màn Thêm/Sửa lịch và Bắt đầu khóa, không gây lỗi.
+
+Lỗi tìm được và đã sửa:
+1. **Lỗi anh Việt báo.** `Plan.of` duyệt các khóa theo ngày khai giảng và dừng ở khóa đầu tiên dính hôm nay. Khóa đã **Dừng trong cùng ngày** (vẫn còn trong danh sách, ngày khai giảng sớm hơn) bị lấy trước, nên mọi khóa bắt đầu sau đó trong ngày (Bắt đầu khóa thiền, hoặc xếp lịch khai giảng hôm nay) bị che mất: Hôm nay vẫn ở Chế độ mặc định, chuông vẫn kêu theo Chế độ mặc định, trong khi Lịch khóa thiền lại ghi khóa mới "Đang diễn ra". Sửa: `Plan.of` giờ lấy trạng thái khóa từ `Courses.info` (một nguồn duy nhất cho Hôm nay, chuông và Lịch khóa thiền); khóa đang chạy luôn đứng trước khóa đã dừng trong ngày. Test: `startNowAfterStoppingTodaySwitchesToNewCourse`, `scheduleTodayAfterStoppingTodaySwitchesToNewCourse`.
+2. **Đổi ngày đang ở không kiểm tra trùng lịch.** Chọn ngày nhỏ hơn làm khóa dài ra, có thể đè lên khóa đã xếp ngay sau; khóa sau mất ngày mà không báo. Sửa: thêm `Courses.changeDayConflict`; hộp thoại Đổi ngày đang ở hiện thẻ đỏ "Trùng lịch …" (cùng kiểu thẻ đỏ của v1.1) và tắt nút Đổi. Test: `changeDayCannotOverlapNextCourse`.
+3. **Khóa đến ngày khi app vẫn mở chưa có bản chạy riêng.** Bản chạy riêng chỉ được tạo lúc mở app hoặc việc nền 0:00:30. Nếu việc nền đến trễ, chuông hẹn theo chương trình gốc và sửa chuông ở Hôm nay sẽ sửa thẳng chương trình gốc (ảnh hưởng mọi khóa sau). Sửa: mỗi lần hẹn chuông (`Scheduler.reschedule`, khi chuông kêu, khởi động lại máy, đổi giờ) và mỗi khi màn Hôm nay đọc lại ngày thì tạo bản chạy riêng trước. Test: `rescheduleCreatesCopyForCourseThatStartedToday`.
+
+Đã rà và thấy đúng (không sửa): tạo/sửa/xóa lịch (có hỏi trước, có hoàn tác), Dừng khóa (về Chế độ mặc định từ phút kế tiếp), hết khóa tự nhiên (cả ngày cuối thuộc khóa, sáng hôm sau về Chế độ mặc định), Ngày -1, lên lịch lại chuông sau mỗi thay đổi, khởi động lại máy và đổi giờ (BootReceiver hẹn lại và ghi chuông lỡ), qua nửa đêm (màn Hôm nay đọc lại ngày mỗi 15 giây).
+
+Giao diện: không đổi, trừ thẻ đỏ trùng lịch mới trong hộp thoại Đổi ngày đang ở (chỉ hiện khi trùng).
+
+Release v1.0 và v1.1: phiên làm việc này bị GitHub chặn sửa release, chưa đổi tên được thành "bản lỗi"; anh Việt tự đổi trên GitHub.
