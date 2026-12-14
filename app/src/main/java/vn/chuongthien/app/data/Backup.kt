@@ -89,7 +89,7 @@ object Backup {
     }
 
     fun exportTo(ctx: Context, uri: Uri) {
-        val os = ctx.contentResolver.openOutputStream(uri, "w") ?: throw IllegalStateException("Không mở được file để ghi")
+        val os = ctx.contentResolver.openOutputStream(uri, "w") ?: throw IllegalStateException(tr("Không mở được file để ghi", "Could not open the file for writing"))
         os.use { write(ctx, it) }
         val p = Prefs(ctx)
         p.lastBackupAt = System.currentTimeMillis()
@@ -119,20 +119,20 @@ object Backup {
                 }
             }
         }
-        val d = data ?: run { tmp.deleteRecursively(); throw IllegalArgumentException("File này không phải file sao lưu của Vipassana Bell") }
+        val d = data ?: run { tmp.deleteRecursively(); throw IllegalArgumentException(tr("File này không phải file sao lưu của Vipassana Bell", "This is not a Vipassana Bell backup file")) }
         if (d.optInt("schema", 0) > SCHEMA) {
             tmp.deleteRecursively()
-            throw IllegalArgumentException("File sao lưu từ bản app mới hơn. Cập nhật app rồi nhập lại.")
+            throw IllegalArgumentException(tr("File sao lưu từ bản app mới hơn. Cập nhật app rồi nhập lại.", "The backup is from a newer app version. Update the app and import again."))
         }
         if (!d.has("program") || !d.has("bell")) {
             tmp.deleteRecursively()
-            throw IllegalArgumentException("File sao lưu thiếu dữ liệu chương trình chuông")
+            throw IllegalArgumentException(tr("File sao lưu thiếu dữ liệu chương trình chuông", "The backup is missing bell program data"))
         }
         return Loaded(d, tmp)
     }
 
     fun summary(ctx: Context, uri: Uri): Summary {
-        val l = ctx.contentResolver.openInputStream(uri)?.use { load(ctx, it) } ?: throw IllegalStateException("Không mở được file")
+        val l = ctx.contentResolver.openInputStream(uri)?.use { load(ctx, it) } ?: throw IllegalStateException(tr("Không mở được file", "Could not open the file"))
         try {
             val progs = l.data.optJSONArray("program") ?: JSONArray()
             val visible = (0 until progs.length()).count {
@@ -159,7 +159,7 @@ object Backup {
 
     /** Thay toàn bộ dữ liệu hiện có bằng nội dung file. */
     fun importFrom(ctx: Context, uri: Uri) {
-        val l = ctx.contentResolver.openInputStream(uri)?.use { load(ctx, it) } ?: throw IllegalStateException("Không mở được file")
+        val l = ctx.contentResolver.openInputStream(uri)?.use { load(ctx, it) } ?: throw IllegalStateException(tr("Không mở được file", "Could not open the file"))
         try {
             val db = AppDb.get(ctx).openHelper.writableDatabase
             db.beginTransaction()
@@ -248,9 +248,9 @@ object Backup {
         if (tree.isEmpty()) return tr("Chưa chọn", "Not chosen")
         return try {
             val id = android.provider.DocumentsContract.getTreeDocumentId(Uri.parse(tree))
-            id.substringAfter(':', id).ifEmpty { "Bộ nhớ máy" }.let { "Bộ nhớ máy/$it" }
+            id.substringAfter(':', id).ifEmpty { tr("Bộ nhớ máy", "Phone storage") }.let { tr("Bộ nhớ máy/$it", "Phone storage/$it") }
         } catch (e: Exception) {
-            "Thư mục đã chọn"
+            tr("Thư mục đã chọn", "Chosen folder")
         }
     }
 }

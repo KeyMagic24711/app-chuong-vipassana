@@ -96,7 +96,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         }
         SettingGroup(tr("Hiển thị", "Display")) {
             SettingRow(Ico.Theme, tr("Giao diện", "Theme"), themeName(themeMode), { pickTheme = true })
-            SettingRow(Ico.Globe, tr("Ngôn ngữ", "Language"), if (Lang.en) "English" else "Tiếng Việt", { pickLang = true })
+            SettingRow(Ico.Globe, tr("Ngôn ngữ", "Language"), Lang.modeName(Lang.mode), { pickLang = true })
         }
         SettingGroup(tr("Dữ liệu và bảo mật", "Data and security")) {
             SettingRow(Ico.Save, tr("Sao lưu và khôi phục", "Backup and restore"),
@@ -121,8 +121,8 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     if (pickTheme) ChoiceDialog(tr("Giao diện", "Theme"), listOf(themeName(0), themeName(1), themeName(2)), themeMode, { pickTheme = false }) {
         onThemeChange(it); pickTheme = false
     }
-    if (pickLang) ChoiceDialog(tr("Ngôn ngữ", "Language"), listOf("Tiếng Việt", "English"), if (Lang.en) 1 else 0, { pickLang = false }) {
-        Lang.set(ctx, it == 1); relabelApp(ctx); pickLang = false
+    if (pickLang) ChoiceDialog(tr("Ngôn ngữ", "Language"), Lang.modes.map { Lang.modeName(it) }, Lang.modes.indexOf(Lang.mode), { pickLang = false }) {
+        Lang.set(ctx, Lang.modes[it]); relabelApp(ctx); pickLang = false
     }
 }
 

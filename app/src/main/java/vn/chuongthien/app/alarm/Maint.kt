@@ -134,7 +134,7 @@ object Maint {
                 ctx, App.NOTIF_REMIND + r.id.toInt() % 1000,
                 tr("Mai bắt đầu $name", "$name starts tomorrow"),
                 tr(
-                    "Từ ${Lang.shortDate(tomorrow)} (${Lang.dayName(num)}) chuông chạy theo $name.$firstText Máy cần cắm sạc và nối sẵn loa.",
+                    tr("Từ ${Lang.shortDate(tomorrow)} (${Lang.dayName(num)}) chuông chạy theo $name.$firstText Máy cần cắm sạc và nối sẵn loa.", "From ${Lang.shortDate(tomorrow)} (${Lang.dayName(num)}) bells follow $name.$firstText The phone should be charging with the speaker connected."),
                     "From ${Lang.shortDate(tomorrow)} (${Lang.dayName(num)}) the bells follow $name.$firstText Keep the phone charging and the speaker connected.",
                 ),
                 listOf(
@@ -171,7 +171,7 @@ object Maint {
         notify(
             ctx, App.NOTIF_BATTERY, tr("Pin còn ${b.pct}%, chưa cắm sạc", "Battery at ${b.pct}%, not charging"),
             tr(
-                "Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} không bị lỡ.",
+                tr("Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} không bị lỡ.", "Charge overnight so the ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} bell is not missed."),
                 "Charge the phone overnight so the ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} bell is not missed.",
             ),
         )
@@ -193,11 +193,11 @@ object Maint {
         val def = Plan.defaultProgram(ctx)
         val text = when {
             lastDay && def != null -> tr(
-                "Hôm nay không còn chuông nào. Từ sáng mai chuông chạy theo Chế độ mặc định: ${def.label}.$nextText",
+                tr("Hôm nay không còn chuông nào. Từ sáng mai chuông chạy theo Chế độ mặc định: ${def.label}.$nextText", "No more bells today. From tomorrow morning bells follow the default mode: ${def.label}.$nextText"),
                 "No more bells today. From tomorrow morning the bells follow the default mode: ${def.label}.$nextText",
             )
             lastDay -> tr(
-                "Hôm nay không còn chuông nào. Chưa chọn Chế độ mặc định nên từ mai không có chuông nào kêu.",
+                tr("Hôm nay không còn chuông nào. Chưa chọn Chế độ mặc định nên từ mai không có chuông nào kêu.", "No more bells today. No default mode is set, so no bells will ring from tomorrow."),
                 "No more bells today. No default mode is chosen, so no bells will ring from tomorrow.",
             )
             else -> {

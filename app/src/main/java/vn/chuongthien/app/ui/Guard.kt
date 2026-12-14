@@ -179,8 +179,8 @@ fun ScopeDialog(
                 }
             }
         },
-        confirmButton = { Button(onClick = { onPick(sel) }) { Text("Tiếp tục") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } },
+        confirmButton = { Button(onClick = { onPick(sel) }) { Text(tr("Tiếp tục", "Continue")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Hủy", "Cancel")) } },
     )
 }
 

@@ -64,6 +64,12 @@ class MainActivity : ComponentActivity() {
         openRequest.value = i?.getStringExtra(Maint.EXTRA_SCREEN)
     }
 
+    /** Xoay màn hình, đổi ngôn ngữ, đổi sáng/tối: Compose tự vẽ lại, giữ nguyên màn đang mở. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Lang.load(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         readIntent(intent)
@@ -71,6 +77,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Lang.load(this)
         readIntent(intent)
         val prefs = Prefs(this)
         val ui = getSharedPreferences("ui", MODE_PRIVATE)
@@ -202,7 +209,7 @@ private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Un
             HorizontalDivider(color = pal.line)
             Column(Modifier.padding(10.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Muted(tr("Ngôn ngữ", "Language"), size = 12)
-                Segmented(listOf("Tiếng Việt", "English"), if (Lang.en) 1 else 0) { Lang.set(ctx, it == 1); relabelApp(ctx) }
+                Segmented(Lang.modes.map { Lang.modeName(it) }, Lang.modes.indexOf(Lang.mode)) { Lang.set(ctx, Lang.modes[it]); relabelApp(ctx) }
                 Muted(tr("Giao diện", "Theme"), size = 12)
                 Segmented(listOf(tr("Theo máy", "Auto"), tr("Sáng", "Light"), tr("Tối", "Dark")), themeMode, onThemeChange)
             }

@@ -1,5 +1,6 @@
 package vn.chuongthien.app.alarm
 
+import vn.chuongthien.app.tr
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -82,12 +83,29 @@ class RingService : Service() {
 
         fun preview(ctx: Context, ringtoneId: Long) = preview(ctx, listOf(ringtoneId))
 
-        /** Phát thử các bài nối tiếp nhau (không chờ giờ). */
-        fun preview(ctx: Context, ids: List<Long>) {
+        /**
+         * Phát thử các bài nối tiếp nhau (không chờ giờ). Có [title] thì màn hiện như chuông thật (tên, giờ [at], chương trình [plan]).
+         * Phát thử không ghi Lịch sử chuông, không đổi lịch hẹn, không đụng Tạm tắt.
+         */
+        fun preview(ctx: Context, ids: List<Long>, title: String = "", at: Long = 0, plan: String = "") {
             ctx.startService(
                 Intent(ctx, RingService::class.java).setAction(ACTION_PREVIEW).putExtra(EXTRA_RINGTONE_IDS, ids.toLongArray())
+                    .putExtra(Scheduler.EXTRA_TITLE, plan).putExtra(EXTRA_NAME, title).putExtra(Scheduler.EXTRA_AT, at)
             )
         }
+
+        /**
+         * Nút Phát thử của một chuông: phát như chuông thật và mở đúng màn chuông đang kêu.
+         * Gọi khi app đang mở nên mở thẳng màn được, không cần quyền hiện đè.
+         */
+        fun previewWithScreen(ctx: Context, ids: List<Long>, title: String, at: Long, plan: String) {
+            preview(ctx, ids, title, at, plan)
+            val i = Intent(ctx, vn.chuongthien.app.ui.RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (ctx !is android.app.Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(i)
+        }
+
+        const val EXTRA_NAME = "name"
 
         const val EXTRA_PROGRAM = "program"
 
@@ -105,7 +123,7 @@ class RingService : Service() {
         fun recordFailure(ctx: Context, bellId: Long, at: Long, detail: String) {
             Scheduler.scope.launch {
                 val db = AppDb.get(ctx)
-                val name = if (bellId == Scheduler.TEST_BELL_ID) Scheduler.TEST_NAME else db.bells().get(bellId)?.name ?: "Chuông"
+                val name = if (bellId == Scheduler.TEST_BELL_ID) Scheduler.TEST_NAME else db.bells().get(bellId)?.name ?: tr("Chuông", "Bell")
                 db.history().insert(HistoryEntry(bellName = name, scheduledAt = at, status = "failed", detail = detail))
             }
         }
@@ -193,7 +211,7 @@ class RingService : Service() {
                 val at = intent.getLongExtra(Scheduler.EXTRA_AT, System.currentTimeMillis())
                 val day = intent.getLongExtra(Scheduler.EXTRA_DAY, java.time.LocalDate.now().toEpochDay())
                 val title = intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty()
-                goForeground("Chuông", at, fullScreen = true)
+                goForeground(tr("Chuông", "Bell"), at, fullScreen = true)
                 showRingScreen()
                 if (active) finish(if (preview) "preview" else "replaced", stopService = false)
                 startRing(bellId, at, day, title)
@@ -201,14 +219,15 @@ class RingService : Service() {
             ACTION_PREVIEW -> {
                 val ids = intent.getLongArrayExtra(EXTRA_RINGTONE_IDS)?.toList()
                     ?: listOf(intent.getLongExtra(EXTRA_RINGTONE_ID, 0))
-                goForeground("Phát thử", System.currentTimeMillis(), fullScreen = false)
+                goForeground(tr("Phát thử", "Preview"), System.currentTimeMillis(), fullScreen = false)
                 if (active) finish(if (preview) "preview" else "replaced", stopService = false)
-                startPreview(ids)
+                startPreview(ids, intent.getStringExtra(EXTRA_NAME).orEmpty(), intent.getLongExtra(Scheduler.EXTRA_AT, 0),
+                    intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty())
             }
             ACTION_QUICK -> {
                 val day = intent.getLongExtra(Scheduler.EXTRA_DAY, java.time.LocalDate.now().toEpochDay())
                 val pid = intent.getLongExtra(EXTRA_PROGRAM, 0)
-                goForeground("Chạy thử nhanh", System.currentTimeMillis(), fullScreen = false)
+                goForeground(tr("Chạy thử nhanh", "Quick test"), System.currentTimeMillis(), fullScreen = false)
                 if (active) finish(if (preview) "preview" else "replaced", stopService = false)
                 startQuick(pid, day)
             }
@@ -249,14 +268,14 @@ class RingService : Service() {
         val b = NotificationCompat.Builder(this, App.CH_RING)
             .setSmallIcon(R.drawable.ic_bell)
             .setContentTitle("${Scheduler.hhmm(at)} · $title")
-            .setContentText(if (outputLabel.isEmpty()) "Bấm Dừng chuông để tắt" else "Đang phát qua $outputLabel")
+            .setContentText(if (outputLabel.isEmpty()) tr("Bấm Dừng chuông để tắt", "Tap Stop bell to turn it off") else tr("Đang phát qua $outputLabel", "Playing through $outputLabel"))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(open)
-            .addAction(0, "Dừng chuông", stop)
+            .addAction(0, tr("Dừng chuông", "Stop bell"), stop)
         if (fullScreen) b.setFullScreenIntent(open, true)
         return b.build()
     }
@@ -271,7 +290,7 @@ class RingService : Service() {
                 val dur: (Long) -> Long = { ringtones[it]?.durationMs ?: 0L }
                 if (bellId == Scheduler.TEST_BELL_ID) {
                     val r = ringtones.values.firstOrNull { it.uri == FALLBACK_URI }
-                    return@withContext Load(Scheduler.TEST_NAME, listOf(Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông")), false, 0)
+                    return@withContext Load(Scheduler.TEST_NAME, listOf(Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"))), false, 0)
                 }
                 val bell = db.bells().get(bellId)
                 if (bell == null || !bell.enabled) return@withContext Load(null, emptyList(), false, 0)
@@ -279,7 +298,7 @@ class RingService : Service() {
                 val ext = Ext.parse(bell.parts)
                 if (ext == null) {
                     val r = ringtones[bell.ringtoneId]
-                    return@withContext Load(bell.name, listOf(Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông", fallback = r != null)), r == null, 0, sit)
+                    return@withContext Load(bell.name, listOf(Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), fallback = r != null)), r == null, 0, sit)
                 }
                 val tl = Timeline.of(bell, ext, dur, day)
                 // Bài đổi theo ngày: chuông đã thật sự kêu hôm nay
@@ -289,7 +308,7 @@ class RingService : Service() {
                 val items = tl.segs.map { seg ->
                     val r = ringtones[seg.ringtoneId]
                     if (r == null) missing = true
-                    Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông", at = dayStart + seg.startMs, fallback = r != null)
+                    Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), at = dayStart + seg.startMs, fallback = r != null)
                 }
                 Load(bell.name, items, missing, dayStart + tl.endMs, sit)
             }
@@ -303,22 +322,23 @@ class RingService : Service() {
             autoOffAt = load.endAt
             groupSit = load.groupSit
             val late = System.currentTimeMillis() - at
-            if (late > 2 * 60_000L) details += "Kêu trễ ${late / 60_000} phút"
-            if (load.missing) details += "Nhạc chuông đã bị xóa, đã phát 1 tiếng chuông thay vào"
+            if (late > 2 * 60_000L) details += tr("Kêu trễ ${late / 60_000} phút", "Rang ${late / 60_000} min late")
+            if (load.missing) details += tr("Nhạc chuông đã bị xóa, đã phát 1 tiếng chuông thay vào", "The sound was deleted; 1 bell strike played instead")
             queue = load.items
             pos = 0
             playCurrent()
         }
     }
 
-    private fun startPreview(ids: List<Long>) {
+    private fun startPreview(ids: List<Long>, name: String, at: Long, plan: String) {
         val s = ++session
         scope.launch {
             val all = withContext(Dispatchers.IO) { AppDb.get(this@RingService).ringtones().all().associateBy { it.id } }
             if (s != session) return@launch
-            val items = ids.map { id -> all[id].let { r -> Item(r?.uri ?: FALLBACK_URI, r?.name ?: "1 tiếng chuông", fallback = r != null) } }
-            begin(items.firstOrNull()?.name ?: "Phát thử", System.currentTimeMillis(), preview = true)
-            queue = items.ifEmpty { listOf(Item(FALLBACK_URI, "1 tiếng chuông")) }
+            val items = ids.map { id -> all[id].let { r -> Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), fallback = r != null) } }
+            begin(name.ifEmpty { items.firstOrNull()?.name ?: tr("Phát thử", "Preview") }, if (at > 0) at else System.currentTimeMillis(),
+                preview = true, title = plan)
+            queue = items.ifEmpty { listOf(Item(FALLBACK_URI, tr("1 tiếng chuông", "1 bell strike"))) }
             pos = 0
             playCurrent()
         }
@@ -345,7 +365,7 @@ class RingService : Service() {
                 stopSelfNow()
                 return@launch
             }
-            begin("Chạy thử nhanh", System.currentTimeMillis(), preview = true)
+            begin(tr("Chạy thử nhanh", "Quick test"), System.currentTimeMillis(), preview = true)
             queue = items
             quickTotal = items.size
             pos = 0
@@ -420,7 +440,7 @@ class RingService : Service() {
         try {
             am.setStreamVolume(stream, v, 0)
         } catch (e: SecurityException) {
-            details += "Không chỉnh được âm lượng (máy đang ở chế độ Không làm phiền)"
+            details += tr("Không chỉnh được âm lượng (máy đang ở chế độ Không làm phiền)", "Could not set the volume (Do Not Disturb is on)")
         }
     }
 
@@ -446,7 +466,7 @@ class RingService : Service() {
         device = target.device
         if (outputLabel.isEmpty() || !forceSpeaker) outputLabel = target.label
         if (!forceSpeaker && Prefs(this).externalOnly && !target.external) {
-            details += "Chưa nối được loa Bluetooth hoặc dây cắm, đã kêu ở loa điện thoại"
+            details += tr("Chưa nối được loa Bluetooth hoặc dây cắm, đã kêu ở loa điện thoại", "Bluetooth or wired audio not connected; rang on the phone speaker")
         }
         val attrs = attributes(target.external)
         setVolume(if (target.external) AudioManager.STREAM_MUSIC else AudioManager.STREAM_ALARM)
@@ -465,10 +485,10 @@ class RingService : Service() {
         if (!ok) {
             mp.release()
             if (fallbackAllowed && uri != FALLBACK_URI) {
-                details += "File nhạc lỗi hoặc đã bị xóa, đã phát 1 tiếng chuông thay vào"
+                details += tr("File nhạc lỗi hoặc đã bị xóa, đã phát 1 tiếng chuông thay vào", "Sound file broken or deleted; 1 bell strike played instead")
                 play(FALLBACK_URI, fallbackAllowed = false, forceSpeaker = forceSpeaker)
             } else {
-                details += "Không phát được nhạc chuông"
+                details += tr("Không phát được nhạc chuông", "Could not play the bell sound")
                 if (pos + 1 < queue.size) nextItem() else finish(if (playedAny) "played" else "failed")
             }
             return
@@ -481,10 +501,10 @@ class RingService : Service() {
                 player = null
                 p.release()
                 if (uri != FALLBACK_URI) {
-                    details += "File nhạc lỗi khi đang phát, đã phát 1 tiếng chuông thay vào"
+                    details += tr("File nhạc lỗi khi đang phát, đã phát 1 tiếng chuông thay vào", "Sound file failed while playing; 1 bell strike played instead")
                     play(FALLBACK_URI, fallbackAllowed = false, forceSpeaker = forceSpeaker)
                 } else {
-                    details += "Không phát được nhạc chuông"
+                    details += tr("Không phát được nhạc chuông", "Could not play the bell sound")
                     nextItem()
                 }
             }
@@ -521,8 +541,8 @@ class RingService : Service() {
         handler.removeCallbacksAndMessages(null)
         try { mp.stop() } catch (_: Exception) {}
         mp.release()
-        details += "Mất kết nối $lost lúc ${Scheduler.hhmm(System.currentTimeMillis())}, chuyển sang loa điện thoại"
-        outputLabel = "$lost, rồi loa điện thoại"
+        details += tr("Mất kết nối $lost lúc ${Scheduler.hhmm(System.currentTimeMillis())}, chuyển sang loa điện thoại", "Lost $lost at ${Scheduler.hhmm(System.currentTimeMillis())}, switched to the phone speaker")
+        outputLabel = tr("$lost, rồi loa điện thoại", "$lost, then phone speaker")
         focusRequest?.let { am.abandonAudioFocusRequest(it) }
         focusRequest = null
         play(currentUri, fallbackAllowed = true, startAt = pos, forceSpeaker = true)
@@ -534,7 +554,7 @@ class RingService : Service() {
             at = scheduledAt,
             output = outputLabel,
             preview = preview,
-            warning = details.lastOrNull { it.startsWith("Mất kết nối") || it.startsWith("Chưa nối") },
+            warning = details.lastOrNull { it.startsWith(tr("Mất kết nối", "Disconnected")) || it.startsWith(tr("Chưa nối", "Not connected")) },
             plan = planTitle,
             track = queue.getOrNull(pos)?.name.orEmpty(),
             startedAt = startedAt,
@@ -569,8 +589,8 @@ class RingService : Service() {
         if (!preview) {
             val el = Timeline.length(System.currentTimeMillis() - startedAt)
             when (status) {
-                "played" -> details += "Phát hết, dài $el"
-                "stopped" -> details += "Dừng sau $el"
+                "played" -> details += tr("Phát hết, dài $el", "Played to the end, $el long")
+                "stopped" -> details += tr("Dừng sau $el", "Stopped after $el")
             }
             val entry = HistoryEntry(
                 bellName = bellName,

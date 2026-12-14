@@ -84,6 +84,7 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit) {
             Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 28.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (st?.preview == true) Badge(tr("PHÁT THỬ · không ghi lịch sử", "PREVIEW · not logged"), dark = true)
             if (!st?.plan.isNullOrEmpty()) Muted(st!!.plan, size = 13)
             Spacer(Modifier.height(16.dp))
             DharmaWheel(Modifier.size(88.dp), pal.gold)

@@ -47,13 +47,13 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     var stop by remember { mutableStateOf<Courses.Info?>(null) }
 
     Scaffold(
-        topBar = { TopBar("Lịch khóa thiền", openDrawer) },
+        topBar = { TopBar(tr("Lịch khóa thiền", "Course schedule"), openDrawer) },
         floatingActionButton = { GoldFab(tr("Thêm lịch khóa thiền", "Add course"), onAdd) },
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad)) {
             TabRow(selectedTabIndex = tab) {
-                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Sắp tới") })
-                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("Đã qua") })
+                Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(tr("Sắp tới", "Upcoming")) })
+                Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(tr("Đã qua", "Past")) })
             }
             val shown = if (tab == 0) infos.filter { it.state != Courses.DONE } else infos.filter { it.state == Courses.DONE }.reversed()
             LazyColumn(
@@ -64,29 +64,29 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                 if (running != null) item(key = "run") {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Đang diễn ra", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+                            Text(tr("Đang diễn ra", "Running now"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                             Text(running.run.name, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                            Text("${Courses.dmy(running.first)} → ${Courses.dmy(running.last)} · đang ở Ngày ${running.dayNow}")
+                            Text(tr("${Courses.dmy(running.first)} → ${Courses.dmy(running.last)} · đang ở Ngày ${running.dayNow}", "${Courses.dmy(running.first)} → ${Courses.dmy(running.last)} · now on Day ${running.dayNow}"))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = { changeDay = running }) { Text("Đổi ngày đang ở") }
-                                OutlinedButton(onClick = { stop = running }) { Text("Dừng khóa", color = MaterialTheme.colorScheme.error) }
+                                OutlinedButton(onClick = { changeDay = running }) { Text(tr("Đổi ngày đang ở", "Change current day")) }
+                                OutlinedButton(onClick = { stop = running }) { Text(tr("Dừng khóa", "Stop course"), color = MaterialTheme.colorScheme.error) }
                             }
-                            Text("Sau đó: Chế độ mặc định · $defName", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                            Text(tr("Sau đó: Chế độ mặc định · $defName", "Then: Default mode · $defName"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                         }
                     }
                 }
                 val rest = shown.filter { it.state != Courses.RUNNING }
                 if (shown.isEmpty()) item(key = "empty") {
                     Text(
-                        if (tab == 0) "Chưa có lịch khóa thiền nào. Bấm Thêm lịch khóa thiền để chọn khóa thiền và ngày bắt đầu."
-                        else "Chưa có khóa nào đã qua.",
+                        if (tab == 0) tr("Chưa có lịch khóa thiền nào. Bấm Thêm lịch khóa thiền để chọn khóa thiền và ngày bắt đầu.", "No courses scheduled yet. Tap Add course to choose a course and its start date.")
+                        else tr("Chưa có khóa nào đã qua.", "No past courses yet."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 24.dp),
                     )
                 }
                 var lastMonth = ""
                 rest.forEach { i ->
                     val d = LocalDate.ofEpochDay(i.first)
-                    val month = "Tháng ${d.monthValue}/${d.year}"
+                    val month = tr("Tháng ${d.monthValue}/${d.year}", "${d.monthValue}/${d.year}")
                     if (month != lastMonth) {
                         lastMonth = month
                         item(key = "m$month$tab") {
@@ -101,8 +101,8 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                                 Text(i.run.name, fontWeight = FontWeight.Medium)
                                 Text(
-                                    "${Courses.dm(i.first)} → ${Courses.dm(i.last)} · ${i.days} ngày" +
-                                        if (i.run.endedAt > 0) " · đã dừng sớm" else "",
+                                    tr("${Courses.dm(i.first)} → ${Courses.dm(i.last)} · ${i.days} ngày", "${Courses.dm(i.first)} → ${Courses.dm(i.last)} · ${i.days} days") +
+                                        if (i.run.endedAt > 0) tr(" · đã dừng sớm", " · stopped early") else "",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                                 )
                             }
@@ -127,36 +127,36 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
     val newLast = Courses.today() - sel + total - 1
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Đổi ngày đang ở") },
+        title = { Text(tr("Đổi ngày đang ở", "Change current day")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("${i.run.name} · hôm nay ${Courses.dm(Courses.today())} đang là Ngày ${i.dayNow}")
+                Text(tr("${i.run.name} · hôm nay ${Courses.dm(Courses.today())} đang là Ngày ${i.dayNow}", "${i.run.name} · today ${Courses.dm(Courses.today())} is Day ${i.dayNow}"))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items((0 until total).toList()) { d ->
-                        FilterChip(selected = sel == d, onClick = { sel = d }, label = { Text("Ngày $d") })
+                        FilterChip(selected = sel == d, onClick = { sel = d }, label = { Text(tr("Ngày $d", "Day $d")) })
                     }
                 }
                 if (sel != i.dayNow) {
                     val diff = sel - i.dayNow
                     Text(
-                        "Chọn Ngày $sel: từ hôm nay chuông chạy theo Ngày $sel, khóa kết thúc " +
-                            (if (diff > 0) "sớm hơn $diff ngày" else "muộn hơn ${-diff} ngày") + " (${Courses.dm(newLast)}).",
+                        tr("Chọn Ngày $sel: từ hôm nay chuông chạy theo Ngày $sel, khóa kết thúc ", "Choose Day $sel: from today bells follow Day $sel, the course ends ") +
+                            (if (diff > 0) tr("sớm hơn $diff ngày", "$diff days earlier") else tr("muộn hơn ${-diff} ngày", "${-diff} days later")) + " (${Courses.dm(newLast)}).",
                     )
                 }
             }
         },
         confirmButton = {
             Button(enabled = sel != i.dayNow, onClick = {
-                gate.require("Đổi ngày đang ở của khóa cần mật khẩu.") {
+                gate.require(tr("Đổi ngày đang ở của khóa cần mật khẩu.", "Changing the current day of a course needs the password.")) {
                     scope.launch {
                         Courses.changeDay(ctx, i.run, sel)
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                         onDismiss()
                     }
                 }
-            }) { Text("Đổi sang Ngày $sel") }
+            }) { Text(tr("Đổi sang Ngày $sel", "Switch to Day $sel")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Hủy") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Hủy", "Cancel")) } },
     )
     GateDialog(gate)
 }
@@ -169,13 +169,13 @@ fun StopRunDialog(i: Courses.Info, defName: String, onDismiss: () -> Unit) {
     val gate = rememberGate()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Dừng ${i.run.name}?") },
-        text = { Text("Các chuông còn lại của khóa sẽ không kêu nữa. App về Chế độ mặc định: $defName, từ chuông kế tiếp.") },
+        title = { Text(tr("Dừng ${i.run.name}?", "Stop ${i.run.name}?")) },
+        text = { Text(tr("Các chuông còn lại của khóa sẽ không kêu nữa. App về Chế độ mặc định: $defName, từ chuông kế tiếp.", "The remaining bells of the course will not ring. The app returns to the default mode: $defName, from the next bell.")) },
         confirmButton = {
             Button(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 onClick = {
-                    gate.require("Dừng khóa cần mật khẩu.") {
+                    gate.require(tr("Dừng khóa cần mật khẩu.", "Stopping a course needs the password.")) {
                         scope.launch {
                             Courses.stop(ctx, i.run)
                             Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
@@ -183,9 +183,9 @@ fun StopRunDialog(i: Courses.Info, defName: String, onDismiss: () -> Unit) {
                         }
                     }
                 },
-            ) { Text("Dừng khóa") }
+            ) { Text(tr("Dừng khóa", "Stop course")) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Không dừng") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Không dừng", "Keep running")) } },
     )
     GateDialog(gate)
 }
@@ -223,45 +223,45 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
         endLine = if (p == null) "" else {
             val lastDay = p.dayCount - 1
             val lastBell = db.bells().day(p.id, lastDay).filter { it.enabled }.maxByOrNull { it.hour * 60 + it.minute }
-            "Kết thúc: ${Courses.longDate(last)} (${p.dayName(lastDay)})" +
-                (lastBell?.let { ", sau chuông ${it.hhmm()} ${it.name}" } ?: "") +
-                ". Từ sáng hôm sau app tự về Chế độ mặc định: $defName."
+            tr("Kết thúc: ${Courses.longDate(last)} (${p.dayName(lastDay)})", "Ends: ${Courses.longDate(last)} (${p.dayName(lastDay)})") +
+                (lastBell?.let { tr(", sau chuông ${it.hhmm()} ${it.name}", ", after bell ${it.hhmm()} ${it.name}") } ?: "") +
+                tr(". Từ sáng hôm sau app tự về Chế độ mặc định: $defName.", ". From the next morning the app returns to the default mode: $defName.")
         }
     }
     var pickDate by remember { mutableStateOf(false) }
     var pickProg by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { TopBar(if (runId > 0) "Sửa lịch khóa thiền" else "Thêm lịch khóa thiền", onBack = onBack) }) { pad ->
+    Scaffold(topBar = { TopBar(if (runId > 0) tr("Sửa lịch khóa thiền", "Edit course") else tr("Thêm lịch khóa thiền", "Add course"), onBack = onBack) }) { pad ->
         if (!loaded) return@Scaffold
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Chương trình chuông", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Chương trình chuông", "Bell program"), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (courses.isEmpty()) {
                 Text(
-                    "Chưa có chương trình nào bật Khóa thiền. Vào Chương trình chuông, mở một chương trình và bật Khóa thiền trước.",
+                    tr("Chưa có chương trình nào bật Khóa thiền. Vào Chương trình chuông, mở một chương trình và bật Khóa thiền trước.", "No program is a course yet. Open a program in Bell programs and turn on Course first."),
                     color = MaterialTheme.colorScheme.error,
                 )
             } else Box {
                 OutlinedCard(Modifier.fillMaxWidth().clickable { pickProg = true }) {
                     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(prog?.name ?: "Chọn chương trình", fontWeight = FontWeight.Medium)
-                            prog?.let { Text("${it.dayCount} ngày · Khóa thiền", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) }
+                            Text(prog?.label ?: tr("Chọn chương trình", "Choose a program"), fontWeight = FontWeight.Medium)
+                            prog?.let { Text(tr("${it.dayCount} ngày · Khóa thiền", "${it.dayCount} days · Course"), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp) }
                         }
                         Icon(Ico.Down, null)
                     }
                 }
                 DropdownMenu(expanded = pickProg, onDismissRequest = { pickProg = false }) {
                     courses.forEach { p ->
-                        DropdownMenuItem(text = { Text("${p.name} · ${p.dayCount} ngày") }, onClick = { programId = p.id; pickProg = false })
+                        DropdownMenuItem(text = { Text(tr("${p.label} · ${p.dayCount} ngày", "${p.label} · ${p.dayCount} days")) }, onClick = { programId = p.id; pickProg = false })
                     }
                 }
             }
 
-            Text("Ngày bắt đầu khóa" + (prog?.let { " (" + it.dayName(it.startIndex) + ")" } ?: ""), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(tr("Ngày bắt đầu khóa", "Course start date") + (prog?.let { " (" + it.dayName(it.startIndex) + ")" } ?: ""), color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedCard(Modifier.fillMaxWidth().clickable { pickDate = true }) {
                 Text(Courses.longDate(start), Modifier.padding(16.dp), fontSize = 18.sp, fontWeight = FontWeight.Medium)
             }
@@ -269,9 +269,9 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Nhắc trước ngày khóa bắt đầu")
+                    Text(tr("Nhắc trước ngày khóa bắt đầu", "Remind before the course starts"))
                     Text(
-                        "1 ngày trước, lúc 20:00 · ${Courses.longDate(start - 1)}",
+                        tr("1 ngày trước, lúc 20:00 · ${Courses.longDate(start - 1)}", "1 day before, at 20:00 · ${Courses.longDate(start - 1)}"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                     )
                 }
@@ -280,11 +280,11 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
 
             overlap?.let { o ->
                 Text(
-                    "Trùng với ${o.run.name} ${Courses.dm(o.first)} → ${Courses.dmy(o.last)}. Đổi ngày bắt đầu hoặc xóa khóa kia trước.",
+                    tr("Trùng với ${o.run.name} ${Courses.dm(o.first)} → ${Courses.dmy(o.last)}. Đổi ngày bắt đầu hoặc xóa khóa kia trước.", "Overlaps ${o.run.name} ${Courses.dm(o.first)} → ${Courses.dmy(o.last)}. Change the start date or delete that course first."),
                     color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Medium,
                 )
             }
-            if (start < Courses.today()) Text("Ngày bắt đầu khóa đã qua. Chọn hôm nay hoặc ngày sau.", color = MaterialTheme.colorScheme.error)
+            if (start < Courses.today()) Text(tr("Ngày bắt đầu khóa đã qua. Chọn hôm nay hoặc ngày sau.", "The start date has passed. Choose today or a later day."), color = MaterialTheme.colorScheme.error)
 
             Button(
                 enabled = prog != null && overlap == null && start >= Courses.today(),
@@ -298,8 +298,8 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                     }
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text("Lưu") }
-            if (run != null) TextButton(onClick = { askDelete = true }) { Text("Xóa lịch khóa thiền này", color = MaterialTheme.colorScheme.error) }
+            ) { Text(tr("Lưu", "Save")) }
+            if (run != null) TextButton(onClick = { askDelete = true }) { Text(tr("Xóa lịch khóa thiền này", "Delete this course"), color = MaterialTheme.colorScheme.error) }
         }
     }
 
@@ -311,17 +311,17 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                 TextButton(onClick = {
                     st.selectedDateMillis?.let { start = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay() }
                     pickDate = false
-                }) { Text("Chọn") }
+                }) { Text(tr("Chọn", "Choose")) }
             },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text("Hủy") } },
+            dismissButton = { TextButton(onClick = { pickDate = false }) { Text(tr("Hủy", "Cancel")) } },
         ) { DatePicker(state = st) }
     }
     if (askDelete) {
         val r = run
         AlertDialog(
             onDismissRequest = { askDelete = false },
-            title = { Text("Xóa lịch ${r?.name} ${Courses.dm(start)}?") },
-            text = { Text("Khóa này sẽ không chạy vào những ngày đó nữa.") },
+            title = { Text(tr("Xóa lịch ${r?.name} ${Courses.dm(start)}?", "Delete ${r?.name} ${Courses.dm(start)}?")) },
+            text = { Text(tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days.")) },
             confirmButton = {
                 TextButton(onClick = {
                     askDelete = false
@@ -330,9 +330,9 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                         onBack()
                     }
-                }) { Text("Xóa", color = MaterialTheme.colorScheme.error) }
+                }) { Text(tr("Xóa", "Delete"), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { askDelete = false }) { Text("Không xóa") } },
+            dismissButton = { TextButton(onClick = { askDelete = false }) { Text(tr("Không xóa", "Keep")) } },
         )
     }
 }

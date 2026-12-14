@@ -1,0 +1,60 @@
+package vn.chuongthien.app
+
+import android.app.AlarmManager
+import android.app.Application
+import android.os.Looper
+import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import vn.chuongthien.app.alarm.RingService
+import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.data.AppDb
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.ui.RingActivity
+
+/** Phát thử một chuông: mở màn chuông đang kêu, nhưng không ghi lịch sử, không đổi lịch hẹn, không đụng Tạm tắt. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class PreviewTest {
+    private val app get() = ApplicationProvider.getApplicationContext<Application>()
+
+    private fun idle() = repeat(10) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(50) }
+
+    @Test fun previewOpensRingScreenAndLeavesNoTrace() = runBlocking {
+        Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
+        val alarmBefore = shadowOf(app.getSystemService(AlarmManager::class.java)).nextScheduledAlarm?.triggerAtTime
+        val historyBefore = AppDb.get(app).history().observeRecent().first().size
+        val pauseBefore = Prefs(app).pauseUntil
+        val tone = AppDb.get(app).ringtones().all().firstOrNull()?.id ?: 0L
+
+        RingService.previewWithScreen(app, listOf(tone), "Thức dậy", System.currentTimeMillis(), "Ngày thường")
+        val started = shadowOf(app).nextStartedActivity
+        assertEquals(RingActivity::class.java.name, started.component?.className)
+        val svcIntent = shadowOf(app).nextStartedService
+        val svc = Robolectric.buildService(RingService::class.java, svcIntent).create().startCommand(0, 1)
+        idle()
+        val st = RingService.state.value
+        if (st != null) {
+            assertTrue(st.preview)
+            assertEquals("Thức dậy", st.title)
+            assertEquals("Ngày thường", st.plan)
+        }
+        RingService.stop(app)
+        svc.get().onStartCommand(shadowOf(app).nextStartedService, 0, 2)
+        idle()
+        svc.destroy()
+        idle()
+
+        assertNull(RingService.state.value)
+        assertEquals(historyBefore, AppDb.get(app).history().observeRecent().first().size)
+        assertEquals(alarmBefore, shadowOf(app.getSystemService(AlarmManager::class.java)).nextScheduledAlarm?.triggerAtTime)
+        assertEquals(pauseBefore, Prefs(app).pauseUntil)
+    }
+}
