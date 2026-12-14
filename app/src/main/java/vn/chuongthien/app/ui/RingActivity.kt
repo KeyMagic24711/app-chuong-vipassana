@@ -8,11 +8,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import vn.chuongthien.app.Lang
 import vn.chuongthien.app.tr
 import androidx.compose.material3.*
@@ -63,77 +61,83 @@ class RingActivity : ComponentActivity() {
                         if (RingService.state.value == null) finish()
                     }
                 }
-                RingContent(s) { RingService.stop(this@RingActivity); finish() }
+                RingContent(s, onStop = { RingService.stop(this@RingActivity); finish() })
             }
         }
     }
 }
 
 /**
- * Màn chuông đang kêu: giờ, tên chuông, số đếm ngược về 0 (không kèm chữ), nút tròn Dừng chuông.
+ * Màn chuông đang kêu: giờ, tên chuông, số đếm ngược về 0 (không kèm chữ), nút rộng Dừng chuông ở đáy màn hình.
  * Chuông của chương trình Thiền chung có thanh tua kéo được thay cho số đếm ngược.
  */
 @Composable
-fun RingContent(st: RingService.RingState?, onStop: () -> Unit) {
+fun RingContent(st: RingService.RingState?, onStop: () -> Unit, progress: () -> Pair<Int, Int>? = RingService::progress) {
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var prog by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     LaunchedEffect(Unit) {
         while (true) {
-            tick = System.currentTimeMillis(); prog = RingService.progress()
+            tick = System.currentTimeMillis(); prog = progress()
             kotlinx.coroutines.delay(250)
         }
     }
-    // Như mockup: nền trắng chuyển dần sang be, mọi thứ xếp gọn ở giữa, nút Dừng tròn vừa tay; Phát thử dùng đúng màn này.
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(pal.bg, pal.surface2)))) {
+    // Như mockup: nền trắng chuyển dần sang be. Khối trên (kế hoạch, bánh xe, giờ, tên, bài, thanh tua/đếm ngược) nằm sát trên;
+    // khối dưới (thông tin phát, nút Dừng chuông rộng) dán sát đáy màn hình. Màn nhỏ hoặc chữ rất lớn thì cuộn được.
+    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(pal.bg, pal.surface2))).systemBarsPadding()) {
         Column(
-            Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 24.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 28.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            if (!st?.plan.isNullOrEmpty()) Muted(st!!.plan, size = 13)
-            Spacer(Modifier.height(24.dp))
-            DharmaWheel(Modifier.size(64.dp), pal.gold)
-            Spacer(Modifier.height(20.dp))
-            Text(if (st != null) Scheduler.hhmm(st.at) else "", fontSize = 64.sp, fontWeight = FontWeight.Light, color = pal.title)
-            Box(Modifier.padding(vertical = 10.dp).width(48.dp).height(1.5.dp).background(pal.gold))
-            Text(st?.title.orEmpty(), fontSize = 22.sp, color = pal.title, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
-            if (!st?.track.isNullOrEmpty()) Muted("♪ " + st!!.track, size = 13)
-            Spacer(Modifier.height(18.dp))
-            val p = prog
-            if (st?.groupSit == true && p != null && p.second > 0) {
-                var drag by remember { mutableStateOf<Float?>(null) }
-                Slider(
-                    value = drag ?: p.first.toFloat(), valueRange = 0f..p.second.toFloat(),
-                    onValueChange = { drag = it },
-                    onValueChangeFinished = { drag?.let { RingService.seekTo(it.toInt()) }; drag = null },
-                    colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
-                )
-                Row(Modifier.fillMaxWidth()) {
-                    Muted(Lang.clock((drag?.toLong() ?: p.first.toLong())), Modifier.weight(1f), size = 12)
-                    Muted(Lang.clock(p.second.toLong()), size = 12)
-                }
-            } else if (st != null && st.quick.isEmpty()) {
-                val left = when {
-                    st.autoOffAt > tick -> st.autoOffAt - tick
-                    p != null && p.second > 0 -> (p.second - p.first).toLong()
-                    else -> null
-                }
-                if (left != null) Text(Lang.clock(left + 999), fontSize = 32.sp, color = pal.gold, fontWeight = FontWeight.Medium)
-            } else if (st != null) Muted(st.quick, size = 16)
-            Spacer(Modifier.height(24.dp))
-            Box(
-                Modifier.size(136.dp).clip(CircleShape).background(pal.chip).semantics { contentDescription = tr("Dừng chuông", "Stop bell") },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(Modifier.size(112.dp).clip(CircleShape).background(pal.primary).clickable(onClick = onStop), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(18.dp).clip(RoundedCornerShape(3.dp)).background(pal.onPrimary))
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (!st?.plan.isNullOrEmpty()) Muted(st!!.plan, size = 13)
+                Spacer(Modifier.height(24.dp))
+                DharmaWheel(Modifier.size(64.dp), pal.gold)
+                Spacer(Modifier.height(20.dp))
+                Text(if (st != null) Scheduler.hhmm(st.at) else "", fontSize = 64.sp, fontWeight = FontWeight.Light, color = pal.title)
+                Box(Modifier.padding(vertical = 10.dp).width(48.dp).height(1.5.dp).background(pal.gold))
+                Text(st?.title.orEmpty(), fontSize = 22.sp, color = pal.title, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
+                if (!st?.track.isNullOrEmpty()) Text("♪ " + st!!.track, Modifier.fillMaxWidth(), color = pal.ink2, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(18.dp))
+                val p = prog
+                if (st?.groupSit == true && p != null && p.second > 0) {
+                    var drag by remember { mutableStateOf<Float?>(null) }
+                    Slider(
+                        value = drag ?: p.first.toFloat(), valueRange = 0f..p.second.toFloat(),
+                        onValueChange = { drag = it },
+                        onValueChangeFinished = { drag?.let { RingService.seekTo(it.toInt()) }; drag = null },
+                        colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
+                    )
+                    Row(Modifier.fillMaxWidth()) {
+                        Muted(Lang.clock((drag?.toLong() ?: p.first.toLong())), Modifier.weight(1f), size = 12)
+                        Muted(Lang.clock(p.second.toLong()), size = 12)
+                    }
+                } else if (st != null && st.quick.isEmpty()) {
+                    val left = when {
+                        st.autoOffAt > tick -> st.autoOffAt - tick
+                        p != null && p.second > 0 -> (p.second - p.first).toLong()
+                        else -> null
+                    }
+                    if (left != null) Text(Lang.clock(left + 999), fontSize = 32.sp, color = pal.gold, fontWeight = FontWeight.Medium)
+                } else if (st != null) Muted(st.quick, size = 16)
+            }
+
+            Column(Modifier.fillMaxWidth().padding(top = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (st != null && st.output.isNotEmpty()) Muted(tr("Đang phát qua ", "Playing through ") + st.output, size = 13)
+                // Phát thử: hiện luồng và mức âm lượng thật để tự kiểm tra trên máy.
+                if (st != null && st.preview && st.audio.isNotEmpty()) Muted(tr("Âm lượng ", "Volume ") + st.audio, size = 12)
+                st?.warning?.let { Text(it, color = pal.danger, textAlign = TextAlign.Center, fontSize = 13.sp) }
+                Spacer(Modifier.height(16.dp))
+                // Nút Dừng chuông: một nút rộng, bo góc, nằm cuối cùng sát đáy màn hình.
+                Row(
+                    Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(20.dp)).background(pal.primary).clickable(role = Role.Button, onClick = onStop),
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(16.dp).clip(RoundedCornerShape(3.dp)).background(pal.onPrimary))
+                    Spacer(Modifier.width(12.dp))
+                    Text(tr("Dừng chuông", "Stop bell"), color = pal.onPrimary, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                 }
             }
-            Text(tr("DỪNG CHUÔNG", "STOP BELL"), Modifier.padding(top = 14.dp), color = pal.title, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-            Spacer(Modifier.height(24.dp))
-            if (st != null && st.output.isNotEmpty()) Muted(tr("Đang phát qua ", "Playing through ") + st.output, size = 13)
-            // Phát thử: hiện luồng và mức âm lượng thật để tự kiểm tra trên máy.
-            if (st != null && st.preview && st.audio.isNotEmpty()) Muted(tr("Âm lượng ", "Volume ") + st.audio, size = 12)
-            st?.warning?.let { Text(it, color = pal.danger, textAlign = TextAlign.Center, fontSize = 13.sp) }
         }
     }
 }

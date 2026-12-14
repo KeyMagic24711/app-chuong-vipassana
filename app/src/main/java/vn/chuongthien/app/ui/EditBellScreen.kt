@@ -207,9 +207,11 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         onDispose { if (RingService.state.value?.preview == true) RingService.stop(ctx) }
     }
     var planText by remember { mutableStateOf("") }
+    var groupSit by remember { mutableStateOf(false) }
     var quickNote by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(programId, day) {
         val p = db.programs().get(programId)
+        groupSit = p?.groupSit == true
         planText = p?.let { if (it.dayCount > 1) it.dayName(day) + " · " + it.label else it.label }.orEmpty()
         // Mở từ Hôm nay: chỉ đổi hôm nay (khóa đang chạy: chỉ khóa này), lịch gốc không đổi (xem TodayEdit).
         val src = p?.runOf?.let { db.programs().get(it) } ?: p?.takeIf { !it.isCourse && !it.hidden }
@@ -294,6 +296,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                         else RingService.previewWithScreen(
                             ctx, timeline.segs.map { it.ringtoneId }.ifEmpty { listOf(ringtoneId) }, draft.name,
                             LocalDate.ofEpochDay(today).atTime(hour, minute).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), planText,
+                            groupSit,
                         )
                     },
                     shape = CircleShape, border = BorderStroke(1.5.dp, pal.accent),

@@ -91,10 +91,11 @@ class RingService : Service() {
          * Phát thử các bài nối tiếp nhau (không chờ giờ). Có [title] thì màn hiện như chuông thật (tên, giờ [at], chương trình [plan]).
          * Phát thử không ghi Lịch sử chuông, không đổi lịch hẹn, không đụng Tạm tắt.
          */
-        fun preview(ctx: Context, ids: List<Long>, title: String = "", at: Long = 0, plan: String = "") {
+        fun preview(ctx: Context, ids: List<Long>, title: String = "", at: Long = 0, plan: String = "", groupSit: Boolean = false) {
             ctx.startService(
                 Intent(ctx, RingService::class.java).setAction(ACTION_PREVIEW).putExtra(EXTRA_RINGTONE_IDS, ids.toLongArray())
                     .putExtra(Scheduler.EXTRA_TITLE, plan).putExtra(EXTRA_NAME, title).putExtra(Scheduler.EXTRA_AT, at)
+                    .putExtra(EXTRA_GROUP_SIT, groupSit)
             )
         }
 
@@ -102,14 +103,17 @@ class RingService : Service() {
          * Nút Phát thử của một chuông: phát như chuông thật và mở đúng màn chuông đang kêu.
          * Gọi khi app đang mở nên mở thẳng màn được, không cần quyền hiện đè.
          */
-        fun previewWithScreen(ctx: Context, ids: List<Long>, title: String, at: Long, plan: String) {
-            preview(ctx, ids, title, at, plan)
+        fun previewWithScreen(ctx: Context, ids: List<Long>, title: String, at: Long, plan: String, groupSit: Boolean = false) {
+            preview(ctx, ids, title, at, plan, groupSit)
             val i = Intent(ctx, vn.chuongthien.app.ui.RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             if (ctx !is android.app.Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             ctx.startActivity(i)
         }
 
         const val EXTRA_NAME = "name"
+
+        /** Chương trình của chuông phát thử là Thiền chung: màn chuông hiện thanh tua thay vì đếm ngược. */
+        const val EXTRA_GROUP_SIT = "groupSit"
 
         const val EXTRA_PROGRAM = "program"
 
@@ -234,7 +238,7 @@ class RingService : Service() {
                 goForeground(tr("Phát thử", "Preview"), System.currentTimeMillis(), fullScreen = false)
                 if (active) finish(if (preview) "preview" else "replaced", stopService = false)
                 startPreview(ids, intent.getStringExtra(EXTRA_NAME).orEmpty(), intent.getLongExtra(Scheduler.EXTRA_AT, 0),
-                    intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty())
+                    intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty(), intent.getBooleanExtra(EXTRA_GROUP_SIT, false))
             }
             ACTION_QUICK -> {
                 val day = intent.getLongExtra(Scheduler.EXTRA_DAY, java.time.LocalDate.now().toEpochDay())
@@ -342,7 +346,7 @@ class RingService : Service() {
         }
     }
 
-    private fun startPreview(ids: List<Long>, name: String, at: Long, plan: String) {
+    private fun startPreview(ids: List<Long>, name: String, at: Long, plan: String, sit: Boolean) {
         val s = ++session
         scope.launch {
             val all = withContext(Dispatchers.IO) { AppDb.get(this@RingService).ringtones().all().associateBy { it.id } }
@@ -350,6 +354,7 @@ class RingService : Service() {
             val items = ids.map { id -> all[id].let { r -> Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), fallback = r != null) } }
             begin(name.ifEmpty { items.firstOrNull()?.name ?: tr("Phát thử", "Preview") }, if (at > 0) at else System.currentTimeMillis(),
                 preview = true, title = plan)
+            groupSit = sit
             queue = items.ifEmpty { listOf(Item(FALLBACK_URI, tr("1 tiếng chuông", "1 bell strike"))) }
             pos = 0
             playCurrent()
