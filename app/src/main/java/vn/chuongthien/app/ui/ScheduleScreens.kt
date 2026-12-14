@@ -176,6 +176,8 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
     val total = i.days.coerceAtLeast((Courses.lastDay(i.run, i.program) - i.first + 1).toInt())
     var sel by remember { mutableIntStateOf(i.dayNow) }
     val newLast = Courses.today() - sel + i.firstNum + total - 1
+    var conflict by remember { mutableStateOf<Courses.Info?>(null) }
+    LaunchedEffect(sel) { conflict = if (sel == i.dayNow) null else Courses.changeDayConflict(ctx, i, sel) }
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = pal.card,
         title = { Text(tr("Đổi ngày đang ở", "Change current day")) },
@@ -196,12 +198,17 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
                             (if (diff > 0) tr("sớm hơn $diff ngày", "$diff days earlier") else tr("muộn hơn ${-diff} ngày", "${-diff} days later")) + " (${Courses.dm(newLast)}).",
                     )
                 }
+                conflict?.let { o ->
+                    ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
+                }
             }
         },
         confirmButton = {
-            Button(enabled = sel != i.dayNow, onClick = {
+            Button(enabled = sel != i.dayNow && conflict == null, onClick = {
                 gate.require(Act.COURSE_DAY, tr("Đổi ngày đang ở của khóa cần mật khẩu.", "Changing the current day of a course needs the password.")) {
                     scope.launch {
+                        conflict = Courses.changeDayConflict(ctx, i, sel)
+                        if (conflict != null) return@launch
                         Courses.changeDay(ctx, i.run, sel)
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                         onDismiss()

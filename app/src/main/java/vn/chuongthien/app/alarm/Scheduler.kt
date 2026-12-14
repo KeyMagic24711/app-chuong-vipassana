@@ -23,6 +23,7 @@ import vn.chuongthien.app.App
 import vn.chuongthien.app.R
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
+import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Ext
 import vn.chuongthien.app.data.Timeline
 import vn.chuongthien.app.data.HistoryEntry
@@ -140,6 +141,7 @@ object Scheduler {
     }
 
     suspend fun reschedule(ctx: Context, mode: Mode) = lock.withLock {
+        startedCopies(ctx)
         val p = Prefs(ctx)
         val now = System.currentTimeMillis()
         when (mode) {
@@ -152,12 +154,21 @@ object Scheduler {
 
     /** Gọi khi chuông lúc [at] kêu: ghi các chuông bị lỡ trước đó rồi hẹn chuông kế tiếp. */
     suspend fun onFired(ctx: Context, at: Long, bellId: Long = 0) = lock.withLock {
+        startedCopies(ctx)
         recordMissedUpTo(ctx, at - 1)
         val p = Prefs(ctx)
         if (p.lastCheckedAt < at) p.lastCheckedAt = at
         val next = computeNext(ctx, maxOf(at, System.currentTimeMillis()))
         schedule(ctx, next)
         if (bellId > 0) Maint.afterBell(ctx, at, bellId, next)
+    }
+
+    /**
+     * Khóa vừa đến ngày (qua nửa đêm, khởi động lại, đổi giờ) mà chưa có bản chạy riêng thì tạo ngay trước khi hẹn chuông,
+     * không chờ việc nền 0 giờ: nếu không, chuông hẹn theo chương trình gốc và sửa chuông ở Hôm nay sẽ sửa luôn chương trình gốc.
+     */
+    private suspend fun startedCopies(ctx: Context) {
+        try { Courses.ensureCopies(ctx) } catch (e: Exception) { android.util.Log.w("Scheduler", "Không tạo được bản chạy riêng", e) }
     }
 
     private suspend fun recordMissedUpTo(ctx: Context, to: Long) {

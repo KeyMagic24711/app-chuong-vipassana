@@ -137,6 +137,15 @@ object Courses {
         AppDb.get(ctx).runs().update(r.copy(startDay = today() - newNum))
     }
 
+    /**
+     * Đổi sang Ngày [newNum] làm khóa dài ra mà đè lên khóa đã xếp sau nó thì trả về khóa bị đè (không cho đổi):
+     * một lúc chỉ chạy được một khóa, khóa sau sẽ mất ngày mà không ai biết.
+     */
+    suspend fun changeDayConflict(ctx: Context, i: Info, newNum: Int): Info? {
+        val first = firstDay(i.run.copy(startDay = today() - newNum), i.program)
+        return overlap(ctx, first, first + count(i.run, i.program) - 1, exceptId = i.run.id)
+    }
+
     /** Bắt đầu khóa ngay, không qua Lịch khóa thiền: hôm nay là Ngày [todayNum] của khóa. */
     suspend fun startNow(ctx: Context, programId: Long, todayNum: Int): Long {
         val id = add(ctx, programId, today() - todayNum, remind = false)
