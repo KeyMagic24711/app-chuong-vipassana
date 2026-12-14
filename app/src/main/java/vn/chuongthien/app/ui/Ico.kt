@@ -26,6 +26,8 @@ object Ico {
     val Next by lazy { make("next", "M9 5l7 7-7 7") }
     val Plus by lazy { make("plus", "M12 5v14M5 12h14") }
     val More by lazy { make("more", "M10.6,5.0a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0 M10.6,12.0a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0 M10.6,19.0a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0", true) }
+    val Eye by lazy { make("eye", "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M9,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0") }
+    val EyeOff by lazy { make("eyeoff", "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M9,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0 M4 4l16 16") }
     val Chev by lazy { make("chev", "M9 6l6 6-6 6") }
     val Down by lazy { make("down", "M6 9l6 6 6-6") }
     val Play by lazy { make("play", "M8 5l11 7-11 7z", true) }

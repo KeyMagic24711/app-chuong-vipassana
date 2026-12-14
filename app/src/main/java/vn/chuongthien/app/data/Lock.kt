@@ -24,7 +24,7 @@ enum class Act(val group: Int, val onByDefault: Boolean) {
 
 /** Quyết định một việc có phải hỏi trước không. */
 object Lock {
-    enum class Ask { NONE, PASSWORD, CONFIRM_WORD }
+    enum class Ask { NONE, PASSWORD }
 
     /**
      * Bản cũ không có danh sách; lần đầu lên bản mới thì chọn sẵn như sau.
@@ -33,12 +33,12 @@ object Lock {
     fun initial(oldQuickEdit: Boolean): Set<Act> = if (oldQuickEdit) emptySet() else Act.DEFAULTS
 
     /**
-     * Việc nào trong [acts] được tích thì phải hỏi. Tắt "Hỏi mật khẩu quản trị" thì chỉ gõ chữ XAC NHAN.
+     * Việc nào trong [acts] được tích thì phải hỏi. Tắt "Hỏi mật khẩu quản trị" thì việc nào cũng làm luôn, không hỏi gì.
      * Vừa nhập đúng mật khẩu (trong 10 phút, [unlocked]) thì không hỏi lại.
      */
     fun ask(locked: Set<Act>, acts: Collection<Act>, askPassword: Boolean, unlocked: Boolean): Ask = when {
         acts.none { it in locked } -> Ask.NONE
-        !askPassword -> Ask.CONFIRM_WORD
+        !askPassword -> Ask.NONE
         unlocked -> Ask.NONE
         else -> Ask.PASSWORD
     }

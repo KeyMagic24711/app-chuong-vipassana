@@ -13,6 +13,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,9 +43,8 @@ fun AdminScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var current by remember { mutableStateOf<String?>(null) }
     var show by remember { mutableStateOf(false) }
-    var new1 by remember { mutableStateOf("") }
-    var new2 by remember { mutableStateOf("") }
-    var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var typed by remember { mutableStateOf<String?>(null) }
+    var msg by remember { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf(prefs.askPassword) }
     var actsOpen by rememberSaveable { mutableStateOf(false) }
     var locked by remember { mutableStateOf(prefs.locked) }
@@ -51,6 +54,9 @@ fun AdminScreen(onBack: () -> Unit) {
     val wakeSteps = listOf(0, 500, 1000, 2000)
     var wake by remember { mutableIntStateOf(prefs.btWakeMs) }
     LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
+    val hasPw = remember(current, msg) { Admin.hasPassword(ctx) }
+    val field = typed ?: current.orEmpty()
+    val changed = field != current.orEmpty()
 
     // Như mockup: nền trắng, khung be cho lời dẫn, các ô nhập viền nhạt, công tắc là dòng kẻ ngang (giải thích nằm sau nút ?).
     PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {
@@ -59,54 +65,43 @@ fun AdminScreen(onBack: () -> Unit) {
                 "Hidden entry: tap the version line at the bottom of Settings 10 times in a row. No hint is shown; it opens directly without asking for the password."),
                 Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = pal.ink2, fontSize = 13.sp)
         }
-        SectionLabel(tr("Mật khẩu quản trị hiện tại", "Current admin password"))
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp, pal.line2, RoundedCornerShape(12.dp))) {
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    when {
-                        current == null -> tr("Chưa đặt mật khẩu", "No password set")
-                        show -> current!!
-                        else -> "•".repeat(current!!.length.coerceIn(4, 12))
-                    },
-                    Modifier.weight(1f), color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.Medium,
-                )
-                if (current != null) SmallPill(if (show) tr("Ẩn", "Hide") else tr("Hiện", "Show"), { show = !show }, bg = pal.chip, fg = pal.accent)
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Muted(tr("Bấm Hiện để xem mật khẩu đang dùng.", "Tap Show to see the password in use."), Modifier.weight(1f), size = 12)
-            HelpButton(tr("Quên mật khẩu", "Forgotten password"), forgotHelp())
-        }
-        FieldLabel(tr("Mật khẩu mới", "New password"))
-        PwField(new1, { new1 = it; msg = null }, null)
-        FieldLabel(tr("Nhập lại mật khẩu mới", "Repeat new password"))
-        PwField(new2, { new2 = it; msg = null }, null)
-        msg?.let { (t, ok) -> Text(t, color = if (ok) pal.ok else pal.danger, fontSize = 14.sp) }
-        PrimaryButton(tr("Lưu mật khẩu mới", "Save new password"), {
-            when {
-                new1.length < 4 -> msg = tr("Mật khẩu mới cần ít nhất 4 ký tự", "At least 4 characters") to false
-                new1 != new2 -> msg = tr("Hai lần nhập không giống nhau", "The two entries differ") to false
-                else -> scope.launch {
-                    withContext(Dispatchers.Default) { Admin.set(ctx, new1) }
-                    current = new1; new1 = ""; new2 = ""
-                    msg = tr("Đã lưu mật khẩu mới.", "New password saved.") to true
+        SectionLabel(tr("Mật khẩu quản trị", "Admin password"), help = tr(
+            "Ô này hiện sẵn mật khẩu đang dùng (ẩn bằng dấu chấm; bấm hình con mắt để xem, bấm lại để ẩn). Muốn đổi thì sửa thẳng trong ô: khi mật khẩu khác bản đang dùng và có ít nhất 4 ký tự, nút Lưu hiện ra; bấm Lưu để đổi. Thoát màn hình mà chưa bấm Lưu thì bỏ phần đã sửa. Không cần nhập lại hay nhập mật khẩu cũ vì Quản trị chỉ mở được bằng lối ngầm. " + forgotHelp(),
+            "The field shows the password in use (hidden as dots; tap the eye to show it and again to hide it). To change it, edit the field directly: when the text differs from the password in use and has at least 4 characters, a Save button appears; tap Save to change it. Leaving the screen without Save discards the edit. No repeat entry or old password is needed because Admin can only be opened through the hidden door. " + forgotHelp()))
+        OutlinedTextField(
+            value = field, onValueChange = { typed = it; msg = null }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(if (hasPw) tr("Đã đặt mật khẩu (gõ mật khẩu mới để đổi)", "Password is set (type a new one to change it)") else tr("Chưa đặt mật khẩu", "No password set")) },
+            visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            trailingIcon = {
+                IconButton(onClick = { show = !show }) {
+                    Icon(if (show) Ico.EyeOff else Ico.Eye, if (show) tr("Ẩn mật khẩu", "Hide the password") else tr("Hiện mật khẩu", "Show the password"), tint = pal.ink3)
                 }
+            },
+        )
+        if (changed && field.length < 4) Text(tr("Mật khẩu cần ít nhất 4 ký tự", "At least 4 characters"), color = pal.danger, fontSize = 13.sp)
+        msg?.let { Text(it, color = pal.ok, fontSize = 14.sp) }
+        if (changed && field.length >= 4) PrimaryButton(tr("Lưu", "Save"), {
+            scope.launch {
+                withContext(Dispatchers.Default) { Admin.set(ctx, field) }
+                current = field; typed = null
+                msg = tr("Đã lưu mật khẩu mới.", "New password saved.")
             }
-        }, enabled = new1.isNotEmpty())
+        })
         // Theo duyệt của anh Việt: công tắc Hỏi mật khẩu quản trị đứng riêng một mục, tách khỏi các công tắc khác.
         SectionLabel(tr("Hỏi mật khẩu", "Password prompt"))
         Column {
             SwitchLine(
                 tr("Hỏi mật khẩu quản trị", "Ask for the admin password"),
-                help = tr("Bật (mặc định): các việc được tích ở mục Thao tác cần mật khẩu phải nhập mật khẩu; nhập đúng một lần thì 10 phút sau không hỏi lại. Tắt: các việc đó chỉ cần gõ chữ XAC NHAN, danh sách tích vẫn giữ nguyên để bật lại là dùng ngay. Dù bật hay tắt, mở Quản trị luôn cần mật khẩu.",
-                    "On (default): actions ticked under Actions that need the password ask for it; after one correct entry it is not asked again for 10 minutes. Off: those actions only ask to type XAC NHAN, and the ticks are kept for when you turn it back on."),
+                help = tr("Bật (mặc định): các việc được tích ở mục Thao tác cần mật khẩu phải nhập mật khẩu; nhập đúng một lần thì 10 phút sau không hỏi lại. Tắt: các việc đó làm luôn, không hỏi gì; danh sách tích vẫn giữ nguyên để bật lại là dùng ngay.",
+                    "On (default): actions ticked under Actions that need the password ask for it; after one correct entry it is not asked again for 10 minutes. Off: those actions run at once without asking, and the ticks are kept for when you turn it back on."),
                 checked = ask, onChange = { ask = it; prefs.askPassword = it },
             )
         }
         ActsHeader(actsOpen, locked.size, { actsOpen = !actsOpen }, help = tr(
             "Tích: việc đó phải nhập mật khẩu quản trị. Bỏ tích: làm ngay, không hỏi (các hộp hỏi lại như Xóa? vẫn còn). Mặc định tích sẵn các việc xóa, việc đổi khóa thiền, Chế độ mặc định, đưa thay đổi vào lịch gốc và nhập sao lưu. Danh sách nằm trong file sao lưu.",
             "Ticked: the action needs the admin password. Unticked: it runs at once without asking (confirmations such as Delete? remain). Ticked by default: deleting, changing courses, the default mode, saving to the original program and importing backups. The list is included in backups."))
-        if (!ask) Muted(tr("Đang tắt Hỏi mật khẩu: các việc được tích chỉ cần gõ XAC NHAN.", "Password prompt is off: ticked actions only ask to type XAC NHAN."), size = 12)
+        if (!ask) Muted(tr("Đang tắt Hỏi mật khẩu: các việc được tích cũng làm luôn, không hỏi.", "Password prompt is off: ticked actions run at once without asking."), size = 12)
         if (actsOpen) {
             ActGroups.forEach { (g, title, help) ->
                 Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {

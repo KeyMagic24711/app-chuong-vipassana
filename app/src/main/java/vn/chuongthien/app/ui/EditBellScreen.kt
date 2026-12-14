@@ -272,12 +272,6 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                         }
                     }
                 }
-                Box(Modifier.padding(end = 8.dp)) {
-                    SmallPill(
-                        tr("Lưu", "Save"), { if (canSave) { focus.clearFocus(); pendingSave = true } },
-                        bg = if (canSave) pal.primary else pal.line2, fg = if (canSave) pal.onPrimary else pal.ink3,
-                    )
-                }
             }
         },
     ) { pad ->
@@ -346,7 +340,9 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             }
             if (emptyPart) Text(tr("Có phần hoặc ngày chưa chọn bài nào.", "A part or day has no sound chosen."), color = pal.danger)
 
-            if (original != null) OutlineButton(tr("Xóa chuông", "Delete bell"), { askDelete = true }, danger = true)
+            // Lưu (nút navy đầy) rồi Xóa chuông (nút đỏ đầy) xếp dọc cuối màn; Lưu bấm được khi canSave như trước.
+            PrimaryButton(tr("Lưu", "Save"), { if (canSave) { focus.clearFocus(); pendingSave = true } }, enabled = canSave)
+            if (original != null) PrimaryButton(tr("Xóa chuông", "Delete bell"), { askDelete = true }, danger = true)
             Spacer(Modifier.height(8.dp))
         }
     }

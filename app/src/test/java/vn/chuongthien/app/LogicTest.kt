@@ -15,7 +15,6 @@ import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Program
 import vn.chuongthien.app.ui.ProgramOps
-import vn.chuongthien.app.ui.isConfirmWord
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,12 +51,6 @@ class LogicTest {
         assertEquals(Courses.UPCOMING, Courses.info(r, p, 99).state)
         assertEquals(Courses.RUNNING, Courses.info(r, p, 101).state)
         assertEquals(Courses.DONE, Courses.info(r, p, 103).state)
-    }
-
-    @Test fun confirmWordIgnoresAccentsAndCase() {
-        assertTrue(isConfirmWord("xác nhận"))
-        assertTrue(isConfirmWord("  XAC NHAN "))
-        assertFalse(isConfirmWord("xac"))
     }
 
     @Test fun backupFingerprintChangesOnlyWithData() = runBlocking {

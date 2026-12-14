@@ -20,13 +20,12 @@ import javax.crypto.spec.PBEKeySpec
  * - Kiểm tra bằng chuỗi băm PBKDF2.
  * - Màn Quản trị ẩn (chạm 10 lần dòng Phiên bản) xem được mật khẩu đang dùng: mật khẩu đặt trên máy được cất
  *   mã hóa bằng khóa Android Keystore của máy; mật khẩu mặc định lấy từ bản che lúc dựng APK.
- * - Tắt "Hỏi mật khẩu quản trị" thì các việc cần bảo vệ chỉ cần gõ chữ xác nhận ([CONFIRM_WORD]).
+ * - Tắt "Hỏi mật khẩu quản trị" thì các việc được tích cũng làm luôn, không hỏi gì.
  */
 object Admin {
     private const val ITER = 20000
     private const val UNLOCK_MS = 10 * 60_000L
     private const val KEY_ALIAS = "vipassana_admin"
-    const val CONFIRM_WORD = "XAC NHAN"
 
     @Volatile private var unlockedUntil = 0L
 
@@ -34,9 +33,6 @@ object Admin {
     fun unlocked(): Boolean = System.currentTimeMillis() < unlockedUntil
     fun lock() { unlockedUntil = 0 }
     private fun unlock() { unlockedUntil = System.currentTimeMillis() + UNLOCK_MS }
-
-    /** Có hỏi mật khẩu không (Quản trị ẩn có công tắc tắt). */
-    fun asks(ctx: Context): Boolean = Prefs(ctx).askPassword
 
     private fun stored(ctx: Context): String = Prefs(ctx).adminHash.ifEmpty { BuildConfig.ADMIN_DEFAULT_HASH }
 
@@ -58,7 +54,7 @@ object Admin {
     }
 
     /**
-     * Mật khẩu đang dùng, để màn Quản trị ẩn bấm "Hiện". null khi không đọc lại được
+     * Mật khẩu đang dùng, để màn Quản trị ẩn bấm hình con mắt. null khi không đọc lại được
      * (mật khẩu đặt từ bản cũ chưa cất, hoặc khóa của máy bị xóa). Chạy ngoài luồng giao diện.
      */
     fun current(ctx: Context): String? {
@@ -77,6 +73,9 @@ object Admin {
         }.getOrNull()
     }
 
+    /** Khóa cất mật khẩu; test đổi sang khóa thường vì Robolectric không có Android Keystore. */
+    internal var secretKey: () -> SecretKey = ::key
+
     private fun key(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
@@ -92,7 +91,7 @@ object Admin {
 
     private fun encrypt(pw: String): String {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
-        c.init(Cipher.ENCRYPT_MODE, key())
+        c.init(Cipher.ENCRYPT_MODE, secretKey())
         val out = c.doFinal(pw.toByteArray(Charsets.UTF_8))
         return Base64.encodeToString(c.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(out, Base64.NO_WRAP)
     }
@@ -101,7 +100,7 @@ object Admin {
         val parts = s.split(":")
         if (parts.size != 2) return null
         val c = Cipher.getInstance("AES/GCM/NoPadding")
-        c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)))
+        c.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)))
         return String(c.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)), Charsets.UTF_8)
     }
 

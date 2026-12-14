@@ -76,7 +76,7 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("langSynced", false)
         set(v) = sp.edit().putBoolean("langSynced", v).apply()
 
-    /** Hỏi mật khẩu quản trị cho thao tác cần bảo vệ; tắt thì chỉ cần gõ chữ xác nhận. */
+    /** Hỏi mật khẩu quản trị cho thao tác cần bảo vệ; tắt thì việc nào cũng làm luôn, không hỏi. */
     var askPassword: Boolean
         get() = sp.getBoolean("askPassword", true)
         set(v) = sp.edit().putBoolean("askPassword", v).apply()
