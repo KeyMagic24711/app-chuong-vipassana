@@ -1,0 +1,1053 @@
+From be56d85e565878e812f17f0d7c3a663f0a52f758 Mon Sep 17 00:00:00 2001
+From: KeyMagic24711 <KeyMagic24711@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 07:52:43 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?Ph=E1=BA=A7n=20d=E1=BB=AF=20li=E1=BB=87u=20?=
+ =?UTF-8?q?theo=20mockup=20=C4=91=C3=A3=20duy=E1=BB=87t:=20ng=C3=A0y=20b?=
+ =?UTF-8?q?=E1=BA=AFt=20=C4=91=E1=BA=A7u=20kh=C3=B3a,=20Ch=E1=BA=BF=20?=
+ =?UTF-8?q?=C4=91=E1=BB=99=20m=E1=BA=B7c=20=C4=91=E1=BB=8Bnh=20kh=C3=B4ng?=
+ =?UTF-8?q?=20b=E1=BA=AFt=20bu=E1=BB=99c,=20song=20ng=E1=BB=AF,=20m?=
+ =?UTF-8?q?=E1=BA=ADt=20kh=E1=BA=A9u=20xem=20l=E1=BA=A1i=20=C4=91=C6=B0?=
+ =?UTF-8?q?=E1=BB=A3c?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Program có startIndex/startPinned (Ngày 0 là ngày khai giảng, có thể có Ngày -1) và groupSit (Thiền chung); DB phiên bản 4
+- Courses tính ngày đầu/cuối theo ngày bắt đầu; Bắt đầu khóa thiền ngay; nhắc tối hôm trước ngày đầu tiên
+- Plan: Chế độ mặc định có thể không có (không chuông nào kêu)
+- Lang/tr cho tiếng Việt và tiếng Anh; Prefs thêm lang, askPassword, quickEdit
+- Admin: mở khóa 10 phút, xem lại được mật khẩu đang dùng trong Quản trị ẩn
+- Backup schema 4, liệt kê các bản tự sao lưu
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ app/build.gradle.kts                          | 15 ++++
+ app/src/main/java/vn/chuongthien/app/App.kt   | 17 ++--
+ app/src/main/java/vn/chuongthien/app/Lang.kt  | 77 +++++++++++++++++
+ .../java/vn/chuongthien/app/alarm/Maint.kt    | 53 +++++++++---
+ .../java/vn/chuongthien/app/data/Admin.kt     | 85 +++++++++++++++++--
+ .../java/vn/chuongthien/app/data/Backup.kt    | 33 +++++--
+ .../java/vn/chuongthien/app/data/Courses.kt   | 64 +++++++++-----
+ .../main/java/vn/chuongthien/app/data/Db.kt   | 53 +++++++++++-
+ .../main/java/vn/chuongthien/app/data/Plan.kt | 54 +++++++-----
+ .../java/vn/chuongthien/app/data/Prefs.kt     | 34 +++++++-
+ .../main/java/vn/chuongthien/app/data/Seed.kt |  2 +-
+ .../main/java/vn/chuongthien/app/ui/Guard.kt  |  2 +-
+ .../vn/chuongthien/app/ui/ProgramScreens.kt   | 54 ++++++++++--
+ .../vn/chuongthien/app/ui/ScheduleScreens.kt  |  4 +-
+ 14 files changed, 455 insertions(+), 92 deletions(-)
+ create mode 100644 app/src/main/java/vn/chuongthien/app/Lang.kt
+
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index d405d88..ed26581 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -27,6 +27,20 @@ fun adminDefaultHash(): String {
+     return "pbkdf2:$iter:${b64.encodeToString(salt)}:${b64.encodeToString(key)}"
+ }
+ 
++/**
++ * Bản che của mật khẩu mặc định để màn Quản trị ẩn "Hiện" được mật khẩu đang dùng (Lucas chấp nhận ai biết mẹo
++ * chạm 7 lần cũng xem được, 13/12/2026). Chỉ là XOR với khóa ngẫu nhiên lúc dựng, không phải mã hóa.
++ */
++fun adminDefaultMasked(): String {
++    val pw = System.getenv("ADMIN_DEFAULT_PASSWORD")?.trimEnd('\r', '\n')
++    if (pw.isNullOrEmpty()) return ""
++    val data = pw.toByteArray(Charsets.UTF_8)
++    val mask = ByteArray(data.size).also { SecureRandom().nextBytes(it) }
++    val out = ByteArray(data.size) { (data[it].toInt() xor mask[it].toInt()).toByte() }
++    val b64 = Base64.getEncoder()
++    return "${b64.encodeToString(mask)}:${b64.encodeToString(out)}"
++}
++
+ android {
+     namespace = "vn.chuongthien.app"
+     compileSdk = 35
+@@ -38,6 +52,7 @@ android {
+         versionCode = buildNumber
+         versionName = "0.1.$buildNumber"
+         buildConfigField("String", "ADMIN_DEFAULT_HASH", "\"${adminDefaultHash()}\"")
++        buildConfigField("String", "ADMIN_DEFAULT_MASKED", "\"${adminDefaultMasked()}\"")
+     }
+ 
+     signingConfigs {
+diff --git a/app/src/main/java/vn/chuongthien/app/App.kt b/app/src/main/java/vn/chuongthien/app/App.kt
+index 6c134c5..81e00cc 100644
+--- a/app/src/main/java/vn/chuongthien/app/App.kt
++++ b/app/src/main/java/vn/chuongthien/app/App.kt
+@@ -11,6 +11,7 @@ import vn.chuongthien.app.alarm.Scheduler
+ class App : Application() {
+     override fun onCreate() {
+         super.onCreate()
++        Lang.load(this)
+         createChannels(this)
+         val app = this
+         Scheduler.scope.launch {
+@@ -34,21 +35,21 @@ class App : Application() {
+ 
+         fun createChannels(ctx: Context) {
+             val nm = ctx.getSystemService(NotificationManager::class.java)
+-            val ring = NotificationChannel(CH_RING, "Chuông đang kêu", NotificationManager.IMPORTANCE_HIGH).apply {
+-                description = "Hiện khi chuông kêu, có nút Dừng chuông"
++            val ring = NotificationChannel(CH_RING, tr("Chuông đang kêu", "Bell ringing"), NotificationManager.IMPORTANCE_HIGH).apply {
++                description = tr("Hiện khi chuông kêu, có nút Dừng chuông", "Shown while a bell rings, with a Stop button")
+                 setSound(null, null)
+                 enableVibration(false)
+                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+             }
+-            val status = NotificationChannel(CH_STATUS, "Chuông kế tiếp", NotificationManager.IMPORTANCE_LOW).apply {
+-                description = "Thông báo cố định ghi chuông kế tiếp và loa sẽ phát"
++            val status = NotificationChannel(CH_STATUS, tr("Chuông kế tiếp", "Next bell"), NotificationManager.IMPORTANCE_LOW).apply {
++                description = tr("Thông báo cố định ghi chuông kế tiếp và loa sẽ phát", "Ongoing notice with the next bell and the speaker it will use")
+                 setShowBadge(false)
+             }
+-            val warn = NotificationChannel(CH_WARN, "Cảnh báo", NotificationManager.IMPORTANCE_DEFAULT).apply {
+-                description = "Báo khi có việc làm chuông có thể kêu trễ hoặc không kêu"
++            val warn = NotificationChannel(CH_WARN, tr("Cảnh báo", "Warnings"), NotificationManager.IMPORTANCE_DEFAULT).apply {
++                description = tr("Báo khi có việc làm chuông có thể kêu trễ hoặc không kêu", "Shown when something may make a bell ring late or not at all")
+             }
+-            val remind = NotificationChannel(CH_REMIND, "Nhắc khai giảng, kết thúc khóa, pin", NotificationManager.IMPORTANCE_DEFAULT).apply {
+-                description = "Nhắc tối hôm trước ngày khai giảng, báo khóa thiền đã kết thúc, nhắc cắm sạc"
++            val remind = NotificationChannel(CH_REMIND, tr("Nhắc khóa thiền, pin", "Course and battery reminders"), NotificationManager.IMPORTANCE_DEFAULT).apply {
++                description = tr("Nhắc tối hôm trước khi khóa bắt đầu, báo khóa thiền đã kết thúc, nhắc cắm sạc", "Reminds the evening before a course starts, tells when it ends, reminds to charge")
+             }
+             nm.createNotificationChannels(listOf(ring, status, warn, remind))
+         }
+diff --git a/app/src/main/java/vn/chuongthien/app/Lang.kt b/app/src/main/java/vn/chuongthien/app/Lang.kt
+new file mode 100644
+index 0000000..2ebb820
+--- /dev/null
++++ b/app/src/main/java/vn/chuongthien/app/Lang.kt
+@@ -0,0 +1,77 @@
++package vn.chuongthien.app
++
++import android.content.Context
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.setValue
++import vn.chuongthien.app.data.Prefs
++import java.time.LocalDate
++import java.time.format.DateTimeFormatter
++import java.util.Locale
++
++/**
++ * Hai ngôn ngữ Tiếng Việt / English (Lucas chốt 13/12/2026). Chữ viết thẳng trong mã bằng [tr],
++ * đổi ngôn ngữ là giao diện vẽ lại ngay vì [en] là state của Compose.
++ */
++object Lang {
++    var en by mutableStateOf(false)
++
++    fun load(ctx: Context) {
++        en = Prefs(ctx).lang == "en"
++    }
++
++    fun set(ctx: Context, english: Boolean) {
++        Prefs(ctx).lang = if (english) "en" else "vi"
++        en = english
++    }
++
++    val locale: Locale get() = if (en) Locale.ENGLISH else Locale("vi")
++
++    fun weekday(d: LocalDate): String = if (en) d.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH)
++    else when (d.dayOfWeek.value) {
++        1 -> "Thứ Hai"; 2 -> "Thứ Ba"; 3 -> "Thứ Tư"; 4 -> "Thứ Năm"; 5 -> "Thứ Sáu"; 6 -> "Thứ Bảy"; else -> "Chủ Nhật"
++    }
++
++    private val dmVi = DateTimeFormatter.ofPattern("dd/MM")
++    private val dmyVi = DateTimeFormatter.ofPattern("dd/MM/yyyy")
++    private val dmEn = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH)
++    private val dmyEn = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH)
++
++    /** 13/12 hoặc Dec 13 */
++    fun dm(d: LocalDate): String = d.format(if (en) dmEn else dmVi)
++    /** 13/12/2026 hoặc Dec 13, 2026 */
++    fun dmy(d: LocalDate): String = d.format(if (en) dmyEn else dmyVi)
++    /** Chủ Nhật 13/12/2026 hoặc Sunday, Dec 13, 2026 */
++    fun longDate(d: LocalDate): String = if (en) "${weekday(d)}, ${dmy(d)}" else "${weekday(d)} ${dmy(d)}"
++    /** Chủ Nhật 13/12 hoặc Sunday, Dec 13 */
++    fun shortDate(d: LocalDate): String = if (en) "${weekday(d)}, ${dm(d)}" else "${weekday(d)} ${dm(d)}"
++
++    /** "Ngày 3" / "Day 3" */
++    fun dayName(n: Int): String = if (en) "Day $n" else "Ngày $n"
++
++    /** Khoảng thời gian: "1 giờ 14 phút" / "1 h 14 min" */
++    fun duration(minutes: Long): String {
++        val h = minutes / 60
++        val m = minutes % 60
++        return when {
++            en && h > 0 && m > 0 -> "$h h $m min"
++            en && h > 0 -> "$h h"
++            en -> "$m min"
++            h > 0 && m > 0 -> "$h giờ $m phút"
++            h > 0 -> "$h giờ"
++            else -> "$m phút"
++        }
++    }
++
++    /** Thời lượng nhạc: 0:12, 1:01, 44:50, 1:02:03 */
++    fun clock(ms: Long): String {
++        val s = ms / 1000
++        val h = s / 3600
++        val m = (s % 3600) / 60
++        val sec = s % 60
++        return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
++    }
++}
++
++/** Chữ theo ngôn ngữ đang chọn. */
++fun tr(vi: String, en: String): String = if (Lang.en) en else vi
+diff --git a/app/src/main/java/vn/chuongthien/app/alarm/Maint.kt b/app/src/main/java/vn/chuongthien/app/alarm/Maint.kt
+index c61061e..8e6c298 100644
+--- a/app/src/main/java/vn/chuongthien/app/alarm/Maint.kt
++++ b/app/src/main/java/vn/chuongthien/app/alarm/Maint.kt
+@@ -1,5 +1,8 @@
+ package vn.chuongthien.app.alarm
+ 
++import vn.chuongthien.app.Lang
++import vn.chuongthien.app.tr
++
+ import android.app.AlarmManager
+ import android.app.NotificationManager
+ import android.app.PendingIntent
+@@ -116,20 +119,27 @@ object Maint {
+         ctx.getSystemService(NotificationManager::class.java).notify(id, b.build())
+     }
+ 
+-    /** 20:00 hôm trước ngày khai giảng. */
++    /** 20:00 hôm trước ngày đầu tiên chuông của khóa kêu (Ngày -1 nếu có, không thì ngày khai giảng). */
+     private suspend fun eveReminders(ctx: Context) {
+         val db = AppDb.get(ctx)
+         val tomorrow = LocalDate.now().plusDays(1)
+-        db.runs().all().filter { it.remind && !it.remindSent && it.startDay == tomorrow.toEpochDay() && it.endedAt == 0L }.forEach { r ->
++        db.runs().all().filter { it.remind && !it.remindSent && it.endedAt == 0L }.forEach { r ->
++            val prog = Courses.programOf(db, r)
++            if (Courses.firstDay(r, prog) != tomorrow.toEpochDay()) return@forEach
++            val name = Courses.runLabel(r.name)
++            val num = (tomorrow.toEpochDay() - r.startDay).toInt()
+             val first = Plan.bellsOn(ctx, tomorrow).firstOrNull()?.first
+-            val firstText = first?.let { " Chuông đầu tiên: %02d:%02d %s.".format(it.hour, it.minute, it.name) }.orEmpty()
++            val firstText = first?.let { tr(" Chuông đầu tiên: %02d:%02d %s.", " First bell: %02d:%02d %s.").format(it.hour, it.minute, it.name) }.orEmpty()
+             notify(
+                 ctx, App.NOTIF_REMIND + r.id.toInt() % 1000,
+-                "Mai khai giảng ${r.name}",
+-                "Từ ${Courses.weekday(tomorrow)} ${Courses.dm(tomorrow.toEpochDay())} chuông chạy theo ${r.name}.$firstText Máy cần cắm sạc và nối sẵn loa.",
++                tr("Mai bắt đầu $name", "$name starts tomorrow"),
++                tr(
++                    "Từ ${Lang.shortDate(tomorrow)} (${Lang.dayName(num)}) chuông chạy theo $name.$firstText Máy cần cắm sạc và nối sẵn loa.",
++                    "From ${Lang.shortDate(tomorrow)} (${Lang.dayName(num)}) the bells follow $name.$firstText Keep the phone charging and the speaker connected.",
++                ),
+                 listOf(
+-                    "Kiểm tra độ tin cậy" to openApp(ctx, 301, "CHECK"),
+-                    "Xem lịch" to openApp(ctx, 302, "SCHEDULE"),
++                    tr("Khắc phục sự cố", "Troubleshooting") to openApp(ctx, 301, "CHECK"),
++                    tr("Xem lịch", "View schedule") to openApp(ctx, 302, "SCHEDULE"),
+                 ),
+                 openApp(ctx, 302, "SCHEDULE"),
+             )
+@@ -159,8 +169,11 @@ object Maint {
+         if (next.at - System.currentTimeMillis() > 16 * 3600_000L) return
+         p.lastBatteryWarnDay = today
+         notify(
+-            ctx, App.NOTIF_BATTERY, "Pin còn ${b.pct}%, chưa cắm sạc",
+-            "Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} không bị lỡ.",
++            ctx, App.NOTIF_BATTERY, tr("Pin còn ${b.pct}%, chưa cắm sạc", "Battery at ${b.pct}%, not charging"),
++            tr(
++                "Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} không bị lỡ.",
++                "Charge the phone overnight so the ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} bell is not missed.",
++            ),
+         )
+     }
+ 
+@@ -176,10 +189,24 @@ object Maint {
+         val last = courseBells.maxWithOrNull(compareBy({ it.hour }, { it.minute }, { it.id })) ?: return
+         if (last.id != bellId) return
+         db.runs().get(run.id)?.let { db.runs().update(it.copy(endNotified = true)) }
+-        val nextText = next?.bell?.let { " Chuông kế tiếp: ${Scheduler.hhmm(next.at)} ${it.name}." }.orEmpty()
+-        val text = if (lastDay) "Hôm nay không còn chuông nào. Từ sáng mai chuông chạy theo Chế độ mặc định: ${Plan.defaultProgram(ctx).name}.$nextText"
+-        else "Chuông đã về Chế độ mặc định: ${(plan.rest ?: return).program.name}.$nextText"
+-        notify(ctx, App.NOTIF_END, "${run.name} đã kết thúc", text)
++        val nextText = next?.bell?.let { tr(" Chuông kế tiếp: ", " Next bell: ") + "${Scheduler.hhmm(next.at)} ${it.name}." }.orEmpty()
++        val def = Plan.defaultProgram(ctx)
++        val text = when {
++            lastDay && def != null -> tr(
++                "Hôm nay không còn chuông nào. Từ sáng mai chuông chạy theo Chế độ mặc định: ${def.label}.$nextText",
++                "No more bells today. From tomorrow morning the bells follow the default mode: ${def.label}.$nextText",
++            )
++            lastDay -> tr(
++                "Hôm nay không còn chuông nào. Chưa chọn Chế độ mặc định nên từ mai không có chuông nào kêu.",
++                "No more bells today. No default mode is chosen, so no bells will ring from tomorrow.",
++            )
++            else -> {
++                val rest = plan.rest ?: return
++                if (rest.none) tr("Chưa chọn Chế độ mặc định nên không còn chuông nào kêu.", "No default mode is chosen, so no more bells will ring.")
++                else tr("Chuông đã về Chế độ mặc định: ", "The bells are back to the default mode: ") + rest.program.label + "." + nextText
++            }
++        }
++        notify(ctx, App.NOTIF_END, tr("${Courses.runLabel(run.name)} đã kết thúc", "${Courses.runLabel(run.name)} has ended"), text)
+     }
+ }
+ 
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Admin.kt b/app/src/main/java/vn/chuongthien/app/data/Admin.kt
+index 140946a..b382005 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Admin.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Admin.kt
+@@ -1,24 +1,42 @@
+ package vn.chuongthien.app.data
+ 
+ import android.content.Context
++import android.security.keystore.KeyGenParameterSpec
++import android.security.keystore.KeyProperties
+ import android.util.Base64
+ import vn.chuongthien.app.BuildConfig
++import java.security.KeyStore
+ import java.security.MessageDigest
+ import java.security.SecureRandom
++import javax.crypto.Cipher
++import javax.crypto.KeyGenerator
++import javax.crypto.SecretKey
+ import javax.crypto.SecretKeyFactory
++import javax.crypto.spec.GCMParameterSpec
+ import javax.crypto.spec.PBEKeySpec
+ 
+ /**
+- * Mật khẩu Quản trị. App chỉ giữ chuỗi băm PBKDF2, không giữ mật khẩu.
+- * Mật khẩu mặc định được băm lúc dựng APK từ secret của kho mã; đổi mật khẩu thì lưu chuỗi băm mới trong máy.
++ * Mật khẩu quản trị.
++ * - Kiểm tra bằng chuỗi băm PBKDF2.
++ * - Màn Quản trị ẩn (chạm 7 lần dòng Phiên bản) xem được mật khẩu đang dùng: mật khẩu đặt trên máy được cất
++ *   mã hóa bằng khóa Android Keystore của máy; mật khẩu mặc định lấy từ bản che lúc dựng APK.
++ * - Tắt "Hỏi mật khẩu quản trị" thì các việc cần bảo vệ chỉ cần gõ chữ xác nhận ([CONFIRM_WORD]).
+  */
+ object Admin {
+     private const val ITER = 20000
++    private const val UNLOCK_MS = 10 * 60_000L
++    private const val KEY_ALIAS = "vipassana_admin"
++    const val CONFIRM_WORD = "XAC NHAN"
++
+     @Volatile private var unlockedUntil = 0L
+ 
+-    /** Nhập đúng mật khẩu thì 5 phút sau không phải nhập lại. */
++    /** Nhập đúng mật khẩu thì 10 phút sau không phải nhập lại. */
+     fun unlocked(): Boolean = System.currentTimeMillis() < unlockedUntil
+     fun lock() { unlockedUntil = 0 }
++    private fun unlock() { unlockedUntil = System.currentTimeMillis() + UNLOCK_MS }
++
++    /** Có hỏi mật khẩu không (Quản trị ẩn có công tắc tắt). */
++    fun asks(ctx: Context): Boolean = Prefs(ctx).askPassword
+ 
+     private fun stored(ctx: Context): String = Prefs(ctx).adminHash.ifEmpty { BuildConfig.ADMIN_DEFAULT_HASH }
+ 
+@@ -29,17 +47,70 @@ object Admin {
+     /** Chạy ngoài luồng giao diện (băm mất khoảng nửa giây). */
+     fun verify(ctx: Context, pw: String): Boolean {
+         val ok = check(pw, stored(ctx))
+-        if (ok) unlockedUntil = System.currentTimeMillis() + 5 * 60_000L
++        if (ok) unlock()
+         return ok
+     }
+ 
++    /** Đặt mật khẩu mới trên máy này. Chạy ngoài luồng giao diện. */
+     fun set(ctx: Context, pw: String) {
+-        Prefs(ctx).adminHash = hash(pw)
+-        unlockedUntil = System.currentTimeMillis() + 5 * 60_000L
++        val p = Prefs(ctx)
++        p.adminHash = hash(pw)
++        p.adminEnc = runCatching { encrypt(pw) }.getOrDefault("")
++        unlock()
+     }
+ 
+     fun resetToDefault(ctx: Context) {
+-        Prefs(ctx).adminHash = ""
++        val p = Prefs(ctx)
++        p.adminHash = ""
++        p.adminEnc = ""
++    }
++
++    /**
++     * Mật khẩu đang dùng, để màn Quản trị ẩn bấm "Hiện". null khi không đọc lại được
++     * (mật khẩu đặt từ bản cũ chưa cất, hoặc khóa của máy bị xóa). Chạy ngoài luồng giao diện.
++     */
++    fun current(ctx: Context): String? {
++        val p = Prefs(ctx)
++        if (p.adminHash.isNotEmpty()) return runCatching { decrypt(p.adminEnc) }.getOrNull()?.takeIf { check(it, p.adminHash) }
++        return unmaskDefault()
++    }
++
++    private fun unmaskDefault(): String? {
++        val parts = BuildConfig.ADMIN_DEFAULT_MASKED.split(":")
++        if (parts.size != 2) return null
++        return runCatching {
++            val mask = Base64.decode(parts[0], Base64.NO_WRAP)
++            val data = Base64.decode(parts[1], Base64.NO_WRAP)
++            String(ByteArray(data.size) { (data[it].toInt() xor mask[it].toInt()).toByte() }, Charsets.UTF_8)
++        }.getOrNull()
++    }
++
++    private fun key(): SecretKey {
++        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
++        (ks.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
++        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
++        gen.init(
++            KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
++                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
++                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
++                .build()
++        )
++        return gen.generateKey()
++    }
++
++    private fun encrypt(pw: String): String {
++        val c = Cipher.getInstance("AES/GCM/NoPadding")
++        c.init(Cipher.ENCRYPT_MODE, key())
++        val out = c.doFinal(pw.toByteArray(Charsets.UTF_8))
++        return Base64.encodeToString(c.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(out, Base64.NO_WRAP)
++    }
++
++    private fun decrypt(s: String): String? {
++        val parts = s.split(":")
++        if (parts.size != 2) return null
++        val c = Cipher.getInstance("AES/GCM/NoPadding")
++        c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)))
++        return String(c.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)), Charsets.UTF_8)
+     }
+ 
+     private fun derive(pw: String, salt: ByteArray, iter: Int): ByteArray =
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Backup.kt b/app/src/main/java/vn/chuongthien/app/data/Backup.kt
+index 26b8258..42ed2d2 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Backup.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Backup.kt
+@@ -9,6 +9,7 @@ import org.json.JSONArray
+ import org.json.JSONObject
+ import vn.chuongthien.app.BuildConfig
+ import vn.chuongthien.app.alarm.RingService
++import vn.chuongthien.app.tr
+ import java.io.File
+ import java.io.InputStream
+ import java.io.OutputStream
+@@ -24,7 +25,8 @@ import java.util.zip.ZipOutputStream
+  * lịch khai giảng, cài đặt) và thư mục nhac/ (các file nhạc đã thêm). Không có mật khẩu, không có Lịch sử chuông.
+  */
+ object Backup {
+-    private const val SCHEMA = 3
++    /** 4: chương trình có ngày bắt đầu khóa (startIndex, startPinned) và loại Thiền chung (groupSit). */
++    private const val SCHEMA = 4
+     private val TABLES = listOf("ringtone", "program", "bell", "course_run")
+     const val PREFIX = "VipassanaBell-"
+ 
+@@ -188,11 +190,11 @@ object Backup {
+     fun auto(ctx: Context): String? {
+         val p = Prefs(ctx)
+         val tree = p.backupTreeUri
+-        if (tree.isEmpty()) return "Chưa chọn thư mục sao lưu"
++        if (tree.isEmpty()) return tr("Chưa chọn thư mục sao lưu", "No backup folder chosen")
+         return try {
+-            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return "Không mở được thư mục sao lưu"
+-            if (!dir.canWrite()) return "Thư mục sao lưu không còn quyền ghi. Vào Cài đặt chọn lại thư mục."
+-            val f = dir.createFile("application/zip", fileName()) ?: return "Không tạo được file trong thư mục sao lưu"
++            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return tr("Không mở được thư mục sao lưu", "Cannot open the backup folder")
++            if (!dir.canWrite()) return tr("App không còn được ghi vào thư mục sao lưu. Vào Cài đặt chọn lại thư mục.", "The app can no longer write to the backup folder. Choose the folder again in Settings.")
++            val f = dir.createFile("application/zip", fileName()) ?: return tr("Không tạo được file trong thư mục sao lưu", "Cannot create a file in the backup folder")
+             exportTo(ctx, f.uri)
+             dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
+                 .sortedByDescending { it.name }
+@@ -200,13 +202,30 @@ object Backup {
+                 .forEach { it.delete() }
+             null
+         } catch (e: Exception) {
+-            "Sao lưu lỗi: ${e.message ?: e.javaClass.simpleName}"
++            tr("Sao lưu lỗi: ", "Backup failed: ") + (e.message ?: e.javaClass.simpleName)
+         }.also { p.lastBackupError = it.orEmpty() }
+     }
+ 
++    data class AutoItem(val uri: Uri, val name: String, val at: Long, val size: Long)
++
++    /** Các bản tự sao lưu trong thư mục đã chọn, mới nhất trước (tối đa 7). */
++    fun autoList(ctx: Context): List<AutoItem> {
++        val tree = Prefs(ctx).backupTreeUri
++        if (tree.isEmpty()) return emptyList()
++        return try {
++            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return emptyList()
++            dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
++                .sortedByDescending { it.name }
++                .take(7)
++                .map { AutoItem(it.uri, it.name.orEmpty(), it.lastModified(), it.length()) }
++        } catch (e: Exception) {
++            emptyList()
++        }
++    }
++
+     fun folderLabel(ctx: Context): String {
+         val tree = Prefs(ctx).backupTreeUri
+-        if (tree.isEmpty()) return "Chưa chọn"
++        if (tree.isEmpty()) return tr("Chưa chọn", "Not chosen")
+         return try {
+             val id = android.provider.DocumentsContract.getTreeDocumentId(Uri.parse(tree))
+             id.substringAfter(':', id).ifEmpty { "Bộ nhớ máy" }.let { "Bộ nhớ máy/$it" }
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Courses.kt b/app/src/main/java/vn/chuongthien/app/data/Courses.kt
+index 825715c..3c1506f 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Courses.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Courses.kt
+@@ -3,7 +3,7 @@ package vn.chuongthien.app.data
+ import android.content.Context
+ import androidx.room.withTransaction
+ import java.time.LocalDate
+-import java.time.format.DateTimeFormatter
++import vn.chuongthien.app.Lang
+ 
+ /** Lịch khai giảng: khóa thiền chạy theo ngày, bản chạy riêng của khóa đang chạy, chuông sửa riêng một ngày. */
+ object Courses {
+@@ -14,43 +14,59 @@ object Courses {
+     data class Info(
+         val run: CourseRun,
+         val program: Program?,
++        /** epochDay của ngày đầu tiên trong danh sách (có thể là Ngày -1) */
+         val first: Long,
+         val last: Long,
+         val state: Int,
+-        /** Ngày đang ở (khi đang chạy) */
++        /** Số ngày đang ở (khi đang chạy): 0 là ngày khai giảng, âm là trước khai giảng */
+         val dayNow: Int,
+     ) {
+         val days get() = (last - first + 1).toInt()
++        /** epochDay của Ngày 0 (ngày khai giảng) */
++        val zero get() = run.startDay
++        val name get() = runLabel(run.name)
++        val firstNum get() = (first - run.startDay).toInt()
++        val lastNum get() = (last - run.startDay).toInt()
+     }
+ 
+-    private val dm = DateTimeFormatter.ofPattern("dd/MM")
+-    private val dmy = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+-    fun dm(d: Long): String = LocalDate.ofEpochDay(d).format(dm)
+-    fun dmy(d: Long): String = LocalDate.ofEpochDay(d).format(dmy)
+-    fun weekday(d: LocalDate): String = when (d.dayOfWeek.value) {
+-        1 -> "Thứ Hai"; 2 -> "Thứ Ba"; 3 -> "Thứ Tư"; 4 -> "Thứ Năm"; 5 -> "Thứ Sáu"; 6 -> "Thứ Bảy"; else -> "Chủ Nhật"
+-    }
+-    fun longDate(d: Long): String = LocalDate.ofEpochDay(d).let { "${weekday(it)} ${it.format(dmy)}" }
++    /** Tên khóa theo ngôn ngữ (chương trình có sẵn chưa đổi tên thì dịch). */
++    fun runLabel(name: String): String = Program(name = name, isCourse = true, dayCount = 1).label
++
++    fun dm(d: Long): String = Lang.dm(LocalDate.ofEpochDay(d))
++    fun dmy(d: Long): String = Lang.dmy(LocalDate.ofEpochDay(d))
++    fun weekday(d: LocalDate): String = Lang.weekday(d)
++    fun longDate(d: Long): String = Lang.longDate(LocalDate.ofEpochDay(d))
+ 
+     fun today(): Long = LocalDate.now().toEpochDay()
+ 
+     suspend fun programOf(db: AppDb, r: CourseRun): Program? =
+         (if (r.copyId > 0) db.programs().get(r.copyId) else null) ?: db.programs().get(r.programId)
+ 
+-    fun lastDay(r: CourseRun, p: Program?): Long =
+-        r.startDay + (if (r.dayCount > 0) r.dayCount else p?.dayCount ?: 1) - 1
++    /** Số ngày đứng trước Ngày 0. */
++    fun pre(p: Program?): Int = if (p != null && p.isCourse) p.startIndex.coerceIn(0, (p.dayCount - 1).coerceAtLeast(0)) else 0
++
++    fun count(r: CourseRun, p: Program?): Int = if (r.dayCount > 0) r.dayCount else p?.dayCount ?: 1
++
++    /** Ngày đầu tiên chuông kêu (ngày đầu trong danh sách, có thể trước ngày khai giảng). */
++    fun firstDay(r: CourseRun, p: Program?): Long = r.startDay - pre(p)
++
++    fun lastDay(r: CourseRun, p: Program?): Long = firstDay(r, p) + count(r, p) - 1
++
++    /** Khoảng ngày khóa sẽ chạy nếu Ngày 0 là [zero]. */
++    fun range(p: Program, zero: Long): LongRange = (zero - pre(p))..(zero - pre(p) + p.dayCount - 1)
+ 
+     fun info(r: CourseRun, p: Program?, today: Long = today()): Info {
++        val first = firstDay(r, p)
+         val last0 = lastDay(r, p)
+         val ended = if (r.endedAt > 0) Plan.dateOf(r.endedAt).toEpochDay() else Long.MAX_VALUE
+         val last = minOf(last0, ended)
+         val state = when {
+             r.endedAt > 0 && ended <= today -> DONE
+-            today < r.startDay -> UPCOMING
++            today < first -> UPCOMING
+             today > last0 -> DONE
+             else -> RUNNING
+         }
+-        return Info(r, p, r.startDay, last, state, (today - r.startDay).toInt())
++        return Info(r, p, first, last, state, (today - r.startDay).toInt())
+     }
+ 
+     suspend fun list(ctx: Context): List<Info> {
+@@ -95,9 +111,15 @@ object Courses {
+         AppDb.get(ctx).runs().update(r.copy(endedAt = System.currentTimeMillis(), endNotified = true))
+     }
+ 
+-    /** Từ hôm nay chuông chạy theo Ngày [newDay]. */
+-    suspend fun changeDay(ctx: Context, r: CourseRun, newDay: Int) {
+-        AppDb.get(ctx).runs().update(r.copy(startDay = today() - newDay))
++    /** Từ hôm nay chuông chạy theo Ngày [newNum] (số hiện cho người dùng, có thể âm). */
++    suspend fun changeDay(ctx: Context, r: CourseRun, newNum: Int) {
++        AppDb.get(ctx).runs().update(r.copy(startDay = today() - newNum))
++    }
++
++    /** Bắt đầu khóa ngay, không qua Lịch khóa thiền: hôm nay là Ngày [todayNum] của khóa. */
++    suspend fun startNow(ctx: Context, programId: Long, todayNum: Int): Long {
++        val id = add(ctx, programId, today() - todayNum, remind = false)
++        return id
+     }
+ 
+     /** Chép chương trình cùng mọi chuông. Trả về id mới và bảng đổi id chuông. */
+@@ -121,7 +143,7 @@ object Courses {
+         val t = today()
+         db.withTransaction {
+             db.runs().all().forEach { r ->
+-                if (r.copyId != 0L || r.startDay > t) return@forEach
++                if (r.copyId != 0L) return@forEach
+                 val p = db.programs().get(r.programId) ?: return@forEach
+                 val i = info(r, p, t)
+                 if (i.state != RUNNING) return@forEach
+@@ -153,7 +175,11 @@ object Courses {
+     suspend fun overrideFor(ctx: Context, day: Long): Pair<Program, Map<Long, Long>> {
+         val db = AppDb.get(ctx)
+         db.programs().forDay(day)?.let { return it to emptyMap() }
+-        val def = Plan.defaultProgram(ctx)
++        val def = Plan.defaultProgram(ctx) ?: Plan.EMPTY
++        if (def.id <= 0) {
++            val id = db.programs().insert(Program(name = def.name, isCourse = false, dayCount = 1, forDay = day))
++            return db.programs().get(id)!! to emptyMap()
++        }
+         val (id, map) = copyProgram(db, def, forDay = day)
+         return db.programs().get(id)!! to map
+     }
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Db.kt b/app/src/main/java/vn/chuongthien/app/data/Db.kt
+index 169549d..d79d76a 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Db.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Db.kt
+@@ -16,7 +16,13 @@ data class Ringtone(
+     val durationMs: Long = 0,
+     val builtIn: Boolean = false,
+     val createdAt: Long = System.currentTimeMillis(),
+-)
++) {
++    /** Tên hiển thị: 4 nhạc có sẵn đổi tên theo ngôn ngữ. */
++    val label: String
++        get() = if (builtIn && uri.startsWith("raw:bell_")) uri.removePrefix("raw:bell_").let { n ->
++            vn.chuongthien.app.tr("$n tiếng chuông", if (n == "1") "1 bell strike" else "$n bell strikes")
++        } else name
++}
+ 
+ /** Chương trình chuông: một khóa thiền nhiều ngày, hoặc một ngày lặp lại (chế độ mặc định). */
+ @Entity(tableName = "program")
+@@ -32,9 +38,34 @@ data class Program(
+     val runOf: Long? = null,
+     /** Chuông riêng của một ngày (epochDay) thay cho Chế độ mặc định. Không hiện trong danh sách. */
+     val forDay: Long? = null,
++    /**
++     * Khóa thiền: ngày thứ mấy trong danh sách (tính từ 0) là ngày bắt đầu khóa, tức Ngày 0 (ngày khai giảng).
++     * Các ngày đứng trước đánh số âm: Ngày -1, Ngày -2 (Lucas chốt 13/12/2026).
++     */
++    @ColumnInfo(defaultValue = "0") val startIndex: Int = 0,
++    /** Đã chọn tay ngày bắt đầu (giữ lâu một ngày). Chưa chọn thì ngày bắt đầu luôn là ngày đầu tiên. */
++    @ColumnInfo(defaultValue = "0") val startPinned: Boolean = false,
++    /** Loại Thiền chung: một ngày lặp lại, sửa không cần mật khẩu, khi chuông kêu có thanh tua. */
++    @ColumnInfo(defaultValue = "0") val groupSit: Boolean = false,
+ ) {
+     val hidden get() = runOf != null || forDay != null
+ 
++    /** Số ngày hiện cho người dùng của ngày thứ [index] trong danh sách. */
++    fun num(index: Int): Int = if (isCourse) index - startIndex else index
++    /** Ngày thứ mấy trong danh sách của "Ngày [n]". */
++    fun indexOf(n: Int): Int = if (isCourse) n + startIndex else n
++    fun dayName(index: Int): String = vn.chuongthien.app.Lang.dayName(num(index))
++    val firstNum get() = num(0)
++    val lastNum get() = num(dayCount - 1)
++
++    /** Tên hiển thị: chương trình có sẵn chưa đổi tên thì đổi theo ngôn ngữ. */
++    val label: String
++        get() = when (name) {
++            Seed.NO_COURSE_NAME -> vn.chuongthien.app.tr(name, "Regular day")
++            Seed.K10_NAME -> vn.chuongthien.app.tr(name, "10-day course")
++            else -> name
++        }
++
+     fun labels(): List<String> = List(dayCount) { dayLabels.split("\n").getOrNull(it).orEmpty() }
+     fun label(day: Int): String = labels().getOrNull(day).orEmpty()
+     fun withLabels(l: List<String>) = copy(dayLabels = joinLabels(l))
+@@ -190,6 +221,10 @@ interface BellDao {
+     @Query("DELETE FROM bell WHERE programId = :programId AND day >= :fromDay")
+     suspend fun deleteFromDay(programId: Long, fromDay: Int)
+ 
++    /** Các ngày từ [fromDay] trở đi lùi xuống một số, dùng khi chèn một ngày vào chỗ [fromDay]. */
++    @Query("UPDATE bell SET day = day + 1 WHERE programId = :programId AND day >= :fromDay")
++    suspend fun shiftFrom(programId: Long, fromDay: Int)
++
+     /** Các ngày sau [day] lùi lên một số, dùng sau khi xóa một ngày. */
+     @Query("UPDATE bell SET day = day - 1 WHERE programId = :programId AND day > :day")
+     suspend fun shiftAfter(programId: Long, day: Int)
+@@ -233,11 +268,14 @@ interface HistoryDao {
+     @Insert
+     suspend fun insert(h: HistoryEntry): Long
+ 
++    @Query("SELECT * FROM history WHERE at >= :since ORDER BY at DESC")
++    fun observeSince(since: Long): Flow<List<HistoryEntry>>
++
+     @Query("DELETE FROM history WHERE at < :before")
+     suspend fun deleteBefore(before: Long)
+ }
+ 
+-@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 3, exportSchema = false)
++@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 4, exportSchema = false)
+ abstract class AppDb : RoomDatabase() {
+     abstract fun programs(): ProgramDao
+     abstract fun runs(): CourseRunDao
+@@ -290,6 +328,15 @@ abstract class AppDb : RoomDatabase() {
+             }
+         }
+ 
++        /** Ngày bắt đầu khóa (Ngày -1, Ngày 0) và loại Thiền chung. Dữ liệu cũ: ngày bắt đầu là ngày đầu tiên. */
++        val MIGRATION_3_4 = object : Migration(3, 4) {
++            override fun migrate(db: SupportSQLiteDatabase) {
++                db.execSQL("ALTER TABLE `program` ADD COLUMN `startIndex` INTEGER NOT NULL DEFAULT 0")
++                db.execSQL("ALTER TABLE `program` ADD COLUMN `startPinned` INTEGER NOT NULL DEFAULT 0")
++                db.execSQL("ALTER TABLE `program` ADD COLUMN `groupSit` INTEGER NOT NULL DEFAULT 0")
++            }
++        }
++
+         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
+             inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")
+                 .addCallback(object : RoomDatabase.Callback() {
+@@ -305,7 +352,7 @@ abstract class AppDb : RoomDatabase() {
+                         Seed.course10(db, now)
+                     }
+                 })
+-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
++                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                 .build().also { inst = it }
+         }
+     }
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Plan.kt b/app/src/main/java/vn/chuongthien/app/data/Plan.kt
+index e044f4a..064779c 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Plan.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Plan.kt
+@@ -4,28 +4,41 @@ import android.content.Context
+ import java.time.Instant
+ import java.time.LocalDate
+ import java.time.ZoneId
++import vn.chuongthien.app.Lang
++import vn.chuongthien.app.tr
+ 
+ /** Ngày nào chạy chương trình nào, ngày thứ mấy. */
+ object Plan {
+     data class Day(
+         val program: Program,
++        /** Ngày thứ mấy trong danh sách của chương trình (tính từ 0) */
+         val day: Int,
+         val date: LocalDate,
+-        /** Khóa thiền đang chạy theo Lịch khai giảng; null là Chế độ mặc định */
++        /** Khóa thiền đang chạy theo Lịch khóa thiền; null là Chế độ mặc định */
+         val run: CourseRun? = null,
+         /** Chế độ mặc định đã sửa riêng cho ngày này */
+         val override: Boolean = false,
+     ) {
+         val isCourse get() = run != null
+-        val courseName get() = run?.name ?: program.name
++        /** Không có khóa và không có Chế độ mặc định: không chuông nào kêu */
++        val none get() = run == null && program.id <= 0
++        /** Số ngày hiện cho người dùng (Ngày -1, Ngày 0, Ngày 3) */
++        val num get() = if (run != null) (date.toEpochDay() - run.startDay).toInt() else 0
++        val courseName get() = run?.let { Courses.runLabel(it.name) } ?: program.label
+         /** "Ngày 3 · Khoá 10 ngày" hoặc tên chương trình mặc định */
+         val title: String
+             get() = when {
+-                run != null -> "Ngày $day · ${run.name}"
+-                override -> "${program.name} (sửa riêng ngày này)"
+-                else -> program.name
++                run != null -> "${Lang.dayName(num)} · ${Courses.runLabel(run.name)}"
++                none -> tr("Không có chuông", "No bells")
++                override -> tr("${program.label} (sửa riêng ngày này)", "${program.label} (changed for this day)")
++                else -> program.label
++            }
++        val kind: String
++            get() = when {
++                run != null -> tr("Khóa thiền", "Course")
++                none -> tr("Không có chương trình nào", "No program")
++                else -> tr("Chế độ mặc định", "Default mode")
+             }
+-        val kind: String get() = if (run != null) "Khóa thiền" else "Chế độ mặc định"
+         val epochDay get() = date.toEpochDay()
+     }
+ 
+@@ -40,19 +53,21 @@ object Plan {
+         val restFromMin: Int? get() = slots.getOrNull(1)?.fromMin
+     }
+ 
+-    /** Chương trình chế độ mặc định; nếu chương trình đã chọn không còn thì lấy chương trình một ngày đầu tiên. */
+-    suspend fun defaultProgram(ctx: Context): Program {
++    /** Chương trình ảo, không có chuông: dùng khi không chọn Chế độ mặc định. */
++    val EMPTY = Program(id = -1, name = "", isCourse = false, dayCount = 1)
++
++    /**
++     * Chương trình Chế độ mặc định; null là chưa chọn (Chế độ mặc định không bắt buộc, Lucas chốt 13/12/2026).
++     * Chương trình đã chọn bị xóa mất thì lấy chương trình một ngày đầu tiên còn lại.
++     */
++    suspend fun defaultProgram(ctx: Context): Program? {
+         val db = AppDb.get(ctx)
+         val p = Prefs(ctx)
++        if (p.defaultProgramId <= 0) return null
+         db.programs().get(p.defaultProgramId)?.takeIf { !it.isCourse && !it.hidden }?.let { return it }
+         val other = db.programs().all().firstOrNull { !it.isCourse }
+-        if (other != null) {
+-            p.defaultProgramId = other.id
+-            return other
+-        }
+-        val id = db.programs().insert(Program(name = Seed.NO_COURSE_NAME, isCourse = false, dayCount = 1))
+-        p.defaultProgramId = id
+-        return db.programs().get(id)!!
++        p.defaultProgramId = other?.id ?: 0
++        return other
+     }
+ 
+     /** Mili giây tính từ 0h của ngày chứa [t] (giờ máy). */
+@@ -65,14 +80,15 @@ object Plan {
+         val db = AppDb.get(ctx)
+         val d = date.toEpochDay()
+         val rest = db.programs().forDay(d)?.let { Day(it, 0, date, override = true) }
+-            ?: Day(defaultProgram(ctx), 0, date)
++            ?: Day(defaultProgram(ctx) ?: EMPTY, 0, date)
+         for (r in db.runs().all()) {
+             val prog = Courses.programOf(db, r) ?: continue
++            val first = Courses.firstDay(r, prog)
+             val last = Courses.lastDay(r, prog)
+-            if (d < r.startDay || d > last) continue
++            if (d < first || d > last) continue
+             val endDay = if (r.endedAt > 0) dateOf(r.endedAt).toEpochDay() else Long.MAX_VALUE
+             if (d > endDay) continue
+-            val main = Day(prog, (d - r.startDay).toInt(), date, run = r)
++            val main = Day(prog, (d - first).toInt(), date, run = r)
+             var cut = 24 * 60
+             // Dừng khóa giữa chừng: về Chế độ mặc định từ chuông kế tiếp.
+             // Ngày cuối khóa: cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau (Lucas chốt 13/12/2026).
+@@ -91,7 +107,7 @@ object Plan {
+     suspend fun allBellsOn(ctx: Context, date: LocalDate): List<Pair<Bell, Day>> {
+         val db = AppDb.get(ctx)
+         val plan = of(ctx, date)
+-        return plan.slots.flatMap { s -> db.bells().day(s.day.program.id, s.day.day).filter { s.has(it) }.map { it to s.day } }
++        return plan.slots.flatMap { s -> if (s.day.program.id <= 0) emptyList() else db.bells().day(s.day.program.id, s.day.day).filter { s.has(it) }.map { it to s.day } }
+             .sortedWith(compareBy({ it.first.hour }, { it.first.minute }, { it.first.id }))
+     }
+ 
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Prefs.kt b/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
+index 866bf15..8af31ac 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
+@@ -7,9 +7,12 @@ import vn.chuongthien.app.dps
+ class Prefs(ctx: Context) {
+     private val sp: SharedPreferences = ctx.dps().getSharedPreferences("chuong", Context.MODE_PRIVATE)
+ 
+-    /** Bật: chỉ phát qua dây cắm / Bluetooth; không nối gì thì phát loa điện thoại. */
++    /**
++     * "Tắt loa ngoài". Bật: có tai nghe dây hoặc Bluetooth thì chỉ phát ở đó, mất kết nối thì ra loa ngoài.
++     * Tắt: phát loa ngoài, có tai nghe thì phát cả hai. Máy cài mới mặc định tắt; máy đang dùng bản cũ giữ như cũ (bật).
++     */
+     var externalOnly: Boolean
+-        get() = sp.getBoolean("externalOnly", true)
++        get() = sp.getBoolean("externalOnly", sp.contains("lastCheckedAt"))
+         set(v) = sp.edit().putBoolean("externalOnly", v).apply()
+ 
+     var volumePct: Int
+@@ -43,7 +46,22 @@ class Prefs(ctx: Context) {
+         get() = sp.getInt("themeMode", 0)
+         set(v) = sp.edit().putInt("themeMode", v).apply()
+ 
+-    /** Chương trình một ngày chạy lặp khi không có khóa thiền nào. */
++    /** "vi" hoặc "en" */
++    var lang: String
++        get() = sp.getString("lang", "vi") ?: "vi"
++        set(v) = sp.edit().putString("lang", v).apply()
++
++    /** Hỏi mật khẩu quản trị cho thao tác cần bảo vệ; tắt thì chỉ cần gõ chữ xác nhận. */
++    var askPassword: Boolean
++        get() = sp.getBoolean("askPassword", true)
++        set(v) = sp.edit().putBoolean("askPassword", v).apply()
++
++    /** Thêm/sửa chuông khi khóa đang chạy không cần xác nhận lần 2, không hỏi lưu vào chương trình gốc. */
++    var quickEdit: Boolean
++        get() = sp.getBoolean("quickEdit", false)
++        set(v) = sp.edit().putBoolean("quickEdit", v).apply()
++
++    /** Chương trình một ngày chạy lặp khi không có khóa thiền nào; 0 là không có Chế độ mặc định (không chuông nào kêu). */
+     var defaultProgramId: Long
+         get() = sp.getLong("defaultProgramId", Seed.DEFAULT_ID)
+         set(v) = sp.edit().putLong("defaultProgramId", v).apply()
+@@ -64,6 +82,11 @@ class Prefs(ctx: Context) {
+         get() = sp.getString("adminHash", "").orEmpty()
+         set(v) = sp.edit().putString("adminHash", v).apply()
+ 
++    /** Mật khẩu quản trị đặt trên máy, mã hóa bằng khóa Android Keystore của máy (để Quản trị ẩn xem lại được). */
++    var adminEnc: String
++        get() = sp.getString("adminEnc", "").orEmpty()
++        set(v) = sp.edit().putString("adminEnc", v).apply()
++
+     /** Thư mục sao lưu (Storage Access Framework) */
+     var backupTreeUri: String
+         get() = sp.getString("backupTreeUri", "").orEmpty()
+@@ -96,7 +119,7 @@ class Prefs(ctx: Context) {
+     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
+     fun exportMap(): Map<String, Any> = mapOf(
+         "externalOnly" to externalOnly, "volumePct" to volumePct, "themeMode" to themeMode,
+-        "defaultProgramId" to defaultProgramId,
++        "defaultProgramId" to defaultProgramId, "lang" to lang, "askPassword" to askPassword, "quickEdit" to quickEdit,
+     )
+ 
+     fun importMap(m: Map<String, Any?>) {
+@@ -104,5 +127,8 @@ class Prefs(ctx: Context) {
+         (m["volumePct"] as? Number)?.let { volumePct = it.toInt() }
+         (m["themeMode"] as? Number)?.let { themeMode = it.toInt() }
+         (m["defaultProgramId"] as? Number)?.let { defaultProgramId = it.toLong() }
++        (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" }?.let { lang = it }
++        (m["askPassword"] as? Boolean)?.let { askPassword = it }
++        (m["quickEdit"] as? Boolean)?.let { quickEdit = it }
+     }
+ }
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Seed.kt b/app/src/main/java/vn/chuongthien/app/data/Seed.kt
+index c90f6b4..f990be8 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Seed.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Seed.kt
+@@ -9,7 +9,7 @@ object Seed {
+ 
+     private class B(val time: String, val name: String, val bells: Int)
+ 
+-    private const val K10_NAME = "Khoá 10 ngày"
++    const val K10_NAME = "Khoá 10 ngày"
+     private val K10_LABELS = listOf("Ngày đến", "", "", "", "Ngày Vipassana", "", "", "", "", "", "", "Ngày về")
+     private val K10: List<List<B>> = listOf(
+         listOf(B("05:00", "Dậy 5:00", 9), B("05:20", "Thiền chung 5:30", 9), B("07:00", "Ăn sáng 7:00", 3), B("11:30", "Ăn trưa 11:30", 3), B("17:30", "Ăn tối 17:30", 3), B("18:45", "Họp định hướng 19:00", 3), B("19:45", "Lên thiền đường 20:00", 3)),
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/Guard.kt b/app/src/main/java/vn/chuongthien/app/ui/Guard.kt
+index c74f802..738fd54 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/Guard.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/Guard.kt
+@@ -186,7 +186,7 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
+             p.runOf != null -> scope = job
+             p.forDay != null -> { BellOps.direct(ctx, old, new); finish(job) }
+             p.isCourse -> gate.require("Chương trình ${p.name} đã bật Khóa thiền nên cần mật khẩu để sửa.") { run(job) { BellOps.direct(ctx, old, new) } }
+-            date != null && Plan.defaultProgram(ctx).id == p.id -> scope = job
++            date != null && Plan.defaultProgram(ctx)?.id == p.id -> scope = job
+             else -> { BellOps.direct(ctx, old, new); finish(job) }
+         }
+     }
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
+index f527e0e..37ee876 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
+@@ -1,6 +1,7 @@
+ package vn.chuongthien.app.ui
+ 
+ import android.content.Context
++import androidx.room.withTransaction
+ import androidx.compose.foundation.ExperimentalFoundationApi
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.combinedClickable
+@@ -34,19 +35,29 @@ import vn.chuongthien.app.data.Program
+ object ProgramOps {
+     private suspend fun done(ctx: Context) = Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+ 
++    /**
++     * Tạo chương trình mới: chỉ có tên và loại (Khóa thiền nhiều ngày / Thiền chung / một ngày).
++     * Khóa thiền bắt đầu với một ngày (Ngày 0), thêm ngày sau. [source] chép từ chương trình có sẵn nếu có.
++     */
+     suspend fun create(
+-        ctx: Context, name: String, isCourse: Boolean, days: Int,
+-        source: Program?, sourceDay: Int,
++        ctx: Context, name: String, isCourse: Boolean, groupSit: Boolean = false,
++        source: Program? = null, sourceDay: Int = 0,
+     ): Long {
+         val db = AppDb.get(ctx)
+-        val count = if (isCourse) days else 1
+-        val labels = if (source != null && isCourse && source.isCourse) source.labels().take(count) else emptyList()
++        val fromCourse = source != null && isCourse && source.isCourse
++        val count = if (fromCourse) source!!.dayCount else 1
++        val labels = if (fromCourse) source!!.labels() else emptyList()
+         val id = db.programs().insert(
+-            Program(name = name, isCourse = isCourse, dayCount = count, dayLabels = Program.joinLabels(labels))
++            Program(
++                name = name, isCourse = isCourse, dayCount = count, dayLabels = Program.joinLabels(labels),
++                groupSit = groupSit && !isCourse,
++                startIndex = if (fromCourse) source!!.startIndex else 0,
++                startPinned = if (fromCourse) source!!.startPinned else false,
++            )
+         )
+         if (source != null) {
+             val bells = db.bells().program(source.id)
+-            val copy = if (isCourse) bells.filter { it.day < count }.map { it.copy(id = 0, programId = id) }
++            val copy = if (fromCourse) bells.map { it.copy(id = 0, programId = id) }
+             else bells.filter { it.day == sourceDay }.map { it.copy(id = 0, programId = id, day = 0) }
+             db.bells().insertAll(copy)
+         }
+@@ -84,6 +95,31 @@ object ProgramOps {
+         done(ctx)
+     }
+ 
++    /**
++     * Chèn một ngày trống vào vị trí [at] (0 là đầu danh sách). Chưa chọn tay ngày bắt đầu thì ngày đầu danh sách
++     * vẫn là ngày bắt đầu khóa; đã chọn tay (giữ lâu) thì ngày bắt đầu giữ nguyên ngày đã chọn.
++     */
++    suspend fun insertDay(ctx: Context, p: Program, at: Int) {
++        val db = AppDb.get(ctx)
++        val pos = at.coerceIn(0, p.dayCount)
++        db.withTransaction {
++            db.bells().shiftFrom(p.id, pos)
++            val l = p.labels().toMutableList()
++            while (l.size < p.dayCount) l += ""
++            l.add(pos, "")
++            val start = if (p.startPinned && pos <= p.startIndex) p.startIndex + 1 else p.startIndex
++            db.programs().update(p.copy(dayCount = p.dayCount + 1, startIndex = start).withLabels(l))
++        }
++        done(ctx)
++    }
++
++    /** Chọn ngày [index] làm ngày bắt đầu khóa (Ngày 0, ngày khai giảng khi xếp lịch). */
++    suspend fun setStart(ctx: Context, p: Program, index: Int) {
++        if (index !in 0 until p.dayCount) return
++        AppDb.get(ctx).programs().update(p.copy(startIndex = index, startPinned = true))
++        done(ctx)
++    }
++
+     suspend fun renameDay(ctx: Context, p: Program, day: Int, label: String) {
+         val l = p.labels().toMutableList()
+         if (day !in l.indices) return
+@@ -96,7 +132,9 @@ object ProgramOps {
+         db.bells().deleteDay(p.id, day)
+         db.bells().shiftAfter(p.id, day)
+         val l = p.labels().toMutableList().also { if (day in it.indices) it.removeAt(day) }
+-        db.programs().update(p.copy(dayCount = p.dayCount - 1).withLabels(l))
++        val count = p.dayCount - 1
++        val start = (if (day < p.startIndex) p.startIndex - 1 else p.startIndex).coerceIn(0, (count - 1).coerceAtLeast(0))
++        db.programs().update(p.copy(dayCount = count, startIndex = start).withLabels(l))
+         done(ctx)
+     }
+ 
+@@ -616,7 +654,7 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
+         if (busy) return
+         busy = true
+         scope.launch {
+-            val id = ProgramOps.create(ctx, name.trim(), isCourse, days, if (copy) source else null, sourceDay)
++            val id = ProgramOps.create(ctx, name.trim(), isCourse, false, if (copy) source else null, sourceDay)
+             onCreated(id)
+         }
+     }
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt
+index fd32957..80a1d9e 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt
+@@ -41,7 +41,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) ->
+     var defName by remember { mutableStateOf("") }
+     LaunchedEffect(runs, progIds, resume) {
+         infos = Courses.list(ctx)
+-        defName = Plan.defaultProgram(ctx).name
++        defName = Plan.defaultProgram(ctx)?.label.orEmpty()
+     }
+     var tab by remember { mutableIntStateOf(0) }
+     var changeDay by remember { mutableStateOf<Courses.Info?>(null) }
+@@ -216,7 +216,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
+     var defName by remember { mutableStateOf("") }
+     var overlap by remember { mutableStateOf<Courses.Info?>(null) }
+     LaunchedEffect(programId, start) {
+-        defName = Plan.defaultProgram(ctx).name
++        defName = Plan.defaultProgram(ctx)?.label.orEmpty()
+         overlap = Courses.overlap(ctx, start, last, exceptId = runId)
+         val p = prog
+         endLine = if (p == null) "" else {
+-- 
+2.43.0
+

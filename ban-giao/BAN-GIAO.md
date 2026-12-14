@@ -1,15 +1,33 @@
 # Bàn giao dự án Vipassana Bell
 
-Cập nhật: 14/12/2026, 15:40 (giờ Việt Nam), nhánh `mockup-14-12-2026`. Bản trước: 13/12/2026, 14:50, nhánh `ban-giao`. Người đặt yêu cầu: anh Lucas.
+Cập nhật: 14/12/2026, 15:50 (giờ Việt Nam), nhánh `mockup-14-12-2026`. Người đặt yêu cầu: anh Lucas.
 
-File này để một phiên Claude khác (tài khoản khác) đọc rồi làm tiếp dự án mà không cần lịch sử trò chuyện cũ.
+File này để một AI khác (tài khoản khác) đọc rồi làm tiếp dự án mà không cần lịch sử trò chuyện cũ. Mọi thứ cần thiết đã lưu trong thư mục `ban-giao` của nhánh này.
+
+## Dành cho AI mới vào: đọc theo thứ tự này
+
+1. File này, hết.
+2. `tai-lieu/thay-doi-14-12-2026.md`: 17 thay đổi logic mới nhất anh chốt. Ưu tiên cao nhất.
+3. `tai-lieu/doi-chieu-ma-0.1.10.md`: mã 0.1.10 khác mockup ở đâu, phải sửa gì, 8 chỗ ghi chú chưa có.
+4. `mockup/index.html`: mở bằng trình duyệt, 64 màn. Đây là chuẩn giao diện.
+5. `tai-lieu/danh-sach-sua-ma.md`: danh sách sửa mã 12 nhóm (13/12, một số chỗ đã bị file ở bước 2 thay).
+6. `ma-dang-lam/DOC-TRUOC.md`: phần mã đã sửa dở, cách lấy về.
+7. Mã app ở thư mục gốc nhánh `main` (bản 0.1.10).
+
+Đọc xong thì báo anh đang ở đâu và sẽ làm gì, chờ anh đồng ý rồi mới sửa mã.
+
+## Việc tiếp theo
+
+1. **Chờ anh chọn 2 chỗ** (mục B1, B2 trong `tai-lieu/doi-chieu-ma-0.1.10.md`):
+   - Thêm/sửa chuông ở Hôm nay khi chạy Chế độ mặc định: đề xuất sửa thẳng vào ngày đang xem của chương trình, bỏ cách chép riêng theo ngày lịch.
+   - Chương trình chạy vòng tính Ngày 1 từ đâu: đề xuất từ ngày chọn làm Chế độ mặc định, sau một khóa thiền thì bắt đầu lại Ngày 1 (cách khác: chạy tiếp như chưa có khóa).
+2. Khi anh bảo "tạo logic mới để code": lấy nhánh `main`, áp `ma-dang-lam/` (phần dữ liệu, màu, biểu tượng), sửa tiếp phần dữ liệu theo 17 thay đổi, rồi làm giao diện từng màn theo mockup.
+3. Dựng thử trên nhánh riêng (chạy tay workflow, không phát hành), sửa lỗi biên dịch, rồi mới hỏi anh đẩy `main` để phát hành bản 0.1.x mới.
 
 ## Cách bắt đầu ở tài khoản mới
 
 1. Kết nối GitHub có quyền vào kho riêng tư `KeyMagic24711/app-chuong-vipassana`.
-2. Gửi Claude câu: "Đọc file ban-giao/BAN-GIAO.md ở nhánh mockup-14-12-2026 của kho KeyMagic24711/app-chuong-vipassana rồi làm tiếp dự án."
-3. Claude đọc hết file này, xem mockup (`ban-giao/mockup/index.html`), danh sách sửa mã (`ban-giao/tai-lieu/danh-sach-sua-ma.md`) và thay đổi ngày 14/12 (`ban-giao/tai-lieu/thay-doi-14-12-2026.md`), rồi báo anh đang làm tới đâu trước khi sửa gì.
-| ban-giao/tai-lieu/doi-chieu-ma-0.1.10.md | Đối chiếu mã 0.1.10 với mockup: logic phải sửa và 8 chỗ ghi chú chưa có (2 chỗ chờ anh chọn) |
+2. Gửi AI câu lệnh mở đầu: "Đọc file ban-giao/BAN-GIAO.md ở nhánh mockup-14-12-2026 của kho GitHub KeyMagic24711/app-chuong-vipassana (kho riêng tư), đọc tiếp các file theo thứ tự trong mục Dành cho AI mới vào. Chưa sửa mã, chưa đẩy gì lên GitHub. Đọc xong báo tôi dự án đang ở đâu, việc tiếp theo là gì và 2 chỗ đang chờ tôi chọn. Trả lời bằng tiếng Việt."
 
 ## Trong thư mục ban-giao có gì
 
@@ -19,6 +37,8 @@ File này để một phiên Claude khác (tài khoản khác) đọc rồi làm
 | `mockup/index.html` | Bộ mockup hoàn chỉnh, sửa theo ý anh ngày 14/12/2026: 64 màn, có nút đổi Sáng/Tối. Mở bằng trình duyệt. Đây là chuẩn giao diện. So với bản 13/12: bỏ màn 40 (báo chuông lỡ) và 47 (thẻ khóa trong menu); thêm 1a, 12b, 19b, 19c, 19d, 20c |
 | `mockup/gen.py`, `mockup/style.css` | Mã sinh ra `index.html`. Sửa mockup thì sửa ở đây rồi chạy lại `python3 gen.py` trong thư mục `mockup` |
 | `tai-lieu/thay-doi-14-12-2026.md` | 17 thay đổi logic anh chốt ngày 14/12/2026. Chỗ nào khác với danh sách sửa mã hay phần tóm tắt dưới đây thì theo file này |
+| `tai-lieu/doi-chieu-ma-0.1.10.md` | Đối chiếu mã 0.1.10 với mockup 64 màn: 10 mục phải sửa, 8 mục ghi chú chưa có (2 mục chờ anh chọn) |
+| `ma-dang-lam/` | Mã sửa dở ở tài khoản cũ (2 patch + git bundle), chưa dựng. Đọc `ma-dang-lam/DOC-TRUOC.md` |
 | `tai-lieu/danh-sach-sua-ma.md` | Danh sách việc cần sửa mã theo mockup đã duyệt, 12 nhóm. Đây là việc đang làm |
 | `tai-lieu/de-xuat-ban-dau.md` | Doc đề xuất ban đầu (12/12/2026). Nhiều chỗ đã cũ; chỗ nào khác với mockup, danh sách sửa mã hoặc file này thì theo ba thứ kia |
 | `chuong-trinh-co-san/khoa-10-ngay.json` | Dữ liệu chương trình có sẵn "Khoá 10 ngày" (đã nạp sẵn trong app, file `data/Seed.kt`) |
@@ -29,8 +49,8 @@ Mã app nằm ở thư mục gốc của kho (nhánh `main`), không nằm trong
 
 - Bản đã phát hành mới nhất: **VipassanaBell-0.1.10** (commit `68757ef` trên `main`, release `v0.1.10`), ký bằng khóa cố định. Anh đã cài thử.
 - Mockup hoàn chỉnh: anh đã duyệt (14:46 ngày 13/12/2026), kể cả các ý mới về Ngày -1, ngày bắt đầu khóa và Bắt đầu khóa thiền ngay. Ngày 14/12/2026 anh góp ý tiếp và mockup đã sửa theo (xem `tai-lieu/thay-doi-14-12-2026.md`). Anh dặn: khi anh bảo thì lấy các ý này làm logic mới để sửa mã, chưa làm trước.
-- **Việc đang làm:** sửa mã theo `tai-lieu/danh-sach-sua-ma.md`, bắt đầu từ phần dữ liệu (ngày bắt đầu khóa, loại Thiền chung). Phần mã đang sửa ở tài khoản cũ CHƯA được đẩy lên GitHub (lúc viết file này anh chưa cho phép đẩy nhánh `sua-theo-mockup`). Nếu nhánh `sua-theo-mockup` chưa có trên kho thì coi như làm lại từ `main`.
-- Thứ tự còn lại: sửa mã theo 12 nhóm, tách chữ ra hai ngôn ngữ (Việt và Anh), báo anh trước khi đẩy mã lên GitHub, dựng APK, kiểm tra, gửi anh.
+- **Việc đang làm:** anh đã duyệt mockup 64 màn và 17 thay đổi logic ngày 14/12; đã đối chiếu với mã 0.1.10. Chưa sửa mã theo các ý 14/12. Phần mã sửa dở ngày 13/12 nằm ở `ma-dang-lam/` (chưa có trên nhánh nào của kho).
+- Xem mục "Việc tiếp theo" ở đầu file.
 
 ## Quy tắc làm việc anh đã chốt
 
@@ -87,10 +107,10 @@ Chi tiết từng màn xem mockup và danh sách sửa mã. Các điểm chính:
 ## Các nhánh trên kho
 
 - `main`: mã app, bản 0.1.10.
-- `mockup-14-12-2026`: nhánh này, tách từ `ban-giao`, cập nhật mockup và tài liệu ngày 14/12/2026. Không đổi mã app.
+- `mockup-14-12-2026`: nhánh này, bản bàn giao mới nhất. Tách từ `ban-giao`; chỉ thêm thư mục `ban-giao/`, mã app giống `main`.
 - `ban-giao`: bản bàn giao ngày 13/12/2026.
 - `chup-man-hinh`: công cụ chụp màn hình app trên máy ảo. `anh-so-sanh`, `anh-bo-sung`: ảnh app 0.1.10 đã chụp.
-- `sua-theo-mockup`: nhánh dự kiến cho phần sửa mã theo mockup (có thể chưa tồn tại).
+- `sua-theo-mockup`: chưa có trên kho. Mã sửa dở nằm ở `ban-giao/ma-dang-lam/` của nhánh này.
 
 ## Những thứ chỉ có ở tài khoản cũ
 
