@@ -89,5 +89,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${{ steps.name.outputs.version }}" "${{ steps.name.outputs.file }}" \
+            --target "$GITHUB_SHA" \
             --title "Vipassana Bell ${{ steps.name.outputs.version }}" \
             --notes "Bản dựng tự động từ commit ${GITHUB_SHA::7}."
