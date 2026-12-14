@@ -15,9 +15,9 @@ File này để một phiên Claude khác (tài khoản khác) đọc rồi làm
 | Đường dẫn | Nội dung |
 |---|---|
 | `BAN-GIAO.md` | File này: tình trạng, việc dở, quy tắc anh đã chốt, cách dựng APK |
-| `mockup/index.html` | Bộ mockup hoàn chỉnh, sửa theo ý anh ngày 14/12/2026: 63 màn, có nút đổi Sáng/Tối. Mở bằng trình duyệt. Đây là chuẩn giao diện. So với bản 13/12: bỏ màn 40 (báo chuông lỡ) và 47 (thẻ khóa trong menu); thêm 12b, 19b, 19c, 19d, 20c |
+| `mockup/index.html` | Bộ mockup hoàn chỉnh, sửa theo ý anh ngày 14/12/2026: 64 màn, có nút đổi Sáng/Tối. Mở bằng trình duyệt. Đây là chuẩn giao diện. So với bản 13/12: bỏ màn 40 (báo chuông lỡ) và 47 (thẻ khóa trong menu); thêm 1a, 12b, 19b, 19c, 19d, 20c |
 | `mockup/gen.py`, `mockup/style.css` | Mã sinh ra `index.html`. Sửa mockup thì sửa ở đây rồi chạy lại `python3 gen.py` trong thư mục `mockup` |
-| `tai-lieu/thay-doi-14-12-2026.md` | 14 thay đổi logic anh chốt ngày 14/12/2026. Chỗ nào khác với danh sách sửa mã hay phần tóm tắt dưới đây thì theo file này |
+| `tai-lieu/thay-doi-14-12-2026.md` | 17 thay đổi logic anh chốt ngày 14/12/2026. Chỗ nào khác với danh sách sửa mã hay phần tóm tắt dưới đây thì theo file này |
 | `tai-lieu/danh-sach-sua-ma.md` | Danh sách việc cần sửa mã theo mockup đã duyệt, 12 nhóm. Đây là việc đang làm |
 | `tai-lieu/de-xuat-ban-dau.md` | Doc đề xuất ban đầu (12/12/2026). Nhiều chỗ đã cũ; chỗ nào khác với mockup, danh sách sửa mã hoặc file này thì theo ba thứ kia |
 | `chuong-trinh-co-san/khoa-10-ngay.json` | Dữ liệu chương trình có sẵn "Khoá 10 ngày" (đã nạp sẵn trong app, file `data/Seed.kt`) |
@@ -50,6 +50,7 @@ Mã app nằm ở thư mục gốc của kho (nhánh `main`), không nằm trong
 - Phong cách theo app Vipassana Meditation chính thức: nền trắng, tiêu đề navy, điểm nhấn vàng; có chế độ tối. Bánh xe Pháp, không dùng hoa sen. Font Roboto.
 - App có hai ngôn ngữ Tiếng Việt và English; chọn ngôn ngữ và Sáng/Tối ngay ở cuối menu ☰ (và trong Cài đặt).
 - Cài đặt (14/12): kiểu menu Android/Xiaomi, mỗi mục một dòng có biểu tượng, theo màu chung của app; Âm lượng chuông đầu tiên dạng thanh màu to; Phiên bản chỉ là chữ nhỏ cuối màn, không khung.
+- Hôm nay (14/12): không chuyển ngày theo lịch, chỉ hiện chương trình đang chạy (khóa thiền nếu có, không thì chương trình mặc định); đổi chương trình là Hôm nay đổi theo ngay. Chương trình nhiều ngày thì mũi tên ‹ › để xem ngày khác của chương trình; chương trình 1 ngày thì không có mũi tên.
 - Hôm nay (14/12): chỉ một cảnh báo chung khi máy chặn app chạy nền, kèm nút Sửa ngay; không báo chuông lỡ, không báo mất kết nối loa. Menu ☰ không có thẻ khóa đang chạy.
 
 ## Những điều về tính năng anh đã chốt (tóm tắt)
