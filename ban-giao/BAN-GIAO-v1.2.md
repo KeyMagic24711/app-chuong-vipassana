@@ -53,3 +53,4 @@ File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, l�
 - Mục "Hôm nay là ngày này" ở menu ngày chỉ hiện khi chương trình đang là Chế độ mặc định (anh chốt 15/12).
 - Bỏ M8a. M8: thanh thời gian chuông kết hợp là tổng cả bộ gồm khoảng lặng, không ghi đang ở phần mấy hay khoảng lặng (anh chốt 15/12).
 - Hướng dẫn quản trị tách riêng (anh chốt 15/12): mockup M3b, chỉ mở từ trong Quản trị; Hướng dẫn sử dụng (M3) bỏ các mục quản trị, mục "Màn hình chính và Ghim màn hình" thành "Ghim màn hình". Ghi vào Bước 10 của kế hoạch.
+- Thêm M3c: mục mẫu "Cài app làm màn hình chính" (cài và thôi dùng), đặt đầu Hướng dẫn quản trị; anh nói đây là phần quan trọng nhất.
