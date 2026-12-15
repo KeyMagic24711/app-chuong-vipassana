@@ -30,3 +30,11 @@ File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, l�
 **Không đổi:** dữ liệu, giao diện khác, mockup, release.
 
 **Việc tiếp theo:** Bước 2, vẽ mockup M1 đến M11 xin anh duyệt. Chạy thử workflow tạo bản thử có ghi chú tiếng Việt khi anh cho phép.
+
+## Lần 3, 15/12/2026: Bước 2, mockup M1 đến M11 (chờ anh duyệt)
+
+**Làm thêm:**
+- `ban-giao/mockup-v1.2/gen12.py`: sinh mockup bản 1.2, dùng lại hàm vẽ và `style.css` của bộ 60 màn (`ban-giao/mockup/` trên nhánh `mockup-14-12-2026`). Chạy: `python3 gen12.py <thư mục ban-giao/mockup của nhánh đó>`.
+- `ban-giao/mockup-v1.2/index.html`: 19 màn: M1 Quản trị, M2 Cài đặt, M3 và M3a Hướng dẫn sử dụng, M4 hộp "?", M5 đến M5b Tạo chương trình và Tùy chọn chương trình, M6 và M6a chương trình nhiều ngày, M7 đến M7b Hôm nay, M8 và M8a chuông kết hợp, M9 và M9a Lịch khóa thiền, M10 Menu, M11 Chưa lưu thay đổi.
+
+**Không đổi:** mã nguồn. Bước 3 trở đi chỉ làm màn nào anh đã duyệt.
