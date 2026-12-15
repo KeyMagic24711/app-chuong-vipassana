@@ -196,7 +196,7 @@ Em đã đối chiếu 23 việc với nhau và với mã nguồn hiện tại (
 | Q12 | Việc 22 nói dòng dưới tên ở Hôm nay chỉ hiện ngày. Nhưng việc 15 đến 17 (nhiều ngày) và Q7 cần hiện ngày thứ mấy, ví dụ "Ngày 3 · Vipassana" | Vẫn bỏ chữ "Chế độ mặc định", nhưng chương trình nhiều ngày thì thêm tên ngày: "Thứ Ba 15/12 · Ngày 3 · Vipassana". Chương trình một ngày chỉ hiện ngày tháng |
 | Q13 | Việc 21 cho nút "?" có link "Xem hướng dẫn đầy đủ". Nhưng Quản trị có công tắc ẩn Hướng dẫn sử dụng khỏi menu | Công tắc chỉ ẩn mục ở menu; link trong "?" vẫn mở được hướng dẫn |
 | Q14 | Việc 11 bỏ giới hạn 7 bản sao lưu. Không giới hạn thì lâu ngày có thể đầy bộ nhớ máy | Không giới hạn số bản (vì chỉ lưu khi có thay đổi), Quản trị hiện tổng dung lượng các bản để anh tự xóa khi cần |
-| Q15 | Việc 16 quay vòng ngày ở chế độ mặc định, nhưng chưa nói ngày nào là Ngày 1 | Hôm đặt chương trình làm mặc định là Ngày 1. Menu ngày có thêm "Hôm nay là ngày này" để đổi |
+| Q15 | Việc 16 quay vòng ngày ở chế độ mặc định, nhưng chưa nói ngày nào là Ngày 1 | Hôm đặt chương trình làm mặc định là Ngày 1. Menu ngày có thêm "Hôm nay là ngày này" để đổi; mục này chỉ hiện khi chương trình đang là Chế độ mặc định (anh chốt 15/12) |
 
 ### Đã có cách xử lý (không cần hỏi)
 
@@ -227,7 +227,7 @@ Vẽ cùng kiểu với mockup 60 màn trên nhánh ban-giao. Mỗi mockup ghi s
 | M3 | Trang hướng dẫn | Mục lục, một mục mẫu: mở đầu, bước đánh số, ví dụ, lưu ý, ảnh | 9 |
 | M4 | Hộp "?" mới | Đoạn văn, gạch đầu dòng thụt lề treo, link "Xem hướng dẫn đầy đủ" | 3 |
 | M5 | Tạo chương trình | 2 công tắc, ô "Dùng cho khóa thiền", ô "Đánh số ngày tự động" | 6 |
-| M6 | Chi tiết chương trình nhiều ngày | Danh sách ngày, menu ngày (Thêm nhãn / Đổi nhãn / Xóa nhãn / Đổi tên ngày / Hôm nay là ngày này) | 6 |
+| M6 | Chi tiết chương trình nhiều ngày | Danh sách ngày, menu ngày (Thêm nhãn / Đổi nhãn / Xóa nhãn / Đổi tên ngày / Hôm nay là ngày này, mục cuối chỉ hiện khi là Chế độ mặc định) | 6 |
 | M7 | Hôm nay | Dòng dưới tên chỉ ngày (một ngày) và có tên ngày (nhiều ngày), "Ngày cuối" | 1, 6 |
 | M8 | Màn chuông đang kêu | Thanh thời gian cả bộ, đang ở khoảng lặng, đếm ngược | 7 |
 | M9 | Lịch khóa thiền | Không thẻ, dòng "Khóa đã qua (3) ▾" đóng và mở | 8 |
