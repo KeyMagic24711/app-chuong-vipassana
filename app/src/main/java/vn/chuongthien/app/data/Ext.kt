@@ -110,6 +110,38 @@ object Timeline {
     data class Result(val segs: List<Seg>, val overlapPart: Int?) {
         val startMs get() = segs.firstOrNull()?.startMs ?: 0L
         val endMs get() = segs.lastOrNull()?.let { it.startMs + it.durMs } ?: 0L
+        /** Cả bộ như một file âm thanh (bản 1.2, việc 19). */
+        fun whole() = Whole(segs.map { it.startMs - startMs }, segs.map { it.durMs })
+    }
+
+    /**
+     * Chuông kết hợp coi như một file: [rel] là chỗ bắt đầu từng bài tính từ đầu bộ, [dur] là độ dài từng bài (mili giây).
+     * Tổng thời gian gồm cả các khoảng lặng giữa các phần.
+     */
+    data class Whole(val rel: List<Long>, val dur: List<Long>) {
+        val total: Long get() = if (rel.isEmpty()) 0L else rel.last() + dur.last()
+
+        /** Tua tới [x]: phát bài [index] từ [offset]; rơi vào khoảng lặng thì [offset] = null, chờ [waitMs] rồi phát bài [index]. */
+        data class Seek(val index: Int, val offset: Long?, val waitMs: Long)
+
+        /** Chỗ tua tới; null khi [x] đã qua hết bộ. */
+        fun seek(x: Long): Seek? {
+            val t = x.coerceAtLeast(0)
+            for (i in rel.indices) {
+                if (t < rel[i]) return Seek(i, null, rel[i] - t)
+                if (t < rel[i] + dur[i]) return Seek(i, t - rel[i], 0)
+            }
+            return null
+        }
+
+        /** Đang ở đâu trong cả bộ: đang phát bài [index] được [playedMs], hoặc ([playedMs] = null) còn [waitLeftMs] nữa mới tới bài [index]. */
+        fun position(index: Int, playedMs: Long?, waitLeftMs: Long): Long {
+            if (rel.isEmpty()) return 0
+            val i = index.coerceIn(0, rel.lastIndex)
+            if (playedMs != null) return rel[i] + playedMs.coerceIn(0, dur[i])
+            val prevEnd = (if (i > 0) rel[i - 1] + dur[i - 1] else 0L).coerceAtMost(rel[i])
+            return (rel[i] - waitLeftMs.coerceAtLeast(0)).coerceIn(prevEnd, rel[i])
+        }
     }
 
     /**

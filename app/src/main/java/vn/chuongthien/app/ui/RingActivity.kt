@@ -119,9 +119,10 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit, progress: () -> 
                         Text(Lang.clock(p.second.toLong()), fontSize = 14.sp, color = pal.ink2)
                     }
                 } else if (st != null && st.quick.isEmpty()) {
+                    // Chuông kết hợp: progress() tính cả bộ gồm khoảng lặng (bản 1.2), nên còn lại = tổng trừ chỗ đang phát.
                     val left = when {
-                        st.autoOffAt > tick -> st.autoOffAt - tick
                         p != null && p.second > 0 -> (p.second - p.first).toLong()
+                        st.autoOffAt > tick -> st.autoOffAt - tick
                         else -> null
                     }
                     val played = when {

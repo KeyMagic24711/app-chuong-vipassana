@@ -150,14 +150,23 @@ class RingService : Service() {
 
         @Volatile private var current: RingService? = null
 
-        /** Vị trí và độ dài (mili giây) của bài đang phát; null khi không phát. Gọi trên luồng chính. */
-        fun progress(): Pair<Int, Int>? = current?.player?.let { p ->
-            try { p.currentPosition to p.duration } catch (_: IllegalStateException) { null }
+        /**
+         * Vị trí và độ dài (mili giây); null khi không phát. Chuông kết hợp: tính cả bộ như một file, gồm khoảng lặng
+         * (bản 1.2, việc 19). Gọi trên luồng chính.
+         */
+        fun progress(): Pair<Int, Int>? {
+            val s = current ?: return null
+            s.wholeProgress()?.let { return it }
+            return s.player?.let { p ->
+                try { p.currentPosition to p.duration } catch (_: IllegalStateException) { null }
+            }
         }
 
-        /** Tua bài đang phát tới [ms] (thanh tua của chương trình Thiền chung). */
+        /** Tua tới [ms] (thanh thời gian khi phát). Chuông kết hợp: [ms] tính trên cả bộ, chỉ đổi lần kêu này. */
         fun seekTo(ms: Int) {
-            current?.player?.let { p -> try { p.seekTo(ms) } catch (_: IllegalStateException) {} }
+            val s = current ?: return
+            if (s.whole != null) { s.seekWhole(ms.toLong()); return }
+            s.player?.let { p -> try { p.seekTo(ms) } catch (_: IllegalStateException) {} }
         }
 
         fun musicDir(ctx: Context): File = File(ctx.dps().filesDir, "nhac").apply { mkdirs() }
@@ -190,6 +199,52 @@ class RingService : Service() {
     private var waitingUntil = 0L
     private var autoOffAt = 0L
     private var groupSit = false
+
+    /** Chuông kết hợp: cả bộ như một file; null với chuông một bài, phát thử, chạy thử nhanh. */
+    private var whole: Timeline.Whole? = null
+
+    /** Tua làm cả bộ dời đi bấy nhiêu mili giây (chỉ lần kêu này): giờ phát thật của mỗi bài là [Item.at] + [shift]. */
+    private var shift = 0L
+
+    private fun wholeProgress(): Pair<Int, Int>? {
+        val w = whole ?: return null
+        if (queue.isEmpty()) return null
+        val i = pos.coerceIn(0, queue.lastIndex)
+        val p = player
+        val played = if (p != null && waitingUntil == 0L) {
+            try { p.currentPosition.toLong() } catch (_: IllegalStateException) { 0L }
+        } else null
+        val waitLeft = if (played == null) queue[i].at + shift - System.currentTimeMillis() else 0L
+        return w.position(i, played, waitLeft).toInt() to w.total.toInt()
+    }
+
+    /** Tua chuông kết hợp tới [x] mili giây tính từ đầu bộ: phát đúng chỗ đó, rơi vào khoảng lặng thì chờ tới phần sau. */
+    private fun seekWhole(x: Long) {
+        val w = whole ?: return
+        if (!active || queue.size != w.rel.size) return
+        // Kéo tới cuối thanh: phát giây cuối cùng chứ không dừng ngay.
+        val sk = w.seek(x.coerceIn(0, (w.total - 1000).coerceAtLeast(0))) ?: return
+        val now = System.currentTimeMillis()
+        handler.removeCallbacksAndMessages(null)
+        stopSilence()
+        player?.let {
+            try { it.stop() } catch (_: Exception) {}
+            it.release()
+        }
+        player = null
+        val item = queue[sk.index]
+        shift = (if (sk.offset != null) now - sk.offset else now + sk.waitMs) - item.at
+        pos = sk.index
+        // Tua lùi thì chuông kêu lâu hơn: giữ máy thức tới hết bộ.
+        holdAwake(w.total - (sk.offset?.let { w.rel[sk.index] + it } ?: (w.rel[sk.index] - sk.waitMs)))
+        if (sk.offset != null) {
+            waitingUntil = 0
+            play(item.uri, fallbackAllowed = item.fallback, startAt = sk.offset.toInt())
+        } else {
+            playCurrent()
+        }
+        publish()
+    }
     private val savedVolumes = mutableMapOf<Int, Int>()
     private var focusRequest: AudioFocusRequest? = null
 
@@ -300,7 +355,7 @@ class RingService : Service() {
         val s = ++session
         scope.launch {
             val db = AppDb.get(this@RingService)
-            data class Load(val name: String?, val items: List<Item>, val missing: Boolean, val endAt: Long, val groupSit: Boolean = false)
+            data class Load(val name: String?, val items: List<Item>, val missing: Boolean, val endAt: Long, val groupSit: Boolean = false, val whole: Timeline.Whole? = null)
             val load = withContext(Dispatchers.IO) {
                 val ringtones = db.ringtones().all().associateBy { it.id }
                 val dur: (Long) -> Long = { ringtones[it]?.durationMs ?: 0L }
@@ -326,7 +381,7 @@ class RingService : Service() {
                     if (r == null) missing = true
                     Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), at = dayStart + seg.startMs, fallback = r != null)
                 }
-                Load(bell.name, items, missing, dayStart + tl.endMs, sit)
+                Load(bell.name, items, missing, dayStart + tl.endMs, sit, tl.whole())
             }
             if (s != session) return@launch
             if (load.name == null) {
@@ -337,6 +392,7 @@ class RingService : Service() {
             begin(load.name, at, preview = false, title = title, holdMs = load.endAt - System.currentTimeMillis())
             autoOffAt = load.endAt
             groupSit = load.groupSit
+            whole = load.whole
             val late = System.currentTimeMillis() - at
             if (late > 2 * 60_000L) details += tr("Kêu trễ ${late / 60_000} phút", "Rang ${late / 60_000} min late")
             if (load.missing) details += tr("Nhạc chuông đã bị xóa, đã phát 1 tiếng chuông thay vào", "The sound was deleted; 1 bell strike played instead")
@@ -393,9 +449,9 @@ class RingService : Service() {
     /** Phát bài thứ [pos] của hàng chờ; còn sớm thì im lặng chờ tới giờ. */
     private fun playCurrent() {
         val item = queue.getOrNull(pos) ?: run { finish(if (preview) "preview" else if (playedAny) "played" else "failed"); return }
-        val wait = item.at - System.currentTimeMillis()
+        val wait = item.at + shift - System.currentTimeMillis()
         if (item.at > 0 && wait > 1500) {
-            waitingUntil = item.at
+            waitingUntil = item.at + shift
             publish()
             val mySession = session
             handler.postDelayed({ if (session == mySession && active) { waitingUntil = 0; playCurrent() } }, wait)
@@ -434,9 +490,16 @@ class RingService : Service() {
         playedAny = false
         autoOffAt = 0
         groupSit = false
+        whole = null
+        shift = 0
         waitingUntil = 0
         quickTotal = 0
         details.clear()
+        holdAwake(holdMs)
+    }
+
+    /** Giữ máy thức thêm [holdMs] (cộng 15 phút dự phòng, từ 1 đến 6 giờ), thay cho lần giữ trước. */
+    private fun holdAwake(holdMs: Long) {
         val hold = (holdMs + 15 * 60_000L).coerceIn(60 * 60_000L, 6 * 3600_000L)
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = getSystemService(PowerManager::class.java)
@@ -637,9 +700,10 @@ class RingService : Service() {
             // Khớp đúng đầu câu tiếng Anh ("Lost …", "Bluetooth or wired …"); trước đây so với chữ khác nên bản tiếng Anh không hiện cảnh báo.
             warning = details.lastOrNull { it.startsWith(tr("Mất kết nối", "Lost ")) || it.startsWith(tr("Chưa nối", "Bluetooth or wired audio not")) },
             plan = planTitle,
-            track = queue.getOrNull(pos)?.name.orEmpty(),
+            // Chuông kết hợp: dòng nhỏ là tên chuông, không đổi theo phần (mockup M8).
+            track = if (whole != null) bellName else queue.getOrNull(pos)?.name.orEmpty(),
             startedAt = startedAt,
-            autoOffAt = autoOffAt,
+            autoOffAt = if (autoOffAt > 0) autoOffAt + shift else 0,
             waitingUntil = waitingUntil,
             quick = if (quickTotal > 0) "${pos + 1}/$quickTotal" else "",
             groupSit = groupSit,

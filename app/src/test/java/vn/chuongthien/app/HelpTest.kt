@@ -14,6 +14,10 @@ import vn.chuongthien.app.ui.BackupScreen
 import vn.chuongthien.app.ui.ChuongTheme
 import vn.chuongthien.app.ui.ProgramsScreen
 import vn.chuongthien.app.ui.SettingsScreen
+import vn.chuongthien.app.ui.courseHelp
+import vn.chuongthien.app.ui.numberedHelp
+import vn.chuongthien.app.ui.protectHelp
+import vn.chuongthien.app.ui.seekHelp
 
 /** Nút ?: lời giải thích ẩn sau nút, chạm thì hiện hộp thoại, Đã hiểu để đóng (chữ đã duyệt ở bản 1.2 Bước 3). */
 @RunWith(AndroidJUnit4::class)
@@ -78,5 +82,18 @@ class HelpTest {
         // Dòng giải thích nhỏ dưới Tự sao lưu mỗi ngày đã bỏ (đã có nút ?)
         rule.runOnIdle { screen.intValue = 1 }
         rule.onAllNodesWithText("chỉ lưu bản mới khi dữ liệu có thay đổi", substring = true).assertCountEquals(0)
+    }
+
+    /** Lời "?" của 4 công tắc chương trình (anh duyệt 15/12): chia dòng, có gạch đầu dòng, không dòng nào quá dài. */
+    @Test fun switchHelpIsSplitIntoShortLinesWithBullets() {
+        for (lang in listOf(Lang.VI, Lang.EN)) {
+            Lang.set(ApplicationProvider.getApplicationContext(), lang)
+            for (h in listOf(courseHelp(), numberedHelp(), protectHelp(), seekHelp())) {
+                val lines = h.split("\n")
+                org.junit.Assert.assertTrue(h, lines.size >= 3)
+                org.junit.Assert.assertTrue(h, lines.any { it.startsWith("- ") })
+                org.junit.Assert.assertTrue(h, lines.all { it.length <= 120 })
+            }
+        }
     }
 }
