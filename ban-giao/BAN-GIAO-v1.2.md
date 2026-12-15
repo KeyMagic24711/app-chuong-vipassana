@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 16)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 17)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -17,15 +17,23 @@
 - Bước 7 (Lần 13): chuông kết hợp tính cả bộ như một file (M8). Kiểm thử xanh cả 2 job (commit `bea17ce`).
 - Bước 8 (Lần 14): Lịch khóa thiền một danh sách, dòng "Khóa đã qua (n)" (M9, M9a). Lần đẩy đầu (`dfcc1da`) không dựng được (lỗi biên dịch ở hộp xóa trong màn sửa lịch), đã sửa ở `13bd4d3`; Kiểm thử xanh cả 2 job.
 - Bản thử `v1.2-thu2` (Lần 15, pre-release) có Bước 6 đến 8, đã có APK.
-- Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): đang chờ Kiểm thử.
+- Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
-**Kiểm thử:** lần xanh gần nhất là commit `13bd4d3` (Bước 8). `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
+**Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Xem Kiểm thử của Lần 16.
-2. Bước 9 đến Bước 12 trong `KE-HOACH-v1.2.md` (Bước 9: soạn lời Hướng dẫn sử dụng xin anh duyệt trước khi làm mã).
+1. Bước 9 (làm mã): lời đã được anh duyệt, nằm ở `ban-giao/huong-dan/huong-dan-su-dung-v1.2.md` (10 mục). Dùng nguyên văn, không tự đổi chữ.
+   - Màn Hướng dẫn sử dụng: mục lục, ô tìm, chữ đậm, danh sách số và gạch đầu dòng, hộp lưu ý (dòng bắt đầu "> "), ví dụ in nghiêng, chỗ "Ảnh: …" để trống chờ Bước 11 (mockup M3).
+   - Cài đặt có dòng "Trợ giúp › Hướng dẫn sử dụng".
+   - Quản trị có công tắc "Hiện Hướng dẫn sử dụng ở menu" (mặc định tắt, chữ phụ "Tắt thì mục này chỉ còn trong Cài đặt"); khóa mới trong Prefs phải có trong exportMap/importMap; bật thì menu ☰ có mục Hướng dẫn sử dụng.
+   - Hộp "?" có link "Xem hướng dẫn đầy đủ ›" mở đúng mục.
+   - Sửa câu bỏ ghim ở 2 chỗ: "?" của Ghim màn hình trong Cài đặt và bước 3 của màn Ghim, dùng đúng câu mục 9 của hướng dẫn: "Bỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim." Anh đã đồng ý.
+   - Chữ mờ dưới "Chương trình chuông" (CT-2 trong `thong-bao-va-ghi-chu-v1.2.txt`) giữ nguyên.
+   - Mỗi phần thêm test; hỏi anh trước khi đẩy.
+2. Bước 10: chế độ màn hình chính và trang Hướng dẫn quản trị. Lời đã được anh duyệt ở `ban-giao/huong-dan/huong-dan-quan-tri-v1.2.md`; phần "GHI CHÚ CHO AI LẬP TRÌNH" cuối file là việc cần làm (thẻ `<details>` bấm để mở, tự mở thẻ đúng hãng theo Build.MANUFACTURER/Build.BRAND, đối chiếu tên nút, kiểm tra RoleManager ROLE_HOME / ACTION_HOME_SETTINGS rồi báo anh). Anh dặn: trước khi sửa mã Bước 10, gửi anh danh sách ngắn sẽ đổi gì, file nào, chờ duyệt. Chữ hướng dẫn không khớp app thì báo anh, không tự sửa. Việc 3 đã trả lời anh: "Tạm tắt chuông" nằm ở menu ☰, mục 7 ghi đúng; menu ⋮ ở Hôm nay là "Tùy chọn hôm nay".
+3. Bước 11 (ảnh cho hướng dẫn), Bước 12 (dựng APK 1.2, release v1.2 Latest).
 
-**Đang chờ anh:** nút xóa từng bản tự sao lưu (Quản trị › Sao lưu) cần mockup màn danh sách bản sao lưu trước; lời "?" của Tự sao lưu mỗi ngày đã nói tới việc xóa này.
+**Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
 
 **Ghi chú kỹ thuật cho AI sau:**
 - Máy làm việc của AI thường không có Android SDK: chỉ kiểm tra được bằng workflow "Kiểm thử" (tự chạy khi đẩy lên nhánh khác `main`).
@@ -218,3 +226,16 @@ Anh nói: nhập mật khẩu một lần thì 10 phút không hỏi lại phả
 **Test mới:** `RememberPasswordTest` (mặc định tắt; tắt thì vừa nhập đúng vẫn hỏi lại; bật thì không hỏi lại; đi theo sao lưu; công tắc dưới Bật Mật khẩu, xám khi tắt Bật Mật khẩu), `HelpTest.rememberPasswordHelp`. `HelpTest` đếm thêm 1 nút ? ở Quản trị.
 
 **Không đổi:** dữ liệu CSDL, release, workflow.
+
+## Lần 17, 15/12/2026: lời hai trang hướng dẫn anh đã duyệt (chưa có mã Bước 9)
+
+Anh sắp hết hạn mức, dặn đẩy ngay để AI khác tiếp quản được.
+
+**Sửa:** mục "Đang ở đâu": ghi lần xanh của `b7f4990` và 3 test lỗi ngẫu nhiên, viết lại "Việc tiếp theo" cho Bước 9, 10.
+
+**Làm thêm:** thư mục `ban-giao/huong-dan/`:
+- `huong-dan-su-dung-v1.2.md`: lời Hướng dẫn sử dụng 10 mục, anh duyệt 15/12.
+- `huong-dan-quan-tri-v1.2.md`: lời Hướng dẫn quản trị 9 mục, bản anh tự sửa và duyệt 15/12, cuối file có ghi chú việc lập trình.
+- `dan-trang-chi-chu-v1.2.txt`, `thong-bao-va-ghi-chu-v1.2.txt`: bản trích chữ trong app để anh soát.
+
+**Không đổi:** mã nguồn, test, workflow, mockup, release.

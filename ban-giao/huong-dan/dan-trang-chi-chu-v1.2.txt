@@ -1,0 +1,644 @@
+VIPASSANA BELL 1.2 · DÀN TRANG CHỈ CÓ CHỮ
+Lấy từ mã nhánh ban-1.2 (b7f4990), 15/12/2026. Chưa gồm trang Hướng dẫn sử dụng (đang làm).
+
+CÁCH ĐỌC
+Mỗi màn ghi từ trên xuống dưới. Dòng bắt đầu bằng "↳" là lời giải thích gắn với dòng ngay trên:
+  ↳ (?)        chỉ hiện khi chạm nút ? cạnh dòng đó
+  ↳ mờ:        chữ nhỏ màu nhạt, luôn hiện
+  ↳ ô mờ:      chữ mờ trong ô nhập, mất khi gõ
+  ↳ đỏ:        chữ đỏ báo sai, chỉ hiện khi nhập sai
+  ↳ xanh:      chữ xanh báo đã xong
+  ↳ mật khẩu:  câu lý do trong hộp hỏi mật khẩu
+[KHUNG BE] = khung thông báo nền be.  [KHUNG ĐỎ] = khung cảnh báo nền hồng.
+[HỘP] = hộp hiện giữa màn khi bấm một việc.  [BÁO CUỐI MÀN] = dòng báo có nút Hoàn tác.
+{...} = chỗ app tự điền. Mã ở đầu dòng (HN-1...) để anh ghi góp ý cho nhanh.
+
+==================================================================
+MENU ☰
+==================================================================
+Vipassana Bell (bánh xe Pháp)
+  Hôm nay
+  Tạm tắt chuông            (chỉ hiện khi Quản trị bật)
+  Lịch khóa thiền
+  Chương trình chuông
+  ────
+  Cài đặt
+(cuối menu)
+  Ngôn ngữ         ↳ mờ: tiêu đề nhỏ
+  [Tiếng Việt | English]
+  Giao diện        ↳ mờ: tiêu đề nhỏ
+  [Theo máy | Sáng | Tối]
+
+==================================================================
+1. HÔM NAY
+==================================================================
+THANH TRÊN: [☰]   ◀  {15/12 · Ngày 3}  ▶   [⋮]
+  (mũi tên ◀ ▶ chỉ có khi chương trình nhiều ngày)
+  HN-1 ↳ mờ (dưới tiêu đề): tên chương trình; khi xem ngày khác:
+        "Đang xem · hôm nay là {Ngày 3}" / "Đang xem {Ngày 5} · hôm nay là {Ngày 3}"
+  HN-2 ↳ chữ vàng nhỏ, khi hôm nay khác lịch gốc:
+        "● Đã sửa riêng hôm nay" / "● Lịch gốc đã bị xóa" / "● Ngày này không còn trong lịch gốc"
+  Menu ⋮ "Tùy chọn hôm nay":
+    Cập nhật ngày này vào lịch gốc
+    Khôi phục ngày này theo lịch gốc
+    Mở lịch gốc
+    Sửa chuông hôm nay hoạt động thế nào?
+      HN-14 ↳ mở hộp giải thích "Sửa chuông ở Hôm nay" (như nút ?):
+        Thêm, sửa, tắt, xóa chuông ở màn Hôm nay chỉ đổi hôm nay. Lịch gốc giữ nguyên.
+        - Đang có khóa thiền: thay đổi nằm trong bản riêng của khóa đó.
+        - Đang chạy Chế độ mặc định: qua 0 giờ, ngày mai chạy lại theo lịch gốc.
+        Hôm nay khác lịch gốc thì dưới tiêu đề hiện "Đã sửa riêng hôm nay".
+        - Giữ lâu dài: ⋮ › Cập nhật ngày này vào lịch gốc.
+        - Bỏ thay đổi: ⋮ › Khôi phục ngày này theo lịch gốc.
+        Cả hai việc đều ghi vào Lịch sử. Lịch gốc đã bị xóa hoặc không còn ngày này thì không cập nhật được.
+
+THÂN MÀN (chỉ hiện khung nào đúng lúc):
+  HN-3 [KHUNG BE] khi xem ngày khác: "Đang xem {Ngày 5}. Chuông vẫn kêu theo {Ngày 3} hôm nay."  [Về hôm nay]
+  HN-4 [KHUNG ĐỎ] khi máy hạn chế app: "Điện thoại đang hạn chế app. Chuông có thể kêu trễ hoặc không kêu."  [Sửa ngay]
+  HN-5 [KHUNG BE] khi đang tạm tắt: "Đang tạm tắt chuông đến {giờ}"  [Bật lại]
+        ↳ mật khẩu: "Bật lại chuông cần mật khẩu quản trị."
+  Nút [▸ Bắt đầu khóa thiền]   (khi không có khóa đang chạy)
+  HN-6 [KHUNG BE] khi sắp có khóa: "{Khóa 10 ngày} khai giảng {ngày mai, 20/12}. Chuông đầu tiên {giờ}. Đến ngày, app tự chuyển sang chương trình của khóa, không cần bấm gì."
+        (có Ngày -1: "{Khóa} bắt đầu {ngày} (Ngày -1, trước ngày khai giảng). ...")
+  HN-7 [KHUNG BE] ngày cuối khóa: "Hôm nay là ngày cuối. Khóa kết thúc sau chuông {giờ} {tên}. Từ sáng mai {ngày} app chạy {Ngày thường}."
+        (không có mặc định: "... Từ sáng mai chưa có Chế độ mặc định nên không chuông nào kêu.")
+  Thẻ chuông kế tiếp: "Kế tiếp {05:00} · {Dậy}"
+        HN-8 ↳ mờ: "còn {35 phút}"   và dòng dưới   ↳ mờ: "🔈 Ra {Loa điện thoại}"
+  Danh sách thẻ chuông, mỗi thẻ: {05:00}  {Dậy}  [công tắc]
+        HN-9 ↳ mờ: "♪ {1 tiếng chuông}" (+ " · đang tắt" / " · đã qua giờ")
+        Chạm: mở Sửa chuông. Giữ lâu: menu Sửa / Nhân bản / Xóa
+  HN-12 ↳ mờ cuối danh sách: "Sau đó: Chế độ mặc định · {tên}"
+  HN-13 ↳ mờ (ngày cuối khóa): "Hết khóa · sáng mai bắt đầu {tên}"
+  Khi không có chuông nào:
+        (chuông xám) "Hôm nay không có chuông nào"
+        HN-10 ↳ mờ: "Không có khóa thiền nào đang chạy và chưa chọn Chế độ mặc định."
+        [Chọn Chế độ mặc định]  [Thêm lịch khóa thiền]
+  HN-11 ↳ mờ (ngày trống): "Ngày này chưa có chuông nào. Bấm nút + để thêm chuông."
+NÚT TRÒN VÀNG [+] Thêm chuông (góc dưới)
+
+HỘP:
+  HN-15 "Cập nhật ngày này vào lịch gốc?"  [Cập nhật] [Hủy]
+        ↳ mờ: "Toàn bộ chuông của hôm nay (kể cả chuông đang tắt) sẽ thay cho các chuông của {Ngày 3} trong {Khóa 10 ngày}. Các ngày khác không đổi."
+        ↳ mờ (nếu là khóa thiền): "Các khóa sau dùng chương trình này cũng đổi theo."
+        ↳ mật khẩu: "Cập nhật vào lịch gốc cần mật khẩu quản trị."
+  HN-16 "Khôi phục ngày này theo lịch gốc?"  [Khôi phục] [Hủy]
+        ↳ mờ: "Bỏ mọi thay đổi chuông của hôm nay; chuông chạy lại đúng như {Ngày 3} của {Khóa 10 ngày}."
+        ↳ mật khẩu: "Sửa chuông của hôm nay cần mật khẩu quản trị."
+  HN-17 "Xóa chuông {05:00 Dậy}?"  [Xóa chuông] [Quay lại]
+        ↳ mờ: "Chỉ xóa trong khóa đang chạy. Lịch gốc giữ nguyên." / "Chỉ xóa cho hôm nay. Lịch gốc giữ nguyên."
+  HN-18 [BÁO CUỐI MÀN] "Đã xóa chuông {05:00}"  [Hoàn tác]
+
+==================================================================
+2. THÊM / SỬA CHUÔNG  (tiêu đề: Thêm chuông / Sửa chuông / Nhân bản chuông)
+==================================================================
+THANH TRÊN: [←] Sửa chuông  [🏠]  [⋮ Thêm thao tác: Nhân bản]
+  SC-2 [KHUNG BE] khi mở từ Hôm nay:
+        "Chỉ đổi trong khóa đang chạy, {Ngày 3}. Lịch gốc {Khóa 10 ngày} giữ nguyên."
+        hoặc "Chỉ đổi cho hôm nay ({15/12}). Lịch gốc {Ngày thường} giữ nguyên."
+  Khung giờ:
+        SC-1 ↳ mờ: "{Ngày 3 · Khóa 10 ngày}"
+        Ô giờ {05:30} (bấm hiện bàn phím số)
+        SC-3 ↳ mờ khi đang gõ: "Gõ giờ rồi bấm Xong"
+        SC-4 ↳ đỏ: "Gõ giờ dạng 0530 hoặc 530 (05:30), giờ 00–23, phút 00–59." / "Giờ {..} không hợp lệ, vẫn giữ {05:30}."
+        [Phát thử chuông này] / [Dừng phát thử]
+  Tên chuông [ô]
+        SC-5 ↳ ô mờ: "Để trống: Chuông {05:30}"
+  Nhạc chuông [{1 tiếng chuông} ›]   (mở "Chọn nhạc chuông")
+  Cài đặt mở rộng  [Mở ▾ / Thu gọn ▴]
+    Kiểu nhạc chuông: [1 bài | Kết hợp nhạc chuông | Nhạc chuông đổi theo ngày]
+    Giờ phát: [Phát lúc giờ chuông | Kết thúc lúc giờ chuông]
+    Hôm nay sẽ phát: (dòng thời gian)
+        SC-11 ↳ mờ: "{05:00 – 05:02} im lặng chờ", "xong đúng {05:20}"
+    Các phần, phát theo thứ tự:
+      Thẻ "Phần 1" [Một bài | Nhiều bài | Đổi theo ngày]  [xóa phần]
+        Cách nối: Phát lúc giờ chuông / Kết thúc lúc giờ chuông / Nối ngay sau phần trước / Phát lúc… / Kết thúc lúc…
+        Danh sách bài; [+ Thêm bài nối tiếp]; mỗi ngày: "{2} bài nối tiếp · {3 phút}"
+      [+ Thêm phần]
+    Khi đổi theo ngày: Ngày 1, Ngày 2...  [+ Thêm ngày]
+        SC-9 "Hôm nay phát Ngày {2} / {4}"  [Đổi]
+             ↳ mờ: "Qua 0h tự lên ngày kế tiếp, chỉ khi hôm đó chuông đã kêu. Hết danh sách thì quay lại Ngày 1."
+        Hộp "Đổi mục hôm nay": chọn ngày
+             SC-10 ↳ mờ: "Những ngày sau đi tiếp từ mục này."
+  SC-6 ↳ đỏ: "Phần {2} chồng giờ với phần trước. Sửa giờ của phần {2} rồi mới lưu được."
+  SC-7 ↳ đỏ: "Ngày này đã có chuông {05:30} {tên}. Đổi giờ khác để hai chuông không trùng phút."
+  SC-8 ↳ đỏ: "Có phần hoặc ngày chưa chọn bài nào."
+  [Lưu]
+  [Xóa chuông] (nút đỏ, chỉ khi sửa)
+
+HỘP:
+  SC-12 "Chưa lưu thay đổi"  [Lưu] [Hủy]
+        ↳ mờ: "Chọn Lưu hoặc Hủy, app về màn Hôm nay ngay."
+  SC-13 "Xóa chuông {05:30 Thiền}?"  [Xóa] [Không xóa]
+        ↳ "Chuông này sẽ không kêu nữa."
+  SC-14 ↳ mật khẩu: "Chương trình này bật Bảo vệ bằng mật khẩu, sửa chuông cần mật khẩu quản trị." / "Sửa chuông của hôm nay cần mật khẩu quản trị."
+
+==================================================================
+3. TẠM TẮT CHUÔNG  (bảng kéo lên, mở từ menu ☰)
+==================================================================
+Tạm tắt chuông
+  TT-1 ↳ mờ: "Không chuông nào kêu trong lúc tạm tắt. Hết giờ thì tự bật lại."
+  ○ 1 giờ                 ↳ mờ: "Bỏ {05:00 Dậy} và {05:20 Thiền}" / "Không có chuông nào trong lúc này"
+  ○ Đến {11:00}           ↳ mờ: "Bỏ {5} chuông, từ {giờ} đến {giờ}"
+  ○ Hết hôm nay           ↳ mờ: "Bật lại {04:00} sáng mai"  + dòng bỏ chuông như trên
+  ○ Chọn giờ…             (hộp "Tạm tắt đến" [Chọn])
+  TT-2 ↳ mờ (khi có khóa): "Khóa đang chạy nên cần xác nhận lần 2."
+  [Hủy] [Tạm tắt]
+HỘP:
+  TT-5 "Tạm tắt chuông khi đang có khóa thiền?"  XÁC NHẬN LẦN 2  [Tạm tắt] [Quay lại]
+        ↳ mờ: "Hết giờ thì chuông tự bật lại."
+  TT-6 ↳ mật khẩu: "Tạm tắt chuông cần mật khẩu quản trị."
+
+==================================================================
+4. LỊCH KHÓA THIỀN
+==================================================================
+THANH TRÊN: [☰] Lịch khóa thiền [🏠]
+Đang diễn ra
+  Thẻ khóa: {Khóa 10 ngày}
+        LK-1 ↳ mờ: "{12/12/2026} → {23/12/2026} · đang ở {Ngày 3}"
+        [Đổi ngày đang ở]  [Dừng khóa]
+        LK-2 ↳ mờ: "Sau đó: Chế độ mặc định · {tên}" / "Sau đó: chưa chọn Chế độ mặc định, không chuông nào kêu"
+LK-3 ↳ mờ (khi chưa có lịch): "Chưa có lịch khóa thiền nào. Bấm Thêm lịch mới để chọn khóa thiền và ngày khai giảng."
+Tháng {12}/{2026}
+  Mỗi khóa: {Khóa 10 ngày}   [sửa] [xóa]
+        LK-4 ↳ mờ: "{20/12} → {31/12} · {12} ngày" (+ " · đã dừng sớm")
+Khóa đã qua ({2})  [Mở ra / Thu gọn]
+  LK-5 ↳ mờ: "Khóa đã qua quá 6 tháng tự xóa khỏi lịch."
+[+ Thêm lịch mới] (nút dưới)
+
+HỘP:
+  LK-6 "Xóa lịch {Khóa 10 ngày} {20/12}?"  [Xóa lịch] [Không xóa]
+        ↳ mờ: "Khóa đã qua này sẽ bị xóa khỏi lịch." / "Khóa này sẽ không chạy vào những ngày đó nữa."
+        ↳ mật khẩu: "Xóa lịch khóa thiền cần mật khẩu quản trị."
+  LK-7 [BÁO CUỐI MÀN] "Đã xóa lịch {tên}"  [Hoàn tác]
+  LK-8 "Đổi ngày đang ở"  [Đổi sang Ngày {5}] [Hủy]
+        dòng đầu: "{Khóa} · hôm nay {15/12} đang là Ngày {3}"
+        các nút Ngày 0, Ngày 1, ...
+        sau khi chọn: "Chọn Ngày {5}: từ hôm nay chuông chạy theo Ngày {5}, khóa kết thúc sớm hơn {2} ngày ({21/12})."
+        ↳ đỏ: "Trùng lịch {tên} ({ngày → ngày}). Vui lòng chọn ngày khác hoặc sửa lịch cũ."
+        ↳ mật khẩu: "Đổi ngày đang ở của khóa cần mật khẩu."
+  LK-9 "Dừng {Khóa 10 ngày}?"  XÁC NHẬN LẦN 2  [Dừng khóa] [Không dừng]
+        ↳ "Các chuông còn lại của khóa sẽ không kêu nữa. App về Chế độ mặc định: {tên}, từ chuông kế tiếp."
+          (không có mặc định: "... Chưa đặt Chế độ mặc định nên sau đó không có chuông nào.")
+        ↳ mật khẩu: "Dừng khóa cần mật khẩu."
+
+------------------------------------------------------------------
+4a. THÊM / SỬA LỊCH KHÓA THIỀN
+------------------------------------------------------------------
+THANH TRÊN: [←] Thêm lịch khóa thiền (hoặc Sửa lịch khóa thiền) [🏠]
+LK-12 [KHUNG ĐỎ] (khi chưa có chương trình khóa): "Chưa có chương trình nào tích Khóa thiền. Vào Chương trình chuông, mở một chương trình và tích Khóa thiền trước."  [Đóng]
+Chương trình chuông
+  [Chọn khóa thiền ›]   (mở danh sách "Chọn khóa thiền")
+        LK-13 ↳ mờ trong danh sách: "Chương trình có tích Khóa thiền"; mỗi dòng "{12} ngày, từ {Ngày 0} · Khóa thiền"
+Ngày khai giảng (Ngày 0)
+  [{Chủ nhật, 20/12/2026} ›]   (mở lịch "Chọn ngày khai giảng")
+        LK-14 ↳ mờ (khi có Ngày -1): "Bắt đầu chuông: {T7, 19/12} ({Ngày -1})"
+        LK-10 ↳ đỏ: "Trùng lịch {tên} ({ngày → ngày}). Vui lòng chọn ngày khác hoặc sửa lịch cũ."
+        LK-15 ↳ đỏ: "Khóa này đã kết thúc. Chọn ngày khác."
+Nhắc trước khi khóa bắt đầu   [công tắc]
+        LK-16 ↳ mờ: "1 ngày trước · 20:00 · {Thứ Bảy, 19/12/2026}"
+[Lưu]
+[Xóa lịch này] (khi sửa)
+
+HỘP:
+  LK-17 "Bắt đầu từ hôm nay" hoặc "Khóa bắt đầu từ ngày đã qua"  [Đúng, lưu lịch] [Chọn lại]
+        "Bắt đầu từ hôm nay, {15/12}. Hôm nay là {Ngày 0} của {Khóa}." / "Bắt đầu từ {12/12}. Hôm nay, {15/12}, là {Ngày 3} của {Khóa}."
+        ↳ mờ: "Chuông chạy luôn theo {Ngày 3}, từ chuông kế tiếp hôm nay. Các chuông đã qua không kêu bù."
+  LK-18 "Bỏ thay đổi?"  [Bỏ thay đổi] [Ở lại sửa]
+        ↳ mờ: "Lịch khóa thiền chưa được lưu."
+  LK-19 ↳ mật khẩu: "Xếp lịch hoặc sửa lịch khóa thiền cần mật khẩu quản trị."
+
+------------------------------------------------------------------
+4b. BẮT ĐẦU KHÓA THIỀN (nút ở Hôm nay)
+------------------------------------------------------------------
+THANH TRÊN: [←] Bắt đầu khóa thiền [🏠]
+BK-1 [KHUNG ĐỎ] (khi chưa có chương trình khóa): "Chưa có chương trình nào tích Khóa thiền. Vào Chương trình chuông, mở một chương trình và tích Khóa thiền."  [Đóng]
+Chương trình chuông
+  [Chọn khóa thiền ›]
+        BK-2 ↳ mờ trong danh sách: "Chương trình có tích Khóa thiền"
+Hôm nay là ngày nào của khóa
+  [Ngày 0] [Ngày 1] [Ngày 2] ...
+        BK-3 ↳ mờ: "Ngày bắt đầu khóa ({Ngày 0}): {15/12/2026}, hôm nay." (hoặc ", ngày mai.")
+        ↳ đỏ: "Trùng lịch ..." như trên
+[Bắt đầu khóa]
+HỘP:
+  BK-4 "Bắt đầu {Khóa 10 ngày}?"  [Bắt đầu] [Hủy]
+        "Bắt đầu từ hôm nay, {15/12}. Hôm nay là {Ngày 3} của {Khóa}."
+        ↳ mờ: "Chuông chạy theo {Ngày 3} từ chuông kế tiếp. Chế độ mặc định tạm dừng đến hết khóa."
+        ↳ mật khẩu: "Bắt đầu khóa cần mật khẩu quản trị."
+
+==================================================================
+5. CHƯƠNG TRÌNH CHUÔNG
+==================================================================
+THANH TRÊN: [☰] Chương trình chuông (?) [🏠]
+  CT-1 ↳ (?):
+        Chương trình chuông là bộ giờ chuông theo từng ngày.
+        - Chế độ mặc định: chương trình kêu mỗi ngày khi không có khóa thiền.
+        - Khóa thiền: khi xếp lịch hoặc bắt đầu khóa, chỉ chọn được chương trình bật Dùng cho khóa thiền.
+        Chạm một chương trình để xem và sửa.
+CT-2 ↳ mờ đầu danh sách: "Mỗi chương trình là một bộ giờ chuông xếp theo ngày. Chế độ mặc định là chương trình áp dụng khi không có khóa thiền nào được cài."
+      (⚠ trùng ý với CT-1, anh xem có giữ không)
+Danh sách, mỗi thẻ: {Ngày thường}  [nhãn Chế độ mặc định / Khóa thiền]
+        CT-3 ↳ mờ: "1 ngày · {7} chuông" / "{12} ngày · {14} chuông mỗi ngày"
+        Chạm: mở chương trình. Giữ lâu: menu tại chỗ (xem dưới)
+[+ Tạo chương trình] (nút dưới)
+
+MENU GIỮ LÂU "Tùy chọn chương trình" (cũng là menu ⋮ trong chương trình):
+  Đặt làm Chế độ mặc định     ↳ mờ: "Chạy lặp mỗi ngày khi không có khóa nào"
+   (hoặc Bỏ Chế độ mặc định)
+  Đổi tên chương trình
+  Nhân bản chương trình       ↳ mờ: "Tạo bản sao để sửa thành chương trình khác"
+  Xóa chương trình (đỏ)
+  ── Tùy chọn chương trình
+  Dùng cho khóa thiền [công tắc]   ↳ mờ: "Chạy theo Lịch khóa thiền"
+  Đánh số ngày tự động [công tắc]  ↳ mờ: "Bỏ thì tự đặt tên từng ngày; tên cũ giữ lại thành nhãn khi bật lại"
+  Bảo vệ bằng mật khẩu [công tắc]
+  Hiện thanh thời gian khi phát [công tắc]
+  (4 công tắc này ở menu KHÔNG có nút ?; nút ? chỉ có ở màn Tạo chương trình)
+
+HỘP:
+  CT-5 "Lưu ý": "Chương trình này đang có trong Lịch khóa thiền (khóa {ngày} → {ngày}) nên không đổi hay xóa được. Xóa khóa đó khỏi Lịch khóa thiền trước."  [Đã hiểu]
+  CT-6 "Lưu ý": "Chương trình này đang là Chế độ mặc định nên không dùng cho khóa thiền được. Bỏ Chế độ mặc định trước."  [Đã hiểu]
+  "Đổi tên chương trình": ô "Tên chương trình"  [Lưu]
+  CT-7 "Nhân bản chương trình"  [Tạo bản sao]
+        ↳ mờ: "Tạo bản sao của {tên}, gồm {12} ngày và toàn bộ chuông."   ô "Tên bản sao" (sẵn "{tên} (bản sao)")
+  CT-8 "Bỏ Chế độ mặc định?"  [Bỏ mặc định]
+        ↳ mờ: "{Ngày thường} sẽ không còn là Chế độ mặc định. Khi không có khóa thiền nào chạy, sẽ không có chuông nào kêu."
+  CT-9 "Xóa chương trình {tên}?"  [Xóa chương trình] [Không xóa]
+        ↳ mờ: "Xóa luôn {12} ngày và toàn bộ chuông trong chương trình. Không lấy lại được, trừ khi nhập lại file sao lưu."
+        ↳ mờ (nếu là mặc định): "Đây là Chế độ mặc định: xóa xong, khi không có khóa sẽ không có chuông."
+  CT-10 [BÁO CUỐI MÀN] "Đã xóa chương trình {tên}"  [Hoàn tác]
+  CT-11 ↳ mật khẩu: "Xóa chương trình cần mật khẩu quản trị." / "Đổi Chế độ mặc định cần mật khẩu quản trị." / "Chương trình này bật Bảo vệ bằng mật khẩu, sửa cần mật khẩu quản trị."
+
+------------------------------------------------------------------
+5a. BÊN TRONG MỘT CHƯƠNG TRÌNH
+------------------------------------------------------------------
+THANH TRÊN: [←] {Khóa 10 ngày} [🏠] [⋮ Tùy chọn chương trình]
+  CT-12 ↳ mờ: "{12} ngày, từ {Ngày 0} đến {Ngày 11}" / "{3} ngày, chạy vòng · Chế độ mặc định" / "{7} chuông"  + nhãn
+  CT-13 ↳ mờ (chương trình chưa dùng): "Chương trình này chưa chạy. Muốn dùng hằng ngày thì bấm ⋮ và chọn Đặt làm Chế độ mặc định."
+  Ngày bắt đầu khóa: {Ngày 0}
+        CT-14 ↳ mờ: "Là ngày khai giảng khi xếp lịch. Bấm ⋮ ở một ngày để chọn ngày khác."
+  Khi chưa có chuông: "Chương trình chưa có chuông"
+        CT-15 ↳ mờ (khóa thiền): "Bước 1: thêm đủ các ngày của khóa. Ngày 0 là ngày khai giảng; bấm ⋮ ở một ngày để chèn ngày trước hoặc sau. Bước 2: chạm vào từng ngày để thêm chuông."
+              (thường): "Bước 1: thêm đủ các ngày. Bước 2: chạm vào từng ngày để thêm chuông."
+        [Thêm ngày]
+  Danh sách ngày, mỗi thẻ: {Ngày 3}  [nhãn Bắt đầu khóa / Hôm nay]  [⋮ Tùy chọn của ngày]
+        CT-16 ↳ mờ: giờ các chuông của ngày, hoặc "Chưa có chuông"
+  [+ Thêm ngày]
+  (Chương trình 1 ngày: hiện thẳng danh sách chuông, nút [+ Thêm chuông])
+
+MENU ⋮ CỦA MỘT NGÀY:
+  Đặt làm ngày bắt đầu khóa · Đổi tên ngày · Thêm nhãn / Đổi nhãn / Xóa nhãn · Hôm nay là ngày này
+  Chèn ngày trước · Chèn ngày sau · Sao chép chuông sang… · Xóa ngày
+HỘP:
+  "Thêm nhãn" / "Đổi tên ngày":  CT-18 ↳ ô mờ: "Ví dụ: Vipassana" / "Ví dụ: Sáng sớm"
+  CT-19 "Sao chép chuông của {Ngày 2} sang"  [Sao chép sang {3} ngày]
+        ↳ mờ: "Chuông cũ của các ngày được chọn sẽ được thay bằng chuông của {Ngày 2}."
+  CT-20 "Xóa {Ngày 4}?"  [Xóa ngày]
+        ↳ mờ: "Các chuông của ngày này sẽ bị xóa; các ngày sau lùi lên một số."
+
+------------------------------------------------------------------
+5b. MỘT NGÀY CỦA CHƯƠNG TRÌNH
+------------------------------------------------------------------
+THANH TRÊN: [←] {Ngày 3} [🏠] [⋮ Tùy chọn của ngày]
+  Danh sách thẻ chuông (như Hôm nay)
+  CT-17 ↳ mờ (trống): "Ngày này chưa có chuông nào."  [Thêm chuông]
+[+] Thêm chuông
+
+------------------------------------------------------------------
+5c. TẠO CHƯƠNG TRÌNH
+------------------------------------------------------------------
+THANH TRÊN: [←] Tạo chương trình [🏠]
+Tên chương trình [ô]
+        CT-21 ↳ ô mờ: "Ví dụ: Ngày thường"
+        ↳ đỏ: "Cần nhập tên chương trình"
+Dùng cho khóa thiền (?) [công tắc]
+  CT-22 ↳ (?):
+        Bật khi chương trình là lịch của một khóa thiền.
+        - Chỉ chạy khi được xếp vào Lịch khóa thiền, hoặc khi bấm Bắt đầu khóa thiền ở Hôm nay.
+        - Không đặt làm Chế độ mặc định được.
+        - Hết khóa, từ sáng hôm sau app tự về Chế độ mặc định.
+Đánh số ngày tự động (?) [công tắc]
+  CT-23 ↳ (?):
+        Bật: các ngày tự có tên Ngày 1, Ngày 2, Ngày 3…
+        - Khóa thiền: Ngày 0 là ngày khai giảng.
+        - Muốn ghi thêm: bấm ⋮ ở ngày đó, chọn Thêm nhãn, ví dụ Ngày 2 · Vipassana.
+        Tắt: tự đặt tên từng ngày.
+        - Bấm ⋮ ở ngày đó, chọn Đổi tên ngày.
+        Đổi qua lại lúc nào cũng được, chữ đã đặt không mất.
+Bảo vệ bằng mật khẩu (?) [công tắc]
+  CT-24 ↳ (?):
+        Bật thì mọi thay đổi chương trình này phải nhập mật khẩu quản trị:
+        - Đổi tên.
+        - Thêm, sửa, xóa chuông.
+        - Thêm, sửa, xóa ngày.
+        Lưu ý:
+        - Khóa thiền tự bật sẵn, tắt được.
+        - Sửa chuông ở màn Hôm nay đi theo ô "Sửa chuông của hôm nay" trong Quản trị, không theo công tắc này.
+        - Trong Quản trị tắt "Bật Mật khẩu" thì không hỏi gì.
+Hiện thanh thời gian khi phát (?) [công tắc]
+  CT-25 ↳ (?):
+        Bật: khi chuông của chương trình này kêu, màn chuông có thanh thời gian.
+        - Kéo để tua tới hoặc lùi, như nghe nhạc.
+        - Hợp với buổi thiền chung có bài tụng dài.
+        Tắt: màn chuông chỉ hiện số đếm ngược.
+[Tạo]
+
+==================================================================
+6. CÀI ĐẶT
+==================================================================
+THANH TRÊN: [☰] Cài đặt [🏠]
+Khung: 🔊 Âm lượng chuông ............ {90%}
+  [thanh gạt nút tròn]
+        CD-1 ↳ mờ: "Kêu cả khi máy để im lặng · kéo để chỉnh"
+        ↳ mật khẩu: "Đổi âm lượng hoặc loa phát cần mật khẩu quản trị."
+Chuông
+  🛡 Khắc phục sự cố ............ {2 việc} ● (đỏ)  ›
+  🕘 Lịch sử chuông ›
+  ♪ Nhạc chuông ................. {5 nhạc} ›
+  🔈 Loa và tai nghe ............ {Loa ngoài} ›
+Hiển thị
+  Giao diện ..................... {Theo máy} ›   (hộp chọn Theo máy / Sáng / Tối)
+  Ngôn ngữ ...................... {Tiếng Việt} ›
+  Cỡ chữ ........................ {Vừa} ›
+       Hộp Cỡ chữ: các mức, [Mặc định], [Xong]
+        CD-4 ↳ mờ: "Xem trước:" rồi mẫu "04:30  Thiền sáng · còn 20 phút"
+             ↳ mờ: "Cỡ chữ đổi ngay trên mọi màn, cộng thêm với cỡ chữ của máy."
+Dữ liệu
+  💾 Sao lưu và khôi phục ....... {Tự động 0h / Đang tắt} ›
+  📌 Ghim màn hình (?) .......... {Đã bật / Chưa bật} ›
+  CD-3 ↳ (?):
+        Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.
+        - Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).
+        - Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.
+        Cách bỏ ghim máy sẽ hiện lúc ghim (thường là giữ nút Quay lại).
+        ⚠ Câu bỏ ghim khác Hướng dẫn mục 9 anh vừa duyệt và khác PG-4. Em đề xuất cả hai chỗ dùng câu của anh:
+          "Bỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim."
+Vipassana Bell · Phiên bản {1.2}   ↳ mờ nhỏ cuối màn; chạm 10 lần mở Quản trị (không báo đếm)
+
+------------------------------------------------------------------
+6a. LOA VÀ TAI NGHE
+------------------------------------------------------------------
+THANH TRÊN: [←] Loa và tai nghe [🏠]
+Tắt loa ngoài [công tắc]
+        LT-1 ↳ mờ: "Khi nối tai nghe dây hoặc Bluetooth thì chuông chỉ phát ra tai nghe hoặc loa Bluetooth. Mất kết nối thì quay lại phát ra loa ngoài."
+Danh sách loa: {Loa điện thoại} · {tai nghe/Bluetooth} ......... {Đang nối / Không có}
+[Phát thử 1 tiếng chuông]
+LT-2 ↳ mờ: bật: "Không có tai nghe hay loa Bluetooth thì chuông vẫn kêu ở loa điện thoại để không mất chuông."
+           tắt: "Chuông phát ra loa điện thoại; có tai nghe thì phát cả hai."
+
+------------------------------------------------------------------
+6b. SAO LƯU VÀ KHÔI PHỤC
+------------------------------------------------------------------
+THANH TRÊN: [←] Sao lưu và khôi phục [🏠]
+Tự sao lưu mỗi ngày (?) [công tắc]
+        SL-1 ↳ mờ: "Bản mới nhất {15/12/2026 00:00}"
+  SL-2 ↳ (?):
+        Bật thì 0 giờ mỗi ngày app kiểm tra dữ liệu. Có thay đổi mới lưu một bản vào thư mục đã chọn, không đổi thì không lưu.
+        Không giới hạn số bản. Xóa bớt bản cũ trong Quản trị › Sao lưu. File sao lưu không chứa mật khẩu.
+Thư mục sao lưu .................. {Bộ nhớ máy/...} ›
+Khôi phục bản tự sao lưu ......... {6 bản} ›
+Sao lưu bằng file
+  Xuất file sao lưu ›
+  Nhập từ file ›
+SL-3 ↳ mờ: "File sao lưu gồm mọi chương trình chuông, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Đổi máy thì cài app rồi Nhập từ file."
+SL-4 ↳ xanh (sau khi làm): "Đã sao lưu vào thư mục vừa chọn." / "Đã xuất file sao lưu." / "Đã nhập file sao lưu."
+SL-5 ↳ đỏ: "Không xuất được file: ..." / "Không nhập được: ..." / "File này không phải file sao lưu của app, hoặc đã hỏng." /
+           "File sao lưu từ bản app mới hơn. Cập nhật app rồi nhập lại." / "File sao lưu thiếu dữ liệu chương trình chuông"
+SL-6 ↳ đỏ (lỗi thư mục): "Không mở được thư mục sao lưu" / "App không còn được ghi vào thư mục sao lưu. Vào Cài đặt chọn lại thư mục." / "Không tạo được file trong thư mục sao lưu"
+HỘP:
+  SL-7 "Nhập file sao lưu?"  [Nhập file] [Hủy]
+        "File lưu lúc {giờ ngày}"
+        "{3} chương trình, {40} chuông, {2} lịch khóa thiền, {1} nhạc đã thêm."
+        "Toàn bộ chương trình, lịch khóa thiền, nhạc đã thêm và cài đặt trên máy sẽ được thay bằng nội dung file."
+        XÁC NHẬN LẦN 2
+  SL-8 ↳ mật khẩu: "Nhập file sao lưu cần mật khẩu quản trị."
+
+------------------------------------------------------------------
+6c. KHÔI PHỤC BẢN TỰ SAO LƯU
+------------------------------------------------------------------
+THANH TRÊN: [←] Khôi phục bản tự sao lưu [🏠]
+SL-9 ↳ mờ: "App kiểm tra lúc 0h mỗi ngày, chỉ lưu bản mới khi dữ liệu có thay đổi. Chọn một bản để khôi phục; cần mật khẩu quản trị."
+SL-10 ↳ mờ (trống): "Chưa có bản tự sao lưu nào. Bật Tự sao lưu và chọn thư mục trước."
+Mỗi bản: {15/12/2026 00:00}   [Khôi phục]
+        ↳ mờ: "{1.2 MB}"
+↳ đỏ: "Bản này đã hỏng, không đọc được." / "Không khôi phục được: ..."   ↳ xanh: "Đã khôi phục."
+↳ mật khẩu: "Khôi phục bản sao lưu cần mật khẩu quản trị."
+
+------------------------------------------------------------------
+6d. GHIM MÀN HÌNH
+------------------------------------------------------------------
+THANH TRÊN: [←] Ghim màn hình [🏠]
+Giữ app trên màn hình
+  PG-1 ↳ mờ: "Dùng khi để điện thoại ở hội trường: ghim app lên màn hình để không ai mở app khác hay vô tình tắt chuông. Chuông vẫn kêu bình thường."
+Cách ghim
+  1. Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).
+  2. Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.
+  3. Muốn bỏ ghim: giữ đồng thời nút Quay lại và nút Gần đây, rồi nhập mã khóa của máy.   (⚠ PG-4, xem CD-3)
+[Mở cài đặt Ghim màn hình]
+Ghim màn hình ................. {Đã bật / Chưa bật}
+  PG-3 ↳ mờ: "Đang bật trên máy này" / "Đang tắt trên máy này"
+  (M4 mockup: đầu màn này sẽ thêm nút ?, chưa làm)
+
+------------------------------------------------------------------
+6e. NHẠC CHUÔNG
+------------------------------------------------------------------
+THANH TRÊN: [←] Nhạc chuông [🏠]
+[ô tìm]   NC-1 ↳ ô mờ: "Tìm nhạc chuông"
+Có sẵn
+  Mỗi nhạc: {1 tiếng chuông}  [Nghe thử / Dừng nghe thử]
+        NC-2 ↳ mờ: "{12 giây}"
+Đã thêm
+  Mỗi nhạc: {tên}  [Nghe thử] [⋮ Sửa / Xóa]   (giữ lâu: menu Sửa tên hoặc file / Xóa nhạc chuông)
+        ↳ mờ: "{3 phút 20 giây}"
+[+ Thêm nhạc chuông]
+NC-5 ↳ xanh/đỏ sau khi thêm: "Đã thêm {2} nhạc chuông." / "Không đọc được: {tên}. File này không phải nhạc hoặc bị hỏng."
+HỘP:
+  "Thêm nhạc chuông"  [Lưu]
+        Tên hiển thị [ô]
+        ↳ mờ: "{3 phút 20 giây} · {2 MB}"
+        NC-3 ↳ mờ: "App chép file vào bộ nhớ riêng, xóa file gốc chuông vẫn kêu."
+  "Sửa nhạc chuông"  [Lưu]
+        Tên hiển thị [ô];  File nhạc  [Chọn file khác]
+        NC-4 ↳ mờ: "{3 phút} · file mới, bấm Lưu để thay"
+             ↳ mờ: "Các chuông đang dùng nhạc này sẽ kêu bằng file mới."
+  NC-6 "Xóa nhạc chuông {tên}?"  [Xóa] [Không xóa]
+        ↳ mờ: "Đang có {3} chuông dùng nhạc này. Các chuông đó sẽ chuyển sang 1 tiếng chuông." / "File nhạc sẽ bị xóa khỏi app."
+  NC-7 [BÁO CUỐI MÀN] "Đã xóa nhạc chuông {tên}"  [Hoàn tác]
+  NC-8 ↳ mật khẩu: "Xóa nhạc chuông cần mật khẩu quản trị." / "Thêm hoặc sửa nhạc chuông cần mật khẩu quản trị."
+
+------------------------------------------------------------------
+6f. LỊCH SỬ CHUÔNG
+------------------------------------------------------------------
+THANH TRÊN: [←] Lịch sử chuông [🏠]
+LS-1 ↳ mờ: "Ghi lại 30 ngày gần nhất: chuông đã kêu, bị lỡ hay bị dừng, phát ra loa nào."
+LS-2 ↳ mờ (trống): "Chưa có chuông nào kêu."
+Nhóm theo ngày: "Hôm nay · {15/12}", ...
+  Mỗi dòng: {05:00} {Dậy}  [nhãn Đã kêu / Dừng tay / Bị lỡ / Không kêu / Đã tắt]  [nhãn Khóa thiền / Lịch gốc]
+        LS-3 ↳ mờ (dòng ghi thêm, khi có):
+          "Kêu trễ {3} phút"
+          "Nhạc chuông đã bị xóa, đã phát 1 tiếng chuông thay vào"
+          "File nhạc lỗi hoặc đã bị xóa, đã phát 1 tiếng chuông thay vào"
+          "File nhạc lỗi khi đang phát, đã phát 1 tiếng chuông thay vào"
+          "Không chỉnh được âm lượng (máy đang ở chế độ Không làm phiền)"
+          "Máy chỉ cho kêu {60}% (app đặt {90}%), cần bấm đồng ý cảnh báo âm lượng cao"
+          "Chưa nối được loa Bluetooth hoặc dây cắm, đã kêu ở loa điện thoại"
+          "Mất kết nối {loa} lúc {giờ}, chuyển sang loa điện thoại"
+          "Cắm lại {loa} lúc {giờ}, chuyển về {loa}"
+          "Máy không cho app bật chuông ({mã lỗi})"
+          Bị lỡ: "Máy tắt nguồn hoặc khởi động lại, mở lại lúc {giờ}" / "Máy không cho app chạy đúng giờ"
+          "Đổi ngày khóa, hôm nay không còn trong khóa"
+          "chưa đặt Chế độ mặc định, không còn chuông nào"
+          "Đã cập nhật ngày này vào lịch gốc" / "Đã khôi phục ngày này theo lịch gốc"
+
+==================================================================
+7. KHẮC PHỤC SỰ CỐ  (lần mở app đầu tiên tên là "Thiết lập ban đầu")
+==================================================================
+THANH TRÊN: [←] Khắc phục sự cố [🏠]
+KP-1 ↳ mờ đầu màn:
+     lần đầu: "Cho phép các mục dưới đây để chuông kêu đúng giờ, kể cả khi máy khóa màn hình hoặc để yên lâu. Còn {3} việc."
+     còn việc: "Còn {3} việc cần làm để chuông kêu đúng giờ. Nếu để vậy, chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu. Mỗi ngày app tự kiểm tra lại."
+     xong hết: "Đã xong mọi việc. Mỗi ngày app tự kiểm tra lại, việc nào bị máy tắt đi sẽ có cảnh báo ở đầu Hôm nay."
+Danh sách việc, mỗi dòng: tên việc  [Mở cài đặt] hoặc "Đã bật xong" (dòng đã xong có [Làm lại])
+  KP-2 ↳ mờ dưới từng việc:
+    Cho app hiện thông báo                   ↳ "Để luôn thấy chuông kế tiếp trên thanh thông báo"
+    Quyền hẹn giờ chuông                     ↳ "Để chuông kêu đúng giờ, kể cả khi máy đang khóa"
+    Hiện chuông lên màn hình khóa            ↳ "Màn hình tự sáng và có nút Dừng chuông"
+    Hiện chuông đè lên ứng dụng khác         ↳ "Để màn hình chuông tự bật lên cả khi đang dùng máy, không chỉ hiện một dòng thông báo"
+    Cho phép kêu khi Không làm phiền         ↳ "Máy bật Không làm phiền thì app tạm cho chuông kêu như báo thức, kêu xong trả lại như cũ"
+    Không cho máy tắt app để tiết kiệm pin   ↳ "Nếu máy tắt app, chuông có thể kêu trễ hoặc không kêu"
+    Cho hiện cửa sổ khi chạy nền (Xiaomi)    ↳ "Xiaomi chặn sẵn. Bấm Mở cài đặt, bật Hiển thị cửa sổ bật lên khi đang chạy trong nền và Hiển thị trên Màn hình khóa, nếu không thì màn hình chuông không tự bật lên"
+    Cho app tự chạy khi bật máy (Xiaomi)     ↳ "Xiaomi tắt sẵn mục này. Bấm Mở cài đặt rồi bật lên, nếu không thì sau khi khởi động lại máy chuông sẽ không kêu"
+    Cho app tự chạy và chạy trong nền (Oppo) ↳ "Oppo tắt sẵn mục này. Bấm Mở cài đặt, bật Tự khởi chạy và Hoạt động trong nền, nếu không thì chuông có thể không kêu"
+    Cho app tự chạy khi bật máy (Vivo)       ↳ "Vivo tắt sẵn mục này. Bấm Mở cài đặt rồi bật lên, nếu không thì sau khi khởi động lại máy chuông sẽ không kêu"
+    Cho app tự chạy khi bật máy (Huawei)     ↳ "Bấm Mở cài đặt, tìm app này và chọn Quản lý thủ công, bật cả ba mục, nếu không thì chuông có thể không kêu"
+    Không cho máy cho app ngủ (Samsung)      ↳ "Samsung có thể tự cho app vào danh sách ngủ. Bấm Mở cài đặt, gỡ app khỏi Ứng dụng ngủ và Ứng dụng ngủ sâu"
+    Giờ của máy tự lấy theo mạng             ↳ "Giờ máy đúng thì chuông mới đúng giờ"
+    (mỗi máy chỉ hiện các dòng đúng hãng)
+KP-3 [KHUNG ĐỎ] khi máy giới hạn âm lượng: "Lần kêu gần nhất máy chỉ cho kêu {60}% (app đặt {90}%). Nối tai nghe/loa như lúc kêu, bấm phím tăng âm lượng trên máy và bấm đồng ý cảnh báo âm lượng cao một lần; nếu đang Không làm phiền thì cấp quyền ở mục trên."
+Thử thật trên máy
+  KP-4 ↳ mờ: "Bấm nút, tắt màn hình và đặt máy xuống. Sau 2 phút chuông phải kêu và màn hình phải sáng."
+  [Thử chuông sau 2 phút]
+        sau khi bấm ↳ mờ: "Chuông thử sẽ kêu lúc {giờ}. Tắt màn hình và đặt máy xuống, chờ chuông kêu."  [Hủy chuông thử]
+Thẻ pin: "Pin còn {45}%, đang cắm sạc" / "Pin còn {25}% và chưa cắm sạc" / "Không đọc được mức pin"
+  KP-5 ↳ mờ: "Cần cắm sạc qua đêm để chuông {04:00} không bị lỡ. 20:00 app sẽ nhắc lại." / "Máy nên cắm sạc suốt khóa thiền. Pin dưới 30% mà chưa sạc thì 20:00 app nhắc."
+Chạy thử nhanh một ngày
+  KP-6 ↳ mờ: "Phát lần lượt mọi chuông của một ngày, mỗi chuông 5 giây, đúng thứ tự và đúng loa. Dùng để soát file trước khi khai giảng."
+  [chọn ngày: "Hôm nay · {tên}" / "Ngày {3} · {tên}" · {14} chuông ▾]
+  [Chạy thử nhanh (khoảng {1 phút 10 giây})]
+        khi đang chạy: "Chạy thử nhanh {Ngày 3} · {tên nhạc} · qua {loa}"  [Dừng chạy thử]
+[Xong]   (chỉ ở Thiết lập ban đầu)
+  KP-7 ↳ mờ: "Mục nào chưa cho phép vẫn xem lại được ở Cài đặt › Khắc phục sự cố."
+
+==================================================================
+8. MÀN CHUÔNG ĐANG KÊU
+==================================================================
+{05:00}  {Dậy}
+{đếm ngược} hoặc thanh thời gian (nếu chương trình bật)
+[DỪNG]
+  MC-1 ↳ mờ: "Đang phát qua {Loa điện thoại}"
+  MC-2 ↳ mờ (khi phát thử): "Âm lượng {90%}"
+
+==================================================================
+9. HỘP HỎI MẬT KHẨU (hiện khi làm việc cần mật khẩu)
+==================================================================
+Tiêu đề: "Nhập mật khẩu quản trị" (lần đầu: "Đặt mật khẩu quản trị")
+  dòng lý do (câu "↳ mật khẩu" ở từng màn trên)
+  MK-1 (lần đầu): "Máy này chưa có mật khẩu quản trị. Đặt mật khẩu để dùng cho các việc như dừng khóa, đổi ngày, sửa chương trình khóa thiền, nhập file sao lưu."
+  [ô Mật khẩu] (lần đầu: Mật khẩu mới + Nhập lại mật khẩu)
+  MK-2 ↳ mờ (khi bật Nhớ mật khẩu 10 phút): "Mở khóa sửa trong 10 phút, không phải nhập lại."
+  MK-3 ↳ đỏ: "Mật khẩu cần ít nhất 4 ký tự" / "Hai lần nhập không giống nhau" / "Mật khẩu không đúng"
+  [Hủy] [Mở khóa / Xác nhận]  ("Đang kiểm tra…")
+Hộp xác nhận lần 2 (dùng chung): dòng đỏ "XÁC NHẬN LẦN 2", nút [Lưu thay đổi] [Quay lại]
+
+==================================================================
+10. QUẢN TRỊ (chạm 10 lần dòng Phiên bản)
+==================================================================
+THANH TRÊN: [←] Quản trị [🏠]
+QT-1 [KHUNG BE] "Lối vào: chạm 10 lần dòng Phiên bản ở cuối Cài đặt. Không hỏi mật khẩu."
+Khối 🔑 Mật khẩu (?)
+  QT-2 ↳ (?):
+        Đây là mật khẩu đang dùng.
+        Muốn đổi, sửa trực tiếp tại ô này (ít nhất 4 ký tự) và bấm Lưu.
+  [ô mật khẩu] [👁 Hiện/Ẩn]
+        QT-3 ↳ ô mờ: "Đã đặt mật khẩu (gõ mật khẩu mới để đổi)" / "Chưa đặt mật khẩu"
+        QT-4 ↳ đỏ: "Mật khẩu cần ít nhất 4 ký tự"   ↳ xanh: "Đã lưu mật khẩu mới."
+  [Lưu] (khi đã sửa)
+  Bật Mật khẩu (?) [công tắc]
+        QT-5 ↳ (?): "Khi bật, các thao tác trong danh sách dưới đây cần mật khẩu để thực hiện."
+  Nhớ mật khẩu 10 phút (?) [công tắc]
+        QT-6 ↳ mờ: "Tắt: lần nào cũng hỏi mật khẩu"
+        QT-7 ↳ (?):
+          Bật: nhập đúng mật khẩu một lần thì trong 10 phút sau, các thao tác cần mật khẩu làm luôn, không hỏi lại.
+          - Tắt (mặc định): lần nào làm thao tác cần mật khẩu cũng phải nhập.
+          - Chỉ dùng được khi Bật Mật khẩu đang bật.
+  Danh sách thao tác cần mật khẩu (?)  [▾ mở / ▴ thu gọn]
+        QT-8 ↳ (?): "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu."
+        QT-9 ↳ mờ: "{10}/{13} thao tác đang tích"
+    Hôm nay
+      ☑ Sửa chuông của hôm nay (?)
+          ↳ (?): "Khi sửa chuông tại mục Hôm nay thì thay đổi đó chỉ áp dụng cho ngày hiện tại. Để áp dụng cho các ngày sau cần bấm ⋮ chọn "Cập nhật ngày này vào lịch gốc""
+      ☑ Cập nhật ngày này vào lịch gốc (?)
+          ↳ (?): "Chép toàn bộ chuông của hôm nay đè lên ngày đó trong lịch gốc. Từ đó, mọi ngày và khóa thiền sau dùng lịch gốc này đều kêu theo chuông mới."
+      ☑ Tạm tắt chuông và bật lại
+    Lịch khóa thiền
+      ☑ Xếp lịch, sửa lịch, bắt đầu khóa
+      ☑ Dừng khóa đang chạy
+      ☑ Xóa lịch khóa thiền
+      ☑ Đổi ngày đang ở của khóa (?)
+          ↳ (?): "Từ hôm nay, khóa đang chạy chuyển sang ngày khác được chọn (ví dụ từ Ngày 3 sang Ngày 5). Ngày kết thúc khóa cũng dời theo cho đủ số ngày còn lại."
+    Chương trình chuông (?)
+          QT-10 ↳ (?): "Các chương trình bật bảo vệ bằng mật khẩu sẽ cần mật khẩu để thực hiện các thao tác sửa đổi."
+      ☑ Đặt, đổi, bỏ Chế độ mặc định (?)
+          ↳ (?): "Chế độ mặc định là chương trình tự kêu mỗi ngày khi không có khóa thiền. Thao tác này gồm đặt, đổi, bỏ chương trình đó và cả mục "Hôm nay là ngày này" (đổi ngày đang chạy của chương trình nhiều ngày)."
+      ☑ Xóa chương trình (?)
+          ↳ (?): "Chương trình đang chạy hoặc đã sắp vào lịch khóa thiền thì không xóa được."
+    Nhạc chuông
+      ☑ Thêm, sửa nhạc chuông
+      ☑ Xóa nhạc chuông (?)
+          ↳ (?): "Các chuông đang dùng bản nhạc bị xóa sẽ chuyển sang 1 tiếng chuông."
+    Cài đặt và dữ liệu
+      ☑ Âm lượng và loa phát
+      ☑ Nhập file sao lưu (?)
+          ↳ (?): "Toàn bộ dữ liệu hiện có sẽ bị thay bằng dữ liệu mới."
+    [Về mặc định]
+Khối ⚙ Công tắc
+  Hiện Tạm tắt chuông ở menu (?) [công tắc]
+        QT-12 ↳ (?): "Tắt (mặc định): menu không có mục Tạm tắt chuông. Đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay."
+        QT-13 [KHUNG BE] sau khi tắt lúc đang tạm tắt: "Đã hết tạm tắt: chuông kêu lại bình thường từ bây giờ."
+  Kênh phát cho tai nghe và loa Bluetooth (?)
+        QT-14 ↳ (?):
+          Dùng khi bật Tắt loa ngoài (Cài đặt › Loa và tai nghe).
+          - Kênh nhạc (mặc định): loa điện thoại im khi có tai nghe hoặc loa Bluetooth.
+          - Kênh báo thức: kêu được cả khi bật Không làm phiền, nhưng vài máy kêu cả loa điện thoại.
+          Thử từng kênh bằng nút Phát thử rồi chọn. Loa điện thoại luôn dùng kênh báo thức.
+    [Kênh nhạc | Kênh báo thức]
+  Thời gian lặng đánh thức loa Bluetooth (?)
+        QT-15 ↳ (?): "Trước khi kêu qua loa Bluetooth, app phát một đoạn im lặng để loa thức dậy, nhờ vậy không mất tiếng đầu chuông. Mặc định 1 giây. Loa nào vẫn mất tiếng đầu thì chọn 2 giây."
+    [Tắt | 0,5 giây | 1 giây | 2 giây]
+Khối 💾 Sao lưu
+  Các bản tự sao lưu ......... {6 bản, 7 MB trong Bộ nhớ máy/...} hoặc "Chưa chọn thư mục sao lưu" ›
+        QT-16 ↳ mờ: "Không giới hạn số bản vì chỉ lưu khi dữ liệu thay đổi. Mở để xóa bớt bản cũ khi cần."
+
+==================================================================
+11. THÔNG BÁO TRÊN ĐIỆN THOẠI (ngoài app)
+==================================================================
+TB-1 Luôn có: "Chuông kế tiếp {05:00} · {Dậy}" (hoặc "{05:00} ngày {mai}")
+     thêm khi chưa nối loa Bluetooth: "Chưa nối được loa Bluetooth. Chuông sẽ kêu ở loa điện thoại."
+TB-2 Mỗi ngày một lần khi máy tắt quyền. Tiêu đề "Chuông có thể kêu trễ hoặc không kêu", nội dung một hoặc nhiều dòng:
+     "Máy đã tắt quyền hẹn giờ chuông của app. Chuông có thể kêu trễ hoặc không kêu."
+     "Máy đang hạn chế pin của app. Chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu."
+     "Máy đã tắt thông báo của app. Chuông vẫn kêu nhưng màn hình không sáng lên và không có nút Dừng chuông."
+     "Máy đã tắt quyền hiện chuông lên màn hình khóa. Chuông vẫn kêu nhưng màn hình không tự sáng."
+     "Giờ của máy đang chỉnh bằng tay. Giờ máy lệch thì chuông kêu lệch theo."
+TB-3 Lúc kêu khi Không làm phiền chưa cấp quyền: "Máy đang Không làm phiền, chưa cấp quyền nên có thể không kêu"
+TB-4 20:00 tối trước khai giảng: "Từ {20/12} ({Ngày 0}) chuông chạy theo {Khóa 10 ngày}. Chuông đầu tiên: {14:00} {tên}. Máy cần cắm sạc và nối sẵn loa."
+TB-5 Nhắc sạc 20:00. Tiêu đề "Pin còn {25}%, chưa cắm sạc", nội dung "Cần cắm sạc qua đêm để chuông {04:00} {Dậy} không bị lỡ."
+TB-6 Hết khóa. Tiêu đề "{Khóa 10 ngày} đã kết thúc", nội dung:
+     "Hôm nay không còn chuông nào. Từ sáng mai chuông chạy theo Chế độ mặc định: {Ngày thường}. ..."
+     hoặc "Hôm nay không còn chuông nào. Chưa chọn Chế độ mặc định nên từ mai không có chuông nào kêu."
+     hoặc (dừng giữa ngày) "Chuông đã về Chế độ mặc định: {tên}" / "Chưa chọn Chế độ mặc định nên không còn chuông nào kêu."
+TB-7 Mô tả các loại thông báo (trong Cài đặt của máy › Ứng dụng › Vipassana Bell › Thông báo):
+     Chuông đang kêu: "Hiện khi chuông kêu, có nút Dừng chuông"
+     Chuông kế tiếp: "Thông báo cố định ghi chuông kế tiếp và loa sẽ phát"
+     Cảnh báo: "Báo khi có việc làm chuông có thể kêu trễ hoặc không kêu"
+     Nhắc nhở: "Nhắc tối hôm trước khi khóa bắt đầu, báo khóa thiền đã kết thúc, nhắc cắm sạc"
