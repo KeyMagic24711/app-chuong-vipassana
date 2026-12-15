@@ -376,6 +376,9 @@ fun PinScreen(onBack: () -> Unit) {
     val resume = rememberResumeTick()
     val on = remember(resume) { pinningOn(ctx) }
     PageScaffold(tr("Giữ app trên màn hình", "Keep the app on screen"), onBack) {
+        // Bước 10: đang dùng làm màn hình chính thì Ghim màn hình tắt (Hướng dẫn quản trị mục 1, 6).
+        LaunchedEffect(resume) { HomeMode.refresh(ctx) }
+        if (HomeMode.on.value) InfoCard(tr("Đang dùng làm màn hình chính nên Ghim màn hình tắt.", "Used as the home screen, so screen pinning is off."), icon = Ico.Home)
         Muted(tr("Dùng khi để điện thoại ở hội trường: ghim app lên màn hình để không ai mở app khác hay vô tình tắt chuông. Chuông vẫn kêu bình thường.",
             "For a phone left in the hall: pin the app so nobody opens other apps or turns the bells off by accident. Bells ring as usual."))
         SectionLabel(tr("Cách ghim", "How to pin"))

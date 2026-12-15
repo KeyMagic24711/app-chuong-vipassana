@@ -132,10 +132,10 @@ fun Badge(text: String, modifier: Modifier = Modifier, dark: Boolean = false, ba
 
 /** Đề mục vàng đồng. */
 @Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier, right: String? = null, help: String? = null) {
+fun SectionLabel(text: String, modifier: Modifier = Modifier, right: String? = null, help: String? = null, guide: Int? = null) {
     Row(modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, if (help == null) Modifier.weight(1f) else Modifier.weight(1f, fill = false), color = pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-        if (help != null) { HelpButton(text, help); Spacer(Modifier.weight(0.001f)) }
+        if (help != null) { HelpButton(text, help, guide); Spacer(Modifier.weight(0.001f)) }
         if (right != null) Text(right, color = pal.ink3, fontSize = 13.sp)
     }
 }
@@ -170,7 +170,7 @@ fun HelpButton(title: String, help: String, guide: Int? = null) {
     )
 }
 
-/** Mở trang Hướng dẫn sử dụng ở mục số [Int] (MainActivity cung cấp; null thì hộp ? không có link). */
+/** Mở trang hướng dẫn ở mục số [Int] (MainActivity cung cấp; Quản trị thay bằng Hướng dẫn quản trị; null thì hộp ? không có link). */
 val LocalOpenGuide = staticCompositionLocalOf<((Int) -> Unit)?> { null }
 
 /**

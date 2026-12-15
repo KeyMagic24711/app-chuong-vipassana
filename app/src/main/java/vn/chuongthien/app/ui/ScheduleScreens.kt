@@ -315,6 +315,12 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     val dirty = run?.let { it.programId != programId || it.startDay != start || it.remind != remind } == true
     val leave = { if (dirty) askLeave = true else onBack() }
     BackHandler(enabled = dirty) { askLeave = true }
+    // Bước 10: app là màn hình chính, đang sửa dở mà bấm Home thì hỏi như khi bấm Quay lại; Bỏ thay đổi thì về Hôm nay.
+    var leaveTo by remember { mutableStateOf<(() -> Unit)?>(null) }
+    if (dirty) DisposableEffect(Unit) {
+        HomeMode.guard.value = { go -> leaveTo = go; askLeave = true }
+        onDispose { HomeMode.guard.value = null }
+    }
 
     val gate = rememberGate()
     val undo = LocalUndo.current
@@ -368,9 +374,9 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     }
     GateDialog(gate)
     if (askLeave) AppDialog(
-        tr("Bỏ thay đổi?", "Discard changes?"), { askLeave = false },
+        tr("Bỏ thay đổi?", "Discard changes?"), { askLeave = false; leaveTo = null },
         confirm = tr("Bỏ thay đổi", "Discard"), dismiss = tr("Ở lại sửa", "Keep editing"), danger = true,
-        onConfirm = { askLeave = false; onBack() },
+        onConfirm = { askLeave = false; val go = leaveTo; leaveTo = null; (go ?: onBack)() },
     ) { Muted(tr("Lịch khóa thiền chưa được lưu.", "The course has not been saved.")) }
     if (askPast && prog != null) {
         val n = Lang.dayName(prog.num((today - first).toInt()))

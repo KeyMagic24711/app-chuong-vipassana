@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 20)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 21)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -17,15 +17,17 @@
 - Bước 7 (Lần 13): chuông kết hợp tính cả bộ như một file (M8). Kiểm thử xanh cả 2 job (commit `bea17ce`).
 - Bước 8 (Lần 14): Lịch khóa thiền một danh sách, dòng "Khóa đã qua (n)" (M9, M9a). Lần đẩy đầu (`dfcc1da`) không dựng được (lỗi biên dịch ở hộp xóa trong màn sửa lịch), đã sửa ở `13bd4d3`; Kiểm thử xanh cả 2 job.
 - Bản thử `v1.2-thu2` (Lần 15, pre-release) có Bước 6 đến 8, đã có APK.
-- Bước 9 (Lần 19): màn Hướng dẫn sử dụng (lời nguyên văn), Cài đặt › Trợ giúp, công tắc Quản trị "Hiện Hướng dẫn sử dụng ở menu", link "Xem hướng dẫn đầy đủ ›" trong hộp ?, câu bỏ ghim mới. Lần 19 không dựng được test (HelpTest thiếu một dòng), máy ảo xanh; đã sửa ở Lần 20, đang chờ Kiểm thử.
+- Bước 9 (Lần 19): màn Hướng dẫn sử dụng (lời nguyên văn), Cài đặt › Trợ giúp, công tắc Quản trị "Hiện Hướng dẫn sử dụng ở menu", link "Xem hướng dẫn đầy đủ ›" trong hộp ?, câu bỏ ghim mới. Lần 19 không dựng được test (HelpTest thiếu một dòng), máy ảo xanh; đã sửa ở Lần 20: Kiểm thử xanh cả 2 job (commit `38030c0`, sau 1 lần chạy lại vì Maven 429).
+- Bước 10 (Lần 21, anh duyệt danh sách 15/12 22:25): chế độ màn hình chính, khối Màn hình chính và Ghim trong Quản trị, hộp Chưa lưu thay đổi khi bấm Home (M11), trang Hướng dẫn quản trị có thẻ hãng máy. Đang chờ Kiểm thử.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Xem Kiểm thử của Lần 20 (Bước 9). Lỗi thì sửa; lỗi ngẫu nhiên (xem mục Kiểm thử) thì chạy lại job lỗi.
-2. Bước 10: chế độ màn hình chính và trang Hướng dẫn quản trị. Lời đã được anh duyệt ở `ban-giao/huong-dan/huong-dan-quan-tri-v1.2.md`; phần "GHI CHÚ CHO AI LẬP TRÌNH" cuối file là việc cần làm (thẻ `<details>` bấm để mở, tự mở thẻ đúng hãng theo Build.MANUFACTURER/Build.BRAND, đối chiếu tên nút, kiểm tra RoleManager ROLE_HOME / ACTION_HOME_SETTINGS rồi báo anh). Anh dặn: trước khi sửa mã Bước 10, gửi anh danh sách ngắn sẽ đổi gì, file nào, chờ duyệt. Chữ hướng dẫn không khớp app thì báo anh, không tự sửa. Màn hướng dẫn dùng lại `ui/GuideScreen.kt` (đổi file asset, ví dụ `huong-dan-quan-tri.md`), link trong hộp ? của Quản trị dùng tham số `guide` như Bước 9 nhưng mở trang quản trị.
-3. Bước 11 (ảnh cho hướng dẫn: các dòng "Ảnh: …" đang hiện là khung trống, thay bằng ảnh), Bước 12 (dựng APK 1.2, release v1.2 Latest).
+1. Xem Kiểm thử của Lần 21 (Bước 10). Lỗi thì sửa; lỗi ngẫu nhiên (xem mục Kiểm thử) thì chạy lại job lỗi.
+2. Báo anh Bước 10 xong, đưa anh xem lời ? mới của khối Màn hình chính và Ghim (ghi ở Lần 21). Anh cần cài thử trên máy thật (kế hoạch: "anh cài thử trên máy thật"), nên có thể dựng bản thử `v1.2-thu3` nếu anh muốn (hỏi anh trước).
+3. Bước 11: ảnh cho hướng dẫn (các dòng "Ảnh: …" đang là khung trống), chỉ tiếng Việt, tối đa 8 ảnh, nén nhỏ, lấy từ ScreenshotTest.
+4. Bước 12: dựng APK 1.2, release v1.2 Latest, ghi chú tiếng Việt (hỏi anh trước khi phát hành).
 
 **Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
 
@@ -266,4 +268,28 @@ AI mới tiếp quản (anh gửi câu lệnh tiếp quản lúc 21:25). Đã ki
 - `HelpTest.kt`: Lần 19 lỡ xóa dòng khai báo `val helps = …` khi đổi số nút ? ở Quản trị từ 7 lên 8, nên job "Dựng, lint, unit test" không biên dịch được test (mã app vẫn dựng được). Thêm lại dòng đó. Job "Test giao diện trên máy ảo" của Lần 19 đã xanh.
 
 **Làm thêm:** không.
+
+## Lần 21, 15/12/2026: Bước 10, chế độ màn hình chính và Hướng dẫn quản trị (mockup M1, M3b, M3c, M11)
+
+Anh duyệt danh sách thay đổi lúc 22:25 ngày 15/12 (gửi trong thread task).
+
+**Làm thêm:**
+- `AndroidManifest.xml`: activity-alias `.ui.HomeAlias` (HOME + DEFAULT) trỏ tới MainActivity, **mặc định tắt**, nên cài app không tự thành màn hình chính.
+- `ui/HomeMode.kt` (mới): bật/tắt alias; kiểm tra đang là màn hình chính (Android 10 trở lên dùng RoleManager.isRoleHeld, máy cũ dùng resolveActivity); hộp hỏi RoleManager.createRequestRoleIntent(ROLE_HOME); Mở Cài đặt điện thoại = Settings.ACTION_HOME_SETTINGS, không có thì ACTION_SETTINGS; **Thôi dùng** = tắt alias rồi gửi lệnh Home để máy về hoặc hỏi màn hình chính cũ (chắc hơn chỉ mở Cài đặt, nhất là máy Xiaomi).
+- `ui/MainActivity.kt`: bấm Home khi app là màn hình chính (onNewIntent có CATEGORY_HOME) thì về Hôm nay từ bất cứ màn nào, đóng menu; Quay lại ở Hôm nay không thoát app. Khởi động lại máy thì hệ thống tự mở màn hình chính, tức app. Đọc lại trạng thái mỗi lần app trở lại (onResume).
+- Hộp **Chưa lưu thay đổi** khi bấm Home (M11): màn Sửa chuông hỏi Ở lại / Bỏ / Lưu ("Bạn vừa bấm nút Home. Lưu thay đổi của chuông 09:30 Thiền tự do trước khi về Hôm nay?"); Lưu hoặc Bỏ thì về Hôm nay. Màn sửa Lịch khóa thiền dùng lại hộp "Bỏ thay đổi?" có sẵn (lưu ở đó còn qua hỏi ngày đã qua và mật khẩu nên không có nút Lưu trong hộp này); Bỏ thay đổi thì về Hôm nay. Cách làm: màn đang sửa dở đăng ký `HomeMode.guard`.
+- Quản trị: khối **Màn hình chính và Ghim** đặt giữa khối Mật khẩu và Công tắc (như M1): dòng Dùng app làm màn hình chính (Đang dùng · bấm nút Home là về Hôm nay / Chưa dùng, nút Thôi dùng khi đang dùng), Chọn ứng dụng màn hình chính (Mở hộp chọn của điện thoại), Mở Cài đặt điện thoại; khi đang dùng có dòng "Đang dùng làm màn hình chính nên Ghim màn hình tắt." Không hỏi mật khẩu. Bỏ câu lưu ý Xiaomi về cử chỉ trong mockup vì lời đã duyệt (thẻ Xiaomi) nói khác; anh đã biết.
+  - Lời ? của khối (mới, ghép từ câu đã duyệt ở Hướng dẫn quản trị mục 1 và Lưu ý): "Khi Vipassana Bell là màn hình chính, bấm Home ở đâu cũng về màn Hôm nay, bấm Quay lại không thoát được app. Hợp với máy chỉ dùng để báo chuông ở thiền đường. / Đang là màn hình chính thì Ghim màn hình tự tắt." Cần đưa anh xem.
+- Quản trị: nút **Hướng dẫn quản trị** trong thẻ "Lối vào…" ở đầu màn (M1). Hộp ? của Quản trị có link "Xem hướng dẫn đầy đủ ›" mở **Hướng dẫn quản trị** đúng mục: Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút → mục 4; Danh sách thao tác và nhóm Chương trình chuông → 5; Màn hình chính và Ghim → 1; 2 công tắc menu → 7; Kênh phát, Thời gian lặng → 8. Hướng dẫn quản trị không mở được từ Cài đặt, menu hay Hướng dẫn sử dụng.
+- `app/src/main/assets/huong-dan-quan-tri.md`: phần trên dấu `---` của `ban-giao/huong-dan/huong-dan-quan-tri-v1.2.md`, nguyên văn (không có phần ghi chú cho AI lập trình). Sửa lời thì sửa file trong ban-giao rồi chép lại; test so hai bản.
+- `ui/GuideScreen.kt`: dùng cho cả hai trang (ô tìm "Tìm trong hướng dẫn quản trị" ở trang quản trị). Thẻ `<details data-brand>` hiện thành thẻ chạm để mở/đóng, không lộ mã HTML. Thẻ của máy đang dùng (Build.MANUFACTURER, Build.BRAND) mở sẵn; không khớp hãng nào thì mở thẻ Hãng khác; các thẻ còn lại gom vào thẻ **Xem hãng khác** (đóng sẵn). Dòng tìm thấy cũng bỏ mã HTML.
+- Màn Ghim màn hình: khi đang là màn hình chính có thẻ "Đang dùng làm màn hình chính nên Ghim màn hình tắt."
+- Đối chiếu tên nút (ghi chú việc 3): các tên trong hướng dẫn đặt đúng như vậy trong app; Tạm tắt chuông nằm ở menu ☰, khớp mục 7.
+
+**Test mới / sửa:**
+- `HomeModeTest.kt` (mới): lời Hướng dẫn quản trị đúng bản duyệt; 9 mục, mục 1 là Cài app làm màn hình chính; chọn đúng thẻ hãng; thẻ không lộ HTML và Xem hãng khác đóng sẵn; nút và link ? của Quản trị mở Hướng dẫn quản trị; Thôi dùng tắt chế độ; Chọn ứng dụng bật alias; Ghim màn hình báo tắt; bấm Home về Hôm nay; sửa chuông dở mà bấm Home thì hỏi Ở lại / Bỏ.
+- `HelpTest.kt`: Quản trị có 9 nút ? (thêm khối Màn hình chính và Ghim), Kênh phát giờ là nút thứ 8.
+- Hướng dẫn sử dụng không có mục quản trị: đã có test ở `GuideTest` (Lần 19).
+
+**Chưa làm được trong test máy ảo / Robolectric:** hộp hỏi thật của Android (RoleManager) và việc máy về màn hình chính cũ sau Thôi dùng; cần anh cài thử trên máy thật.
 

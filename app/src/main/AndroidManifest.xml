@@ -39,6 +39,19 @@
             </intent-filter>
         </activity>
 
+        <!-- Bản 1.2 (Bước 10): dùng app làm màn hình chính. Mặc định tắt; Quản trị › Chọn ứng dụng màn hình chính bật lên, Thôi dùng tắt đi. -->
+        <activity-alias
+            android:name=".ui.HomeAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".ui.RingActivity"
             android:directBootAware="true"

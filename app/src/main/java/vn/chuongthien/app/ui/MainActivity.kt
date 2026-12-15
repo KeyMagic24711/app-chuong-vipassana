@@ -47,8 +47,9 @@ sealed interface Sub {
     data object Backup : Sub
     data object Restore : Sub
     data object Pin : Sub
-    /** Hướng dẫn sử dụng; [section] 0 là mục lục, khác 0 là mở thẳng mục đó (từ link trong hộp ?). */
-    data class Guide(val section: Int = 0) : Sub
+    /** Hướng dẫn sử dụng ([admin] false) hoặc Hướng dẫn quản trị ([admin] true, chỉ mở từ Quản trị);
+     *  [section] 0 là mục lục, khác 0 là mở thẳng mục đó (từ link trong hộp ?). */
+    data class Guide(val section: Int = 0, val admin: Boolean = false) : Sub
 }
 
 /**
@@ -60,6 +61,8 @@ data class EditTarget(val bellId: Long = 0, val copyOf: Long = 0, val programId:
 class MainActivity : ComponentActivity() {
     /** Màn cần mở khi bấm vào thông báo */
     private val openRequest = mutableStateOf<String?>(null)
+    /** Số lần bấm nút Home khi app là màn hình chính (Bước 10): mỗi lần tăng thì về Hôm nay. */
+    private val homePress = mutableIntStateOf(0)
 
     private fun readIntent(i: Intent?) {
         openRequest.value = i?.getStringExtra(Maint.EXTRA_SCREEN)
@@ -74,6 +77,12 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         readIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) homePress.intValue++
+    }
+
+    override fun onResume() {
+        super.onResume()
+        HomeMode.refresh(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -96,6 +105,7 @@ class MainActivity : ComponentActivity() {
                     onThemeChange = { prefs.themeMode = it; themeMode = it },
                     openRequest = openRequest.value,
                     onOpenHandled = { openRequest.value = null },
+                    homePress = homePress.intValue,
                 )
             }
         }
@@ -103,18 +113,18 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String? = null, onOpenHandled: () -> Unit = {}) {
+fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String? = null, onOpenHandled: () -> Unit = {}, homePress: Int = 0) {
     val undo = rememberUndoState()
     CompositionLocalProvider(LocalUndo provides undo) {
         Box(Modifier.fillMaxSize()) {
-            AppScreens(firstRun, themeMode, onThemeChange, openRequest, onOpenHandled, onNavigate = undo::navigated)
+            AppScreens(firstRun, themeMode, onThemeChange, openRequest, onOpenHandled, homePress, onNavigate = undo::navigated)
             UndoHost(undo, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
         }
     }
 }
 
 @Composable
-private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String?, onOpenHandled: () -> Unit, onNavigate: () -> Unit) {
+private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String?, onOpenHandled: () -> Unit, homePress: Int, onNavigate: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf(Screen.TODAY) }
     val stack = remember { mutableStateListOf<Sub>().apply { if (firstRun) add(Sub.Check(firstRun = true)) } }
     LaunchedEffect(screen, stack.lastOrNull(), stack.size) { onNavigate() }
@@ -141,6 +151,11 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     val add: (Long, Int) -> Unit = { pid, d -> push(Sub.Edit(EditTarget(programId = pid, day = d))) }
     val duplicate: (Long) -> Unit = { push(Sub.Edit(EditTarget(copyOf = it))) }
     val openGuide: (Int) -> Unit = { push(Sub.Guide(it)) }
+    // Bước 10: app là màn hình chính, bấm Home thì về Hôm nay; màn đang sửa dở thì hỏi trước (mockup M11).
+    val homeAll: () -> Unit = { stack.clear(); screen = Screen.TODAY; pauseOpen = false; scope.launch { drawer.close() } }
+    LaunchedEffect(homePress) {
+        if (homePress > 0) HomeMode.guard.value?.invoke(homeAll) ?: homeAll()
+    }
 
     val top = stack.lastOrNull()
     if (top != null) {
@@ -159,7 +174,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
                 is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
                 Sub.StartNow -> StartCourseScreen(onBack = pop)
-                Sub.Admin -> AdminScreen(onBack = pop, onOpenBackups = { push(Sub.Restore) })
+                Sub.Admin -> AdminScreen(onBack = pop, onOpenBackups = { push(Sub.Restore) }, onGuide = { push(Sub.Guide(it, admin = true)) })
                 is Sub.Check -> CheckScreen(onBack = pop, firstRun = top.firstRun)
                 Sub.Ringtones -> RingtonesScreen(onBack = pop)
                 Sub.History -> HistoryScreen(onBack = pop)
@@ -167,11 +182,17 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 Sub.Backup -> BackupScreen(onBack = pop, onOpenRestore = { push(Sub.Restore) })
                 Sub.Restore -> RestoreScreen(onBack = pop)
                 Sub.Pin -> PinScreen(onBack = pop)
-                is Sub.Guide -> GuideScreen(Guide.USER, tr("Hướng dẫn sử dụng", "User guide"), top.section, onBack = pop, onOpen = { push(Sub.Guide(it)) })
+                is Sub.Guide -> GuideScreen(
+                    if (top.admin) Guide.ADMIN else Guide.USER,
+                    if (top.admin) tr("Hướng dẫn quản trị", "Admin guide") else tr("Hướng dẫn sử dụng", "User guide"),
+                    top.section, onBack = pop, onOpen = { push(Sub.Guide(it, top.admin)) },
+                )
             }
         }
         return
     }
+    // Đang là màn hình chính: Quay lại ở Hôm nay không thoát app.
+    BackHandler(enabled = HomeMode.on.value && !drawer.isOpen && screen == Screen.TODAY) {}
     BackHandler(enabled = drawer.isOpen || screen != Screen.TODAY) {
         if (drawer.isOpen) scope.launch { drawer.close() } else screen = Screen.TODAY
     }
