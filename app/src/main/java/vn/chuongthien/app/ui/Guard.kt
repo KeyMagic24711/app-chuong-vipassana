@@ -33,8 +33,8 @@ import java.time.LocalDate
 /* ---------- Mật khẩu quản trị ---------- */
 
 /**
- * Hỏi trước một việc nếu việc đó được tích trong Quản trị › Việc cần mật khẩu (xem [Lock.ask]).
- * Không tích thì làm luôn; tắt "Hỏi mật khẩu quản trị" thì việc nào cũng làm luôn.
+ * Hỏi trước một việc nếu việc đó được tích trong Quản trị › Danh sách thao tác cần mật khẩu (xem [Lock.ask]).
+ * Không tích thì làm luôn; tắt "Bật Mật khẩu" thì việc nào cũng làm luôn.
  */
 class Gate(private val ctx: Context) {
     var pending by mutableStateOf<Pair<String, () -> Unit>?>(null)
@@ -90,10 +90,7 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
                 )
                 PwField(pw, { pw = it; error = null }, if (needSet) tr("Mật khẩu mới", "New password") else tr("Mật khẩu", "Password"))
                 if (needSet) PwField(pw2, { pw2 = it; error = null }, tr("Nhập lại mật khẩu", "Repeat password"))
-                if (!needSet) Row(verticalAlignment = Alignment.CenterVertically) {
-                    Muted(tr("Mở khóa sửa trong 10 phút, không phải nhập lại.", "Unlocks editing for 10 minutes."), size = 12, modifier = Modifier.weight(1f))
-                    HelpButton(tr("Quên mật khẩu", "Forgotten password"), forgotHelp())
-                }
+                if (!needSet) Muted(tr("Mở khóa sửa trong 10 phút, không phải nhập lại.", "Unlocks editing for 10 minutes."), size = 12)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -118,12 +115,6 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr("Hủy", "Cancel")) } },
     )
 }
-
-/** Lời giải thích khi quên mật khẩu quản trị (không có lối tắt bỏ qua mật khẩu). */
-fun forgotHelp() = tr(
-    "Quên mật khẩu: hỏi người quản trị app. Nếu không ai nhớ: vào Cài đặt của Android › Ứng dụng › Chuông Thiền › Bộ nhớ › Xóa dữ liệu. App trở về như mới cài, mật khẩu về mật khẩu mặc định của bản cài (người phát hành app biết). Sau đó vào Cài đặt › Sao lưu và khôi phục, nhập lại file sao lưu gần nhất (dùng mật khẩu mặc định) để lấy lại chương trình, lịch khóa và cài đặt. File sao lưu không chứa mật khẩu.",
-    "Forgot the password: ask the app's administrator. If nobody remembers it: open Android Settings › Apps › Chuông Thiền › Storage › Clear data. The app returns to a fresh install and the password to the build's default password (known to whoever released the app). Then open Settings › Backup and restore and import the latest backup (using the default password) to get programs, courses and settings back. Backups do not contain the password.",
-)
 
 @Composable
 fun PwField(value: String, onChange: (String) -> Unit, label: String?) {

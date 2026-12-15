@@ -200,7 +200,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
 
     Scaffold(
         containerColor = pal.bg,
-        topBar = { TopBar(tr("Chương trình chuông", "Bell programs"), openDrawer) },
+        topBar = { TopBar(tr("Chương trình chuông", "Bell programs"), openDrawer, help = programsHelp()) },
         floatingActionButton = { GoldFab(tr("Tạo chương trình", "New program"), onCreate) },
     ) { pad ->
         LazyColumn(
@@ -764,3 +764,9 @@ private fun CheckRow(checked: Boolean, title: String, sub: String, onChange: (Bo
         }
     }
 }
+
+/** Lời nút ? cạnh tiêu đề màn Chương trình chuông (bản 1.2, Bước 3). */
+fun programsHelp() = tr(
+    "Chương trình chuông là bộ giờ chuông theo từng ngày.\n- Chế độ mặc định: chương trình kêu mỗi ngày khi không có khóa thiền.\n- Khóa thiền: khi xếp lịch hoặc bắt đầu khóa, chỉ chọn được chương trình bật Dùng cho khóa thiền.\nChạm một chương trình để xem và sửa.",
+    "A bell program is a set of bell times for each day.\n- Default mode: the program that rings every day when no course runs.\n- Courses: when scheduling or starting a course, only programs with Use for courses turned on can be chosen.\nTap a program to view and edit it.",
+)

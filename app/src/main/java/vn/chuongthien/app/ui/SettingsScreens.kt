@@ -117,7 +117,9 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
             SettingRow(Ico.Save, tr("Sao lưu và khôi phục", "Backup and restore"),
                 if (prefs.autoBackup) tr("Tự động 0h", "Daily at 0:00") else tr("Đang tắt", "Off"), { open(Sub.Backup) })
             SettingRow(Ico.Pin, tr("Ghim màn hình", "Screen pinning"),
-                if (remember(resume) { pinningOn(ctx) }) tr("Đã bật", "On") else tr("Chưa bật", "Off"), { open(Sub.Pin) })
+                if (remember(resume) { pinningOn(ctx) }) tr("Đã bật", "On") else tr("Chưa bật", "Off"), { open(Sub.Pin) }, help = tr(
+                    "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.\n- Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).\n- Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.\nCách bỏ ghim máy sẽ hiện lúc ghim (thường là giữ nút Quay lại).",
+                    "Screen pinning keeps Vipassana Bell on the screen, so others cannot switch to another app.\n- Turn on screen pinning in the phone settings (the button on the next screen opens it).\n- Open Vipassana Bell, go to recent apps, hold the app icon and choose Pin.\nThe phone shows how to unpin when you pin (usually by holding Back)."))
         }
         var taps by remember { mutableIntStateOf(0) }
         var lastTap by remember { mutableLongStateOf(0L) }
@@ -257,8 +259,10 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
         SettingGroup(null) {
             SettingRow(
                 Ico.Save, tr("Tự sao lưu mỗi ngày", "Daily auto backup"),
-                sub = tr("Lúc 0h, chỉ lưu bản mới khi dữ liệu có thay đổi so với bản trước", "At 0:00, only when data changed since the last copy") +
-                    (if (lastAt > 0) tr(" · bản mới nhất ", " · latest ") + backupFmt.format(Date(lastAt)) else ""),
+                sub = if (lastAt > 0) tr("Bản mới nhất ", "Latest ") + backupFmt.format(Date(lastAt)) else null,
+                help = tr(
+                    "Bật thì 0 giờ mỗi ngày app kiểm tra dữ liệu. Có thay đổi mới lưu một bản vào thư mục đã chọn, không đổi thì không lưu.\nKhông giới hạn số bản. Xóa bớt bản cũ trong Quản trị › Sao lưu. File sao lưu không chứa mật khẩu.",
+                    "When on, the app checks the data at midnight every day. It saves a copy to the chosen folder only if something changed.\nThere is no limit on copies. Delete old ones in Admin › Backup. Backups do not contain the password."),
                 trailing = {
                     AppSwitch(auto, {
                         if (it && prefs.backupTreeUri.isEmpty()) pickFolder.launch(null) else { auto = it; prefs.autoBackup = it }
