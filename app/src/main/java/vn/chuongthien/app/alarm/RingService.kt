@@ -310,7 +310,7 @@ class RingService : Service() {
                 }
                 val bell = db.bells().get(bellId)
                 if (bell == null || !bell.enabled) return@withContext Load(null, emptyList(), false, 0)
-                val sit = db.programs().get(bell.programId)?.groupSit == true
+                val sit = db.programs().get(bell.programId)?.showSeek == true
                 val ext = Ext.parse(bell.parts)
                 if (ext == null) {
                     val r = ringtones[bell.ringtoneId]

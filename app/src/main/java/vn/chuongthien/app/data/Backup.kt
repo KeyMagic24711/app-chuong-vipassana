@@ -25,8 +25,11 @@ import java.util.zip.ZipOutputStream
  * lịch khai giảng, cài đặt) và thư mục nhac/ (các file nhạc đã thêm). Không có mật khẩu, không có Lịch sử chuông.
  */
 object Backup {
-    /** 4: chương trình có ngày bắt đầu khóa (startIndex, startPinned) và loại Thiền chung (groupSit). */
-    private const val SCHEMA = 4
+    /**
+     * 4: chương trình có ngày bắt đầu khóa (startIndex, startPinned) và loại Thiền chung (groupSit).
+     * 5 (bản 1.2): Bảo vệ bằng mật khẩu (protect), Đánh số ngày tự động (numbered); groupSit là Hiện thanh thời gian khi phát.
+     */
+    private const val SCHEMA = 5
     private val TABLES = listOf("ringtone", "program", "bell", "course_run")
     const val PREFIX = "VipassanaBell-"
 
@@ -184,6 +187,11 @@ object Backup {
                         }
                         db.insert(t, android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE, cv)
                     }
+                }
+                // File từ bản trước 1.2: Bảo vệ bằng mật khẩu lấy theo 2 quyền "Sửa chương trình" trong file.
+                if (l.data.optInt("schema", 0) < 5) {
+                    val names = l.data.optJSONObject("prefs")?.optJSONArray("locked")?.let { a -> List(a.length()) { a.getString(it) } }
+                    AppDb.setProtect(db, Lock.oldProgramLocks(names, oldQuickEdit = false))
                 }
                 db.setTransactionSuccessful()
             } finally {

@@ -45,14 +45,29 @@ data class Program(
     @ColumnInfo(defaultValue = "0") val startIndex: Int = 0,
     /** Đã chọn tay ngày bắt đầu (giữ lâu một ngày). Chưa chọn thì ngày bắt đầu luôn là ngày đầu tiên. */
     @ColumnInfo(defaultValue = "0") val startPinned: Boolean = false,
-    /** Loại Thiền chung: một ngày lặp lại, sửa không cần mật khẩu, khi chuông kêu có thanh tua. */
-    @ColumnInfo(defaultValue = "0") val groupSit: Boolean = false,
+    /**
+     * Công tắc "Hiện thanh thời gian khi phát": khi chuông kêu có thanh kéo để tua như nghe nhạc (bản 1.2).
+     * Cột giữ tên cũ `groupSit` (loại Thiền chung của bản 1.1 đã có thanh tua), nên không phải đổi cột.
+     */
+    @ColumnInfo(name = "groupSit", defaultValue = "0") val showSeek: Boolean = false,
+    /** Công tắc "Bảo vệ bằng mật khẩu": sửa chương trình này phải nhập mật khẩu quản trị (bản 1.2, thay 2 quyền Sửa chương trình). */
+    @ColumnInfo(defaultValue = "0") val protect: Boolean = false,
+    /**
+     * Công tắc "Đánh số ngày tự động" (mặc định bật): tên ngày là Ngày 1, Ngày 2 (khóa thiền: Ngày 0 là ngày khai giảng),
+     * [dayLabels] là nhãn đi kèm. Tắt thì [dayLabels] là tên tự đặt của từng ngày. Đổi qua lại không mất chữ (Q10).
+     */
+    @ColumnInfo(defaultValue = "1") val numbered: Boolean = true,
 ) {
     val hidden get() = runOf != null || forDay != null
 
     /** Số ngày hiện cho người dùng của ngày thứ [index] trong danh sách. */
     fun num(index: Int): Int = if (isCourse) index - startIndex else index + 1
-    fun dayName(index: Int): String = vn.chuongthien.app.Lang.dayName(num(index))
+    /** Tên ngày: "Ngày 3", hoặc tên tự đặt khi tắt đánh số (chưa đặt tên thì vẫn là "Ngày 3"). */
+    fun dayName(index: Int): String =
+        if (numbered) vn.chuongthien.app.Lang.dayName(num(index)) else shownLabel(index).ifEmpty { vn.chuongthien.app.Lang.dayName(num(index)) }
+    /** Tên ngày kèm nhãn khi đánh số: "Ngày 2 · Vipassana"; tự đặt tên thì chỉ là tên. */
+    fun fullDayName(index: Int): String =
+        if (numbered) dayName(index) + shownLabel(index).let { if (it.isEmpty()) "" else " · $it" } else dayName(index)
     val firstNum get() = num(0)
     val lastNum get() = num(dayCount - 1)
 
@@ -283,7 +298,7 @@ interface HistoryDao {
     suspend fun deleteCourseLogsAfter(after: Long)
 }
 
-@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 4, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 5, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun programs(): ProgramDao
     abstract fun runs(): CourseRunDao
@@ -345,6 +360,26 @@ abstract class AppDb : RoomDatabase() {
             }
         }
 
+        /**
+         * Bản 1.2: công tắc Bảo vệ bằng mật khẩu và Đánh số ngày tự động. Bảo vệ lấy đúng như 2 quyền "Sửa chương trình"
+         * cũ trong danh sách thao tác cần mật khẩu (xem [Lock.oldProgramLocks]); mọi chương trình cũ đều đánh số.
+         */
+        fun migration45(ctx: Context) = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `protect` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `numbered` INTEGER NOT NULL DEFAULT 1")
+                setProtect(db, Prefs(ctx).oldProgramLocks())
+            }
+        }
+
+        /** Đặt Bảo vệ bằng mật khẩu theo 2 quyền cũ: ([course] khóa thiền, [normal] chương trình thường). */
+        fun setProtect(db: SupportSQLiteDatabase, locks: Pair<Boolean, Boolean>) {
+            val (course, normal) = locks
+            db.execSQL("UPDATE `program` SET `protect` = CASE WHEN `isCourse` = 1 THEN ${if (course) 1 else 0} ELSE ${if (normal) 1 else 0} END")
+        }
+
+        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx))
+
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")
                 .addCallback(object : RoomDatabase.Callback() {
@@ -358,9 +393,11 @@ abstract class AppDb : RoomDatabase() {
                         }
                         Seed.noCourseDay(db, now)
                         Seed.course10(db, now)
+                        // Máy cài mới: khóa thiền có sẵn bật Bảo vệ bằng mật khẩu.
+                        setProtect(db, true to false)
                     }
                 })
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(*migrations(ctx))
                 .build().also { inst = it }
         }
     }

@@ -50,8 +50,11 @@ object ProgramOps {
     private suspend fun todayIndex(ctx: Context): Int = Plan.defaultDay(ctx, LocalDate.now()).day
 
     /** Tạo chương trình trống một ngày; thêm ngày sau trong màn chương trình. */
-    suspend fun create(ctx: Context, name: String, isCourse: Boolean, groupSit: Boolean): Long {
-        val id = AppDb.get(ctx).programs().insert(Program(name = name, isCourse = isCourse, dayCount = 1, groupSit = groupSit))
+    suspend fun create(
+        ctx: Context, name: String, isCourse: Boolean,
+        numbered: Boolean = true, protect: Boolean = isCourse, showSeek: Boolean = false,
+    ): Long {
+        val id = AppDb.get(ctx).programs().insert(Program(name = name, isCourse = isCourse, dayCount = 1, numbered = numbered, protect = protect, showSeek = showSeek))
         done(ctx)
         return id
     }
@@ -61,8 +64,9 @@ object ProgramOps {
         done(ctx)
     }
 
-    suspend fun setKind(ctx: Context, p: Program, isCourse: Boolean, groupSit: Boolean) {
-        AppDb.get(ctx).programs().update(p.copy(isCourse = isCourse, groupSit = groupSit))
+    /** Đổi các công tắc của chương trình (Dùng cho khóa thiền, Đánh số, Bảo vệ, Hiện thanh thời gian). */
+    suspend fun update(ctx: Context, p: Program) {
+        AppDb.get(ctx).programs().update(p)
         done(ctx)
     }
 
@@ -175,12 +179,12 @@ fun programSub(p: Program, bells: List<Bell>): String {
 
 @Composable
 private fun KindBadges(p: Program, isDefault: Boolean) {
-    if (!isDefault && !p.isCourse && !p.groupSit) return
+    if (!isDefault && !p.isCourse && !p.showSeek) return
     // Xếp dọc để hai nhãn vẫn vừa khi chữ to.
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (isDefault) Badge(tr("Chế độ mặc định", "Default mode"), dark = true)
         if (p.isCourse) Badge(tr("Khóa thiền", "Course"))
-        if (p.groupSit) Badge(tr("Thiền chung", "Group sitting"))
+        if (p.showSeek) Badge(tr("Thiền chung", "Group sitting"))
     }
 }
 
@@ -278,7 +282,7 @@ private fun ProgramMenu(
     val undo = LocalUndo.current
     val gate = rememberGate()
     val reason = programReason(p)
-    fun guarded(action: () -> Unit) = gate.require(Act.editProgram(p.isCourse), reason, action)
+    fun guarded(action: () -> Unit) = gate.requireProgram(p, reason, action)
     /** Chương trình đang có trong Lịch khóa thiền thì không cho xóa hay bỏ Khóa thiền. */
     fun unlessScheduled(action: () -> Unit) {
         scope.launch {
@@ -306,7 +310,7 @@ private fun ProgramMenu(
         })
         add(MenuItem(Ico.Edit, tr("Đổi tên chương trình", "Rename program")) { pick { guarded { rename = true } } })
         add(MenuItem(Ico.Copy, tr("Nhân bản chương trình", "Duplicate program"),
-            sub = tr("Tạo bản sao để sửa thành chương trình khác", "Make a copy to edit into another program")) { pick { gate.require(Act.PROGRAM_EDIT, programReason(null)) { dup = true } } })
+            sub = tr("Tạo bản sao để sửa thành chương trình khác", "Make a copy to edit into another program")) { pick { dup = true } })
         add(MenuItem(Ico.Trash, tr("Xóa chương trình", "Delete program"), danger = true) {
             pick { unlessScheduled { gate.require(Act.PROGRAM_DELETE, tr("Xóa chương trình cần mật khẩu quản trị.", "Deleting a program needs the admin password.")) { askDelete = true } } }
         })
@@ -319,14 +323,14 @@ private fun ProgramMenu(
                     when {
                         on && isDefault -> info = tr("Chương trình này đang là Chế độ mặc định nên không đổi thành khóa thiền được. Bỏ Chế độ mặc định trước.",
                             "This program is the default mode, so it cannot become a course. Remove the default mode first.")
-                        !on -> unlessScheduled { guarded { scope.launch { ProgramOps.setKind(ctx, p, false, p.groupSit) } } }
-                        else -> guarded { scope.launch { ProgramOps.setKind(ctx, p, true, false) } }
+                        !on -> unlessScheduled { guarded { scope.launch { ProgramOps.update(ctx, p.copy(isCourse = false)) } } }
+                        else -> guarded { scope.launch { ProgramOps.update(ctx, p.copy(isCourse = true)) } }
                     }
                 })
             })
         SettingRow(Ico.Users, tr("Thiền chung", "Group sitting"),
             sub = tr("Khi chuông kêu có thanh tua bài", "The ringing screen gets a seek bar"),
-            trailing = { AppSwitch(p.groupSit, { on -> guarded { scope.launch { ProgramOps.setKind(ctx, p, if (on) false else p.isCourse, on) } } }) })
+            trailing = { AppSwitch(p.showSeek, { on -> guarded { scope.launch { ProgramOps.update(ctx, p.copy(showSeek = on)) } } }) })
     }
 
     info?.let { InfoDialog(it) { info = null; if (!open) onDismiss() } }
@@ -386,7 +390,7 @@ private fun DayBells(
 ) {
     val gate = rememberGate()
     val reason = programReason(p)
-    fun guarded(action: () -> Unit) = gate.require(Act.editProgram(p.isCourse), reason, action)
+    fun guarded(action: () -> Unit) = gate.requireProgram(p, reason, action)
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
@@ -513,7 +517,7 @@ fun ProgramScreen(
                         )
                         PrimaryButton(tr("Thêm ngày", "Add day"), {
                             val add = { scope.launch { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); tick++ }; Unit }
-                            gate.require(Act.editProgram(p.isCourse), programReason(p), add)
+                            gate.requireProgram(p, programReason(p), add)
                         }, Modifier.fillMaxWidth())
                     }
                 }
@@ -547,7 +551,7 @@ fun ProgramScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlineButton(tr("Thêm ngày", "Add day"), {
                         val add = { scope.launch { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); tick++ }; Unit }
-                        gate.require(Act.editProgram(p.isCourse), programReason(p), add)
+                        gate.requireProgram(p, programReason(p), add)
                     }, icon = Ico.Plus)
                 }
             }
@@ -601,7 +605,7 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
     val gate = rememberGate()
     var open by remember { mutableStateOf(true) }
     val reason = programReason(p)
-    fun guarded(action: () -> Unit) = gate.require(Act.editProgram(p.isCourse), reason, action)
+    fun guarded(action: () -> Unit) = gate.requireProgram(p, reason, action)
     fun act(op: suspend () -> Unit) { open = false; guarded { scope.launch { op(); onChanged(); onDismiss() } } }
     var rename by remember { mutableStateOf(false) }
     var copy by remember { mutableStateOf(false) }
@@ -666,12 +670,9 @@ fun TextDialog(title: String, label: String, initial: String, allowEmpty: Boolea
     }
 }
 
-/** Lý do hỏi mật khẩu khi sửa chương trình [p] (null: tạo hoặc nhân bản chương trình). */
-private fun programReason(p: Program?) = when {
-    p?.isCourse == true -> tr("Sửa chương trình Khóa thiền cần mật khẩu quản trị.", "Editing a course program needs the admin password.")
-    p == null -> tr("Tạo chương trình cần mật khẩu quản trị.", "Creating a program needs the admin password.")
-    else -> tr("Sửa chương trình cần mật khẩu quản trị.", "Editing a program needs the admin password.")
-}
+/** Lý do hỏi mật khẩu khi sửa chương trình [p] đang bật Bảo vệ bằng mật khẩu. */
+private fun programReason(@Suppress("UNUSED_PARAMETER") p: Program?) =
+    tr("Chương trình này bật Bảo vệ bằng mật khẩu, sửa cần mật khẩu quản trị.", "This program is password protected; editing it needs the admin password.")
 
 private fun defaultReason() = tr("Đổi Chế độ mặc định cần mật khẩu quản trị.", "Changing the default mode needs the admin password.")
 
@@ -690,10 +691,8 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
     fun create() {
         if (name.isBlank()) { nameError = true; return }
         if (busy) return
-        gate.require(Act.PROGRAM_EDIT, programReason(null)) {
-            busy = true
-            scope.launch { onCreated(ProgramOps.create(ctx, name.trim(), isCourse, groupSit)) }
-        }
+        busy = true
+        scope.launch { onCreated(ProgramOps.create(ctx, name.trim(), isCourse, showSeek = groupSit)) }
     }
 
     // Như mockup: nền trắng, nhãn trên ô tên, hai ô tích là hai thẻ riêng, giải thích trong khung be.

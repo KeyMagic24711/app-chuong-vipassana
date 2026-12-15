@@ -218,7 +218,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var quickNote by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(programId, day) {
         val p = db.programs().get(programId)
-        groupSit = p?.groupSit == true
+        groupSit = p?.showSeek == true
         planText = p?.let { if (it.dayCount > 1) it.dayName(day) + " · " + it.label else it.label }.orEmpty()
         // Mở từ Hôm nay: chỉ đổi hôm nay (khóa đang chạy: chỉ khóa này), lịch gốc không đổi (xem TodayEdit).
         val src = p?.runOf?.let { db.programs().get(it) } ?: p?.takeIf { !it.isCourse && !it.hidden }

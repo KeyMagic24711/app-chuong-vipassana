@@ -18,6 +18,7 @@ import vn.chuongthien.app.data.BellOps
 import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.data.Program
 import vn.chuongthien.app.data.TodayEdit
 import vn.chuongthien.app.ui.AdminScreen
 import vn.chuongthien.app.ui.SettingsScreen
@@ -26,6 +27,7 @@ import vn.chuongthien.app.ui.ChuongTheme
 import vn.chuongthien.app.ui.CreateProgramScreen
 import vn.chuongthien.app.ui.TodayMenu
 import vn.chuongthien.app.ui.rememberGate
+import vn.chuongthien.app.ui.GateDialog
 import java.time.LocalDate
 
 /** Việc được tích thì hỏi mật khẩu, bỏ tích thì làm luôn; menu ⋮ Hôm nay chỉ cho cập nhật khi hôm nay khác lịch gốc. */
@@ -50,20 +52,47 @@ class LockUiTest {
         return { created }
     }
 
-    @Test fun uncheckedActionRunsWithoutPassword() {
-        Prefs(ctx).locked = Act.DEFAULTS - Act.PROGRAM_EDIT
-        val created = createProgram()
-        rule.waitUntil(5_000) { created() }
-        rule.onAllNodesWithText("Tạo chương trình cần mật khẩu quản trị.").assertCountEquals(0)
-    }
-
-    @Test fun checkedActionAsksForPassword() {
-        Prefs(ctx).locked = Act.DEFAULTS + Act.PROGRAM_EDIT
+    /** Bản 1.2 (Q6): tạo chương trình không còn hỏi mật khẩu, dù tích mọi thao tác. */
+    @Test fun createProgramNeverAsksPassword() {
+        Prefs(ctx).locked = Act.entries.toSet()
         Prefs(ctx).askPassword = true
         Admin.lock()
         val created = createProgram()
-        rule.onNodeWithText("Tạo chương trình cần mật khẩu quản trị.").assertExists()
-        assertFalse(created())
+        rule.waitUntil(5_000) { created() }
+        rule.onAllNodesWithText("mật khẩu quản trị", substring = true).assertCountEquals(0)
+    }
+
+    /** Sửa chương trình bật Bảo vệ bằng mật khẩu thì hỏi; tắt bảo vệ thì làm luôn. */
+    private fun editProgram(protect: Boolean): () -> Boolean {
+        Lang.set(ctx, Lang.VI)
+        Prefs(ctx).askPassword = true
+        Admin.lock()
+        val p = Program(id = 99, name = "Thử bảo vệ", isCourse = false, dayCount = 1, protect = protect)
+        var done = false
+        rule.setContent {
+            ChuongTheme(1) {
+                val gate = rememberGate()
+                androidx.compose.material3.Button(onClick = { gate.requireProgram(p, "Cần mật khẩu để sửa") { done = true } }) {
+                    androidx.compose.material3.Text("Sửa")
+                }
+                GateDialog(gate)
+            }
+        }
+        rule.onNodeWithText("Sửa").performClick()
+        rule.waitForIdle()
+        return { done }
+    }
+
+    @Test fun protectedProgramAsksPassword() {
+        val done = editProgram(protect = true)
+        rule.onNodeWithText("Cần mật khẩu để sửa").assertExists()
+        assertFalse(done())
+    }
+
+    @Test fun unprotectedProgramEditsDirectly() {
+        val done = editProgram(protect = false)
+        rule.onAllNodesWithText("Cần mật khẩu để sửa").assertCountEquals(0)
+        assertTrue(done())
     }
 
     @Test fun passwordOffRunsTickedActionsDirectly() {
@@ -72,7 +101,7 @@ class LockUiTest {
         try {
             val created = createProgram()
             rule.waitUntil(5_000) { created() }
-            rule.onAllNodesWithText("Tạo chương trình cần mật khẩu quản trị.").assertCountEquals(0)
+            rule.onAllNodesWithText("mật khẩu quản trị", substring = true).assertCountEquals(0)
             rule.onAllNodesWithText("XAC NHAN", substring = true).assertCountEquals(0)
         } finally {
             Prefs(ctx).askPassword = true

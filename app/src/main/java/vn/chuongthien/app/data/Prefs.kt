@@ -93,6 +93,9 @@ class Prefs(ctx: Context) {
         }
         set(v) = sp.edit().putStringSet("locked", v.map { it.name }.toSet()).apply()
 
+    /** Hai quyền "Sửa chương trình" của bản cũ, để chuyển sang công tắc Bảo vệ bằng mật khẩu (xem [Lock.oldProgramLocks]). */
+    fun oldProgramLocks(): Pair<Boolean, Boolean> = Lock.oldProgramLocks(sp.getStringSet("locked", null), oldQuickEdit)
+
     var textSize: Int
         get() = sp.getInt("textSize", 1).coerceIn(0, 3)
         set(v) = sp.edit().putInt("textSize", v.coerceIn(0, 3)).apply()
