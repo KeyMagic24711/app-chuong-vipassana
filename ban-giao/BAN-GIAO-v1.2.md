@@ -44,3 +44,8 @@ File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, l�
 **Sửa gì:** khóa thiền đã qua quá 6 tháng mới tự xóa khỏi lịch, thay cho 60 ngày. Tính theo tháng lịch (`LocalDate.minusMonths(6)`), trong `data/Courses.kt` hàm `housekeeping`.
 **Cập nhật kèm:** `KE-HOACH-v1.2.md` (việc 23, câu hỏi 6, bảng file) và mockup M9, M9a ghi "6 tháng".
 **Test mới:** `PastCourseCleanupTest`: khóa xong khoảng 110 ngày trước còn; khóa xong gần 8 tháng trước bị xóa.
+
+## Lần 5, 15/12/2026: anh sửa mockup M5 (chưa có mã)
+
+- M5, M5a: bỏ chữ "Công tắc"; "Dùng cho khóa thiền" và "Đánh số ngày tự động" thành công tắc như 2 dòng kia, đều có "?".
+- Khóa thiền cũng tắt được "Đánh số ngày tự động": bật thì đánh số từ Ngày 0 (ngày khai giảng), tắt thì tự đặt tên từng ngày. Ngày khai giảng vẫn giữ. Đã ghi vào `KE-HOACH-v1.2.md` (bảng quyết định, Bước 6) và mockup M3a, M5, M5a.
