@@ -29,8 +29,9 @@ Mọi quy tắc dưới đây là lời anh Việt, áp dụng cho mọi bước
 7. **Tốn ít nhất:** ít file, dùng lại thành phần sẵn có (`ui/Kit.kt`), không thêm thư viện. Chữ hai thứ tiếng viết ngay trong mã bằng `tr("tiếng Việt", "English")`, không dùng strings.xml.
 8. **Kiểm thử chạy trên GitHub Actions** (workflow "Kiểm thử"), không chạy cả bộ trên máy. Mỗi tính năng mới thêm 1 test.
 9. **Lỗi, cảnh báo, trạng thái đang chạy luôn hiện thẳng,** không giấu sau nút "?".
-10. **versionCode phải tăng** để cài đè mà giữ dữ liệu. Đổi cấu trúc dữ liệu thì phải có migration Room, không xóa dữ liệu cũ.
-11. **Nhánh `sua-loi-v1.1a` đang do một phiên khác giữ** (task 1.1a và 1.2). Trước khi làm, hỏi anh phiên nào làm 1.2 để hai phiên không sửa chồng lên nhau.
+10. **Chỗ nào đã có nút "?" thì không có dòng giải thích nhỏ bên dưới nữa** (anh chốt 15/12/2026). Lời giải thích nằm trong nút "?". Số đếm hay trạng thái (vd "9/13 việc đang tích") không phải lời giải thích, vẫn giữ.
+11. **versionCode phải tăng** để cài đè mà giữ dữ liệu. Đổi cấu trúc dữ liệu thì phải có migration Room, không xóa dữ liệu cũ.
+12. **Nhánh `sua-loi-v1.1a` đang do một phiên khác giữ** (task 1.1a và 1.2). Trước khi làm, hỏi anh phiên nào làm 1.2 để hai phiên không sửa chồng lên nhau.
 
 ## Quyết định đã chốt và còn chờ
 
