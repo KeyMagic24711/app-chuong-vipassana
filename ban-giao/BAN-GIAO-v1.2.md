@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 9)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 10)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -15,7 +15,7 @@
 **Kiểm thử:** xanh hết trên commit `bd36d6e` (15/12/2026): 269 unit test và test giao diện trên máy ảo. Ghi chú lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2: `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Hỏi anh có muốn bản thử `v1.2-thu1` (workflow Dựng APK, ô "Bản thử" bật) để cài thử Bước 3 đến 5 không.
+1. Bản thử `v1.2-thu1` đã có trên Releases (pre-release, commit `3087e48`, Latest vẫn là v1.1a); anh đang cài thử. Ý kiến của anh về bản thử thì sửa trước khi làm tiếp.
 2. Bước 6 đến Bước 12 trong `KE-HOACH-v1.2.md` (Bước 6 là bước lớn nhất: đổi cấu trúc dữ liệu, cần migration).
 
 **Đang chờ anh:** nút xóa từng bản tự sao lưu (Quản trị › Sao lưu) cần mockup màn danh sách bản sao lưu trước; lời "?" của Tự sao lưu mỗi ngày đã nói tới việc xóa này.
@@ -120,3 +120,8 @@ Nguồn chữ: Claude Doc "Bảng chữ nút ? bản 1.2 Vipassana Bell" (anh du
 ## Lần 9, 15/12/2026: Kiểm thử xanh, cập nhật mục Đang ở đâu
 
 **Chỉ tài liệu:** Kiểm thử trên `bd36d6e` xanh hết sau khi chạy lại 2 job lỗi ngẫu nhiên (mạng Maven 429, test máy ảo). Mục "Đang ở đâu" ghi lại các lỗi ngẫu nhiên này và việc tiếp theo.
+
+## Lần 10, 15/12/2026: bản thử v1.2-thu1
+
+**Làm thêm:** anh chọn dựng bản thử. Chạy workflow "Dựng APK" trên nhánh `ban-1.2` (commit `3087e48`), phiên bản `1.2-thu1`, ô "Bản thử" bật: release `v1.2-thu1` là pre-release, có file `VipassanaBell-1.2-thu1.apk`; Latest vẫn là v1.1a. Ghi chú tiếng Việt liệt kê những gì đã có và chưa có.
+**Không đổi:** mã nguồn.
