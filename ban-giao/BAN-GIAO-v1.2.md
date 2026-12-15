@@ -38,3 +38,9 @@ File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, l�
 - `ban-giao/mockup-v1.2/index.html`: 19 màn: M1 Quản trị, M2 Cài đặt, M3 và M3a Hướng dẫn sử dụng, M4 hộp "?", M5 đến M5b Tạo chương trình và Tùy chọn chương trình, M6 và M6a chương trình nhiều ngày, M7 đến M7b Hôm nay, M8 và M8a chuông kết hợp, M9 và M9a Lịch khóa thiền, M10 Menu, M11 Chưa lưu thay đổi.
 
 **Không đổi:** mã nguồn. Bước 3 trở đi chỉ làm màn nào anh đã duyệt.
+
+## Lần 4, 15/12/2026: khóa đã qua giữ 6 tháng (anh đổi quy tắc)
+
+**Sửa gì:** khóa thiền đã qua quá 6 tháng mới tự xóa khỏi lịch, thay cho 60 ngày. Tính theo tháng lịch (`LocalDate.minusMonths(6)`), trong `data/Courses.kt` hàm `housekeeping`.
+**Cập nhật kèm:** `KE-HOACH-v1.2.md` (việc 23, câu hỏi 6, bảng file) và mockup M9, M9a ghi "6 tháng".
+**Test mới:** `PastCourseCleanupTest`: khóa xong khoảng 110 ngày trước còn; khóa xong gần 8 tháng trước bị xóa.
