@@ -127,10 +127,10 @@ up = sec("Tháng 1/2027") + lrow("Khóa 3 ngày", "08/01 → 11/01 · 4 ngày", 
 past_c = '<div class="pastl">Khóa đã qua (3) ' + ic("down", 16, "var(--ink-2)", 2) + '</div>'
 past_o = '<div class="pastl">Khóa đã qua (3) <span style="transform:rotate(180deg);display:inline-flex">' + ic("down", 16, "var(--ink-2)", 2) + '</span></div>' + \
     ''.join(lrow(a, b, ic("trash", 18, "var(--danger)", 2), 'past') for a, b in [("Khóa 10 ngày", "26/11 → 07/12 · 12 ngày"), ("Khóa 3 ngày", "13/11 → 16/11 · đã dừng sớm"), ("Khóa 10 ngày", "29/10 → 09/11 · 12 ngày")]) + \
-    '<p class="xs mut">Khóa đã qua quá 60 ngày tự xóa khỏi lịch.</p>'
+    '<p class="xs mut">Khóa đã qua quá 6 tháng tự xóa khỏi lịch.</p>'
 lk = lambda tail: top("Lịch khóa thiền", 'menu') + '<div class="body">' + run + up + tail + '</div><div class="fabs">' + fab("Thêm lịch mới") + '</div>'
 add("M9", "Lịch khóa thiền", "Thay màn 8. Bỏ 2 thẻ Sắp tới / Đã qua: một danh sách, khóa đang chạy ở đầu. Cuối lịch có dòng nhỏ Khóa đã qua (3) ▾; không có khóa đã qua thì ẩn.", lk(past_c))
-add("M9a", "Lịch khóa thiền: mở Khóa đã qua", "Bấm dòng Khóa đã qua thì xổ ra danh sách khóa đã qua trong 60 ngày gần nhất (chữ nhạt hơn), bấm lại thì thu gọn.", lk(past_o))
+add("M9a", "Lịch khóa thiền: mở Khóa đã qua", "Bấm dòng Khóa đã qua thì xổ ra danh sách khóa đã qua trong 6 tháng gần nhất (chữ nhạt hơn), bấm lại thì thu gọn.", lk(past_o))
 
 # ---------- M10 Menu ----------
 mi10 = [('bell', 'Hôm nay', True), ('pause', 'Tạm tắt chuông', False), ('cal', 'Lịch khóa thiền', False), ('list', 'Chương trình chuông', False), None, ('gear', 'Cài đặt', False), ('info', 'Hướng dẫn sử dụng', False)]

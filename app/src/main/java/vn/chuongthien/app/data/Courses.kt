@@ -183,10 +183,11 @@ object Courses {
         }
     }
 
-    /** Dọn bản chạy riêng của khóa đã xong, bản chép theo ngày của bản cũ, lịch đã qua quá 60 ngày. */
+    /** Dọn bản chạy riêng của khóa đã xong, bản chép theo ngày của bản cũ, lịch đã qua quá 6 tháng (anh chốt 15/12/2026, thay cho 60 ngày). */
     suspend fun housekeeping(ctx: Context) {
         val db = AppDb.get(ctx)
         val t = today()
+        val cutoff = LocalDate.ofEpochDay(t).minusMonths(6).toEpochDay()
         db.withTransaction {
             db.runs().all().forEach { r ->
                 val i = info(r, programOf(db, r), t)
@@ -195,7 +196,7 @@ object Courses {
                     dropProgram(db, r.copyId)
                     db.runs().update(r.copy(copyId = -1))
                 }
-                if (i.last < t - 60) db.runs().delete(r)
+                if (i.last < cutoff) db.runs().delete(r)
             }
             // Bản riêng theo ngày của Chế độ mặc định: bỏ khi đã qua ngày hoặc không còn là Chế độ mặc định.
             val def = Prefs(ctx).defaultProgramId

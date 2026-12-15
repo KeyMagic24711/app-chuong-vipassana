@@ -161,7 +161,7 @@ Làm đúng thứ tự. Bước 1 và bước 2 chạy song song được. Từ 
 
 ### Bước 8. Lịch khóa thiền (việc 23)
 
-- **Làm gì:** trong `ui/ScheduleScreens.kt` bỏ Segmented Sắp tới / Đã qua. Cuối danh sách thêm dòng nhỏ "Khóa đã qua (n) ▾", bấm thì xổ ra; không có khóa đã qua thì ẩn. Giữ quy tắc xóa khóa đã qua quá 60 ngày (`Courses.kt` khoảng dòng 198).
+- **Làm gì:** trong `ui/ScheduleScreens.kt` bỏ Segmented Sắp tới / Đã qua. Cuối danh sách thêm dòng nhỏ "Khóa đã qua (n) ▾", bấm thì xổ ra; không có khóa đã qua thì ẩn. Khóa đã qua quá 6 tháng mới tự xóa (anh đổi ngày 15/12/2026, trước là 60 ngày; `Courses.kt` hàm `housekeeping`).
 - **Xong khi:** giống mockup M9, test chụp màn hình xanh.
 
 ### Bước 9. Trang hướng dẫn dùng chung và Hướng dẫn sử dụng (mục 5 gốc, việc 21)
@@ -205,7 +205,7 @@ Em đã đối chiếu 23 việc với nhau và với mã nguồn hiện tại (
 3. **Việc 20 (tên cũ ở Hôm nay) với chương trình nhiều ngày:** tên ở Hôm nay lấy từ chương trình gốc, tên ngày lấy từ ngày đang chạy. Sửa việc 20 ở Bước 1 trước, Bước 6 giữ nguyên cách lấy tên này.
 4. **Việc 19 (tính cả bộ) với công tắc "Hiện thanh thời gian khi phát" tắt:** đếm ngược vẫn tính cả bộ, chỉ không hiện thanh. Bước 7 làm sau Bước 6 vì công tắc thay cho kiểu "thiền chung" cũ.
 5. **Việc 22 sửa giao diện ở Bước 1 khi chưa có mockup:** tin nhắn kèm ảnh của anh ngày 15/12 là lời duyệt. Ở Bước 2 vẽ lại mockup Hôm nay theo đúng thay đổi này để mockup khớp với app.
-6. **Việc 23 với quy tắc tự xóa khóa đã qua 60 ngày:** giữ quy tắc 60 ngày, nên dòng "Khóa đã qua (n)" chỉ đếm các khóa trong 60 ngày gần nhất. Hướng dẫn ghi rõ điều này.
+6. **Việc 23 với quy tắc tự xóa khóa đã qua:** anh đổi ngày 15/12/2026 thành quá 6 tháng mới tự xóa (trước là 60 ngày), nên dòng "Khóa đã qua (n)" đếm các khóa trong 6 tháng gần nhất. Hướng dẫn ghi rõ điều này.
 7. **Chế độ màn hình chính với Ghim màn hình:** không bật cùng lúc. Bật cái này thì app nhắc tắt cái kia; hướng dẫn nói khi nào dùng cái nào.
 8. **Hai phiên cùng làm 1.2:** task "1.1a và 1.2" của phiên khác cũng có 1.2. Bước 0 hỏi anh phiên nào làm, phiên còn lại dừng phần 1.2.
 9. **Bản 1.3 cần quyền INTERNET:** app hiện không có. Không thêm trong 1.2.
@@ -245,7 +245,7 @@ Vẽ cùng kiểu với mockup 60 màn trên nhánh ban-giao. Mỗi mockup ghi s
 | `data/Prefs.kt` | Cài đặt: `locked`, `askPassword`, công tắc hiện mục menu | 4, 9 |
 | `data/Admin.kt` | Mở khóa 10 phút sau khi nhập đúng mật khẩu | 4 |
 | `data/TodayEdit.kt` | `toToday` tạo bản sao hôm nay (gốc lỗi việc 20) | 1 |
-| `data/Courses.kt` | `copyProgram`, xóa khóa đã qua 60 ngày (khoảng dòng 198) | 1, 8 |
+| `data/Courses.kt` | `copyProgram`, xóa khóa đã qua quá 6 tháng (hàm `housekeeping`) | 1, 8 |
 | `data/Plan.kt` | `defaultDay`, `cycleIndex`, `overrideOf` | 6 |
 | `data/Backup.kt` | `Backup.auto`, giới hạn 7 bản | 5 |
 | `alarm/RingService.kt` | `startRing`, `autoOffAt`, `progress()`, `seekTo` | 7 |
