@@ -77,15 +77,13 @@ add("M4", "Hộp ? mới", "Thay hộp ? cũ (một khối chữ). Chữ chia đ
 
 # ---------- M5 Tạo chương trình ----------
 def tao(name, ph, course, numbered, protect, seek):
-    nt = ('<div class="note"><b>Khóa thiền:</b><ul class="hang"><li>Chạy khi đặt lịch khóa thiền hoặc bấm Bắt đầu khóa thiền ở màn Hôm nay.</li><li>Bật Đánh số ngày tự động thì đánh số từ Ngày 0 (ngày khai giảng); tắt thì tự đặt tên từng ngày.</li></ul></div>' if course else '')
     return top("Tạo chương trình", 'back') + '<div class="body">' + field("Tên chương trình", name, ph) + \
         swrow("Dùng cho khóa thiền", "Chạy theo Lịch khóa thiền", course, q=True) + \
-        swrow("Đánh số ngày tự động", ("Ngày 0, Ngày 1, Ngày 2…" if course else "Ngày 1, Ngày 2, Ngày 3…") + "; tắt để tự đặt tên từng ngày", numbered, q=True) + nt + \
+        swrow("Đánh số ngày tự động", ("Ngày 0, Ngày 1, Ngày 2…" if course else "Ngày 1, Ngày 2, Ngày 3…") + "; tắt để tự đặt tên từng ngày", numbered, q=True) + \
         swrow("Bảo vệ bằng mật khẩu", "Sửa chương trình này phải nhập mật khẩu quản trị", protect, q=True) + \
         swrow("Hiện thanh thời gian khi phát", "Khi chuông kêu, có thanh kéo để tua như nghe nhạc", seek, q=True) + \
         '<span class="btn primary full">Tạo</span></div>'
-add("M5", "Tạo chương trình", "Thay màn 15 và 15a. Bỏ 3 loại (thường, Khóa thiền, Thiền chung), thay bằng 4 công tắc cùng kiểu: Dùng cho khóa thiền (giữ riêng, Q5), Đánh số ngày tự động (mặc định bật, Q9), Bảo vệ bằng mật khẩu, Hiện thanh thời gian khi phát. Bỏ khối chữ dài, giải thích nằm trong nút ?.", tao("Ví dụ: Ngày thường", True, False, True, False, False), tall=True)
-add("M5a", "Tạo chương trình khóa thiền", "Bật Dùng cho khóa thiền thì Bảo vệ bằng mật khẩu tự bật sẵn, tắt được. Đánh số ngày tự động vẫn hiện và tắt được: bật thì đánh số từ Ngày 0 (ngày khai giảng), tắt thì tự đặt tên từng ngày (anh chốt 15/12).", tao("Khóa 10 ngày", False, True, True, True, False), tall=True)
+add("M5", "Tạo chương trình", "Thay màn 15 và 15a. Bỏ 3 loại (thường, Khóa thiền, Thiền chung), thay bằng 4 công tắc cùng kiểu: Dùng cho khóa thiền (giữ riêng, Q5), Đánh số ngày tự động (mặc định bật, Q9), Bảo vệ bằng mật khẩu, Hiện thanh thời gian khi phát. Bỏ khối chữ dài, giải thích nằm trong nút ?. Bật Dùng cho khóa thiền thì Bảo vệ bằng mật khẩu tự bật sẵn, tắt được; Đánh số ngày tự động vẫn tắt được (bật thì đánh số từ Ngày 0). Không có màn riêng cho khóa thiền (anh chốt 15/12).", tao("Ví dụ: Ngày thường", True, False, True, False, False), tall=True)
 tc12 = sheet('<h3>Tùy chọn chương trình</h3><p class="mut sm">Ngày thường</p>' + lrow("Đặt làm Chế độ mặc định", "Chạy lặp mỗi ngày khi không có khóa nào") + lrow("Dùng cho khóa thiền", "Chạy theo Lịch khóa thiền", sw(False)) +
              lrow("Đánh số ngày tự động", "Bỏ thì tự đặt tên từng ngày; tên cũ giữ lại thành nhãn khi bật lại", sw(True)) + lrow("Bảo vệ bằng mật khẩu", "", sw(False)) + lrow("Hiện thanh thời gian khi phát", "", sw(True)) +
              lrow("Đổi tên chương trình") + lrow("Nhân bản chương trình") + '<div class="lrow"><b class="danger">Xóa chương trình</b></div>')
