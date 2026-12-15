@@ -1,6 +1,33 @@
 # Bàn giao bản 1.2 Vipassana Bell
 
-File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, làm thêm gì. Lần đẩy sau ghi tiếp bên dưới.
+> **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
+
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 8)
+
+**Đã xong (mã đã trên nhánh `ban-1.2`):**
+- Bản 1.1a: release v1.1a (Latest) có APK.
+- Bước 0, 1: nhánh `ban-1.2`, sửa tên Hôm nay (việc 20, 22), workflow Dựng APK có ô ghi chú và bản thử (việc 7).
+- Bước 2: mockup bản 1.2 trong `ban-giao/mockup-v1.2/index.html` (tạo bằng `gen12.py`), anh duyệt ngày 15/12. Các chỉnh sửa anh chốt sau đó ghi ở Lần 5 bên dưới.
+- Khóa đã qua giữ 6 tháng (Lần 4).
+- Bước 3: chữ nút "?" (anh duyệt bảng chữ 15/12; chữ đã nằm trong mã, coi mã là bản chuẩn).
+- Bước 4: Quản trị 3 khối. Bước 5: tự sao lưu không giới hạn.
+
+**Đang dở:** Kiểm thử trên `ban-1.2` chưa xanh hoàn toàn.
+- `HelpTest.newHelpButtons`: đã sửa ở Lần 8 (nút "?" trên thanh tiêu đề không cuộn được).
+- `PreviewTest.previewOpensRingScreenAndLeavesNoTrace`: lần chạy 15/12 lúc 07:53 UTC báo lịch hẹn sau khi phát thử khác lịch trước đó (11:30 UTC thành 20:00 UTC). Mã liên quan không bị bản 1.2 sửa; có thể phụ thuộc giờ chạy. Nếu chạy lại vẫn lỗi thì phải tìm nguyên nhân, không được tắt test.
+
+**Việc tiếp theo, theo thứ tự:**
+1. Làm Kiểm thử xanh hết.
+2. Hỏi anh có muốn bản thử `v1.2-thu1` (workflow Dựng APK, ô "Bản thử" bật) để cài thử Bước 3 đến 5 không.
+3. Bước 6 đến Bước 12 trong `KE-HOACH-v1.2.md` (Bước 6 là bước lớn nhất: đổi cấu trúc dữ liệu, cần migration).
+
+**Đang chờ anh:** nút xóa từng bản tự sao lưu (Quản trị › Sao lưu) cần mockup màn danh sách bản sao lưu trước; lời "?" của Tự sao lưu mỗi ngày đã nói tới việc xóa này.
+
+**Ghi chú kỹ thuật cho AI sau:**
+- Máy làm việc của AI thường không có Android SDK: chỉ kiểm tra được bằng workflow "Kiểm thử" (tự chạy khi đẩy lên nhánh khác `main`).
+- Dựng APK: `gh api -X POST repos/KeyMagic24711/app-chuong-vipassana/actions/workflows/build.yml/dispatches -f ref=ban-1.2 -f 'inputs[phien_ban]=1.2' -f 'inputs[ghi_chu]=...' -f 'inputs[ban_thu]=false'`.
+- Khóa ký nằm trong secret của kho; không tự tạo khóa ký.
+
 
 ## Lần 1, 15/12/2026: chỉ tài liệu, chưa có mã
 
@@ -86,3 +113,9 @@ Nguồn chữ: Claude Doc "Bảng chữ nút ? bản 1.2 Vipassana Bell" (anh du
 
 **Test:** viết lại `HelpTest` theo chữ mới (đếm đúng 6 nút "?" khi thu gọn, 14 khi mở danh sách; không còn Quên mật khẩu). Test mới `HelpTest.helpShowsBulletLines` (gạch đầu dòng hiện thành dòng riêng có dấu chấm) và `HelpTest.newHelpButtons` (3 nút "?" mới). Sửa `LockUiTest`, `LockTest` theo tên mới.
 **Sửa sau lần chạy Kiểm thử đầu:** `HelpTest` gọi `AdminScreen {}` nên lambda rơi vào tham số `onOpenBackups` mới (Bước 4), thiếu `onBack`; đổi thành `AdminScreen(onBack = {})`.
+
+## Lần 8, 15/12/2026: mục "Đang ở đâu" và câu lệnh tiếp quản, sửa HelpTest
+
+**Làm thêm:** theo yêu cầu anh, đầu file này có mục "Đang ở đâu" (cập nhật mỗi lần đẩy) và file mới `ban-giao/LENH-TIEP-TUC.md` chứa câu lệnh gửi AI khác để làm tiếp ở bất kỳ giai đoạn nào cho tới khi có release v1.2.
+**Sửa:** `HelpTest.newHelpButtons` bấm thẳng nút "?" trên thanh tiêu đề màn Chương trình chuông (thanh tiêu đề không cuộn nên `performScrollTo` báo lỗi).
+**Kết quả Kiểm thử lần chạy trước:** 269 test, 2 lỗi (`HelpTest.newHelpButtons` đã sửa ở đây; `PreviewTest` xem mục Đang ở đâu).

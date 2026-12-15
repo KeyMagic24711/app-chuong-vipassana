@@ -70,7 +70,8 @@ class HelpTest {
             "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.",
         ).forEachIndexed { i, line ->
             rule.runOnIdle { screen.intValue = i }
-            rule.onNodeWithContentDescription("Giải thích").performScrollTo().performClick()
+            val btn = rule.onNodeWithContentDescription("Giải thích")
+            if (i == 0) btn.performClick() else btn.performScrollTo().performClick()
             rule.onNodeWithText(line).assertExists()
             rule.onNodeWithText("Đã hiểu").performClick()
         }
