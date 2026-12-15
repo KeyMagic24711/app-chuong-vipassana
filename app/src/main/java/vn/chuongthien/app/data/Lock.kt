@@ -1,7 +1,7 @@
 package vn.chuongthien.app.data
 
 /**
- * Các việc có thể đặt "cần mật khẩu quản trị" (Quản trị › Thao tác cần mật khẩu).
+ * Các việc có thể đặt "cần mật khẩu quản trị" (Quản trị › Việc cần mật khẩu).
  * [group]: 0 Hôm nay, 1 Lịch khóa thiền, 2 Chương trình chuông, 3 Nhạc chuông, 4 Cài đặt và dữ liệu.
  * [onByDefault]: việc xóa, việc đổi khóa thiền và việc đổi lịch gốc được tích sẵn.
  */

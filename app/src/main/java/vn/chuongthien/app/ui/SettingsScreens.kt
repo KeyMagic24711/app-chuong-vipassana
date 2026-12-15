@@ -76,7 +76,6 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     var pickSize by remember { mutableStateOf(false) }
     val todo = remember(resume) { Checks.items(ctx).count { !it.ok } }
     val music by AppDb.get(ctx).ringtones().observeAll().collectAsState(initial = emptyList())
-    val asks = remember(resume) { prefs.askPassword }
     val gate = rememberGate()
     val (outText, outExt) = rememberOutputLine()
 
@@ -114,10 +113,9 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
             SettingRow(Ico.Globe, tr("Ngôn ngữ", "Language"), Lang.modeName(Lang.mode), { pickLang = true })
             SettingRow(Ico.TextSize, tr("Cỡ chữ", "Text size"), TextSize.names[TextSize.current], { pickSize = true })
         }
-        SettingGroup(tr("Dữ liệu và bảo mật", "Data and security")) {
+        SettingGroup(tr("Dữ liệu", "Data")) {
             SettingRow(Ico.Save, tr("Sao lưu và khôi phục", "Backup and restore"),
                 if (prefs.autoBackup) tr("Tự động 0h", "Daily at 0:00") else tr("Đang tắt", "Off"), { open(Sub.Backup) })
-            if (asks) SettingRow(Ico.Key, tr("Đổi mật khẩu quản trị", "Change admin password"), onClick = { open(Sub.ChangePw) })
             SettingRow(Ico.Pin, tr("Ghim màn hình", "Screen pinning"),
                 if (remember(resume) { pinningOn(ctx) }) tr("Đã bật", "On") else tr("Chưa bật", "Off"), { open(Sub.Pin) })
         }
@@ -259,7 +257,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
         SettingGroup(null) {
             SettingRow(
                 Ico.Save, tr("Tự sao lưu mỗi ngày", "Daily auto backup"),
-                sub = tr("Lúc 0h, chỉ lưu bản mới khi dữ liệu có thay đổi so với bản trước, giữ 7 bản gần nhất", "At 0:00, only when data changed since the last copy; keeps the latest 7") +
+                sub = tr("Lúc 0h, chỉ lưu bản mới khi dữ liệu có thay đổi so với bản trước", "At 0:00, only when data changed since the last copy") +
                     (if (lastAt > 0) tr(" · bản mới nhất ", " · latest ") + backupFmt.format(Date(lastAt)) else ""),
                 trailing = {
                     AppSwitch(auto, {
@@ -316,7 +314,7 @@ private fun ImportDialog(s: Backup.Summary, onDismiss: () -> Unit, onOk: () -> U
     }
 }
 
-/** Khôi phục một trong 7 bản tự sao lưu ngay trong app. */
+/** Khôi phục một bản tự sao lưu ngay trong app. */
 @Composable
 fun RestoreScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
@@ -327,8 +325,8 @@ fun RestoreScreen(onBack: () -> Unit) {
     var msg by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { list = withContext(Dispatchers.IO) { Backup.autoList(ctx) } }
     PageScaffold(tr("Khôi phục bản tự sao lưu", "Restore an auto backup"), onBack) {
-        Muted(tr("App kiểm tra lúc 0h mỗi ngày, chỉ lưu bản mới khi dữ liệu có thay đổi, và giữ 7 bản gần nhất. Chọn một bản để khôi phục; cần mật khẩu quản trị.",
-            "Checked daily at 0:00; a new copy is saved only when data changed, the latest 7 are kept. Pick one to restore; needs the admin password."), size = 13)
+        Muted(tr("App kiểm tra lúc 0h mỗi ngày, chỉ lưu bản mới khi dữ liệu có thay đổi. Chọn một bản để khôi phục; cần mật khẩu quản trị.",
+            "Checked daily at 0:00; a new copy is saved only when data changed. Pick one to restore; needs the admin password."), size = 13)
         val l = list
         if (l != null && l.isEmpty()) Muted(tr("Chưa có bản tự sao lưu nào. Bật Tự sao lưu và chọn thư mục trước.", "No auto backups yet. Turn on auto backup and choose a folder first."))
         SettingGroup(null) {
@@ -360,51 +358,6 @@ fun RestoreScreen(onBack: () -> Unit) {
         }
     }
     GateDialog(gate)
-}
-
-/** Đổi mật khẩu quản trị: phải nhập đúng mật khẩu hiện tại. */
-@Composable
-fun ChangePasswordScreen(onBack: () -> Unit) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val has = remember { Admin.hasPassword(ctx) }
-    var cur by remember { mutableStateOf("") }
-    var new1 by remember { mutableStateOf("") }
-    var new2 by remember { mutableStateOf("") }
-    var msg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    PageScaffold(tr("Đổi mật khẩu quản trị", "Change admin password"), onBack) {
-        if (has) PwField(cur, { cur = it; msg = null }, tr("Mật khẩu hiện tại", "Current password"))
-        PwField(new1, { new1 = it; msg = null }, tr("Mật khẩu mới", "New password"))
-        PwField(new2, { new2 = it; msg = null }, tr("Nhập lại mật khẩu mới", "Repeat new password"))
-        msg?.let { (t, ok) -> Text(t, color = if (ok) pal.ok else pal.danger, fontSize = 14.sp) }
-        PrimaryButton(if (busy) tr("Đang lưu…", "Saving…") else tr("Lưu mật khẩu mới", "Save new password"), {
-            when {
-                new1.length < 4 -> msg = tr("Mật khẩu mới cần ít nhất 4 ký tự", "At least 4 characters") to false
-                new1 != new2 -> msg = tr("Hai lần nhập mật khẩu mới không giống nhau", "The two new passwords differ") to false
-                else -> {
-                    busy = true
-                    scope.launch {
-                        val ok = withContext(Dispatchers.Default) { if (has && !Admin.verify(ctx, cur)) false else { Admin.set(ctx, new1); true } }
-                        busy = false
-                        msg = if (ok) { cur = ""; new1 = ""; new2 = ""; tr("Đã lưu mật khẩu mới.", "New password saved.") to true }
-                        else tr("Mật khẩu hiện tại không đúng", "Current password is wrong") to false
-                    }
-                }
-            }
-        }, enabled = !busy && new1.isNotEmpty() && (!has || cur.isNotEmpty()))
-        SectionLabel(tr("Mật khẩu dùng khi", "The password is needed to"))
-        SoftCard {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf(
-                    tr("Dừng khóa đang chạy hoặc đổi sang khóa khác", "Stop the running course"),
-                    tr("Đổi ngày đang ở của khóa đang chạy", "Change the current day of a course"),
-                    tr("Sửa chương trình Khóa thiền", "Edit a course program"),
-                    tr("Nhập file sao lưu đè lên dữ liệu hiện có", "Import a backup over current data"),
-                ).forEach { Text("•  $it", color = pal.ink, fontSize = 14.sp) }
-            }
-        }
-    }
 }
 
 /** Giữ app trên màn hình bằng Ghim màn hình của Android (thay cho khóa màn hình). */

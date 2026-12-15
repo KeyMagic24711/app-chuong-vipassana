@@ -33,7 +33,7 @@ import java.time.LocalDate
 /* ---------- Mật khẩu quản trị ---------- */
 
 /**
- * Hỏi trước một việc nếu việc đó được tích trong Quản trị › Thao tác cần mật khẩu (xem [Lock.ask]).
+ * Hỏi trước một việc nếu việc đó được tích trong Quản trị › Việc cần mật khẩu (xem [Lock.ask]).
  * Không tích thì làm luôn; tắt "Hỏi mật khẩu quản trị" thì việc nào cũng làm luôn.
  */
 class Gate(private val ctx: Context) {

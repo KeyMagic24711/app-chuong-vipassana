@@ -46,7 +46,6 @@ sealed interface Sub {
     data object Speaker : Sub
     data object Backup : Sub
     data object Restore : Sub
-    data object ChangePw : Sub
     data object Pin : Sub
 }
 
@@ -157,14 +156,13 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
                 is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
                 Sub.StartNow -> StartCourseScreen(onBack = pop)
-                Sub.Admin -> AdminScreen(onBack = pop)
+                Sub.Admin -> AdminScreen(onBack = pop, onOpenBackups = { push(Sub.Restore) })
                 is Sub.Check -> CheckScreen(onBack = pop, firstRun = top.firstRun)
                 Sub.Ringtones -> RingtonesScreen(onBack = pop)
                 Sub.History -> HistoryScreen(onBack = pop)
                 Sub.Speaker -> SpeakerScreen(onBack = pop)
                 Sub.Backup -> BackupScreen(onBack = pop, onOpenRestore = { push(Sub.Restore) })
                 Sub.Restore -> RestoreScreen(onBack = pop)
-                Sub.ChangePw -> ChangePasswordScreen(onBack = pop)
                 Sub.Pin -> PinScreen(onBack = pop)
             }
         }

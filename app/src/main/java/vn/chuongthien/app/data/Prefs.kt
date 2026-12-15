@@ -85,7 +85,7 @@ class Prefs(ctx: Context) {
     private val oldQuickEdit: Boolean get() = sp.getBoolean("quickEdit", false)
 
     /** Cỡ chữ trong app: 0 Nhỏ, 1 Vừa (mặc định), 2 Lớn, 3 Rất lớn. */
-    /** Thao tác cần mật khẩu. Chưa lưu lần nào (máy lên từ bản cũ) thì chọn sẵn theo [Lock.initial] rồi lưu luôn. */
+    /** Việc cần mật khẩu. Chưa lưu lần nào (máy lên từ bản cũ) thì chọn sẵn theo [Lock.initial] rồi lưu luôn. */
     var locked: Set<Act>
         get() {
             sp.getStringSet("locked", null)?.let { return Act.parse(it) }

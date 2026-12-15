@@ -177,11 +177,25 @@ class LockUiTest {
         }
     }
 
+    /** Bản 1.2 Bước 4 (mockup M1, M2): Quản trị chia 3 khối; Cài đặt bỏ dòng Đổi mật khẩu, nhóm đổi tên thành Dữ liệu. */
+    @Test fun adminHasThreeBlocksAndSettingsHasNoChangePassword() {
+        Lang.set(ctx, Lang.VI)
+        Prefs(ctx).askPassword = true
+        val screen = androidx.compose.runtime.mutableIntStateOf(0)
+        rule.setContent { ChuongTheme(1) { if (screen.intValue == 0) AdminScreen(onBack = {}) else SettingsScreen({}, 0, {}, {}) } }
+        listOf("Mật khẩu", "Công tắc", "Sao lưu", "Việc cần mật khẩu", "Các bản tự sao lưu")
+            .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
+        rule.runOnIdle { screen.intValue = 1 }
+        rule.onAllNodesWithText("Đổi mật khẩu quản trị").assertCountEquals(0)
+        rule.onAllNodesWithText("Dữ liệu và bảo mật").assertCountEquals(0)
+        rule.onNodeWithText("Dữ liệu").performScrollTo().assertExists()
+    }
+
     @Test fun actionListIsCollapsedByDefaultAndExpands() {
         Lang.set(ctx, Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         rule.onAllNodesWithText("Sửa chuông của hôm nay").assertCountEquals(0)
-        rule.onNodeWithText("Thao tác cần mật khẩu").assertExists()
+        rule.onNodeWithText("Việc cần mật khẩu").assertExists()
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
         rule.onNodeWithText("Sửa chuông của hôm nay").performScrollTo().assertExists()
         rule.onNodeWithContentDescription("Thu gọn danh sách").performScrollTo().performClick()
