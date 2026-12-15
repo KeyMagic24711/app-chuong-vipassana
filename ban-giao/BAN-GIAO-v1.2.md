@@ -54,3 +54,16 @@ File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, l�
 - Bỏ M8a. M8: thanh thời gian chuông kết hợp là tổng cả bộ gồm khoảng lặng, không ghi đang ở phần mấy hay khoảng lặng (anh chốt 15/12).
 - Hướng dẫn quản trị tách riêng (anh chốt 15/12): mockup M3b, chỉ mở từ trong Quản trị; Hướng dẫn sử dụng (M3) bỏ các mục quản trị, mục "Màn hình chính và Ghim màn hình" thành "Ghim màn hình". Ghi vào Bước 10 của kế hoạch.
 - Thêm M3c: mục mẫu "Cài app làm màn hình chính" (cài và thôi dùng), đặt đầu Hướng dẫn quản trị; anh nói đây là phần quan trọng nhất.
+
+## Lần 6, 15/12/2026: Bước 5 (sao lưu) và Bước 4 (Quản trị), chưa chạy Kiểm thử
+
+**Bước 5, sửa gì:** `data/Backup.kt`: bỏ giới hạn 7 bản tự sao lưu. Bản mới chỉ tạo khi dữ liệu khác bản gần nhất (so mã băm như cũ), nên không cần xóa bản cũ. Thêm `usageText` (số bản và dung lượng) và `deleteAuto` (xóa một bản). Cài đặt › Sao lưu và màn Khôi phục bỏ câu "giữ 7 bản gần nhất".
+**Test mới:** `BackupKeepAllTest`: hai lần sao lưu không đổi gì chỉ có 1 bản; đổi dữ liệu 8 lần thì có đủ 9 bản, không bản nào bị xóa.
+
+**Bước 4, sửa gì (mockup M1, M2):**
+- `ui/AdminScreen.kt` chia 3 khối nền be: Mật khẩu (ô mật khẩu, Hỏi mật khẩu, Việc cần mật khẩu kèm "n/15 việc đang tích"), Công tắc (Hiện Tạm tắt chuông ở menu, kênh phát, thời gian lặng), Sao lưu (dòng "Các bản tự sao lưu" với số bản và dung lượng, mở danh sách khôi phục).
+- Đổi tên "Thao tác cần mật khẩu" thành "Việc cần mật khẩu" ở mọi chỗ.
+- Cài đặt: bỏ dòng "Đổi mật khẩu quản trị" (Q1, đổi mật khẩu chỉ trong Quản trị); nhóm "Dữ liệu và bảo mật" đổi tên thành "Dữ liệu". Xóa màn `ChangePasswordScreen` và đường dẫn `Sub.ChangePw`.
+- Lời giải thích trong nút "?" giữ nguyên chữ cũ; sẽ đổi theo bảng chữ ở Bước 3 khi anh duyệt.
+- Chưa làm (để bước sau): "Hiện Hướng dẫn sử dụng ở menu" (Bước 9), khối Màn hình chính và Ghim (Bước 10), danh sách việc 15 thành 13 (Bước 6).
+**Test mới:** `LockUiTest.adminHasThreeBlocksAndSettingsHasNoChangePassword`. Sửa `LockUiTest`, `LockTest` theo tên mới.

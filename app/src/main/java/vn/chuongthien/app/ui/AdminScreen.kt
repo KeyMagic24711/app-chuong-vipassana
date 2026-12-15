@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import vn.chuongthien.app.data.Act
 import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -28,16 +29,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Admin
+import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.tr
 
 /**
- * Quản trị (ẩn, chạm 10 lần dòng Phiên bản): xem và đặt mật khẩu, Hỏi mật khẩu, Thao tác cần mật khẩu, các công tắc khác.
+ * Quản trị (ẩn, chạm 10 lần dòng Phiên bản): xem và đặt mật khẩu, khối Mật khẩu (Hỏi mật khẩu, Việc cần mật khẩu), Công tắc, Sao lưu (mockup M1 bản 1.2).
  * Lối chạm 10 lần mở thẳng, không bao giờ hỏi mật khẩu (dù Hỏi mật khẩu bật hay tắt, dù danh sách tích thế nào).
- * Mục "Thao tác cần mật khẩu" chọn việc nào phải hỏi; mặc định thu gọn thành một dòng, chạm để mở ra.
+ * Mục "Việc cần mật khẩu" chọn việc nào phải hỏi; mặc định thu gọn thành một dòng, chạm để mở ra.
  */
 @Composable
-fun AdminScreen(onBack: () -> Unit) {
+fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val scope = rememberCoroutineScope()
@@ -53,77 +55,81 @@ fun AdminScreen(onBack: () -> Unit) {
     var extAlarm by remember { mutableStateOf(prefs.externalAlarm) }
     val wakeSteps = listOf(0, 500, 1000, 2000)
     var wake by remember { mutableIntStateOf(prefs.btWakeMs) }
+    var backups by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
+    LaunchedEffect(Unit) {
+        backups = withContext(Dispatchers.IO) {
+            if (prefs.backupTreeUri.isEmpty()) null
+            else Backup.usageText(Backup.autoList(ctx)) + tr(" trong ", " in ") + Backup.folderLabel(ctx)
+        }
+    }
     val hasPw = remember(current, msg) { Admin.hasPassword(ctx) }
     val field = typed ?: current.orEmpty()
     val changed = field != current.orEmpty()
 
-    // Như mockup: nền trắng, khung be cho lời dẫn, các ô nhập viền nhạt, công tắc là dòng kẻ ngang (giải thích nằm sau nút ?).
+    // Bản 1.2 (mockup M1): mỗi nhóm là một khối nền be có tiêu đề; mọi thứ về mật khẩu gom vào khối Mật khẩu.
     PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {
-        SoftCard {
-            Text(tr("Lối vào ngầm: chạm 10 lần liên tiếp dòng Phiên bản ở cuối Cài đặt. Không hiện câu báo nào khi chạm; vào thẳng, không hỏi mật khẩu.",
-                "Hidden entry: tap the version line at the bottom of Settings 10 times in a row. No hint is shown; it opens directly without asking for the password."),
-                Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = pal.ink2, fontSize = 13.sp)
-        }
-        SectionLabel(tr("Mật khẩu quản trị", "Admin password"), help = tr(
+        InfoCard(tr("Lối vào: chạm 10 lần dòng Phiên bản ở cuối Cài đặt. Không hỏi mật khẩu.",
+            "Entry: tap the version line at the bottom of Settings 10 times. No password is asked."), icon = Ico.Info)
+
+        AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), help = tr(
             "Ô này hiện sẵn mật khẩu đang dùng (ẩn bằng dấu chấm; bấm hình con mắt để xem, bấm lại để ẩn). Muốn đổi thì sửa thẳng trong ô: khi mật khẩu khác bản đang dùng và có ít nhất 4 ký tự, nút Lưu hiện ra; bấm Lưu để đổi. Thoát màn hình mà chưa bấm Lưu thì bỏ phần đã sửa. Không cần nhập lại hay nhập mật khẩu cũ vì Quản trị chỉ mở được bằng lối ngầm. " + forgotHelp(),
-            "The field shows the password in use (hidden as dots; tap the eye to show it and again to hide it). To change it, edit the field directly: when the text differs from the password in use and has at least 4 characters, a Save button appears; tap Save to change it. Leaving the screen without Save discards the edit. No repeat entry or old password is needed because Admin can only be opened through the hidden door. " + forgotHelp()))
-        OutlinedTextField(
-            value = field, onValueChange = { typed = it; msg = null }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(if (hasPw) tr("Đã đặt mật khẩu (gõ mật khẩu mới để đổi)", "Password is set (type a new one to change it)") else tr("Chưa đặt mật khẩu", "No password set")) },
-            visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            trailingIcon = {
-                IconButton(onClick = { show = !show }) {
-                    Icon(if (show) Ico.EyeOff else Ico.Eye, if (show) tr("Ẩn mật khẩu", "Hide the password") else tr("Hiện mật khẩu", "Show the password"), tint = pal.ink3)
+            "The field shows the password in use (hidden as dots; tap the eye to show it and again to hide it). To change it, edit the field directly: when the text differs from the password in use and has at least 4 characters, a Save button appears; tap Save to change it. Leaving the screen without Save discards the edit. No repeat entry or old password is needed because Admin can only be opened through the hidden door. " + forgotHelp())) {
+            OutlinedTextField(
+                value = field, onValueChange = { typed = it; msg = null }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(if (hasPw) tr("Đã đặt mật khẩu (gõ mật khẩu mới để đổi)", "Password is set (type a new one to change it)") else tr("Chưa đặt mật khẩu", "No password set")) },
+                visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                trailingIcon = {
+                    IconButton(onClick = { show = !show }) {
+                        Icon(if (show) Ico.EyeOff else Ico.Eye, if (show) tr("Ẩn mật khẩu", "Hide the password") else tr("Hiện mật khẩu", "Show the password"), tint = pal.ink3)
+                    }
+                },
+            )
+            Muted(tr("Sửa thẳng trong ô để đổi mật khẩu; nút Lưu hiện ra khi mật khẩu mới có từ 4 ký tự.",
+                "Edit the field to change the password; Save appears when the new one has at least 4 characters."), size = 12)
+            if (changed && field.length < 4) Text(tr("Mật khẩu cần ít nhất 4 ký tự", "At least 4 characters"), color = pal.danger, fontSize = 13.sp)
+            msg?.let { Text(it, color = pal.ok, fontSize = 14.sp) }
+            if (changed && field.length >= 4) PrimaryButton(tr("Lưu", "Save"), {
+                scope.launch {
+                    withContext(Dispatchers.Default) { Admin.set(ctx, field) }
+                    current = field; typed = null
+                    msg = tr("Đã lưu mật khẩu mới.", "New password saved.")
                 }
-            },
-        )
-        if (changed && field.length < 4) Text(tr("Mật khẩu cần ít nhất 4 ký tự", "At least 4 characters"), color = pal.danger, fontSize = 13.sp)
-        msg?.let { Text(it, color = pal.ok, fontSize = 14.sp) }
-        if (changed && field.length >= 4) PrimaryButton(tr("Lưu", "Save"), {
-            scope.launch {
-                withContext(Dispatchers.Default) { Admin.set(ctx, field) }
-                current = field; typed = null
-                msg = tr("Đã lưu mật khẩu mới.", "New password saved.")
-            }
-        })
-        // Theo duyệt của anh Việt: công tắc Hỏi mật khẩu quản trị đứng riêng một mục, tách khỏi các công tắc khác.
-        SectionLabel(tr("Hỏi mật khẩu", "Password prompt"))
-        Column {
+            })
             SwitchLine(
-                tr("Hỏi mật khẩu quản trị", "Ask for the admin password"),
-                help = tr("Bật (mặc định): các việc được tích ở mục Thao tác cần mật khẩu phải nhập mật khẩu; nhập đúng một lần thì 10 phút sau không hỏi lại. Tắt: các việc đó làm luôn, không hỏi gì; danh sách tích vẫn giữ nguyên để bật lại là dùng ngay.",
+                tr("Hỏi mật khẩu", "Ask for the password"),
+                sub = tr("Tắt: mọi việc dưới đây làm luôn, không hỏi.", "Off: everything below runs without asking."),
+                help = tr("Bật (mặc định): các việc được tích ở mục Việc cần mật khẩu phải nhập mật khẩu; nhập đúng một lần thì 10 phút sau không hỏi lại. Tắt: các việc đó làm luôn, không hỏi gì; danh sách tích vẫn giữ nguyên để bật lại là dùng ngay.",
                     "On (default): actions ticked under Actions that need the password ask for it; after one correct entry it is not asked again for 10 minutes. Off: those actions run at once without asking, and the ticks are kept for when you turn it back on."),
                 checked = ask, onChange = { ask = it; prefs.askPassword = it },
             )
-        }
-        ActsHeader(actsOpen, locked.size, { actsOpen = !actsOpen }, help = tr(
-            "Tích: việc đó phải nhập mật khẩu quản trị. Bỏ tích: làm ngay, không hỏi (các hộp hỏi lại như Xóa? vẫn còn). Mặc định tích sẵn các việc xóa, việc đổi khóa thiền, Chế độ mặc định, đưa thay đổi vào lịch gốc và nhập sao lưu. Danh sách nằm trong file sao lưu.",
-            "Ticked: the action needs the admin password. Unticked: it runs at once without asking (confirmations such as Delete? remain). Ticked by default: deleting, changing courses, the default mode, saving to the original program and importing backups. The list is included in backups."))
-        if (!ask) Muted(tr("Đang tắt Hỏi mật khẩu: các việc được tích cũng làm luôn, không hỏi.", "Password prompt is off: ticked actions run at once without asking."), size = 12)
-        if (actsOpen) {
-            ActGroups.forEach { (g, title, help) ->
-                Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, Modifier.weight(1f), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                    HelpButton(title, help)
-                }
-                Act.entries.filter { it.group == g }.forEach { a ->
-                    val (t, h) = actText(a)
-                    CheckLine(t, h, a in locked) { on ->
-                        locked = if (on) locked + a else locked - a
-                        prefs.locked = locked
+            ActsHeader(actsOpen, locked.size, { actsOpen = !actsOpen }, help = tr(
+                "Tích: việc đó phải nhập mật khẩu quản trị. Bỏ tích: làm ngay, không hỏi (các hộp hỏi lại như Xóa? vẫn còn). Mặc định tích sẵn các việc xóa, việc đổi khóa thiền, Chế độ mặc định, đưa thay đổi vào lịch gốc và nhập sao lưu. Danh sách nằm trong file sao lưu.",
+                "Ticked: the action needs the admin password. Unticked: it runs at once without asking (confirmations such as Delete? remain). Ticked by default: deleting, changing courses, the default mode, saving to the original program and importing backups. The list is included in backups."))
+            if (actsOpen) {
+                ActGroups.forEach { (g, title, help) ->
+                    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, Modifier.weight(1f, fill = false), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        HelpButton(title, help)
+                    }
+                    Act.entries.filter { it.group == g }.forEach { a ->
+                        val (t, h) = actText(a)
+                        CheckLine(t, h, a in locked) { on ->
+                            locked = if (on) locked + a else locked - a
+                            prefs.locked = locked
+                        }
                     }
                 }
-            }
-            TextButton(onClick = { locked = Act.DEFAULTS; prefs.locked = locked }, enabled = locked != Act.DEFAULTS) {
-                Text(tr("Về mặc định", "Reset to defaults"))
+                TextButton(onClick = { locked = Act.DEFAULTS; prefs.locked = locked }, enabled = locked != Act.DEFAULTS) {
+                    Text(tr("Về mặc định", "Reset to defaults"))
+                }
             }
         }
-        SectionLabel(tr("Công tắc", "Switches"))
-        Column {
+
+        AdminBlock(Ico.Gear, tr("Công tắc", "Switches")) {
             SwitchLine(
-                tr("Hiện tính năng Tạm tắt chuông", "Show the Pause bells feature"),
+                tr("Hiện Tạm tắt chuông ở menu", "Show Pause bells in the menu"),
                 help = tr("Tắt (mặc định): mục Tạm tắt chuông ẩn khỏi menu. Nếu đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.",
                     "Off (default): Pause bells is hidden from the menu. Turning this off while bells are paused resumes them at once."),
                 checked = showPause,
@@ -137,20 +143,41 @@ fun AdminScreen(onBack: () -> Unit) {
                     }
                 },
             )
+            pauseNote?.let { InfoCard(it, icon = Ico.Bell) }
+            SectionLabel(tr("Kênh phát cho tai nghe và loa Bluetooth", "Channel for headphones & Bluetooth speakers"), help = tr("Áp dụng khi bật chỉ phát qua tai nghe/loa Bluetooth (Tắt loa ngoài ở Cài đặt › Loa và tai nghe). Mặc định: kênh nhạc (media), loa điện thoại im khi có tai nghe/loa Bluetooth. Kênh báo thức kêu được khi Không làm phiền nhưng một số máy kêu cả loa điện thoại. Hãy thử từng kênh với nút Phát thử rồi chọn. Loa điện thoại luôn dùng kênh báo thức.",
+                    "Applies when playing only through headphones/Bluetooth is on (Mute phone speaker in Settings › Speakers and headphones). Default: media channel; the phone speaker stays silent while headphones/Bluetooth are connected. The alarm channel rings through Do Not Disturb, but some phones also play it on the phone speaker. Try each with Play test, then choose. The phone speaker always uses the alarm channel."))
+            Segmented(listOf(tr("Kênh nhạc", "Media"), tr("Kênh báo thức", "Alarm")), if (extAlarm) 1 else 0) {
+                extAlarm = it == 1; prefs.externalAlarm = extAlarm
+            }
+            SectionLabel(tr("Thời gian lặng đánh thức loa Bluetooth", "Bluetooth speaker wake-up silence"), help = tr("Trước khi kêu qua loa Bluetooth, app phát một đoạn im lặng để loa thức dậy, nhờ vậy không mất tiếng đầu chuông. Mặc định 1 giây; loa nào vẫn mất đầu chuông thì chọn 2 giây.",
+                    "Before ringing on a Bluetooth speaker the app plays a short silence to wake it, so the start of the bell is not lost. Default 1 s; choose 2 s if a speaker still cuts the start."))
+            Segmented(listOf(tr("Tắt", "Off"), tr("0,5 giây", "0.5 s"), tr("1 giây", "1 s"), tr("2 giây", "2 s")), wakeSteps.indexOf(wake).coerceAtLeast(0)) {
+                wake = wakeSteps[it]; prefs.btWakeMs = wake
+            }
         }
-        pauseNote?.let { InfoCard(it, icon = Ico.Bell) }
 
-        SectionLabel(tr("Kênh phát cho tai nghe và loa Bluetooth", "Channel for headphones & Bluetooth speakers"), help = tr("Áp dụng khi bật chỉ phát qua tai nghe/loa Bluetooth (Tắt loa ngoài ở Cài đặt › Loa và tai nghe). Mặc định: kênh nhạc (media), loa điện thoại im khi có tai nghe/loa Bluetooth. Kênh báo thức kêu được khi Không làm phiền nhưng một số máy kêu cả loa điện thoại. Hãy thử từng kênh với nút Phát thử rồi chọn. Loa điện thoại luôn dùng kênh báo thức.",
-                "Applies when playing only through headphones/Bluetooth is on (Mute phone speaker in Settings › Speakers and headphones). Default: media channel; the phone speaker stays silent while headphones/Bluetooth are connected. The alarm channel rings through Do Not Disturb, but some phones also play it on the phone speaker. Try each with Play test, then choose. The phone speaker always uses the alarm channel."))
-        Segmented(listOf(tr("Kênh nhạc", "Media"), tr("Kênh báo thức", "Alarm")), if (extAlarm) 1 else 0) {
-            extAlarm = it == 1; prefs.externalAlarm = extAlarm
+        AdminBlock(Ico.Save, tr("Sao lưu", "Backup")) {
+            SettingRow(Ico.ListI, tr("Các bản tự sao lưu", "Auto backups"),
+                backups ?: tr("Chưa chọn thư mục sao lưu", "No backup folder chosen"), onOpenBackups)
+            Muted(tr("Không giới hạn số bản vì chỉ lưu khi dữ liệu thay đổi. Mở để xóa bớt bản cũ khi cần.",
+                "No limit on copies, since one is saved only when data changes. Open to delete old copies when needed."), size = 12)
         }
+    }
+}
 
-        SectionLabel(tr("Thời gian lặng đánh thức loa Bluetooth", "Bluetooth speaker wake-up silence"), help = tr("Trước khi kêu qua loa Bluetooth, app phát một đoạn im lặng để loa thức dậy, nhờ vậy không mất tiếng đầu chuông. Mặc định 1 giây; loa nào vẫn mất đầu chuông thì chọn 2 giây.",
-                "Before ringing on a Bluetooth speaker the app plays a short silence to wake it, so the start of the bell is not lost. Default 1 s; choose 2 s if a speaker still cuts the start."))
-        Segmented(listOf(tr("Tắt", "Off"), tr("0,5 giây", "0.5 s"), tr("1 giây", "1 s"), tr("2 giây", "2 s")), wakeSteps.indexOf(wake).coerceAtLeast(0)) {
-            wake = wakeSteps[it]; prefs.btWakeMs = wake
+/** Khối của trang Quản trị (mockup M1): nền be bo tròn, biểu tượng vàng và tiêu đề, nút ? nếu có. */
+@Composable
+private fun AdminBlock(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, help: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface2).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = pal.gold, modifier = Modifier.size(18.dp))
+            Text(title, Modifier.padding(start = 8.dp).weight(1f, fill = help == null), color = pal.title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+            if (help != null) HelpButton(title, help)
         }
+        content()
     }
 }
 
@@ -187,7 +214,7 @@ private fun CheckLine(title: String, help: String, checked: Boolean, onChange: (
     HorizontalDivider(color = pal.line)
 }
 
-/** Các nhóm của mục Thao tác cần mật khẩu: số nhóm, tên, giải thích. */
+/** Các nhóm của mục Việc cần mật khẩu: số nhóm, tên, giải thích. */
 private val ActGroups get() = listOf(
     Triple(0, tr("Hôm nay", "Today"), tr("Các việc làm ở màn Hôm nay: sửa chuông của riêng hôm nay, đưa hôm nay vào lịch gốc, tạm tắt chuông.",
         "Actions on the Today screen: changing today's bells, saving today to the original program, pausing bells.")),
@@ -250,19 +277,23 @@ private fun actText(a: Act): Pair<String, String> = when (a) {
         "Importing a backup file or restoring an automatic backup: replaces all programs, courses, sounds and settings. Ticked by default.")
 }
 
-/** Dòng tiêu đề mục Thao tác cần mật khẩu: chạm để mở/thu gọn danh sách, kèm số việc đang tích và nút ?. */
+/** Dòng Việc cần mật khẩu: chạm để mở/thu gọn danh sách, kèm số việc đang tích và nút ?. */
 @Composable
 private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: String) {
-    val title = tr("Thao tác cần mật khẩu", "Actions that need the password")
+    val title = tr("Việc cần mật khẩu", "Actions that need the password")
     Row(
-        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp).clip(RoundedCornerShape(10.dp))
+        Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp).clip(RoundedCornerShape(10.dp))
             .toggleable(open, role = Role.Button, onValueChange = { onToggle() })
             .semantics { stateDescription = if (open) tr("Đang mở", "Expanded") else tr("Đang thu gọn", "Collapsed") },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, color = pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Medium, softWrap = false)
-        HelpButton(title, help)
-        Text("%d/%d".format(count, Act.entries.size), Modifier.weight(1f), color = pal.ink3, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium, softWrap = false)
+                HelpButton(title, help)
+            }
+            Muted(tr("%d/%d việc đang tích", "%d/%d ticked").format(count, Act.entries.size), size = 12)
+        }
         Icon(Ico.Down, if (open) tr("Thu gọn danh sách", "Collapse the list") else tr("Mở danh sách", "Expand the list"), tint = pal.ink3,
             modifier = Modifier.padding(start = 6.dp, end = 4.dp).size(20.dp).rotate(if (open) 180f else 0f))
     }

@@ -203,46 +203,59 @@ object Backup {
         }
     }
 
-    /** Tự sao lưu vào thư mục đã chọn, giữ 7 bản gần nhất. Trả về lỗi (lời thường) hoặc null. */
+    /** Tự sao lưu vào thư mục đã chọn. Chỉ lưu bản mới khi dữ liệu khác bản gần nhất, không giới hạn số bản (bản 1.2). Trả về lỗi (lời thường) hoặc null. */
     fun auto(ctx: Context): String? {
         val p = Prefs(ctx)
         val tree = p.backupTreeUri
         if (tree.isEmpty()) return tr("Chưa chọn thư mục sao lưu", "No backup folder chosen")
         return try {
             val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return tr("Không mở được thư mục sao lưu", "Cannot open the backup folder")
-            if (!dir.canWrite()) return tr("App không còn được ghi vào thư mục sao lưu. Vào Cài đặt chọn lại thư mục.", "The app can no longer write to the backup folder. Choose the folder again in Settings.")
-            val hash = fingerprint(ctx)
-            val hasOld = dir.listFiles().any { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
-            if (hash == p.lastBackupHash && hasOld) return null.also { p.lastBackupError = "" }
-            val f = dir.createFile("application/zip", fileName()) ?: return tr("Không tạo được file trong thư mục sao lưu", "Cannot create a file in the backup folder")
-            exportTo(ctx, f.uri)
-            p.lastBackupHash = hash
-            dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
-                .sortedByDescending { it.name }
-                .drop(7)
-                .forEach { it.delete() }
-            null
+            autoInto(ctx, dir)
         } catch (e: Exception) {
             tr("Sao lưu lỗi: ", "Backup failed: ") + (e.message ?: e.javaClass.simpleName)
         }.also { p.lastBackupError = it.orEmpty() }
     }
 
+    internal fun autoInto(ctx: Context, dir: DocumentFile, now: Long = System.currentTimeMillis()): String? {
+        val p = Prefs(ctx)
+        if (!dir.canWrite()) return tr("App không còn được ghi vào thư mục sao lưu. Vào Cài đặt chọn lại thư mục.", "The app can no longer write to the backup folder. Choose the folder again in Settings.")
+        val hash = fingerprint(ctx)
+        if (hash == p.lastBackupHash && autoFiles(dir).isNotEmpty()) return null
+        val f = dir.createFile("application/zip", fileName(now)) ?: return tr("Không tạo được file trong thư mục sao lưu", "Cannot create a file in the backup folder")
+        exportTo(ctx, f.uri)
+        p.lastBackupHash = hash
+        return null
+    }
+
+    private fun autoFiles(dir: DocumentFile) =
+        dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }.sortedByDescending { it.name }
+
     data class AutoItem(val uri: Uri, val name: String, val at: Long, val size: Long)
 
-    /** Các bản tự sao lưu trong thư mục đã chọn, mới nhất trước (tối đa 7). */
+    /** Các bản tự sao lưu trong thư mục đã chọn, mới nhất trước. */
     fun autoList(ctx: Context): List<AutoItem> {
         val tree = Prefs(ctx).backupTreeUri
         if (tree.isEmpty()) return emptyList()
         return try {
             val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return emptyList()
-            dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }
-                .sortedByDescending { it.name }
-                .take(7)
-                .map { AutoItem(it.uri, it.name.orEmpty(), it.lastModified(), it.length()) }
+            autoList(dir)
         } catch (e: Exception) {
             emptyList()
         }
     }
+
+    internal fun autoList(dir: DocumentFile): List<AutoItem> =
+        autoFiles(dir).map { AutoItem(it.uri, it.name.orEmpty(), it.lastModified(), it.length()) }
+
+    /** Số bản và tổng dung lượng, hiện ở Quản trị. */
+    fun usageText(list: List<AutoItem>): String {
+        val mb = list.sumOf { it.size } / 1_048_576.0
+        return tr("%d bản · %s MB", "%d copies · %s MB").format(list.size, String.format(java.util.Locale.getDefault(), "%.1f", mb))
+    }
+
+    /** Xóa một bản tự sao lưu (Quản trị). */
+    fun deleteAuto(ctx: Context, item: AutoItem): Boolean =
+        try { DocumentFile.fromSingleUri(ctx, item.uri)?.delete() == true } catch (e: Exception) { false }
 
     fun folderLabel(ctx: Context): String {
         val tree = Prefs(ctx).backupTreeUri
