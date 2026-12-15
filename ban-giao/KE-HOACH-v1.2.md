@@ -172,8 +172,9 @@ Làm đúng thứ tự. Bước 1 và bước 2 chạy song song được. Từ 
 
 ### Bước 10. Chế độ màn hình chính và hướng dẫn Quản trị (mục 3, 4 gốc, việc 1 đến 4)
 
-- **Làm gì:** activity-alias HOME trong manifest; Home đưa về Hôm nay; Back không thoát; mở lại sau khi bật máy. Đang sửa dở mà bấm Home thì hiện "Chưa lưu thay đổi". Trong Quản trị (không mật khẩu): mở Cài đặt điện thoại, mở hộp chọn ứng dụng màn hình chính, nút "Thôi dùng làm màn hình chính". Không có danh sách ứng dụng, không dùng device-owner. Ghi lưu ý cử chỉ máy Xiaomi. Trang hướng dẫn Quản trị giải thích khi nào dùng màn hình chính, khi nào dùng Ghim màn hình.
-- **Xong khi:** test Home về Hôm nay, test thoát chế độ; anh cài thử trên máy thật.
+- **Làm gì:** activity-alias HOME trong manifest; Home đưa về Hôm nay; Back không thoát; mở lại sau khi bật máy. Đang sửa dở mà bấm Home thì hiện "Chưa lưu thay đổi". Trong Quản trị (không mật khẩu): mở Cài đặt điện thoại, mở hộp chọn ứng dụng màn hình chính, nút "Thôi dùng làm màn hình chính". Không có danh sách ứng dụng, không dùng device-owner. Ghi lưu ý cử chỉ máy Xiaomi. Trang Hướng dẫn quản trị (mockup M3b, anh chốt 15/12): chỉ mở từ trong Quản trị (nút Hướng dẫn quản trị và link trong hộp ? của Quản trị); các mục quản trị không có trong Hướng dẫn sử dụng và ô tìm ở đó không tìm ra. Các mục: Vào Quản trị, Mật khẩu và Hỏi mật khẩu, Việc cần mật khẩu, Dùng app làm màn hình chính, Màn hình chính hay Ghim màn hình, Các công tắc ở menu, Kênh phát và loa Bluetooth, Các bản tự sao lưu.
+- **Trình bày cho anh duyệt trước:** toàn bộ chữ của Hướng dẫn quản trị.
+- **Xong khi:** test Home về Hôm nay, test thoát chế độ, test Hướng dẫn sử dụng không có mục quản trị; giống mockup M3b; anh cài thử trên máy thật.
 
 ### Bước 11. Ảnh cho hướng dẫn (việc 5)
 
@@ -225,6 +226,7 @@ Vẽ cùng kiểu với mockup 60 màn trên nhánh ban-giao. Mỗi mockup ghi s
 | M1 | Quản trị | Khối "Mật khẩu" gộp, danh sách 13 quyền, khối chế độ màn hình chính, công tắc "Hiện Hướng dẫn sử dụng ở menu", dung lượng sao lưu | 4, 5, 10 |
 | M2 | Cài đặt | Bỏ "Đổi mật khẩu quản trị", mục Hướng dẫn sử dụng | 4, 9 |
 | M3 | Trang hướng dẫn | Mục lục, một mục mẫu: mở đầu, bước đánh số, ví dụ, lưu ý, ảnh | 9 |
+| M3b | Hướng dẫn quản trị | Mục lục riêng, chỉ mở từ trong Quản trị (anh chốt 15/12) | 10 |
 | M4 | Hộp "?" mới | Đoạn văn, gạch đầu dòng thụt lề treo, link "Xem hướng dẫn đầy đủ" | 3 |
 | M5 | Tạo chương trình | 2 công tắc, ô "Dùng cho khóa thiền", ô "Đánh số ngày tự động" | 6 |
 | M6 | Chi tiết chương trình nhiều ngày | Danh sách ngày, menu ngày (Thêm nhãn / Đổi nhãn / Xóa nhãn / Đổi tên ngày / Hôm nay là ngày này, mục cuối chỉ hiện khi là Chế độ mặc định) | 6 |
