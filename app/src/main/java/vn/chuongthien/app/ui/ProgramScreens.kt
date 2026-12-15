@@ -196,7 +196,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
 
     Scaffold(
         containerColor = pal.bg,
-        topBar = { TopBar(tr("Chương trình chuông", "Bell programs"), openDrawer, help = programsHelp()) },
+        topBar = { TopBar(tr("Chương trình chuông", "Bell programs"), openDrawer, help = programsHelp(), guide = 3) },
         floatingActionButton = { GoldFab(tr("Tạo chương trình", "New program"), onCreate) },
     ) { pad ->
         LazyColumn(
@@ -717,10 +717,10 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
             singleLine = true, modifier = Modifier.fillMaxWidth(),
         )
         Column {
-            SwitchLine(tr("Dùng cho khóa thiền", "Use for courses"), help = courseHelp(), checked = isCourse) { isCourse = it; protect = it }
-            SwitchLine(tr("Đánh số ngày tự động", "Number days automatically"), help = numberedHelp(), checked = numbered) { numbered = it }
-            SwitchLine(tr("Bảo vệ bằng mật khẩu", "Password protect"), help = protectHelp(), checked = protect) { protect = it }
-            SwitchLine(tr("Hiện thanh thời gian khi phát", "Show time bar while ringing"), help = seekHelp(), checked = showSeek) { showSeek = it }
+            SwitchLine(tr("Dùng cho khóa thiền", "Use for courses"), help = courseHelp(), guide = 3, checked = isCourse) { isCourse = it; protect = it }
+            SwitchLine(tr("Đánh số ngày tự động", "Number days automatically"), help = numberedHelp(), guide = 4, checked = numbered) { numbered = it }
+            SwitchLine(tr("Bảo vệ bằng mật khẩu", "Password protect"), help = protectHelp(), guide = 3, checked = protect) { protect = it }
+            SwitchLine(tr("Hiện thanh thời gian khi phát", "Show time bar while ringing"), help = seekHelp(), guide = 3, checked = showSeek) { showSeek = it }
         }
         PrimaryButton(tr("Tạo", "Create"), { create() }, enabled = !busy)
     }

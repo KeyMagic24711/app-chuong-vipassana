@@ -106,6 +106,14 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putInt("textSize", v.coerceIn(0, 3)).apply()
 
     /** Hiện tính năng Tạm tắt chuông (mục menu). Mặc định ẩn, bật trong Quản trị. */
+    /** Quản trị › Hiện Hướng dẫn sử dụng ở menu (bản 1.2, mặc định tắt). */
+    var showGuide: Boolean
+        get() = sp.getBoolean("showGuide", false)
+        set(v) {
+            sp.edit().putBoolean("showGuide", v).apply()
+            guideShown.value = v
+        }
+
     var showPause: Boolean
         get() = sp.getBoolean("showPause", false)
         set(v) {
@@ -124,6 +132,7 @@ class Prefs(ctx: Context) {
     companion object {
         /** Trạng thái hiện mục Tạm tắt chuông cho giao diện, đổi ngay khi bật/tắt trong Quản trị. */
         val pauseShown = androidx.compose.runtime.mutableStateOf(false)
+        val guideShown = androidx.compose.runtime.mutableStateOf(false)
     }
 
     /** Chương trình một ngày chạy lặp khi không có khóa thiền nào; 0 là không có Chế độ mặc định (không chuông nào kêu). */
@@ -194,7 +203,7 @@ class Prefs(ctx: Context) {
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
         "externalOnly" to externalOnly, "externalAlarm" to externalAlarm, "btWakeMs" to btWakeMs, "volumePct" to volumePct, "themeMode" to themeMode,
-        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "rememberPw" to rememberPw, "showPause" to showPause, "textSize" to textSize,
+        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "rememberPw" to rememberPw, "showPause" to showPause, "showGuide" to showGuide, "textSize" to textSize,
         "locked" to locked.map { it.name }.sorted(),
     )
 
@@ -210,6 +219,7 @@ class Prefs(ctx: Context) {
         (m["askPassword"] as? Boolean)?.let { askPassword = it }
         (m["rememberPw"] as? Boolean)?.let { rememberPw = it }
         (m["showPause"] as? Boolean)?.let { showPause = it }
+        (m["showGuide"] as? Boolean)?.let { showGuide = it }
         (m["locked"] as? List<*>)?.let { locked = Act.parse(it.filterIsInstance<String>()) }
         (m["textSize"] as? Number)?.let { textSize = it.toInt() }
     }

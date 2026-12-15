@@ -52,6 +52,7 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
     var actsOpen by rememberSaveable { mutableStateOf(false) }
     var locked by remember { mutableStateOf(prefs.locked) }
     var showPause by remember { mutableStateOf(prefs.showPause) }
+    var showGuide by remember { mutableStateOf(prefs.showGuide) }
     var pauseNote by remember { mutableStateOf<String?>(null) }
     var extAlarm by remember { mutableStateOf(prefs.externalAlarm) }
     val wakeSteps = listOf(0, 500, 1000, 2000)
@@ -149,6 +150,14 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
                 },
             )
             pauseNote?.let { InfoCard(it, icon = Ico.Bell) }
+            // Mockup M1: có nút ? nên không có dòng giải thích nhỏ (quy tắc anh chốt 15/12).
+            SwitchLine(
+                tr("Hiện Hướng dẫn sử dụng ở menu", "Show User guide in the menu"),
+                help = tr("Tắt (mặc định): menu không có mục Hướng dẫn sử dụng, mục này chỉ còn trong Cài đặt.\nBật: menu có thêm mục Hướng dẫn sử dụng, dưới Cài đặt.",
+                    "Off (default): the menu has no User guide item; it is only in Settings.\nOn: the menu also has User guide, below Settings."),
+                checked = showGuide,
+                onChange = { showGuide = it; prefs.showGuide = it },
+            )
             SectionLabel(tr("Kênh phát cho tai nghe và loa Bluetooth", "Channel for headphones & Bluetooth speakers"), help = tr("Dùng khi bật Tắt loa ngoài (Cài đặt › Loa và tai nghe).\n- Kênh nhạc (mặc định): loa điện thoại im khi có tai nghe hoặc loa Bluetooth.\n- Kênh báo thức: kêu được cả khi bật Không làm phiền, nhưng vài máy kêu cả loa điện thoại.\nThử từng kênh bằng nút Phát thử rồi chọn. Loa điện thoại luôn dùng kênh báo thức.",
                     "Used when Mute phone speaker is on (Settings › Speakers and headphones).\n- Media channel (default): the phone speaker stays silent while headphones or a Bluetooth speaker are connected.\n- Alarm channel: rings even with Do Not Disturb on, but some phones also ring on the phone speaker.\nTry each channel with Play test, then choose. The phone speaker always uses the alarm channel."))
             Segmented(listOf(tr("Kênh nhạc", "Media"), tr("Kênh báo thức", "Alarm")), if (extAlarm) 1 else 0) {
@@ -191,12 +200,12 @@ private fun FieldLabel(t: String) = Text(t, Modifier.padding(start = 2.dp, top =
 
 /** Dòng công tắc kiểu mockup: tiêu đề (kèm nút ? giải thích), dòng trạng thái ngắn nếu có, công tắc bên phải, kẻ ngang bên dưới. */
 @Composable
-internal fun SwitchLine(title: String, sub: String? = null, help: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+internal fun SwitchLine(title: String, sub: String? = null, help: String, checked: Boolean, enabled: Boolean = true, guide: Int? = null, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                HelpButton(title, help)
+                HelpButton(title, help, guide)
             }
             if (sub != null) Muted(sub, size = 12)
         }

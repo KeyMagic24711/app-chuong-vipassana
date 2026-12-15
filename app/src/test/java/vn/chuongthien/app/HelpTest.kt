@@ -30,16 +30,15 @@ class HelpTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         val key = "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu."
         rule.onAllNodesWithText(key).assertCountEquals(0)
-        // Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Tạm tắt, Kênh phát, Thời gian lặng
-        val helps = rule.onAllNodesWithContentDescription("Giải thích")
-        assertEquals(7, helps.fetchSemanticsNodes().size)
+        // Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Tạm tắt, Hiện Hướng dẫn sử dụng, Kênh phát, Thời gian lặng
+        assertEquals(8, helps.fetchSemanticsNodes().size)
         helps[3].performScrollTo().performClick()
         rule.onNodeWithText(key).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onAllNodesWithText(key).assertCountEquals(0)
         // Mở danh sách: chỉ nhóm Chương trình chuông và 7 thao tác có điều khó thấy mới có nút ?
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
-        assertEquals(7 + 1 + 7, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
+        assertEquals(8 + 1 + 7, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
         // Không còn phần Quên mật khẩu
         rule.onAllNodesWithText("Quên mật khẩu", substring = true).assertCountEquals(0)
     }
@@ -48,7 +47,7 @@ class HelpTest {
     @Test fun helpShowsBulletLines() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onAllNodesWithContentDescription("Giải thích")[5].performScrollTo().performClick()
+        rule.onAllNodesWithContentDescription("Giải thích")[6].performScrollTo().performClick()
         rule.onNodeWithText("Kênh nhạc (mặc định): loa điện thoại im khi có tai nghe hoặc loa Bluetooth.").assertExists()
         rule.onNodeWithText("Kênh báo thức: kêu được cả khi bật Không làm phiền, nhưng vài máy kêu cả loa điện thoại.").assertExists()
         rule.onAllNodesWithText("•").assertCountEquals(2)

@@ -34,7 +34,7 @@ val LocalGoHome = compositionLocalOf<(() -> Unit)?> { null }
 
 /** Thanh tiêu đề: nút menu hoặc quay lại, tiêu đề, biểu tượng nhà (trừ Hôm nay), các nút bên phải. */
 @Composable
-fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, help: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, help: String? = null, guide: Int? = null, actions: @Composable RowScope.() -> Unit = {}) {
     val home = LocalGoHome.current
     Row(
         Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 56.dp).padding(horizontal = 4.dp),
@@ -50,7 +50,7 @@ fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)
                 title, Modifier.weight(1f, fill = false).padding(start = 4.dp), fontSize = 21.sp, fontWeight = FontWeight.Medium,
                 color = pal.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (help != null) HelpButton(title, help)
+            if (help != null) HelpButton(title, help, guide)
         }
         if (home != null) IconBtn(Ico.Home, tr("Về Hôm nay", "Back to Today"), home)
         actions()
@@ -142,8 +142,9 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, right: String? = n
 
 /** Nút "?" nhỏ cạnh tiêu đề: chạm để xem lời giải thích trong hộp thoại, thay cho đoạn chữ dài luôn hiện. */
 @Composable
-fun HelpButton(title: String, help: String) {
+fun HelpButton(title: String, help: String, guide: Int? = null) {
     var open by remember { mutableStateOf(false) }
+    val openGuide = LocalOpenGuide.current
     Box(
         Modifier.size(48.dp).clip(CircleShape).clickable { open = true }.semantics { contentDescription = tr("Giải thích", "Help") },
         contentAlignment = Alignment.Center,
@@ -156,9 +157,21 @@ fun HelpButton(title: String, help: String) {
         onDismissRequest = { open = false }, containerColor = pal.card,
         title = { Text(title, fontSize = 18.sp) },
         text = { HelpText(help) },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(tr("Đã hiểu", "OK")) } },
+        confirmButton = {
+            // Mockup M4: link Xem hướng dẫn đầy đủ bên trái mở đúng mục (vẫn mở được khi đã ẩn mục ở menu, Q13).
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (guide != null && openGuide != null) TextButton(onClick = { open = false; openGuide(guide) }) {
+                    Text(tr("Xem hướng dẫn đầy đủ ›", "Read the full guide ›"), color = pal.accent)
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { open = false }) { Text(tr("Đã hiểu", "OK")) }
+            }
+        },
     )
 }
+
+/** Mở trang Hướng dẫn sử dụng ở mục số [Int] (MainActivity cung cấp; null thì hộp ? không có link). */
+val LocalOpenGuide = staticCompositionLocalOf<((Int) -> Unit)?> { null }
 
 /**
  * Lời trong hộp "?" (bản 1.2, việc 10): dòng trống tách đoạn; dòng bắt đầu bằng "- " là gạch đầu dòng,
@@ -270,6 +283,7 @@ fun AppDialog(
 fun SettingRow(
     icon: ImageVector, title: String, value: String = "", onClick: (() -> Unit)? = null, sub: String? = null,
     danger: Boolean = false, dot: Boolean = false, help: String? = null, trailing: (@Composable () -> Unit)? = null,
+    guide: Int? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
@@ -283,7 +297,7 @@ fun SettingRow(
             if (help == null) Text(title, color = pal.ink, fontSize = 15.5.sp)
             else Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.5.sp)
-                HelpButton(title, help)
+                HelpButton(title, help, guide)
             }
             if (sub != null) Muted(sub, size = 12)
         }
