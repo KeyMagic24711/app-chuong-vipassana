@@ -4,6 +4,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.selection.toggleable
 import vn.chuongthien.app.data.Act
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -39,7 +42,13 @@ import vn.chuongthien.app.tr
  * Mục "Danh sách thao tác cần mật khẩu" chọn thao tác nào phải hỏi; mặc định thu gọn thành một dòng, chạm để mở ra.
  */
 @Composable
-fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
+fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}, onGuide: ((Int) -> Unit)? = null) {
+    // Bước 10: link trong hộp ? của Quản trị mở Hướng dẫn quản trị (không mở Hướng dẫn sử dụng).
+    CompositionLocalProvider(LocalOpenGuide provides onGuide) { AdminContent(onBack, onOpenBackups, onGuide) }
+}
+
+@Composable
+private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide: ((Int) -> Unit)?) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val scope = rememberCoroutineScope()
@@ -72,9 +81,10 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
     // Bản 1.2 (mockup M1): mỗi nhóm là một khối nền be có tiêu đề; mọi thứ về mật khẩu gom vào khối Mật khẩu.
     PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {
         InfoCard(tr("Lối vào: chạm 10 lần dòng Phiên bản ở cuối Cài đặt. Không hỏi mật khẩu.",
-            "Entry: tap the version line at the bottom of Settings 10 times. No password is asked."), icon = Ico.Info)
+            "Entry: tap the version line at the bottom of Settings 10 times. No password is asked."), icon = Ico.Info,
+            button = onGuide?.let { tr("Hướng dẫn quản trị", "Admin guide") }, onClick = { onGuide?.invoke(0) })
 
-        AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), help = tr(
+        AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), guide = 4, help = tr(
             "Đây là mật khẩu đang dùng.\nMuốn đổi, sửa trực tiếp tại ô này (ít nhất 4 ký tự) và bấm Lưu.",
             "This is the password in use.\nTo change it, edit it right in this field (at least 4 characters) and tap Save.")) {
             OutlinedTextField(
@@ -101,23 +111,23 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
                 tr("Bật Mật khẩu", "Turn on password"),
                 help = tr("Khi bật, các thao tác trong danh sách dưới đây cần mật khẩu để thực hiện.",
                     "When on, the actions in the list below need the password."),
-                checked = ask, onChange = { ask = it; prefs.askPassword = it },
+                checked = ask, guide = 4, onChange = { ask = it; prefs.askPassword = it },
             )
             SwitchLine(
                 tr("Nhớ mật khẩu 10 phút", "Remember password for 10 minutes"),
                 sub = tr("Tắt: lần nào cũng hỏi mật khẩu", "Off: the password is asked every time"),
                 help = rememberHelp(),
-                checked = rememberPw, enabled = ask,
+                checked = rememberPw, enabled = ask, guide = 4,
                 onChange = { rememberPw = it; prefs.rememberPw = it; if (!it) Admin.lock() },
             )
-            ActsHeader(actsOpen, locked.size, { actsOpen = !actsOpen }, help = tr(
+            ActsHeader(actsOpen, locked.size, { actsOpen = !actsOpen }, guide = 5, help = tr(
                 "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu.",
                 "Untick an action to allow it without the password."))
             if (actsOpen) {
                 ActGroups.forEach { (g, title, help) ->
                     Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(title, Modifier.weight(1f, fill = false).padding(vertical = if (help == null) 12.dp else 0.dp), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                        if (help != null) HelpButton(title, help)
+                        if (help != null) HelpButton(title, help, guide = 5)
                     }
                     Act.entries.filter { it.group == g }.forEach { a ->
                         val (t, h) = actText(a)
@@ -133,12 +143,14 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
             }
         }
 
+        HomeBlock()
+
         AdminBlock(Ico.Gear, tr("Công tắc", "Switches")) {
             SwitchLine(
                 tr("Hiện Tạm tắt chuông ở menu", "Show Pause bells in the menu"),
                 help = tr("Tắt (mặc định): menu không có mục Tạm tắt chuông. Đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.",
                     "Off (default): the menu has no Pause bells item. Turning this off while bells are paused makes them ring again at once."),
-                checked = showPause,
+                checked = showPause, guide = 7,
                 onChange = { on ->
                     showPause = on
                     pauseNote = null
@@ -155,16 +167,16 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
                 tr("Hiện Hướng dẫn sử dụng ở menu", "Show User guide in the menu"),
                 help = tr("Tắt (mặc định): menu không có mục Hướng dẫn sử dụng, mục này chỉ còn trong Cài đặt.\nBật: menu có thêm mục Hướng dẫn sử dụng, dưới Cài đặt.",
                     "Off (default): the menu has no User guide item; it is only in Settings.\nOn: the menu also has User guide, below Settings."),
-                checked = showGuide,
+                checked = showGuide, guide = 7,
                 onChange = { showGuide = it; prefs.showGuide = it },
             )
             SectionLabel(tr("Kênh phát cho tai nghe và loa Bluetooth", "Channel for headphones & Bluetooth speakers"), help = tr("Dùng khi bật Tắt loa ngoài (Cài đặt › Loa và tai nghe).\n- Kênh nhạc (mặc định): loa điện thoại im khi có tai nghe hoặc loa Bluetooth.\n- Kênh báo thức: kêu được cả khi bật Không làm phiền, nhưng vài máy kêu cả loa điện thoại.\nThử từng kênh bằng nút Phát thử rồi chọn. Loa điện thoại luôn dùng kênh báo thức.",
-                    "Used when Mute phone speaker is on (Settings › Speakers and headphones).\n- Media channel (default): the phone speaker stays silent while headphones or a Bluetooth speaker are connected.\n- Alarm channel: rings even with Do Not Disturb on, but some phones also ring on the phone speaker.\nTry each channel with Play test, then choose. The phone speaker always uses the alarm channel."))
+                    "Used when Mute phone speaker is on (Settings › Speakers and headphones).\n- Media channel (default): the phone speaker stays silent while headphones or a Bluetooth speaker are connected.\n- Alarm channel: rings even with Do Not Disturb on, but some phones also ring on the phone speaker.\nTry each channel with Play test, then choose. The phone speaker always uses the alarm channel."), guide = 8)
             Segmented(listOf(tr("Kênh nhạc", "Media"), tr("Kênh báo thức", "Alarm")), if (extAlarm) 1 else 0) {
                 extAlarm = it == 1; prefs.externalAlarm = extAlarm
             }
             SectionLabel(tr("Thời gian lặng đánh thức loa Bluetooth", "Bluetooth speaker wake-up silence"), help = tr("Trước khi kêu qua loa Bluetooth, app phát một đoạn im lặng để loa thức dậy, nhờ vậy không mất tiếng đầu chuông. Mặc định 1 giây. Loa nào vẫn mất tiếng đầu thì chọn 2 giây.",
-                    "Before ringing on a Bluetooth speaker, the app plays a short silence to wake it, so the start of the bell is not lost. Default 1 second. If a speaker still loses the start, choose 2 seconds."))
+                    "Before ringing on a Bluetooth speaker, the app plays a short silence to wake it, so the start of the bell is not lost. Default 1 second. If a speaker still loses the start, choose 2 seconds."), guide = 8)
             Segmented(listOf(tr("Tắt", "Off"), tr("0,5 giây", "0.5 s"), tr("1 giây", "1 s"), tr("2 giây", "2 s")), wakeSteps.indexOf(wake).coerceAtLeast(0)) {
                 wake = wakeSteps[it]; prefs.btWakeMs = wake
             }
@@ -181,7 +193,7 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
 
 /** Khối của trang Quản trị (mockup M1): nền be bo tròn, biểu tượng vàng và tiêu đề, nút ? nếu có. */
 @Composable
-private fun AdminBlock(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, help: String? = null, content: @Composable ColumnScope.() -> Unit) {
+private fun AdminBlock(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, help: String? = null, guide: Int? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface2).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -189,7 +201,7 @@ private fun AdminBlock(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, tint = pal.gold, modifier = Modifier.size(18.dp))
             Text(title, Modifier.padding(start = 8.dp).weight(1f, fill = help == null), color = pal.title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-            if (help != null) HelpButton(title, help)
+            if (help != null) HelpButton(title, help, guide)
         }
         content()
     }
@@ -272,7 +284,7 @@ private fun actText(a: Act): Pair<String, String?> = when (a) {
 
 /** Dòng Danh sách thao tác cần mật khẩu: chạm để mở/thu gọn danh sách, kèm số thao tác đang tích và nút ?. */
 @Composable
-private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: String) {
+private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: String, guide: Int? = null) {
     val title = tr("Danh sách thao tác cần mật khẩu", "Actions that need the password")
     Row(
         Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp).clip(RoundedCornerShape(10.dp))
@@ -283,7 +295,7 @@ private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: St
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                HelpButton(title, help)
+                HelpButton(title, help, guide)
             }
             Muted(tr("%d/%d thao tác đang tích", "%d/%d ticked").format(count, Act.entries.size), size = 12)
         }
@@ -296,3 +308,49 @@ private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: St
 internal fun rememberHelp() = tr(
     "Bật: nhập đúng mật khẩu một lần thì trong 10 phút sau, các thao tác cần mật khẩu làm luôn, không hỏi lại.\n- Tắt (mặc định): lần nào làm thao tác cần mật khẩu cũng phải nhập.\n- Chỉ dùng được khi Bật Mật khẩu đang bật.",
     "On: after the password is entered correctly once, actions that need it go ahead for the next 10 minutes without asking again.\n- Off (default): the password is asked every time such an action is done.\n- Works only while Turn on password is on.")
+
+/**
+ * Khối Màn hình chính và Ghim (mockup M1; lời trong Hướng dẫn quản trị mục 1, 2, 6). Không hỏi mật khẩu:
+ * vào được Quản trị là thôi dùng được.
+ */
+@Composable
+private fun HomeBlock() {
+    val ctx = LocalContext.current
+    val resume = rememberResumeTick()
+    LaunchedEffect(resume) { HomeMode.refresh(ctx) }
+    val on = HomeMode.on.value
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { HomeMode.refresh(ctx) }
+    AdminBlock(Ico.Home, tr("Màn hình chính và Ghim", "Home screen and pinning"), guide = 1, help = tr(
+        "Khi Vipassana Bell là màn hình chính, bấm Home ở đâu cũng về màn Hôm nay, bấm Quay lại không thoát được app. Hợp với máy chỉ dùng để báo chuông ở thiền đường.\nĐang là màn hình chính thì Ghim màn hình tự tắt.",
+        "When Vipassana Bell is the home screen, Home always goes back to Today and Back cannot leave the app. Suits a phone used only for bells in the meditation hall.\nWhile it is the home screen, screen pinning is off.")) {
+        LinkLine(tr("Dùng app làm màn hình chính", "Use the app as home screen"),
+            if (on) tr("Đang dùng · bấm nút Home là về Hôm nay", "In use · Home goes back to Today") else tr("Chưa dùng", "Not in use")) {
+            if (on) SmallPill(tr("Thôi dùng", "Stop using"), { HomeMode.stop(ctx) }, bg = pal.dangerBg, fg = pal.danger)
+        }
+        LinkLine(tr("Chọn ứng dụng màn hình chính", "Choose the home app"), tr("Mở hộp chọn của điện thoại", "Opens the phone's chooser"), onClick = {
+            val i = HomeMode.requestIntent(ctx)
+            if (i == null) HomeMode.openSettings(ctx)
+            else try { ask.launch(i) } catch (_: Exception) { HomeMode.openSettings(ctx) }
+        })
+        LinkLine(tr("Mở Cài đặt điện thoại", "Open phone settings"), null, onClick = { HomeMode.openSettings(ctx) })
+        if (on) Muted(tr("Đang dùng làm màn hình chính nên Ghim màn hình tắt.", "Used as the home screen, so screen pinning is off."), size = 12)
+    }
+}
+
+/** Dòng chạm được của khối Màn hình chính: tên, dòng trạng thái, mũi tên (hoặc nút bên phải). */
+@Composable
+private fun LinkLine(title: String, sub: String?, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(10.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(start = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(title, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            if (sub != null) Muted(sub, size = 12)
+        }
+        if (trailing != null) trailing() else if (onClick != null) Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.size(18.dp))
+    }
+    HorizontalDivider(color = pal.line)
+}
+

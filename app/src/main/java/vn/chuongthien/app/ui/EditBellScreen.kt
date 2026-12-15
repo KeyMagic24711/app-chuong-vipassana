@@ -258,6 +258,13 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var askLeave by remember { mutableStateOf(false) }
     val leave = { if (dirty) { focus.clearFocus(); askLeave = true } else onDone() }
     BackHandler(enabled = dirty) { leave() }
+    // Bước 10 (mockup M11): app là màn hình chính, đang sửa dở mà bấm Home thì hỏi Ở lại / Bỏ / Lưu.
+    var homeGo by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var afterSave by remember { mutableStateOf<(() -> Unit)?>(null) }
+    if (dirty) DisposableEffect(Unit) {
+        HomeMode.guard.value = { go -> focus.clearFocus(); homeGo = go }
+        onDispose { HomeMode.guard.value = null }
+    }
 
     // Bấm Lưu: rời ô giờ trước để giờ đang gõ dở được nhận, rồi mới lưu ở lượt sau.
     var pendingSave by remember { mutableStateOf(false) }
@@ -265,7 +272,9 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         if (pendingSave) {
             pendingSave = false
             val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
-            saver.launch(original, draft.copy(ringtoneId = first ?: ringtoneId), date, onDone)
+            val then = afterSave ?: onDone
+            afterSave = null
+            saver.launch(original, draft.copy(ringtoneId = first ?: ringtoneId), date, then)
         }
     }
 
@@ -355,6 +364,23 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             if (original != null) PrimaryButton(tr("Xóa chuông", "Delete bell"), { askDelete = true }, danger = true)
             Spacer(Modifier.height(8.dp))
         }
+    }
+
+    homeGo?.let { go ->
+        val bellName = "%02d:%02d".format(hour, minute) + name.trim().let { if (it.isEmpty()) "" else " $it" }
+        AlertDialog(
+            onDismissRequest = { homeGo = null }, containerColor = pal.surface, shape = RoundedCornerShape(24.dp),
+            title = { Text(tr("Chưa lưu thay đổi", "Unsaved changes"), color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
+            text = { Muted(tr("Bạn vừa bấm nút Home. Lưu thay đổi của chuông %s trước khi về Hôm nay?", "You pressed Home. Save the changes to bell %s before going back to Today?").format(bellName)) },
+            confirmButton = {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { homeGo = null }) { Text(tr("Ở lại", "Stay"), color = pal.accent) }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { homeGo = null; go() }) { Text(tr("Bỏ", "Discard"), color = pal.danger) }
+                    PrimaryButton(tr("Lưu", "Save"), { homeGo = null; afterSave = go; pendingSave = true }, enabled = canSave, fill = false)
+                }
+            },
+        )
     }
 
     if (askLeave) AppDialog(tr("Chưa lưu thay đổi", "Unsaved changes"), { askLeave = false },
