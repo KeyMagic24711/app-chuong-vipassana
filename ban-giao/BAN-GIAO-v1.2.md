@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 11)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 12)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -12,12 +12,13 @@
 - Bước 3: chữ nút "?" (anh duyệt bảng chữ 15/12; chữ đã nằm trong mã, coi mã là bản chuẩn).
 - Bước 4: Quản trị 3 khối. Bước 5: tự sao lưu không giới hạn.
 - Bản thử `v1.2-thu1` (pre-release): anh cài thử, nói "OK rồi làm tiếp đi".
-- Bước 6a (Lần 11): dữ liệu và migration của 3 công tắc, bỏ 2 quyền Sửa chương trình. Đang chờ Kiểm thử.
+- Bước 6a (Lần 11): dữ liệu và migration của 3 công tắc, bỏ 2 quyền Sửa chương trình.
+- Bước 6b (Lần 12): giao diện M5, M5b, M6, M7. Đang chờ Kiểm thử. Lời "?" của 4 công tắc (`courseHelp`, `numberedHelp`, `protectHelp`, `seekHelp` cuối `ui/ProgramScreens.kt`) đang chờ anh duyệt.
 
-**Kiểm thử:** lần xanh gần nhất là commit `bd36d6e`. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2: `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
+**Kiểm thử:** lần xanh gần nhất là commit `bd36d6e`. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Bước 6b (giao diện): màn Tạo chương trình 4 công tắc (M5, không dòng giải thích nhỏ vì có "?"), Tùy chọn chương trình (M5b), danh sách ngày có ⋮ và tên "Ngày 2 · Vipassana" (M6, M6a), menu ngày Thêm/Đổi/Xóa nhãn hoặc Đổi tên ngày, "Hôm nay là ngày này" chỉ khi là Chế độ mặc định, Hôm nay hiện tên ngày (M7, M7a, M7b). Lời "?" của 4 công tắc cần anh duyệt.
+1. Xem Kiểm thử của Lần 12; anh duyệt hoặc sửa lời "?" của 4 công tắc.
 2. Bước 7 đến Bước 12 trong `KE-HOACH-v1.2.md`.
 
 **Đang chờ anh:** nút xóa từng bản tự sao lưu (Quản trị › Sao lưu) cần mockup màn danh sách bản sao lưu trước; lời "?" của Tự sao lưu mỗi ngày đã nói tới việc xóa này.
@@ -143,3 +144,23 @@ Nguồn chữ: Claude Doc "Bảng chữ nút ? bản 1.2 Vipassana Bell" (anh du
 **Không đổi:** mockup, release, workflow.
 
 **Việc tiếp theo:** chờ Kiểm thử, rồi Bước 6b.
+
+## Lần 12, 15/12/2026: Bước 6b, giao diện chương trình và ngày theo mockup M5, M5b, M6, M7
+
+**Sửa:**
+- Màn Tạo chương trình (M5): tên và 4 công tắc Dùng cho khóa thiền, Đánh số ngày tự động (bật sẵn), Bảo vệ bằng mật khẩu, Hiện thanh thời gian khi phát. Mỗi công tắc có nút "?", không có dòng giải thích nhỏ. Bật Dùng cho khóa thiền thì Bảo vệ tự bật theo, tắt được. Bỏ 2 ô tích cũ và khung giải thích.
+- Tùy chọn chương trình (M5b): tiêu đề "Tùy chọn chương trình", dưới là tên chương trình; Đặt làm Chế độ mặc định, 4 công tắc, Đổi tên, Nhân bản, Xóa. Đổi công tắc theo Bảo vệ bằng mật khẩu của chính chương trình đó.
+- Danh sách ngày (M6): tên "Ngày 2 · Vipassana" (tắt đánh số thì chỉ tên tự đặt), nhãn Bắt đầu khóa hoặc Hôm nay, nút ⋮ thay mũi tên. Giữ lâu vẫn mở menu. Chế độ mặc định nhiều ngày ghi "3 ngày, chạy vòng · Chế độ mặc định". Bỏ nhãn "Thiền chung".
+- Chương trình một ngày vẫn hiện thẳng danh sách chuông, có nút "Thêm ngày" ở cuối.
+- Menu ngày (M6a) là menu nhỏ ngay tại ngày: Đặt làm ngày bắt đầu khóa (khóa thiền), Thêm nhãn hoặc Đổi nhãn/Xóa nhãn (đánh số) hoặc Đổi tên ngày (tắt đánh số), Hôm nay là ngày này (chỉ Chế độ mặc định), Chèn ngày trước/sau, Sao chép chuông sang…, Xóa ngày.
+- Hôm nay (M7, M7a, M7b): Chế độ mặc định giữ tên chương trình, dòng dưới là ngày và tên ngày ("15/12 · Ngày 2 · Vipassana"); xem ngày khác ghi "Đang xem Ngày 3 · hôm nay là Ngày 2". Khóa thiền tắt đánh số thì dùng tên tự đặt.
+- `LogicTest.backupFingerprintChangesOnlyWithData`: chờ việc nền lúc mở app xong rồi mới so dấu (lỗi ngẫu nhiên ở commit b67d6e9, test sai chứ app không sai).
+- `MigrationTest`: sửa kỳ vọng thanh thời gian (chương trình 3 mới là Thiền chung cũ).
+
+**Test mới:** `LogicTest.numberedSwitchKeepsDayNamesAsLabels` (tắt, bật đánh số giữ tên thành nhãn; tiêu đề Hôm nay của Chế độ mặc định nhiều ngày), `LogicTest.newCourseIsProtectedByDefault`.
+
+**Chờ anh duyệt:** lời "?" của 4 công tắc.
+
+**Không đổi:** mockup (M5 trong mockup còn dòng giải thích nhỏ dưới công tắc; mã làm theo quy tắc của anh: có "?" thì không có dòng nhỏ), release, workflow.
+
+**Việc tiếp theo:** chờ Kiểm thử, rồi Bước 7 (chuông kết hợp phát như một file).

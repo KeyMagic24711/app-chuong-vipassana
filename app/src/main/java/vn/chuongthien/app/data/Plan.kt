@@ -30,9 +30,9 @@ object Plan {
         /** "Ngày 3 · Khoá 10 ngày", hoặc tên Chế độ mặc định (nhiều ngày thì kèm ngày) */
         val title: String
             get() = when {
-                run != null -> "${Lang.dayName(num)} · ${Courses.runLabel(run.name)}"
+                run != null -> "${if (program.numbered) Lang.dayName(num) else program.dayName(day)} · ${Courses.runLabel(run.name)}"
                 none -> tr("Không có chuông", "No bells")
-                program.dayCount > 1 -> "${Lang.dayName(num)} · $label"
+                program.dayCount > 1 -> "${origin.fullDayName(day)} · $label"
                 else -> label
             }
         val epochDay get() = date.toEpochDay()

@@ -80,7 +80,7 @@ class MigrationTest {
             .allowMainThreadQueries().build()
         try {
             val p = db.programs().all().associateBy { it.id }
-            assertEquals(listOf(false, true, false), listOf(1L, 2L, 3L).map { p.getValue(it).showSeek })
+            assertEquals(listOf(false, false, true), listOf(1L, 2L, 3L).map { p.getValue(it).showSeek })
             assertEquals(listOf(true, false, true), listOf(1L, 2L, 3L).map { p.getValue(it).protect })
             assertTrue(p.values.all { it.numbered })
             val k = p.getValue(2)

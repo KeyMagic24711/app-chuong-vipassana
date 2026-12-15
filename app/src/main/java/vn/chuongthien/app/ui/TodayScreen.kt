@@ -140,7 +140,13 @@ fun TodayScreen(
     }
     LaunchedEffect(main?.program?.id) { offset = 0 }
     val viewing = main != null && viewIndex != main.day
-    val viewNum = if (main == null) 0 else if (main.run != null) main.num + viewIndex - main.day else viewIndex + 1
+    /** Tên ngày thứ [i] (từ 0) của chương trình đang chạy: "Ngày 3", hoặc tên tự đặt khi tắt đánh số (bản 1.2). */
+    fun dayNameAt(i: Int): String = when {
+        main == null -> ""
+        main.run != null && main.program.numbered -> Lang.dayName(main.num + i - main.day)
+        main.run != null -> main.program.dayName(i)
+        else -> main.origin.dayName(i)
+    }
     var viewBells by remember { mutableStateOf<List<Bell>>(emptyList()) }
     LaunchedEffect(main?.program?.id, viewIndex, allBells) {
         if (main != null && main.program.id > 0) viewBells = db.bells().day(main.program.id, viewIndex)
@@ -164,15 +170,21 @@ fun TodayScreen(
     }
     val editDay: LocalDate? = if (viewing && main?.run == null) null else today
 
+    // Mockup M7, M7a, M7b: Chế độ mặc định giữ tên chương trình, dòng dưới là ngày (nhiều ngày thì thêm "Ngày 2 · Vipassana");
+    // khóa thiền tên là "Ngày 3 · Khóa 10 ngày", dòng dưới là ngày thật.
     val title = when {
         main == null -> ""
-        viewing -> Lang.dayName(viewNum) + " · " + main.courseName
+        viewing && main.run != null -> dayNameAt(viewIndex) + " · " + main.courseName
+        main.run == null && !main.none -> main.label
         else -> main.title
     }
     val sub = when {
         main == null -> ""
-        viewing -> tr("Đang xem · hôm nay là ${Lang.dayName(main.num)}", "Viewing · today is ${Lang.dayName(main.num)}")
+        viewing && main.run != null -> tr("Đang xem · hôm nay là ${dayNameAt(main.day)}", "Viewing · today is ${dayNameAt(main.day)}")
+        viewing -> tr("Đang xem ${main.origin.fullDayName(viewIndex)} · hôm nay là ${dayNameAt(main.day)}",
+            "Viewing ${main.origin.fullDayName(viewIndex)} · today is ${dayNameAt(main.day)}")
         main.run != null && main.day == count - 1 -> Lang.shortDate(today) + " · " + tr("Ngày cuối", "Last day")
+        main.run == null && count > 1 -> Lang.shortDate(today) + " · " + main.origin.fullDayName(main.day)
         else -> Lang.shortDate(today)
     }
     val canArrows = main != null && !main.none && count > 1
@@ -209,8 +221,8 @@ fun TodayScreen(
             if (viewing) {
                 item(key = "viewing") {
                     InfoCard(
-                        tr("Đang xem ${Lang.dayName(viewNum)}. Chuông vẫn kêu theo ${Lang.dayName(main.num)} hôm nay.",
-                            "Viewing ${Lang.dayName(viewNum)}. Bells still ring by ${Lang.dayName(main.num)} today."),
+                        tr("Đang xem ${dayNameAt(viewIndex)}. Chuông vẫn kêu theo ${dayNameAt(main.day)} hôm nay.",
+                            "Viewing ${dayNameAt(viewIndex)}. Bells still ring by ${dayNameAt(main.day)} today."),
                         button = tr("Về hôm nay", "Back to today"), onClick = { offset = 0 },
                     )
                 }
