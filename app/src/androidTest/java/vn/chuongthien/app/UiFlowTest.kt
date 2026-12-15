@@ -66,7 +66,7 @@ class UiFlowTest {
     @Test fun walkEveryMainScreen() {
         launch(showPause = true).use {
             waitText("Ngày thường")
-            menu("Lịch khóa thiền"); waitText("Sắp tới")
+            menu("Lịch khóa thiền"); waitText("Thêm lịch mới")
             menu("Chương trình chuông"); waitText("Khoá 10 ngày")
             rule.onNodeWithText("Khoá 10 ngày").performClick(); waitText("Bắt đầu khóa")
             rule.onNodeWithContentDescription("Quay lại").performClick()
@@ -112,7 +112,7 @@ class UiFlowTest {
             waitText("10-day course")
             rule.onNodeWithContentDescription("Open menu").performClick()
             rule.onNodeWithText("Course schedule").performClick()
-            waitText("Upcoming")
+            waitText("New course")
             rule.onNodeWithContentDescription("Open menu").performClick()
             rule.onNodeWithText("Settings").performClick()
             settingsRow("Language")
