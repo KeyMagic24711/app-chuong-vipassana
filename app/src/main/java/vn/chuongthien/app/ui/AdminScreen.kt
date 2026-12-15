@@ -48,6 +48,7 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
     var typed by remember { mutableStateOf<String?>(null) }
     var msg by remember { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf(prefs.askPassword) }
+    var rememberPw by remember { mutableStateOf(prefs.rememberPw) }
     var actsOpen by rememberSaveable { mutableStateOf(false) }
     var locked by remember { mutableStateOf(prefs.locked) }
     var showPause by remember { mutableStateOf(prefs.showPause) }
@@ -100,6 +101,13 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
                 help = tr("Khi bật, các thao tác trong danh sách dưới đây cần mật khẩu để thực hiện.",
                     "When on, the actions in the list below need the password."),
                 checked = ask, onChange = { ask = it; prefs.askPassword = it },
+            )
+            SwitchLine(
+                tr("Nhớ mật khẩu 10 phút", "Remember password for 10 minutes"),
+                sub = tr("Tắt: lần nào cũng hỏi mật khẩu", "Off: the password is asked every time"),
+                help = rememberHelp(),
+                checked = rememberPw, enabled = ask,
+                onChange = { rememberPw = it; prefs.rememberPw = it; if (!it) Admin.lock() },
             )
             ActsHeader(actsOpen, locked.size, { actsOpen = !actsOpen }, help = tr(
                 "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu.",
@@ -274,3 +282,8 @@ private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: St
             modifier = Modifier.padding(start = 6.dp, end = 4.dp).size(20.dp).rotate(if (open) 180f else 0f))
     }
 }
+
+/** Lời nút ? của Nhớ mật khẩu 10 phút (mockup M1b, anh duyệt 15/12/2026). */
+internal fun rememberHelp() = tr(
+    "Bật: nhập đúng mật khẩu một lần thì trong 10 phút sau, các thao tác cần mật khẩu làm luôn, không hỏi lại.\n- Tắt (mặc định): lần nào làm thao tác cần mật khẩu cũng phải nhập.\n- Chỉ dùng được khi Bật Mật khẩu đang bật.",
+    "On: after the password is entered correctly once, actions that need it go ahead for the next 10 minutes without asking again.\n- Off (default): the password is asked every time such an action is done.\n- Works only while Turn on password is on.")

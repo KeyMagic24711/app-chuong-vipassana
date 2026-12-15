@@ -30,16 +30,16 @@ class HelpTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         val key = "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu."
         rule.onAllNodesWithText(key).assertCountEquals(0)
-        // Mật khẩu, Bật Mật khẩu, Danh sách thao tác (thu gọn), Tạm tắt, Kênh phát, Thời gian lặng
+        // Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Tạm tắt, Kênh phát, Thời gian lặng
         val helps = rule.onAllNodesWithContentDescription("Giải thích")
-        assertEquals(6, helps.fetchSemanticsNodes().size)
-        helps[2].performScrollTo().performClick()
+        assertEquals(7, helps.fetchSemanticsNodes().size)
+        helps[3].performScrollTo().performClick()
         rule.onNodeWithText(key).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onAllNodesWithText(key).assertCountEquals(0)
         // Mở danh sách: chỉ nhóm Chương trình chuông và 7 thao tác có điều khó thấy mới có nút ?
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
-        assertEquals(6 + 1 + 7, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
+        assertEquals(7 + 1 + 7, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
         // Không còn phần Quên mật khẩu
         rule.onAllNodesWithText("Quên mật khẩu", substring = true).assertCountEquals(0)
     }
@@ -48,11 +48,22 @@ class HelpTest {
     @Test fun helpShowsBulletLines() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onAllNodesWithContentDescription("Giải thích")[4].performScrollTo().performClick()
+        rule.onAllNodesWithContentDescription("Giải thích")[5].performScrollTo().performClick()
         rule.onNodeWithText("Kênh nhạc (mặc định): loa điện thoại im khi có tai nghe hoặc loa Bluetooth.").assertExists()
         rule.onNodeWithText("Kênh báo thức: kêu được cả khi bật Không làm phiền, nhưng vài máy kêu cả loa điện thoại.").assertExists()
         rule.onAllNodesWithText("•").assertCountEquals(2)
         rule.onAllNodesWithText("- ", substring = true).assertCountEquals(0)
+    }
+
+    /** Nhớ mật khẩu 10 phút (mockup M1b): hộp ? có 2 dòng gạch đầu dòng. */
+    @Test fun rememberPasswordHelp() {
+        Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
+        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+        rule.onAllNodesWithContentDescription("Giải thích")[2].performScrollTo().performClick()
+        rule.onNodeWithText("Bật: nhập đúng mật khẩu một lần thì trong 10 phút sau, các thao tác cần mật khẩu làm luôn, không hỏi lại.").assertExists()
+        rule.onNodeWithText("Tắt (mặc định): lần nào làm thao tác cần mật khẩu cũng phải nhập.").assertExists()
+        rule.onNodeWithText("Chỉ dùng được khi Bật Mật khẩu đang bật.").assertExists()
+        rule.onAllNodesWithText("•").assertCountEquals(2)
     }
 
     /** Bước 3: ba nút ? mới (Chương trình chuông, Tự sao lưu mỗi ngày, Ghim màn hình). */

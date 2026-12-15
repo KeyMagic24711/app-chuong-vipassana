@@ -81,6 +81,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("askPassword", true)
         set(v) = sp.edit().putBoolean("askPassword", v).apply()
 
+    /** Quản trị › Nhớ mật khẩu 10 phút (anh chốt 15/12/2026): mặc định tắt, lần nào cũng hỏi; bật thì nhập đúng một lần, 10 phút sau không hỏi lại. */
+    var rememberPw: Boolean
+        get() = sp.getBoolean("rememberPw", false)
+        set(v) = sp.edit().putBoolean("rememberPw", v).apply()
+
     /** Công tắc "Sửa nhanh" của bản cũ (bỏ qua mọi mật khẩu); chỉ còn đọc để chuyển sang [locked]. */
     private val oldQuickEdit: Boolean get() = sp.getBoolean("quickEdit", false)
 
@@ -189,7 +194,7 @@ class Prefs(ctx: Context) {
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
         "externalOnly" to externalOnly, "externalAlarm" to externalAlarm, "btWakeMs" to btWakeMs, "volumePct" to volumePct, "themeMode" to themeMode,
-        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "showPause" to showPause, "textSize" to textSize,
+        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "rememberPw" to rememberPw, "showPause" to showPause, "textSize" to textSize,
         "locked" to locked.map { it.name }.sorted(),
     )
 
@@ -203,6 +208,7 @@ class Prefs(ctx: Context) {
         (m["defaultAnchor"] as? Number)?.let { defaultAnchor = it.toLong() }
         (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" || it == "system" }?.let { lang = it }
         (m["askPassword"] as? Boolean)?.let { askPassword = it }
+        (m["rememberPw"] as? Boolean)?.let { rememberPw = it }
         (m["showPause"] as? Boolean)?.let { showPause = it }
         (m["locked"] as? List<*>)?.let { locked = Act.parse(it.filterIsInstance<String>()) }
         (m["textSize"] as? Number)?.let { textSize = it.toInt() }
