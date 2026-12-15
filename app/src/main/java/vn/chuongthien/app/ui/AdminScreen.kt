@@ -86,8 +86,6 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
                     }
                 },
             )
-            Muted(tr("Sửa thẳng trong ô để đổi mật khẩu; nút Lưu hiện ra khi mật khẩu mới có từ 4 ký tự.",
-                "Edit the field to change the password; Save appears when the new one has at least 4 characters."), size = 12)
             if (changed && field.length < 4) Text(tr("Mật khẩu cần ít nhất 4 ký tự", "At least 4 characters"), color = pal.danger, fontSize = 13.sp)
             msg?.let { Text(it, color = pal.ok, fontSize = 14.sp) }
             if (changed && field.length >= 4) PrimaryButton(tr("Lưu", "Save"), {
@@ -99,7 +97,6 @@ fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}) {
             })
             SwitchLine(
                 tr("Hỏi mật khẩu", "Ask for the password"),
-                sub = tr("Tắt: mọi việc dưới đây làm luôn, không hỏi.", "Off: everything below runs without asking."),
                 help = tr("Bật (mặc định): các việc được tích ở mục Việc cần mật khẩu phải nhập mật khẩu; nhập đúng một lần thì 10 phút sau không hỏi lại. Tắt: các việc đó làm luôn, không hỏi gì; danh sách tích vẫn giữ nguyên để bật lại là dùng ngay.",
                     "On (default): actions ticked under Actions that need the password ask for it; after one correct entry it is not asked again for 10 minutes. Off: those actions run at once without asking, and the ticks are kept for when you turn it back on."),
                 checked = ask, onChange = { ask = it; prefs.askPassword = it },
