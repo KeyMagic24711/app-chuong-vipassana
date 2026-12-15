@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 8)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 9)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -12,14 +12,11 @@
 - Bước 3: chữ nút "?" (anh duyệt bảng chữ 15/12; chữ đã nằm trong mã, coi mã là bản chuẩn).
 - Bước 4: Quản trị 3 khối. Bước 5: tự sao lưu không giới hạn.
 
-**Đang dở:** Kiểm thử trên `ban-1.2` chưa xanh hoàn toàn.
-- `HelpTest.newHelpButtons`: đã sửa ở Lần 8 (nút "?" trên thanh tiêu đề không cuộn được).
-- `PreviewTest.previewOpensRingScreenAndLeavesNoTrace`: lần chạy 15/12 lúc 07:53 UTC báo lịch hẹn sau khi phát thử khác lịch trước đó (11:30 UTC thành 20:00 UTC). Mã liên quan không bị bản 1.2 sửa; có thể phụ thuộc giờ chạy. Nếu chạy lại vẫn lỗi thì phải tìm nguyên nhân, không được tắt test.
+**Kiểm thử:** xanh hết trên commit `bd36d6e` (15/12/2026): 269 unit test và test giao diện trên máy ảo. Ghi chú lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2: `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Làm Kiểm thử xanh hết.
-2. Hỏi anh có muốn bản thử `v1.2-thu1` (workflow Dựng APK, ô "Bản thử" bật) để cài thử Bước 3 đến 5 không.
-3. Bước 6 đến Bước 12 trong `KE-HOACH-v1.2.md` (Bước 6 là bước lớn nhất: đổi cấu trúc dữ liệu, cần migration).
+1. Hỏi anh có muốn bản thử `v1.2-thu1` (workflow Dựng APK, ô "Bản thử" bật) để cài thử Bước 3 đến 5 không.
+2. Bước 6 đến Bước 12 trong `KE-HOACH-v1.2.md` (Bước 6 là bước lớn nhất: đổi cấu trúc dữ liệu, cần migration).
 
 **Đang chờ anh:** nút xóa từng bản tự sao lưu (Quản trị › Sao lưu) cần mockup màn danh sách bản sao lưu trước; lời "?" của Tự sao lưu mỗi ngày đã nói tới việc xóa này.
 
@@ -119,3 +116,7 @@ Nguồn chữ: Claude Doc "Bảng chữ nút ? bản 1.2 Vipassana Bell" (anh du
 **Làm thêm:** theo yêu cầu anh, đầu file này có mục "Đang ở đâu" (cập nhật mỗi lần đẩy) và file mới `ban-giao/LENH-TIEP-TUC.md` chứa câu lệnh gửi AI khác để làm tiếp ở bất kỳ giai đoạn nào cho tới khi có release v1.2.
 **Sửa:** `HelpTest.newHelpButtons` bấm thẳng nút "?" trên thanh tiêu đề màn Chương trình chuông (thanh tiêu đề không cuộn nên `performScrollTo` báo lỗi).
 **Kết quả Kiểm thử lần chạy trước:** 269 test, 2 lỗi (`HelpTest.newHelpButtons` đã sửa ở đây; `PreviewTest` xem mục Đang ở đâu).
+
+## Lần 9, 15/12/2026: Kiểm thử xanh, cập nhật mục Đang ở đâu
+
+**Chỉ tài liệu:** Kiểm thử trên `bd36d6e` xanh hết sau khi chạy lại 2 job lỗi ngẫu nhiên (mạng Maven 429, test máy ảo). Mục "Đang ở đâu" ghi lại các lỗi ngẫu nhiên này và việc tiếp theo.
