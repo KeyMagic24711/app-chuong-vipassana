@@ -156,7 +156,7 @@ Làm đúng thứ tự. Bước 1 và bước 2 chạy song song được. Từ 
 
 ### Bước 7. Chuông kết hợp tính cả bộ (việc 19)
 
-- **Làm gì:** trong `alarm/RingService.kt` thêm hàm cho biết vị trí và tổng thời lượng của cả bộ theo `Ext/Timeline` (đếm ngược đã dùng `tl.endMs`). Trong `ui/RingActivity.kt` (khoảng dòng 99 đến 135) thanh tua dùng tổng của cả bộ; tua vào khoảng lặng thì chờ đến phần sau; tua chỉ ảnh hưởng lần kêu này. Màn chuông không ghi đang ở phần mấy hay khoảng lặng, chỉ cần thời gian là tổng cả bộ; tắt thanh thì số đếm ngược cũng là thời gian còn lại của cả bộ, gồm khoảng lặng (anh chốt 15/12).
+- **Làm gì:** trong `alarm/RingService.kt` thêm hàm cho biết vị trí và tổng thời lượng của cả bộ theo `Ext/Timeline` (đếm ngược đã dùng `tl.endMs`). Trong `ui/RingActivity.kt` (khoảng dòng 99 đến 135) thanh tua dùng tổng của cả bộ; tua vào khoảng lặng thì chờ đến phần sau; tua chỉ ảnh hưởng lần kêu này. Người dùng coi cả bộ như 1 file âm thanh: màn chuông hiện tên chuông, không ghi đang ở phần mấy hay khoảng lặng, thời gian là tổng cả bộ; tua vào khoảng lặng thì không phát gì nhưng thời gian vẫn chạy; tắt thanh thì số đếm ngược cũng là thời gian còn lại của cả bộ, gồm khoảng lặng (anh chốt 15/12).
 - **Xong khi:** test: bộ 3 phần có khoảng lặng, tổng hiện đúng (ví dụ 1:12:00), tua vào khoảng lặng thì phát phần sau đúng giờ; giống mockup M8.
 
 ### Bước 8. Lịch khóa thiền (việc 23)
