@@ -5,7 +5,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /** Chương trình có sẵn "Khoá 10 ngày", lấy từ lịch Smart Alarm cũ (Lucas chốt 12/12/2026). */
 object Seed {
     const val DEFAULT_ID = 1L
-    const val DEFAULT_NAME = "Ngày thường"
+    /** Tên chương trình mặc định (anh đổi 16/12/2026; trước là [OLD_DEFAULT_NAME]). */
+    const val DEFAULT_NAME = "Ngày không có khóa thiền"
+    /** Tên cũ đến bản thử v1.2-thu3; CSDL 6 và file sao lưu cũ đổi sang [DEFAULT_NAME]. */
+    const val OLD_DEFAULT_NAME = "Ngày thường"
 
     private class B(val time: String, val name: String, val bells: Int)
 
@@ -27,7 +30,7 @@ object Seed {
     )
 
     /** Chế độ mặc định khi mới cài app (Lucas chốt 13/12/2026): 7 chuông ngày không có khóa thiền. */
-    const val NO_COURSE_NAME = "Ngày thường"
+    const val NO_COURSE_NAME = DEFAULT_NAME
     private val NO_COURSE = listOf(
         B("05:00", "Thức dậy 5.00", 9), B("05:20", "Thiền chung 5.30", 9), B("07:00", "Ăn sáng 7.00", 3),
         B("11:30", "Ăn trưa 11.30", 3), B("13:20", "Thiền chung 13.30", 3), B("17:30", "Ăn tối 17.30", 3),

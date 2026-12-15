@@ -63,7 +63,7 @@ Chương trình chuông là một bộ giờ chuông. Có hai cách dùng:
 
 **Các việc khác:** giữ lâu một chương trình trong danh sách để đặt hoặc bỏ **Chế độ mặc định**, **Đổi tên**, **Nhân bản chương trình**, **Xóa**, hoặc mở **Tùy chọn chương trình**.
 
-*Ví dụ lịch ngày lễ: nhân bản Ngày thường, đặt tên Ngày lễ, sửa giờ trong bản sao. Đến lễ thì đặt Ngày lễ làm Chế độ mặc định, qua lễ đặt lại Ngày thường.*
+*Ví dụ lịch ngày lễ: nhân bản Ngày không có khóa thiền, đặt tên Ngày lễ, sửa giờ trong bản sao. Đến lễ thì đặt Ngày lễ làm Chế độ mặc định, qua lễ đặt lại Ngày không có khóa thiền.*
 
 > **Chú ý:** xóa chương trình là mất luôn mọi ngày và chuông của nó. Chỉ lấy lại được bằng file sao lưu (mục 8).
 
@@ -105,7 +105,7 @@ Xếp khóa vào lịch một lần. Đến ngày khai giảng, app tự chuyể
 3. Chọn **Ngày khai giảng** (Ngày 0). App hiện ngày khóa bắt đầu và kết thúc.
 4. Bật hoặc tắt **Nhắc trước khi khóa bắt đầu** (nhắc lúc 20:00 tối hôm trước), rồi bấm **Lưu**.
 
-*Ví dụ: Khóa 10 ngày khai giảng 03/02/2027 chạy từ 03/02 đến 14/02 (Ngày 0 đến Ngày 11). App nhắc lúc 20:00 ngày 02/02. Sáng 15/02 app tự về Ngày thường.*
+*Ví dụ: Khóa 10 ngày khai giảng 03/02/2027 chạy từ 03/02 đến 14/02 (Ngày 0 đến Ngày 11). App nhắc lúc 20:00 ngày 02/02. Sáng 15/02 app tự về Ngày không có khóa thiền.*
 
 Ảnh: màn Thêm lịch khóa thiền.
 

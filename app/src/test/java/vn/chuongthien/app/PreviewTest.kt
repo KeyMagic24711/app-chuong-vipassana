@@ -35,7 +35,7 @@ class PreviewTest {
         val pauseBefore = Prefs(app).pauseUntil
         val tone = AppDb.get(app).ringtones().all().firstOrNull()?.id ?: 0L
 
-        RingService.previewWithScreen(app, listOf(tone), "Thức dậy", System.currentTimeMillis(), "Ngày thường")
+        RingService.previewWithScreen(app, listOf(tone), "Thức dậy", System.currentTimeMillis(), "Ngày không có khóa thiền")
         val started = shadowOf(app).nextStartedActivity
         assertEquals(RingActivity::class.java.name, started.component?.className)
         val svcIntent = shadowOf(app).nextStartedService
@@ -45,7 +45,7 @@ class PreviewTest {
         if (st != null) {
             assertTrue(st.preview)
             assertEquals("Thức dậy", st.title)
-            assertEquals("Ngày thường", st.plan)
+            assertEquals("Ngày không có khóa thiền", st.plan)
         }
         RingService.stop(app)
         svc.get().onStartCommand(shadowOf(app).nextStartedService, 0, 2)

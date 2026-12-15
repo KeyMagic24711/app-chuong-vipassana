@@ -28,8 +28,9 @@ object Backup {
     /**
      * 4: chương trình có ngày bắt đầu khóa (startIndex, startPinned) và loại Thiền chung (groupSit).
      * 5 (bản 1.2): Bảo vệ bằng mật khẩu (protect), Đánh số ngày tự động (numbered); groupSit là Hiện thanh thời gian khi phát.
+     * 6 (bản 1.2): chương trình mặc định tên "Ngày không có khóa thiền"; nhập file cũ hơn thì đổi tên "Ngày thường".
      */
-    private const val SCHEMA = 5
+    private const val SCHEMA = 6
     private val TABLES = listOf("ringtone", "program", "bell", "course_run")
     const val PREFIX = "VipassanaBell-"
 
@@ -193,6 +194,8 @@ object Backup {
                     val names = l.data.optJSONObject("prefs")?.optJSONArray("locked")?.let { a -> List(a.length()) { a.getString(it) } }
                     AppDb.setProtect(db, Lock.oldProgramLocks(names, oldQuickEdit = false))
                 }
+                // File từ trước CSDL 6: tên "Ngày thường" đổi như khi cài đè.
+                if (l.data.optInt("schema", 0) < 6) AppDb.renameOldDefault(db)
                 db.setTransactionSuccessful()
             } finally {
                 db.endTransaction()

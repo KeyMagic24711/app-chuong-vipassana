@@ -74,7 +74,7 @@ data class Program(
     /** Tên hiển thị: chương trình có sẵn chưa đổi tên thì đổi theo ngôn ngữ. */
     val label: String
         get() = when (name) {
-            Seed.NO_COURSE_NAME -> vn.chuongthien.app.tr(name, "Regular day")
+            Seed.NO_COURSE_NAME -> vn.chuongthien.app.tr(name, "Between courses")
             Seed.K10_NAME -> vn.chuongthien.app.tr(name, "10-day course")
             else -> name
         }
@@ -298,7 +298,7 @@ interface HistoryDao {
     suspend fun deleteCourseLogsAfter(after: Long)
 }
 
-@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 5, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 6, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun programs(): ProgramDao
     abstract fun runs(): CourseRunDao
@@ -322,7 +322,7 @@ abstract class AppDb : RoomDatabase() {
                 "`name` TEXT NOT NULL, `isCourse` INTEGER NOT NULL, `dayCount` INTEGER NOT NULL, " +
                 "`dayLabels` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)"
 
-        /** Bản 0.1.x chỉ có một danh sách chuông hằng ngày: chuyển hết vào chương trình "Ngày thường". */
+        /** Bản 0.1.x chỉ có một danh sách chuông hằng ngày: chuyển hết vào chương trình mặc định ([Seed.DEFAULT_NAME]). */
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 val now = System.currentTimeMillis()
@@ -378,7 +378,17 @@ abstract class AppDb : RoomDatabase() {
             db.execSQL("UPDATE `program` SET `protect` = CASE WHEN `isCourse` = 1 THEN ${if (course) 1 else 0} ELSE ${if (normal) 1 else 0} END")
         }
 
-        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx))
+        /** Bản 1.2 (anh đổi 16/12/2026): chương trình tên "Ngày thường" đổi thành "Ngày không có khóa thiền". Chỉ đổi tên, không đổi cột. */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) = renameOldDefault(db)
+        }
+
+        /** Đổi tên chương trình [Seed.OLD_DEFAULT_NAME] (kể cả bản sao hôm nay) thành [Seed.DEFAULT_NAME]; chuông và dữ liệu khác giữ nguyên. */
+        fun renameOldDefault(db: SupportSQLiteDatabase) {
+            db.execSQL("UPDATE `program` SET `name` = ? WHERE `name` = ?", arrayOf<Any>(Seed.DEFAULT_NAME, Seed.OLD_DEFAULT_NAME))
+        }
+
+        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6)
 
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")
