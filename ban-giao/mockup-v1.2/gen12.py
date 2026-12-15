@@ -81,7 +81,7 @@ def tao(name, ph, course, numbered, protect, seek):
     return top("Tạo chương trình", 'back') + '<div class="body">' + field("Tên chương trình", name, ph) + \
         chkbox(course, "Dùng cho khóa thiền", "Chạy theo Lịch khóa thiền") + \
         (chkbox(numbered, "Đánh số ngày tự động", "Ngày 1, Ngày 2, Ngày 3…; bỏ tích để tự đặt tên từng ngày") if not course else '') + nt + \
-        sec("Công tắc") + swrow("Bảo vệ bằng mật khẩu", "Sửa chương trình này phải nhập mật khẩu quản trị", protect, q=True) + \
+        swrow("Bảo vệ bằng mật khẩu", "Sửa chương trình này phải nhập mật khẩu quản trị", protect, q=True) + \
         swrow("Hiện thanh thời gian khi phát", "Khi chuông kêu, có thanh kéo để tua như nghe nhạc", seek, q=True) + \
         '<span class="btn primary full">Tạo</span></div>'
 add("M5", "Tạo chương trình", "Thay màn 15 và 15a. Bỏ 3 loại (thường, Khóa thiền, Thiền chung), thay bằng: ô Dùng cho khóa thiền (giữ riêng, Q5), ô Đánh số ngày tự động (mặc định đã tích, Q9) và 2 công tắc Bảo vệ bằng mật khẩu, Hiện thanh thời gian khi phát. Bỏ khối chữ dài, giải thích nằm trong nút ?.", tao("Ví dụ: Ngày thường", True, False, True, False, False), tall=True)
