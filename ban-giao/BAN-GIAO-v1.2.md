@@ -51,3 +51,4 @@ File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, l�
 - Khóa thiền cũng tắt được "Đánh số ngày tự động": bật thì đánh số từ Ngày 0 (ngày khai giảng), tắt thì tự đặt tên từng ngày. Ngày khai giảng vẫn giữ. Đã ghi vào `KE-HOACH-v1.2.md` (bảng quyết định, Bước 6) và mockup M3a, M5, M5a.
 - Bỏ màn M5a và khối chữ "Khóa thiền:" trên màn Tạo chương trình; giải thích nằm trong nút "?" (anh chốt 15/12). Bật Dùng cho khóa thiền thì Bảo vệ bằng mật khẩu tự bật sẵn, tắt được.
 - Mục "Hôm nay là ngày này" ở menu ngày chỉ hiện khi chương trình đang là Chế độ mặc định (anh chốt 15/12).
+- Bỏ M8a. M8: thanh thời gian chuông kết hợp là tổng cả bộ gồm khoảng lặng, không ghi đang ở phần mấy hay khoảng lặng (anh chốt 15/12).

@@ -156,7 +156,7 @@ Làm đúng thứ tự. Bước 1 và bước 2 chạy song song được. Từ 
 
 ### Bước 7. Chuông kết hợp tính cả bộ (việc 19)
 
-- **Làm gì:** trong `alarm/RingService.kt` thêm hàm cho biết vị trí và tổng thời lượng của cả bộ theo `Ext/Timeline` (đếm ngược đã dùng `tl.endMs`). Trong `ui/RingActivity.kt` (khoảng dòng 99 đến 135) thanh tua dùng tổng của cả bộ; tua vào khoảng lặng thì chờ đến phần sau; tua chỉ ảnh hưởng lần kêu này.
+- **Làm gì:** trong `alarm/RingService.kt` thêm hàm cho biết vị trí và tổng thời lượng của cả bộ theo `Ext/Timeline` (đếm ngược đã dùng `tl.endMs`). Trong `ui/RingActivity.kt` (khoảng dòng 99 đến 135) thanh tua dùng tổng của cả bộ; tua vào khoảng lặng thì chờ đến phần sau; tua chỉ ảnh hưởng lần kêu này. Màn chuông không ghi đang ở phần mấy hay khoảng lặng, chỉ cần thời gian là tổng cả bộ (anh chốt 15/12).
 - **Xong khi:** test: bộ 3 phần có khoảng lặng, tổng hiện đúng (ví dụ 1:12:00), tua vào khoảng lặng thì phát phần sau đúng giờ; giống mockup M8.
 
 ### Bước 8. Lịch khóa thiền (việc 23)
@@ -229,7 +229,7 @@ Vẽ cùng kiểu với mockup 60 màn trên nhánh ban-giao. Mỗi mockup ghi s
 | M5 | Tạo chương trình | 2 công tắc, ô "Dùng cho khóa thiền", ô "Đánh số ngày tự động" | 6 |
 | M6 | Chi tiết chương trình nhiều ngày | Danh sách ngày, menu ngày (Thêm nhãn / Đổi nhãn / Xóa nhãn / Đổi tên ngày / Hôm nay là ngày này, mục cuối chỉ hiện khi là Chế độ mặc định) | 6 |
 | M7 | Hôm nay | Dòng dưới tên chỉ ngày (một ngày) và có tên ngày (nhiều ngày), "Ngày cuối" | 1, 6 |
-| M8 | Màn chuông đang kêu | Thanh thời gian cả bộ, đang ở khoảng lặng, đếm ngược | 7 |
+| M8 | Màn chuông đang kêu | Thanh thời gian tính tổng cả bộ gồm khoảng lặng, không ghi phần mấy | 7 |
 | M9 | Lịch khóa thiền | Không thẻ, dòng "Khóa đã qua (3) ▾" đóng và mở | 8 |
 | M10 | Menu ☰ | Mục Hướng dẫn sử dụng khi công tắc bật | 9 |
 | M11 | Hộp "Chưa lưu thay đổi" | Lưu / Bỏ / Ở lại khi bấm Home | 10 |
