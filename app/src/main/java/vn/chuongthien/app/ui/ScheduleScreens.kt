@@ -414,12 +414,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                     }
                 }
             },
-        ) {
-            Muted(
-                if (i.state == Courses.DONE) tr("Khóa đã qua này sẽ bị xóa khỏi lịch.", "This past course will be removed from the schedule.")
-                else tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days."),
-            )
-        }
+        ) { Muted(tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days.")) }
     }
 }
 
