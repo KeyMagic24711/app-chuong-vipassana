@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 14)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 15)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -15,14 +15,14 @@
 - Bước 6a (Lần 11): dữ liệu và migration của 3 công tắc, bỏ 2 quyền Sửa chương trình.
 - Bước 6b (Lần 12): giao diện M5, M5b, M6, M7. Kiểm thử xanh (sau khi chạy lại test máy ảo). Lời "?" của 4 công tắc anh duyệt ở Lần 13.
 - Bước 7 (Lần 13): chuông kết hợp tính cả bộ như một file (M8). Kiểm thử xanh cả 2 job (commit `bea17ce`).
-- Bước 8 (Lần 14): Lịch khóa thiền một danh sách, dòng "Khóa đã qua (n)" (M9, M9a). Lần đẩy đầu (`dfcc1da`) không dựng được (lỗi biên dịch ở hộp xóa trong màn sửa lịch), đã sửa ở lần đẩy sau; đang chờ Kiểm thử.
+- Bước 8 (Lần 14): Lịch khóa thiền một danh sách, dòng "Khóa đã qua (n)" (M9, M9a). Lần đẩy đầu (`dfcc1da`) không dựng được (lỗi biên dịch ở hộp xóa trong màn sửa lịch), đã sửa ở `13bd4d3`; Kiểm thử xanh cả 2 job.
+- Bản thử `v1.2-thu2` (Lần 15, pre-release) có Bước 6 đến 8: đang chờ anh cài thử.
 
-**Kiểm thử:** lần xanh gần nhất là commit `bea17ce` (Bước 7, xanh ngay lần đầu). Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
+**Kiểm thử:** lần xanh gần nhất là commit `13bd4d3` (Bước 8). `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Xem Kiểm thử của Lần 14.
-2. Hỏi anh có dựng bản thử `v1.2-thu2` không (kế hoạch đề xuất sau Bước 8).
-3. Bước 9 đến Bước 12 trong `KE-HOACH-v1.2.md`.
+1. Xem workflow "Dựng APK" của bản thử `v1.2-thu2` xong và release có APK; chờ anh cài thử.
+2. Bước 9 đến Bước 12 trong `KE-HOACH-v1.2.md` (Bước 9: soạn lời Hướng dẫn sử dụng xin anh duyệt trước khi làm mã).
 
 **Đang chờ anh:** nút xóa từng bản tự sao lưu (Quản trị › Sao lưu) cần mockup màn danh sách bản sao lưu trước; lời "?" của Tự sao lưu mỗi ngày đã nói tới việc xóa này.
 
@@ -199,3 +199,8 @@ Phiên mới tiếp quản (task "Làm xong Vipassana Bell bản 1.2"). Trước
 **Test mới:** `ScheduleListTest` (khóa đã qua ẩn dưới một dòng, mở và thu gọn; không có khóa đã qua thì không có dòng; xóa được khóa đã qua).
 
 **Không đổi:** dữ liệu, thời hạn tự xóa 6 tháng (đã có từ Lần 4), release, workflow.
+
+## Lần 15, 15/12/2026: bản thử v1.2-thu2
+
+**Làm thêm:** anh chọn dựng bản thử sau Bước 8. Chạy workflow "Dựng APK" trên nhánh `ban-1.2`, phiên bản `1.2-thu2`, ô "Bản thử" bật: release `v1.2-thu2` là pre-release, có file APK; Latest vẫn là v1.1a. Ghi chú tiếng Việt liệt kê những gì có thêm so với `v1.2-thu1` và những gì chưa có.
+**Không đổi:** mã nguồn (lần đẩy này chỉ sửa file bàn giao).
