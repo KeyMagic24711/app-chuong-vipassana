@@ -85,3 +85,4 @@ Nguồn chữ: Claude Doc "Bảng chữ nút ? bản 1.2 Vipassana Bell" (anh du
 **Còn lại:** lời "?" nói "Xóa bớt bản cũ trong Quản trị › Sao lưu" nhưng nút xóa từng bản chưa có trên màn (cần mockup danh sách bản sao lưu trước).
 
 **Test:** viết lại `HelpTest` theo chữ mới (đếm đúng 6 nút "?" khi thu gọn, 14 khi mở danh sách; không còn Quên mật khẩu). Test mới `HelpTest.helpShowsBulletLines` (gạch đầu dòng hiện thành dòng riêng có dấu chấm) và `HelpTest.newHelpButtons` (3 nút "?" mới). Sửa `LockUiTest`, `LockTest` theo tên mới.
+**Sửa sau lần chạy Kiểm thử đầu:** `HelpTest` gọi `AdminScreen {}` nên lambda rơi vào tham số `onOpenBackups` mới (Bước 4), thiếu `onBack`; đổi thành `AdminScreen(onBack = {})`.
