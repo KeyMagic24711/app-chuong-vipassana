@@ -45,14 +45,17 @@ class Gate(private val ctx: Context) {
     /** Hỏi nếu có ít nhất một việc trong [acts] được tích. */
     fun require(acts: Collection<Act>, reason: String, action: () -> Unit) {
         val p = Prefs(ctx)
-        if (Lock.ask(p.locked, acts, p.askPassword, Admin.unlocked()) == Lock.Ask.NONE) action() else pending = reason to action
+        if (Lock.ask(p.locked, acts, p.askPassword, unlocked(p)) == Lock.Ask.NONE) action() else pending = reason to action
     }
 
     /** Sửa chương trình [p]: hỏi khi chương trình bật Bảo vệ bằng mật khẩu (bản 1.2, thay 2 quyền Sửa chương trình). */
     fun requireProgram(p: Program, reason: String, action: () -> Unit) {
         val s = Prefs(ctx)
-        if (Lock.askProgram(p.protect, s.askPassword, Admin.unlocked()) == Lock.Ask.NONE) action() else pending = reason to action
+        if (Lock.askProgram(p.protect, s.askPassword, unlocked(s)) == Lock.Ask.NONE) action() else pending = reason to action
     }
+
+    /** Chỉ tính lần nhập mật khẩu vừa rồi khi bật Quản trị › Nhớ mật khẩu 10 phút; tắt (mặc định) thì lần nào cũng hỏi. */
+    private fun unlocked(p: Prefs) = p.rememberPw && Admin.unlocked()
 
     fun clear() { pending = null }
 }

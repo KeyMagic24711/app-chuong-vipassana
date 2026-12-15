@@ -29,7 +29,7 @@ object Admin {
 
     @Volatile private var unlockedUntil = 0L
 
-    /** Nhập đúng mật khẩu thì 10 phút sau không phải nhập lại. */
+    /** Nhập đúng mật khẩu thì 10 phút sau không phải nhập lại, chỉ khi bật Nhớ mật khẩu 10 phút ([Prefs.rememberPw], xem Gate). */
     fun unlocked(): Boolean = System.currentTimeMillis() < unlockedUntil
     fun lock() { unlockedUntil = 0 }
     private fun unlock() { unlockedUntil = System.currentTimeMillis() + UNLOCK_MS }

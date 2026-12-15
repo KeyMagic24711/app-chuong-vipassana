@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 15)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 16)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -16,12 +16,13 @@
 - Bước 6b (Lần 12): giao diện M5, M5b, M6, M7. Kiểm thử xanh (sau khi chạy lại test máy ảo). Lời "?" của 4 công tắc anh duyệt ở Lần 13.
 - Bước 7 (Lần 13): chuông kết hợp tính cả bộ như một file (M8). Kiểm thử xanh cả 2 job (commit `bea17ce`).
 - Bước 8 (Lần 14): Lịch khóa thiền một danh sách, dòng "Khóa đã qua (n)" (M9, M9a). Lần đẩy đầu (`dfcc1da`) không dựng được (lỗi biên dịch ở hộp xóa trong màn sửa lịch), đã sửa ở `13bd4d3`; Kiểm thử xanh cả 2 job.
-- Bản thử `v1.2-thu2` (Lần 15, pre-release) có Bước 6 đến 8: đang chờ anh cài thử.
+- Bản thử `v1.2-thu2` (Lần 15, pre-release) có Bước 6 đến 8, đã có APK.
+- Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): đang chờ Kiểm thử.
 
 **Kiểm thử:** lần xanh gần nhất là commit `13bd4d3` (Bước 8). `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Xem workflow "Dựng APK" của bản thử `v1.2-thu2` xong và release có APK; chờ anh cài thử.
+1. Xem Kiểm thử của Lần 16.
 2. Bước 9 đến Bước 12 trong `KE-HOACH-v1.2.md` (Bước 9: soạn lời Hướng dẫn sử dụng xin anh duyệt trước khi làm mã).
 
 **Đang chờ anh:** nút xóa từng bản tự sao lưu (Quản trị › Sao lưu) cần mockup màn danh sách bản sao lưu trước; lời "?" của Tự sao lưu mỗi ngày đã nói tới việc xóa này.
@@ -204,3 +205,16 @@ Phiên mới tiếp quản (task "Làm xong Vipassana Bell bản 1.2"). Trước
 
 **Làm thêm:** anh chọn dựng bản thử sau Bước 8. Chạy workflow "Dựng APK" trên nhánh `ban-1.2`, phiên bản `1.2-thu2`, ô "Bản thử" bật: release `v1.2-thu2` là pre-release, có file APK; Latest vẫn là v1.1a. Ghi chú tiếng Việt liệt kê những gì có thêm so với `v1.2-thu1` và những gì chưa có.
 **Không đổi:** mã nguồn (lần đẩy này chỉ sửa file bàn giao).
+
+## Lần 16, 15/12/2026: công tắc Nhớ mật khẩu 10 phút (anh yêu cầu thêm)
+
+Anh nói: nhập mật khẩu một lần thì 10 phút không hỏi lại phải thành công tắc trong Quản trị, bật mới có; mặc định lần nào cũng phải nhập. Anh chọn "Hỏi mỗi lần sửa": khi tắt, sửa chương trình được bảo vệ thì mỗi lần thêm, sửa, xóa một chuông đều hỏi. Mockup M1a, M1b: `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html` (anh duyệt cùng lúc chọn cách hỏi).
+
+**Sửa:**
+- `data/Prefs.kt`: thêm `rememberPw` (mặc định tắt), đi theo file sao lưu như `askPassword`. Không đổi CSDL.
+- `ui/Guard.kt`: `Gate` chỉ tính lần nhập mật khẩu vừa rồi (`Admin.unlocked()`) khi bật `rememberPw`; tắt thì thao tác nào cần mật khẩu cũng hỏi.
+- `ui/AdminScreen.kt`: khối Mật khẩu thêm công tắc "Nhớ mật khẩu 10 phút" dưới Bật Mật khẩu, dòng nhỏ "Tắt: lần nào cũng hỏi mật khẩu", nút ? (`rememberHelp`). Xám khi tắt Bật Mật khẩu. Tắt công tắc thì quên luôn lần nhập trước.
+
+**Test mới:** `RememberPasswordTest` (mặc định tắt; tắt thì vừa nhập đúng vẫn hỏi lại; bật thì không hỏi lại; đi theo sao lưu; công tắc dưới Bật Mật khẩu, xám khi tắt Bật Mật khẩu), `HelpTest.rememberPasswordHelp`. `HelpTest` đếm thêm 1 nút ? ở Quản trị.
+
+**Không đổi:** dữ liệu CSDL, release, workflow.
