@@ -23,7 +23,7 @@ class HelpTest {
 
     @Test fun helpOpensAndCloses() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
-        rule.setContent { ChuongTheme(1) { AdminScreen {} } }
+        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         val key = "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu."
         rule.onAllNodesWithText(key).assertCountEquals(0)
         // Mật khẩu, Bật Mật khẩu, Danh sách thao tác (thu gọn), Tạm tắt, Kênh phát, Thời gian lặng
@@ -43,7 +43,7 @@ class HelpTest {
     /** Bước 3: hộp ? tách dòng gạch đầu dòng thành dòng riêng có dấu chấm tròn (thụt lề treo). */
     @Test fun helpShowsBulletLines() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
-        rule.setContent { ChuongTheme(1) { AdminScreen {} } }
+        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         rule.onAllNodesWithContentDescription("Giải thích")[4].performScrollTo().performClick()
         rule.onNodeWithText("Kênh nhạc (mặc định): loa điện thoại im khi có tai nghe hoặc loa Bluetooth.").assertExists()
         rule.onNodeWithText("Kênh báo thức: kêu được cả khi bật Không làm phiền, nhưng vài máy kêu cả loa điện thoại.").assertExists()
