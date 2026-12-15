@@ -14,3 +14,19 @@ File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, l�
 **Không đổi:** mã nguồn, workflow, mockup, release.
 
 **Việc tiếp theo:** chờ anh Việt nói "bắt đầu", rồi làm từ Bước 0 trong `ban-giao/KE-HOACH-v1.2.md`.
+
+## Lần 2, 15/12/2026: Bước 0 và Bước 1 (nhánh `ban-1.2`)
+
+**Bước 0:** anh nói "bắt đầu". Phiên làm 1.2 là phiên đã làm 1.1a. Tạo nhánh `ban-1.2` từ `sua-loi-v1.1a`, ghi vào `KE-HOACH-v1.2.md`.
+
+**Sửa:**
+- Việc 20: Hôm nay đã sửa riêng (có bản sao của ngày) thì tên vẫn lấy từ chương trình gốc, đổi tên chương trình là Hôm nay hiện tên mới. `Plan.Day` thêm `origin` (chương trình gốc) và `label`; tiêu đề, "Sau đó: Chế độ mặc định · …" và thông báo về Chế độ mặc định đều đọc `label`.
+- Việc 22: dòng dưới tên ở Hôm nay chỉ còn ngày (vd "Thứ Ba 15/12"), bỏ "Chế độ mặc định" / "Khóa thiền". Ngày cuối khóa vẫn hiện "Ngày cuối". Bỏ thuộc tính `Plan.Day.kind` không còn dùng.
+
+**Làm thêm:**
+- Việc 7: workflow "Dựng APK" chạy tay có thêm ô "Ghi chú phát hành" (tiếng Việt, gõ `\n` để xuống dòng; để trống thì ghi số commit như cũ) và ô "Bản thử" (pre-release, không đặt Latest). Ghi chú đi qua biến môi trường để không chèn được lệnh.
+- Test: `TodayNameTest` (đổi tên chương trình mặc định khi hôm nay đã sửa riêng; dòng dưới tên chỉ còn ngày), `WorkflowTest` (workflow có 2 ô mới).
+
+**Không đổi:** dữ liệu, giao diện khác, mockup, release.
+
+**Việc tiếp theo:** Bước 2, vẽ mockup M1 đến M11 xin anh duyệt. Chạy thử workflow tạo bản thử có ghi chú tiếng Việt khi anh cho phép.

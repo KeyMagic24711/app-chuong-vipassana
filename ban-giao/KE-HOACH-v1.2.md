@@ -4,13 +4,13 @@ Cập nhật 15/12/2026
 
 ## Tình trạng
 
-Bản 1.2 gồm 23 việc anh Việt đưa ra ngày 14 và 15/12/2026. **Kế hoạch đã được anh duyệt ngày 15/12/2026, kể cả Q1 đến Q15 theo đề xuất. Chưa bắt đầu viết mã.** Chỉ bắt đầu khi anh Việt nói "bắt đầu". File này thay cho bản kế hoạch 1.2 cũ (bản cũ xem trong lịch sử git, commit 8b23977); AI nào nhận việc đọc tài liệu này từ đầu đến cuối rồi làm theo các bước ở mục Thứ tự làm.
+Bản 1.2 gồm 23 việc anh Việt đưa ra ngày 14 và 15/12/2026. **Kế hoạch đã được anh duyệt ngày 15/12/2026, kể cả Q1 đến Q15 theo đề xuất. Anh nói "bắt đầu" ngày 15/12/2026; đang làm.** Phiên làm 1.2: task "Sửa lỗi 1.1a và làm 1.2" (phiên đã làm 1.1a), trên nhánh `ban-1.2`. File này thay cho bản kế hoạch 1.2 cũ (bản cũ xem trong lịch sử git, commit 8b23977); AI nào nhận việc đọc tài liệu này từ đầu đến cuối rồi làm theo các bước ở mục Thứ tự làm.
 
 | Thông tin | Giá trị |
 | --- | --- |
 | Ứng dụng | Vipassana Bell, Android, Kotlin + Jetpack Compose, gói `vn.chuongthien.app` |
 | Kho | `KeyMagic24711/app-chuong-vipassana` (riêng tư) |
-| Nhánh làm việc | `sua-loi-v1.1a` (bản v1.1a đã phát hành, commit 8b23977) |
+| Nhánh làm việc | `ban-1.2`, tạo từ `sua-loi-v1.1a` (bản v1.1a đã phát hành, commit 8b23977) |
 | Mã nguồn | `app/src/main/java/vn/chuongthien/app/` |
 | Bàn giao trước | `ban-giao/BAN-GIAO-v1.1a.md`, `ban-giao/doi-chieu-mockup.md` |
 | Mockup đã duyệt | nhánh `mockup-14-12-2026`, file `ban-giao/mockup/index.html` |
@@ -111,6 +111,7 @@ Làm đúng thứ tự. Bước 1 và bước 2 chạy song song được. Từ 
 
 - **Làm gì:** đọc tài liệu này, BAN-GIAO.md, ban-giao/KE-HOACH-v1.2.md gốc. Q1 đến Q15 anh đã duyệt theo đề xuất, không hỏi lại. Hỏi anh phiên nào làm 1.2 trên nhánh `sua-loi-v1.1a` để không sửa chồng. Tạo nhánh làm việc mới từ `sua-loi-v1.1a` (ví dụ `ban-1.2`), không làm trên main.
 - **Xong khi:** anh đã nói "bắt đầu", đã rõ phiên nào làm, có nhánh làm việc, đã ghi lại vào tài liệu này.
+- **Đã xong (15/12/2026):** anh nói "bắt đầu"; phiên của task "Sửa lỗi 1.1a và làm 1.2" làm 1.2; nhánh làm việc `ban-1.2` tạo từ `sua-loi-v1.1a` (commit d1bfb8f).
 
 ### Bước 1. Sửa lỗi nhỏ và workflow (không cần mockup)
 

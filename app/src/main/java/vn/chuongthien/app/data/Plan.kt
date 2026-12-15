@@ -16,26 +16,24 @@ object Plan {
         val date: LocalDate,
         /** Khóa thiền đang chạy theo Lịch khóa thiền; null là Chế độ mặc định */
         val run: CourseRun? = null,
+        /** Chương trình gốc để lấy tên (Hôm nay sửa riêng thì [program] là bản sao, tên có thể đã cũ) */
+        val origin: Program = program,
     ) {
+        /** Tên chương trình gốc, luôn theo tên mới nhất (việc 20, bản 1.2) */
+        val label get() = origin.label
         val isCourse get() = run != null
         /** Không có khóa và không có Chế độ mặc định: không chuông nào kêu */
         val none get() = run == null && program.id <= 0
         /** Số ngày hiện cho người dùng (Ngày -1, Ngày 0, Ngày 3; chương trình thường: Ngày 1, Ngày 2) */
         val num get() = if (run != null) (date.toEpochDay() - run.startDay).toInt() else program.num(day)
-        val courseName get() = run?.let { Courses.runLabel(it.name) } ?: program.label
+        val courseName get() = run?.let { Courses.runLabel(it.name) } ?: label
         /** "Ngày 3 · Khoá 10 ngày", hoặc tên Chế độ mặc định (nhiều ngày thì kèm ngày) */
         val title: String
             get() = when {
                 run != null -> "${Lang.dayName(num)} · ${Courses.runLabel(run.name)}"
                 none -> tr("Không có chuông", "No bells")
-                program.dayCount > 1 -> "${Lang.dayName(num)} · ${program.label}"
-                else -> program.label
-            }
-        val kind: String
-            get() = when {
-                run != null -> tr("Khóa thiền", "Meditation course")
-                none -> tr("Không có chương trình nào", "No program")
-                else -> tr("Chế độ mặc định", "Default mode")
+                program.dayCount > 1 -> "${Lang.dayName(num)} · $label"
+                else -> label
             }
         val epochDay get() = date.toEpochDay()
     }
@@ -109,7 +107,7 @@ object Plan {
         val db = AppDb.get(ctx)
         val a = anchor(Prefs(ctx).defaultAnchor, runRestarts(db), d)
         // Hôm nay đã sửa riêng ở màn Hôm nay thì chạy bản riêng đó (xem TodayEdit).
-        return Day(db.programs().overrideOf(prog.id, d) ?: prog, cycleIndex(a, prog.dayCount, d), date)
+        return Day(db.programs().overrideOf(prog.id, d) ?: prog, cycleIndex(a, prog.dayCount, d), date, origin = prog)
     }
 
     /**

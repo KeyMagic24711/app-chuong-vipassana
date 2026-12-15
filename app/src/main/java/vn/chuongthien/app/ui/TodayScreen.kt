@@ -173,7 +173,7 @@ fun TodayScreen(
         main == null -> ""
         viewing -> tr("Đang xem · hôm nay là ${Lang.dayName(main.num)}", "Viewing · today is ${Lang.dayName(main.num)}")
         main.run != null && main.day == count - 1 -> Lang.shortDate(today) + " · " + tr("Ngày cuối", "Last day")
-        else -> Lang.shortDate(today) + " · " + main.kind
+        else -> Lang.shortDate(today)
     }
     val canArrows = main != null && !main.none && count > 1
 
@@ -313,7 +313,7 @@ fun TodayScreen(
                 list.forEachIndexed { idx, (b, d) ->
                     if (d.run == null && idx > 0 && list[idx - 1].second.run != null && !restShown) {
                         restShown = true
-                        item(key = "rest") { Muted(tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + d.program.label,
+                        item(key = "rest") { Muted(tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + d.label,
                             Modifier.fillMaxWidth().padding(vertical = 6.dp), size = 13) }
                     }
                     item(key = b.id) {
