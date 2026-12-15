@@ -31,6 +31,7 @@ class HelpTest {
         val key = "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu."
         rule.onAllNodesWithText(key).assertCountEquals(0)
         // Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Tạm tắt, Hiện Hướng dẫn sử dụng, Kênh phát, Thời gian lặng
+        val helps = rule.onAllNodesWithContentDescription("Giải thích")
         assertEquals(8, helps.fetchSemanticsNodes().size)
         helps[3].performScrollTo().performClick()
         rule.onNodeWithText(key).assertExists()

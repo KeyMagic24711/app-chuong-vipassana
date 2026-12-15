@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 19)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 20)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -17,13 +17,13 @@
 - Bước 7 (Lần 13): chuông kết hợp tính cả bộ như một file (M8). Kiểm thử xanh cả 2 job (commit `bea17ce`).
 - Bước 8 (Lần 14): Lịch khóa thiền một danh sách, dòng "Khóa đã qua (n)" (M9, M9a). Lần đẩy đầu (`dfcc1da`) không dựng được (lỗi biên dịch ở hộp xóa trong màn sửa lịch), đã sửa ở `13bd4d3`; Kiểm thử xanh cả 2 job.
 - Bản thử `v1.2-thu2` (Lần 15, pre-release) có Bước 6 đến 8, đã có APK.
-- Bước 9 (Lần 19): màn Hướng dẫn sử dụng (lời nguyên văn), Cài đặt › Trợ giúp, công tắc Quản trị "Hiện Hướng dẫn sử dụng ở menu", link "Xem hướng dẫn đầy đủ ›" trong hộp ?, câu bỏ ghim mới. Đang chờ Kiểm thử.
+- Bước 9 (Lần 19): màn Hướng dẫn sử dụng (lời nguyên văn), Cài đặt › Trợ giúp, công tắc Quản trị "Hiện Hướng dẫn sử dụng ở menu", link "Xem hướng dẫn đầy đủ ›" trong hộp ?, câu bỏ ghim mới. Lần 19 không dựng được test (HelpTest thiếu một dòng), máy ảo xanh; đã sửa ở Lần 20, đang chờ Kiểm thử.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Xem Kiểm thử của Lần 19 (Bước 9). Lỗi thì sửa; lỗi ngẫu nhiên (xem mục Kiểm thử) thì chạy lại job lỗi.
+1. Xem Kiểm thử của Lần 20 (Bước 9). Lỗi thì sửa; lỗi ngẫu nhiên (xem mục Kiểm thử) thì chạy lại job lỗi.
 2. Bước 10: chế độ màn hình chính và trang Hướng dẫn quản trị. Lời đã được anh duyệt ở `ban-giao/huong-dan/huong-dan-quan-tri-v1.2.md`; phần "GHI CHÚ CHO AI LẬP TRÌNH" cuối file là việc cần làm (thẻ `<details>` bấm để mở, tự mở thẻ đúng hãng theo Build.MANUFACTURER/Build.BRAND, đối chiếu tên nút, kiểm tra RoleManager ROLE_HOME / ACTION_HOME_SETTINGS rồi báo anh). Anh dặn: trước khi sửa mã Bước 10, gửi anh danh sách ngắn sẽ đổi gì, file nào, chờ duyệt. Chữ hướng dẫn không khớp app thì báo anh, không tự sửa. Màn hướng dẫn dùng lại `ui/GuideScreen.kt` (đổi file asset, ví dụ `huong-dan-quan-tri.md`), link trong hộp ? của Quản trị dùng tham số `guide` như Bước 9 nhưng mở trang quản trị.
 3. Bước 11 (ảnh cho hướng dẫn: các dòng "Ảnh: …" đang hiện là khung trống, thay bằng ảnh), Bước 12 (dựng APK 1.2, release v1.2 Latest).
 
@@ -259,3 +259,11 @@ AI mới tiếp quản (anh gửi câu lệnh tiếp quản lúc 21:25). Đã ki
 **Test mới:** `GuideTest` (lời nguyên văn, 10 mục đúng thứ tự và không có mục quản trị, tìm không dấu, mục lục mở mục và lọc khi tìm, không còn ký hiệu Markdown, link trong hộp ? mở đúng mục, Cài đặt có Hướng dẫn sử dụng và câu bỏ ghim mới, màn Ghim, công tắc Quản trị lưu và sao lưu).
 
 **Không đổi:** mockup, release, workflow, cơ sở dữ liệu.
+
+## Lần 20, 15/12/2026: sửa test của Bước 9
+
+**Sửa:**
+- `HelpTest.kt`: Lần 19 lỡ xóa dòng khai báo `val helps = …` khi đổi số nút ? ở Quản trị từ 7 lên 8, nên job "Dựng, lint, unit test" không biên dịch được test (mã app vẫn dựng được). Thêm lại dòng đó. Job "Test giao diện trên máy ảo" của Lần 19 đã xanh.
+
+**Làm thêm:** không.
+
