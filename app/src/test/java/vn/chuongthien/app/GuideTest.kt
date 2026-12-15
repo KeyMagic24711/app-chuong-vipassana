@@ -1,0 +1,152 @@
+package vn.chuongthien.app
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.ui.AdminScreen
+import vn.chuongthien.app.ui.ChuongTheme
+import vn.chuongthien.app.ui.Guide
+import vn.chuongthien.app.ui.GuideScreen
+import vn.chuongthien.app.ui.HelpButton
+import vn.chuongthien.app.ui.LocalOpenGuide
+import vn.chuongthien.app.ui.PinScreen
+import vn.chuongthien.app.ui.SettingsScreen
+import vn.chuongthien.app.ui.Sub
+import java.io.File
+
+/** Bản 1.2, Bước 9: trang Hướng dẫn sử dụng (mockup M3, M3a, M10), link từ hộp ?, công tắc ở Quản trị. */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34])
+class GuideTest {
+    @get:Rule val rule = createComposeRule()
+    private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
+    private val unpin = "Bỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim."
+
+    /** Lời trong app phải đúng nguyên văn bản anh đã duyệt ở ban-giao/huong-dan. */
+    @Test fun assetIsTheApprovedTextVerbatim() {
+        val approved = File("../ban-giao/huong-dan/huong-dan-su-dung-v1.2.md")
+        val inApp = File("src/main/assets/huong-dan-su-dung.md")
+        assertTrue(approved.absolutePath, approved.exists())
+        assertEquals(approved.readText(), inApp.readText())
+    }
+
+    @Test fun tenSectionsInOrderWithoutAdminSections() {
+        val s = Guide.load(ctx, Guide.USER)
+        assertEquals((1..10).toList(), s.map { it.num })
+        assertEquals("Bắt đầu nhanh", s[0].title)
+        assertEquals("Ghim màn hình", s[8].title)
+        assertEquals("Khi chuông không kêu", s[9].title)
+        // Các mục của Hướng dẫn quản trị không có ở đây (anh chốt 15/12)
+        for (admin in listOf("Vào Quản trị", "màn hình chính", "Việc cần mật khẩu", "Kênh phát"))
+            assertTrue(admin, s.none { Guide.fold(admin) in it.plain })
+    }
+
+    @Test fun searchIgnoresAccents() {
+        val s = Guide.load(ctx, Guide.USER)
+        val hit = Guide.search(s, "bo ghim")
+        assertEquals(listOf(9), hit.map { it.first.num })
+        assertTrue(hit[0].second!!.startsWith("Bỏ ghim:"))
+        assertEquals(10, Guide.search(s, "  ").size)
+        assertTrue(Guide.search(s, "quản trị viên xyz").isEmpty())
+    }
+
+    @Test fun tocOpensSectionAndSearchFilters() {
+        Lang.set(ctx, Lang.VI)
+        val section = androidx.compose.runtime.mutableIntStateOf(0)
+        rule.setContent { ChuongTheme(1) { GuideScreen(Guide.USER, "Hướng dẫn sử dụng", section.intValue, onBack = {}, onOpen = { section.intValue = it }) } }
+        rule.onNodeWithText("Bắt đầu nhanh").assertExists()
+        rule.onNodeWithText("Ghim màn hình").performScrollTo().performClick()
+        rule.onNodeWithText("Giữ biểu tượng Vipassana Bell, chọn Ghim.").assertExists()
+        rule.runOnIdle { section.intValue = 0 }
+        rule.onNode(hasSetTextAction()).performTextInput("sao luu")
+        rule.onNodeWithText("Sao lưu và khôi phục").assertExists()
+        rule.onAllNodesWithText("Bắt đầu nhanh").assertCountEquals(0)
+    }
+
+    /** Mục có hộp lưu ý, ví dụ in nghiêng, bước đánh số, chữ đậm: không còn ký hiệu Markdown trên màn. */
+    @Test fun sectionShowsNoMarkdownSymbols() {
+        Lang.set(ctx, Lang.VI)
+        rule.setContent { ChuongTheme(1) { GuideScreen(Guide.USER, "Hướng dẫn sử dụng", 2, onBack = {}, onOpen = {}) } }
+        rule.onNodeWithText("Mọi thay đổi ở màn này chỉ áp dụng cho hôm nay. Lịch gốc giữ nguyên.").assertExists()
+        rule.onAllNodesWithText("**", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("> ", substring = true).assertCountEquals(0)
+        rule.onNodeWithText("Ảnh: màn Hôm nay có chuông kế tiếp.").performScrollTo().assertExists()
+    }
+
+    /** Hộp ? có link Xem hướng dẫn đầy đủ mở đúng mục; không có nơi mở thì không hiện link. */
+    @Test fun helpLinkOpensSection() {
+        Lang.set(ctx, Lang.VI)
+        var opened = -1
+        val withLink = androidx.compose.runtime.mutableStateOf(true)
+        rule.setContent {
+            ChuongTheme(1) {
+                CompositionLocalProvider(LocalOpenGuide provides if (withLink.value) ({ n: Int -> opened = n }) else null) {
+                    HelpButton("Ghim màn hình", "Lời giải thích", guide = 9)
+                }
+            }
+        }
+        rule.onNodeWithContentDescription("Giải thích").performClick()
+        rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
+        assertEquals(9, opened)
+        rule.onAllNodesWithText("Lời giải thích").assertCountEquals(0)
+        rule.runOnIdle { withLink.value = false }
+        rule.onNodeWithContentDescription("Giải thích").performClick()
+        rule.onAllNodesWithText("Xem hướng dẫn đầy đủ ›").assertCountEquals(0)
+    }
+
+    /** Cài đặt luôn có Trợ giúp › Hướng dẫn sử dụng; hộp ? của Ghim màn hình dùng câu bỏ ghim mới và link mục 9. */
+    @Test fun settingsHasGuideAndNewUnpinText() {
+        Lang.set(ctx, Lang.VI)
+        Prefs(ctx).showGuide = false
+        var opened: Sub? = null
+        var guide = -1
+        rule.setContent {
+            ChuongTheme(1) {
+                CompositionLocalProvider(LocalOpenGuide provides { n: Int -> guide = n }) { SettingsScreen({}, 0, {}, { opened = it }) }
+            }
+        }
+        rule.onNodeWithText("Trợ giúp").performScrollTo().assertExists()
+        rule.onNodeWithText("Hướng dẫn sử dụng").performScrollTo().performClick()
+        assertEquals(Sub.Guide(), opened)
+        rule.onAllNodesWithContentDescription("Giải thích")[0].performScrollTo().performClick()
+        rule.onNodeWithText(unpin).assertExists()
+        rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
+        assertEquals(9, guide)
+    }
+
+    @Test fun pinScreenUsesNewUnpinText() {
+        Lang.set(ctx, Lang.VI)
+        rule.setContent { ChuongTheme(1) { PinScreen(onBack = {}) } }
+        rule.onNodeWithText(unpin, substring = true).assertExists()
+        rule.onAllNodesWithText("giữ đồng thời", substring = true).assertCountEquals(0)
+    }
+
+    /** Công tắc ở Quản trị: mặc định tắt, bật thì menu có mục (cờ guideShown), có trong file sao lưu. */
+    @Test fun adminSwitchIsSavedAndBackedUp() {
+        Lang.set(ctx, Lang.VI)
+        val prefs = Prefs(ctx)
+        prefs.showGuide = false
+        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+        rule.onNodeWithText("Hiện Hướng dẫn sử dụng ở menu").performScrollTo().assertExists()
+        // Có nút ? nên không có dòng giải thích nhỏ dưới công tắc
+        rule.onAllNodesWithText("Tắt thì mục này chỉ còn trong Cài đặt").assertCountEquals(0)
+        assertFalse(prefs.showGuide)
+        prefs.showGuide = true
+        assertTrue(Prefs.guideShown.value)
+        val m = prefs.exportMap()
+        assertEquals(true, m["showGuide"])
+        prefs.showGuide = false
+        prefs.importMap(m)
+        assertTrue(prefs.showGuide)
+        prefs.showGuide = false
+        assertFalse(Prefs.guideShown.value)
+    }
+}

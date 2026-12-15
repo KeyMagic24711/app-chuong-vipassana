@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 18)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 19)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -17,21 +17,15 @@
 - Bước 7 (Lần 13): chuông kết hợp tính cả bộ như một file (M8). Kiểm thử xanh cả 2 job (commit `bea17ce`).
 - Bước 8 (Lần 14): Lịch khóa thiền một danh sách, dòng "Khóa đã qua (n)" (M9, M9a). Lần đẩy đầu (`dfcc1da`) không dựng được (lỗi biên dịch ở hộp xóa trong màn sửa lịch), đã sửa ở `13bd4d3`; Kiểm thử xanh cả 2 job.
 - Bản thử `v1.2-thu2` (Lần 15, pre-release) có Bước 6 đến 8, đã có APK.
+- Bước 9 (Lần 19): màn Hướng dẫn sử dụng (lời nguyên văn), Cài đặt › Trợ giúp, công tắc Quản trị "Hiện Hướng dẫn sử dụng ở menu", link "Xem hướng dẫn đầy đủ ›" trong hộp ?, câu bỏ ghim mới. Đang chờ Kiểm thử.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Bước 9 (làm mã): lời đã được anh duyệt, nằm ở `ban-giao/huong-dan/huong-dan-su-dung-v1.2.md` (10 mục). Dùng nguyên văn, không tự đổi chữ.
-   - Màn Hướng dẫn sử dụng: mục lục, ô tìm, chữ đậm, danh sách số và gạch đầu dòng, hộp lưu ý (dòng bắt đầu "> "), ví dụ in nghiêng, chỗ "Ảnh: …" để trống chờ Bước 11 (mockup M3).
-   - Cài đặt có dòng "Trợ giúp › Hướng dẫn sử dụng".
-   - Quản trị có công tắc "Hiện Hướng dẫn sử dụng ở menu" (mặc định tắt, chữ phụ "Tắt thì mục này chỉ còn trong Cài đặt"); khóa mới trong Prefs phải có trong exportMap/importMap; bật thì menu ☰ có mục Hướng dẫn sử dụng.
-   - Hộp "?" có link "Xem hướng dẫn đầy đủ ›" mở đúng mục.
-   - Sửa câu bỏ ghim ở 2 chỗ: "?" của Ghim màn hình trong Cài đặt và bước 3 của màn Ghim, dùng đúng câu mục 9 của hướng dẫn: "Bỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim." Anh đã đồng ý.
-   - Chữ mờ dưới "Chương trình chuông" (CT-2 trong `thong-bao-va-ghi-chu-v1.2.txt`) giữ nguyên.
-   - Mỗi phần thêm test; hỏi anh trước khi đẩy.
-2. Bước 10: chế độ màn hình chính và trang Hướng dẫn quản trị. Lời đã được anh duyệt ở `ban-giao/huong-dan/huong-dan-quan-tri-v1.2.md`; phần "GHI CHÚ CHO AI LẬP TRÌNH" cuối file là việc cần làm (thẻ `<details>` bấm để mở, tự mở thẻ đúng hãng theo Build.MANUFACTURER/Build.BRAND, đối chiếu tên nút, kiểm tra RoleManager ROLE_HOME / ACTION_HOME_SETTINGS rồi báo anh). Anh dặn: trước khi sửa mã Bước 10, gửi anh danh sách ngắn sẽ đổi gì, file nào, chờ duyệt. Chữ hướng dẫn không khớp app thì báo anh, không tự sửa. Việc 3 đã trả lời anh: "Tạm tắt chuông" nằm ở menu ☰, mục 7 ghi đúng; menu ⋮ ở Hôm nay là "Tùy chọn hôm nay".
-3. Bước 11 (ảnh cho hướng dẫn), Bước 12 (dựng APK 1.2, release v1.2 Latest).
+1. Xem Kiểm thử của Lần 19 (Bước 9). Lỗi thì sửa; lỗi ngẫu nhiên (xem mục Kiểm thử) thì chạy lại job lỗi.
+2. Bước 10: chế độ màn hình chính và trang Hướng dẫn quản trị. Lời đã được anh duyệt ở `ban-giao/huong-dan/huong-dan-quan-tri-v1.2.md`; phần "GHI CHÚ CHO AI LẬP TRÌNH" cuối file là việc cần làm (thẻ `<details>` bấm để mở, tự mở thẻ đúng hãng theo Build.MANUFACTURER/Build.BRAND, đối chiếu tên nút, kiểm tra RoleManager ROLE_HOME / ACTION_HOME_SETTINGS rồi báo anh). Anh dặn: trước khi sửa mã Bước 10, gửi anh danh sách ngắn sẽ đổi gì, file nào, chờ duyệt. Chữ hướng dẫn không khớp app thì báo anh, không tự sửa. Màn hướng dẫn dùng lại `ui/GuideScreen.kt` (đổi file asset, ví dụ `huong-dan-quan-tri.md`), link trong hộp ? của Quản trị dùng tham số `guide` như Bước 9 nhưng mở trang quản trị.
+3. Bước 11 (ảnh cho hướng dẫn: các dòng "Ảnh: …" đang hiện là khung trống, thay bằng ảnh), Bước 12 (dựng APK 1.2, release v1.2 Latest).
 
 **Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
 
@@ -245,3 +239,23 @@ Anh sắp hết hạn mức, dặn đẩy ngay để AI khác tiếp quản đư
 **Sửa:** `ban-giao/LENH-TIEP-TUC.md` thêm dòng quy tắc anh đồng ý: lời hướng dẫn trong `ban-giao/huong-dan/` dùng nguyên văn; trước khi sửa mã Bước 10 gửi anh danh sách sẽ đổi gì để duyệt.
 
 **Không đổi:** mã nguồn, test, mockup, release.
+
+## Lần 19, 15/12/2026: Bước 9, trang Hướng dẫn sử dụng (mockup M2, M3, M3a, M4, M10)
+
+AI mới tiếp quản (anh gửi câu lệnh tiếp quản lúc 21:25). Đã kiểm tra: mã và CI khớp ghi chép Lần 18; Kiểm thử của `adce8f0` (chỉ đổi tài liệu) đang chạy lúc nhận việc.
+
+**Làm thêm:**
+- `ui/GuideScreen.kt` (mới): một màn dùng chung cho trang hướng dẫn. Mục lục có ô tìm (gõ không dấu vẫn tìm ra, hiện dòng có chữ cần tìm dưới tên mục), mỗi mục một màn: tiêu đề nhỏ vàng, bước đánh số, gạch đầu dòng, chữ đậm, ví dụ in nghiêng, hộp lưu ý (dòng "> "), chỗ "Ảnh: …" là khung trống chờ Bước 11.
+- Lời lấy nguyên văn: `app/src/main/assets/huong-dan-su-dung.md` là bản chép của `ban-giao/huong-dan/huong-dan-su-dung-v1.2.md`; test `GuideTest.assetIsTheApprovedTextVerbatim` báo lỗi nếu hai bản khác nhau. Sửa lời thì sửa file trong ban-giao rồi chép sang assets.
+- Cài đặt có nhóm "Trợ giúp › Hướng dẫn sử dụng" (luôn hiện).
+- Quản trị › Công tắc: "Hiện Hướng dẫn sử dụng ở menu" (mặc định tắt). Có nút ? nên không có dòng giải thích nhỏ (theo quy tắc anh chốt; mockup M1 còn dòng nhỏ). Lời ?: "Tắt (mặc định): menu không có mục Hướng dẫn sử dụng, mục này chỉ còn trong Cài đặt. / Bật: menu có thêm mục Hướng dẫn sử dụng, dưới Cài đặt." Khóa `showGuide` có trong exportMap/importMap. Bật thì menu ☰ có mục Hướng dẫn sử dụng dưới Cài đặt (M10).
+- Hộp ? có link "Xem hướng dẫn đầy đủ ›" bên trái nút Đã hiểu (M4): Chương trình chuông, Dùng cho khóa thiền, Bảo vệ, Hiện thanh thời gian → mục 3; Đánh số ngày tự động → mục 4; Tự sao lưu mỗi ngày → mục 8; Ghim màn hình → mục 9. Link vẫn mở được khi công tắc ở Quản trị tắt (Q13). Hộp ? của Quản trị chưa có link (sẽ mở Hướng dẫn quản trị ở Bước 10).
+- Trang hướng dẫn chỉ có tiếng Việt (lời anh duyệt là tiếng Việt); để tiếng Anh thì tiêu đề màn đổi, nội dung vẫn tiếng Việt.
+
+**Sửa:**
+- Câu bỏ ghim ở hộp ? Ghim màn hình (Cài đặt) và bước 3 màn Ghim: "Bỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim." (anh đã đồng ý).
+- `HelpTest`: Quản trị thêm 1 nút ? nên đếm 8 thay 7.
+
+**Test mới:** `GuideTest` (lời nguyên văn, 10 mục đúng thứ tự và không có mục quản trị, tìm không dấu, mục lục mở mục và lọc khi tìm, không còn ký hiệu Markdown, link trong hộp ? mở đúng mục, Cài đặt có Hướng dẫn sử dụng và câu bỏ ghim mới, màn Ghim, công tắc Quản trị lưu và sao lưu).
+
+**Không đổi:** mockup, release, workflow, cơ sở dữ liệu.

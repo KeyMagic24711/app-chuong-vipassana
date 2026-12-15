@@ -47,6 +47,8 @@ sealed interface Sub {
     data object Backup : Sub
     data object Restore : Sub
     data object Pin : Sub
+    /** Hướng dẫn sử dụng; [section] 0 là mục lục, khác 0 là mở thẳng mục đó (từ link trong hộp ?). */
+    data class Guide(val section: Int = 0) : Sub
 }
 
 /**
@@ -121,7 +123,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     var pauseOpen by remember { mutableStateOf(false) }
     LaunchedEffect(screen, stack.size) { if (screen != Screen.TODAY || stack.isNotEmpty()) pauseOpen = false }
     val ctx = LocalContext.current
-    LaunchedEffect(Unit) { Prefs.pauseShown.value = Prefs(ctx).showPause }
+    LaunchedEffect(Unit) { Prefs.pauseShown.value = Prefs(ctx).showPause; Prefs.guideShown.value = Prefs(ctx).showGuide }
     LaunchedEffect(openRequest) {
         when (openRequest) {
             "CHECK" -> { stack.clear(); screen = Screen.SETTINGS; stack.add(Sub.Check()) }
@@ -138,11 +140,12 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     val edit: (Long) -> Unit = { push(Sub.Edit(EditTarget(bellId = it))) }
     val add: (Long, Int) -> Unit = { pid, d -> push(Sub.Edit(EditTarget(programId = pid, day = d))) }
     val duplicate: (Long) -> Unit = { push(Sub.Edit(EditTarget(copyOf = it))) }
+    val openGuide: (Int) -> Unit = { push(Sub.Guide(it)) }
 
     val top = stack.lastOrNull()
     if (top != null) {
         val firstRunTop = top is Sub.Check && top.firstRun
-        CompositionLocalProvider(LocalGoHome provides if (firstRunTop) null else goHome) {
+        CompositionLocalProvider(LocalGoHome provides if (firstRunTop) null else goHome, LocalOpenGuide provides openGuide) {
             BackHandler { pop() }
             when (top) {
                 is Sub.Edit -> EditBellScreen(target = top.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(EditTarget(copyOf = it))) })
@@ -164,6 +167,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 Sub.Backup -> BackupScreen(onBack = pop, onOpenRestore = { push(Sub.Restore) })
                 Sub.Restore -> RestoreScreen(onBack = pop)
                 Sub.Pin -> PinScreen(onBack = pop)
+                is Sub.Guide -> GuideScreen(Guide.USER, tr("Hướng dẫn sử dụng", "User guide"), top.section, onBack = pop, onOpen = { push(Sub.Guide(it)) })
             }
         }
         return
@@ -182,11 +186,12 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                     pauseOpen = pause
                     scope.launch { drawer.close() }
                 },
+                onGuide = { scope.launch { drawer.close() }; push(Sub.Guide()) },
             )
         },
     ) {
         val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
-        CompositionLocalProvider(LocalGoHome provides if (screen == Screen.TODAY) null else goHome) {
+        CompositionLocalProvider(LocalGoHome provides if (screen == Screen.TODAY) null else goHome, LocalOpenGuide provides openGuide) {
             when (screen) {
                 Screen.TODAY -> TodayScreen(
                     openDrawer = openDrawer,
@@ -207,7 +212,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
 }
 
 @Composable
-private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, onPick: (Screen, Boolean) -> Unit) {
+private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, onPick: (Screen, Boolean) -> Unit, onGuide: () -> Unit = {}) {
     val ctx = LocalContext.current
     ModalDrawerSheet(drawerContainerColor = pal.surface, drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)) {
         Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp)) {
@@ -221,6 +226,7 @@ private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Un
             DrawerItem(Ico.ListI, tr("Chương trình chuông", "Bell programs"), screen == Screen.PROGRAMS) { onPick(Screen.PROGRAMS, false) }
             HorizontalDivider(Modifier.padding(vertical = 8.dp, horizontal = 10.dp), color = pal.line)
             DrawerItem(Ico.Gear, tr("Cài đặt", "Settings"), screen == Screen.SETTINGS) { onPick(Screen.SETTINGS, false) }
+            if (Prefs.guideShown.value) DrawerItem(Ico.Info, tr("Hướng dẫn sử dụng", "User guide"), false) { onGuide() }
             Spacer(Modifier.weight(1f))
             HorizontalDivider(color = pal.line)
             Column(Modifier.padding(10.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
