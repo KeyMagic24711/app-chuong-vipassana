@@ -113,10 +113,9 @@ add("M7b", "Hôm nay: khóa thiền, ngày cuối", "Khóa thiền giữ tên Ng
 WHL = '<div class="rw"><div class="rw2"><div class="wheel big"></div></div></div>'
 def ringk(sub, bar, extra=''):
     return f'<div class="rk">{WHL}<div class="rmid"><div class="rbig">18:00</div><div class="rsub">{sub}</div>{bar}</div><div class="rbot"><div class="rstop"><span></span>DỪNG</div><div class="rout">{ic("vol",14,"var(--ink-2)",2)} Đang phát qua Loa ngoài</div></div></div>'
-segbar = ('<div class="rbar"><div class="rtrack"><span class="seg1" style="left:0;width:17%"></span><span class="gap" style="left:17%;width:3%"></span><span class="seg1" style="left:20%;width:62%"></span><span class="gap" style="left:82%;width:4%"></span><span class="seg1" style="left:86%;width:14%"></span>'
+segbar = ('<div class="rbar"><div class="rtrack"><span class="seg1" style="left:0;width:100%"></span>'
           '<span class="fill" style="width:18.5%"></span><i style="left:18.5%"></i></div><div class="rowsb rtm"><span>13:20</span><span>1:12:00</span></div></div>')
-add("M8", "Chuông đang kêu: chuông kết hợp, đang ở khoảng lặng", "Thay màn 21a cho chuông kết hợp nhiều phần. Thanh thời gian tính cả bộ (3 phần cộng các khoảng lặng, ví dụ 1:12:00). Vạch nhạt trên thanh là khoảng lặng. Đang ở khoảng lặng thì ghi phần sau phát lúc mấy giờ. Kéo thanh vào khoảng lặng thì chờ tới phần sau; tua chỉ đổi lần kêu này.", ringk("Khoảng lặng · Phần 2 phát lúc 18:15", segbar))
-add("M8a", "Chuông đang kêu: chuông kết hợp, không hiện thanh", "Chương trình tắt Hiện thanh thời gian khi phát: không có thanh, chỉ đếm ngược còn lại của cả bộ (kể cả khoảng lặng), chữ to, không có chữ còn.", ringk("♪ Phần 2/3 · Bài thiền 05", '<div class="rcd">58:40</div>'))
+add("M8", "Chuông đang kêu: chuông kết hợp", "Giữ màn 21a, chỉ đổi cách tính thanh thời gian: thời gian hiện là tổng cả bộ, gồm các phần và các khoảng lặng (ví dụ 1:12:00). Không ghi đang ở phần mấy hay khoảng lặng. Kéo thanh vào khoảng lặng thì chờ tới phần sau; tua chỉ đổi lần kêu này. Tắt Hiện thanh thời gian thì giữ như màn chuông bản 1.1a (anh chốt 15/12, bỏ M8a).", ringk("♪ Bài thiền 05", segbar))
 
 # ---------- M9 Lịch khóa thiền ----------
 run = '<div class="card run"><small class="mut">Đang diễn ra</small><b class="h">Khóa 10 ngày</b><small>10/12/2026 → 21/12/2026 · đang ở Ngày 5</small><div class="prog"><span style="width:45%"></span></div><div class="brow"><span class="btn primary sm">Đổi ngày đang ở</span><span class="btn dout sm">Dừng khóa</span></div></div><div class="after">Sau đó: Chế độ mặc định · Ngày thường</div>'
