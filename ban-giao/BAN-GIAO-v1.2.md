@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 12)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 13)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -13,13 +13,14 @@
 - Bước 4: Quản trị 3 khối. Bước 5: tự sao lưu không giới hạn.
 - Bản thử `v1.2-thu1` (pre-release): anh cài thử, nói "OK rồi làm tiếp đi".
 - Bước 6a (Lần 11): dữ liệu và migration của 3 công tắc, bỏ 2 quyền Sửa chương trình.
-- Bước 6b (Lần 12): giao diện M5, M5b, M6, M7. Đang chờ Kiểm thử. Lời "?" của 4 công tắc (`courseHelp`, `numberedHelp`, `protectHelp`, `seekHelp` cuối `ui/ProgramScreens.kt`) đang chờ anh duyệt.
+- Bước 6b (Lần 12): giao diện M5, M5b, M6, M7. Kiểm thử xanh (sau khi chạy lại test máy ảo). Lời "?" của 4 công tắc anh duyệt ở Lần 13.
+- Bước 7 (Lần 13): chuông kết hợp tính cả bộ như một file (M8). Đang chờ Kiểm thử.
 
-**Kiểm thử:** lần xanh gần nhất là commit `bd36d6e`. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
+**Kiểm thử:** lần xanh gần nhất là commit `ed06cc2` (Bước 6b; lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh). Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Xem Kiểm thử của Lần 12; anh duyệt hoặc sửa lời "?" của 4 công tắc.
-2. Bước 7 đến Bước 12 trong `KE-HOACH-v1.2.md`.
+1. Xem Kiểm thử của Lần 13.
+2. Bước 8 đến Bước 12 trong `KE-HOACH-v1.2.md`.
 
 **Đang chờ anh:** nút xóa từng bản tự sao lưu (Quản trị › Sao lưu) cần mockup màn danh sách bản sao lưu trước; lời "?" của Tự sao lưu mỗi ngày đã nói tới việc xóa này.
 
@@ -164,3 +165,21 @@ Nguồn chữ: Claude Doc "Bảng chữ nút ? bản 1.2 Vipassana Bell" (anh du
 **Không đổi:** mockup (M5 trong mockup còn dòng giải thích nhỏ dưới công tắc; mã làm theo quy tắc của anh: có "?" thì không có dòng nhỏ), release, workflow.
 
 **Việc tiếp theo:** chờ Kiểm thử, rồi Bước 7 (chuông kết hợp phát như một file).
+
+## Lần 13, 15/12/2026: Bước 7, chuông kết hợp tính cả bộ như một file (mockup M8)
+
+Phiên mới tiếp quản (task "Làm xong Vipassana Bell bản 1.2"). Trước khi làm: chạy lại job máy ảo lỗi của Lần 12, xanh.
+
+**Sửa:**
+- `data/Ext.kt`: thêm `Timeline.Whole` (chỗ bắt đầu và độ dài từng bài tính từ đầu bộ): `total` là tổng cả bộ gồm khoảng lặng, `seek(x)` cho biết phát bài nào từ đâu hoặc chờ bao lâu tới bài sau, `position(...)` cho biết đang ở đâu. `Timeline.Result.whole()` tạo từ lịch phát.
+- `alarm/RingService.kt`: chuông có cài đặt mở rộng thì giữ `whole`. `progress()` trả về vị trí và tổng của cả bộ, kể cả khi đang im lặng chờ phần sau (thời gian vẫn chạy). `seekTo()` tua trên cả bộ: tua vào một bài thì phát đúng chỗ đó; tua vào khoảng lặng thì im, hết khoảng lặng phát bài sau. Tua dời giờ các bài sau (`shift`) chỉ trong lần kêu này, không đổi chuông đã lưu. Kéo tới cuối thanh thì phát giây cuối chứ không dừng ngay. Tua lùi thì giữ máy thức tới hết bộ (`holdAwake`).
+- Dòng nhỏ dưới giờ chuông: chuông kết hợp hiện tên chuông, không đổi theo phần. Chuông một bài vẫn hiện tên nhạc như cũ.
+- `ui/RingActivity.kt`: đếm ngược (khi tắt Hiện thanh thời gian) lấy theo cả bộ, gồm khoảng lặng và các lần tua.
+
+- Lời "?" của 4 công tắc (`courseHelp`, `numberedHelp`, `protectHelp`, `seekHelp` cuối `ui/ProgramScreens.kt`): anh duyệt cả 4 ngày 15/12, dặn xuống dòng hợp lý và có gạch đầu dòng cho dễ đọc. Đã chia dòng, giữ nguyên ý.
+
+**Test mới:** `HelpTest.switchHelpIsSplitIntoShortLinesWithBullets`, `WholeBellTest` (bộ 3 phần có lặng tổng 1:12:00; tua vào bài; tua vào khoảng lặng chờ đúng 3 phút; đếm ngược gồm khoảng lặng; tua quá cuối), `RingUiTest.combinedBellShowsWholeSetTime`, `RingUiTest.combinedBellWithoutSeekBarCountsDownWholeSet`.
+
+**Không đổi:** dữ liệu, mockup, release, workflow. Phát thử và Chạy thử nhanh giữ như cũ.
+
+**Việc tiếp theo:** chờ Kiểm thử, rồi Bước 8 (Lịch khóa thiền, mockup M9, M9a).

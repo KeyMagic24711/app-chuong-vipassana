@@ -726,25 +726,25 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
     }
 }
 
-/* Lời nút ? của 4 công tắc (bản 1.2, Bước 6; chờ anh duyệt). */
+/* Lời nút ? của 4 công tắc (bản 1.2, Bước 6; anh duyệt 15/12, xuống dòng và gạch đầu dòng cho dễ đọc). */
 fun courseHelp() = tr(
     "Bật khi chương trình là lịch của một khóa thiền.\n- Chỉ chạy khi được xếp vào Lịch khóa thiền, hoặc khi bấm Bắt đầu khóa thiền ở Hôm nay.\n- Không đặt làm Chế độ mặc định được.\n- Hết khóa, từ sáng hôm sau app tự về Chế độ mặc định.",
     "Turn on when the program is the timetable of a course.\n- It runs only when put in the course schedule, or when you tap Start a course now on Today.\n- It cannot be the default mode.\n- After the course, the app returns to the default mode the next morning.",
 )
 
 fun numberedHelp() = tr(
-    "Bật: các ngày tự có tên Ngày 1, Ngày 2, Ngày 3… Khóa thiền thì Ngày 0 là ngày khai giảng. Muốn ghi thêm thì bấm ⋮ ở ngày đó, chọn Thêm nhãn, ví dụ Ngày 2 · Vipassana.\nTắt: tự đặt tên từng ngày (bấm ⋮, chọn Đổi tên ngày).\nĐổi qua lại lúc nào cũng được, chữ đã đặt không mất.",
-    "On: days are named Day 1, Day 2, Day 3… For a course, Day 0 is the opening day. To add a note, tap ⋮ on that day and choose Add label, e.g. Day 2 · Vipassana.\nOff: name each day yourself (tap ⋮, choose Rename day).\nYou can switch at any time; names you typed are kept.",
+    "Bật: các ngày tự có tên Ngày 1, Ngày 2, Ngày 3…\n- Khóa thiền: Ngày 0 là ngày khai giảng.\n- Muốn ghi thêm: bấm ⋮ ở ngày đó, chọn Thêm nhãn, ví dụ Ngày 2 · Vipassana.\nTắt: tự đặt tên từng ngày.\n- Bấm ⋮ ở ngày đó, chọn Đổi tên ngày.\nĐổi qua lại lúc nào cũng được, chữ đã đặt không mất.",
+    "On: days are named Day 1, Day 2, Day 3…\n- For a course, Day 0 is the opening day.\n- To add a note: tap ⋮ on that day and choose Add label, e.g. Day 2 · Vipassana.\nOff: name each day yourself.\n- Tap ⋮ on that day and choose Rename day.\nYou can switch at any time; names you typed are kept.",
 )
 
 fun protectHelp() = tr(
-    "Bật thì mọi thay đổi chương trình này (đổi tên, thêm, sửa, xóa chuông hay ngày) phải nhập mật khẩu quản trị.\n- Khóa thiền tự bật sẵn, tắt được.\n- Sửa chuông ở màn Hôm nay theo ô \"Sửa chuông của hôm nay\" trong Quản trị, không theo công tắc này.\n- Trong Quản trị tắt \"Bật Mật khẩu\" thì không hỏi gì.",
-    "When on, every change to this program (renaming, adding, editing or deleting bells or days) needs the admin password.\n- Courses have it on by default; you can turn it off.\n- Editing bells on Today follows the \"Change today's bells\" tick in Admin, not this switch.\n- If \"Turn on password\" is off in Admin, nothing is asked.",
+    "Bật thì mọi thay đổi chương trình này phải nhập mật khẩu quản trị:\n- Đổi tên.\n- Thêm, sửa, xóa chuông.\n- Thêm, sửa, xóa ngày.\nLưu ý:\n- Khóa thiền tự bật sẵn, tắt được.\n- Sửa chuông ở màn Hôm nay đi theo ô \"Sửa chuông của hôm nay\" trong Quản trị, không theo công tắc này.\n- Trong Quản trị tắt \"Bật Mật khẩu\" thì không hỏi gì.",
+    "When on, every change to this program needs the admin password:\n- Renaming.\n- Adding, editing or deleting bells.\n- Adding, editing or deleting days.\nNote:\n- Courses have it on by default; you can turn it off.\n- Editing bells on Today follows the \"Change today's bells\" tick in Admin, not this switch.\n- If \"Turn on password\" is off in Admin, nothing is asked.",
 )
 
 fun seekHelp() = tr(
-    "Bật thì khi chuông của chương trình này kêu, màn chuông có thanh thời gian: kéo để tua tới hoặc lùi như nghe nhạc. Hợp với buổi thiền chung có bài tụng dài.\nTắt thì màn chuông chỉ hiện số đếm ngược.",
-    "When on, the ringing screen for this program's bells has a time bar: drag it to skip forward or back like a music player. Good for group sittings with long chanting.\nWhen off, the ringing screen shows only a countdown.",
+    "Bật: khi chuông của chương trình này kêu, màn chuông có thanh thời gian.\n- Kéo để tua tới hoặc lùi, như nghe nhạc.\n- Hợp với buổi thiền chung có bài tụng dài.\nTắt: màn chuông chỉ hiện số đếm ngược.",
+    "On: when this program's bells ring, the ringing screen has a time bar.\n- Drag it to skip forward or back, like a music player.\n- Good for group sittings with long chanting.\nOff: the ringing screen shows only a countdown.",
 )
 
 /** Lời nút ? cạnh tiêu đề màn Chương trình chuông (bản 1.2, Bước 3). */

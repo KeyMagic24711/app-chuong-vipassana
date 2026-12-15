@@ -49,6 +49,29 @@ class RingUiTest {
         rule.onNodeWithText("0:30").assertDoesNotExist()
     }
 
+    /** Bản 1.2 (mockup M8): chuông kết hợp như một file; thanh thời gian và đếm ngược tính cả bộ gồm khoảng lặng. */
+    @Test fun combinedBellShowsWholeSetTime() {
+        Lang.set(ctx, Lang.VI)
+        val st = state(true).copy(track = "Thiền buổi chiều", autoOffAt = System.currentTimeMillis() + 52 * 60_000L)
+        // Đang ở phút 20 (khoảng lặng giữa phần 1 và phần 2) của bộ dài 1:12:00.
+        rule.setContent { ChuongTheme(1) { RingContent(st, {}, { 20 * 60_000 to 72 * 60_000 }) } }
+        repeat(3) { rule.waitForIdle(); Thread.sleep(300) }
+        rule.onNode(seekBar).assertExists()
+        rule.onNodeWithText("20:00").assertExists()
+        rule.onNodeWithText("1:12:00").assertExists()
+        rule.onNodeWithText("♪ Thiền buổi chiều").assertExists()
+    }
+
+    @Test fun combinedBellWithoutSeekBarCountsDownWholeSet() {
+        Lang.set(ctx, Lang.VI)
+        val st = state(false).copy(autoOffAt = 0)
+        rule.setContent { ChuongTheme(1) { RingContent(st, {}, { 20 * 60_000 to 72 * 60_000 }) } }
+        repeat(3) { rule.waitForIdle(); Thread.sleep(300) }
+        rule.onAllNodes(seekBar).assertCountEquals(0)
+        // Còn 52 phút, gồm cả hai khoảng lặng.
+        rule.onNodeWithText("52:00").assertExists()
+    }
+
     @Test fun stopButtonIsRoundWithTextInsideAtTheBottomAndStops() {
         val stops = IntArray(1)
         show(state(false), stops)
