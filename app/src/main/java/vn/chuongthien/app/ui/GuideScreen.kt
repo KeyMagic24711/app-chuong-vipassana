@@ -1,6 +1,7 @@
 package vn.chuongthien.app.ui
 
 import android.content.Context
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -12,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -36,6 +39,27 @@ object Guide {
     const val USER = "huong-dan-su-dung.md"
     /** Hướng dẫn quản trị (Bước 10, mockup M3b): chỉ mở từ trong Quản trị. */
     const val ADMIN = "huong-dan-quan-tri.md"
+
+    /**
+     * Ảnh minh họa (Bước 11): dòng "Ảnh: ..." đã duyệt → file trong assets/guide. Ảnh không nằm trong kho:
+     * workflow chụp bằng GuideShotsTest (Robolectric, tiếng Việt, giao diện sáng) ngay trước khi dựng APK,
+     * nên ảnh luôn khớp giao diện của chính bản đó. Thiếu file (hoặc dòng không có trong bảng) thì ẩn dòng đi.
+     */
+    val IMAGES = linkedMapOf(
+        "Ảnh: màn Thiết lập ban đầu." to "guide/thiet-lap-ban-dau.jpg",
+        "Ảnh: màn Hôm nay có chuông kế tiếp." to "guide/hom-nay.jpg",
+        "Ảnh: màn Tạo chương trình với 4 công tắc." to "guide/tao-chuong-trinh.jpg",
+        "Ảnh: danh sách 3 ngày." to "guide/danh-sach-ngay.jpg",
+        "Ảnh: màn Thêm lịch khóa thiền." to "guide/them-lich.jpg",
+        "Ảnh: chuông kết hợp 2 phần." to "guide/chuong-ket-hop.jpg",
+        "Ảnh: màn Khắc phục sự cố." to "guide/khac-phuc.jpg",
+    )
+
+    /** Ảnh của dòng "Ảnh: ...", hoặc null nếu không có. */
+    fun image(ctx: Context, line: String): android.graphics.Bitmap? {
+        val path = IMAGES[line.trim()] ?: return null
+        return runCatching { ctx.assets.open(path).use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull()
+    }
 
     /** Thẻ một hãng máy (`<details data-brand="...">` trong file Markdown, Hướng dẫn quản trị mục 1). */
     class Card(val brands: List<String>, val name: String, val lines: List<String>)
@@ -228,11 +252,7 @@ private fun GuideLine(raw: String) {
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(pal.surface2)
                 .border(1.dp, pal.gold.copy(alpha = 0.55f), RoundedCornerShape(12.dp)).padding(12.dp),
         ) { Text(inline(line.removePrefix("> "), bold), color = pal.ink, fontSize = body, lineHeight = lh) }
-        line.startsWith("Ảnh: ") -> Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(pal.surface2)
-                .border(1.dp, pal.line, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 28.dp),
-            contentAlignment = Alignment.Center,
-        ) { Muted(line, size = 13) }
+        line.startsWith("Ảnh: ") -> GuideImage(line)
         line.startsWith("*") && line.endsWith("*") && !line.startsWith("**") ->
             Text(inline(line.trim('*'), bold), pad, color = pal.ink2, fontSize = body, lineHeight = lh, fontStyle = FontStyle.Italic)
         line.startsWith("- ") -> Row(pad) {
@@ -244,5 +264,19 @@ private fun GuideLine(raw: String) {
             Text(inline(num.groupValues[2], bold), color = pal.ink, fontSize = body, lineHeight = lh)
         }
         else -> Text(inline(line, bold), pad, color = pal.ink, fontSize = body, lineHeight = lh)
+    }
+}
+
+/** Ảnh minh họa cho dòng "Ảnh: ..." (Bước 11); không có ảnh thì không hiện gì. */
+@Composable
+private fun GuideImage(line: String) {
+    val ctx = LocalContext.current
+    val bmp = remember(line) { Guide.image(ctx, line)?.asImageBitmap() } ?: return
+    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+        Image(
+            bmp, line.removePrefix("Ảnh: ").trimEnd('.'),
+            Modifier.fillMaxWidth(0.72f).clip(RoundedCornerShape(12.dp)).border(1.dp, pal.line, RoundedCornerShape(12.dp)),
+            contentScale = ContentScale.FillWidth,
+        )
     }
 }

@@ -64,6 +64,15 @@ jobs:
             echo "::warning::Chưa đủ 4 secret khóa ký, APK ký bằng khóa tạm"
           fi
 
+      - name: Chụp ảnh cho trang hướng dẫn
+        if: ${{ !inputs.chi_kiem_tra_khoa }}
+        # Bước 11 bản 1.2: ảnh không nằm trong kho; chụp từ giao diện của chính mã này rồi đóng vào APK.
+        env:
+          GUIDE_DIR: ${{ github.workspace }}/app/src/main/assets/guide
+        run: |
+          gradle --no-daemon testDebugUnitTest --tests 'vn.chuongthien.app.GuideShotsTest'
+          ls -l app/src/main/assets/guide
+
       - name: Dựng APK
         if: ${{ !inputs.chi_kiem_tra_khoa }}
         env:

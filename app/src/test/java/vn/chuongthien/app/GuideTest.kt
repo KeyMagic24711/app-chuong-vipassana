@@ -78,7 +78,8 @@ class GuideTest {
         rule.onNodeWithText("Mọi thay đổi ở màn này chỉ áp dụng cho hôm nay. Lịch gốc giữ nguyên.").assertExists()
         rule.onAllNodesWithText("**", substring = true).assertCountEquals(0)
         rule.onAllNodesWithText("> ", substring = true).assertCountEquals(0)
-        rule.onNodeWithText("Ảnh: màn Hôm nay có chuông kế tiếp.").performScrollTo().assertExists()
+        // Dòng "Ảnh: ..." không hiện chữ: có ảnh thì hiện ảnh (Bước 11), không có thì ẩn.
+        rule.onAllNodesWithText("Ảnh:", substring = true).assertCountEquals(0)
     }
 
     /** Hộp ? có link Xem hướng dẫn đầy đủ mở đúng mục; không có nơi mở thì không hiện link. */

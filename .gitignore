@@ -11,3 +11,4 @@ local.properties
 *.aab
 *.p12
 signing.properties
+app/src/main/assets/guide/

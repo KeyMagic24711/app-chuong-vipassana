@@ -24,6 +24,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
+      - name: Chụp ảnh cho trang hướng dẫn
+        # Giống workflow Dựng APK: ảnh chụp từ mã này rồi đóng vào APK debug (không commit vào kho).
+        env:
+          GUIDE_DIR: ${{ github.workspace }}/app/src/main/assets/guide
+        run: |
+          gradle --no-daemon testDebugUnitTest --tests 'vn.chuongthien.app.GuideShotsTest'
+          ls -l app/src/main/assets/guide
       - name: Dựng APK debug, lint, unit test
         run: gradle --no-daemon assembleDebug lintDebug testDebugUnitTest
       - uses: actions/upload-artifact@v4
@@ -33,6 +40,7 @@ jobs:
           path: |
             app/build/reports/
             app/build/shots/
+            app/src/main/assets/guide/
       - uses: actions/upload-artifact@v4
         with:
           name: VipassanaBell-debug-${{ github.run_number }}

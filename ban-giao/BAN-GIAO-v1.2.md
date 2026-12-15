@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 23)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 24)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -18,16 +18,17 @@
 - Bước 8 (Lần 14): Lịch khóa thiền một danh sách, dòng "Khóa đã qua (n)" (M9, M9a). Lần đẩy đầu (`dfcc1da`) không dựng được (lỗi biên dịch ở hộp xóa trong màn sửa lịch), đã sửa ở `13bd4d3`; Kiểm thử xanh cả 2 job.
 - Bản thử `v1.2-thu2` (Lần 15, pre-release) có Bước 6 đến 8, đã có APK.
 - Bước 9 (Lần 19): màn Hướng dẫn sử dụng (lời nguyên văn), Cài đặt › Trợ giúp, công tắc Quản trị "Hiện Hướng dẫn sử dụng ở menu", link "Xem hướng dẫn đầy đủ ›" trong hộp ?, câu bỏ ghim mới. Lần 19 không dựng được test (HelpTest thiếu một dòng), máy ảo xanh; đã sửa ở Lần 20: Kiểm thử xanh cả 2 job (commit `38030c0`, sau 1 lần chạy lại vì Maven 429).
-- Bước 10 (Lần 21, anh duyệt danh sách 15/12 22:25): chế độ màn hình chính, khối Màn hình chính và Ghim trong Quản trị, hộp Chưa lưu thay đổi khi bấm Home (M11), trang Hướng dẫn quản trị có thẻ hãng máy. Lần 21 lỗi 1 test do test viết sai (đã sửa ở Lần 22) và 1 lỗi ngẫu nhiên trên máy ảo; Lần 22 test đó vẫn lỗi (mở Cài đặt qua menu không ổn định trong Robolectric), sửa lại ở Lần 23; đang chờ Kiểm thử của Lần 23.
+- Bước 10 (Lần 21, anh duyệt danh sách 15/12 22:25): chế độ màn hình chính, khối Màn hình chính và Ghim trong Quản trị, hộp Chưa lưu thay đổi khi bấm Home (M11), trang Hướng dẫn quản trị có thẻ hãng máy. Lần 21 lỗi 1 test do test viết sai (đã sửa ở Lần 22) và 1 lỗi ngẫu nhiên trên máy ảo; Lần 22 test đó vẫn lỗi (mở Cài đặt qua menu không ổn định trong Robolectric), sửa lại ở Lần 23: Kiểm thử xanh cả 2 job (commit `6eb92c5`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `previewShowsRealRingScreenWithoutTrace` trên máy ảo).
+- Bản thử `v1.2-thu3` (pre-release, từ `6eb92c5`, có Bước 10, chưa có ảnh hướng dẫn): anh bảo dựng 15/12 23:18, đã có APK. Đang chờ anh cài thử chế độ màn hình chính trên máy thật.
+- Bước 11 (Lần 24): ảnh minh họa cho Hướng dẫn sử dụng; đang chờ Kiểm thử của Lần 24.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Xem Kiểm thử của Lần 23 (Bước 10). Lỗi thì sửa; lỗi ngẫu nhiên (xem mục Kiểm thử) thì chạy lại job lỗi.
-2. Báo anh Bước 10 xong, đưa anh xem lời ? mới của khối Màn hình chính và Ghim (ghi ở Lần 21). Anh cần cài thử trên máy thật (kế hoạch: "anh cài thử trên máy thật"), nên có thể dựng bản thử `v1.2-thu3` nếu anh muốn (hỏi anh trước).
-3. Bước 11: ảnh cho hướng dẫn (các dòng "Ảnh: …" đang là khung trống), chỉ tiếng Việt, tối đa 8 ảnh, nén nhỏ, lấy từ ScreenshotTest.
-4. Bước 12: dựng APK 1.2, release v1.2 Latest, ghi chú tiếng Việt (hỏi anh trước khi phát hành).
+1. Xem Kiểm thử của Lần 24 (Bước 11): bước "Chụp ảnh cho trang hướng dẫn" phải ra đủ 7 file `.jpg`. Lỗi thì sửa; lỗi ngẫu nhiên (xem mục Kiểm thử) thì chạy lại job lỗi.
+2. Nghe anh báo kết quả cài thử `v1.2-thu3` (chế độ màn hình chính). Anh báo lỗi thì sửa trước Bước 12.
+3. Bước 12: dựng APK 1.2, release v1.2 Latest, ghi chú tiếng Việt (hỏi anh trước khi phát hành).
 
 **Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
 
@@ -309,3 +310,13 @@ Anh duyệt danh sách thay đổi lúc 22:25 ngày 15/12 (gửi trong thread ta
 
 **Làm thêm:** không.
 
+## Lần 24, 15/12/2026: Bước 11, ảnh cho trang hướng dẫn
+
+**Bản thử:** anh bảo "Dựng bản thử" (23:18): đã dựng `v1.2-thu3` (pre-release) từ `6eb92c5` (Bước 10), có APK. Lần 23 Kiểm thử xanh cả 2 job.
+
+**Làm thêm (Bước 11, việc 5):**
+- 7 dòng "Ảnh: …" của Hướng dẫn sử dụng giờ hiện ảnh chụp thật của app (tiếng Việt, giao diện sáng), rộng khoảng 3/4 màn, bo góc. Lời hướng dẫn giữ nguyên văn; chữ "Ảnh: …" không hiện trên màn nữa, chỉ làm mô tả cho người đọc màn hình (TalkBack).
+- Bảng dòng → ảnh: `Guide.IMAGES` trong `ui/GuideScreen.kt` (Thiết lập ban đầu, Hôm nay, Tạo chương trình, danh sách ngày (lấy màn Khóa 10 ngày), Thêm lịch khóa thiền, chuông kết hợp 2 phần (Cài đặt mở rộng theo đúng ví dụ 17:50 và 18:00 trong hướng dẫn), Khắc phục sự cố).
+- Ảnh không commit vào kho: `GuideShotsTest` chụp bằng Robolectric/Roborazzi, thu về 540 điểm ảnh ngang, nén JPEG 0.75 (mỗi ảnh dưới 150 KB, tổng dưới 700 KB). Workflow "Dựng APK" và "Kiểm thử" có bước "Chụp ảnh cho trang hướng dẫn" chạy test này với `GUIDE_DIR=app/src/main/assets/guide` ngay trước khi dựng, nên ảnh luôn khớp giao diện của chính bản đó. `.gitignore` có `app/src/main/assets/guide/`. Thiếu ảnh (dựng ở máy không chạy bước này) thì dòng ảnh ẩn đi.
+- Hướng dẫn quản trị: dòng "Ảnh: hộp chọn ứng dụng màn hình chính." không có ảnh (đó là hộp của Android, mỗi hãng một kiểu, test không chụp được), nên ẩn.
+- Test mới: `GuideImagesTest` (mỗi dòng Ảnh có trong bảng, không quá 8 ảnh, dòng quản trị ẩn, ảnh không commit), `GuideShotsTest` (chụp và kiểm cỡ file). `GuideTest.sectionShowsNoMarkdownSymbols` sửa: không còn chữ "Ảnh:" trên màn.
