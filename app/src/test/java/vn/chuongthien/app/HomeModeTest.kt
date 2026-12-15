@@ -123,10 +123,11 @@ class HomeModeTest {
         rule.setContent { ChuongTheme(1) { AppRoot(false, 1, {}, homePress = press.intValue) } }
         rule.onNodeWithContentDescription("Mở menu").performClick()
         rule.onNodeWithText("Cài đặt").performClick()
-        rule.onNodeWithContentDescription("Về Hôm nay").assertExists()
+        // Màn Cài đặt (mở từ menu) không có nút Về Hôm nay, nên nhận ra bằng dòng Âm lượng chuông.
+        rule.onNodeWithText("Âm lượng chuông").assertExists()
         rule.runOnIdle { press.intValue = 1 }
         rule.waitForIdle()
-        rule.onAllNodesWithContentDescription("Về Hôm nay").assertCountEquals(0)
+        rule.onAllNodesWithText("Âm lượng chuông").assertCountEquals(0)
     }
 
     /** Mockup M11: đang sửa chuông dở mà bấm Home thì hỏi Ở lại / Bỏ / Lưu; Bỏ thì về Hôm nay. */
