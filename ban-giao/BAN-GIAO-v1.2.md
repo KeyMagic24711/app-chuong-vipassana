@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 22)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 23)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -18,13 +18,13 @@
 - Bước 8 (Lần 14): Lịch khóa thiền một danh sách, dòng "Khóa đã qua (n)" (M9, M9a). Lần đẩy đầu (`dfcc1da`) không dựng được (lỗi biên dịch ở hộp xóa trong màn sửa lịch), đã sửa ở `13bd4d3`; Kiểm thử xanh cả 2 job.
 - Bản thử `v1.2-thu2` (Lần 15, pre-release) có Bước 6 đến 8, đã có APK.
 - Bước 9 (Lần 19): màn Hướng dẫn sử dụng (lời nguyên văn), Cài đặt › Trợ giúp, công tắc Quản trị "Hiện Hướng dẫn sử dụng ở menu", link "Xem hướng dẫn đầy đủ ›" trong hộp ?, câu bỏ ghim mới. Lần 19 không dựng được test (HelpTest thiếu một dòng), máy ảo xanh; đã sửa ở Lần 20: Kiểm thử xanh cả 2 job (commit `38030c0`, sau 1 lần chạy lại vì Maven 429).
-- Bước 10 (Lần 21, anh duyệt danh sách 15/12 22:25): chế độ màn hình chính, khối Màn hình chính và Ghim trong Quản trị, hộp Chưa lưu thay đổi khi bấm Home (M11), trang Hướng dẫn quản trị có thẻ hãng máy. Lần 21 lỗi 1 test do test viết sai (đã sửa ở Lần 22) và 1 lỗi ngẫu nhiên trên máy ảo; đang chờ Kiểm thử của Lần 22.
+- Bước 10 (Lần 21, anh duyệt danh sách 15/12 22:25): chế độ màn hình chính, khối Màn hình chính và Ghim trong Quản trị, hộp Chưa lưu thay đổi khi bấm Home (M11), trang Hướng dẫn quản trị có thẻ hãng máy. Lần 21 lỗi 1 test do test viết sai (đã sửa ở Lần 22) và 1 lỗi ngẫu nhiên trên máy ảo; Lần 22 test đó vẫn lỗi (mở Cài đặt qua menu không ổn định trong Robolectric), sửa lại ở Lần 23; đang chờ Kiểm thử của Lần 23.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Xem Kiểm thử của Lần 22 (Bước 10). Lỗi thì sửa; lỗi ngẫu nhiên (xem mục Kiểm thử) thì chạy lại job lỗi.
+1. Xem Kiểm thử của Lần 23 (Bước 10). Lỗi thì sửa; lỗi ngẫu nhiên (xem mục Kiểm thử) thì chạy lại job lỗi.
 2. Báo anh Bước 10 xong, đưa anh xem lời ? mới của khối Màn hình chính và Ghim (ghi ở Lần 21). Anh cần cài thử trên máy thật (kế hoạch: "anh cài thử trên máy thật"), nên có thể dựng bản thử `v1.2-thu3` nếu anh muốn (hỏi anh trước).
 3. Bước 11: ảnh cho hướng dẫn (các dòng "Ảnh: …" đang là khung trống), chỉ tiếng Việt, tối đa 8 ảnh, nén nhỏ, lấy từ ScreenshotTest.
 4. Bước 12: dựng APK 1.2, release v1.2 Latest, ghi chú tiếng Việt (hỏi anh trước khi phát hành).
@@ -298,6 +298,14 @@ Anh duyệt danh sách thay đổi lúc 22:25 ngày 15/12 (gửi trong thread ta
 **Sửa:**
 - `HomeModeTest.homePressGoesBackToToday`: test chờ nút "Về Hôm nay" ở màn Cài đặt, nhưng màn mở từ menu có nút ☰ chứ không có nút đó (mã app đúng, test sai). Đổi sang nhận màn Cài đặt bằng dòng "Âm lượng chuông".
 - Kiểm thử Lần 21 trên máy ảo lỗi `UiFlowTest.addBellFromToday` ("performMeasureAndLayout called during measure layout"), cùng kiểu lỗi ngẫu nhiên đã ghi ở mục Kiểm thử; không do mã Bước 10.
+
+**Làm thêm:** không.
+
+## Lần 23, 15/12/2026: sửa lại test bấm Home
+
+**Sửa:**
+- `HomeModeTest.homePressGoesBackToToday`: Lần 22 vẫn lỗi vì bấm menu rồi Cài đặt trong Robolectric không mở được màn Cài đặt (menu chưa mở xong). Đổi sang mở màn Lịch khóa thiền bằng yêu cầu như khi bấm thông báo (`openRequest = "SCHEDULE"`), nhận màn bằng nút "Thêm lịch mới", bấm Home thì nút đó phải mất.
+- Kiểm thử Lần 22 trên máy ảo lỗi `UiFlowTest.longPressDayShowsDayOptions` (hết 5 giây chờ), không liên quan Bước 10 (app chưa là màn hình chính trong test máy ảo); ghi thêm vào danh sách lỗi ngẫu nhiên nếu lặp lại.
 
 **Làm thêm:** không.
 

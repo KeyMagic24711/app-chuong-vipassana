@@ -120,14 +120,12 @@ class HomeModeTest {
     /** Bấm Home (app là màn hình chính) thì về Hôm nay từ bất cứ màn nào. */
     @Test fun homePressGoesBackToToday() {
         val press = mutableIntStateOf(0)
-        rule.setContent { ChuongTheme(1) { AppRoot(false, 1, {}, homePress = press.intValue) } }
-        rule.onNodeWithContentDescription("Mở menu").performClick()
-        rule.onNodeWithText("Cài đặt").performClick()
-        // Màn Cài đặt (mở từ menu) không có nút Về Hôm nay, nên nhận ra bằng dòng Âm lượng chuông.
-        rule.onNodeWithText("Âm lượng chuông").assertExists()
+        // Mở màn Lịch khóa thiền như khi bấm thông báo (không qua menu để test không phụ thuộc hiệu ứng mở menu).
+        rule.setContent { ChuongTheme(1) { AppRoot(false, 1, {}, openRequest = "SCHEDULE", homePress = press.intValue) } }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Thêm lịch mới").fetchSemanticsNodes().isNotEmpty() }
         rule.runOnIdle { press.intValue = 1 }
         rule.waitForIdle()
-        rule.onAllNodesWithText("Âm lượng chuông").assertCountEquals(0)
+        rule.onAllNodesWithText("Thêm lịch mới").assertCountEquals(0)
     }
 
     /** Mockup M11: đang sửa chuông dở mà bấm Home thì hỏi Ở lại / Bỏ / Lưu; Bỏ thì về Hôm nay. */
