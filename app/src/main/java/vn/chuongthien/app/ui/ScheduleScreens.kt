@@ -3,6 +3,7 @@ package vn.chuongthien.app.ui
 import vn.chuongthien.app.data.Undo
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
@@ -54,7 +55,9 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
         infos = Courses.list(ctx)
         defName = Plan.defaultProgram(ctx)?.label.orEmpty()
     }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    // Bản 1.2 Bước 8 (mockup M9, M9a): một danh sách, không còn 2 thẻ Sắp tới / Đã qua.
+    // Khóa đã qua nằm dưới dòng nhỏ "Khóa đã qua (n)" cuối danh sách, bấm để mở hoặc thu gọn.
+    var pastOpen by rememberSaveable { mutableStateOf(false) }
     var changeDay by remember { mutableStateOf<Courses.Info?>(null) }
     var stop by remember { mutableStateOf<Courses.Info?>(null) }
     var delete by remember { mutableStateOf<Courses.Info?>(null) }
@@ -64,78 +67,76 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
         topBar = { TopBar(tr("Lịch khóa thiền", "Course schedule"), openDrawer) },
         floatingActionButton = { GoldFab(tr("Thêm lịch mới", "New course"), onAdd) },
     ) { pad ->
-        Column(Modifier.fillMaxSize().padding(pad)) {
-            Box(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) { Segmented(listOf(tr("Sắp tới", "Upcoming"), tr("Đã qua", "Past")), tab, { tab = it }) }
-            val shown = if (tab == 0) infos.filter { it.state != Courses.DONE } else infos.filter { it.state == Courses.DONE }.reversed()
-            LazyColumn(
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val running = shown.firstOrNull { it.state == Courses.RUNNING }
-                if (running != null) item(key = "run") {
-                    SoftCard(highlight = true) {
-                        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(tr("Đang diễn ra", "Running now"), color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                            Text(running.name, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                            Muted(tr("%s → %s · đang ở %s", "%s → %s · now on %s").format(Courses.dmy(running.first), Courses.dmy(running.last), Lang.dayName(running.dayNow)), size = 13)
-                            // Thanh tiến độ của khóa như mockup #m8: số ngày đã qua trên tổng số ngày.
-                            val total = (running.last - running.first + 1).toFloat().coerceAtLeast(1f)
-                            val done = (Courses.today() - running.first + 1).toFloat().coerceIn(0f, total)
-                            Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(pal.line)) {
-                                Box(Modifier.fillMaxWidth(done / total).fillMaxHeight().background(pal.gold))
-                            }
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                SmallPill(tr("Đổi ngày đang ở", "Change current day"), { changeDay = running })
-                                Box(Modifier.clip(CircleShape).border(1.dp, pal.danger, CircleShape)) {
-                                    SmallPill(tr("Dừng khóa", "Stop course"), { stop = running }, bg = pal.card, fg = pal.danger)
-                                }
+        val past = infos.filter { it.state == Courses.DONE }.reversed()
+        val running = infos.firstOrNull { it.state == Courses.RUNNING }
+        val rest = infos.filter { it.state == Courses.UPCOMING }
+        LazyColumn(
+            Modifier.fillMaxSize().padding(pad),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (running != null) item(key = "run") {
+                SoftCard(highlight = true) {
+                    Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(tr("Đang diễn ra", "Running now"), color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text(running.name, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                        Muted(tr("%s → %s · đang ở %s", "%s → %s · now on %s").format(Courses.dmy(running.first), Courses.dmy(running.last), Lang.dayName(running.dayNow)), size = 13)
+                        // Thanh tiến độ của khóa: số ngày đã qua trên tổng số ngày.
+                        val total = (running.last - running.first + 1).toFloat().coerceAtLeast(1f)
+                        val done = (Courses.today() - running.first + 1).toFloat().coerceIn(0f, total)
+                        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(pal.line)) {
+                            Box(Modifier.fillMaxWidth(done / total).fillMaxHeight().background(pal.gold))
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            SmallPill(tr("Đổi ngày đang ở", "Change current day"), { changeDay = running })
+                            Box(Modifier.clip(CircleShape).border(1.dp, pal.danger, CircleShape)) {
+                                SmallPill(tr("Dừng khóa", "Stop course"), { stop = running }, bg = pal.card, fg = pal.danger)
                             }
                         }
                     }
                 }
-                if (running != null) item(key = "then") {
-                    Muted(
-                        if (defName.isNotEmpty()) tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + defName
-                        else tr("Sau đó: chưa chọn Chế độ mặc định, không chuông nào kêu", "Then: no default mode, no bells ring"),
-                        Modifier.padding(start = 4.dp), size = 13,
-                    )
+            }
+            if (running != null) item(key = "then") {
+                Muted(
+                    if (defName.isNotEmpty()) tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + defName
+                    else tr("Sau đó: chưa chọn Chế độ mặc định, không chuông nào kêu", "Then: no default mode, no bells ring"),
+                    Modifier.padding(start = 4.dp), size = 13,
+                )
+            }
+            if (running == null && rest.isEmpty()) item(key = "empty") {
+                Muted(
+                    tr("Chưa có lịch khóa thiền nào. Bấm Thêm lịch mới để chọn khóa thiền và ngày khai giảng.", "No courses scheduled yet. Tap New course to choose a course and its opening day."),
+                    Modifier.padding(vertical = 24.dp),
+                )
+            }
+            var lastMonth = ""
+            rest.forEach { i ->
+                val d = LocalDate.ofEpochDay(i.first)
+                val month = tr("Tháng %d/%d", "%d/%d").format(d.monthValue, d.year)
+                if (month != lastMonth) {
+                    lastMonth = month
+                    item(key = "m$month") { SectionLabel(month) }
                 }
-                if (tab == 0) item(key = "how") {
-                    Muted(courseAutoNote(), size = 13)
-                }
-                val rest = shown.filter { it.state != Courses.RUNNING }
-                if (shown.isEmpty()) item(key = "empty") {
-                    Muted(
-                        if (tab == 0) tr("Chưa có lịch khóa thiền nào. Bấm Thêm lịch mới để chọn khóa thiền và ngày khai giảng.", "No courses scheduled yet. Tap New course to choose a course and its opening day.")
-                        else tr("Chưa có khóa nào đã qua.", "No past courses yet."),
-                        Modifier.padding(vertical = 24.dp),
-                    )
-                }
-                var lastMonth = ""
-                rest.forEach { i ->
-                    val d = LocalDate.ofEpochDay(i.first)
-                    val month = tr("Tháng %d/%d", "%d/%d").format(d.monthValue, d.year)
-                    if (month != lastMonth) {
-                        lastMonth = month
-                        item(key = "m$month$tab") { SectionLabel(month) }
+                item(key = i.run.id) { CourseRow(i, past = false, onOpen = { onOpen(i.run.id) }, onDelete = { delete = i }) }
+            }
+            if (past.isNotEmpty()) {
+                item(key = "pastToggle") {
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { pastOpen = !pastOpen }
+                            .padding(top = 12.dp, bottom = 4.dp).heightIn(min = 40.dp),
+                        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(tr("Khóa đã qua (%d)", "Past courses (%d)").format(past.size), color = pal.ink2, fontSize = 13.5.sp)
+                        Icon(
+                            Ico.Down, if (pastOpen) tr("Thu gọn", "Collapse") else tr("Mở ra", "Expand"), tint = pal.ink2,
+                            modifier = Modifier.padding(start = 4.dp).size(18.dp).rotate(if (pastOpen) 180f else 0f),
+                        )
                     }
-                    item(key = i.run.id) {
-                        val upcoming = i.state == Courses.UPCOMING
-                        SoftCard(onClick = if (upcoming) ({ onOpen(i.run.id) }) else null) {
-                            Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(i.name, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.5.sp)
-                                    Muted(
-                                        tr("%s → %s · %d ngày", "%s → %s · %d days").format(Courses.dm(i.first), Courses.dm(i.last), i.days) +
-                                            (if (i.run.endedAt > 0) tr(" · đã dừng sớm", " · stopped early") else ""), size = 13,
-                                    )
-                                }
-                                if (upcoming) {
-                                    IconBtn(Ico.Edit, tr("Sửa lịch", "Edit course"), { onOpen(i.run.id) }, size = 18.dp)
-                                    IconBtn(Ico.Trash, tr("Xóa lịch", "Delete course"), { delete = i }, tint = pal.danger, size = 18.dp)
-                                }
-                            }
-                        }
+                }
+                if (pastOpen) {
+                    past.forEach { i -> item(key = "p${i.run.id}") { CourseRow(i, past = true, onOpen = {}, onDelete = { delete = i }) } }
+                    item(key = "pastNote") {
+                        Muted(tr("Khóa đã qua quá 6 tháng tự xóa khỏi lịch.", "Past courses older than 6 months are removed automatically."), size = 12)
                     }
                 }
             }
@@ -153,9 +154,32 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                     scope.launch { deleteRun(ctx, undo, i.run) }
                 }
             },
-        ) { Muted(tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days.")) }
+        ) {
+            Muted(
+                if (i.state == Courses.DONE) tr("Khóa đã qua này sẽ bị xóa khỏi lịch.", "This past course will be removed from the schedule.")
+                else tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days."),
+            )
+        }
     }
     GateDialog(gate)
+}
+
+/** Một dòng khóa trong Lịch khóa thiền: khóa sắp tới có nút Sửa và Xóa; khóa đã qua chữ nhạt, chỉ có nút Xóa (mockup M9a). */
+@Composable
+private fun CourseRow(i: Courses.Info, past: Boolean, onOpen: () -> Unit, onDelete: () -> Unit) {
+    SoftCard(onClick = if (past) null else onOpen) {
+        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(i.name, color = if (past) pal.ink2 else pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.5.sp)
+                Muted(
+                    tr("%s → %s · %d ngày", "%s → %s · %d days").format(Courses.dm(i.first), Courses.dm(i.last), i.days) +
+                        (if (i.run.endedAt > 0) tr(" · đã dừng sớm", " · stopped early") else ""), size = 13,
+                )
+            }
+            if (!past) IconBtn(Ico.Edit, tr("Sửa lịch", "Edit course"), onOpen, size = 18.dp)
+            IconBtn(Ico.Trash, tr("Xóa lịch", "Delete course"), onDelete, tint = pal.danger, size = 18.dp)
+        }
+    }
 }
 
 /** Xóa một lịch khóa (kể cả khóa đang chạy) và cho hoàn tác: khóa chạy tiếp đúng như trước. */
@@ -390,7 +414,12 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
                     }
                 }
             },
-        ) { Muted(tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days.")) }
+        ) {
+            Muted(
+                if (i.state == Courses.DONE) tr("Khóa đã qua này sẽ bị xóa khỏi lịch.", "This past course will be removed from the schedule.")
+                else tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days."),
+            )
+        }
     }
 }
 
@@ -513,9 +542,3 @@ fun StartCourseScreen(onBack: () -> Unit) {
         }
     }
 }
-
-/** Câu giải thích ở Lịch khóa thiền, khớp Plan.of: khóa phủ trọn các ngày của khóa, hết khóa thì từ 0:00 hôm sau về Chế độ mặc định. */
-fun courseAutoNote(): String = tr(
-    "Đến ngày đã xếp, app tự chạy chương trình khóa thiền; hết khóa tự về Chế độ mặc định.",
-    "On the scheduled day, the app runs the course's program, then returns to Default mode when it ends.",
-)
