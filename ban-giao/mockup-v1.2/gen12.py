@@ -46,7 +46,7 @@ other_blk = ('<div class="blk"><div class="blkh">' + ic("gear", 18, "var(--gold)
 bk_blk = ('<div class="blk"><div class="blkh">' + ic("save", 18, "var(--gold)", 2) + '<b>Sao lưu</b></div>'
           + lrow("Các bản tự sao lưu", "42 bản · 3,8 MB trong Download/VipassanaBell", chev())
           + '<p class="xs mut">Không giới hạn số bản vì chỉ lưu khi dữ liệu thay đổi. Mở để xóa bớt bản cũ khi cần.</p></div>')
-guide_link = '<div class="infoc">' + ic("info", 18, "var(--gold)", 2) + '<span>Lối vào: chạm 10 lần dòng Phiên bản ở cuối Cài đặt. Không hỏi mật khẩu.</span><span class="btn tonal xs">Hướng dẫn</span></div>'
+guide_link = '<div class="infoc">' + ic("info", 18, "var(--gold)", 2) + '<span>Lối vào: chạm 10 lần dòng Phiên bản ở cuối Cài đặt. Không hỏi mật khẩu.</span><span class="btn tonal xs">Hướng dẫn quản trị</span></div>'
 qt = top("Quản trị", 'back') + '<div class="body">' + guide_link + pwbox + home_blk + other_blk + bk_blk + '</div>'
 add("M1", "Quản trị", "Thay màn 20. Gom mọi thứ về mật khẩu vào một khối Mật khẩu: ô mật khẩu (sửa thẳng), công tắc Hỏi mật khẩu, danh sách 13 việc cần mật khẩu (bỏ 2 việc Sửa chương trình theo Q6; chương trình nào cần mật khẩu thì bật Bảo vệ bằng mật khẩu ở chính chương trình đó). Thêm khối Màn hình chính và Ghim: thôi dùng làm màn hình chính, mở hộp chọn, mở Cài đặt điện thoại, không có danh sách ứng dụng, không hỏi mật khẩu. Thêm công tắc Hiện Hướng dẫn sử dụng ở menu và dòng tổng dung lượng các bản sao lưu. Vào Quản trị vẫn chỉ bằng 10 lần chạm, không mật khẩu.", qt, tall=2)
 
@@ -58,10 +58,14 @@ cd2 = xpage("Cài đặt", VOLC + xg(xr("shield", "red", "Khắc phục sự c�
 add("M2", "Cài đặt", "Thay màn 19. Bỏ dòng Đổi mật khẩu quản trị (Q1: đổi mật khẩu chỉ trong Quản trị). Nhóm Dữ liệu và bảo mật đổi tên thành Dữ liệu. Thêm nhóm Trợ giúp có mục Hướng dẫn sử dụng, luôn hiện ở đây dù công tắc ở Quản trị tắt.", cd2, tall=True)
 
 # ---------- M3 Trang hướng dẫn ----------
-toc = ['Bắt đầu nhanh', 'Màn Hôm nay', 'Chương trình chuông', 'Chương trình nhiều ngày', 'Lịch khóa thiền', 'Cài đặt mở rộng của chuông', 'Loa và tai nghe', 'Sao lưu và khôi phục', 'Màn hình chính và Ghim màn hình', 'Khi chuông không kêu']
+toc = ['Bắt đầu nhanh', 'Màn Hôm nay', 'Chương trình chuông', 'Chương trình nhiều ngày', 'Lịch khóa thiền', 'Cài đặt mở rộng của chuông', 'Loa và tai nghe', 'Sao lưu và khôi phục', 'Ghim màn hình', 'Khi chuông không kêu']
 g1 = top("Hướng dẫn sử dụng", 'back') + '<div class="body"><div class="inp ph">' + ic("search", 18, "var(--ink-3)", 2) + '<span style="flex:1;margin-left:8px">Tìm trong hướng dẫn</span></div>' + \
     ''.join(f'<div class="card lc"><span class="gn">{i+1}</span><span class="lt"><b>{E(t)}</b></span>{chev()}</div>' for i, t in enumerate(toc)) + '</div>'
-add("M3", "Hướng dẫn sử dụng: mục lục", "Mới. Mở từ Cài đặt › Hướng dẫn sử dụng, từ menu ☰ (khi công tắc ở Quản trị bật) hoặc từ link trong hộp ?. Mỗi mục một màn. Có ô tìm.", g1, tall=True)
+add("M3", "Hướng dẫn sử dụng: mục lục", "Mới. Mở từ Cài đặt › Hướng dẫn sử dụng, từ menu ☰ (khi công tắc ở Quản trị bật) hoặc từ link trong hộp ?. Mỗi mục một màn. Có ô tìm. Không có mục nào của Quản trị (mật khẩu, việc cần mật khẩu, màn hình chính, các công tắc Quản trị); ô tìm cũng không tìm ra các mục đó (anh chốt 15/12).", g1, tall=True)
+toc_qt = ['Vào Quản trị', 'Mật khẩu và Hỏi mật khẩu', 'Việc cần mật khẩu', 'Dùng app làm màn hình chính', 'Màn hình chính hay Ghim màn hình', 'Các công tắc ở menu', 'Kênh phát và loa Bluetooth', 'Các bản tự sao lưu']
+g1q = top("Hướng dẫn quản trị", 'back') + '<div class="body"><div class="inp ph">' + ic("search", 18, "var(--ink-3)", 2) + '<span style="flex:1;margin-left:8px">Tìm trong hướng dẫn quản trị</span></div>' + \
+    ''.join(f'<div class="card lc"><span class="gn">{i+1}</span><span class="lt"><b>{E(t)}</b></span>{chev()}</div>' for i, t in enumerate(toc_qt)) + '</div>'
+add("M3b", "Hướng dẫn quản trị: mục lục", "Mới (anh chốt 15/12). Chỉ mở được từ trong Quản trị: nút Hướng dẫn ở đầu màn Quản trị, và link Xem hướng dẫn đầy đủ trong các hộp ? của Quản trị. Không có ở Cài đặt, menu hay trang Hướng dẫn sử dụng. Cùng kiểu trình bày với M3 (mở đầu, các bước, ví dụ, lưu ý). Ô tìm chỉ tìm trong các mục quản trị.", g1q, tall=True)
 g2 = top("Chương trình nhiều ngày", 'back') + '<div class="body guide">' + \
     '<p>Một chương trình có thể có nhiều ngày, mỗi ngày một bộ chuông riêng. Chế độ mặc định chạy lần lượt Ngày 1, Ngày 2… rồi quay lại Ngày 1.</p>' + \
     '<h4>Các bước</h4><ol><li>Mở Chương trình chuông, chọn một chương trình.</li><li>Bấm <b>Thêm ngày</b> ở cuối danh sách.</li><li>Chạm vào ngày mới để thêm chuông.</li><li>Muốn ghi chú cho ngày, bấm ⋮ ở ngày đó, chọn <b>Thêm nhãn</b>.</li></ol>' + \

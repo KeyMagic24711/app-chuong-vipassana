@@ -52,3 +52,4 @@ File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, l�
 - Bỏ màn M5a và khối chữ "Khóa thiền:" trên màn Tạo chương trình; giải thích nằm trong nút "?" (anh chốt 15/12). Bật Dùng cho khóa thiền thì Bảo vệ bằng mật khẩu tự bật sẵn, tắt được.
 - Mục "Hôm nay là ngày này" ở menu ngày chỉ hiện khi chương trình đang là Chế độ mặc định (anh chốt 15/12).
 - Bỏ M8a. M8: thanh thời gian chuông kết hợp là tổng cả bộ gồm khoảng lặng, không ghi đang ở phần mấy hay khoảng lặng (anh chốt 15/12).
+- Hướng dẫn quản trị tách riêng (anh chốt 15/12): mockup M3b, chỉ mở từ trong Quản trị; Hướng dẫn sử dụng (M3) bỏ các mục quản trị, mục "Màn hình chính và Ghim màn hình" thành "Ghim màn hình". Ghi vào Bước 10 của kế hoạch.
