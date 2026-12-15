@@ -55,6 +55,8 @@ class LogicTest {
 
     @Test fun backupFingerprintChangesOnlyWithData() = runBlocking {
         AppDb.get(ctx).programs().all()
+        // Việc nền lúc mở app (dọn dẹp, lên lịch) có thể ghi dữ liệu: chờ xong rồi mới so dấu.
+        vn.chuongthien.app.alarm.Scheduler.scope.coroutineContext[kotlinx.coroutines.Job]!!.children.forEach { it.join() }
         val a = Backup.fingerprint(ctx)
         assertEquals(a, Backup.fingerprint(ctx))
         val id = ProgramOps.create(ctx, "Thử", isCourse = false)
@@ -82,5 +84,39 @@ class LogicTest {
         Plan.setDefault(ctx, 0)
         assertNull(Plan.defaultProgram(ctx))
         assertEquals(0L, Prefs(ctx).defaultProgramId)
+    }
+
+    /** Bản 1.2: tắt Đánh số thì nhãn thành tên ngày; bật lại thì tên giữ thành nhãn "Ngày 1 · Vipassana" (mockup M6, M7). */
+    @Test fun numberedSwitchKeepsDayNamesAsLabels() = runBlocking {
+        vn.chuongthien.app.Lang.set(ctx, vn.chuongthien.app.Lang.VI)
+        val db = AppDb.get(ctx).programs()
+        val id = ProgramOps.create(ctx, "Ba ngày", isCourse = false)
+        assertTrue(db.get(id)!!.numbered)
+        assertFalse(db.get(id)!!.protect)
+        ProgramOps.insertDay(ctx, db.get(id)!!, 1)
+        ProgramOps.insertDay(ctx, db.get(id)!!, 2)
+        ProgramOps.renameDay(ctx, db.get(id)!!, 0, "Vipassana")
+        var p = db.get(id)!!
+        assertEquals("Ngày 1", p.dayName(0))
+        assertEquals("Ngày 1 · Vipassana", p.fullDayName(0))
+        assertEquals("Ngày 2", p.fullDayName(1))
+        ProgramOps.update(ctx, p.copy(numbered = false))
+        p = db.get(id)!!
+        assertEquals("Vipassana", p.dayName(0))
+        assertEquals("Vipassana", p.fullDayName(0))
+        assertEquals("Ngày 2", p.dayName(1))
+        ProgramOps.update(ctx, p.copy(numbered = true))
+        assertEquals("Ngày 1 · Vipassana", db.get(id)!!.fullDayName(0))
+        // Chế độ mặc định nhiều ngày: tiêu đề Hôm nay kèm tên ngày và nhãn.
+        Plan.setDefault(ctx, id)
+        assertTrue(Plan.defaultDay(ctx, LocalDate.now()).title.startsWith("Ngày 1 · Vipassana · "))
+        Plan.setDefault(ctx, 0)
+    }
+
+    /** Khóa thiền tạo mới tự bật Bảo vệ bằng mật khẩu (Q6, mockup M5). */
+    @Test fun newCourseIsProtectedByDefault() = runBlocking {
+        val db = AppDb.get(ctx).programs()
+        assertTrue(db.get(ProgramOps.create(ctx, "Khóa", isCourse = true))!!.protect)
+        assertFalse(db.get(ProgramOps.create(ctx, "Khóa mở", isCourse = true, protect = false))!!.protect)
     }
 }
