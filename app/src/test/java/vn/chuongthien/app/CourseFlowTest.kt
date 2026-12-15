@@ -44,9 +44,10 @@ class CourseFlowTest {
     }
 
     @Test fun createCourseThenDaysThenBells() {
-        Lang.set(ctx, Lang.VI); Prefs(ctx).locked = emptySet()
+        // Không hỏi mật khẩu: bỏ tích mọi thao tác và tắt "Bật Mật khẩu" (khóa thiền mới tự bật Bảo vệ bằng mật khẩu).
+        Lang.set(ctx, Lang.VI); Prefs(ctx).locked = emptySet(); Prefs(ctx).askPassword = false
         ctx.getSharedPreferences("ui", 0).edit().putBoolean("seenCheck", true).commit()
-        ActivityScenario.launch(MainActivity::class.java).use {
+        try { ActivityScenario.launch(MainActivity::class.java).use {
             waitText("Ngày thường")
             rule.onNodeWithContentDescription("Mở menu").performClick()
             rule.onNodeWithText("Chương trình chuông").performClick()
@@ -87,6 +88,6 @@ class CourseFlowTest {
             rule.onNode(hasText("Chọn") and hasAnyAncestor(isDialog())).performClick()
             rule.onNodeWithText("Lưu").performScrollTo().performClick()
             waitDb { runBlocking { AppDb.get(ctx).runs().all().any { it.name == "Khóa thử ba ngày" } } }
-        }
+        } } finally { Prefs(ctx).askPassword = true }
     }
 }

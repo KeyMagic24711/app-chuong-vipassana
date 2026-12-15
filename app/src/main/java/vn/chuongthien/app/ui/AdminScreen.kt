@@ -240,8 +240,6 @@ private fun actText(a: Act): Pair<String, String?> = when (a) {
         "Chế độ mặc định là chương trình tự kêu mỗi ngày khi không có khóa thiền. Thao tác này gồm đặt, đổi, bỏ chương trình đó và cả mục \"Hôm nay là ngày này\" (đổi ngày đang chạy của chương trình nhiều ngày).",
         "The default mode is the program that rings by itself every day when no course runs. This covers setting, changing or removing that program, and also \"Today is this day\" (changing the current day of a multi-day program).")
     // Bước 6 (Q6) bỏ hai việc này, thay bằng công tắc Bảo vệ bằng mật khẩu của từng chương trình.
-    Act.COURSE_PROGRAM -> tr("Sửa chương trình Khóa thiền", "Edit a course program") to null
-    Act.PROGRAM_EDIT -> tr("Tạo, sửa chương trình thường", "Create or edit regular programs") to null
     Act.PROGRAM_DELETE -> tr("Xóa chương trình", "Delete a program") to tr(
         "Chương trình đang chạy hoặc đã sắp vào lịch khóa thiền thì không xóa được.",
         "A program that is running or already in the course schedule cannot be deleted.")

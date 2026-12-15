@@ -57,13 +57,13 @@ class LogicTest {
         AppDb.get(ctx).programs().all()
         val a = Backup.fingerprint(ctx)
         assertEquals(a, Backup.fingerprint(ctx))
-        val id = ProgramOps.create(ctx, "Thử", isCourse = false, groupSit = false)
+        val id = ProgramOps.create(ctx, "Thử", isCourse = false)
         assertNotEquals(a, Backup.fingerprint(ctx))
         assertTrue(id > 0)
     }
 
     @Test fun defaultProgramCyclesAndKeepsTodayWhenDayInserted() = runBlocking {
-        val id = ProgramOps.create(ctx, "Vòng", isCourse = false, groupSit = false)
+        val id = ProgramOps.create(ctx, "Vòng", isCourse = false)
         var p = AppDb.get(ctx).programs().get(id)!!
         ProgramOps.insertDay(ctx, p, 1)
         p = AppDb.get(ctx).programs().get(id)!!

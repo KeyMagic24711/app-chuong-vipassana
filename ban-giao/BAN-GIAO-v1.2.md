@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 10)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 11)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -11,12 +11,14 @@
 - Khóa đã qua giữ 6 tháng (Lần 4).
 - Bước 3: chữ nút "?" (anh duyệt bảng chữ 15/12; chữ đã nằm trong mã, coi mã là bản chuẩn).
 - Bước 4: Quản trị 3 khối. Bước 5: tự sao lưu không giới hạn.
+- Bản thử `v1.2-thu1` (pre-release): anh cài thử, nói "OK rồi làm tiếp đi".
+- Bước 6a (Lần 11): dữ liệu và migration của 3 công tắc, bỏ 2 quyền Sửa chương trình. Đang chờ Kiểm thử.
 
-**Kiểm thử:** xanh hết trên commit `bd36d6e` (15/12/2026): 269 unit test và test giao diện trên máy ảo. Ghi chú lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2: `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
+**Kiểm thử:** lần xanh gần nhất là commit `bd36d6e`. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2: `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Bản thử `v1.2-thu1` đã có trên Releases (pre-release, commit `3087e48`, Latest vẫn là v1.1a); anh đang cài thử. Ý kiến của anh về bản thử thì sửa trước khi làm tiếp.
-2. Bước 6 đến Bước 12 trong `KE-HOACH-v1.2.md` (Bước 6 là bước lớn nhất: đổi cấu trúc dữ liệu, cần migration).
+1. Bước 6b (giao diện): màn Tạo chương trình 4 công tắc (M5, không dòng giải thích nhỏ vì có "?"), Tùy chọn chương trình (M5b), danh sách ngày có ⋮ và tên "Ngày 2 · Vipassana" (M6, M6a), menu ngày Thêm/Đổi/Xóa nhãn hoặc Đổi tên ngày, "Hôm nay là ngày này" chỉ khi là Chế độ mặc định, Hôm nay hiện tên ngày (M7, M7a, M7b). Lời "?" của 4 công tắc cần anh duyệt.
+2. Bước 7 đến Bước 12 trong `KE-HOACH-v1.2.md`.
 
 **Đang chờ anh:** nút xóa từng bản tự sao lưu (Quản trị › Sao lưu) cần mockup màn danh sách bản sao lưu trước; lời "?" của Tự sao lưu mỗi ngày đã nói tới việc xóa này.
 
@@ -125,3 +127,19 @@ Nguồn chữ: Claude Doc "Bảng chữ nút ? bản 1.2 Vipassana Bell" (anh du
 
 **Làm thêm:** anh chọn dựng bản thử. Chạy workflow "Dựng APK" trên nhánh `ban-1.2` (commit `3087e48`), phiên bản `1.2-thu1`, ô "Bản thử" bật: release `v1.2-thu1` là pre-release, có file `VipassanaBell-1.2-thu1.apk`; Latest vẫn là v1.1a. Ghi chú tiếng Việt liệt kê những gì đã có và chưa có.
 **Không đổi:** mã nguồn.
+
+## Lần 11, 15/12/2026: Bước 6a, dữ liệu 3 công tắc và bỏ 2 quyền Sửa chương trình
+
+**Sửa:**
+- `data/Db.kt`: CSDL lên phiên bản 5 (`migration45`). Chương trình có thêm `protect` (Bảo vệ bằng mật khẩu) và `numbered` (Đánh số ngày tự động, mặc định bật). "Hiện thanh thời gian khi phát" là `showSeek`, dùng lại cột cũ `groupSit` (Thiền chung bản 1.1 đã có thanh tua) nên không phải đổi cột. Không xóa dữ liệu, nhãn ngày giữ nguyên.
+- Bảo vệ lấy đúng như 2 quyền cũ trong danh sách thao tác cần mật khẩu: tích "Sửa chương trình Khóa thiền" thì khóa thiền được bảo vệ, tích "Tạo, sửa chương trình thường" thì chương trình thường được bảo vệ (`Lock.oldProgramLocks`). Máy cài mới: Khoá 10 ngày có sẵn bật bảo vệ.
+- `data/Lock.kt`: bỏ `COURSE_PROGRAM`, `PROGRAM_EDIT` (Q6), còn 13 thao tác. Tên cũ còn lưu trong máy được bỏ qua. Sửa chương trình hỏi mật khẩu khi và chỉ khi chương trình bật bảo vệ (`Lock.askProgram`, `Gate.requireProgram`); tắt "Bật Mật khẩu" hoặc vừa mở khóa thì không hỏi. Tạo và nhân bản chương trình không hỏi mật khẩu.
+- `data/Backup.kt`: file sao lưu phiên bản 5. Nhập file cũ (trước 1.2) thì bảo vệ lấy theo 2 quyền cũ ghi trong file.
+- `Program.dayName`: tắt đánh số thì tên ngày là tên tự đặt (chưa đặt thì vẫn "Ngày 3"). Thêm `fullDayName`: "Ngày 2 · Vipassana".
+- Giao diện mới chỉ sửa đủ để chạy (Tạo chương trình vẫn kiểu cũ), làm đúng mockup ở Bước 6b.
+
+**Test mới:** `MigrationTest.upgradeFromVersion4SetsSwitches` (CSDL bản 1.1a mở được, đúng công tắc, nhãn giữ nguyên), `LockTest.thirteenActsAndProtectAsks`, `LockTest.oldProgramLocksMapToProtect`, `LockUiTest.createProgramNeverAsksPassword`, `protectedProgramAsksPassword`, `unprotectedProgramEditsDirectly`. `CourseFlowTest`, `UiFlowTest` tắt "Bật Mật khẩu" trong lúc tạo khóa thử (khóa thiền mới tự bật bảo vệ).
+
+**Không đổi:** mockup, release, workflow.
+
+**Việc tiếp theo:** chờ Kiểm thử, rồi Bước 6b.

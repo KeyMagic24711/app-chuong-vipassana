@@ -48,6 +48,12 @@ class Gate(private val ctx: Context) {
         if (Lock.ask(p.locked, acts, p.askPassword, Admin.unlocked()) == Lock.Ask.NONE) action() else pending = reason to action
     }
 
+    /** Sửa chương trình [p]: hỏi khi chương trình bật Bảo vệ bằng mật khẩu (bản 1.2, thay 2 quyền Sửa chương trình). */
+    fun requireProgram(p: Program, reason: String, action: () -> Unit) {
+        val s = Prefs(ctx)
+        if (Lock.askProgram(p.protect, s.askPassword, Admin.unlocked()) == Lock.Ask.NONE) action() else pending = reason to action
+    }
+
     fun clear() { pending = null }
 }
 
@@ -162,14 +168,13 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
                         o.takeIf { new == null }
                     }
                 }
-                else -> gate.require(
-                    Act.editProgram(p.isCourse),
-                    if (p.isCourse) tr("Chương trình Khóa thiền cần mật khẩu để sửa.", "Editing a course program needs the admin password.")
-                    else tr("Sửa chuông của chương trình cần mật khẩu quản trị.", "Editing a program's bells needs the admin password."),
-                ) { run(done, deleted) { BellOps.direct(ctx, old, new); old.takeIf { new == null } } }
+                else -> gate.requireProgram(p, programReason()) { run(done, deleted) { BellOps.direct(ctx, old, new); old.takeIf { new == null } } }
             }
         }
     }
+
+    private fun programReason() = tr("Chương trình này bật Bảo vệ bằng mật khẩu, sửa chuông cần mật khẩu quản trị.",
+        "This program is password protected; editing its bells needs the admin password.")
 
     private fun todayReason() = tr("Sửa chuông của hôm nay cần mật khẩu quản trị.", "Changing today's bells needs the admin password.")
 

@@ -184,7 +184,8 @@ class UiFlowTest {
 
     /** Tạo khóa thiền đúng thứ tự: tạo chương trình → thêm ngày → chạm một ngày để thêm chuông → xếp lịch. */
     @Test fun createCourseAddDaysThenBellsThenSchedule() {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).locked = emptySet() }
+        // Không hỏi mật khẩu: bỏ tích mọi thao tác và tắt "Bật Mật khẩu" (khóa thiền mới tự bật Bảo vệ bằng mật khẩu).
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).locked = emptySet(); Prefs(ctx).askPassword = false }
         try {
             launch().use {
                 waitText("Ngày thường")
@@ -231,7 +232,7 @@ class UiFlowTest {
                 rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).runs().all().any { it.name == "Khóa thử ba ngày" } } }
             }
         } finally {
-            InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).locked = vn.chuongthien.app.data.Act.DEFAULTS }
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).locked = vn.chuongthien.app.data.Act.DEFAULTS; Prefs(ctx).askPassword = true }
         }
     }
 

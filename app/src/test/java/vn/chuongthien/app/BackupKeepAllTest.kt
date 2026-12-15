@@ -33,7 +33,7 @@ class BackupKeepAllTest {
         assertEquals(1, Backup.autoList(dir).size)
         // Đổi dữ liệu 8 lần: thêm 8 bản, không bản nào bị xóa (trước đây chỉ giữ 7).
         repeat(8) { i ->
-            ProgramOps.create(ctx, "Sao lưu $i", isCourse = false, groupSit = false)
+            ProgramOps.create(ctx, "Sao lưu $i", isCourse = false)
             t += 2 * hour
             assertNull(Backup.autoInto(ctx, dir, t))
         }
