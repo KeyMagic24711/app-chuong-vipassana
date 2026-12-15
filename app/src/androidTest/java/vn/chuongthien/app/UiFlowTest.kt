@@ -65,7 +65,7 @@ class UiFlowTest {
 
     @Test fun walkEveryMainScreen() {
         launch(showPause = true).use {
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             menu("Lịch khóa thiền"); waitText("Thêm lịch mới")
             menu("Chương trình chuông"); waitText("Khoá 10 ngày")
             rule.onNodeWithText("Khoá 10 ngày").performClick(); waitText("Bắt đầu khóa")
@@ -84,7 +84,7 @@ class UiFlowTest {
     /** Giữ lâu một ngày: bảng Tùy chọn của ngày (như v0.1.19), có Đặt làm ngày bắt đầu khóa và Chèn ngày. */
     @Test fun longPressDayShowsDayOptions() {
         launch().use {
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             menu("Chương trình chuông"); waitText("Khoá 10 ngày")
             rule.onNodeWithText("Khoá 10 ngày").performClick(); waitText("Ngày bắt đầu khóa")
             rule.onAllNodesWithText("Ngày 3", substring = true)[0].performScrollTo().performTouchInput { longClick() }
@@ -98,7 +98,7 @@ class UiFlowTest {
 
     @Test fun switchLanguageBothWays() {
         launch().use {
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             menu("Cài đặt"); waitText("Âm lượng chuông")
             settingsRow("Ngôn ngữ")
             waitText("English")
@@ -127,7 +127,7 @@ class UiFlowTest {
         val today = java.time.LocalDate.now()
         try {
             launch().use {
-                waitText("Ngày thường")
+                waitText("Ngày không có khóa thiền")
                 val todayBefore = runBlocking { Plan.allBellsOn(ctx, today).size }
                 val srcBefore = runBlocking { db.bells().program(Seed.DEFAULT_ID).size }
                 rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
@@ -144,7 +144,7 @@ class UiFlowTest {
 
     @Test fun previewShowsRealRingScreenWithoutTrace() {
         launch().use {
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             val history = runBlocking { AppDb.get(ctx).history().observeRecent().first().size }
             val alarm = ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
@@ -164,19 +164,19 @@ class UiFlowTest {
     /** Lỗi cũ (v0.1.19): chạm Hôm nay hoặc tiêu đề ngày lại tự mở bảng Tạm tắt chuông. */
     @Test fun tappingTodayNeverOpensPause() {
         launch(showPause = true).use { sc ->
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             menu("Tạm tắt chuông"); waitText("Hết hôm nay")
             rule.onNodeWithText("Hủy").performClick()
             rule.waitUntil(5_000) { rule.onAllNodesWithText("Hết hôm nay").fetchSemanticsNodes().isEmpty() }
-            rule.onAllNodesWithText("Ngày thường")[0].performClick()
+            rule.onAllNodesWithText("Ngày không có khóa thiền")[0].performClick()
             menu("Hôm nay")
             menu("Cài đặt"); waitText("Âm lượng chuông")
-            menu("Hôm nay"); waitText("Ngày thường")
-            rule.onAllNodesWithText("Ngày thường")[0].performClick()
+            menu("Hôm nay"); waitText("Ngày không có khóa thiền")
+            rule.onAllNodesWithText("Ngày không có khóa thiền")[0].performClick()
             sc.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             sc.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             rule.waitForIdle()
             rule.onAllNodesWithText("Hết hôm nay").assertCountEquals(0)
         }
@@ -188,7 +188,7 @@ class UiFlowTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).locked = emptySet(); Prefs(ctx).askPassword = false }
         try {
             launch().use {
-                waitText("Ngày thường")
+                waitText("Ngày không có khóa thiền")
                 menu("Chương trình chuông"); waitText("Tạo chương trình")
                 rule.onNodeWithText("Tạo chương trình").performClick()
                 waitText("Tên chương trình")
@@ -239,7 +239,7 @@ class UiFlowTest {
     /** Nghe thử ở màn Nhạc chuông chỉ phát tiếng ngay tại dòng đó (bấm lại để dừng), không mở màn chuông đang kêu. */
     @Test fun previewFromSoundsPlaysInline() {
         launch().use {
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             menu("Cài đặt"); waitText("Âm lượng chuông")
             settingsRow("Nhạc chuông")
             waitText("Có sẵn")
@@ -257,7 +257,7 @@ class UiFlowTest {
 
     @Test fun pauseHiddenByDefault() {
         launch().use {
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             rule.onNodeWithContentDescription("Mở menu").performClick()
             waitText("Lịch khóa thiền")
             rule.onAllNodesWithText("Tạm tắt chuông").assertCountEquals(0)
@@ -266,7 +266,7 @@ class UiFlowTest {
 
     @Test fun typeTimeWithPhoneKeyboardThenSave() {
         launch().use {
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
             waitText("Tên chuông")
             val t = rule.onNodeWithTag("bell-time")
@@ -284,7 +284,7 @@ class UiFlowTest {
 
     @Test fun tapTimeAndLeaveKeepsTime() {
         launch().use {
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
             waitText("Tên chuông")
             val shown = { rule.onNodeWithTag("bell-time").fetchSemanticsNode().config[SemanticsProperties.EditableText].text }
@@ -309,7 +309,7 @@ class UiFlowTest {
 
     @Test fun survivesRotation() {
         launch().use { sc ->
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             menu("Cài đặt"); waitText("Âm lượng chuông")
             rule.onNodeWithText("Loa và tai nghe").performScrollTo().performClick(); waitText("Tắt loa ngoài")
             sc.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }

@@ -78,7 +78,7 @@ g2 = top("Chương trình nhiều ngày", 'back') + '<div class="body guide">' +
     '<p>Một chương trình có thể có nhiều ngày, mỗi ngày một bộ chuông riêng. Chế độ mặc định chạy lần lượt Ngày 1, Ngày 2… rồi quay lại Ngày 1.</p>' + \
     '<h4>Các bước</h4><ol><li>Mở Chương trình chuông, chọn một chương trình.</li><li>Bấm <b>Thêm ngày</b> ở cuối danh sách.</li><li>Chạm vào ngày mới để thêm chuông.</li><li>Muốn ghi chú cho ngày, bấm ⋮ ở ngày đó, chọn <b>Thêm nhãn</b>.</li></ol>' + \
     '<div class="shot"><div class="ph2">Ảnh: danh sách 3 ngày</div></div>' + \
-    '<h4>Ví dụ</h4><p>Chương trình Ngày thường có 3 ngày. Đặt làm Chế độ mặc định hôm Thứ Ba 15/12 thì Thứ Ba là Ngày 1, Thứ Tư là Ngày 2, Thứ Năm là Ngày 3, Thứ Sáu lại là Ngày 1.</p>' + \
+    '<h4>Ví dụ</h4><p>Chương trình Ngày không có khóa thiền có 3 ngày. Đặt làm Chế độ mặc định hôm Thứ Ba 15/12 thì Thứ Ba là Ngày 1, Thứ Tư là Ngày 2, Thứ Năm là Ngày 3, Thứ Sáu lại là Ngày 1.</p>' + \
     '<h4>Lưu ý</h4><ul class="hang"><li>Hôm nay đang chạy sai ngày thì bấm ⋮ ở ngày đúng, chọn <b>Hôm nay là ngày này</b>.</li><li>Thêm hoặc xóa ngày không làm ngày hôm nay nhảy sang ngày khác.</li><li>Khóa thiền bật Đánh số ngày tự động thì đánh số từ Ngày 0 (ngày khai giảng).</li></ul></div>'
 add("M3a", "Hướng dẫn sử dụng: một mục", "Mẫu một mục theo kiểu anh chốt: đoạn mở đầu, các bước đánh số, ảnh minh họa (chỉ tiếng Việt, nén nhỏ, cả bộ tối đa 8 ảnh), ví dụ, lưu ý. Trang hướng dẫn Quản trị dùng cùng màn này.", g2, tall=True)
 
@@ -95,18 +95,18 @@ def tao(name, ph, course, numbered, protect, seek):
         swrow("Bảo vệ bằng mật khẩu", "Sửa chương trình này phải nhập mật khẩu quản trị", protect, q=True) + \
         swrow("Hiện thanh thời gian khi phát", "Khi chuông kêu, có thanh kéo để tua như nghe nhạc", seek, q=True) + \
         '<span class="btn primary full">Tạo</span></div>'
-add("M5", "Tạo chương trình", "Thay màn 15 và 15a. Bỏ 3 loại (thường, Khóa thiền, Thiền chung), thay bằng 4 công tắc cùng kiểu: Dùng cho khóa thiền (giữ riêng, Q5), Đánh số ngày tự động (mặc định bật, Q9), Bảo vệ bằng mật khẩu, Hiện thanh thời gian khi phát. Bỏ khối chữ dài, giải thích nằm trong nút ?. Bật Dùng cho khóa thiền thì Bảo vệ bằng mật khẩu tự bật sẵn, tắt được; Đánh số ngày tự động vẫn tắt được (bật thì đánh số từ Ngày 0). Không có màn riêng cho khóa thiền (anh chốt 15/12).", tao("Ví dụ: Ngày thường", True, False, True, False, False), tall=True)
-tc12 = sheet('<h3>Tùy chọn chương trình</h3><p class="mut sm">Ngày thường</p>' + lrow("Đặt làm Chế độ mặc định", "Chạy lặp mỗi ngày khi không có khóa nào") + lrow("Dùng cho khóa thiền", "Chạy theo Lịch khóa thiền", sw(False)) +
+add("M5", "Tạo chương trình", "Thay màn 15 và 15a. Bỏ 3 loại (thường, Khóa thiền, Thiền chung), thay bằng 4 công tắc cùng kiểu: Dùng cho khóa thiền (giữ riêng, Q5), Đánh số ngày tự động (mặc định bật, Q9), Bảo vệ bằng mật khẩu, Hiện thanh thời gian khi phát. Bỏ khối chữ dài, giải thích nằm trong nút ?. Bật Dùng cho khóa thiền thì Bảo vệ bằng mật khẩu tự bật sẵn, tắt được; Đánh số ngày tự động vẫn tắt được (bật thì đánh số từ Ngày 0). Không có màn riêng cho khóa thiền (anh chốt 15/12).", tao("Ví dụ: Ngày lễ", True, False, True, False, False), tall=True)
+tc12 = sheet('<h3>Tùy chọn chương trình</h3><p class="mut sm">Ngày không có khóa thiền</p>' + lrow("Đặt làm Chế độ mặc định", "Chạy lặp mỗi ngày khi không có khóa nào") + lrow("Dùng cho khóa thiền", "Chạy theo Lịch khóa thiền", sw(False)) +
              lrow("Đánh số ngày tự động", "Bỏ thì tự đặt tên từng ngày; tên cũ giữ lại thành nhãn khi bật lại", sw(True)) + lrow("Bảo vệ bằng mật khẩu", "", sw(False)) + lrow("Hiện thanh thời gian khi phát", "", sw(True)) +
              lrow("Đổi tên chương trình") + lrow("Nhân bản chương trình") + '<div class="lrow"><b class="danger">Xóa chương trình</b></div>')
-add("M5b", "Tùy chọn chương trình", "Thay màn 12. Ô Khóa thiền, Thiền chung cũ thay bằng các công tắc như màn Tạo. Đổi kiểu đặt tên ngày sau khi tạo được (Q10).", top("Ngày thường", 'back', f'<span class="ib">{ic("more")}</span>') + '<div class="body"></div>' + scrim() + tc12, tall=True)
+add("M5b", "Tùy chọn chương trình", "Thay màn 12. Ô Khóa thiền, Thiền chung cũ thay bằng các công tắc như màn Tạo. Đổi kiểu đặt tên ngày sau khi tạo được (Q10).", top("Ngày không có khóa thiền", 'back', f'<span class="ib">{ic("more")}</span>') + '<div class="body"></div>' + scrim() + tc12, tall=True)
 
 # ---------- M6 Chương trình nhiều ngày ----------
 dl = [("Ngày 1", "7 chuông · 04:30 – 21:00", "", True), ("Ngày 2", "7 chuông · 04:30 – 21:00", "Vipassana", False), ("Ngày 3", "5 chuông · 05:00 – 20:00", "Nghỉ", False)]
 def dcard(a, b, lab, today, custom=False):
     name = (lab if custom else a + (f' · {lab}' if lab else ''))
     return f'<div class="card lc"><span class="lt"><b>{E(name)}</b><small>{E(b)}</small></span>{badge("Hôm nay","dark") if today else ""}<span class="ib s">{ic("more",18,"var(--ink-2)")}</span></div>'
-pg = lambda custom: top("Ngày thường", 'back', f'<span class="ib">{ic("more")}</span>') + f'<div class="body"><div class="rowsb"><span class="mut sm">3 ngày, chạy vòng · Chế độ mặc định</span>{badge("Mặc định","dark")}</div>' + \
+pg = lambda custom: top("Ngày không có khóa thiền", 'back', f'<span class="ib">{ic("more")}</span>') + f'<div class="body"><div class="rowsb"><span class="mut sm">3 ngày, chạy vòng · Chế độ mặc định</span>{badge("Mặc định","dark")}</div>' + \
     ''.join(dcard(a, b, (["Sáng sớm", "Vipassana", "Nghỉ"][i] if custom else l), t, custom) for i, (a, b, l, t) in enumerate(dl)) + f'<span class="btn out full">{ic("plus",16,"var(--accent)")} Thêm ngày</span></div>'
 m6 = '<div class="popm" style="top:250px;left:120px"><div>Thêm nhãn</div><div>Hôm nay là ngày này</div><div>Chèn ngày trước</div><div>Chèn ngày sau</div><div>Sao chép chuông sang…</div><div>Xóa ngày</div></div>'
 add("M6", "Chương trình nhiều ngày", "Mới cho chương trình thường: thêm, xóa, chèn ngày như khóa thiền. Đánh số tự động thì tên là Ngày 1, Ngày 2 kèm nhãn (Ngày 2 · Vipassana). Bấm ⋮ ở một ngày: Thêm nhãn (đã có nhãn thì Đổi nhãn, Xóa nhãn), Hôm nay là ngày này (Q15, chỉ hiện khi chương trình đang là Chế độ mặc định), chèn, sao chép, xóa. Chế độ mặc định quay vòng: ngày đặt làm mặc định là Ngày 1.", pg(False) + m6, tall=True)
@@ -117,8 +117,8 @@ add("M6a", "Chương trình tự đặt tên ngày", "Bỏ tích Đánh số ng�
 def today(t1, t2, mark=''):
     h = homehead(t1, t2, arrows=('·' in t1 or 'Ngày' in t2 and 'Ngày cuối' not in t2))
     return h + '<div class="body">' + (mark) + nextcard() + bells(start=0, n=7) + '</div><div class="fabs"><div class="fab round">' + ic("plus", 22, "var(--on-primary)") + '</div></div>'
-add("M7", "Hôm nay: chương trình một ngày", "Thay màn 31. Dòng dưới tên chỉ còn ngày, bỏ chữ Chế độ mặc định (đã làm ở Bước 1). Tên lấy từ chương trình gốc, đổi tên là đổi theo (việc 20).", today("Ngày thường", "Thứ Ba 15/12"))
-add("M7a", "Hôm nay: chương trình nhiều ngày", "Chế độ mặc định nhiều ngày (Q12): tên là tên chương trình, dòng dưới thêm ngày thứ mấy và nhãn: Thứ Ba 15/12 · Ngày 2 · Vipassana. Mũi tên ‹ › xem ngày trước, ngày sau.", today("Ngày thường", "Thứ Ba 15/12 · Ngày 2 · Vipassana"))
+add("M7", "Hôm nay: chương trình một ngày", "Thay màn 31. Dòng dưới tên chỉ còn ngày, bỏ chữ Chế độ mặc định (đã làm ở Bước 1). Tên lấy từ chương trình gốc, đổi tên là đổi theo (việc 20).", today("Ngày không có khóa thiền", "Thứ Ba 15/12"))
+add("M7a", "Hôm nay: chương trình nhiều ngày", "Chế độ mặc định nhiều ngày (Q12): tên là tên chương trình, dòng dưới thêm ngày thứ mấy và nhãn: Thứ Ba 15/12 · Ngày 2 · Vipassana. Mũi tên ‹ › xem ngày trước, ngày sau.", today("Ngày không có khóa thiền", "Thứ Ba 15/12 · Ngày 2 · Vipassana"))
 add("M7b", "Hôm nay: khóa thiền, ngày cuối", "Khóa thiền giữ tên Ngày 3 · Khóa 10 ngày, dòng dưới là ngày thật (Q7). Ngày cuối khóa vẫn hiện Ngày cuối.", today("Ngày 11 · Khóa 10 ngày", "Thứ Sáu 25/12 · Ngày cuối"))
 
 # ---------- M8 Chuông đang kêu, kết hợp ----------
@@ -130,7 +130,7 @@ segbar = ('<div class="rbar"><div class="rtrack"><span class="seg1" style="left:
 add("M8", "Chuông đang kêu: chuông kết hợp", "Giữ màn 21a, chỉ đổi cách tính thanh thời gian: thời gian hiện là tổng cả bộ, gồm các phần và các khoảng lặng (ví dụ 1:12:00). Người dùng coi cả bộ như 1 file âm thanh: dòng nhỏ là tên chuông, không đổi theo phần, không ghi phần mấy hay khoảng lặng. Kéo hay tua tới đâu thì phát đúng chỗ đó; rơi vào khoảng lặng thì không phát gì nhưng thời gian vẫn chạy, hết khoảng lặng thì phát phần sau. Tua chỉ đổi lần kêu này. Tắt Hiện thanh thời gian thì giữ như màn chuông bản 1.1a, số đếm ngược là thời gian còn lại của cả bộ, gồm khoảng lặng (anh chốt 15/12, bỏ M8a).", ringk("♪ Thiền buổi chiều", segbar))
 
 # ---------- M9 Lịch khóa thiền ----------
-run = '<div class="card run"><small class="mut">Đang diễn ra</small><b class="h">Khóa 10 ngày</b><small>10/12/2026 → 21/12/2026 · đang ở Ngày 5</small><div class="prog"><span style="width:45%"></span></div><div class="brow"><span class="btn primary sm">Đổi ngày đang ở</span><span class="btn dout sm">Dừng khóa</span></div></div><div class="after">Sau đó: Chế độ mặc định · Ngày thường</div>'
+run = '<div class="card run"><small class="mut">Đang diễn ra</small><b class="h">Khóa 10 ngày</b><small>10/12/2026 → 21/12/2026 · đang ở Ngày 5</small><div class="prog"><span style="width:45%"></span></div><div class="brow"><span class="btn primary sm">Đổi ngày đang ở</span><span class="btn dout sm">Dừng khóa</span></div></div><div class="after">Sau đó: Chế độ mặc định · Ngày không có khóa thiền</div>'
 act = f'<span class="acts">{ic("edit",18,"var(--accent)",2)}{ic("trash",18,"var(--danger)",2)}</span>'
 up = sec("Tháng 1/2027") + lrow("Khóa 3 ngày", "08/01 → 11/01 · 4 ngày", act) + lrow("Khóa 10 ngày", "20/01 → 31/01 · 12 ngày", act)
 past_c = '<div class="pastl">Khóa đã qua (3) ' + ic("down", 16, "var(--ink-2)", 2) + '</div>'
@@ -145,7 +145,7 @@ add("M9a", "Lịch khóa thiền: mở Khóa đã qua", "Bấm dòng Khóa đã 
 mi10 = [('bell', 'Hôm nay', True), ('pause', 'Tạm tắt chuông', False), ('cal', 'Lịch khóa thiền', False), ('list', 'Chương trình chuông', False), None, ('gear', 'Cài đặt', False), ('info', 'Hướng dẫn sử dụng', False)]
 mi = ''.join('<div class="dv"></div>' if x is None else f'<div class="mi{" on" if x[2] else ""}">{ic(x[0],20,"var(--title)" if x[2] else "var(--ink-2)",2)}<span>{x[1]}</span></div>' for x in mi10)
 DSET = dset("Ngôn ngữ", '<span class="on">Tiếng Việt</span><span>English</span>', "Giao diện", '<span class="on">Theo máy</span><span>Sáng</span><span>Tối</span>')
-add("M10", "Menu ☰ có Hướng dẫn sử dụng", "Thay màn 2. Khi Quản trị bật Hiện Hướng dẫn sử dụng ở menu thì có mục Hướng dẫn sử dụng dưới Cài đặt. Ngôn ngữ chỉ Tiếng Việt và English (như bản 1.1a).", today("Ngày thường", "Thứ Ba 15/12") + scrim() + f'<div class="drawer"><div class="dh"><div class="wheel"></div><b>Vipassana Bell</b></div>{mi}{DSET}</div>')
+add("M10", "Menu ☰ có Hướng dẫn sử dụng", "Thay màn 2. Khi Quản trị bật Hiện Hướng dẫn sử dụng ở menu thì có mục Hướng dẫn sử dụng dưới Cài đặt. Ngôn ngữ chỉ Tiếng Việt và English (như bản 1.1a).", today("Ngày không có khóa thiền", "Thứ Ba 15/12") + scrim() + f'<div class="drawer"><div class="dh"><div class="wheel"></div><b>Vipassana Bell</b></div>{mi}{DSET}</div>')
 
 # ---------- M11 Chưa lưu thay đổi ----------
 m11 = editbell("Sửa chuông", "09:30", "Thiền tự do", False) + scrim() + dialog('<h3>Chưa lưu thay đổi</h3><p class="mut sm">Bạn vừa bấm nút Home. Lưu thay đổi của chuông 09:30 Thiền tự do trước khi về Hôm nay?</p><div class="brow3"><span class="btn ghost">Ở lại</span><span class="btn ghost danger-t">Bỏ</span><span class="btn primary">Lưu</span></div>')

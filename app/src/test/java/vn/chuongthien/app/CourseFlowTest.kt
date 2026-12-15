@@ -48,7 +48,7 @@ class CourseFlowTest {
         Lang.set(ctx, Lang.VI); Prefs(ctx).locked = emptySet(); Prefs(ctx).askPassword = false
         ctx.getSharedPreferences("ui", 0).edit().putBoolean("seenCheck", true).commit()
         try { ActivityScenario.launch(MainActivity::class.java).use {
-            waitText("Ngày thường")
+            waitText("Ngày không có khóa thiền")
             rule.onNodeWithContentDescription("Mở menu").performClick()
             rule.onNodeWithText("Chương trình chuông").performClick()
             waitText("Tạo chương trình")

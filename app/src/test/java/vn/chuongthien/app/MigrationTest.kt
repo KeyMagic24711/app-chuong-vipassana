@@ -42,7 +42,7 @@ class MigrationTest {
             .addMigrations(*AppDb.migrations(ctx))
             .allowMainThreadQueries().build()
         val programs = db.programs().all()
-        assertEquals(setOf("Ngày thường", "Khoá 10 ngày"), programs.map { it.name }.toSet())
+        assertEquals(setOf("Ngày không có khóa thiền", "Khoá 10 ngày"), programs.map { it.name }.toSet())
         assertEquals(0, programs.first { it.isCourse }.startIndex)
         assertEquals(2, db.bells().all().size)
         assertEquals(20000L, db.runs().all().single().startDay)

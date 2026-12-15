@@ -712,7 +712,7 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
         Text(tr("Tên chương trình", "Program name"), Modifier.padding(start = 2.dp, top = 4.dp), color = pal.ink2, fontSize = 12.5.sp)
         OutlinedTextField(
             value = name, onValueChange = { name = it; nameError = false },
-            placeholder = { Text(tr("Ví dụ: Ngày thường", "e.g. Regular day")) }, shape = RoundedCornerShape(12.dp),
+            placeholder = { Text(tr("Ví dụ: Ngày lễ", "e.g. Holiday")) }, shape = RoundedCornerShape(12.dp),
             isError = nameError, supportingText = { if (nameError) Text(tr("Cần nhập tên chương trình", "Enter a name")) },
             singleLine = true, modifier = Modifier.fillMaxWidth(),
         )

@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 26)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 27)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -21,13 +21,15 @@
 - Bước 10 (Lần 21, anh duyệt danh sách 15/12 22:25): chế độ màn hình chính, khối Màn hình chính và Ghim trong Quản trị, hộp Chưa lưu thay đổi khi bấm Home (M11), trang Hướng dẫn quản trị có thẻ hãng máy. Lần 21 lỗi 1 test do test viết sai (đã sửa ở Lần 22) và 1 lỗi ngẫu nhiên trên máy ảo; Lần 22 test đó vẫn lỗi (mở Cài đặt qua menu không ổn định trong Robolectric), sửa lại ở Lần 23: Kiểm thử xanh cả 2 job (commit `6eb92c5`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `previewShowsRealRingScreenWithoutTrace` trên máy ảo).
 - Bản thử `v1.2-thu3` (pre-release, từ `6eb92c5`, có Bước 10, chưa có ảnh hướng dẫn): anh bảo dựng 15/12 23:18, đã có APK. Đang chờ anh cài thử chế độ màn hình chính trên máy thật.
 - Bước 11 (Lần 24): ảnh minh họa cho Hướng dẫn sử dụng. Lần 24 không dựng được test (dùng java.awt, test Android không có); sửa ở Lần 25: Kiểm thử xanh cả 2 job (commit `2bdfcf3`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `createCourseAddDaysThenBellsThenSchedule` trên máy ảo). Bước chụp ra đủ 7 ảnh, tổng khoảng 400 KB (30 đến 80 KB mỗi ảnh).
+- Đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (Lần 27, anh yêu cầu 16/12 02:53): CSDL 6 có migration chỉ đổi tên, file sao lưu cũ nhập vào cũng đổi. Chờ Kiểm thử.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Nghe anh báo kết quả cài thử `v1.2-thu3` (chế độ màn hình chính). Anh báo lỗi thì sửa trước (mỗi lỗi một test).
-2. Bước 12, chỉ khi anh đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
+1. Kiểm thử Lần 27 xanh, rồi hỏi anh và dựng bản thử `v1.2-thu4` (pre-release, `ban_thu=true`). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử (thu4, thu5…), không phải bản chốt.
+2. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
+3. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
 
 **Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
 
@@ -330,3 +332,24 @@ Anh duyệt danh sách thay đổi lúc 22:25 ngày 15/12 (gửi trong thread ta
 - Bước 11 xong: Kiểm thử xanh ở Lần 25.
 - Ghi chú phát hành v1.2 dự kiến (chưa dùng, hỏi anh trước):
   "Vipassana Bell 1.2\n\n- Quản trị gọn 3 khối; mở bằng chạm 10 lần dòng Phiên bản, không cần mật khẩu.\n- Có thể dùng app làm màn hình chính: bấm Home ở đâu cũng về Hôm nay.\n- Trang Hướng dẫn sử dụng có ảnh minh họa, và Hướng dẫn quản trị theo hãng máy.\n- Tạo chương trình có 4 công tắc; chuông kết hợp tính cả bộ như một bài.\n- Lịch khóa thiền một danh sách; khóa đã qua tự xóa sau 6 tháng.\n- Tự sao lưu không giới hạn.\n\nCài đè lên bản cũ, dữ liệu giữ nguyên."
+
+## Lần 27, 16/12/2026: đổi tên chương trình mặc định thành "Ngày không có khóa thiền"
+
+AI mới tiếp quản (anh gửi câu lệnh tiếp quản 16/12 02:50). Đã kiểm tra: mã và CI khớp ghi chép Lần 26, Kiểm thử của `8c52a42` xanh. Anh chưa cài thử `v1.2-thu3`.
+
+Anh yêu cầu (16/12 02:53): đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (ở trung tâm, những ngày không có khóa không gọi là "ngày thường"); bản dựng tiếp theo là bản thử `v1.2-thu4`, anh soát xong các bản thử mới phát hành v1.2.
+
+**Sửa:**
+- `data/Seed.kt`: `DEFAULT_NAME` và `NO_COURSE_NAME` là "Ngày không có khóa thiền"; thêm `OLD_DEFAULT_NAME` = "Ngày thường". Tiếng Anh hiện "Between courses" (`Program.label`).
+- `data/Db.kt`: CSDL lên phiên bản 6, `MIGRATION_5_6` chỉ đổi tên mọi chương trình tên đúng "Ngày thường" (kể cả bản sao hôm nay) thành tên mới (`AppDb.renameOldDefault`). Không đổi cột, không xóa dữ liệu, chuông giữ nguyên. Máy cài từ bản cũ hơn (CSDL 1 đến 4) đi qua đủ các bước nên cũng ra tên mới.
+- `data/Backup.kt`: file sao lưu phiên bản 6. Nhập file cũ hơn (đến bản thử thu3) thì đổi tên như khi cài đè.
+- Ô tên ở Tạo chương trình: gợi ý "Ví dụ: Ngày lễ" thay cho "Ví dụ: Ngày thường".
+- Lời Hướng dẫn sử dụng (`ban-giao/huong-dan/huong-dan-su-dung-v1.2.md` và bản chép trong assets): 2 ví dụ ở mục 3 và mục 5 đổi "Ngày thường" thành "Ngày không có khóa thiền", còn lại giữ nguyên văn.
+- Mockup `ban-giao/mockup-v1.2/` (index.html, gen12.py): đổi tên trong hình cho khớp app, không đổi bố cục.
+- Test cũ dùng tên "Ngày thường" (`MigrationTest`, `CourseFlowTest`, `PreviewTest`, `ScreenshotTest`, `UiFlowTest` máy ảo) đổi sang tên mới.
+
+**Test mới:** `DefaultNameTest` (cài mới ra tên mới, tiếng Anh "Between courses"; CSDL 5 cài đè thì đổi tên mà chuông và chương trình khác giữ nguyên; nhập file sao lưu cũ thì đổi tên).
+
+**Không đổi:** bố cục màn hình, release, workflow. Hai file trích chữ `ban-giao/huong-dan/*.txt` là bản chụp lúc `b7f4990`, không sửa.
+
+**Lưu ý:** tên mới dài hơn; ở Hôm nay tiêu đề một dòng, chữ cỡ lớn trên máy màn hẹp có thể bị cắt "…". Anh xem trên máy thật khi cài thu4.

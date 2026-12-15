@@ -80,6 +80,6 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
     }
     @Test fun ringPreview() = shot("18-phat-thu") {
         RingContent(RingService.RingState(title = "Thức dậy", at = System.currentTimeMillis(), output = "Loa điện thoại", preview = true,
-            plan = "Ngày thường", track = "9 tiếng chuông", startedAt = System.currentTimeMillis()), n)
+            plan = "Ngày không có khóa thiền", track = "9 tiếng chuông", startedAt = System.currentTimeMillis()), n)
     }
 }
