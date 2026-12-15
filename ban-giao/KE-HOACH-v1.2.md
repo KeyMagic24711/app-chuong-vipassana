@@ -45,7 +45,7 @@ Mọi quy tắc dưới đây là lời anh Việt, áp dụng cho mọi bước
 | Nút "?" | Thêm ở 3 chỗ: giới thiệu Chương trình chuông, dòng sao lưu tự động, giới thiệu Ghim màn hình |
 | Ghi chú phát hành | Workflow nhận ghi chú tiếng Việt và cờ bản thử (pre-release) |
 | Tên 2 công tắc thay cho 3 loại chương trình | "Bảo vệ bằng mật khẩu" và "Hiện thanh thời gian khi phát" |
-| Đặt tên ngày | Ô tích khi tạo chương trình: đánh số tự động (Ngày 1, 2, 3, chỉ "Thêm nhãn") hoặc tự đặt tên ("Đổi tên ngày"). Khóa thiền luôn đánh số từ Ngày 0, chỉ thêm nhãn |
+| Đặt tên ngày | Công tắc khi tạo chương trình: đánh số tự động (Ngày 1, 2, 3, chỉ "Thêm nhãn") hoặc tự đặt tên ("Đổi tên ngày"). Khóa thiền cũng bật tắt được (anh chốt 15/12): bật thì đánh số từ Ngày 0 (ngày khai giảng), tắt thì tự đặt tên |
 | Chuông kết hợp | Thanh thời gian, thanh tua và đếm ngược tính cả bộ, gồm khoảng lặng. Tua vào khoảng lặng thì chờ đến phần sau. Tua chỉ ảnh hưởng lần kêu hiện tại |
 | Trang Hôm nay | Dòng dưới tên chỉ hiện ngày, bỏ tên chế độ. Giữ chữ "Ngày cuối" |
 | Lịch khóa thiền | Bỏ 2 thẻ Sắp tới / Đã qua. Khóa đã qua thành 1 dòng nhỏ cuối lịch "Khóa đã qua (3) ▾", bấm mới xổ ra, ẩn khi không có |
@@ -147,8 +147,8 @@ Làm đúng thứ tự. Bước 1 và bước 2 chạy song song được. Từ 
 
 1. **Dữ liệu (`data/Db.kt`):** thêm cột cho Program: `protect` (Bảo vệ bằng mật khẩu), `showSeek` (Hiện thanh thời gian khi phát), `numbered` (đánh số ngày tự động). Tăng phiên bản DB, viết migration: chương trình thiền chung (`groupSit`) thì `showSeek = true`; khóa thiền (`isCourse`) thì `protect = true`; mọi chương trình cũ `numbered = true`, tên ngày tự đặt cũ thành nhãn. Không xóa dữ liệu.
 2. **Quyền khóa (`data/Lock.kt`):** bỏ 2 quyền `PROGRAM_EDIT` và `COURSE_PROGRAM` (theo Q6). Sửa chương trình hỏi mật khẩu khi và chỉ khi `protect = true`.
-3. **Tạo chương trình (`ui/ProgramScreens.kt`, CreateProgramScreen):** thay 3 loại bằng 2 công tắc; giữ ô "Dùng cho khóa thiền" riêng (Q5); thêm ô "Đánh số ngày tự động" (Q9).
-4. **Nhiều ngày:** chương trình thường và thiền chung thêm, xóa, sắp xếp ngày như khóa thiền. Menu ngày (gần dòng 625): Thêm nhãn / Đổi nhãn / Xóa nhãn khi đánh số, hiện "Ngày 3 · Vipassana"; "Đổi tên ngày" khi tự đặt tên. Khóa thiền luôn đánh số từ Ngày 0.
+3. **Tạo chương trình (`ui/ProgramScreens.kt`, CreateProgramScreen):** thay 3 loại bằng 4 công tắc cùng kiểu (anh chốt 15/12): "Dùng cho khóa thiền" (giữ riêng, Q5), "Đánh số ngày tự động" (Q9, hiện cả khi là khóa thiền), "Bảo vệ bằng mật khẩu", "Hiện thanh thời gian khi phát".
+4. **Nhiều ngày:** chương trình thường và thiền chung thêm, xóa, sắp xếp ngày như khóa thiền. Menu ngày (gần dòng 625): Thêm nhãn / Đổi nhãn / Xóa nhãn khi đánh số, hiện "Ngày 3 · Vipassana"; "Đổi tên ngày" khi tự đặt tên. Khóa thiền cũng tắt được đánh số (anh chốt 15/12): bật thì từ Ngày 0, tắt thì tự đặt tên; ngày khai giảng vẫn giữ (dấu "Bắt đầu khóa").
 5. **Chế độ mặc định quay vòng (`data/Plan.kt`):** `Plan.defaultDay` đã có `cycleIndex`; kiểm tra đúng với chương trình thường nhiều ngày. Thêm, xóa ngày thì ngày hôm nay không nhảy.
 6. **Hôm nay:** hiện tên ngày của chương trình nhiều ngày; khóa thiền hiện ngày thật kèm số ngày (Q7).
 
