@@ -17,6 +17,14 @@ on:
         description: "Tên phiên bản (vd 1.0). Để trống: 1.0.<số lần dựng>"
         type: string
         default: ""
+      ghi_chu:
+        description: "Ghi chú phát hành (tiếng Việt). Xuống dòng: gõ \\n. Để trống: ghi số commit"
+        type: string
+        default: ""
+      ban_thu:
+        description: "Bản thử (pre-release, không đặt Latest)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -87,8 +95,17 @@ jobs:
         if: ${{ !inputs.chi_kiem_tra_khoa && !inputs.khong_phat_hanh }}
         env:
           GH_TOKEN: ${{ github.token }}
+          GHI_CHU: ${{ inputs.ghi_chu }}
+          BAN_THU: ${{ inputs.ban_thu }}
         run: |
+          # Ghi chú đi qua biến môi trường, không ghép thẳng vào lệnh; "\n" gõ trong ô thành xuống dòng
+          if [ -n "$GHI_CHU" ]; then
+            printf '%s\n' "$GHI_CHU" | sed 's/\\n/\n/g' > "$RUNNER_TEMP/ghi-chu.md"
+          else
+            echo "Bản dựng tự động từ commit ${GITHUB_SHA::7}." > "$RUNNER_TEMP/ghi-chu.md"
+          fi
+          if [ "$BAN_THU" = "true" ]; then LOAI="--prerelease --latest=false"; else LOAI="--latest"; fi
           gh release create "v${{ steps.name.outputs.version }}" "${{ steps.name.outputs.file }}" \
             --target "$GITHUB_SHA" \
             --title "Vipassana Bell ${{ steps.name.outputs.version }}" \
-            --notes "Bản dựng tự động từ commit ${GITHUB_SHA::7}."
+            --notes-file "$RUNNER_TEMP/ghi-chu.md" $LOAI

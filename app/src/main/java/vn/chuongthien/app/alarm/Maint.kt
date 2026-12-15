@@ -203,7 +203,7 @@ object Maint {
             else -> {
                 val rest = plan.rest ?: return
                 if (rest.none) tr("Chưa chọn Chế độ mặc định nên không còn chuông nào kêu.", "No default mode is chosen, so no more bells will ring.")
-                else tr("Chuông đã về Chế độ mặc định: ", "The bells are back to the default mode: ") + rest.program.label + "." + nextText
+                else tr("Chuông đã về Chế độ mặc định: ", "The bells are back to the default mode: ") + rest.label + "." + nextText
             }
         }
         notify(ctx, App.NOTIF_END, tr("${Courses.runLabel(run.name)} đã kết thúc", "${Courses.runLabel(run.name)} has ended"), text)
