@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -23,12 +24,7 @@ import vn.chuongthien.app.data.Part
 import vn.chuongthien.app.data.Ringtone
 import vn.chuongthien.app.data.Timeline
 import vn.chuongthien.app.ui.*
-import java.awt.RenderingHints
-import java.awt.image.BufferedImage
 import java.io.File
-import javax.imageio.IIOImage
-import javax.imageio.ImageIO
-import javax.imageio.ImageWriteParam
 
 /**
  * Bản 1.2, Bước 11: chụp ảnh minh họa cho Hướng dẫn sử dụng (tiếng Việt, giao diện sáng, tối đa 8 ảnh, nén JPEG nhỏ).
@@ -52,31 +48,24 @@ class GuideShotsTest {
         repeat(4) { rule.waitForIdle(); Thread.sleep(150) }
         val png = File("build/guide-shots-raw/${asset.substringAfter('/').substringBefore('.')}.png")
         png.parentFile?.mkdirs()
-        rule.onRoot().captureRoboImage(png.path)
+        rule.onRoot().captureRoboImage(png.path, roborazziOptions = RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5)))
         val file = File(out, asset.substringAfter('/'))
         toJpeg(png, file)
         assertTrue(file.path, file.length() in 1..150_000)
     }
 
-    /** Thu nhỏ còn 540 điểm ảnh bề ngang (nửa màn 1080) và nén JPEG chất lượng 0.75. */
+    /**
+     * Roborazzi đã thu ảnh còn một nửa (540 điểm ảnh ngang); ở đây nén sang JPEG chất lượng 75.
+     * Robolectric không nén được thì giữ PNG (app vẫn đọc được vì BitmapFactory nhận theo nội dung file).
+     */
     private fun toJpeg(png: File, jpg: File) {
-        System.setProperty("java.awt.headless", "true")
-        val src = ImageIO.read(png)
-        val w = 540
-        val h = src.height * w / src.width
-        val dst = BufferedImage(w, h, BufferedImage.TYPE_INT_RGB)
-        dst.createGraphics().apply {
-            setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
-            setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
-            setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-            drawImage(src, 0, 0, w, h, null)
-            dispose()
-        }
         jpg.parentFile?.mkdirs()
-        val writer = ImageIO.getImageWritersByFormatName("jpg").next()
-        val param = writer.defaultWriteParam.apply { compressionMode = ImageWriteParam.MODE_EXPLICIT; compressionQuality = 0.75f }
-        ImageIO.createImageOutputStream(jpg).use { s -> writer.output = s; writer.write(null, IIOImage(dst, null, null), param) }
-        writer.dispose()
+        val bmp = android.graphics.BitmapFactory.decodeFile(png.path)
+        val ok = bmp != null && runCatching {
+            jpg.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 75, it) }
+        }.getOrDefault(false) && jpg.length() > 0
+        if (!ok) png.copyTo(jpg, overwrite = true)
+        println("Ảnh hướng dẫn: ${jpg.name} ${jpg.length() / 1024} KB" + if (ok) "" else " (PNG)")
     }
 
     private fun asset(caption: String) = Guide.IMAGES.getValue(caption)
