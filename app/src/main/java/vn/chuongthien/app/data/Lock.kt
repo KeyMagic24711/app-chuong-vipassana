@@ -1,7 +1,7 @@
 package vn.chuongthien.app.data
 
 /**
- * Các việc có thể đặt "cần mật khẩu quản trị" (Quản trị › Việc cần mật khẩu).
+ * Các việc có thể đặt "cần mật khẩu quản trị" (Quản trị › Danh sách thao tác cần mật khẩu).
  * [group]: 0 Hôm nay, 1 Lịch khóa thiền, 2 Chương trình chuông, 3 Nhạc chuông, 4 Cài đặt và dữ liệu.
  * [onByDefault]: việc xóa, việc đổi khóa thiền và việc đổi lịch gốc được tích sẵn.
  */
@@ -33,7 +33,7 @@ object Lock {
     fun initial(oldQuickEdit: Boolean): Set<Act> = if (oldQuickEdit) emptySet() else Act.DEFAULTS
 
     /**
-     * Việc nào trong [acts] được tích thì phải hỏi. Tắt "Hỏi mật khẩu quản trị" thì việc nào cũng làm luôn, không hỏi gì.
+     * Việc nào trong [acts] được tích thì phải hỏi. Tắt "Bật Mật khẩu" thì việc nào cũng làm luôn, không hỏi gì.
      * Vừa nhập đúng mật khẩu (trong 10 phút, [unlocked]) thì không hỏi lại.
      */
     fun ask(locked: Set<Act>, acts: Collection<Act>, askPassword: Boolean, unlocked: Boolean): Ask = when {

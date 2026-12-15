@@ -383,7 +383,7 @@ internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOp
         }
     }
     if (help) AppDialog(tr("Sửa chuông ở Hôm nay", "Editing bells on Today"), { help = false }, confirm = tr("Đã hiểu", "OK"), onConfirm = { help = false }, dismiss = null) {
-        Muted(todayHelp())
+        HelpText(todayHelp())
     }
     if (askSync && src != null) {
         val day = src.dayName(main.day)
@@ -423,8 +423,8 @@ internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOp
     }
 }
 
-/** Giải thích cách sửa chuông ở Hôm nay (dùng ở menu ⋮ và ở Quản trị). */
+/** Giải thích cách sửa chuông ở Hôm nay (menu ⋮). Dòng "- " là gạch đầu dòng, xem [HelpText]. */
 fun todayHelp() = tr(
-    "Thêm, sửa, tắt hay xóa chuông ở màn Hôm nay chỉ đổi hôm nay, không hỏi gì thêm, lịch gốc giữ nguyên. Khi đang có khóa thiền, thay đổi nằm trong bản riêng của khóa đó; khi chạy Chế độ mặc định, thay đổi chỉ dùng trong ngày, qua 0 giờ thì ngày mai chạy lại theo lịch gốc. Hôm nay khác lịch gốc thì dưới tiêu đề có dòng \"Đã sửa riêng hôm nay\". Muốn giữ lâu dài thì bấm ⋮ › Cập nhật ngày này vào lịch gốc: cả ngày hôm nay (mọi chuông) được chép đè lên ngày đó của lịch gốc. Muốn bỏ thay đổi thì bấm ⋮ › Khôi phục ngày này theo lịch gốc. Hai việc này đều được ghi vào Lịch sử. Nếu lịch gốc đã bị xóa hoặc không còn ngày này thì không cập nhật được.",
-    "Adding, editing, switching off or deleting bells on Today changes today only, with no extra questions; the original program stays the same. During a course the changes live in that course's own copy; in the default mode they apply to today only and tomorrow follows the original again. When today differs from the original, \"Changed for today\" shows under the title. To keep the changes, tap ⋮ › Save this day to the original program: the whole of today (all bells) replaces that day of the original. To drop them, tap ⋮ › Restore this day from the original program. Both are written to History. If the original program was deleted or no longer has this day, it cannot be updated.",
+    "Thêm, sửa, tắt, xóa chuông ở màn Hôm nay chỉ đổi hôm nay. Lịch gốc giữ nguyên.\n- Đang có khóa thiền: thay đổi nằm trong bản riêng của khóa đó.\n- Đang chạy Chế độ mặc định: qua 0 giờ, ngày mai chạy lại theo lịch gốc.\nHôm nay khác lịch gốc thì dưới tiêu đề hiện \"Đã sửa riêng hôm nay\".\n- Giữ lâu dài: ⋮ › Cập nhật ngày này vào lịch gốc.\n- Bỏ thay đổi: ⋮ › Khôi phục ngày này theo lịch gốc.\nCả hai việc đều ghi vào Lịch sử. Lịch gốc đã bị xóa hoặc không còn ngày này thì không cập nhật được.",
+    "Adding, editing, switching off or deleting bells on Today changes today only. The original program stays the same.\n- During a course: the changes live in that course's own copy.\n- In the default mode: after midnight, tomorrow follows the original program again.\nWhen today differs from the original, \"Changed for today\" shows under the title.\n- To keep them: ⋮ › Save this day to the original program.\n- To drop them: ⋮ › Restore this day from the original program.\nBoth are written to History. If the original program was deleted or no longer has this day, it cannot be updated.",
 )

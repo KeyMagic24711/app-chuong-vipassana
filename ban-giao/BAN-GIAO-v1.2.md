@@ -67,3 +67,21 @@ File này ghi lại từng lần đẩy lên GitHub cho bản 1.2: sửa gì, l�
 - Lời giải thích trong nút "?" giữ nguyên chữ cũ; sẽ đổi theo bảng chữ ở Bước 3 khi anh duyệt.
 - Chưa làm (để bước sau): "Hiện Hướng dẫn sử dụng ở menu" (Bước 9), khối Màn hình chính và Ghim (Bước 10), danh sách việc 15 thành 13 (Bước 6).
 **Test mới:** `LockUiTest.adminHasThreeBlocksAndSettingsHasNoChangePassword`. Sửa `LockUiTest`, `LockTest` theo tên mới.
+
+## Lần 7, 15/12/2026: Bước 3, chữ nút "?" theo bảng anh duyệt, chưa chạy Kiểm thử
+
+Nguồn chữ: Claude Doc "Bảng chữ nút ? bản 1.2 Vipassana Bell" (anh duyệt 15/12). Chữ tiếng Anh dịch theo bản tiếng Việt.
+
+**Sửa gì:**
+- `ui/Kit.kt`: thêm `HelpText`: hộp "?" tách đoạn theo dòng, dòng bắt đầu "- " thành gạch đầu dòng có dấu chấm tròn, thụt lề treo (việc 10); cuộn được khi dài. `TopBar` có thêm tham số `help`.
+- `ui/AdminScreen.kt`: "Hỏi mật khẩu" đổi thành "Bật Mật khẩu"; "Việc cần mật khẩu" đổi thành "Danh sách thao tác cần mật khẩu", dòng đếm "n/15 thao tác đang tích". Lời "?" mới cho ô mật khẩu, công tắc, danh sách, ba mục Công tắc.
+- Danh sách thao tác: chỉ nhóm Chương trình chuông và 7 thao tác có nút "?" (Sửa chuông của hôm nay, Cập nhật ngày này vào lịch gốc, Đổi ngày đang ở của khóa, Đặt/đổi/bỏ Chế độ mặc định, Xóa chương trình, Xóa nhạc chuông, Nhập file sao lưu). Các nhóm, thao tác khác tên đã đủ rõ nên bỏ nút "?". Bỏ mọi câu "Mặc định tích".
+- Bỏ phần Quên mật khẩu ở mọi chỗ (Quản trị và hộp nhập mật khẩu), xóa hàm `forgotHelp`, vì Quản trị xem được mật khẩu đang dùng.
+- `ui/TodayScreen.kt`: lời "Sửa chuông hôm nay hoạt động thế nào?" theo bảng mới, có gạch đầu dòng.
+- 3 nút "?" mới: cạnh tiêu đề màn Chương trình chuông; dòng Tự sao lưu mỗi ngày (bỏ dòng giải thích nhỏ, chỉ còn "Bản mới nhất ..." khi có); dòng Ghim màn hình ở Cài đặt.
+- Chữ "bấm ... chọn" trong lời Sửa chuông của hôm nay ghi bằng ký hiệu ⋮ cho khớp nút menu trên app.
+- Hai thao tác Sửa chương trình Khóa thiền và Tạo, sửa chương trình thường chưa có nút "?" vì Bước 6 (Q6) sẽ bỏ hai mục này.
+
+**Còn lại:** lời "?" nói "Xóa bớt bản cũ trong Quản trị › Sao lưu" nhưng nút xóa từng bản chưa có trên màn (cần mockup danh sách bản sao lưu trước).
+
+**Test:** viết lại `HelpTest` theo chữ mới (đếm đúng 6 nút "?" khi thu gọn, 14 khi mở danh sách; không còn Quên mật khẩu). Test mới `HelpTest.helpShowsBulletLines` (gạch đầu dòng hiện thành dòng riêng có dấu chấm) và `HelpTest.newHelpButtons` (3 nút "?" mới). Sửa `LockUiTest`, `LockTest` theo tên mới.

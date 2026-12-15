@@ -7,6 +7,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -32,7 +34,7 @@ val LocalGoHome = compositionLocalOf<(() -> Unit)?> { null }
 
 /** Thanh tiêu đề: nút menu hoặc quay lại, tiêu đề, biểu tượng nhà (trừ Hôm nay), các nút bên phải. */
 @Composable
-fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, help: String? = null, actions: @Composable RowScope.() -> Unit = {}) {
     val home = LocalGoHome.current
     Row(
         Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 56.dp).padding(horizontal = 4.dp),
@@ -43,10 +45,13 @@ fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)
             openDrawer != null -> IconBtn(Ico.Menu, tr("Mở menu", "Open menu"), openDrawer)
             else -> Spacer(Modifier.width(12.dp))
         }
-        Text(
-            title, Modifier.weight(1f).padding(start = 4.dp), fontSize = 21.sp, fontWeight = FontWeight.Medium,
-            color = pal.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                title, Modifier.weight(1f, fill = false).padding(start = 4.dp), fontSize = 21.sp, fontWeight = FontWeight.Medium,
+                color = pal.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (help != null) HelpButton(title, help)
+        }
         if (home != null) IconBtn(Ico.Home, tr("Về Hôm nay", "Back to Today"), home)
         actions()
     }
@@ -150,9 +155,25 @@ fun HelpButton(title: String, help: String) {
     if (open) AlertDialog(
         onDismissRequest = { open = false }, containerColor = pal.card,
         title = { Text(title, fontSize = 18.sp) },
-        text = { Text(help, color = pal.ink, fontSize = 15.sp, lineHeight = 21.sp) },
+        text = { HelpText(help) },
         confirmButton = { TextButton(onClick = { open = false }) { Text(tr("Đã hiểu", "OK")) } },
     )
+}
+
+/**
+ * Lời trong hộp "?" (bản 1.2, việc 10): dòng trống tách đoạn; dòng bắt đầu bằng "- " là gạch đầu dòng,
+ * thụt lề treo (dòng sau thẳng hàng với chữ, không thẳng với dấu chấm).
+ */
+@Composable
+fun HelpText(help: String) {
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        help.trim().split("\n").filter { it.isNotBlank() }.forEach { line ->
+            if (line.startsWith("- ")) Row {
+                Text("•", Modifier.width(16.dp), color = pal.ink, fontSize = 15.sp, lineHeight = 21.sp)
+                Text(line.removePrefix("- "), color = pal.ink, fontSize = 15.sp, lineHeight = 21.sp)
+            } else Text(line, color = pal.ink, fontSize = 15.sp, lineHeight = 21.sp)
+        }
+    }
 }
 
 @Composable

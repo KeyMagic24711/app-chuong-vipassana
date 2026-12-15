@@ -20,7 +20,7 @@ import javax.crypto.spec.PBEKeySpec
  * - Kiểm tra bằng chuỗi băm PBKDF2.
  * - Màn Quản trị ẩn (chạm 10 lần dòng Phiên bản) xem được mật khẩu đang dùng: mật khẩu đặt trên máy được cất
  *   mã hóa bằng khóa Android Keystore của máy; mật khẩu mặc định lấy từ bản che lúc dựng APK.
- * - Tắt "Hỏi mật khẩu quản trị" thì các việc được tích cũng làm luôn, không hỏi gì.
+ * - Tắt "Bật Mật khẩu" thì các việc được tích cũng làm luôn, không hỏi gì.
  */
 object Admin {
     private const val ITER = 20000

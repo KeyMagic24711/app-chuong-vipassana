@@ -183,7 +183,7 @@ class LockUiTest {
         Prefs(ctx).askPassword = true
         val screen = androidx.compose.runtime.mutableIntStateOf(0)
         rule.setContent { ChuongTheme(1) { if (screen.intValue == 0) AdminScreen(onBack = {}) else SettingsScreen({}, 0, {}, {}) } }
-        listOf("Mật khẩu", "Công tắc", "Sao lưu", "Việc cần mật khẩu", "Các bản tự sao lưu")
+        listOf("Mật khẩu", "Công tắc", "Sao lưu", "Danh sách thao tác cần mật khẩu", "Các bản tự sao lưu")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
         rule.runOnIdle { screen.intValue = 1 }
         rule.onAllNodesWithText("Đổi mật khẩu quản trị").assertCountEquals(0)
@@ -195,7 +195,7 @@ class LockUiTest {
         Lang.set(ctx, Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         rule.onAllNodesWithText("Sửa chuông của hôm nay").assertCountEquals(0)
-        rule.onNodeWithText("Việc cần mật khẩu").assertExists()
+        rule.onNodeWithText("Danh sách thao tác cần mật khẩu").assertExists()
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
         rule.onNodeWithText("Sửa chuông của hôm nay").performScrollTo().assertExists()
         rule.onNodeWithContentDescription("Thu gọn danh sách").performScrollTo().performClick()

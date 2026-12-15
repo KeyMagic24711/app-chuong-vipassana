@@ -6,7 +6,7 @@ import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.Lock
 import vn.chuongthien.app.data.Lock.Ask
 
-/** Quản trị › Việc cần mật khẩu: việc nào phải hỏi, hỏi gì. */
+/** Quản trị › Danh sách thao tác cần mật khẩu: việc nào phải hỏi, hỏi gì. */
 class LockTest {
     @Test fun uncheckedNeverAsks() {
         assertEquals(Ask.NONE, Lock.ask(emptySet(), listOf(Act.COURSE_STOP), askPassword = true, unlocked = false))
