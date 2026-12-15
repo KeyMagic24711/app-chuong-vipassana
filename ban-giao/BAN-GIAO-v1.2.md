@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 17)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 15/12/2026, Lần 18)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -239,3 +239,9 @@ Anh sắp hết hạn mức, dặn đẩy ngay để AI khác tiếp quản đư
 - `dan-trang-chi-chu-v1.2.txt`, `thong-bao-va-ghi-chu-v1.2.txt`: bản trích chữ trong app để anh soát.
 
 **Không đổi:** mã nguồn, test, workflow, mockup, release.
+
+## Lần 18, 15/12/2026: thêm 1 quy tắc vào câu lệnh tiếp quản
+
+**Sửa:** `ban-giao/LENH-TIEP-TUC.md` thêm dòng quy tắc anh đồng ý: lời hướng dẫn trong `ban-giao/huong-dan/` dùng nguyên văn; trước khi sửa mã Bước 10 gửi anh danh sách sẽ đổi gì để duyệt.
+
+**Không đổi:** mã nguồn, test, mockup, release.

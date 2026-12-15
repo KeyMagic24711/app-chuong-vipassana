@@ -24,6 +24,7 @@ Quy tắc:
 - Không tự tạo khóa ký; dùng khóa trong secret của kho.
 - Đổi cấu trúc dữ liệu phải có migration Room, không xóa dữ liệu cũ; versionCode phải tăng.
 - Không tắt, bỏ qua hay xóa test để cho xanh.
+- Lời hướng dẫn trong ban-giao/huong-dan/ đã duyệt, dùng nguyên văn; trước khi sửa mã Bước 10 phải gửi tôi danh sách sẽ đổi gì để duyệt.
 
 Cấm: không sửa hay xóa nhánh main, mockup-14-12-2026, sua-theo-mockup, sua-loi-v1.1a và các tag từ v1.1a trở về trước. Không commit APK, keystore hay mật khẩu. Không xóa release.
 ```
