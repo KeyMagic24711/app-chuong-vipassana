@@ -11,6 +11,7 @@ Cập nhật 16/12/2026. Viết cho AI hoặc người tiếp quản khi tài kh
 ## R2
 - R2 đã bật (anh bật 16/12 11:37, gói tính theo mức dùng; miễn phí 10 GB/tháng, tải về không tính tiền).
 - Bucket: vipassana-bell-data, vùng APAC, tạo 16/12 11:50. Chưa bật đọc công khai (r2.dev hoặc tên miền riêng).
+- 16/12 12:40: anh đã tự tải đủ 47 mp3 (khớp dung lượng với danh sách, tổng 2.107.250.476 byte). Claude đã đưa audio/list.json lên R2 (bản sao: list.json cùng thư mục này). Mỗi bài có order, title (tên theo bảng anh gửi), key (đường dẫn trên R2), size_bytes, duration.
 - Dự kiến cấu trúc trong bucket:
   (16/12 11:53 anh dặn tên thư mục để tiếng Anh; các thư mục dưới đã tạo sẵn)
   (16/12 11:55 anh dặn: file âm thanh giữ nguyên tên như trên máy anh khi tải lên; các file .json đặt tên tiếng Anh)

@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "bucket": "vipassana-bell-data",
+  "groups": [
+    {
+      "id": "morning-chantings",
+      "name": "Morning Chantings",
+      "items": [
+        {
+          "order": 1,
+          "title": "Atanatiya Sutta (short)",
+          "key": "audio/morning-chantings/01 Atanatiya Sutta (short).mp3",
+          "size_bytes": 32135646,
+          "duration": null
+        },
+        {
+          "order": 2,
+          "title": "Ratana Sutta",
+          "key": "audio/morning-chantings/02 Ratana Sutta.mp3",
+          "size_bytes": 28935877,
+          "duration": null
+        },
+        {
+          "order": 3,
+          "title": "Karaniya Metta Sutta",
+          "key": "audio/morning-chantings/03 Karaniya Metta Sutta.mp3",
+          "size_bytes": 29255113,
+          "duration": null
+        },
+        {
+          "order": 4,
+          "title": "Jayamangala Atthagatha",
+          "key": "audio/morning-chantings/04 Jayamangala Atthagatha.mp3",
+          "size_bytes": 31604307,
+          "duration": null
+        },
+        {
+          "order": 5,
+          "title": "Tikapatthana (short)",
+          "key": "audio/morning-chantings/05 Tikapatthana (short).mp3",
+          "size_bytes": 38945567,
+          "duration": null
+        },
+        {
+          "order": 6,
+          "title": "Paticcasamuppada",
+          "key": "audio/morning-chantings/06 Paticcasamuppada.mp3",
+          "size_bytes": 31350342,
+          "duration": null
+        },
+        {
+          "order": 7,
+          "title": "Bojjhanga Paritta",
+          "key": "audio/morning-chantings/07 Bojjhanga Paritta.mp3",
+          "size_bytes": 31795495,
+          "duration": null
+        },
+        {
+          "order": 8,
+          "title": "Mittanisamsa",
+          "key": "audio/morning-chantings/08 Mittanisamsa.mp3",
+          "size_bytes": 31610564,
+          "duration": null
+        },
+        {
+          "order": 9,
+          "title": "Mangala Sutta",
+          "key": "audio/morning-chantings/09 Mangala Sutta.mp3",
+          "size_bytes": 29014534,
+          "duration": null
+        },
+        {
+          "order": 10,
+          "title": "Metta Bhavana",
+          "key": "audio/morning-chantings/10 Metta Bhavana.mp3",
+          "size_bytes": 33993223,
+          "duration": null
+        },
+        {
+          "order": 11,
+          "title": "Homage",
+          "key": "audio/morning-chantings/11 Homage.mp3",
+          "size_bytes": 17386567,
+          "duration": null
+        }
+      ]
+    },
+    {
+      "id": "dohas",
+      "name": "Dohas",
+      "items": [
+        {
+          "order": 1,
+          "title": "Hindi Dohas 1",
+          "key": "audio/dohas/01 Hindi Dohas 1.mp3",
+          "size_bytes": 45504566,
+          "duration": null
+        },
+        {
+          "order": 2,
+          "title": "Hindi Dohas 2",
+          "key": "audio/dohas/02 Hindi Dohas 2.mp3",
+          "size_bytes": 43375484,
+          "duration": null
+        },
+        {
+          "order": 3,
+          "title": "Rajasthani Dohas 1",
+          "key": "audio/dohas/03 Rajasthani Dohas 1.mp3",
+          "size_bytes": 45535112,
+          "duration": null
+        },
+        {
+          "order": 4,
+          "title": "Rajasthani Dohas 2",
+          "key": "audio/dohas/04 Rajasthani Dohas 2.mp3",
+          "size_bytes": 43957316,
+          "duration": null
+        },
+        {
+          "order": 5,
+          "title": "Anicca Dohas",
+          "key": "audio/dohas/05 Anicca Dohas.mp3",
+          "size_bytes": 46305493,
+          "duration": null
+        },
+        {
+          "order": 6,
+          "title": "Samatha Dohas",
+          "key": "audio/dohas/06 Samatha Dohas.mp3",
+          "size_bytes": 44633659,
+          "duration": null
+        },
+        {
+          "order": 7,
+          "title": "Jo Dhare So Paya 1",
+          "key": "audio/dohas/07 Jo Dhare So Paya 1.mp3",
+          "size_bytes": 46540231,
+          "duration": null
+        },
+        {
+          "order": 8,
+          "title": "Jo Dhare So Paya 2",
+          "key": "audio/dohas/08 Jo Dhare So Paya 2.mp3",
+          "size_bytes": 43920881,
+          "duration": null
+        },
+        {
+          "order": 9,
+          "title": "Hindi Dohas 1 (Day 9)",
+          "key": "audio/dohas/09 Hindi Dohas 1.mp3",
+          "size_bytes": 45504566,
+          "duration": null
+        },
+        {
+          "order": 10,
+          "title": "Awakening & Inspiring Dohas",
+          "key": "audio/dohas/10 Awakening & Inspiring Dohas.mp3",
+          "size_bytes": 42745426,
+          "duration": null
+        },
+        {
+          "order": 11,
+          "title": "Homage Dohas",
+          "key": "audio/dohas/11 Homage Dohas.mp3",
+          "size_bytes": 45808114,
+          "duration": null
+        },
+        {
+          "order": 12,
+          "title": "Dohas for Dwarkoji",
+          "key": "audio/dohas/12 Dohas for Dwarkoji.mp3",
+          "size_bytes": 83273058,
+          "duration": null
+        }
+      ]
+    },
+    {
+      "id": "special-chantings",
+      "name": "Special Chantings",
+      "items": [
+        {
+          "order": 1,
+          "title": "Maha Satipatthana 1985",
+          "key": "audio/special-chantings/01 Maha Satipatthana 1985.mp3",
+          "size_bytes": 80719044,
+          "duration": null
+        },
+        {
+          "order": 2,
+          "title": "Maha Satipatthana 1985 (edited)",
+          "key": "audio/special-chantings/02 Maha Satipatthana 1985 (edited).mp3",
+          "size_bytes": 75075532,
+          "duration": null
+        },
+        {
+          "order": 3,
+          "title": "Atanatiya Sutta (long)",
+          "key": "audio/special-chantings/03 Atanatiya Sutta (long).mp3",
+          "size_bytes": 62008476,
+          "duration": null
+        },
+        {
+          "order": 4,
+          "title": "Bojjhanga Sutta",
+          "key": "audio/special-chantings/04 Bojjhanga Sutta.mp3",
+          "size_bytes": 31123915,
+          "duration": null
+        },
+        {
+          "order": 5,
+          "title": "Dhajjagga Sutta",
+          "key": "audio/special-chantings/05 Dhajjagga Sutta.mp3",
+          "size_bytes": 37253301,
+          "duration": null
+        },
+        {
+          "order": 6,
+          "title": "Dhammacakkappavattana Sutta",
+          "key": "audio/special-chantings/06 Dhammacakkappavattana Sutta.mp3",
+          "size_bytes": 41421730,
+          "duration": null
+        },
+        {
+          "order": 7,
+          "title": "Girimananda Sutta",
+          "key": "audio/special-chantings/07 Girimananda Sutta.mp3",
+          "size_bytes": 37162918,
+          "duration": null
+        },
+        {
+          "order": 8,
+          "title": "Jayamangala Atthagatha",
+          "key": "audio/special-chantings/08 Jayamangala Atthagatha.mp3",
+          "size_bytes": 28455796,
+          "duration": null
+        },
+        {
+          "order": 9,
+          "title": "Jinapanjara Sutta",
+          "key": "audio/special-chantings/09 Jinapanjara Sutta.mp3",
+          "size_bytes": 34490441,
+          "duration": null
+        },
+        {
+          "order": 10,
+          "title": "Khandha Paritta",
+          "key": "audio/special-chantings/10 Khandha Paritta.mp3",
+          "size_bytes": 37310183,
+          "duration": null
+        },
+        {
+          "order": 11,
+          "title": "Maha Samaya Sutta",
+          "key": "audio/special-chantings/11 Maha Samaya Sutta.mp3",
+          "size_bytes": 53979630,
+          "duration": null
+        },
+        {
+          "order": 12,
+          "title": "Maha Thera Bojjhanga",
+          "key": "audio/special-chantings/12 Maha Thera Bojjhanga.mp3",
+          "size_bytes": 37598306,
+          "duration": null
+        },
+        {
+          "order": 13,
+          "title": "Mangala Sutta",
+          "key": "audio/special-chantings/13 Mangala Sutta.mp3",
+          "size_bytes": 29014534,
+          "duration": null
+        },
+        {
+          "order": 14,
+          "title": "Mittanisamsa Sutta",
+          "key": "audio/special-chantings/14 Mittanisamsa Sutta.mp3",
+          "size_bytes": 35349242,
+          "duration": null
+        },
+        {
+          "order": 15,
+          "title": "Ratana Sutta",
+          "key": "audio/special-chantings/15 Ratana Sutta.mp3",
+          "size_bytes": 34664094,
+          "duration": null
+        },
+        {
+          "order": 16,
+          "title": "Tikapatthana (U Ba Khin)",
+          "key": "audio/special-chantings/16 Tikapatthana (U Ba Khin).mp3",
+          "size_bytes": 71066859,
+          "duration": null
+        },
+        {
+          "order": 17,
+          "title": "Tikapatthana (long, Goenka)",
+          "key": "audio/special-chantings/17 Tikapatthana (long, Goenka).mp3",
+          "size_bytes": 112890702,
+          "duration": null
+        },
+        {
+          "order": 18,
+          "title": "Tikapatthana (short, Goenka)",
+          "key": "audio/special-chantings/18 Tikapatthana (short, Goenka).mp3",
+          "size_bytes": 34126407,
+          "duration": null
+        }
+      ]
+    },
+    {
+      "id": "group-sittings",
+      "name": "Group Sittings",
+      "items": [
+        {
+          "order": 1,
+          "title": "Mini Anapana",
+          "key": "audio/group-sittings/01 Mini Anapana.mp3",
+          "size_bytes": 12228034,
+          "duration": "12:39"
+        },
+        {
+          "order": 2,
+          "title": "Dhamma Setu 2000",
+          "key": "audio/group-sittings/02 Dhamma Setu 2000 - Long Instr.mp3",
+          "size_bytes": 59902928,
+          "duration": "62:17"
+        },
+        {
+          "order": 3,
+          "title": "Dhamma Giri 1985",
+          "key": "audio/group-sittings/03 Dhamma Giri 1985 - Minimal Short Instr.mp3",
+          "size_bytes": 62442337,
+          "duration": "65:01"
+        },
+        {
+          "order": 4,
+          "title": "Dhamma Khetta 1984",
+          "key": "audio/group-sittings/04 Dhamma Khetta 1984 - Short Instr.mp3",
+          "size_bytes": 61281624,
+          "duration": "63:48"
+        },
+        {
+          "order": 5,
+          "title": "Dhamma Salila 1998",
+          "key": "audio/group-sittings/05 Dhamma Salila 1998 - Short Instr.mp3",
+          "size_bytes": 62643411,
+          "duration": "65:13"
+        },
+        {
+          "order": 6,
+          "title": "Dhamma Sikhara 1998",
+          "key": "audio/group-sittings/06 Dhamma Sikhara 1998 - Short Instr.mp3",
+          "size_bytes": 61909891,
+          "duration": "64:27"
+        }
+      ]
+    }
+  ]
+}
