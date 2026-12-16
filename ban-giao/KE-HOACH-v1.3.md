@@ -150,6 +150,11 @@ Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong �
 
 - Bước 0: chốt Q1–Q10; nếu dùng tài khoản Claude khác thì kết nối lại connector Cloudflare.
 - Bước 5: đặt 2 khóa `DEFAULT_PROGRAM_UPLOAD_KEY`, `APK_UPLOAD_KEY`, thêm vào Worker và GitHub Secrets.
+  - 16/12/2026: anh bảo AI tự tạo khóa. Phiên AI không ghi được GitHub Secrets (proxy chặn), nên AI tạo 2 khóa ngẫu nhiên (32 byte) vào một file gửi anh. Giá trị khóa không đi qua cuộc trò chuyện. Anh tự dán 2 khóa vào GitHub Secrets.
+  - Worker **không giữ khóa thật**, chỉ giữ SHA-256 của khóa và so mã băm của khóa nhận được (so kiểu hằng thời gian). Mã băm không lộ khóa, ghi ở đây được:
+    - `DEFAULT_PROGRAM_UPLOAD_KEY` sha256 = `13650bca0a69bf6b4cae031ad0f48ed387a6c77b32a90b477abdab7b3795ad45`
+    - `APK_UPLOAD_KEY` sha256 = `cd91cf9e453853cf80cc80613cc9f74d3bc0edc032a1d390803f6b6aa7de5e6a`
+  - Mất khóa thì tạo cặp mới, thay ở GitHub Secrets và thay mã băm ở Worker; app dựng sau đó dùng khóa mới.
 - Bước 4, 7: cài và soát bản thử trên máy thật.
 - Ngoài kế hoạch: gia hạn tên miền trước 16-12-2027; bật cảnh báo chi phí Cloudflare.
 
