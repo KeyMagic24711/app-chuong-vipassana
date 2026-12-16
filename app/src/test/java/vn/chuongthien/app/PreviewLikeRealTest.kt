@@ -49,6 +49,14 @@ class PreviewLikeRealTest {
         // Thanh và đồng hồ đếm ngược tính cả bộ, kể cả khoảng lặng giữa hai phần.
         assertEquals(720_000, RingService.progress()?.second)
         assertTrue(st.autoOffAt >= at + 720_000)
+        // Anh báo 16/12: tua bị khựng. Tua trong bài đang phát chỉ dời chỗ phát, không mở lại file nhạc.
+        val f = RingService::class.java.getDeclaredField("player").apply { isAccessible = true }
+        val before = f.get(svc.get())
+        assertNotNull(before)
+        RingService.seekTo(30_000)
+        idle()
+        assertSame(before, f.get(svc.get()))
+        assertTrue("${RingService.progress()}", RingService.progress()!!.first in 30_000..35_000)
         RingService.stop(app)
         svc.get().onStartCommand(shadowOf(app).nextStartedService, 0, 2)
         idle()
