@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 34)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 35)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -28,10 +28,12 @@
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
-**Đang chờ anh:** chỉ chỗ cần sửa trong mockup "Sửa màn Thêm chuông" (màn A, B, C, D, F, G, H, I; anh trả lời "Cần sửa mockup" nhưng chưa nói sửa gì). Chưa viết mã các ý 1 đến 6 của mockup đó.
+- Lần 35: sửa màn Thêm chuông theo mockup `ban-giao/mockup-v1.2/them-chuong.html` (tạo bằng `gen-them-chuong.py`; anh duyệt 16/12 "Duyệt, làm mã"), 6 ý, test `ThemChuongTest`. Chưa có kết quả Kiểm thử.
+
+**Đang chờ:** Kiểm thử Lần 35. Xanh thì hỏi anh dựng bản thử `v1.2-thu5`.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Anh duyệt mockup sửa màn Thêm chuông, làm 6 ý (mỗi ý một test): (1) kiểu 1 bài dùng ô chọn Phát lúc/Kết thúc lúc và ô giờ như Phần 1 của Kết hợp; (2) ô giờ các phần sau gõ số, không mặt đồng hồ; (3) Nhạc chuông đổi theo ngày xếp trước Kết hợp nhạc chuông; (4) ô giờ nhỏ gõ được và đồng bộ với giờ to; (5) ô Tên hiển thị chạm lần đầu bôi đen cả tên, kéo con trỏ thì cuộn tới cuối, không nút xóa; (6) tên loa Bluetooth dài tự chạy chữ ở dòng Đang nối và Loa và tai nghe.
+1. Kiểm thử Lần 35 xanh (lỗi thì sửa, tự đẩy lần phụ).
 2. Dựng bản thử `v1.2-thu5` (`phien_ban=1.2-thu5`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
 3. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
 4. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
@@ -432,3 +434,15 @@ AI mới tiếp quản (16/12 chiều). Đã kiểm tra: Kiểm thử Lần 29 x
 - Đã chạy "Dựng APK" chế độ đổi tên: bản thử lỡ tên `v1.2` giờ là `v1.2-thu4`, giữ APK, nhãn `v1.2` đã gỡ.
 - Ghi quy tắc đẩy mới của anh (lần đẩy phụ sửa lỗi nhỏ thì tự đẩy) vào "Đang ở đâu".
 
+## Lần 35, 16/12/2026: sửa màn Thêm chuông (mockup them-chuong.html, anh duyệt 16/12)
+
+Mockup: `ban-giao/mockup-v1.2/them-chuong.html`, tạo bằng `python3 gen-them-chuong.py <thư mục mockup của nhánh mockup-14-12-2026>`. Màn 0a, 0b là màn hiện tại; A, B, C, D, F, G, H, I là màn mới; E (Tạm tắt › Chọn giờ) đã làm ở Lần 30.
+- Ý 1 (A, B): kiểu 1 bài có ô chọn "Phát lúc ▼ / Kết thúc lúc ▼" và ô giờ như Phần 1 của Kết hợp, thay 2 nút.
+- Ý 2 (C, D): giờ các phần sau gõ số ngay tại ô (bàn phím số, bôi đen cả giờ), bỏ mặt đồng hồ. Chọn "Phát lúc…"/"Kết thúc lúc…" thì ô tự mở để gõ. Gõ sai báo đỏ, giữ giờ cũ.
+- Ý 3: "Nhạc chuông đổi theo ngày" xếp trước "Kết hợp nhạc chuông".
+- Ý 4 (F, G): ô giờ nhỏ của kiểu 1 bài, Phần 1 và danh sách đổi theo ngày chính là giờ chuông: gõ ở đó thì giờ to đổi, sửa giờ to thì ô nhỏ đổi.
+- Ý 5 (H): ô Tên hiển thị (nhạc chuông, file) chạm lần đầu bôi đen cả tên, gõ là thay.
+- Ý 6 (I): tên loa dài ở dòng "Đang nối" (Loa và tai nghe) và dòng "Loa và tai nghe" (Cài đặt) tự chạy chữ, không cắt "…".
+- Mã: `EditBellScreen.kt` (`TimeField` thêm kiểu ô nhỏ có khung `boxed`, `WhenRow`, `BellTimeBox`), `Kit.kt` (`MarqueeText`, `SelectAllField`, `SettingRow(marquee=)`), `OtherScreens.kt`, `SettingsScreens.kt`. Không đổi dữ liệu.
+- Câu báo gõ sai ở ô giờ nhỏ đúng mockup D: "Gõ giờ dạng 1930 hoặc 930 (09:30)…" (ô giờ to giữ câu cũ "0530 hoặc 530").
+- Test: `ThemChuongTest` (9 test cho 6 ý). Kiểm thử Lần 34 (chỉ tài liệu) chưa chạy xong lúc đẩy Lần 35.

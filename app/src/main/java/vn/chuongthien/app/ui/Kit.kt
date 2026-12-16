@@ -3,6 +3,7 @@ package vn.chuongthien.app.ui
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -21,6 +22,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -284,6 +289,7 @@ fun SettingRow(
     icon: ImageVector, title: String, value: String = "", onClick: (() -> Unit)? = null, sub: String? = null,
     danger: Boolean = false, dot: Boolean = false, help: String? = null, trailing: (@Composable () -> Unit)? = null,
     guide: Int? = null,
+    marquee: Boolean = false,
 ) {
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
@@ -299,10 +305,16 @@ fun SettingRow(
                 Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.5.sp)
                 HelpButton(title, help, guide)
             }
-            if (sub != null) Muted(sub, size = 12)
+            if (sub != null) {
+                // Ý 6 (mockup I): tên loa dài tự chạy chữ để đọc được hết, không cắt "…".
+                if (marquee) MarqueeText(sub, color = pal.ink2, size = 12) else Muted(sub, size = 12)
+            }
         }
         if (dot) Box(Modifier.padding(end = 6.dp).size(8.dp).clip(CircleShape).background(pal.danger))
-        if (value.isNotEmpty()) Text(value, color = pal.ink3, fontSize = 13.5.sp, maxLines = 1, modifier = Modifier.widthIn(max = 150.dp), overflow = TextOverflow.Ellipsis)
+        if (value.isNotEmpty()) {
+            if (marquee) MarqueeText(value, color = pal.ink3, size = 13.5, modifier = Modifier.widthIn(max = 150.dp))
+            else Text(value, color = pal.ink3, fontSize = 13.5.sp, maxLines = 1, modifier = Modifier.widthIn(max = 150.dp), overflow = TextOverflow.Ellipsis)
+        }
         if (trailing != null) trailing() else if (onClick != null) Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.padding(start = 4.dp).size(18.dp))
     }
 }
@@ -359,3 +371,46 @@ fun RadioCard(selected: Boolean, title: String, sub: String?, onClick: () -> Uni
         }
     }
 }
+
+/**
+ * Chữ một dòng tự chạy ngang khi dài hơn chỗ (tên loa Bluetooth, ý 6 anh góp 16/12, mockup I):
+ * mở màn khoảng 1 giây thì chạy sang trái cho thấy hết rồi lặp lại; chữ ngắn vừa chỗ thì đứng yên. Không cắt "…".
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun MarqueeText(text: String, color: Color, size: Double, modifier: Modifier = Modifier) {
+    Text(
+        text, modifier.testTag("marquee").basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1000),
+        color = color, fontSize = size.sp, maxLines = 1, softWrap = false,
+    )
+}
+
+/**
+ * Ô chữ một dòng (Tên hiển thị của nhạc chuông, ý 5 anh góp 16/12, mockup H): chạm lần đầu thì bôi đen cả chữ,
+ * gõ là thay luôn; chạm thêm để đặt con trỏ, ô tự cuộn theo con trỏ tới cuối tên. Không có nút xóa.
+ */
+@Composable
+fun SelectAllField(text: String, onText: (String) -> Unit, label: String, modifier: Modifier = Modifier, tag: String = "name-field") {
+    var value by remember { mutableStateOf(TextFieldValue(text)) }
+    var selectAll by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
+    LaunchedEffect(text) { if (text != value.text) value = TextFieldValue(text, TextRange(text.length)) }
+    OutlinedTextField(
+        value = value,
+        onValueChange = { v ->
+            // Lần chạm đầu đặt con trỏ: giữ cả chữ đang bôi đen.
+            value = if (selectAll && v.text == value.text) { selectAll = false; value.copy(selection = TextRange(0, v.text.length)) }
+            else { if (v.text != value.text) selectAll = false; v }
+            if (v.text != text) onText(v.text)
+        },
+        label = { Text(label) }, singleLine = true,
+        modifier = modifier.fillMaxWidth().testTag(tag).onFocusChanged { f ->
+            if (f.isFocused && !focused) {
+                selectAll = true
+                value = value.copy(selection = TextRange(0, value.text.length))
+            }
+            focused = f.isFocused
+        },
+    )
+}
+

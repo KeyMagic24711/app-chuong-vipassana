@@ -212,7 +212,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
         }) {
             Text(file, color = pal.ink, fontWeight = FontWeight.Medium)
             Muted(Timeline.length(r.durationMs) + " · " + "%.0f MB".format(size / 1_048_576.0).let { if (size < 1_048_576) "%.0f KB".format(size / 1024.0) else it }, size = 13)
-            OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(tr("Tên hiển thị", "Display name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            SelectAllField(text, { text = it }, tr("Tên hiển thị", "Display name"))
             Muted(tr("App chép file vào bộ nhớ riêng, xóa file gốc chuông vẫn kêu.", "The app keeps its own copy, so the bell still rings if the original file is deleted."), size = 13)
         }
     }
@@ -235,7 +235,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
                 if (staged != null) Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
             }
         }) {
-            OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text(tr("Tên hiển thị", "Display name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            SelectAllField(text, { text = it }, tr("Tên hiển thị", "Display name"))
             Text(tr("File nhạc", "Sound file"), color = pal.ink2, fontSize = 12.5.sp)
             Text(staged?.second ?: r.uri.removePrefix("file:").substringAfter('_'), color = pal.ink, fontWeight = FontWeight.Medium)
             Muted(Timeline.length(staged?.first?.durationMs ?: r.durationMs) + if (staged != null) tr(" · file mới, bấm Lưu để thay", " · new file, tap Save to replace") else "", size = 13)

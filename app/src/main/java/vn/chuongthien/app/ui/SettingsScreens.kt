@@ -106,7 +106,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
                 { open(Sub.Check()) }, danger = true, dot = todo > 0)
             SettingRow(Ico.Hist, tr("Lịch sử chuông", "Bell history"), onClick = { open(Sub.History) })
             SettingRow(Ico.Music, tr("Nhạc chuông", "Bell sounds"), tr("${music.size} nhạc", "${music.size} sounds"), { open(Sub.Ringtones) })
-            SettingRow(Ico.Spk, tr("Loa và tai nghe", "Speakers and headphones"), if (outExt) outText else tr("Loa ngoài", "Phone speaker"), { open(Sub.Speaker) })
+            SettingRow(Ico.Spk, tr("Loa và tai nghe", "Speakers and headphones"), if (outExt) outText else tr("Loa ngoài", "Phone speaker"), { open(Sub.Speaker) }, marquee = true)
         }
         SettingGroup(tr("Hiển thị", "Display")) {
             SettingRow(Ico.Theme, tr("Giao diện", "Theme"), themeName(themeMode), { pickTheme = true })
@@ -191,7 +191,8 @@ fun SpeakerScreen(onBack: () -> Unit) {
                     })
                 },
             )
-            SettingRow(Ico.Bt, tr("Đang nối", "Connected"), if (outExt) outText else tr("Không có", "None"))
+            // Mockup I: tên loa nằm dưới chữ Đang nối, dài thì tự chạy chữ.
+            SettingRow(Ico.Bt, tr("Đang nối", "Connected"), sub = if (outExt) outText else tr("Không có", "None"), marquee = true)
             SettingRow(Ico.Play, tr("Phát thử 1 tiếng chuông", "Play 1 bell strike"), ringing?.takeIf { it.preview }?.let { "${it.output} · ${it.audio}" } ?: "", {
                 if (ringing != null) RingService.stop(ctx)
                 else scope.launch { db.ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }?.let { RingService.preview(ctx, listOf(it.id)) } }
