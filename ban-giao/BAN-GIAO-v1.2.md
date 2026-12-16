@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 36)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 37)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -450,3 +450,8 @@ Mockup: `ban-giao/mockup-v1.2/them-chuong.html`, tạo bằng `python3 gen-them-
 ## Lần 36, 16/12/2026: sửa lỗi biên dịch của Lần 35
 
 - Kiểm thử Lần 35 (`ae5494e`) không dựng được: `Kit.kt` gọi `MarqueeText(size = 12)` (số nguyên) trong khi hàm nhận số thập phân. Sửa thành `12.0`. Không đổi gì khác.
+
+## Lần 37, 16/12/2026: sửa test ThemChuongTest
+
+- Kiểm thử Lần 36 (`5664437`): máy ảo xanh; unit test 345, lỗi 2: `ThemChuongTest.choosingTimedOpensTheField` (test mới: Phần 2 nằm dưới màn hình thử nên chạm "Nối tiếp" không trúng, menu không mở) và `ScreenshotTest.edit[chu-lon]` (lỗi luồng "CalledFromWrongThreadException" từ luồng đọc CSDL, chưa gặp trước đây; chờ lần chạy này xem có lặp lại không).
+- Sửa test: đặt Cài đặt mở rộng trong khung cuộn được và cuộn tới "Nối tiếp" trước khi chạm. Không đổi mã app.
