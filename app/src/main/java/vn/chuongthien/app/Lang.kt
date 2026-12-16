@@ -137,5 +137,32 @@ object Lang {
     }
 }
 
-/** Chữ theo ngôn ngữ đang chọn. */
-fun tr(vi: String, en: String): String = if (Lang.en) en else vi
+/** Chữ theo ngôn ngữ đang chọn (hoặc ngôn ngữ [both] đang ép trên luồng này). */
+fun tr(vi: String, en: String): String = if (forcedLang.get() ?: Lang.en) en else vi
+
+private val forcedLang = ThreadLocal<Boolean?>()
+
+private const val BOTH_START = '\u0002'
+private const val BOTH_MID = '\u0003'
+private const val BOTH_END = '\u0004'
+private val BOTH_RE = Regex("\u0002([^\u0002\u0003\u0004]*)\u0003([^\u0002\u0003\u0004]*)\u0004")
+
+/**
+ * Chữ lưu vào Lịch sử chuông (lỗi anh báo 16/12): chạy [block] hai lần, tiếng Việt rồi tiếng Anh, giữ cả hai.
+ * Lúc hiện, [shown] chọn theo ngôn ngữ app đang dùng, nên đổi ngôn ngữ thì cả dòng cũ cũng đổi theo.
+ * [block] chỉ được tính chữ (không làm việc khác), vì nó chạy hai lần.
+ */
+fun both(block: () -> String): String {
+    fun pick(en: Boolean): String {
+        val old = forcedLang.get()
+        forcedLang.set(en)
+        try { return shown(block(), en) } finally { forcedLang.set(old) }
+    }
+    val vi = pick(false)
+    val en = pick(true)
+    return if (vi == en) vi else "$BOTH_START$vi$BOTH_MID$en$BOTH_END"
+}
+
+/** Chữ đã lưu bằng [both]: lấy phần đúng ngôn ngữ [en]. Chữ thường (dòng cũ, tên chuông) giữ nguyên. */
+fun shown(s: String, en: Boolean = Lang.en): String =
+    if (BOTH_START !in s) s else BOTH_RE.replace(s) { if (en) it.groupValues[2] else it.groupValues[1] }

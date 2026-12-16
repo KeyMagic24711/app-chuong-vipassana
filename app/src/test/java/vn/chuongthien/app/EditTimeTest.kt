@@ -84,6 +84,23 @@ class EditTimeTest {
         rule.onNodeWithText("không hợp lệ, vẫn giữ 04:00", substring = true).assertExists()
     }
 
+    /** Màn E (anh chọn 16/12): Tạm tắt chuông › Chọn giờ… gõ số như ô giờ chuông, không còn mặt đồng hồ. */
+    @Test fun pausePickTimeIsTypedWithNumberKeys() {
+        Lang.set(app, Lang.VI)
+        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.ui.PauseSheet(onDismiss = {}) } }
+        rule.onNodeWithText("Chọn giờ…").performScrollTo().performClick()
+        rule.waitForIdle()
+        val f = rule.onNodeWithTag("pause-time")
+        f.performClick()
+        rule.waitForIdle()
+        f.assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(0, 4)))
+        rule.onNodeWithText("Gõ giờ rồi bấm Chọn").assertExists()
+        f.performTextInput("1405")
+        rule.onNodeWithText("Chọn").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Đến 14:05").assertExists()
+    }
+
     @Test fun pauseHiddenByDefaultAndTurningOffEndsPause() {
         val p = Prefs(app)
         assertFalse(p.showPause)

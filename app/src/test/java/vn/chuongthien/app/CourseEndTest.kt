@@ -69,6 +69,14 @@ class CourseEndTest {
         assertTrue(log.detail.contains("Chế độ mặc định"))
     }
 
+    /** Lịch sử chuông lưu cả hai thứ tiếng (lỗi anh báo 16/12): đổi ngôn ngữ app thì dòng cũ đổi theo. */
+    @Test fun stopLogReadsInBothLanguages() = runBlocking {
+        Courses.stop(ctx, start().run)
+        val log = lastLog()
+        assertTrue(vn.chuongthien.app.shown(log.detail, en = false).startsWith("Đã dừng khóa · về Chế độ mặc định"))
+        assertTrue(vn.chuongthien.app.shown(log.detail, en = true).startsWith("Course stopped · back to default mode"))
+    }
+
     @Test fun stopWithoutDefaultLeavesNoBells() = runBlocking {
         Plan.setDefault(ctx, 0)
         val run = start()

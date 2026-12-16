@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -12,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -27,7 +29,8 @@ import vn.chuongthien.app.ui.*
 import java.io.File
 
 /**
- * Bản 1.2, Bước 11: chụp ảnh minh họa cho Hướng dẫn sử dụng (tiếng Việt, giao diện sáng, tối đa 8 ảnh, nén JPEG nhỏ).
+ * Bản 1.2, Bước 11: chụp ảnh minh họa cho Hướng dẫn sử dụng (giao diện sáng, tối đa 8 ảnh, nén JPEG nhỏ).
+ * Mỗi ảnh chụp 2 lần: tiếng Việt vào guide/, tiếng Anh vào guide/en/ (bản hướng dẫn tiếng Anh, anh duyệt 16/12).
  * Workflow chạy test này trước khi dựng APK với GUIDE_DIR = app/src/main/assets/guide, nên ảnh luôn khớp giao diện bản đó.
  * Chạy thường thì ảnh ra build/guide-shots (không đụng vào assets).
  */
@@ -41,15 +44,26 @@ class GuideShotsTest {
     private val n = {}
 
     private fun shot(asset: String, content: @Composable () -> Unit) {
+        // Mỗi test chụp tiếng Việt rồi tiếng Anh; setContent chỉ gọi được một lần nên nội dung đổi theo Lang.
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val en = Guide.IMAGES_EN.entries.first { it.value.substringAfterLast('/') == asset.substringAfterLast('/') }.value
         Lang.set(ctx, Lang.VI)
         TextSize.set(ctx, 1)
-        rule.setContent { ChuongTheme(1) { content() } }
+        rule.setContent { ChuongTheme(1) { key(Lang.en) { content() } } }
+        capture(asset)
+        Lang.set(ctx, Lang.EN)
+        capture(en)
+        Lang.set(ctx, Lang.VI)
+        rule.waitForIdle()
+    }
+
+    private fun capture(asset: String) {
         repeat(4) { rule.waitForIdle(); Thread.sleep(150) }
-        val png = File("build/guide-shots-raw/${asset.substringAfter('/').substringBefore('.')}.png")
+        val rel = asset.removePrefix("guide/")
+        val png = File("build/guide-shots-raw/${rel.substringBeforeLast('.')}.png")
         png.parentFile?.mkdirs()
         rule.onRoot().captureRoboImage(png.path, roborazziOptions = RoborazziOptions(recordOptions = RoborazziOptions.RecordOptions(resizeScale = 0.5)))
-        val file = File(out, asset.substringAfter('/'))
+        val file = File(out, rel)
         toJpeg(png, file)
         assertTrue(file.path, file.length() in 1..150_000)
     }
@@ -96,10 +110,13 @@ class GuideShotsTest {
         }
     }
 
-    /** Đủ ảnh cho mọi dòng trong bảng, không quá 8 ảnh, tổng nhỏ (APK không tăng quá nhiều). */
+    /** Đủ ảnh cho mọi dòng trong bảng, không quá 8 ảnh mỗi thứ tiếng, tổng mỗi thứ tiếng nhỏ (APK không tăng quá nhiều). */
     @Test fun zzAllShotsSmall() {
         assertTrue(Guide.IMAGES.size <= 8)
-        val files = out.listFiles { f -> f.name.endsWith(".jpg") }.orEmpty()
-        if (files.size == Guide.IMAGES.size) assertTrue(files.sumOf { it.length() }.toString(), files.sumOf { it.length() } < 700_000)
+        assertEquals(Guide.IMAGES.size, Guide.IMAGES_EN.size)
+        for (dir in listOf(out, File(out, "en"))) {
+            val files = dir.listFiles { f -> f.name.endsWith(".jpg") }.orEmpty()
+            if (files.size == Guide.IMAGES.size) assertTrue(files.sumOf { it.length() }.toString(), files.sumOf { it.length() } < 700_000)
+        }
     }
 }

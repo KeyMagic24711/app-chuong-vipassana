@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -99,10 +100,18 @@ object TimeInput {
 /**
  * Ô giờ to trên thẻ giờ. Bấm vào: bàn phím số của máy hiện ra, cả giờ được bôi đen nên gõ là thay luôn.
  * Không gõ gì mà rời đi thì giữ giờ cũ; gõ sai thì báo đỏ và giữ giờ cũ.
+ * [live]: báo [onChange] ngay khi chữ đang gõ là giờ hợp lệ (hộp Tạm tắt đến, bấm Chọn mà chưa rời ô).
+ * [autoFocus]: mở bàn phím số ngay khi ô hiện ra. [hint]: dòng nhắc khi đang gõ.
  */
 @Composable
-fun TimeField(hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Modifier = Modifier) {
+fun TimeField(
+    hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Modifier = Modifier,
+    fontSize: androidx.compose.ui.unit.TextUnit = 60.sp, width: Dp = 220.dp, live: Boolean = false,
+    autoFocus: Boolean = false, hint: String? = null, tag: String = "bell-time",
+) {
     val focus = LocalFocusManager.current
+    val requester = remember { androidx.compose.ui.focus.FocusRequester() }
+    if (autoFocus) LaunchedEffect(Unit) { runCatching { requester.requestFocus() } }
     var value by remember { mutableStateOf(TextFieldValue(TimeInput.of(hour, minute))) }
     var focused by remember { mutableStateOf(false) }
     var selectAll by remember { mutableStateOf(false) }
@@ -131,14 +140,15 @@ fun TimeField(hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Mo
                 val d = TimeInput.digits(v.text)
                 value = if (selectAll && d == value.text) { selectAll = false; value.copy(selection = TextRange(0, d.length)) }
                 else { if (d != value.text) selectAll = false; TextFieldValue(d, TextRange(minOf(v.selection.end, d.length))) }
+                if (live) TimeInput.parse(value.text)?.let { (h, m) -> if (h != hour || m != minute) onChange(h, m) }
             },
             singleLine = true,
             visualTransformation = TimeInput.colon,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-            textStyle = TextStyle(fontSize = 60.sp, fontWeight = FontWeight.Normal, color = pal.title, textAlign = TextAlign.Center, letterSpacing = 1.sp, fontFeatureSettings = "tnum"),
+            textStyle = TextStyle(fontSize = fontSize, fontWeight = FontWeight.Normal, color = pal.title, textAlign = TextAlign.Center, letterSpacing = 1.sp, fontFeatureSettings = "tnum"),
             cursorBrush = SolidColor(gold),
-            modifier = Modifier.width(220.dp).testTag("bell-time")
+            modifier = Modifier.width(width).testTag(tag).focusRequester(requester)
                 .onFocusChanged { f ->
                     if (f.isFocused && !focused) {
                         selectAll = true
@@ -150,7 +160,7 @@ fun TimeField(hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Mo
         )
         val msg = if (live && focused) tr("Gõ giờ dạng 0530 hoặc 530 (05:30), giờ 00–23, phút 00–59.", "Type the time like 0530 or 530 (05:30): hours 00–23, minutes 00–59.") else error
         if (msg != null) Text(msg, Modifier.padding(top = 4.dp), color = pal.danger, fontSize = 13.sp, textAlign = TextAlign.Center)
-        else if (focused) Muted(tr("Gõ giờ rồi bấm Xong", "Type the time, then tap Done"), size = 12)
+        else if (focused) Muted(hint ?: tr("Gõ giờ rồi bấm Xong", "Type the time, then tap Done"), size = 12)
     }
 }
 

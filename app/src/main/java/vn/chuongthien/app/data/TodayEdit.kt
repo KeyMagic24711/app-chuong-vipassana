@@ -69,7 +69,7 @@ object TodayEdit {
             // Chế độ mặc định: hôm nay giờ đã giống lịch gốc, bỏ bản riêng.
             if (p.forDay != null) Courses.dropProgram(db, p.id)
         }
-        log(ctx, src.dayName(day.day) + " · " + src.label, tr("Đã cập nhật ngày này vào lịch gốc", "Saved this day to the original program"))
+        log(ctx, { src.dayName(day.day) + " · " + src.label }) { tr("Đã cập nhật ngày này vào lịch gốc", "Saved this day to the original program") }
         return true
     }
 
@@ -85,12 +85,13 @@ object TodayEdit {
                 db.bells().insertAll(db.bells().day(src.id, day.day).map { it.copy(id = 0, programId = p.id) })
             }
         }
-        log(ctx, src.dayName(day.day) + " · " + src.label, tr("Đã khôi phục ngày này theo lịch gốc", "Restored this day from the original program"))
+        log(ctx, { src.dayName(day.day) + " · " + src.label }) { tr("Đã khôi phục ngày này theo lịch gốc", "Restored this day from the original program") }
         return true
     }
 
-    private suspend fun log(ctx: Context, name: String, what: String) {
+    /** Ghi Lịch sử cả hai thứ tiếng ([vn.chuongthien.app.both]): đổi ngôn ngữ app thì dòng này đổi theo. */
+    private suspend fun log(ctx: Context, name: () -> String, what: () -> String) {
         val now = System.currentTimeMillis()
-        AppDb.get(ctx).history().insert(HistoryEntry(bellName = name, scheduledAt = now, status = "program", detail = what, at = now))
+        AppDb.get(ctx).history().insert(HistoryEntry(bellName = vn.chuongthien.app.both(name), scheduledAt = now, status = "program", detail = vn.chuongthien.app.both(what), at = now))
     }
 }

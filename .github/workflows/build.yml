@@ -71,7 +71,7 @@ jobs:
           GUIDE_DIR: ${{ github.workspace }}/app/src/main/assets/guide
         run: |
           gradle --no-daemon testDebugUnitTest --tests 'vn.chuongthien.app.GuideShotsTest'
-          ls -l app/src/main/assets/guide
+          ls -lR app/src/main/assets/guide
 
       - name: Dựng APK
         if: ${{ !inputs.chi_kiem_tra_khoa }}

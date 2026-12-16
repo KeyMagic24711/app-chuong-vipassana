@@ -98,17 +98,24 @@ fun PauseSheet(onDismiss: () -> Unit) {
     }
 
     if (pickTime) {
-        val st = rememberTimePickerState(initialHour = (LocalTime.now().hour + 1) % 24, initialMinute = 0, is24Hour = true)
+        // Màn E (anh chọn 16/12): gõ giờ bằng bàn phím số như ô giờ chuông, không còn mặt đồng hồ.
+        var h by remember { mutableIntStateOf((LocalTime.now().hour + 1) % 24) }
+        var m by remember { mutableIntStateOf(0) }
         AppDialog(
             title = tr("Tạm tắt đến", "Pause until"), onDismiss = { pickTime = false }, confirm = tr("Chọn", "Choose"),
             onConfirm = {
-                var t = LocalDate.now().atTime(st.hour, st.minute).atZone(zone).toInstant().toEpochMilli()
+                var t = LocalDate.now().atTime(h, m).atZone(zone).toInstant().toEpochMilli()
                 if (t <= System.currentTimeMillis()) t += 24 * 3600_000L
                 custom = t
                 sel = opts.size - (if (custom > 0) 1 else 0)
                 pickTime = false
             },
-        ) { TimePicker(state = st) }
+        ) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                TimeField(h, m, { nh, nm -> h = nh; m = nm }, live = true, autoFocus = true, tag = "pause-time",
+                    hint = tr("Gõ giờ rồi bấm Chọn", "Type the time, then tap Choose"))
+            }
+        }
     }
     LaunchedEffect(custom) { if (custom > 0) sel = opts.lastIndex }
 
