@@ -159,17 +159,20 @@ fun TextSizeDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     var sel by remember { mutableIntStateOf(TextSize.current) }
     AppDialog(tr("Cỡ chữ", "Text size"), onDismiss, confirm = tr("Áp dụng", "Apply"), onConfirm = { TextSize.set(ctx, sel); onDismiss() }) {
-        TextSize.names.forEachIndexed { i, n ->
-            RadioCard(i == sel, n, if (i == 1) tr("Mặc định", "Default") else null) { sel = i }
+        // Máy nhỏ hoặc chữ to: hộp cao hơn màn hình thì cuộn được, dòng Xem trước không bị cắt.
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            TextSize.names.forEachIndexed { i, n ->
+                RadioCard(i == sel, n, if (i == 1) tr("Mặc định", "Default") else null) { sel = i }
+            }
+            Muted(tr("Xem trước:", "Preview:"), size = 12)
+            // Chữ cả app đang nhân TextSize.factor: dòng xem trước nhân thêm tỉ lệ giữa cỡ đang chọn và cỡ đang dùng.
+            val k = TextSize.factors[sel] / TextSize.factor
+            Text(
+                tr("04:30  Thiền sáng · còn 20 phút", "04:30  Morning sitting · in 20 min"),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(pal.surface2).padding(horizontal = 12.dp, vertical = 10.dp).testTag("size-preview"),
+                color = pal.title, fontSize = (17 * k).sp, fontWeight = FontWeight.Medium,
+            )
         }
-        Muted(tr("Xem trước:", "Preview:"), size = 12)
-        // Chữ cả app đang nhân TextSize.factor: dòng xem trước nhân thêm tỉ lệ giữa cỡ đang chọn và cỡ đang dùng.
-        val k = TextSize.factors[sel] / TextSize.factor
-        Text(
-            tr("04:30  Thiền sáng · còn 20 phút", "04:30  Morning sitting · in 20 min"),
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(pal.surface2).padding(horizontal = 12.dp, vertical = 10.dp).testTag("size-preview"),
-            color = pal.title, fontSize = (17 * k).sp, fontWeight = FontWeight.Medium,
-        )
     }
 }
 

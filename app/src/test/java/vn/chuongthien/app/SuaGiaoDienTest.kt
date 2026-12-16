@@ -3,7 +3,6 @@ package vn.chuongthien.app
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -15,6 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import vn.chuongthien.app.data.AppDb
+import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Program
 import vn.chuongthien.app.ui.*
@@ -37,20 +37,28 @@ class SuaGiaoDienTest {
         TextSize.set(ctx, 1)
         val open = mutableIntStateOf(1)
         rule.setContent { ChuongTheme(1) { if (open.intValue > 0) androidx.compose.runtime.key(open.intValue) { TextSizeDialog { open.intValue = 0 } } } }
-        val before = rule.onNodeWithTag("size-preview").getBoundsInRoot().height
-        rule.onNodeWithText("Rất lớn").performClick()
+        val before = previewFontSize()
+        rule.onNodeWithText("Rất lớn").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals("chữ cả app chưa đổi", 1, TextSize.current)
-        assertTrue("dòng xem trước to lên", rule.onNodeWithTag("size-preview").getBoundsInRoot().height > before)
+        assertTrue("dòng xem trước to lên", previewFontSize() > before)
         rule.onAllNodesWithText("Cỡ chữ đổi ngay", substring = true).assertCountEquals(0)
         rule.onNodeWithText("Hủy").performClick()
         rule.waitForIdle()
         assertEquals("Hủy thì giữ cỡ cũ", 1, TextSize.current)
         rule.runOnIdle { open.intValue = 2 }
-        rule.onNodeWithText("Lớn").performClick()
+        rule.onNodeWithText("Lớn").performScrollTo().performClick()
         rule.onNodeWithText("Áp dụng").performClick()
         rule.waitForIdle()
         assertEquals(2, TextSize.current)
+    }
+
+    /** Cỡ chữ (sp) của dòng Xem trước, đọc từ chữ đã vẽ: không phụ thuộc khung có bị cắt hay không. */
+    private fun previewFontSize(): Float {
+        val node = rule.onNodeWithTag("size-preview").fetchSemanticsNode()
+        val res = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(res)
+        return res.first().layoutInput.style.fontSize.value
     }
 
     /** A2, A3: đoạn giới thiệu Tắt loa ngoài nằm sau dấu ?; dòng trạng thái "Bluetooth" và "Chưa kết nối" cùng một dòng. */
@@ -104,11 +112,16 @@ class SuaGiaoDienTest {
     @Test fun oneDayProgramAlwaysHasBothButtons() {
         val db = AppDb.get(ctx)
         val pid = runBlocking { db.programs().insert(Program(name = "Thiền buổi tối", isCourse = false, dayCount = 1)) }
+        val many = runBlocking {
+            val id2 = db.programs().insert(Program(name = "Chương trình nhiều chuông", isCourse = false, dayCount = 1))
+            db.bells().insertAll((1..10).map { Bell(hour = 5 + it, minute = 0, name = "Chuông thử $it", ringtoneId = 0, programId = id2) })
+            id2
+        }
         var added = 0
-        val id = mutableIntStateOf(0)
+        val id = androidx.compose.runtime.mutableLongStateOf(pid)
         rule.setContent {
             ChuongTheme(1) {
-                ProgramScreen(if (id.intValue == 0) pid else 1L, {}, {}, {}, { _, _ -> added++ }, {}, {})
+                ProgramScreen(id.longValue, {}, {}, {}, { _, _ -> added++ }, {}, {})
             }
         }
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Ngày này chưa có chuông nào.").fetchSemanticsNodes().isNotEmpty() }
@@ -120,12 +133,16 @@ class SuaGiaoDienTest {
         rule.onAllNodesWithContentDescription("Thêm chuông").assertCountEquals(0)
         rule.onNodeWithText("+ Thêm chuông").performClick()
         assertEquals(1, added)
-        // Chương trình đã có chuông (Ngày không có khóa thiền): vẫn đủ hai nút ở cuối.
-        rule.runOnIdle { id.intValue = 1 }
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Thêm ngày").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("+ Thêm chuông").performScrollTo().assertExists()
+        // Chương trình đã có nhiều chuông: vẫn đủ hai nút ở cuối danh sách (danh sách cuộn, phải cuộn xuống mới thấy).
+        rule.runOnIdle { id.longValue = many }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Chuông thử 1", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("+ Thêm chuông"))
+        rule.onNodeWithText("+ Thêm chuông").assertExists()
+        rule.onNodeWithText("Thêm ngày").assertExists()
         rule.onAllNodesWithContentDescription("Thêm chuông").assertCountEquals(0)
-        runBlocking { db.programs().get(pid)?.let { db.programs().delete(it) } }
+        runBlocking {
+            for (x in listOf(pid, many)) { db.bells().deleteProgram(x); db.programs().get(x)?.let { db.programs().delete(it) } }
+        }
     }
 
     /** D1: Lịch khóa thiền có dấu ? giải thích ngắn màn này dùng làm gì. */
@@ -166,16 +183,20 @@ class SuaGiaoDienTest {
         rule.setContent { ChuongTheme(1) { GuideScreen(Guide.USER, "Hướng dẫn sử dụng", 0, onBack = {}) } }
         rule.onNodeWithText("Bắt đầu nhanh").assertExists()
         rule.onAllNodesWithText(body).assertCountEquals(0)
-        rule.onNodeWithText("Ghim màn hình").performScrollTo().performClick()
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Ghim màn hình"))
+        rule.onNodeWithText("Ghim màn hình").performClick()
         rule.waitForIdle()
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(body))
         rule.onNodeWithText(body).assertExists()
         // Vẫn là trang cũ: không có thanh tiêu đề mới, các chủ đề khác vẫn còn.
         rule.onNodeWithText("Hướng dẫn sử dụng").assertExists()
         rule.onNodeWithText("Ghim màn hình").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onAllNodesWithText(body).assertCountEquals(0)
+        rule.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
         rule.onNode(hasSetTextAction()).performTextInput("ghim")
         rule.waitForIdle()
-        rule.onNodeWithText(body).performScrollTo().assertExists()
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(body))
+        rule.onNodeWithText(body).assertExists()
     }
 }

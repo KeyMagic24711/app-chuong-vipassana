@@ -63,10 +63,17 @@ class GuideTest {
         val section = androidx.compose.runtime.mutableIntStateOf(0)
         rule.setContent { ChuongTheme(1) { GuideScreen(Guide.USER, "Hướng dẫn sử dụng", section.intValue, onBack = {}, onOpen = { section.intValue = it }) } }
         rule.onNodeWithText("Bắt đầu nhanh").assertExists()
-        rule.onNodeWithText("Ghim màn hình").performScrollTo().performClick()
+        // Hướng dẫn là một danh sách cuộn (F1): chủ đề ở xa chưa được vẽ, phải cuộn tới rồi mới bấm.
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Ghim màn hình"))
+        rule.onNodeWithText("Ghim màn hình").performClick()
+        rule.waitForIdle()
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Giữ biểu tượng Vipassana Bell, chọn Ghim."))
         rule.onNodeWithText("Giữ biểu tượng Vipassana Bell, chọn Ghim.").assertExists()
         rule.runOnIdle { section.intValue = 0 }
+        rule.onNode(hasScrollToIndexAction()).performScrollToIndex(0)
         rule.onNode(hasSetTextAction()).performTextInput("sao luu")
+        rule.waitForIdle()
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Sao lưu và khôi phục"))
         rule.onNodeWithText("Sao lưu và khôi phục").assertExists()
         rule.onAllNodesWithText("Bắt đầu nhanh").assertCountEquals(0)
     }

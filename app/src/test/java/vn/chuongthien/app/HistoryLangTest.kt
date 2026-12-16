@@ -65,7 +65,8 @@ class HistoryLangTest {
         }
         Lang.set(ctx, Lang.EN)
         rule.setContent { ChuongTheme(1) { HistoryScreen(onBack = {}) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Test a bell in 2 minutes").fetchSemanticsNodes().isNotEmpty() }
+        // Máy CI bận: lần vẽ màn đầu tiên của lớp test có lúc quá 5 giây (gặp 2 lần ngày 16/12), chờ như các test khác.
+        rule.waitUntil(15_000) { rule.onAllNodesWithText("Test a bell in 2 minutes").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Phone speaker · Stopped after 0:40").assertExists()
         rule.onAllNodesWithText("Dừng sau", substring = true).assertCountEquals(0)
         Lang.set(ctx, Lang.VI)
