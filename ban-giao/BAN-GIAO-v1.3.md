@@ -18,3 +18,7 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q10 an
 - **Giao diện:** Cài đặt › Nhạc chuông chia nhóm; nhóm kho thu gọn, có "đã tải x/n"; bài chưa tải có Tải về, đang tải có phần trăm và nút hủy, lỗi có Thử lại; dùng dữ liệu di động thì hỏi trước (Q2); dòng tổng dung lượng đã tải. Ô chọn nhạc ở màn Thêm/Sửa chuông chia nhóm, chỉ hiện bài đã tải.
 - **Test mới:** `KhoAmThanhTest` (máy chủ giả: đọc danh sách, link dự phòng, tải tiếp, thiếu byte thì bỏ, mất mạng dùng danh sách đã lưu, sao lưu bỏ qua bài kho, màn Nhạc chuông mở nhóm và tải bài); `MigrationTest.upgradeFromVersion6AddsRemoteKey`. Test máy ảo `UiFlowTest.previewFromSoundsPlaysInline` chờ nhóm "Chuông" (trước là "Có sẵn").
 - **Không đổi:** lời hướng dẫn (mục kho âm thanh làm ở Bước 8).
+
+## Lần 2, 16/12/2026: sửa lỗi biên dịch test
+
+- Kiểm thử Lần 1 (run 49871762200): máy ảo **xanh**; job dựng **đỏ** ở bước chụp ảnh hướng dẫn vì `KhoAmThanhTest` không biên dịch được (2 lỗi kiểu dữ liệu ở máy chủ giả: `ranges += range`, `responseBody.use`). Mã app biên dịch được. Sửa: `ranges.add(range)`, ghi rồi đóng luồng trả lời bằng lệnh thường.
