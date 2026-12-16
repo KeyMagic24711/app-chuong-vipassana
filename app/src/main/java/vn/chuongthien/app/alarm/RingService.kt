@@ -93,26 +93,30 @@ class RingService : Service() {
          * Phát thử các bài nối tiếp nhau (không chờ giờ). Có [title] thì màn hiện như chuông thật (tên, giờ [at], chương trình [plan]).
          * Phát thử không ghi Lịch sử chuông, không đổi lịch hẹn, không đụng Tạm tắt.
          */
-        fun preview(ctx: Context, ids: List<Long>, title: String = "", at: Long = 0, plan: String = "", groupSit: Boolean = false) {
-            ctx.startService(
-                Intent(ctx, RingService::class.java).setAction(ACTION_PREVIEW).putExtra(EXTRA_RINGTONE_IDS, ids.toLongArray())
-                    .putExtra(Scheduler.EXTRA_TITLE, plan).putExtra(EXTRA_NAME, title).putExtra(Scheduler.EXTRA_AT, at)
-                    .putExtra(EXTRA_GROUP_SIT, groupSit)
-            )
+        fun preview(ctx: Context, ids: List<Long>, title: String = "", at: Long = 0, plan: String = "", groupSit: Boolean = false, whole: Timeline.Whole? = null) {
+            val i = Intent(ctx, RingService::class.java).setAction(ACTION_PREVIEW).putExtra(EXTRA_RINGTONE_IDS, ids.toLongArray())
+                .putExtra(Scheduler.EXTRA_TITLE, plan).putExtra(EXTRA_NAME, title).putExtra(Scheduler.EXTRA_AT, at)
+                .putExtra(EXTRA_GROUP_SIT, groupSit)
+            if (whole != null && whole.rel.size == ids.size) i.putExtra(EXTRA_REL, whole.rel.toLongArray()).putExtra(EXTRA_DUR, whole.dur.toLongArray())
+            ctx.startService(i)
         }
 
         /**
          * Nút Phát thử của một chuông: phát như chuông thật và mở đúng màn chuông đang kêu.
          * Gọi khi app đang mở nên mở thẳng màn được, không cần quyền hiện đè.
          */
-        fun previewWithScreen(ctx: Context, ids: List<Long>, title: String, at: Long, plan: String, groupSit: Boolean = false) {
-            preview(ctx, ids, title, at, plan, groupSit)
+        fun previewWithScreen(ctx: Context, ids: List<Long>, title: String, at: Long, plan: String, groupSit: Boolean = false, whole: Timeline.Whole? = null) {
+            preview(ctx, ids, title, at, plan, groupSit, whole)
             val i = Intent(ctx, vn.chuongthien.app.ui.RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             if (ctx !is android.app.Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             ctx.startActivity(i)
         }
 
         const val EXTRA_NAME = "name"
+
+        /** Phát thử chuông có Cài đặt mở rộng: chỗ bắt đầu và độ dài từng bài trong bộ (như [Timeline.Whole]), để phát như chuông thật. */
+        const val EXTRA_REL = "rel"
+        const val EXTRA_DUR = "dur"
 
         /** Chương trình của chuông phát thử là Thiền chung: màn chuông hiện thanh tua thay vì đếm ngược. */
         const val EXTRA_GROUP_SIT = "groupSit"
@@ -202,7 +206,7 @@ class RingService : Service() {
     private var autoOffAt = 0L
     private var groupSit = false
 
-    /** Chuông kết hợp: cả bộ như một file; null với chuông một bài, phát thử, chạy thử nhanh. */
+    /** Chuông có Cài đặt mở rộng (cả lúc phát thử): cả bộ như một file; null với chuông một bài, chạy thử nhanh. */
     private var whole: Timeline.Whole? = null
 
     /** Tua làm cả bộ dời đi bấy nhiêu mili giây (chỉ lần kêu này): giờ phát thật của mỗi bài là [Item.at] + [shift]. */
@@ -294,8 +298,11 @@ class RingService : Service() {
                     ?: listOf(intent.getLongExtra(EXTRA_RINGTONE_ID, 0))
                 goForeground(tr("Phát thử", "Preview"), System.currentTimeMillis(), fullScreen = false)
                 if (active) finish(if (preview) "preview" else "replaced", stopService = false)
+                val rel = intent.getLongArrayExtra(EXTRA_REL)
+                val dur = intent.getLongArrayExtra(EXTRA_DUR)
+                val w = if (rel != null && dur != null && rel.size == ids.size && dur.size == ids.size) Timeline.Whole(rel.toList(), dur.toList()) else null
                 startPreview(ids, intent.getStringExtra(EXTRA_NAME).orEmpty(), intent.getLongExtra(Scheduler.EXTRA_AT, 0),
-                    intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty(), intent.getBooleanExtra(EXTRA_GROUP_SIT, false))
+                    intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty(), intent.getBooleanExtra(EXTRA_GROUP_SIT, false), w)
             }
             ACTION_QUICK -> {
                 val day = intent.getLongExtra(Scheduler.EXTRA_DAY, java.time.LocalDate.now().toEpochDay())
@@ -404,15 +411,26 @@ class RingService : Service() {
         }
     }
 
-    private fun startPreview(ids: List<Long>, name: String, at: Long, plan: String, sit: Boolean) {
+    /**
+     * Phát thử. Có [w] (chuông có Cài đặt mở rộng): phát như chuông thật, bắt đầu từ bây giờ: các phần cách nhau đúng như lịch
+     * (khoảng lặng chờ), màn chuông tính cả bộ như một file, dòng nhỏ là tên chuông (anh báo 16/12: phát thử phải giống phát thật).
+     */
+    private fun startPreview(ids: List<Long>, name: String, at: Long, plan: String, sit: Boolean, w: Timeline.Whole? = null) {
         val s = ++session
         scope.launch {
             val all = withContext(Dispatchers.IO) { AppDb.get(this@RingService).ringtones().all().associateBy { it.id } }
             if (s != session) return@launch
-            val items = ids.map { id -> all[id].let { r -> Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), fallback = r != null) } }
-            begin(name.ifEmpty { items.firstOrNull()?.name ?: tr("Phát thử", "Preview") }, if (at > 0) at else System.currentTimeMillis(),
-                preview = true, title = plan)
+            val now = System.currentTimeMillis()
+            val items = ids.mapIndexed { i, id ->
+                all[id].let { r -> Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), at = if (w != null) now + w.rel[i] else 0, fallback = r != null) }
+            }
+            begin(name.ifEmpty { items.firstOrNull()?.name ?: tr("Phát thử", "Preview") }, if (at > 0) at else now,
+                preview = true, title = plan, holdMs = w?.total ?: 0)
             groupSit = sit
+            if (w != null && items.isNotEmpty()) {
+                whole = w
+                autoOffAt = now + w.total
+            }
             queue = items.ifEmpty { listOf(Item(FALLBACK_URI, tr("1 tiếng chuông", "1 bell strike"))) }
             pos = 0
             playCurrent()
