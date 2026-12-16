@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 40)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 41)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -476,3 +476,7 @@ Mockup: `ban-giao/mockup-v1.2/them-chuong.html`, tạo bằng `python3 gen-them-
 - **Nguyên nhân 1 (màn chuông):** buông tay thì màn bỏ ngay chỗ vừa kéo, hiện lại vị trí đọc lần trước (1:42) cho tới lần đọc sau (4 lần một giây). **Sửa:** giữ chỗ vừa kéo tới khi nhạc thật sự tới đó (tối đa 3 giây).
 - **Nguyên nhân 2 (phát nhạc):** mỗi lần tua chuông kết hợp, app dừng rồi mở lại file nhạc, ra loa Bluetooth còn phát thêm đoạn im đánh thức loa. **Sửa:** tua trong bài đang phát chỉ dời chỗ phát; tua sang bài khác khi loa đang kêu thì không phát đoạn im đánh thức loa.
 - Test: `RingUiTest.seekHoldsTheDraggedPlaceUntilPlaybackGetsThere`, thêm bước tua trong `PreviewLikeRealTest`.
+
+## Lần 41, 16/12/2026: sửa test thanh tua của Lần 40
+
+- Kiểm thử Lần 40 (`de4370b`): unit test 348, lỗi 2: `RingUiTest.seekHoldsTheDraggedPlaceUntilPlaybackGetsThere` (test mới: phần giữ 3:27 đã qua; bước sau không cho đồng hồ thử chạy nên màn không đọc lại vị trí, sửa test) và `ScreenshotTest.history[rat-lon]` (IndexOutOfBounds trong danh sách, cùng kiểu lỗi ngẫu nhiên `SoSanhTest.history`). Máy ảo lỗi `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("Compose Runtime internal error", lỗi ngẫu nhiên đã gặp của test này). Không đổi mã app.

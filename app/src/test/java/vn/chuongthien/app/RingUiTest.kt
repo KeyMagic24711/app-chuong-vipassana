@@ -84,11 +84,12 @@ class RingUiTest {
         repeat(3) { rule.waitForIdle(); Thread.sleep(300) }
         rule.onNodeWithText("3:27").assertExists()
         rule.onNodeWithText("1:42").assertDoesNotExist()
-        // Nhạc tới nơi rồi chạy tiếp: hiện đúng chỗ đang phát.
+        // Nhạc tới nơi rồi chạy tiếp: hiện đúng chỗ đang phát. Màn đọc vị trí 4 lần một giây theo đồng hồ của Compose,
+        // nên phải cho đồng hồ thử chạy thì màn mới đọc lại.
         pos = 207_300
-        repeat(2) { rule.waitForIdle(); Thread.sleep(300) }
+        repeat(4) { rule.mainClock.advanceTimeBy(300); rule.waitForIdle() }
         pos = 210_000
-        repeat(2) { rule.waitForIdle(); Thread.sleep(300) }
+        repeat(4) { rule.mainClock.advanceTimeBy(300); rule.waitForIdle() }
         rule.onNodeWithText("3:30").assertExists()
     }
 
