@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 37)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 38)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -28,13 +28,13 @@
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
-- Lần 35: sửa màn Thêm chuông theo mockup `ban-giao/mockup-v1.2/them-chuong.html` (tạo bằng `gen-them-chuong.py`; anh duyệt 16/12 "Duyệt, làm mã"), 6 ý, test `ThemChuongTest`. Chưa có kết quả Kiểm thử.
+- Lần 35: sửa màn Thêm chuông theo mockup `ban-giao/mockup-v1.2/them-chuong.html` (tạo bằng `gen-them-chuong.py`; anh duyệt 16/12 "Duyệt, làm mã"), 6 ý, test `ThemChuongTest`. Lần 36 sửa lỗi biên dịch, Lần 37 sửa test. Kiểm thử Lần 37 (`c99f36b`) xanh cả 2 job (sau 1 lần chạy lại vì lỗi ngẫu nhiên cũ `CourseFlowTest.createCourseThenDaysThenBells`, "Không thấy chữ: Ngày 2").
+- Bản thử `v1.2-thu5` (pre-release, từ `c99f36b`, file `VipassanaBell-1.2-thu5.apk`): anh bảo dựng 16/12, đã có APK. Latest vẫn là v1.1a.
 
-**Đang chờ:** Kiểm thử Lần 35. Xanh thì hỏi anh dựng bản thử `v1.2-thu5`.
+**Đang chờ anh:** cài thu5 và soát.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Kiểm thử Lần 35 xanh (lỗi thì sửa, tự đẩy lần phụ).
-2. Dựng bản thử `v1.2-thu5` (`phien_ban=1.2-thu5`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
+1. Bản thử tiếp theo (nếu có) là `v1.2-thu6` (`phien_ban=1.2-thu6`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
 3. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
 4. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
 
@@ -455,3 +455,8 @@ Mockup: `ban-giao/mockup-v1.2/them-chuong.html`, tạo bằng `python3 gen-them-
 
 - Kiểm thử Lần 36 (`5664437`): máy ảo xanh; unit test 345, lỗi 2: `ThemChuongTest.choosingTimedOpensTheField` (test mới: Phần 2 nằm dưới màn hình thử nên chạm "Nối tiếp" không trúng, menu không mở) và `ScreenshotTest.edit[chu-lon]` (lỗi luồng "CalledFromWrongThreadException" từ luồng đọc CSDL, chưa gặp trước đây; chờ lần chạy này xem có lặp lại không).
 - Sửa test: đặt Cài đặt mở rộng trong khung cuộn được và cuộn tới "Nối tiếp" trước khi chạm. Không đổi mã app.
+
+## Lần 38, 16/12/2026: chỉ cập nhật bàn giao
+
+- Kiểm thử Lần 37 xanh (sau 1 lần chạy lại lỗi ngẫu nhiên). `ScreenshotTest.edit[chu-lon]` lỗi ở Lần 36 không lặp lại.
+- Đã dựng bản thử `v1.2-thu5` có APK, chờ anh cài soát.
