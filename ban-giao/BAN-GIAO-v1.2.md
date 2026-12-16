@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 35)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 36)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -446,3 +446,7 @@ Mockup: `ban-giao/mockup-v1.2/them-chuong.html`, tạo bằng `python3 gen-them-
 - Mã: `EditBellScreen.kt` (`TimeField` thêm kiểu ô nhỏ có khung `boxed`, `WhenRow`, `BellTimeBox`), `Kit.kt` (`MarqueeText`, `SelectAllField`, `SettingRow(marquee=)`), `OtherScreens.kt`, `SettingsScreens.kt`. Không đổi dữ liệu.
 - Câu báo gõ sai ở ô giờ nhỏ đúng mockup D: "Gõ giờ dạng 1930 hoặc 930 (09:30)…" (ô giờ to giữ câu cũ "0530 hoặc 530").
 - Test: `ThemChuongTest` (9 test cho 6 ý). Kiểm thử Lần 34 (chỉ tài liệu) chưa chạy xong lúc đẩy Lần 35.
+
+## Lần 36, 16/12/2026: sửa lỗi biên dịch của Lần 35
+
+- Kiểm thử Lần 35 (`ae5494e`) không dựng được: `Kit.kt` gọi `MarqueeText(size = 12)` (số nguyên) trong khi hàm nhận số thập phân. Sửa thành `12.0`. Không đổi gì khác.

@@ -307,7 +307,7 @@ fun SettingRow(
             }
             if (sub != null) {
                 // Ý 6 (mockup I): tên loa dài tự chạy chữ để đọc được hết, không cắt "…".
-                if (marquee) MarqueeText(sub, color = pal.ink2, size = 12) else Muted(sub, size = 12)
+                if (marquee) MarqueeText(sub, color = pal.ink2, size = 12.0) else Muted(sub, size = 12)
             }
         }
         if (dot) Box(Modifier.padding(end = 6.dp).size(8.dp).clip(CircleShape).background(pal.danger))
