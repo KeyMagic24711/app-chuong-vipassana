@@ -360,8 +360,11 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                         if (previewing) RingService.stop(ctx)
                         else RingService.previewWithScreen(
                             ctx, timeline.segs.map { it.ringtoneId }.ifEmpty { listOf(ringtoneId) }, draft.name,
-                            LocalDate.ofEpochDay(today).atTime(hour, minute).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(), planText,
+                            // Giờ hiện trên màn chuông: lúc bài đầu bắt đầu, như chuông thật (Kết thúc lúc giờ chuông thì sớm hơn giờ chuông).
+                            LocalDate.ofEpochDay(today).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() + timeline.startMs, planText,
                             groupSit,
+                            // Có Cài đặt mở rộng: phát thử theo đúng lịch các phần như chuông thật (khoảng lặng, cả bộ như một file).
+                            whole = if (ext != null && timeline.segs.isNotEmpty()) timeline.whole() else null,
                         )
                     },
                     shape = CircleShape, border = BorderStroke(1.5.dp, pal.accent),

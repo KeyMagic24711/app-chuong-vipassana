@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 38)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 39)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -31,7 +31,9 @@
 - Lần 35: sửa màn Thêm chuông theo mockup `ban-giao/mockup-v1.2/them-chuong.html` (tạo bằng `gen-them-chuong.py`; anh duyệt 16/12 "Duyệt, làm mã"), 6 ý, test `ThemChuongTest`. Lần 36 sửa lỗi biên dịch, Lần 37 sửa test. Kiểm thử Lần 37 (`c99f36b`) xanh cả 2 job (sau 1 lần chạy lại vì lỗi ngẫu nhiên cũ `CourseFlowTest.createCourseThenDaysThenBells`, "Không thấy chữ: Ngày 2").
 - Bản thử `v1.2-thu5` (pre-release, từ `c99f36b`, file `VipassanaBell-1.2-thu5.apk`): anh bảo dựng 16/12, đã có APK. Latest vẫn là v1.1a.
 
-**Đang chờ anh:** cài thu5 và soát.
+- Lần 39: anh soát thu5 báo chuông kết hợp bấm Phát thử không hiện giống lúc kêu thật; đã sửa cho phát thử như phát thật. Chưa có kết quả Kiểm thử.
+
+**Đang chờ anh:** soát tiếp thu5; Lần 39 sẽ vào bản thử thu6.
 
 **Việc tiếp theo, theo thứ tự:**
 1. Bản thử tiếp theo (nếu có) là `v1.2-thu6` (`phien_ban=1.2-thu6`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
@@ -460,3 +462,9 @@ Mockup: `ban-giao/mockup-v1.2/them-chuong.html`, tạo bằng `python3 gen-them-
 
 - Kiểm thử Lần 37 xanh (sau 1 lần chạy lại lỗi ngẫu nhiên). `ScreenshotTest.edit[chu-lon]` lỗi ở Lần 36 không lặp lại.
 - Đã dựng bản thử `v1.2-thu5` có APK, chờ anh cài soát.
+
+## Lần 39, 16/12/2026: phát thử chuông kết hợp giống phát thật (anh báo khi soát thu5)
+
+- **Lỗi:** nút "Phát thử chuông này" của chuông có Cài đặt mở rộng phát các bài nối liền nhau, màn chuông hiện tên từng bài và đếm theo từng bài. Chuông thật thì các phần chờ đúng lịch (khoảng lặng), dòng nhỏ là tên chuông, thanh và đồng hồ đếm ngược tính cả bộ như một file (mockup M8).
+- **Sửa:** `RingService.preview(..., whole)` mang theo lịch cả bộ (`EXTRA_REL`, `EXTRA_DUR`); phát thử bắt đầu từ lúc bấm, các phần sau chờ đúng khoảng cách như thật, tua được (chương trình Thiền chung) như thật. Giờ to trên màn chuông là lúc bài đầu bắt đầu, như chuông thật. Chuông một bài và nút nghe thử trong danh sách Nhạc chuông không đổi. Phát thử vẫn không ghi Lịch sử, không đổi lịch hẹn.
+- Test: `PreviewLikeRealTest`.
