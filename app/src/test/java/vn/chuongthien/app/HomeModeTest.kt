@@ -86,7 +86,7 @@ class HomeModeTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}, onGuide = { opened = it }) } }
         rule.onNodeWithText("Hướng dẫn quản trị").performClick()
         assertEquals(0, opened)
-        // Nút ? thứ 5 là của khối Màn hình chính và Ghim
+        // Nút ? thứ 5 là của khối Màn hình chính
         rule.onAllNodesWithContentDescription("Giải thích")[4].performScrollTo().performClick()
         rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
         assertEquals(1, opened)

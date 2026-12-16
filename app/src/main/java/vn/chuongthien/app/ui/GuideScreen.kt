@@ -5,6 +5,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -182,55 +186,98 @@ private fun inline(text: String, bold: SpanStyle): AnnotatedString = buildAnnota
     parts.forEachIndexed { i, p -> if (i % 2 == 1) withStyle(bold) { append(p) } else append(p) }
 }
 
-/** Mục lục (mockup M3): ô tìm, mỗi mục một thẻ có số tròn. [section] khác 0 thì mở thẳng mục đó. */
+/**
+ * Trang hướng dẫn (mockup F1, F1a, F2, anh duyệt 16/12): một trang cuộn, đầu trang là ô tìm và các chủ đề.
+ * Bấm một chủ đề thì nội dung xổ ra ngay dưới tên và trang cuộn để tên lên đầu màn; bấm lại thì thu gọn.
+ * [section] khác 0 (link Xem hướng dẫn đầy đủ trong hộp ?) thì mở sẵn chủ đề đó và cuộn tới.
+ * Gõ ô tìm thì chỉ còn các chủ đề có chữ đó, tự xổ ra. [onOpen] không còn dùng (trước đây mỗi mục một màn).
+ */
 @Composable
-fun GuideScreen(file: String, title: String, section: Int, onBack: () -> Unit, onOpen: (Int) -> Unit, brands: List<String> = Guide.deviceBrands()) {
+fun GuideScreen(file: String, title: String, section: Int, onBack: () -> Unit, onOpen: (Int) -> Unit = {}, brands: List<String> = Guide.deviceBrands()) {
     val ctx = LocalContext.current
     val en = vn.chuongthien.app.Lang.en
     val sections = remember(file, en) { Guide.load(ctx, file, en) }
-    val s = sections.firstOrNull { it.num == section }
-    if (s != null) { GuideSection(s, onBack, brands); return }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     val found = remember(query, sections) { Guide.search(sections, query) }
-    PageScaffold(title, onBack, bg = pal.bg) {
-        OutlinedTextField(
-            value = query, onValueChange = { query = it }, singleLine = true, shape = RoundedCornerShape(12.dp),
-            leadingIcon = { Icon(Ico.Search, null, tint = pal.ink3, modifier = Modifier.size(18.dp)) },
-            placeholder = { Text(if (file == Guide.ADMIN) tr("Tìm trong hướng dẫn quản trị", "Search the admin guide") else tr("Tìm trong hướng dẫn", "Search the guide")) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        if (found.isEmpty()) Muted(tr("Không tìm thấy mục nào có chữ này.", "No section contains this text."), Modifier.padding(4.dp))
-        found.forEach { (sec, hit) ->
-            SoftCard(onClick = { onOpen(sec.num) }) {
-                Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(28.dp).clip(CircleShape).background(pal.chip), contentAlignment = Alignment.Center) {
-                        Text(sec.num.toString(), color = pal.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    var open by remember(file, section) { mutableStateOf(if (section > 0) setOf(section) else emptySet()) }
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(file, section) {
+        val i = sections.indexOfFirst { it.num == section }
+        if (i >= 0) list.scrollToItem(i + 1)
+    }
+    Scaffold(containerColor = pal.bg, topBar = { TopBar(title, onBack = onBack) }) { pad ->
+        LazyColumn(
+            Modifier.fillMaxSize().padding(pad).navigationBarsPadding(), state = list,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(key = "search") {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it }, singleLine = true, shape = RoundedCornerShape(12.dp),
+                    leadingIcon = { Icon(Ico.Search, null, tint = pal.ink3, modifier = Modifier.size(18.dp)) },
+                    placeholder = { Text(if (file == Guide.ADMIN) tr("Tìm trong hướng dẫn quản trị", "Search the admin guide") else tr("Tìm trong hướng dẫn", "Search the guide")) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (found.isEmpty()) Muted(tr("Không tìm thấy mục nào có chữ này.", "No section contains this text."), Modifier.padding(4.dp))
+            }
+            val searching = query.isNotBlank()
+            found.forEachIndexed { i, (sec, hit) ->
+                item(key = sec.num) {
+                    val expanded = searching || sec.num in open
+                    TopicCard(sec, expanded, hit = if (expanded) null else hit, brands = brands) {
+                        if (sec.num in open) open = open - sec.num
+                        else {
+                            open = open + sec.num
+                            scope.launch { list.animateScrollToItem(i + 1) }
+                        }
                     }
-                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(sec.title, color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
-                        if (hit != null) Muted(hit, size = 12)
-                    }
-                    Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.size(18.dp))
                 }
             }
         }
     }
 }
 
-/** Một mục (mockup M3a): đoạn mở đầu, bước đánh số, ví dụ in nghiêng, hộp lưu ý, chỗ ảnh, thẻ hãng máy. */
+/** Một chủ đề: dòng tên có số tròn và mũi tên; mở thì nội dung nằm ngay dưới, trong cùng khung. */
 @Composable
-private fun GuideSection(s: Guide.Section, onBack: () -> Unit, brands: List<String>) {
-    PageScaffold(s.title, onBack, bg = pal.bg) {
-        Guide.blocks(s.lines).forEach { b ->
-            when (b) {
-                is Guide.Block.Line -> GuideLine(b.text)
-                is Guide.Block.Cards -> {
-                    // Ghi chú cho AI lập trình, việc 2: thẻ đúng hãng mở sẵn, các hãng khác gom vào Xem hãng khác (đóng sẵn).
-                    val (mine, others) = Guide.pick(b.cards, brands)
-                    if (mine != null) Fold(mine.name, initiallyOpen = true) { mine.lines.forEach { GuideLine(it) } }
-                    if (others.isNotEmpty()) Fold(tr("Xem hãng khác", "Other brands"), initiallyOpen = false) {
-                        others.forEach { c -> Fold(c.name, initiallyOpen = false) { c.lines.forEach { GuideLine(it) } } }
-                    }
+private fun TopicCard(s: Guide.Section, expanded: Boolean, hit: String?, brands: List<String>, onToggle: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            .background(if (expanded) pal.bg else pal.surface2)
+            .then(if (expanded) Modifier.border(1.dp, pal.line, RoundedCornerShape(14.dp)) else Modifier),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onToggle)
+                .semantics { stateDescription = if (expanded) tr("Đang mở", "Expanded") else tr("Đang đóng", "Collapsed") }
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(28.dp).clip(CircleShape).background(pal.chip), contentAlignment = Alignment.Center) {
+                Text(s.num.toString(), color = pal.title, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(s.title, color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
+                if (hit != null) Muted(hit, size = 12)
+            }
+            Icon(Ico.Down, null, tint = pal.ink3, modifier = Modifier.size(18.dp).rotate(if (expanded) 180f else 0f))
+        }
+        if (expanded) Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionBody(s, brands)
+        }
+    }
+}
+
+/** Nội dung một chủ đề (mockup M3a): đoạn mở đầu, bước đánh số, ví dụ in nghiêng, hộp lưu ý, ảnh, thẻ hãng máy. */
+@Composable
+private fun ColumnScope.SectionBody(s: Guide.Section, brands: List<String>) {
+    Guide.blocks(s.lines).forEach { b ->
+        when (b) {
+            is Guide.Block.Line -> GuideLine(b.text)
+            is Guide.Block.Cards -> {
+                // Ghi chú cho AI lập trình, việc 2: thẻ đúng hãng mở sẵn, các hãng khác gom vào Xem hãng khác (đóng sẵn).
+                val (mine, others) = Guide.pick(b.cards, brands)
+                if (mine != null) Fold(mine.name, initiallyOpen = true) { mine.lines.forEach { GuideLine(it) } }
+                if (others.isNotEmpty()) Fold(tr("Xem hãng khác", "Other brands"), initiallyOpen = false) {
+                    others.forEach { c -> Fold(c.name, initiallyOpen = false) { c.lines.forEach { GuideLine(it) } } }
                 }
             }
         }

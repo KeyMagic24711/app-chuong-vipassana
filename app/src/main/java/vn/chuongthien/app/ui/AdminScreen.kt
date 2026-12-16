@@ -80,8 +80,9 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
 
     // Bản 1.2 (mockup M1): mỗi nhóm là một khối nền be có tiêu đề; mọi thứ về mật khẩu gom vào khối Mật khẩu.
     PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {
-        InfoCard(tr("Lối vào: chạm 10 lần dòng Phiên bản ở cuối Cài đặt. Không hỏi mật khẩu.",
-            "Entry: tap the version line at the bottom of Settings 10 times. No password is asked."), icon = Ico.Info,
+        // Mockup E1 (anh duyệt 16/12): bỏ "Không hỏi mật khẩu".
+        InfoCard(tr("Lối vào: chạm 10 lần dòng Phiên bản ở cuối Cài đặt.",
+            "Entry: tap the version line at the bottom of Settings 10 times."), icon = Ico.Info,
             button = onGuide?.let { tr("Hướng dẫn quản trị", "Admin guide") }, onClick = { onGuide?.invoke(0) })
 
         AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), guide = 4, help = tr(
@@ -92,6 +93,8 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
                 placeholder = { Text(if (hasPw) tr("Đã đặt mật khẩu (gõ mật khẩu mới để đổi)", "Password is set (type a new one to change it)") else tr("Chưa đặt mật khẩu", "No password set")) },
                 visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                // Mockup E2 (anh duyệt 16/12): ô nền trắng cho nổi trên nền be.
+                colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = pal.surface, focusedContainerColor = pal.surface),
                 trailingIcon = {
                     IconButton(onClick = { show = !show }) {
                         Icon(if (show) Ico.EyeOff else Ico.Eye, if (show) tr("Ẩn mật khẩu", "Hide the password") else tr("Hiện mật khẩu", "Show the password"), tint = pal.ink3)
@@ -120,10 +123,11 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
                 checked = rememberPw, enabled = ask, guide = 4,
                 onChange = { rememberPw = it; prefs.rememberPw = it; if (!it) Admin.lock() },
             )
-            ActsHeader(actsOpen, locked.size, { actsOpen = !actsOpen }, guide = 5, help = tr(
+            // Mockup E1, E1a (anh duyệt 16/12): Bật Mật khẩu tắt thì hai mục này xám, không bấm được (nút ? vẫn xem được).
+            ActsHeader(actsOpen && ask, locked.size, { actsOpen = !actsOpen }, enabled = ask, guide = 5, help = tr(
                 "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu.",
                 "Untick an action to allow it without the password."))
-            if (actsOpen) {
+            if (actsOpen && ask) {
                 ActGroups.forEach { (g, title, help) ->
                     Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(title, Modifier.weight(1f, fill = false).padding(vertical = if (help == null) 12.dp else 0.dp), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
@@ -145,7 +149,8 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
 
         HomeBlock()
 
-        AdminBlock(Ico.Gear, tr("Công tắc", "Switches")) {
+        // Mockup E1 (anh duyệt 16/12): khối này không có tiêu đề.
+        AdminBlock(null, null) {
             SwitchLine(
                 tr("Hiện Tạm tắt chuông ở menu", "Show Pause bells in the menu"),
                 help = tr("Tắt (mặc định): menu không có mục Tạm tắt chuông. Đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.",
@@ -193,12 +198,12 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
 
 /** Khối của trang Quản trị (mockup M1): nền be bo tròn, biểu tượng vàng và tiêu đề, nút ? nếu có. */
 @Composable
-private fun AdminBlock(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, help: String? = null, guide: Int? = null, content: @Composable ColumnScope.() -> Unit) {
+private fun AdminBlock(icon: androidx.compose.ui.graphics.vector.ImageVector?, title: String?, help: String? = null, guide: Int? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface2).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null && title != null) Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, tint = pal.gold, modifier = Modifier.size(18.dp))
             Text(title, Modifier.padding(start = 8.dp).weight(1f, fill = help == null), color = pal.title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
             if (help != null) HelpButton(title, help, guide)
@@ -216,10 +221,10 @@ internal fun SwitchLine(title: String, sub: String? = null, help: String, checke
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text(title, Modifier.weight(1f, fill = false), color = if (enabled) pal.ink else pal.ink3, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 HelpButton(title, help, guide)
             }
-            if (sub != null) Muted(sub, size = 12)
+            if (sub != null) Text(sub, color = if (enabled) pal.ink2 else pal.ink3, fontSize = 12.sp)
         }
         AppSwitch(checked, onChange, enabled = enabled)
     }
@@ -284,22 +289,22 @@ private fun actText(a: Act): Pair<String, String?> = when (a) {
 
 /** Dòng Danh sách thao tác cần mật khẩu: chạm để mở/thu gọn danh sách, kèm số thao tác đang tích và nút ?. */
 @Composable
-private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: String, guide: Int? = null) {
+private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: String, enabled: Boolean = true, guide: Int? = null) {
     val title = tr("Danh sách thao tác cần mật khẩu", "Actions that need the password")
     Row(
         Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp).clip(RoundedCornerShape(10.dp))
-            .toggleable(open, role = Role.Button, onValueChange = { onToggle() })
+            .toggleable(open, enabled = enabled, role = Role.Button, onValueChange = { onToggle() })
             .semantics { stateDescription = if (open) tr("Đang mở", "Expanded") else tr("Đang thu gọn", "Collapsed") },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text(title, Modifier.weight(1f, fill = false), color = if (enabled) pal.ink else pal.ink3, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 HelpButton(title, help, guide)
             }
-            Muted(tr("%d/%d thao tác đang tích", "%d/%d ticked").format(count, Act.entries.size), size = 12)
+            Text(tr("%d/%d thao tác đang tích", "%d/%d ticked").format(count, Act.entries.size), color = if (enabled) pal.ink2 else pal.ink3, fontSize = 12.sp)
         }
-        Icon(Ico.Down, if (open) tr("Thu gọn danh sách", "Collapse the list") else tr("Mở danh sách", "Expand the list"), tint = pal.ink3,
+        Icon(Ico.Down, if (open) tr("Thu gọn danh sách", "Collapse the list") else tr("Mở danh sách", "Expand the list"), tint = if (enabled) pal.ink3 else pal.line2,
             modifier = Modifier.padding(start = 6.dp, end = 4.dp).size(20.dp).rotate(if (open) 180f else 0f))
     }
 }
@@ -320,7 +325,8 @@ private fun HomeBlock() {
     LaunchedEffect(resume) { HomeMode.refresh(ctx) }
     val on = HomeMode.on.value
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { HomeMode.refresh(ctx) }
-    AdminBlock(Ico.Home, tr("Màn hình chính và Ghim", "Home screen and pinning"), guide = 1, help = tr(
+    // Mockup E1 (anh duyệt 16/12): tiêu đề chỉ còn "Màn hình chính" vì khối không có gì về ghim.
+    AdminBlock(Ico.Home, tr("Màn hình chính", "Home screen"), guide = 1, help = tr(
         "Khi Vipassana Bell là màn hình chính, bấm Home ở đâu cũng về màn Hôm nay, bấm Quay lại không thoát được app. Hợp với máy chỉ dùng để báo chuông ở thiền đường.\nĐang là màn hình chính thì Ghim màn hình tự tắt.",
         "When Vipassana Bell is the home screen, Home always goes back to Today and Back cannot leave the app. Suits a phone used only for bells in the meditation hall.\nWhile it is the home screen, screen pinning is off.")) {
         LinkLine(tr("Dùng app làm màn hình chính", "Use the app as home screen"),

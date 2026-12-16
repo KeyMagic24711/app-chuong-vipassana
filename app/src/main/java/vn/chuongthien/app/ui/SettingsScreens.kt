@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -44,9 +46,10 @@ import java.util.Locale
 @Composable
 fun PageScaffold(
     title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, bg: Color = pal.surface2,
+    help: String? = null, guide: Int? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Scaffold(containerColor = bg, topBar = { TopBar(title, openDrawer = openDrawer, onBack = onBack) }) { pad ->
+    Scaffold(containerColor = bg, topBar = { TopBar(title, openDrawer = openDrawer, onBack = onBack, help = help, guide = guide) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp), content = content,
@@ -141,16 +144,32 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     if (pickTheme) ChoiceDialog(tr("Giao diện", "Theme"), listOf(themeName(0), themeName(1), themeName(2)), themeMode, { pickTheme = false }) {
         onThemeChange(it); pickTheme = false
     }
-    if (pickSize) AppDialog(tr("Cỡ chữ", "Text size"), { pickSize = false }, confirm = tr("Xong", "Done"), onConfirm = { pickSize = false }, dismiss = null) {
-        TextSize.names.forEachIndexed { i, n ->
-            RadioCard(i == TextSize.current, n, if (i == 1) tr("Mặc định", "Default") else null) { TextSize.set(ctx, i) }
-        }
-        Muted(tr("Xem trước:", "Preview:"), size = 12)
-        Text(tr("04:30  Thiền sáng · còn 20 phút", "04:30  Morning sitting · in 20 min"), color = pal.title, fontSize = 17.sp, fontWeight = FontWeight.Medium)
-        Muted(tr("Cỡ chữ đổi ngay trên mọi màn, cộng thêm với cỡ chữ của máy.", "Applies to every screen at once, on top of the phone's text size."), size = 12)
-    }
+    if (pickSize) TextSizeDialog(onDismiss = { pickSize = false })
     if (pickLang) ChoiceDialog(tr("Ngôn ngữ", "Language"), Lang.modes.map { Lang.modeName(it) }, Lang.modes.indexOf(Lang.mode), { pickLang = false }) {
         Lang.set(ctx, Lang.modes[it]); relabelApp(ctx); pickLang = false
+    }
+}
+
+/**
+ * Cỡ chữ (mockup A1, anh duyệt 16/12): chọn cỡ thì chỉ dòng Xem trước đổi theo; bấm Áp dụng mới đổi cả app,
+ * bấm Hủy hoặc thoát thì giữ cỡ cũ.
+ */
+@Composable
+fun TextSizeDialog(onDismiss: () -> Unit) {
+    val ctx = LocalContext.current
+    var sel by remember { mutableIntStateOf(TextSize.current) }
+    AppDialog(tr("Cỡ chữ", "Text size"), onDismiss, confirm = tr("Áp dụng", "Apply"), onConfirm = { TextSize.set(ctx, sel); onDismiss() }) {
+        TextSize.names.forEachIndexed { i, n ->
+            RadioCard(i == sel, n, if (i == 1) tr("Mặc định", "Default") else null) { sel = i }
+        }
+        Muted(tr("Xem trước:", "Preview:"), size = 12)
+        // Chữ cả app đang nhân TextSize.factor: dòng xem trước nhân thêm tỉ lệ giữa cỡ đang chọn và cỡ đang dùng.
+        val k = TextSize.factors[sel] / TextSize.factor
+        Text(
+            tr("04:30  Thiền sáng · còn 20 phút", "04:30  Morning sitting · in 20 min"),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(pal.surface2).padding(horizontal = 12.dp, vertical = 10.dp).testTag("size-preview"),
+            color = pal.title, fontSize = (17 * k).sp, fontWeight = FontWeight.Medium,
+        )
     }
 }
 
@@ -171,17 +190,17 @@ fun SpeakerScreen(onBack: () -> Unit) {
     val gate = rememberGate()
     val prefs = remember { Prefs(ctx) }
     var externalOnly by remember { mutableStateOf(prefs.externalOnly) }
-    val (outText, outExt) = rememberOutputLine()
     val ringing by RingService.state.collectAsState()
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
     GateDialog(gate)
     PageScaffold(tr("Loa và tai nghe", "Speakers and headphones"), onBack) {
         SettingGroup(null) {
+            // Mockup A2 (anh duyệt 16/12): đoạn giới thiệu chuyển vào dấu ?.
             SettingRow(
                 Ico.Hp, tr("Tắt loa ngoài", "Mute phone speaker"),
-                sub = tr("Khi nối tai nghe dây hoặc Bluetooth thì chuông chỉ phát ra tai nghe hoặc loa Bluetooth. Mất kết nối thì quay lại phát ra loa ngoài.",
-                    "With wired or Bluetooth audio connected, bells play only there. If it disconnects, the phone speaker is used again."),
+                help = tr("Khi nối tai nghe dây hoặc loa Bluetooth, chuông chỉ phát ra đó.\nMất kết nối thì chuông phát lại ra loa điện thoại.",
+                    "With wired headphones or a Bluetooth speaker connected, bells play only there.\nIf it disconnects, bells play on the phone speaker again."),
                 trailing = {
                     AppSwitch(externalOnly, { on ->
                         gate.require(Act.SOUND, soundSettingReason()) {
@@ -191,8 +210,19 @@ fun SpeakerScreen(onBack: () -> Unit) {
                     })
                 },
             )
-            // Mockup I: tên loa nằm dưới chữ Đang nối, dài thì tự chạy chữ.
-            SettingRow(Ico.Bt, tr("Đang nối", "Connected"), sub = if (outExt) outText else tr("Không có", "None"), marquee = true)
+            // Mockup A2, A2b, A3 (anh duyệt 16/12): chữ Bluetooth (hoặc Tai nghe dây) bên trái, tên thiết bị bên phải cùng một dòng, dài thì tự chạy chữ.
+            val conn = rememberConnected()
+            SettingRow(
+                if (conn?.wired == true) Ico.Hp else Ico.Bt,
+                if (conn?.wired == true) tr("Tai nghe dây", "Wired headphones") else "Bluetooth",
+                value = when {
+                    conn == null -> tr("Chưa kết nối", "Not connected")
+                    conn.name.isNotEmpty() -> conn.name
+                    conn.wired -> tr("Đã cắm", "Plugged in")
+                    else -> tr("Đã kết nối", "Connected")
+                },
+                marquee = true,
+            )
             SettingRow(Ico.Play, tr("Phát thử 1 tiếng chuông", "Play 1 bell strike"), ringing?.takeIf { it.preview }?.let { "${it.output} · ${it.audio}" } ?: "", {
                 if (ringing != null) RingService.stop(ctx)
                 else scope.launch { db.ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }?.let { RingService.preview(ctx, listOf(it.id)) } }
@@ -332,11 +362,14 @@ fun RestoreScreen(onBack: () -> Unit) {
     val gate = rememberGate()
     var list by remember { mutableStateOf<List<Backup.AutoItem>?>(null) }
     var ask by remember { mutableStateOf<Pair<Backup.AutoItem, Backup.Summary>?>(null) }
+    var delAsk by remember { mutableStateOf<Backup.AutoItem?>(null) }
     var msg by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { list = withContext(Dispatchers.IO) { Backup.autoList(ctx) } }
-    PageScaffold(tr("Khôi phục bản tự sao lưu", "Restore an auto backup"), onBack) {
-        Muted(tr("App kiểm tra lúc 0h mỗi ngày, chỉ lưu bản mới khi dữ liệu có thay đổi. Chọn một bản để khôi phục; cần mật khẩu quản trị.",
-            "Checked daily at 0:00; a new copy is saved only when data changed. Pick one to restore; needs the admin password."), size = 13)
+    var reload by remember { mutableIntStateOf(0) }
+    LaunchedEffect(reload) { list = withContext(Dispatchers.IO) { Backup.autoList(ctx) } }
+    // Mockup A4 (anh duyệt 16/12): đoạn chữ mờ đầu màn chuyển vào dấu ? trên thanh tiêu đề; mỗi bản có nút Xóa.
+    PageScaffold(tr("Khôi phục bản tự sao lưu", "Restore an auto backup"), onBack, help = tr(
+        "App kiểm tra lúc 0h mỗi ngày, chỉ lưu bản mới khi dữ liệu có thay đổi.\nChọn một bản để khôi phục, hoặc xóa bản không cần nữa.",
+        "Checked daily at 0:00; a new copy is saved only when data changed.\nPick a copy to restore, or delete copies you no longer need.")) {
         val l = list
         if (l != null && l.isEmpty()) Muted(tr("Chưa có bản tự sao lưu nào. Bật Tự sao lưu và chọn thư mục trước.", "No auto backups yet. Turn on auto backup and choose a folder first."))
         SettingGroup(null) {
@@ -348,10 +381,26 @@ fun RestoreScreen(onBack: () -> Unit) {
                             catch (e: Exception) { msg = tr("Bản này đã hỏng, không đọc được.", "This copy is damaged.") }
                         }
                     }, bg = pal.chip, fg = pal.accent)
+                    IconBtn(Ico.Trash, tr("Xóa bản sao lưu", "Delete backup"), { delAsk = item }, tint = pal.danger, size = 20.dp)
                 })
             }
         }
         msg?.let { Text(it, color = pal.gold, fontSize = 13.sp) }
+    }
+    delAsk?.let { item ->
+        AppDialog(tr("Xóa bản sao lưu?", "Delete this backup?"), { delAsk = null }, confirm = tr("Xóa", "Delete"), danger = true, onConfirm = {
+            delAsk = null
+            gate.require(Act.BACKUP_RESTORE, tr("Xóa bản sao lưu cần mật khẩu quản trị.", "Deleting a backup needs the admin password.")) {
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) { Backup.deleteAuto(ctx, item) }
+                    msg = if (ok) tr("Đã xóa bản %s.", "Deleted the copy of %s.").format(backupFmt.format(Date(item.at)))
+                    else tr("Không xóa được bản này.", "Could not delete this copy.")
+                    reload++
+                }
+            }
+        }) {
+            Muted(tr("Xóa bản %s khỏi thư mục sao lưu. Không lấy lại được.", "Deletes the copy of %s from the backup folder. It cannot be undone.").format(backupFmt.format(Date(item.at))))
+        }
     }
     ask?.let { (item, s) ->
         ImportDialog(s, onDismiss = { ask = null }) {

@@ -4,6 +4,7 @@ import vn.chuongthien.app.data.Undo
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
@@ -64,7 +65,10 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
 
     Scaffold(
         containerColor = pal.bg,
-        topBar = { TopBar(tr("Lịch khóa thiền", "Course schedule"), openDrawer) },
+        // Mockup D1 (anh duyệt 16/12): dấu ? giải thích ngắn màn này dùng làm gì.
+        topBar = { TopBar(tr("Lịch khóa thiền", "Course schedule"), openDrawer, help = tr(
+            "Xếp lịch các khóa thiền ở đây.\nĐến ngày đã xếp, app tự chạy chương trình chuông của khóa, không cần bấm Bắt đầu.",
+            "Schedule your courses here.\nOn the scheduled day the app runs the course's bell program by itself; there is no need to tap Start."), guide = 5) },
         floatingActionButton = { GoldFab(tr("Thêm lịch mới", "New course"), onAdd) },
     ) { pad ->
         val past = infos.filter { it.state == Courses.DONE }.reversed()
@@ -491,6 +495,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
     LaunchedEffect(programId, idx) { overlap = if (p == null) null else Courses.overlap(ctx, first, last) }
     var pickProg by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
+    var otherDay by rememberSaveable { mutableStateOf(false) }
 
     PageScaffold(tr("Bắt đầu khóa thiền", "Start a course"), onBack) {
         if (courses.isEmpty()) {
@@ -501,17 +506,32 @@ fun StartCourseScreen(onBack: () -> Unit) {
         FieldTitle(tr("Chương trình chuông", "Bell program"))
         PickCard(p?.label ?: tr("Chọn khóa thiền", "Choose a course"), p?.let { courseLine(it) }) { pickProg = true }
         if (p != null) {
-            FieldTitle(tr("Hôm nay là ngày nào của khóa", "Which day of the course is today"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            // Mockup B1, B1a, B1b (anh duyệt 16/12): mặc định hôm nay là ngày bắt đầu khóa; chọn ngày khác thu gọn
+            // thành một dòng chữ nhỏ có dấu ?, bấm mới xổ ra các ngày.
+            Text(
+                if (idx == p.startIndex) tr("Hôm nay là %s (ngày bắt đầu khóa): %s.", "Today is %s (the opening day): %s.").format(p.dayName(idx), Courses.longDate(today))
+                else tr("Hôm nay là %s của khóa. Ngày bắt đầu khóa (%s): %s", "Today is %s of the course. Opening day (%s): %s").format(p.dayName(idx), Lang.dayName(0), Courses.longDate(zero)) +
+                    when { zero == today + 1 -> tr(", ngày mai.", ", tomorrow."); else -> "." },
+                color = pal.ink, fontSize = 14.sp,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.clip(RoundedCornerShape(8.dp)).clickable { otherDay = !otherDay }.padding(vertical = 8.dp, horizontal = 2.dp).testTag("other-day"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(tr("Chọn ngày khác của khóa", "Choose another day of the course"), color = pal.accent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Icon(Ico.Down, null, Modifier.padding(start = 4.dp).size(18.dp).rotate(if (otherDay) 180f else 0f), tint = pal.accent)
+                }
+                HelpButton(tr("Chọn ngày khác của khóa", "Choose another day of the course"), tr(
+                    "Dùng khi khóa đã bắt đầu từ trước, ví dụ khóa đang ở ngày 3 thì mới cài app.\nChọn hôm nay là ngày mấy của khóa. App tính ra ngày bắt đầu khóa và chạy chuông từ ngày đó.",
+                    "Use this when the course has already started, for example the app is installed on day 3.\nChoose which day of the course today is. The app works out the opening day and rings from that day."), guide = 5)
+            }
+            if (otherDay) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 (0 until p.dayCount).forEach { d ->
                     FilterChip(selected = d == idx, onClick = { index = d }, label = { Text(p.dayName(d)) },
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = pal.primary, selectedLabelColor = pal.onPrimary))
                 }
             }
-            Muted(
-                tr("Ngày bắt đầu khóa (%s): %s", "Course start (%s): %s").format(Lang.dayName(0), Courses.longDate(zero)) +
-                    when { zero == today -> tr(", hôm nay.", ", today."); zero == today + 1 -> tr(", ngày mai.", ", tomorrow."); else -> "." }, size = 13,
-            )
             overlap?.let { o ->
                 ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
             }
