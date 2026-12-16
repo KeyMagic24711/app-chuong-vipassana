@@ -101,7 +101,9 @@ object TimeInput {
  * Ô giờ to trên thẻ giờ. Bấm vào: bàn phím số của máy hiện ra, cả giờ được bôi đen nên gõ là thay luôn.
  * Không gõ gì mà rời đi thì giữ giờ cũ; gõ sai thì báo đỏ và giữ giờ cũ.
  * [text]: chữ trong ô do nơi gọi giữ (hộp Tạm tắt đến đọc thẳng chữ đang hiện khi bấm Chọn mà chưa rời ô).
- * [autoFocus]: mở bàn phím số ngay khi ô hiện ra. [hint]: dòng nhắc khi đang gõ.
+ * [autoFocus]: mở bàn phím số khi ô hiện ra (và mỗi lần [focusKey] đổi). [hint]: dòng nhắc khi đang gõ.
+ * [boxed]: ô giờ nhỏ có khung (giờ phát trong Cài đặt mở rộng, mockup sửa màn Thêm chuông C, D, F, G);
+ * khi đó dòng nhắc, báo lỗi không vẽ dưới ô mà ghi vào [message] để nơi gọi vẽ đủ bề ngang.
  */
 @Composable
 fun TimeField(
@@ -109,10 +111,11 @@ fun TimeField(
     fontSize: androidx.compose.ui.unit.TextUnit = 60.sp, width: Dp = 220.dp,
     text: MutableState<TextFieldValue>? = null,
     autoFocus: Boolean = false, hint: String? = null, tag: String = "bell-time",
+    boxed: Boolean = false, message: MutableState<TimeMsg?>? = null, focusKey: Any? = Unit,
 ) {
     val focus = LocalFocusManager.current
     val requester = remember { androidx.compose.ui.focus.FocusRequester() }
-    if (autoFocus) LaunchedEffect(Unit) { runCatching { requester.requestFocus() } }
+    if (autoFocus) LaunchedEffect(focusKey) { runCatching { requester.requestFocus() } }
     val own = remember { mutableStateOf(TextFieldValue(TimeInput.of(hour, minute))) }
     var value by (text ?: own)
     var focused by remember { mutableStateOf(false) }
@@ -133,8 +136,12 @@ fun TimeField(
         value = TextFieldValue(TimeInput.of(h, m))
     }
 
-    val live = value.text.isNotEmpty() && TimeInput.parse(value.text) == null
+    val bad = value.text.isNotEmpty() && TimeInput.parse(value.text) == null
     val gold = pal.gold
+    val danger = pal.danger
+    val line = pal.line2
+    val surface = pal.surface
+    val boxShape = RoundedCornerShape(14.dp)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         BasicTextField(
             value = value,
@@ -147,9 +154,22 @@ fun TimeField(
             visualTransformation = TimeInput.colon,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-            textStyle = TextStyle(fontSize = fontSize, fontWeight = FontWeight.Normal, color = pal.title, textAlign = TextAlign.Center, letterSpacing = 1.sp, fontFeatureSettings = "tnum"),
+            textStyle = TextStyle(
+                fontSize = fontSize, fontWeight = if (boxed) FontWeight.Bold else FontWeight.Normal,
+                color = if (boxed && (bad || error != null)) danger else if (boxed) pal.ink else pal.title,
+                textAlign = TextAlign.Center, letterSpacing = if (boxed) 0.sp else 1.sp, fontFeatureSettings = "tnum",
+            ),
             cursorBrush = SolidColor(gold),
-            modifier = Modifier.width(width).testTag(tag).focusRequester(requester)
+            decorationBox = { inner ->
+                if (boxed) Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) { inner() } else inner()
+            },
+            modifier = Modifier.width(width).testTag(tag)
+                .then(
+                    if (boxed) Modifier.heightIn(min = 46.dp).clip(boxShape).background(surface)
+                        .border(if (focused || bad || error != null) 2.dp else 1.dp, if (bad || error != null) danger else if (focused) gold else line, boxShape)
+                    else Modifier,
+                )
+                .focusRequester(requester)
                 .onFocusChanged { f ->
                     if (f.isFocused && !focused) {
                         selectAll = true
@@ -157,12 +177,30 @@ fun TimeField(
                     } else if (!f.isFocused && focused) commit()
                     focused = f.isFocused
                 }
-                .drawBehind { if (focused) drawLine(gold, Offset(0f, size.height), Offset(size.width, size.height), 3.dp.toPx()) },
+                .drawBehind { if (focused && !boxed) drawLine(gold, Offset(0f, size.height), Offset(size.width, size.height), 3.dp.toPx()) },
         )
-        val msg = if (live && focused) tr("Gõ giờ dạng 0530 hoặc 530 (05:30), giờ 00–23, phút 00–59.", "Type the time like 0530 or 530 (05:30): hours 00–23, minutes 00–59.") else error
-        if (msg != null) Text(msg, Modifier.padding(top = 4.dp), color = pal.danger, fontSize = 13.sp, textAlign = TextAlign.Center)
-        else if (focused) Muted(hint ?: tr("Gõ giờ rồi bấm Xong", "Type the time, then tap Done"), size = 12)
+        // Ô nhỏ có khung: chữ đúng mockup D ("1930 hoặc 930"); ô giờ to giữ chữ cũ đã duyệt.
+        val msg = if (bad && focused) (
+            if (boxed) tr("Gõ giờ dạng 1930 hoặc 930 (09:30), giờ 00–23, phút 00–59.", "Type the time like 1930 or 930 (09:30): hours 00–23, minutes 00–59.")
+            else tr("Gõ giờ dạng 0530 hoặc 530 (05:30), giờ 00–23, phút 00–59.", "Type the time like 0530 or 530 (05:30): hours 00–23, minutes 00–59.")
+        ) else error
+        val out = msg?.let { TimeMsg(it, true) } ?: if (focused) TimeMsg(hint ?: tr("Gõ giờ rồi bấm Xong", "Type the time, then tap Done"), false) else null
+        if (message != null) LaunchedEffect(out) { message.value = out }
+        else if (out != null) {
+            if (out.error) Text(out.text, Modifier.padding(top = 4.dp), color = pal.danger, fontSize = 13.sp, textAlign = TextAlign.Center)
+            else Muted(out.text, size = 12)
+        }
     }
+}
+
+/** Dòng dưới ô giờ: nhắc cách gõ, hoặc báo lỗi (chữ đỏ). */
+data class TimeMsg(val text: String, val error: Boolean)
+
+/** Dòng nhắc / báo lỗi của ô giờ nhỏ, vẽ đủ bề ngang dưới hàng giờ phát. */
+@Composable
+private fun TimeMsgLine(m: TimeMsg?) {
+    if (m == null) return
+    Text(m.text, Modifier.fillMaxWidth(), color = if (m.error) pal.danger else pal.ink2, fontSize = 12.5.sp, textAlign = TextAlign.Center)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -357,6 +395,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 open = extOpen, onToggleOpen = { extOpen = !extOpen },
                 ext = ext, ringtoneId = ringtoneId, ringtones = ringtones, today = today,
                 timeline = timeline, overlapPart = overlapAny, onChange = { ext = it },
+                bellHour = hour, bellMinute = minute, onBellTime = { h, m -> hour = h; minute = m },
             )
 
             if (overlapAny != null) Text(
@@ -507,10 +546,12 @@ fun ExtEditor(
     timeline: Timeline.Result,
     overlapPart: Int?,
     onChange: (Ext?) -> Unit,
+    bellHour: Int? = null,
+    bellMinute: Int = 0,
+    onBellTime: ((Int, Int) -> Unit)? = null,
 ) {
     val names = ringtones.associate { it.id to it.label }
     val durOf: (Long) -> Long = { id -> ringtones.firstOrNull { it.id == id }?.durationMs ?: 0L }
-    var timeFor by remember { mutableStateOf<Pair<Int, Int>?>(null) } // phần, kiểu
     var chooseFor by remember { mutableStateOf<Int?>(null) }
     var detailFor by remember { mutableStateOf<Int?>(null) }
 
@@ -524,9 +565,10 @@ fun ExtEditor(
             ExtSection(tr("Kiểu nhạc chuông", "Sound type"))
             val mode = ext?.mode ?: Ext.ONE
             val modes = listOf(
+                // Ý 3 (anh góp 16/12): Đổi theo ngày xếp trước Kết hợp.
                 Ext.ONE to tr("1 bài", "1 sound"),
-                Ext.COMBO to tr("Kết hợp nhạc chuông", "Combine sounds"),
                 Ext.ROTATE to tr("Nhạc chuông đổi theo ngày", "Sound changes by day"),
+                Ext.COMBO to tr("Kết hợp nhạc chuông", "Combine sounds"),
             )
             modes.forEach { (m, head) ->
                 ExtBox(
@@ -557,12 +599,16 @@ fun ExtEditor(
             if (ext == null || ext.mode == Ext.ONE) {
                 val end = ext?.parts?.firstOrNull()?.timing == Part.END
                 ExtSection(tr("Giờ phát", "Play time"))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !end, onClick = { onChange(null) }, label = { Text(tr("Phát lúc giờ chuông", "Plays at bell time")) })
-                    FilterChip(selected = end, onClick = {
-                        onChange(Ext(Ext.ONE, listOf(Part(listOf(listOf(ringtoneId)), timing = Part.END))))
-                    }, label = { Text(tr("Kết thúc lúc giờ chuông", "Ends at bell time")) })
-                }
+                // Ý 1 (mockup A, B): ô chọn và ô giờ như Phần 1 của Kết hợp, thay 2 nút.
+                val msg = remember { mutableStateOf<TimeMsg?>(null) }
+                WhenRow(
+                    timingName(0, if (end) Part.END else Part.START),
+                    listOf(
+                        tr("Phát lúc giờ chuông", "Plays at bell time") to { onChange(null) },
+                        tr("Kết thúc lúc giờ chuông", "Ends at bell time") to { onChange(Ext(Ext.ONE, listOf(Part(listOf(listOf(ringtoneId)), timing = Part.END)))) },
+                    ),
+                ) { BellTimeBox(bellHour, bellMinute, onBellTime, timeline.segs.firstOrNull()?.let { if (end) it.startMs + it.durMs else it.startMs }, msg) }
+                TimeMsgLine(msg.value)
             } else {
                 if (ext.mode != Ext.ROTATE) ExtSection(tr("Các phần, phát theo thứ tự", "Parts, played in order"))
                 ext.parts.forEachIndexed { pi, p ->
@@ -577,8 +623,8 @@ fun ExtEditor(
                         overlap = overlapPart == pi,
                         onChange = { np -> onChange(ext.copy(parts = ext.parts.toMutableList().also { it[pi] = np })) },
                         onRemove = if (ext.parts.size > 1) ({ onChange(ext.copy(parts = ext.parts.filterIndexed { i, _ -> i != pi })) }) else null,
-                        onTiming = { kind -> timeFor = pi to kind },
                         onOpen = { detailFor = pi },
+                        bellHour = bellHour, bellMinute = bellMinute, onBellTime = onBellTime,
                     )
                 }
                 if (ext.mode == Ext.COMBO) {
@@ -647,26 +693,6 @@ fun ExtEditor(
         )
     }
 
-    val tf = timeFor
-    val tp = tf?.let { ext?.parts?.getOrNull(it.first) }
-    if (tf != null && tp != null && ext != null) {
-        val (pi, kind) = tf
-        val st = rememberTimePickerState(initialHour = tp.sec / 3600, initialMinute = tp.sec / 60 % 60, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { timeFor = null },
-            title = { Text(if (kind == Part.END) tr("Phần ${pi + 1} kết thúc lúc", "Part ${pi + 1} ends at") else tr("Phần ${pi + 1} phát lúc", "Part ${pi + 1} plays at")) },
-            text = { TimePicker(state = st) },
-            confirmButton = {
-                TextButton(onClick = {
-                    val np = tp.copy(timing = kind, sec = st.hour * 3600 + st.minute * 60)
-                    onChange(ext.copy(parts = ext.parts.toMutableList().also { it[pi] = np }))
-                    timeFor = null
-                }) { Text(tr("Chọn", "Choose")) }
-            },
-            dismissButton = { TextButton(onClick = { timeFor = null }) { Text(tr("Hủy", "Cancel")) } },
-        )
-    }
-
     val cf = chooseFor
     val cp = cf?.let { ext?.parts?.getOrNull(it) }
     if (cf != null && cp != null && ext != null) {
@@ -709,8 +735,10 @@ private fun PartCard(
     overlap: Boolean,
     onChange: (Part) -> Unit,
     onRemove: (() -> Unit)?,
-    onTiming: (Int) -> Unit,
     onOpen: () -> Unit,
+    bellHour: Int? = null,
+    bellMinute: Int = 0,
+    onBellTime: ((Int, Int) -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(18.dp)
     Column(
@@ -740,34 +768,72 @@ private fun PartCard(
             Text(summary, Modifier.weight(1f), fontSize = 15.sp, color = pal.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Ico.Chev, null, Modifier.size(18.dp), tint = pal.ink3)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            var timingOpen by remember { mutableStateOf(false) }
-            Box(Modifier.weight(1f)) {
-                ExtBox(Modifier.fillMaxWidth(), bg = pal.surface, onClick = { timingOpen = true }) {
-                    Text(timingName(pi, p.timing), fontSize = 15.sp, color = pal.ink)
-                    Text("▼", Modifier.padding(start = 5.dp), fontSize = 9.sp, color = pal.ink)
-                }
-                DropdownMenu(expanded = timingOpen, onDismissRequest = { timingOpen = false }) {
-                    if (pi == 0) {
-                        DropdownMenuItem(text = { Text(tr("Phát lúc giờ chuông", "Plays at bell time")) }, onClick = { timingOpen = false; onChange(p.copy(timing = Part.START)) })
-                        DropdownMenuItem(text = { Text(tr("Kết thúc lúc giờ chuông", "Ends at bell time")) }, onClick = { timingOpen = false; onChange(p.copy(timing = Part.END)) })
-                    } else {
-                        DropdownMenuItem(text = { Text(tr("Nối ngay sau phần trước", "Right after the previous part")) }, onClick = { timingOpen = false; onChange(p.copy(timing = Part.AFTER)) })
-                        DropdownMenuItem(text = { Text(tr("Phát lúc…", "Plays at…")) }, onClick = { timingOpen = false; onTiming(Part.START) })
-                        DropdownMenuItem(text = { Text(tr("Kết thúc lúc…", "Ends at…")) }, onClick = { timingOpen = false; onTiming(Part.END) })
-                    }
-                }
-            }
-            // Ô giờ: phần đầu theo giờ chuông (sửa ở trên), phần sau chạm để đổi giờ; "Nối tiếp" chỉ hiện giờ bắt đầu.
-            val fixed = pi > 0 && p.timing != Part.AFTER
-            ExtBox(Modifier.width(87.dp), bg = pal.surface, onClick = if (fixed) ({ onTiming(p.timing) }) else null) {
-                Text(
-                    at?.let { Timeline.clock(it, seconds = false) } ?: "--:--", Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                    color = if (pi > 0 && !fixed) pal.ink2 else pal.ink,
+        val msg = remember { mutableStateOf<TimeMsg?>(null) }
+        // Chọn "Phát lúc…" / "Kết thúc lúc…" thì ô giờ tự mở để gõ (mockup C).
+        var focusTick by remember { mutableIntStateOf(0) }
+        val fixed = pi > 0 && p.timing != Part.AFTER
+        // Phần sau đặt giờ lần đầu: lấy giờ đang tính được, như mặt đồng hồ trước đây.
+        fun withTiming(kind: Int) = p.copy(timing = kind, sec = if (p.sec > 0) p.sec else ((at ?: 0L) / 1000 % 86_400).toInt())
+        WhenRow(
+            timingName(pi, p.timing),
+            if (pi == 0) listOf(
+                tr("Phát lúc giờ chuông", "Plays at bell time") to { onChange(p.copy(timing = Part.START)) },
+                tr("Kết thúc lúc giờ chuông", "Ends at bell time") to { onChange(p.copy(timing = Part.END)) },
+            ) else listOf(
+                tr("Nối ngay sau phần trước", "Right after the previous part") to { onChange(p.copy(timing = Part.AFTER)) },
+                tr("Phát lúc…", "Plays at…") to { onChange(withTiming(Part.START)); focusTick++ },
+                tr("Kết thúc lúc…", "Ends at…") to { onChange(withTiming(Part.END)); focusTick++ },
+            ),
+        ) {
+            when {
+                // Phần đầu: ô giờ chính là giờ chuông, gõ ở đây thì giờ to phía trên đổi theo (Ý 4, mockup F, G).
+                pi == 0 -> BellTimeBox(bellHour, bellMinute, onBellTime, at, msg)
+                // Phần sau có giờ riêng: gõ số ngay tại ô, không còn mặt đồng hồ (Ý 2, mockup C, D).
+                fixed -> TimeField(
+                    p.sec / 3600, p.sec / 60 % 60, { h, m -> onChange(p.copy(sec = h * 3600 + m * 60)) },
+                    fontSize = 15.sp, width = 87.dp, boxed = true, message = msg, tag = "part-time-$pi",
+                    autoFocus = focusTick > 0, focusKey = focusTick,
                 )
+                // "Nối tiếp": chỉ hiện giờ bắt đầu, không sửa.
+                else -> ExtBox(Modifier.width(87.dp), bg = pal.surface) {
+                    Text(at?.let { Timeline.clock(it, seconds = false) } ?: "--:--", Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = pal.ink2)
+                }
             }
         }
+        TimeMsgLine(msg.value)
+    }
+}
+
+/** Hàng giờ phát: ô chọn kiểu giờ (▼) và ô giờ. Dùng cho kiểu 1 bài và mọi phần (mockup A, B). */
+@Composable
+private fun WhenRow(label: String, options: List<Pair<String, () -> Unit>>, time: @Composable () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        var open by remember { mutableStateOf(false) }
+        Box(Modifier.weight(1f)) {
+            ExtBox(Modifier.fillMaxWidth(), bg = pal.surface, onClick = { open = true }) {
+                Text(label, fontSize = 15.sp, color = pal.ink)
+                Text("▼", Modifier.padding(start = 5.dp), fontSize = 9.sp, color = pal.ink)
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                options.forEach { (t, act) -> DropdownMenuItem(text = { Text(t) }, onClick = { open = false; act() }) }
+            }
+        }
+        time()
+    }
+}
+
+/**
+ * Ô giờ nhỏ của kiểu 1 bài, phần đầu và danh sách đổi theo ngày: chính là giờ chuông (Ý 4, mockup F, G).
+ * Gõ ở đây thì giờ to phía trên đổi theo, sửa giờ to thì ô này đổi theo. Không có chỗ sửa giờ chuông thì chỉ hiện giờ.
+ */
+@Composable
+private fun BellTimeBox(hour: Int?, minute: Int, onBellTime: ((Int, Int) -> Unit)?, at: Long?, msg: MutableState<TimeMsg?>) {
+    if (hour != null && onBellTime != null)
+        TimeField(hour, minute, onBellTime, fontSize = 15.sp, width = 87.dp, boxed = true, message = msg, tag = "bell-time-small")
+    else ExtBox(Modifier.width(87.dp), bg = pal.surface) {
+        Text(at?.let { Timeline.clock(it, seconds = false) } ?: "--:--", Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = pal.ink)
     }
 }
 
