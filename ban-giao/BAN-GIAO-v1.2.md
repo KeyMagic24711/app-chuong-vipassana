@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 44)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 45)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -36,7 +36,7 @@
 - Bản thử `v1.2-thu6` (pre-release, từ `d28cef9`, file `VipassanaBell-1.2-thu6.apk`), có Lần 39 đến 41: anh bảo dựng 16/12. Lần dựng đầu lỗi vì Maven báo 429 (quá tải), chạy lại thì xong. Latest vẫn là v1.1a.
 
 - Lần 42 (chỉ tài liệu) Kiểm thử lỗi `PreviewTest.previewOpensRingScreenAndLeavesNoTrace`, em báo sót. Nguyên nhân thật (Lần 44): test đọc hẹn giờ bằng `nextScheduledAlarm` của Robolectric, hàm này lấy hẹn giờ ra khỏi danh sách nên lần đọc sau thấy hẹn khác; chỉ qua khi app kịp hẹn lại. Đã đổi sang `peekNextScheduledAlarm()` (chỉ xem). Không phải lỗi của app.
-- Lần 43: anh gửi file yêu cầu sửa giao diện (mục A đến F). Mockup `ban-giao/mockup-v1.2/sua-16-12.html` (tạo bằng `gen-sua-16-12.py`), anh sửa 2 lần rồi duyệt 16/12 "Duyệt làm mã". Đã làm mã A1–A4, B1, C1–C2, D1, E1–E5, F1; test `SuaGiaoDienTest`. Kiểm thử Lần 43 (`45e5a1a`) đang chạy; Lần 44 có thêm bản sửa test PreviewTest. F2 (gộp mục) và F3 (viết lại lời hướng dẫn) chưa làm: phải soạn lời mới đưa anh duyệt chữ trước (lời hướng dẫn đã duyệt dùng nguyên văn).
+- Lần 43: anh gửi file yêu cầu sửa giao diện (mục A đến F). Mockup `ban-giao/mockup-v1.2/sua-16-12.html` (tạo bằng `gen-sua-16-12.py`), anh sửa 2 lần rồi duyệt 16/12 "Duyệt làm mã". Đã làm mã A1–A4, B1, C1–C2, D1, E1–E5, F1; test `SuaGiaoDienTest`. Kiểm thử Lần 43 (`45e5a1a`) không dịch được `SuaGiaoDienTest` (thiếu import `height`, thiếu tham số `Program`), sửa ở Lần 45. F2 (gộp mục) và F3 (viết lại lời hướng dẫn) chưa làm: phải soạn lời mới đưa anh duyệt chữ trước (lời hướng dẫn đã duyệt dùng nguyên văn).
 
 **Đang chờ anh:** soát thu6; duyệt bản nháp lời hướng dẫn viết lại (F2, F3): `ban-giao/huong-dan/huong-dan-su-dung-v1.2b.md` và `huong-dan-quan-tri-v1.2b.md`, đã gửi anh 16/12.
 
@@ -510,4 +510,9 @@ Lần 43 còn có 2 file bản nháp hướng dẫn (`ban-giao/huong-dan/huong-d
 ## Lần 44, 16/12/2026: sửa test PreviewTest (lỗi ở Kiểm thử Lần 42)
 
 **Sửa:** `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` đọc hẹn giờ bằng `peekNextScheduledAlarm()` thay vì `nextScheduledAlarm`. Hàm cũ của Robolectric lấy hẹn giờ ra khỏi danh sách: lần đọc trước khi phát thử lấy mất chuông kế tiếp, lần đọc sau ra hẹn 20:00 nên báo khác. Test chỉ qua khi app kịp hẹn lại chuông, vì vậy trước đây tưởng là lỗi ngẫu nhiên "phụ thuộc giờ chạy". Test vẫn kiểm tra đủ: phát thử không đổi hẹn chuông, không ghi lịch sử, không đổi tạm tắt.
+**Không đổi:** mã app.
+
+## Lần 45, 16/12/2026: sửa lỗi biên dịch test SuaGiaoDienTest của Lần 43
+
+**Sửa:** thêm `import androidx.compose.ui.unit.height` (đo chiều cao dòng Xem trước) và truyền đủ `isCourse`, `dayCount` khi tạo `Program` trong test.
 **Không đổi:** mã app.
