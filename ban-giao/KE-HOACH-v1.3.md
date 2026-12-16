@@ -89,6 +89,7 @@ Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong �
 - M2. Ô chọn nhạc ở màn Thêm/Sửa chuông chia nhóm; bài chưa tải thì có chữ "Tải về".
 - M3. Hộp hỏi khi tải bằng dữ liệu di động; hộp báo hết chỗ trống.
 - M4. Quản trị, khối "Sao lưu" (anh dặn 16/12 khuya): Đẩy bản sao lưu lên cloud; Lấy bản sao lưu từ cloud về (danh sách tối đa 7 bản có ngày giờ, chọn để cài); hộp xác nhận; báo lỗi mạng và file quá 100 MB.
+  - **Anh chốt 16/12/2026: giữ dòng "Các bản tự sao lưu"**, đặt dưới 2 dòng cloud, đổi tên "Các bản tự sao lưu trên máy này"; chữ mờ: "Máy tự lưu một bản trước mỗi lần cài từ cloud. Cài nhầm thì mở đây để quay lại." (sửa QT-16 trong ghi chú khi làm Bước 8).
 - M5. Cài đặt, dòng "Có bản mới · Cập nhật"; màn tải bản mới; hộp nhắc cho phép "Cài ứng dụng không rõ nguồn gốc".
 - Xong khi: anh duyệt cả 5 mockup.
 
