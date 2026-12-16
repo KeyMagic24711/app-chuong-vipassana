@@ -25,12 +25,47 @@ on:
         description: "Bản thử (pre-release, không đặt Latest)"
         type: boolean
         default: false
+      doi_ten_tu:
+        description: "Chỉ đổi tên bản thử, không dựng APK: tên hiện tại (vd v1.2). Để trống: dựng như thường"
+        type: string
+        default: ""
+      doi_ten_sang:
+        description: "Tên mới của bản thử (vd v1.2-thu4)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
 
 jobs:
+  # Đổi tên một bản thử (pre-release) và nhãn của nó, giữ nguyên bản phát hành và file APK, gỡ nhãn cũ.
+  # Dùng khi bản thử lỡ mang tên bản chính thức (16/12: bản thử thu4 lỡ tên v1.2), để sau đó dựng được v1.2 chính thức.
+  # Chỉ đổi được bản thử; bản chính thức thì từ chối. (Nằm trong file này vì GitHub chỉ cho chạy tay workflow đã có trên main.)
+  doi-ten:
+    if: ${{ inputs.doi_ten_tu != '' && inputs.doi_ten_tu != null }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Đổi tên bản thử
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TU: ${{ inputs.doi_ten_tu }}
+          SANG: ${{ inputs.doi_ten_sang }}
+        run: |
+          set -e
+          [ -n "$SANG" ] || { echo "::error::Chưa ghi tên mới"; exit 1; }
+          case "$TU$SANG" in *[!A-Za-z0-9.-]*) echo "::error::Tên chỉ gồm chữ, số, dấu chấm, gạch ngang"; exit 1;; esac
+          [ "$(gh release view "$TU" --json isPrerelease -q .isPrerelease)" = "true" ] || { echo "::error::$TU không phải bản thử, không đổi"; exit 1; }
+          if gh release view "$SANG" > /dev/null 2>&1; then echo "::error::Đã có bản $SANG"; exit 1; fi
+          SHA=$(gh api "repos/$GH_REPO/git/ref/tags/$TU" -q .object.sha)
+          gh api -X POST "repos/$GH_REPO/git/refs" -f ref="refs/tags/$SANG" -f sha="$SHA" > /dev/null
+          gh release edit "$TU" --tag "$SANG" --title "Vipassana Bell ${SANG#v}"
+          # Nhãn cũ không còn bản phát hành nào dùng: gỡ để dựng được bản chính thức cùng tên từ mã mới.
+          gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$TU"
+          gh release view "$SANG" --json tagName,name,isPrerelease,assets -q '.tagName + " · " + .name + " · bản thử: " + (.isPrerelease|tostring) + " · " + ([.assets[].name]|join(", "))'
+
   build:
+    if: ${{ inputs.doi_ten_tu == '' || inputs.doi_ten_tu == null }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
