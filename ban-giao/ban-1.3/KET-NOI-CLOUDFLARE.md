@@ -13,6 +13,7 @@ Cập nhật 16/12/2026. Viết cho AI hoặc người tiếp quản khi tài kh
 - Bucket: vipassana-bell-data, vùng APAC, tạo 16/12 11:50. Chưa bật đọc công khai (r2.dev hoặc tên miền riêng).
 - Dự kiến cấu trúc trong bucket:
   (16/12 11:53 anh dặn tên thư mục để tiếng Anh; các thư mục dưới đã tạo sẵn)
+  (16/12 11:55 anh dặn tên mọi file trên R2 cũng để tiếng Anh: âm thanh theo Title tiếng Anh, các file json tên tiếng Anh)
   - audio/<morning-chantings|dohas|special-chantings|group-sittings>/<tên file>.mp3  (47 bài; anh tự kéo thả qua dashboard)
   - audio/list.json                  (danh sách: tên, nhóm, dung lượng, thời lượng, khóa trên R2)
   - default-program/...              (Việc 14)
