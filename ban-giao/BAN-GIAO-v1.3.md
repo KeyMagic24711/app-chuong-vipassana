@@ -27,3 +27,11 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q10 an
 
 - Kiểm thử Lần 2 (run 49873394788): job dựng **đỏ**: test vẫn không biên dịch vì `com.sun.net.httpserver` không có trong bộ Android mà unit test biên dịch theo. Máy ảo **đỏ** do lỗi hạ tầng (tải ảnh hệ thống máy ảo hỏng: "Error reading Zip content", adb không nối được), không phải do mã.
 - Sửa: `KhoAmThanhTest` dùng máy chủ giả tự viết (`FakeServer`, `java.net.ServerSocket`); đã chạy thử máy chủ này ngoài CI (500, 200, 206 tải tiếp, 404, mất mạng đều đúng). Màn test cao 1600dp để danh sách vẽ hết các bài.
+- Kiểm thử Lần 3 (run 49875623726): **xanh cả hai job** (dựng, lint, unit test toàn bộ; máy ảo).
+
+## Bản thử v1.3-thu1, 16/12/2026
+
+- Dựng APK run 49877800633 (từ `08de438`, ban_thu=true): thành công. Release `v1.3-thu1` là pre-release; Latest vẫn là `v1.2`. File `VipassanaBell-1.3-thu1.apk` (11,2 MB).
+- Đã kiểm file: gói `vn.chuongthien.app`, versionName 1.3-thu1, versionCode 133 (1.2 là 132), cùng chứng chỉ ký với bản 1.2 (cài đè được, không mất dữ liệu), thêm đúng 2 quyền INTERNET và ACCESS_NETWORK_STATE.
+- **Quyền ủy thác "đến bản thử v1.3-thu1" đã hết.** Mọi việc tiếp theo phải hỏi anh. Ghi chú này chỉ commit trên máy, đẩy cùng lần mã sau.
+- Còn chờ anh: (1) giữ dòng "Các bản tự sao lưu" trong khối Sao lưu của Quản trị không (AI đề xuất giữ, đặt dưới 2 dòng cloud); (2) Bước 5: anh tạo khóa DEFAULT_PROGRAM_UPLOAD_KEY và APK_UPLOAD_KEY (AI hướng dẫn, anh tự dán vào GitHub Secrets và Cloudflare).
