@@ -98,7 +98,9 @@ class GioBatDauTest {
     private fun open(b: Bell, vararg tones: Ringtone): Long {
         val db = AppDb.get(app)
         val id = runBlocking {
-            tones.forEach { db.ringtones().insert(it) }
+            // Cơ sở dữ liệu dùng chung giữa các test trong lớp: bài nào có rồi thì không thêm lại (trùng mã).
+            val have = db.ringtones().all().map { it.id }.toSet()
+            tones.filter { it.id !in have }.forEach { db.ringtones().insert(it) }
             db.bells().insert(b)
         }
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(bellId = id), {}, {}) } }

@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 48)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 49)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -578,3 +578,8 @@ Lần chạy `0b8a88c`: máy ảo xanh; unit test 357 test, lỗi 5:
 - **Lời hướng dẫn mục 5** (VI và EN, `ban-giao/huong-dan/huong-dan-su-dung-v1.2*.md`, chép y nguyên vào assets): câu "Giờ phát" viết lại (giờ to là lúc nhạc bắt đầu kêu, gõ giờ to để dời cả bộ); bước 3 Kết hợp thêm câu giờ tự điền và báo đỏ khi gõ sớm hơn.
 - **Test mới:** `GioBatDauTest` (giờ sớm nhất, dời cả bộ giữ khoảng lặng, qua 0 giờ đêm không dời, ô to 13:20 rồi gõ 13:00 thì ô nhỏ 13:40, chuông kết hợp dời cả Phần 2, báo đỏ qua 0 giờ, dòng ghi chú chỉ hiện khi mở Cài đặt mở rộng, câu "Sớm nhất", chọn Phát lúc…/Kết thúc lúc… tự điền 19:21/19:22). `TenHienThiTest` (chạm lần đầu chọn hết chữ, gõ là thay; ô một dòng, cuộn ngang). Test `nameFieldSelectsAllOnFirstTap` chuyển từ `ThemChuongTest` sang `TenHienThiTest`, vẫn kiểm đúng việc cũ (không xóa).
 - **Không đổi:** cấu trúc dữ liệu (không cần migration), danh sách chuông và màn Hôm nay vẫn hiện giờ chuông.
+
+## Lần 49, 16/12/2026: sửa test GioBatDauTest (Kiểm thử Lần 48)
+
+Kiểm thử Lần 48 (`5c7642a`, run 49856910981): máy ảo xanh. Unit test lần 1 lỗi mạng (Maven 429 khi tải thư viện, mã app đã biên dịch qua), chạy lại job lỗi: 367 test, lỗi 2 (`GioBatDauTest.noteShowsWithAdvancedSettings`, `typingBigTimeMovesTheWholeBell`): cơ sở dữ liệu dùng chung giữa các test trong lớp nên test sau thêm lại bài nhạc thử bị trùng mã. Sửa test: bài nào có rồi thì không thêm lại. Các test khác của tính năng mới đã xanh.
+**Không đổi:** mã app.
