@@ -52,25 +52,31 @@ Kế hoạch chỉ là phương án. **Chưa làm gì cho đến khi anh nói "b
 | Q2 | Mỗi bài 12–96 phút, nặng khoảng 12–90 MB. Tải bằng dữ liệu di động có thể tốn tiền. | Không có Wi-Fi thì hỏi trước khi tải. Luôn hiện dung lượng bài, phần trăm đang tải, nút Hủy, và tổng dung lượng đã tải để xóa bớt. |
 | Q3 | Tên nhóm khi app để tiếng Việt? | 4 nhóm kho giữ tên tiếng Anh như Album; "Chuông" và "Tự thêm" đổi theo ngôn ngữ app (Bells, Added by you). |
 | Q4 | Tên bài Morning Chantings và Dohas có thêm "D1", "D2"… như tag trong file không? | Thêm "D1"… vào trước tên cho dễ chọn theo ngày khóa (sửa `list.json`). |
-| Q5 | Bản trên cloud gồm gì, cài vào máy thế nào? | **Anh chốt (16/12 khuya):** giống hệt bản sao lưu, chỉ khác là đẩy lên và tải về qua cloud. Máy mới hay máy ở đâu cũng cài được bản anh vừa đẩy. Đẩy lên: app tạo file sao lưu như nút Xuất, gửi lên R2. Tải về: chọn 1 trong 7 bản; app tự sao lưu dữ liệu đang có trước; thay chương trình, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và danh sách việc cần mật khẩu; bài kho chưa có thì tự tải. Giữ nguyên cài đặt riêng từng máy (ngôn ngữ, cỡ chữ, sáng/tối, loa và kênh phát, âm lượng). Không bao giờ thay mật khẩu quản trị và thư mục tự sao lưu. Nhạc tự thêm đi kèm trong file; Cloudflare nhận tối đa 100 MB mỗi lần, quá thì báo không đẩy được. |
-| Q6 | Chương trình dùng nhạc "Tự thêm" thì đẩy lên thế nào? | Bỏ câu này: theo Q5, nhạc tự thêm đi kèm trong file sao lưu. |
+| Q5 | Bản trên cloud gồm gì, cài vào máy thế nào? | **Anh chốt (16/12 khuya):** giống hệt bản sao lưu, chỉ khác là đẩy lên và tải về qua cloud. Máy mới hay máy ở đâu cũng cài được bản anh vừa đẩy. Đẩy lên: app tạo file sao lưu như nút Xuất, gửi lên R2. Tải về: chọn 1 trong 7 bản; app tự sao lưu dữ liệu đang có trước; thay chương trình, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và danh sách việc cần mật khẩu; bài kho chưa có thì tự tải. Giữ nguyên cài đặt riêng từng máy (ngôn ngữ, cỡ chữ, sáng/tối, loa và kênh phát, âm lượng). Không bao giờ thay mật khẩu quản trị và thư mục tự sao lưu. ~~Nhạc tự thêm đi kèm trong file; Cloudflare nhận tối đa 100 MB mỗi lần, quá thì báo không đẩy được.~~ **Phần nhạc nay theo Q11** (file .zip không kèm nhạc; nhạc tự thêm đẩy từng bài, tối đa 100 MB mỗi bài). |
+| Q6 | Chương trình dùng nhạc "Tự thêm" thì đẩy lên thế nào? | Bỏ câu này. **Nay theo Q11** (anh duyệt 16/12): nhạc tự thêm đẩy riêng từng bài vào `audio/own/`, file cloud không kèm nhạc. |
 | Q7 | Khi nào app kiểm tra bản mới? | Mỗi ngày một lần khi mở app, cộng nút "Kiểm tra bản mới" trong Cài đặt. Không tự tải: chỉ hiện dòng "Có bản mới", người dùng bấm mới tải. |
 | Q8 | Thử tính năng tự cập nhật trước khi phát hành thế nào? | Thêm "kênh thử" `apk/test/latest.json`, chỉ bản thử đọc. Bản chính thức chỉ đọc `apk/latest.json`. |
 | Q9 | Bản dựng đưa APK lên R2 bằng cách nào? | Qua cùng Worker của Việc 14 nhưng bằng một khóa riêng `APK_UPLOAD_KEY`, chỉ nằm trong GitHub Secrets và Worker, không đóng vào app. Lộ khóa trong app thì cũng không ghi được APK. |
 | Q10 | Máy đang chạy 1.2 chưa có tính năng tự cập nhật. | Lần này cài tay bản 1.3 (như 1.2). Từ 1.3 trở đi app tự báo bản mới. |
 
-### Q11 (ý anh 16/12/2026 khuya, CHỜ ANH DUYỆT phương án; chưa sửa Q5, Bước 5, Bước 6)
+### Q11 (ý anh 16/12/2026 khuya; **ANH ĐÃ DUYỆT** 16/12: dùng file **.zip**, kèm 3 chỉnh bên dưới. Q11 thay phần nhạc của Q5)
+
+**Anh chốt cuối (thay các điểm 1, 6, 7 của phương án ban đầu bên dưới):**
+- **File cloud là .zip** cùng dạng file Xuất sao lưu (có `data.json`) nhưng **không có thư mục nhạc**. Lý do: dùng lại mã tạo và đọc .zip sẵn có; một loại file cho cả cloud và Cài đặt (tải file cloud về rồi Nhập sao lưu ở Cài đặt cũng được). Không ảnh hưởng giao diện (không chỗ nào hiện đuôi file). Worker mở .zip kiểm có `data.json` đúng dạng; file tối đa 5 MB.
+- **Chỉnh 1, chuông không bao giờ im (bắt buộc):** cài xong, đang Wi-Fi thì tự tải hết bài còn thiếu; dữ liệu di động thì hỏi trước (Q2). Màn Hôm nay báo "còn n bài chưa tải". Đến giờ mà bài chưa có file thì đánh "1 tiếng chuông" thay.
+- **Chỉnh 2:** bản 1.3 **chưa tự xóa** nhạc trong `audio/own/` (tránh xóa nhầm); chỉ ghi dung lượng đang dùng. Tính chuyện dọn sau.
+- **Danh sách 7 bản:** Worker giữ một file mục lục nhỏ (ngày giờ, tên máy đẩy, dung lượng, số chương trình, số bài nhạc). App chỉ đọc mục lục để hiện danh sách; chọn bản nào mới tải file bản đó.
 
 Ý anh: chỉ ở **Quản trị** (sao lưu cloud): nhạc tự thêm đẩy lên lần lượt vào một thư mục riêng trong `audio/`; bản sao lưu cloud **chỉ là file dữ liệu, không kèm nhạc**; máy tải bản về chỉ tải file đó, nhạc (cả nhạc kho lẫn nhạc tự thêm) tải sau. **Cài đặt › Sao lưu và khôi phục giữ như cũ** (file .zip kèm nhạc tự thêm).
 
 Phương án AI đề xuất:
-1. **Định dạng file cloud:** `.json`, nội dung đúng bằng `data.json` trong file .zip sao lưu hiện nay (cùng schema), thêm danh sách nhạc trên cloud. Tên: `VipassanaBell-cloud-<ngày-giờ>.json`. Lý do: chỉ vài chục KB; app dùng chung bộ đọc với Nhập sao lưu; Worker đọc và kiểm JSON dễ, khó gửi nhầm file rác. (Phương án khác: giữ .zip bỏ thư mục nhạc, hoặc đuôi riêng `.vbell`: không lợi gì thêm, Worker phải giải nén mới kiểm được.)
+1. ~~**Định dạng file cloud:** `.json`, nội dung đúng bằng `data.json` trong file .zip sao lưu hiện nay (cùng schema), thêm danh sách nhạc trên cloud. Tên: `VipassanaBell-cloud-<ngày-giờ>.json`. Lý do: chỉ vài chục KB; app dùng chung bộ đọc với Nhập sao lưu; Worker đọc và kiểm JSON dễ, khó gửi nhầm file rác. (Phương án khác: giữ .zip bỏ thư mục nhạc, hoặc đuôi riêng `.vbell`: không lợi gì thêm, Worker phải giải nén mới kiểm được.)~~ → anh chốt .zip.
 2. **Thư mục nhạc tự thêm:** `audio/own/`. Mỗi file đặt tên theo mã băm nội dung (vd `audio/own/3f9a…c2.mp3`): cùng một file chỉ đẩy một lần dù đẩy nhiều bản hay từ nhiều máy; tên hiển thị vẫn nằm trong file dữ liệu. Không ghi vào `list.json` của kho (không hiện cho người khác).
 3. **Thứ tự đẩy:** đẩy từng bài còn thiếu trước (có phần trăm, mất mạng thì lần sau đẩy tiếp các bài còn lại), **đẩy file dữ liệu sau cùng**. Như vậy bản nào hiện trong danh sách 7 bản thì nhạc của nó đã có đủ trên cloud.
 4. **Giới hạn:** mỗi bài tối đa 100 MB (thay cho "100 MB mỗi lần" của Q5); file dữ liệu tối đa 1 MB.
 5. **Máy nhận:** cài file dữ liệu (giữ các điều của Q5: sao lưu máy trước, giữ cài đặt riêng của máy, không đổi mật khẩu quản trị). Nhạc tự thêm chưa có thì hiện "Tải về" trong nhóm Tự thêm ở Cài đặt › Nhạc chuông, giống bài kho.
 6. **An toàn tiếng chuông (đề xuất thêm):** cài xong mà còn bài chưa tải thì hỏi ngay "Còn n bài chưa có trên máy (x MB). Tải luôn?" (dữ liệu di động thì hỏi như Q2). Đến giờ chuông mà bài chưa có file thì đánh "1 tiếng chuông" thay, không im lặng; màn Hôm nay báo còn bài chưa tải.
-7. **Dọn cloud:** khi bản thứ 8 đẩy lên và bản cũ nhất bị xóa, Worker xóa luôn các bài trong `audio/own/` không còn bản nào trong 7 bản dùng.
+7. ~~**Dọn cloud:** khi bản thứ 8 đẩy lên và bản cũ nhất bị xóa, Worker xóa luôn các bài trong `audio/own/` không còn bản nào trong 7 bản dùng.~~ → chỉnh 2: bản 1.3 chưa tự xóa.
 8. **Lưu ý:** file trong `audio/own/` cũng công khai như kho (ai có đúng link mới tải được; tên là mã băm nên không đoán được).
 
 ## 5. Thứ tự làm
@@ -114,17 +120,18 @@ Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong �
 ### Bước 5: Worker trên Cloudflare (một lần đẩy)
 - Mã Worker để trong kho (`cloudflare/worker/`) kèm test.
 - Worker chỉ cho các việc sau:
-  - `PUT` bản sao lưu mới (file .zip như Xuất sao lưu) vào `default-program/` (cần `DEFAULT_PROGRAM_UPLOAD_KEY`), kiểm tra đúng dạng file sao lưu và giới hạn 100 MB;
-  - liệt kê các bản; tự xóa bản cũ nhất khi quá 7;
+  - (theo Q11) kiểm một bài nhạc tự thêm đã có chưa và `PUT` bài vào `audio/own/<mã băm>.<đuôi>` (cần `DEFAULT_PROGRAM_UPLOAD_KEY`, tối đa 100 MB mỗi bài, kiểm mã băm khớp nội dung);
+  - `PUT` bản sao lưu mới (.zip không kèm nhạc) vào `default-program/` (cần `DEFAULT_PROGRAM_UPLOAD_KEY`), mở .zip kiểm `data.json`, tối đa 5 MB, từ chối nếu bài `audio/own/` nào bản đó dùng chưa có trên R2;
+  - ghi mục lục các bản (ngày giờ, tên máy, dung lượng, số chương trình, số bài); tự xóa bản cũ nhất khi quá 7 (không xóa nhạc, Q11 chỉnh 2);
   - `PUT` APK và `latest.json` vào `apk/` (cần `APK_UPLOAD_KEY`, Q9).
   - Mọi đường khác bị từ chối. Tải về vẫn đọc công khai như âm thanh.
-- Anh tự đặt 2 khóa, tự thêm vào secret của Worker và GitHub Secrets. AI hướng dẫn từng bước, không hỏi khóa qua chat.
+- Khóa: anh bảo AI tạo (16/12). AI gửi file khóa cho anh, anh dán vào GitHub Secrets; Worker chỉ giữ mã băm (xem Bước 5 ở mục 7). Không hỏi khóa qua chat.
 - AI dùng connector triển khai Worker (hỏi anh trước).
 - Xong khi: test Worker xanh, gọi thử từ máy dựng GitHub được.
 
 ### Bước 6: Sao lưu trên cloud trong app (một lần đẩy)
 - Workflow đưa `DEFAULT_PROGRAM_UPLOAD_KEY` vào BuildConfig lúc dựng (như `ADMIN_DEFAULT_PASSWORD`). Không ghi khóa vào mã nguồn.
-- Làm M4 theo Q5. Dùng lại mã Xuất/Nhập sao lưu, thêm phần giữ cài đặt riêng của máy. Test bằng máy chủ giả: đẩy lên, danh sách 7 bản, cài bản chọn, có sao lưu trước khi cài, cài đặt riêng của máy giữ nguyên, file quá 100 MB thì báo.
+- Làm M4 theo Q5 và Q11. Dùng lại mã Xuất/Nhập sao lưu (thêm tùy chọn không kèm nhạc), thêm phần giữ cài đặt riêng của máy. Đẩy: từng bài nhạc tự thêm còn thiếu trước (có phần trăm, đẩy tiếp được), file .zip sau cùng. Cài: chỉ tải file .zip; nhạc tự thêm thành bài có nút Tải về trong nhóm Tự thêm; chỉnh 1 của Q11 (tự tải khi Wi-Fi, báo ở Hôm nay, chuông thay khi thiếu bài). Test bằng máy chủ giả: đẩy lên, đẩy tiếp khi mất mạng, danh sách 7 bản, cài bản chọn, có sao lưu trước khi cài, cài đặt riêng giữ nguyên, bài quá 100 MB thì báo, bài thiếu file thì đánh chuông thay.
 - Xong khi: Kiểm thử xanh.
 
 ### Bước 7: tự cập nhật (một lần đẩy) → bản thử thu2
