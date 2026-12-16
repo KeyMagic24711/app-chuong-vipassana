@@ -1,0 +1,20 @@
+# Bàn giao bản 1.3 (nhánh `ban-1.3`)
+
+Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q10 anh đã chốt, rủi ro). Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
+
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 1)
+
+- Bản 1.2 đã phát hành (tag `v1.2`, Latest). Nhánh `ban-1.3` tạo từ đầu nhánh `ban-1.2` (`c718750`, gồm mã v1.2 và bàn giao).
+- **Anh ủy quyền 16/12 khuya:** "toàn quyền để làm ra bản thử đầu tiên của v1.3", tức bản `v1.3-thu1` (anh gọi "v1.3-t1"; theo quy ước bản thử dùng tên `thuN`). Ra xong APK thu1 thì quyền này hết, mọi việc lại hỏi anh.
+- Phạm vi thu1 = Bước 0–4 của kế hoạch: kho âm thanh (việc 12) và nhóm nhạc (việc 13). Chưa có sao lưu trên cloud (việc 14) và tự cập nhật (việc 15): hai việc này cần anh đặt khóa cho Worker (Bước 5).
+- Mockup M1–M3 AI tự vẽ theo ủy quyền: `ban-giao/mockup-v1.3/kho-am-thanh.html`. Anh soát trên bản thử.
+
+## Lần 1, 16/12/2026: kho âm thanh và nhóm nhạc (Bước 0–4)
+
+- **R2:** `audio/list.json` điền đủ thời lượng 47 bài; Morning Chantings và Dohas (trừ "Dohas for Dwarkoji") thêm "D1"… vào đầu tên (Q4). Bản cũ để ở `audio/list-v1-backup.json`. Bản sao trong kho mã: `ban-giao/ban-1.3/list.json`.
+- **Dữ liệu:** Room 6 → 7, bảng `ringtone` thêm cột `remoteKey` (đường dẫn bài trong kho; nhạc cũ để trống). Nhóm suy ra từ dữ liệu (`Library.groupOf`): nhạc có sẵn là Chuông, bài kho theo thư mục trong kho, còn lại là Tự thêm.
+- **Tải bài** (`data/Library.kt`): đọc `list.json` (lưu bản tạm để mất mạng vẫn thấy danh sách); link chính `audio.nguyenanhviet.ap.vn` trước, lỗi mạng hoặc 5xx thì link dự phòng r2.dev; tải tiếp từ chỗ dở (Range); chỉ lưu khi đủ `size_bytes`; kiểm tra chỗ trống; file bài kho tên `kho_…` trong thư mục nhạc của app. Không thêm thư viện mạng mới. Quyền mới: INTERNET, ACCESS_NETWORK_STATE.
+- **Sao lưu** (schema 7, Q1): không chép file `kho_…`; nhập sao lưu không xóa bài kho đã tải. Máy khác khôi phục thì bài kho hiện "Tải về" lại.
+- **Giao diện:** Cài đặt › Nhạc chuông chia nhóm; nhóm kho thu gọn, có "đã tải x/n"; bài chưa tải có Tải về, đang tải có phần trăm và nút hủy, lỗi có Thử lại; dùng dữ liệu di động thì hỏi trước (Q2); dòng tổng dung lượng đã tải. Ô chọn nhạc ở màn Thêm/Sửa chuông chia nhóm, chỉ hiện bài đã tải.
+- **Test mới:** `KhoAmThanhTest` (máy chủ giả: đọc danh sách, link dự phòng, tải tiếp, thiếu byte thì bỏ, mất mạng dùng danh sách đã lưu, sao lưu bỏ qua bài kho, màn Nhạc chuông mở nhóm và tải bài); `MigrationTest.upgradeFromVersion6AddsRemoteKey`. Test máy ảo `UiFlowTest.previewFromSoundsPlaysInline` chờ nhóm "Chuông" (trước là "Có sẵn").
+- **Không đổi:** lời hướng dẫn (mục kho âm thanh làm ở Bước 8).

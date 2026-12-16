@@ -46,6 +46,9 @@ import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.HistoryEntry
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Ringtone
+import vn.chuongthien.app.data.Library
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
@@ -107,6 +110,16 @@ fun RingtonesScreen(onBack: () -> Unit) {
     var query by remember { mutableStateOf("") }
     /** File vừa chọn đã chép vào app, chờ đặt tên hiển thị rồi lưu. */
     var pending by remember { mutableStateOf<Pair<Ringtone, String>?>(null) }
+    // Kho âm thanh (bản 1.3): danh sách trên mạng, nhóm đang mở, bài đang hỏi tải bằng dữ liệu di động.
+    var listing by remember { mutableStateOf<Library.Listing?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    LaunchedEffect(reload) { listing = Library.load(ctx) }
+    val active by Library.active.collectAsState()
+    var openGroups by remember { mutableStateOf(setOf<String>()) }
+    var askMetered by remember { mutableStateOf<Library.Item?>(null) }
+    val libRows = list.filter { it.remoteKey != null && Library.downloaded(ctx, it) }
+    val libCount = libRows.size
+    val libBytes = remember(libRows) { libRows.sumOf { BellOps.musicFile(ctx, it)?.length() ?: 0L } }
     DisposableEffect(Unit) { onDispose { if (RingService.state.value?.preview == true) RingService.stop(ctx) } }
     val gate = rememberGate()
     val undo = LocalUndo.current
@@ -147,6 +160,63 @@ fun RingtonesScreen(onBack: () -> Unit) {
         }
     }
 
+    /** Một nhạc đã có trên máy. Nhạc tự thêm: chạm để sửa (tên, file), giữ lâu để chọn Sửa hoặc Xóa. Nhạc có sẵn không sửa, không xóa được. Bài kho: chỉ xóa (tải lại được). */
+    val soundCard: @Composable (Ringtone) -> Unit = { r ->
+        val playing = ringing?.preview == true && ringing?.track == r.label
+        val own = !r.builtIn && r.remoteKey == null
+        val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu quản trị.", "Deleting a sound needs the admin password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
+        Box {
+            SoftCard(
+                onClick = if (own) ({ gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }) else null,
+                onLongClick = if (r.builtIn) null else ({ menuFor = r.id }),
+            ) {
+                Row(Modifier.padding(start = 14.dp, end = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(r.label, Modifier.weight(1f), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
+                    Muted(Timeline.length(r.durationMs), size = 13)
+                    IconBtn(if (playing) Ico.Stop else Ico.Play, if (playing) tr("Dừng nghe thử", "Stop") else tr("Nghe thử", "Listen"),
+                        { if (playing) RingService.stop(ctx) else RingService.preview(ctx, listOf(r.id), r.label) }, size = 18.dp)
+                    if (own) IconBtn(Ico.Edit, tr("Sửa", "Edit"), { gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }, size = 18.dp)
+                    if (!r.builtIn) IconBtn(Ico.Trash, tr("Xóa", "Delete"), deleteIt, tint = pal.danger, size = 18.dp)
+                }
+            }
+            DropdownMenu(expanded = menuFor == r.id, onDismissRequest = { menuFor = 0L }, containerColor = pal.surface) {
+                if (own) DropdownMenuItem(text = { Text(tr("Sửa tên hoặc file", "Edit name or file")) }, leadingIcon = { Icon(Ico.Edit, null, tint = pal.accent) },
+                    onClick = { menuFor = 0L; gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } })
+                DropdownMenuItem(text = { Text(tr("Xóa nhạc chuông", "Delete sound"), color = pal.danger) }, leadingIcon = { Icon(Ico.Trash, null, tint = pal.danger) },
+                    onClick = { menuFor = 0L; deleteIt() })
+            }
+        }
+    }
+
+    /** Một bài kho chưa có trên máy: tên, thời lượng và dung lượng; nút Tải về, hoặc phần trăm đang tải và nút Hủy, hoặc báo lỗi và Thử lại. */
+    val libCard: @Composable (Library.Item) -> Unit = { item ->
+        val p = active[item.key]
+        val download = {
+            Library.clearError(item.key)
+            gate.require(Act.RINGTONE_EDIT, soundReason()) { if (Library.metered(ctx)) askMetered = item else Library.start(ctx, item) }
+        }
+        SoftCard {
+            Row(Modifier.padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(item.title, color = pal.ink2, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
+                    Muted(listOfNotNull(item.durationMs.takeIf { it > 0 }?.let { Timeline.length(it) }, item.size.takeIf { it > 0 }?.let { Library.size(it) }).joinToString(" · "), size = 13)
+                    if (p?.error != null) Text(p.error, color = pal.danger, fontSize = 13.sp)
+                }
+                when {
+                    p == null || p.error != null -> SmallPill(if (p?.error != null) tr("Thử lại", "Try again") else tr("Tải về", "Download"), download, bg = pal.chip, fg = pal.accent)
+                    else -> {
+                        Text("${p.percent}%", color = pal.accent, fontSize = 13.5.sp, fontWeight = FontWeight.Medium)
+                        IconBtn(Ico.X, tr("Hủy tải %s", "Cancel download of %s").format(item.title), { Library.cancel(item.key) }, tint = pal.ink2, size = 18.dp)
+                    }
+                }
+            }
+            if (p != null && p.error == null) LinearProgressIndicator(
+                progress = { p.percent / 100f }, modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 8.dp),
+                color = pal.gold, trackColor = pal.line,
+            )
+        }
+    }
+
     Scaffold(
         containerColor = pal.bg,
         topBar = { TopBar(tr("Nhạc chuông", "Bell sounds"), onBack = onBack) },
@@ -165,38 +235,68 @@ fun RingtonesScreen(onBack: () -> Unit) {
                 )
             }
             message?.let { m -> item(key = "msg") { InfoCard(m, icon = Ico.Music) } }
-            val shown = list.filter { query.isBlank() || it.label.contains(query.trim(), ignoreCase = true) }
-            val groups = listOf(tr("Có sẵn", "Built in") to shown.filter { it.builtIn }, tr("Đã thêm", "Added") to shown.filter { !it.builtIn })
-            groups.forEach { (head, rs) ->
-                item(key = "h$head") { SectionLabel(head, right = rs.size.toString()) }
-                items(rs, key = { it.id }) { r ->
-                    val playing = ringing?.preview == true && ringing?.track == r.label
-                    // Nhạc đã thêm: chạm để sửa (tên, file), giữ lâu để chọn Sửa hoặc Xóa. Nhạc có sẵn không sửa, không xóa được.
-                    Box {
-                    SoftCard(
-                        onClick = if (r.builtIn) null else ({ gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }),
-                        onLongClick = if (r.builtIn) null else ({ menuFor = r.id }),
-                    ) {
-                        Row(Modifier.padding(start = 14.dp, end = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(r.label, Modifier.weight(1f), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
-                            Muted(Timeline.length(r.durationMs), size = 13)
-                            IconBtn(if (playing) Ico.Stop else Ico.Play, if (playing) tr("Dừng nghe thử", "Stop") else tr("Nghe thử", "Listen"),
-                                { if (playing) RingService.stop(ctx) else RingService.preview(ctx, listOf(r.id), r.label) }, size = 18.dp)
-                            if (!r.builtIn) {
-                                IconBtn(Ico.Edit, tr("Sửa", "Edit"), { gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }, size = 18.dp)
-                                IconBtn(Ico.Trash, tr("Xóa", "Delete"), { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu quản trị.", "Deleting a sound needs the admin password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } }, tint = pal.danger, size = 18.dp)
-                            }
+            val q = query.trim()
+            val match = { t: String -> q.isEmpty() || t.contains(q, ignoreCase = true) }
+            val byKey = list.filter { it.remoteKey != null }.associateBy { it.remoteKey!! }
+            // Bản 1.3 (việc 12, 13): chia nhóm Chuông, 4 nhóm kho âm thanh, Tự thêm; nhóm trống thì ẩn.
+            listing?.takeIf { it.offline }?.let { l ->
+                item(key = "offline") {
+                    InfoCard(
+                        if (l.groups.isEmpty()) tr("Chưa tải được danh sách kho âm thanh trên mạng. Kiểm tra mạng rồi bấm Thử lại.", "Could not load the online sound library. Check the connection, then tap Try again.")
+                        else tr("Không có mạng: đang dùng danh sách kho âm thanh đã lưu lần trước.", "No connection: showing the sound library list saved last time."),
+                        icon = Ico.Music, button = tr("Thử lại", "Try again"), onClick = { reload++ },
+                    )
+                }
+            }
+            Library.ORDER.forEach { gid ->
+                if (gid == Library.BELLS || gid == Library.OWN) {
+                    val rs = list.filter { Library.groupOf(it) == gid && match(it.label) }
+                    if (rs.isEmpty()) return@forEach
+                    item(key = "h$gid") { SectionLabel(Library.groupName(gid), right = rs.size.toString()) }
+                    items(rs, key = { it.id }) { r -> soundCard(r) }
+                    if (gid == Library.BELLS && libCount > 0) item(key = "libsum") {
+                        Muted(tr("Kho âm thanh trên mạng · đã tải %d bài, %s", "Online sound library · %d downloaded, %s").format(libCount, Library.size(libBytes)),
+                            Modifier.padding(top = 8.dp), size = 13)
+                    }
+                } else {
+                    val g = listing?.groups?.firstOrNull { it.id == gid }
+                    val fromList = g?.items.orEmpty()
+                    val extra = list.filter { Library.groupOf(it) == gid && fromList.none { i -> i.key == it.remoteKey } }
+                    val total = fromList.size + extra.size
+                    if (total == 0) return@forEach
+                    val showList = fromList.filter { match(byKey[it.key]?.label ?: it.title) }
+                    val showExtra = extra.filter { match(it.label) }
+                    if (q.isNotEmpty() && showList.isEmpty() && showExtra.isEmpty()) return@forEach
+                    val have = fromList.count { i -> byKey[i.key]?.let { Library.downloaded(ctx, it) } == true } + extra.count { Library.downloaded(ctx, it) }
+                    val open = gid in openGroups || q.isNotEmpty()
+                    item(key = "h$gid") {
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                                .clickable { openGroups = if (gid in openGroups) openGroups - gid else openGroups + gid }
+                                .semantics { contentDescription = (if (open) tr("Thu gọn ", "Collapse ") else tr("Mở ", "Open ")) + Library.groupName(gid, g?.name) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            SectionLabel(Library.groupName(gid, g?.name), Modifier.weight(1f),
+                                right = tr("đã tải %d/%d", "%d/%d downloaded").format(have, total) + if (open) "  ▴" else "  ▾")
                         }
                     }
-                    DropdownMenu(expanded = menuFor == r.id, onDismissRequest = { menuFor = 0L }, containerColor = pal.surface) {
-                        DropdownMenuItem(text = { Text(tr("Sửa tên hoặc file", "Edit name or file")) }, leadingIcon = { Icon(Ico.Edit, null, tint = pal.accent) },
-                            onClick = { menuFor = 0L; gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } })
-                        DropdownMenuItem(text = { Text(tr("Xóa nhạc chuông", "Delete sound"), color = pal.danger) }, leadingIcon = { Icon(Ico.Trash, null, tint = pal.danger) },
-                            onClick = { menuFor = 0L; gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu quản trị.", "Deleting a sound needs the admin password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } })
-                    }
+                    if (open) {
+                        items(showList, key = { "k" + it.key }) { item ->
+                            val r = byKey[item.key]
+                            if (r != null && Library.downloaded(ctx, r)) soundCard(r) else libCard(item)
+                        }
+                        items(showExtra, key = { it.id }) { r -> soundCard(r) }
                     }
                 }
             }
+        }
+    }
+
+    askMetered?.let { item ->
+        AppDialog(tr("Đang dùng dữ liệu di động", "Using mobile data"), { askMetered = null }, confirm = tr("Vẫn tải", "Download anyway"),
+            dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = null; Library.start(ctx, item) }) {
+            Muted(tr("Bài %s nặng khoảng %s. Tải bằng dữ liệu di động có thể tốn tiền. Có Wi-Fi thì tải sẽ không hỏi lại.", "%s is about %s. Downloading over mobile data may cost money. On Wi-Fi the app will not ask.")
+                .format(item.title, Library.size(item.size)))
         }
     }
 

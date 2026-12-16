@@ -16,6 +16,11 @@ data class Ringtone(
     val durationMs: Long = 0,
     val builtIn: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
+    /**
+     * Bài tải từ kho âm thanh trên mạng (bản 1.3, việc 12): đường dẫn của bài trong kho, vd "audio/dohas/01 Hindi Dohas 1.mp3".
+     * Trống là nhạc có sẵn hoặc nhạc tự thêm. Nhóm của nhạc xem [Library.groupOf].
+     */
+    val remoteKey: String? = null,
 ) {
     /** Tên hiển thị: 4 nhạc có sẵn đổi tên theo ngôn ngữ. */
     val label: String
@@ -191,6 +196,9 @@ interface RingtoneDao {
     @Query("SELECT * FROM ringtone WHERE id = :id")
     suspend fun get(id: Long): Ringtone?
 
+    @Query("SELECT * FROM ringtone WHERE remoteKey = :key LIMIT 1")
+    suspend fun byKey(key: String): Ringtone?
+
     @Insert
     suspend fun insert(r: Ringtone): Long
 
@@ -298,7 +306,7 @@ interface HistoryDao {
     suspend fun deleteCourseLogsAfter(after: Long)
 }
 
-@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 6, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 7, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun programs(): ProgramDao
     abstract fun runs(): CourseRunDao
@@ -388,7 +396,14 @@ abstract class AppDb : RoomDatabase() {
             db.execSQL("UPDATE `program` SET `name` = ? WHERE `name` = ?", arrayOf<Any>(Seed.DEFAULT_NAME, Seed.OLD_DEFAULT_NAME))
         }
 
-        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6)
+        /** Bản 1.3: nhạc tải từ kho âm thanh ghi đường dẫn trong kho (cột mới, trống với mọi nhạc cũ). Không đổi dữ liệu cũ. */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `ringtone` ADD COLUMN `remoteKey` TEXT")
+            }
+        }
+
+        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6, MIGRATION_6_7)
 
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")
