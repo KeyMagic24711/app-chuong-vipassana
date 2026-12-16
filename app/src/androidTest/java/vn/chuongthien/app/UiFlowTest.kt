@@ -242,7 +242,8 @@ class UiFlowTest {
             waitText("Ngày không có khóa thiền")
             menu("Cài đặt"); waitText("Âm lượng chuông")
             settingsRow("Nhạc chuông")
-            waitText("Có sẵn")
+            // Bản 1.3: nhóm "Có sẵn" đổi tên thành "Chuông" (nhóm nhạc, việc 13).
+            waitText("Chuông")
             // Danh sách nhạc nạp từ cơ sở dữ liệu nên chờ nút Nghe thử hiện ra rồi mới bấm.
             rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Nghe thử").fetchSemanticsNodes().isNotEmpty() }
             rule.onAllNodesWithContentDescription("Nghe thử")[0].performClick()

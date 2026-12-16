@@ -1,0 +1,291 @@
+package vn.chuongthien.app.data
+
+import android.content.Context
+import android.media.MediaMetadataRetriever
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import vn.chuongthien.app.alarm.RingService
+import vn.chuongthien.app.tr
+import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.coroutineContext
+
+/**
+ * Kho âm thanh trên mạng (bản 1.3, việc 12 và 13). 47 bài nằm trên Cloudflare R2, bucket `vipassana-bell-data`;
+ * danh sách ở `audio/list.json` (xem ban-giao/ban-1.3/). App không đóng gói bài nào: bấm bài nào thì tải bài đó
+ * vào bộ nhớ riêng của app, rồi dùng như nhạc chuông.
+ *
+ * Thử link chính (tên miền riêng của anh) trước; lỗi mạng hoặc máy chủ lỗi (5xx) thì thử link dự phòng r2.dev, cùng đường dẫn.
+ */
+object Library {
+    const val PRIMARY = "https://audio.nguyenanhviet.ap.vn/"
+    const val FALLBACK = "https://pub-3f4b7a95332d47479bf5b7b673909172.r2.dev/"
+    const val LIST_KEY = "audio/list.json"
+
+    /** Các địa chỉ gốc, thử lần lượt. Test đổi sang máy chủ giả. */
+    @Volatile var bases: List<String> = listOf(PRIMARY, FALLBACK)
+
+    /** Nhóm nhạc (việc 13), theo thứ tự hiện. Nhóm trống thì ẩn. */
+    const val BELLS = "bells"
+    const val OWN = "own"
+    val ORDER = listOf(BELLS, "morning-chantings", "dohas", "special-chantings", "group-sittings", OWN)
+
+    /** Tên nhóm (Q3 anh chốt): 4 nhóm kho giữ tên tiếng Anh như Album; Chuông và Tự thêm đổi theo ngôn ngữ app. */
+    fun groupName(id: String, fallback: String? = null): String = when (id) {
+        BELLS -> tr("Chuông", "Bells")
+        OWN -> tr("Tự thêm", "Added by you")
+        "morning-chantings" -> "Morning Chantings"
+        "dohas" -> "Dohas"
+        "special-chantings" -> "Special Chantings"
+        "group-sittings" -> "Group Sittings"
+        else -> fallback ?: id
+    }
+
+    /** Nhóm của một nhạc: nhạc có sẵn là Chuông, bài kho theo thư mục trong kho, còn lại là Tự thêm. */
+    fun groupOf(r: Ringtone): String = when {
+        r.builtIn -> BELLS
+        r.remoteKey != null -> groupOfKey(r.remoteKey)
+        else -> OWN
+    }
+
+    fun groupOfKey(key: String): String = key.split('/').getOrNull(1)?.takeIf { it.isNotBlank() } ?: OWN
+
+    data class Item(val group: String, val order: Int, val title: String, val key: String, val size: Long, val durationMs: Long)
+    data class Group(val id: String, val name: String, val items: List<Item>)
+
+    /** "33:21" hoặc "1:23:45" thành mili giây; sai dạng là 0. */
+    fun parseDuration(s: String?): Long {
+        if (s.isNullOrBlank()) return 0
+        val p = s.trim().split(':').map { it.toLongOrNull() ?: return 0 }
+        return when (p.size) {
+            2 -> (p[0] * 60 + p[1]) * 1000
+            3 -> (p[0] * 3600 + p[1] * 60 + p[2]) * 1000
+            else -> 0
+        }
+    }
+
+    /** Đọc `list.json`. Bài thiếu đường dẫn thì bỏ qua; nhóm không có bài thì bỏ. */
+    fun parse(json: String): List<Group> {
+        val o = JSONObject(json)
+        val arr = o.optJSONArray("groups") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { gi ->
+            val g = arr.getJSONObject(gi)
+            val id = g.optString("id").ifBlank { return@mapNotNull null }
+            val items = g.optJSONArray("items") ?: return@mapNotNull null
+            val list = (0 until items.length()).mapNotNull { ii ->
+                val it = items.getJSONObject(ii)
+                val key = it.optString("key").ifBlank { return@mapNotNull null }
+                Item(
+                    group = id, order = it.optInt("order", ii + 1),
+                    title = it.optString("title").ifBlank { key.substringAfterLast('/').substringBeforeLast('.') },
+                    key = key, size = it.optLong("size_bytes", 0),
+                    durationMs = parseDuration(if (it.isNull("duration")) null else it.optString("duration")),
+                )
+            }.sortedBy { it.order }
+            if (list.isEmpty()) null else Group(id, g.optString("name").ifBlank { id }, list)
+        }
+    }
+
+    /** Link tải = địa chỉ gốc + đường dẫn, mỗi đoạn mã hóa (dấu cách thành %20, & thành %26...). */
+    fun url(base: String, key: String): String =
+        base.trimEnd('/') + "/" + key.split('/').joinToString("/") { URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+
+    /** Tên file của bài kho trong thư mục nhạc của app. Mọi file bài kho bắt đầu bằng "kho_" (sao lưu bỏ qua, Q1). */
+    fun fileName(key: String): String =
+        "kho_" + key.removePrefix("audio/").replace('/', '_').replace(Regex("[^\\p{L}\\p{N} ._()&,-]"), "_")
+
+    fun isLibraryFile(name: String) = name.startsWith("kho_")
+
+    fun file(ctx: Context, key: String) = File(RingService.musicDir(ctx), fileName(key))
+
+    /** Bài kho đã có file trên máy (khôi phục sao lưu ở máy khác thì có dòng mà chưa có file). */
+    fun downloaded(ctx: Context, r: Ringtone): Boolean =
+        r.remoteKey == null || BellOps.musicFile(ctx, r)?.exists() != false
+
+    private fun cache(ctx: Context) = File(ctx.filesDir, "kho-list.json")
+
+    /** Kết quả đọc danh sách: [groups] (có thể từ bản đã lưu khi không có mạng), [offline] là không tải được bản mới. */
+    data class Listing(val groups: List<Group>, val offline: Boolean)
+
+    /** Tải danh sách mới; không được thì dùng bản đã lưu lần trước. */
+    suspend fun load(ctx: Context): Listing = withContext(Dispatchers.IO) {
+        val fresh = bases.firstNotNullOfOrNull { b -> runCatching { fetchText(url(b, LIST_KEY)) }.getOrNull()?.takeIf { runCatching { parse(it) }.isSuccess } }
+        if (fresh != null) {
+            runCatching { cache(ctx).writeText(fresh) }
+            Listing(parse(fresh), offline = false)
+        } else {
+            val old = runCatching { cache(ctx).readText() }.getOrNull()
+            Listing(old?.let { runCatching { parse(it) }.getOrNull() }.orEmpty(), offline = true)
+        }
+    }
+
+    private fun open(url: String, from: Long = 0): HttpURLConnection =
+        (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 30_000
+            if (from > 0) setRequestProperty("Range", "bytes=$from-")
+        }
+
+    private fun fetchText(url: String): String {
+        val c = open(url)
+        try {
+            if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode}")
+            return c.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /** Máy đang dùng mạng tính tiền theo dung lượng (thường là dữ liệu di động): hỏi trước khi tải (Q2). */
+    fun metered(ctx: Context): Boolean {
+        val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
+
+    /** Lỗi tải có lời thường để hiện cho người dùng. */
+    class Failure(message: String) : Exception(message)
+
+    /** Chừa thêm chỗ trống (để máy không đầy hẳn). */
+    private const val SPARE = 50L * 1024 * 1024
+
+    /**
+     * Tải một bài về máy, ghi vào danh sách nhạc chuông (hoặc cập nhật dòng đã có, vd sau khi khôi phục sao lưu).
+     * Tải dở thì lần sau tải tiếp từ chỗ dở. Chỉ coi là xong khi đủ số byte của danh sách. [progress]: số byte đã có.
+     */
+    suspend fun download(ctx: Context, item: Item, progress: (Long) -> Unit = {}): Ringtone = withContext(Dispatchers.IO) {
+        val dest = file(ctx, item.key)
+        val part = File(dest.parentFile, dest.name + ".part")
+        val free = dest.parentFile?.usableSpace ?: Long.MAX_VALUE
+        if (item.size > 0 && free < item.size - part.length() + SPARE)
+            throw Failure(tr("Máy không đủ chỗ trống để tải bài này (cần khoảng %s).", "Not enough free space for this sound (about %s needed).").format(size(item.size)))
+        var lastError: Exception? = null
+        for (b in bases) {
+            try {
+                fetchTo(url(b, item.key), part, progress)
+                lastError = null
+                break
+            } catch (e: Failure) {
+                throw e
+            } catch (e: IOException) {
+                lastError = e
+            }
+        }
+        if (lastError != null) throw Failure(tr("Không tải được. Kiểm tra mạng rồi thử lại.", "Could not download. Check the connection and try again."))
+        if (item.size > 0 && part.length() != item.size) {
+            part.delete()
+            throw Failure(tr("File tải về không đủ, đã bỏ. Thử tải lại.", "The downloaded file was incomplete and was discarded. Try again."))
+        }
+        dest.delete()
+        if (!part.renameTo(dest)) throw Failure(tr("Không lưu được file.", "Could not save the file."))
+        var dur = 0L
+        runCatching {
+            val m = MediaMetadataRetriever()
+            m.setDataSource(dest.absolutePath)
+            dur = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            m.release()
+        }
+        if (dur <= 0) dur = item.durationMs
+        val dao = AppDb.get(ctx).ringtones()
+        val old = dao.byKey(item.key)
+        val r = Ringtone(id = old?.id ?: 0, name = old?.name ?: item.title, uri = "file:" + dest.name, durationMs = dur, remoteKey = item.key,
+            createdAt = old?.createdAt ?: System.currentTimeMillis())
+        if (old != null) { dao.update(r); r } else r.copy(id = dao.insert(r))
+    }
+
+    /** Tải về [part], tiếp từ chỗ dở nếu máy chủ cho (206); máy chủ gửi lại từ đầu (200) thì ghi lại từ đầu. */
+    private suspend fun fetchTo(url: String, part: File, progress: (Long) -> Unit) {
+        val have = part.length()
+        val c = open(url, have)
+        try {
+            val code = c.responseCode
+            if (code == 416 && have > 0) { progress(have); return }
+            if (code >= 500) throw IOException("HTTP $code")
+            if (code !in 200..299) throw IOException("HTTP $code")
+            val append = code == 206 && have > 0
+            var done = if (append) have else 0L
+            progress(done)
+            c.inputStream.use { input ->
+                java.io.FileOutputStream(part, append).use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var shown = done
+                    while (true) {
+                        coroutineContext.ensureActive()
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        done += n
+                        if (done - shown >= 256 * 1024) { shown = done; progress(done) }
+                    }
+                }
+            }
+            progress(done)
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /** "31 MB", "850 KB". */
+    fun size(bytes: Long): String =
+        if (bytes >= 1_048_576) "%.0f MB".format(bytes / 1_048_576.0) else "%.0f KB".format(bytes / 1024.0)
+
+    // ───────── Tải chạy nền: rời màn hình vẫn tải tiếp (khi app còn chạy) ─────────
+
+    /** Trạng thái tải của một bài: [done]/[total] byte; [error] là lời báo khi lỗi. */
+    data class Progress(val done: Long, val total: Long, val error: String? = null) {
+        val percent get() = if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
+    }
+
+    private val _active = MutableStateFlow<Map<String, Progress>>(emptyMap())
+    val active: StateFlow<Map<String, Progress>> = _active
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val jobs = ConcurrentHashMap<String, Job>()
+
+    private fun put(key: String, p: Progress?) {
+        _active.value = _active.value.toMutableMap().also { if (p == null) it.remove(key) else it[key] = p }
+    }
+
+    fun start(ctx: Context, item: Item) {
+        if (jobs[item.key]?.isActive == true) return
+        val app = ctx.applicationContext
+        put(item.key, Progress(0, item.size))
+        jobs[item.key] = scope.launch {
+            try {
+                download(app, item) { put(item.key, Progress(it, item.size)) }
+                put(item.key, null)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                File(file(app, item.key).path + ".part").delete()
+                put(item.key, null)
+                throw e
+            } catch (e: Exception) {
+                put(item.key, Progress(0, item.size, (e as? Failure)?.message ?: tr("Không tải được. Kiểm tra mạng rồi thử lại.", "Could not download. Check the connection and try again.")))
+            } finally {
+                jobs.remove(item.key)
+            }
+        }
+    }
+
+    fun cancel(key: String) {
+        jobs[key]?.cancel()
+        put(key, null)
+    }
+
+    /** Bỏ dòng báo lỗi của một bài. */
+    fun clearError(key: String) {
+        if (_active.value[key]?.error != null) put(key, null)
+    }
+}

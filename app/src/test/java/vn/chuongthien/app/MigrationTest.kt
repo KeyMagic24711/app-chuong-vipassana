@@ -94,4 +94,39 @@ class MigrationTest {
             ctx.dps().getSharedPreferences("chuong", 0).edit().remove("locked").commit()
         }
     }
+
+    /** Bản 1.2 (CSDL phiên bản 6) lên 1.3: nhạc có thêm cột remoteKey (bài kho), mọi nhạc cũ để trống; dữ liệu giữ nguyên. */
+    @Test fun upgradeFromVersion6AddsRemoteKey() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val file = ctx.getDatabasePath("mig6.db").also { it.parentFile?.mkdirs(); it.delete() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            listOf(
+                "CREATE TABLE ringtone (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, uri TEXT NOT NULL, durationMs INTEGER NOT NULL, builtIn INTEGER NOT NULL, createdAt INTEGER NOT NULL)",
+                "CREATE TABLE program (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, isCourse INTEGER NOT NULL, dayCount INTEGER NOT NULL, dayLabels TEXT NOT NULL, createdAt INTEGER NOT NULL, runOf INTEGER, forDay INTEGER, startIndex INTEGER NOT NULL DEFAULT 0, startPinned INTEGER NOT NULL DEFAULT 0, groupSit INTEGER NOT NULL DEFAULT 0, protect INTEGER NOT NULL DEFAULT 0, numbered INTEGER NOT NULL DEFAULT 1)",
+                "CREATE TABLE bell (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, hour INTEGER NOT NULL, minute INTEGER NOT NULL, name TEXT NOT NULL, ringtoneId INTEGER NOT NULL, enabled INTEGER NOT NULL, programId INTEGER NOT NULL DEFAULT 1, day INTEGER NOT NULL DEFAULT 0, parts TEXT)",
+                "CREATE INDEX index_bell_programId_day ON bell (programId, day)",
+                "CREATE TABLE course_run (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, programId INTEGER NOT NULL, name TEXT NOT NULL, startDay INTEGER NOT NULL, copyId INTEGER NOT NULL, dayCount INTEGER NOT NULL, remind INTEGER NOT NULL, remindSent INTEGER NOT NULL, endedAt INTEGER NOT NULL, endNotified INTEGER NOT NULL, createdAt INTEGER NOT NULL)",
+                "CREATE TABLE history (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, bellName TEXT NOT NULL, scheduledAt INTEGER NOT NULL, status TEXT NOT NULL, output TEXT NOT NULL, detail TEXT NOT NULL, at INTEGER NOT NULL)",
+                "CREATE INDEX index_history_at ON history (at)",
+                "INSERT INTO ringtone VALUES (1, '1 tiếng chuông', 'raw:bell_1', 0, 1, 0)",
+                "INSERT INTO ringtone VALUES (5, 'Bài tụng', 'file:123_Bai tung.mp3', 60000, 0, 0)",
+                "INSERT INTO program VALUES (1, 'Ngày không có khóa thiền', 0, 1, '', 0, NULL, NULL, 0, 0, 0, 0, 1)",
+                "INSERT INTO bell VALUES (1, 5, 0, 'Thức dậy', 5, 1, 1, 0, NULL)",
+                "PRAGMA user_version = 6",
+            ).forEach { db.execSQL(it) }
+        }
+        val db = Room.databaseBuilder(ctx, AppDb::class.java, "mig6.db")
+            .addMigrations(*AppDb.migrations(ctx))
+            .allowMainThreadQueries().build()
+        try {
+            val tones = db.ringtones().all().associateBy { it.id }
+            assertEquals(setOf(1L, 5L), tones.keys)
+            assertTrue(tones.values.all { it.remoteKey == null })
+            assertEquals("Bài tụng", tones.getValue(5).name)
+            assertEquals(5L, db.bells().all().single().ringtoneId)
+            assertEquals("Ngày không có khóa thiền", db.programs().all().single().name)
+        } finally {
+            db.close()
+        }
+    }
 }

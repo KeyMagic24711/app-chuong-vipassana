@@ -1,0 +1,160 @@
+# Kế hoạch bản 1.3 (lập 16/12/2026 khuya; anh đã chốt Q1–Q10, chờ anh nói "bắt đầu")
+
+Bản 1.2 đã phát hành (tag `v1.2`, Latest). Kế hoạch này gộp:
+- mục "Bản 1.3" trong `KE-HOACH-v1.2.md`;
+- nhánh `ke-hoach-1.3` (`ban-giao/ban-1.3/KE-HOACH-v1.3.md`, `KET-NOI-CLOUDFLARE.md`, `list.json`, `danh-sach-am-thanh.json`);
+- file bàn giao kho âm thanh R2 anh gửi 16/12 (`BAN-GIAO-Audio-Vipassana-R2.md`);
+- các việc còn tồn của bản 1.2.
+
+Kế hoạch chỉ là phương án. **Chưa làm gì cho đến khi anh nói "bắt đầu" bản 1.3.**
+
+## 1. Quy tắc (giữ nguyên như bản 1.2)
+
+- Trả lời anh bằng tiếng Việt, ngắn gọn. Anh đặt yêu cầu và duyệt.
+- Màn mới hoặc đổi bố cục phải vẽ mockup cho anh duyệt trước.
+- Hỏi anh trước mỗi lần đẩy mã. Mỗi lần chỉ đẩy một lệnh và chờ Kiểm thử chạy hết rồi mới đẩy tiếp. Gom lỗi, sửa một lần. Không đẩy riêng phần ghi bàn giao. Báo mọi kết quả Kiểm thử, kể cả lần bị hủy.
+- Quản trị không bao giờ hỏi mật khẩu; chỉ mở bằng chạm 10 lần dòng Phiên bản.
+- Không tự tạo khóa ký; dùng khóa trong secret của kho.
+- Đổi cấu trúc dữ liệu phải có migration Room, không xóa dữ liệu cũ; versionCode phải tăng.
+- Không tắt, bỏ qua hay xóa test để cho xanh. Mỗi việc hay lỗi có ít nhất 1 test.
+- Lời hướng dẫn anh đã duyệt thì dùng nguyên văn.
+- Cấm: sửa hay xóa nhánh `main`, `mockup-14-12-2026`, `sua-theo-mockup`, `sua-loi-v1.1a` và các tag từ v1.1a trở về trước. Không commit APK, keystore, mật khẩu hay token. Không xóa release.
+- Bản thử là `1.3-thuN` (`ban_thu=true`). Không dùng `phien_ban=1.3` cho bản thử.
+- Không bao giờ hỏi anh khóa bí mật qua chat. Token hay mật khẩu nào cần thì anh tự tạo, tự dán vào GitHub Secrets hoặc Cloudflare.
+
+## 2. Những gì đã có sẵn
+
+- **R2:** bucket `vipassana-bell-data` (APAC), đọc công khai.
+  - Link chính: `https://audio.nguyenanhviet.ap.vn/` (tên miền riêng, qua CDN).
+  - Link dự phòng: `https://pub-3f4b7a95332d47479bf5b7b673909172.r2.dev/` (bị giới hạn tốc độ, không tắt).
+- **Âm thanh:** 47 bài, khoảng 2,1 GB, chia 4 thư mục: `audio/morning-chantings` (11), `dohas` (12), `special-chantings` (18), `group-sittings` (6).
+  - `audio/list.json` (version 1) có `order`, `title`, `key`, `size_bytes`; `duration` còn để `null`.
+  - Thư mục trống `default-program/` và `apk/` để dành cho bản 1.3.
+- **Tên miền** `nguyenanhviet.ap.vn` (P.A Việt Nam), nameserver đã chuyển sang Cloudflare. **Hết hạn 16-12-2027: phải gia hạn trước ngày này**, nếu không link chính ngừng chạy.
+- **Kết nối:** Claude vào Cloudflare qua connector "Cloudflare" (tạo bucket, Worker, đọc cấu hình). Connector không có quyền thanh toán.
+
+## 3. Các việc của bản 1.3
+
+| Việc | Nội dung | Anh đã chốt |
+| --- | --- | --- |
+| 12 | **Kho âm thanh:** app đọc `audio/list.json`, bấm bài nào thì tải bài đó về máy, dùng làm nhạc chuông. Thử link chính trước; lỗi mạng hoặc 5xx thì thử link dự phòng. | R2 thay GitHub; tên bài theo bảng của anh, không lấy tag trong mp3; file .json tên tiếng Anh, file âm thanh giữ tên cũ |
+| 13 | **Nhóm âm thanh:** Chuông (4 nhạc có sẵn), Morning Chantings, Dohas, Special Chantings, Group Sittings, Tự thêm. Nhóm trống thì ẩn. | Nhóm theo Album |
+| 14 | **Sao lưu trên cloud (trước gọi là "Chế độ mặc định chuẩn"; anh chốt lại 16/12 khuya, xem Q5):** bản trên cloud chính là một file sao lưu như nút Xuất sao lưu. Khối Sao lưu trong Quản trị dùng để đẩy bản sao lưu lên cloud và lấy bản sao lưu từ cloud về cài. R2 giữ tối đa 7 bản, bản thứ 8 thì xóa bản cũ nhất. Sao lưu bằng file và tự sao lưu trên máy (Cài đặt › Sao lưu và khôi phục) giữ nguyên. | Đẩy qua chương trình nhỏ (Worker); app không cầm khóa R2; mật khẩu gọi Worker đóng sẵn trong app qua secret lúc dựng; chỉ Quản trị thao tác |
+| 15 | **Tự cập nhật app:** Cài đặt có dòng "Có bản mới · Cập nhật": tải APK, kiểm tra SHA-256, mở màn cài của Android. Chỉ đưa bản chính thức lên. | APK đặt trên R2, thư mục `apk/` với file `apk/latest.json` |
+| — | Việc 16 (sao lưu từng máy lên R2): **anh đã bỏ**. Việc 17 (hướng dẫn tiếng Anh): **đã làm ở 1.2**. | |
+| T1 | Còn tồn từ 1.2: lỗi hiếm IndexOutOfBounds ở danh sách màn Hôm nay (chỉ gặp trong Robolectric, chưa thấy nguyên nhân); test chụp ảnh thỉnh thoảng treo ("Compose did not get idle"). | |
+
+## 4. Câu hỏi (anh chốt 16/12 khuya: Q1–Q4, Q6–Q10 theo đề xuất; Q5 theo ý anh)
+
+| Mã | Câu hỏi | Đề xuất |
+| --- | --- | --- |
+| Q1 | Sao lưu hiện chép mọi file nhạc vào file sao lưu. Tải đủ 47 bài (2 GB) thì mỗi bản sao lưu cũng 2 GB. | Không chép file tải từ kho, chỉ ghi tên bài. Khôi phục xong thì bài nào chưa có, app báo và tải lại khi bấm. Nhạc "Tự thêm" vẫn chép như cũ. |
+| Q2 | Mỗi bài 12–96 phút, nặng khoảng 12–90 MB. Tải bằng dữ liệu di động có thể tốn tiền. | Không có Wi-Fi thì hỏi trước khi tải. Luôn hiện dung lượng bài, phần trăm đang tải, nút Hủy, và tổng dung lượng đã tải để xóa bớt. |
+| Q3 | Tên nhóm khi app để tiếng Việt? | 4 nhóm kho giữ tên tiếng Anh như Album; "Chuông" và "Tự thêm" đổi theo ngôn ngữ app (Bells, Added by you). |
+| Q4 | Tên bài Morning Chantings và Dohas có thêm "D1", "D2"… như tag trong file không? | Thêm "D1"… vào trước tên cho dễ chọn theo ngày khóa (sửa `list.json`). |
+| Q5 | Bản trên cloud gồm gì, cài vào máy thế nào? | **Anh chốt (16/12 khuya):** giống hệt bản sao lưu, chỉ khác là đẩy lên và tải về qua cloud. Máy mới hay máy ở đâu cũng cài được bản anh vừa đẩy. Đẩy lên: app tạo file sao lưu như nút Xuất, gửi lên R2. Tải về: chọn 1 trong 7 bản; app tự sao lưu dữ liệu đang có trước; thay chương trình, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và danh sách việc cần mật khẩu; bài kho chưa có thì tự tải. Giữ nguyên cài đặt riêng từng máy (ngôn ngữ, cỡ chữ, sáng/tối, loa và kênh phát, âm lượng). Không bao giờ thay mật khẩu quản trị và thư mục tự sao lưu. Nhạc tự thêm đi kèm trong file; Cloudflare nhận tối đa 100 MB mỗi lần, quá thì báo không đẩy được. |
+| Q6 | Chương trình dùng nhạc "Tự thêm" thì đẩy lên thế nào? | Bỏ câu này: theo Q5, nhạc tự thêm đi kèm trong file sao lưu. |
+| Q7 | Khi nào app kiểm tra bản mới? | Mỗi ngày một lần khi mở app, cộng nút "Kiểm tra bản mới" trong Cài đặt. Không tự tải: chỉ hiện dòng "Có bản mới", người dùng bấm mới tải. |
+| Q8 | Thử tính năng tự cập nhật trước khi phát hành thế nào? | Thêm "kênh thử" `apk/test/latest.json`, chỉ bản thử đọc. Bản chính thức chỉ đọc `apk/latest.json`. |
+| Q9 | Bản dựng đưa APK lên R2 bằng cách nào? | Qua cùng Worker của Việc 14 nhưng bằng một khóa riêng `APK_UPLOAD_KEY`, chỉ nằm trong GitHub Secrets và Worker, không đóng vào app. Lộ khóa trong app thì cũng không ghi được APK. |
+| Q10 | Máy đang chạy 1.2 chưa có tính năng tự cập nhật. | Lần này cài tay bản 1.3 (như 1.2). Từ 1.3 trở đi app tự báo bản mới. |
+
+## 5. Thứ tự làm
+
+Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong để AI sau biết đang ở đâu. Mỗi bước có mã là một lần đẩy riêng.
+
+### Bước 0: chuẩn bị (chưa có mã)
+- [x] Anh chốt Q1–Q10 (16/12 khuya).
+- [x] Anh nói làm (16/12 khuya: toàn quyền đến bản thử v1.3-thu1).
+- [x] Tạo nhánh `ban-1.3` (từ đầu nhánh `ban-1.2`, gồm mã v1.2). Chép tài liệu từ nhánh `ke-hoach-1.3` vào `ban-giao/ban-1.3/`. Tạo `ban-giao/BAN-GIAO-v1.3.md` (mục "Đang ở đâu" và "Lần N" như bản 1.2).
+- [x] Kiểm tra connector Cloudflare còn dùng được (đọc, ghi được `list.json`). Đọc lại `audio/list.json` trên R2.
+- Xong khi: anh chốt xong, nhánh có tài liệu, Kiểm thử xanh.
+
+### Bước 1: mockup (anh duyệt trước khi viết mã)
+- M1. Màn Nhạc chuông chia nhóm: bài đã tải và chưa tải (nút tải, dung lượng), đang tải (phần trăm, Hủy), dòng tổng dung lượng đã tải.
+- M2. Ô chọn nhạc ở màn Thêm/Sửa chuông chia nhóm; bài chưa tải thì có chữ "Tải về".
+- M3. Hộp hỏi khi tải bằng dữ liệu di động; hộp báo hết chỗ trống.
+- M4. Quản trị, khối "Sao lưu" (anh dặn 16/12 khuya): Đẩy bản sao lưu lên cloud; Lấy bản sao lưu từ cloud về (danh sách tối đa 7 bản có ngày giờ, chọn để cài); hộp xác nhận; báo lỗi mạng và file quá 100 MB.
+- M5. Cài đặt, dòng "Có bản mới · Cập nhật"; màn tải bản mới; hộp nhắc cho phép "Cài ứng dụng không rõ nguồn gốc".
+- Xong khi: anh duyệt cả 5 mockup.
+
+### Bước 2: dữ liệu (một lần đẩy)
+- Room v6 → v7: bảng Ringtone thêm `groupId` và `remoteKey` (bài kho, có thể trống). Migration giữ nguyên dữ liệu cũ: nhạc có sẵn vào nhóm Chuông, nhạc tự thêm vào nhóm Tự thêm.
+- Sao lưu schema 7 theo Q1. File sao lưu cũ (schema 6) vẫn nhập được.
+- Test: `MigrationTest` (DB v6 mở được ở v7, dữ liệu còn đủ); test sao lưu không chép bài kho; test nhập sao lưu cũ.
+- Xong khi: Kiểm thử xanh.
+
+### Bước 3: phần tải kho âm thanh (một lần đẩy)
+- Thêm quyền INTERNET và ACCESS_NETWORK_STATE.
+- Đọc `list.json` (lưu bản tạm để mở app không mạng vẫn thấy danh sách); link chính rồi link dự phòng.
+- Tải bằng WorkManager để rời màn hình vẫn tải tiếp, tải tiếp từ chỗ dở (Range). Kiểm tra đủ `size_bytes`, chỉ lưu vào bộ nhớ riêng của app khi đã đủ. Lấy thời lượng bằng cách đọc file như nhạc tự thêm hiện nay.
+- Không thêm thư viện mạng mới cho app: dùng HttpURLConnection. Test dùng máy chủ giả MockWebServer: tải đủ, link chính lỗi thì chuyển link dự phòng, tải dở rồi tiếp, thiếu byte thì báo lỗi và không lưu.
+- Xong khi: Kiểm thử xanh.
+
+### Bước 4: giao diện kho và nhóm (một lần đẩy) → bản thử thu1
+- Làm M1, M2, M3. Nhóm trống thì ẩn. Xóa bài kho đã tải thì chuông đang dùng bài đó báo như khi xóa nhạc hiện nay.
+- Test giao diện cho từng màn. Hỏi anh, dựng `v1.3-thu1`, anh thử tải vài bài trên máy thật.
+- Xong khi: anh soát thu1.
+
+### Bước 5: Worker trên Cloudflare (một lần đẩy)
+- Mã Worker để trong kho (`cloudflare/worker/`) kèm test.
+- Worker chỉ cho các việc sau:
+  - `PUT` bản sao lưu mới (file .zip như Xuất sao lưu) vào `default-program/` (cần `DEFAULT_PROGRAM_UPLOAD_KEY`), kiểm tra đúng dạng file sao lưu và giới hạn 100 MB;
+  - liệt kê các bản; tự xóa bản cũ nhất khi quá 7;
+  - `PUT` APK và `latest.json` vào `apk/` (cần `APK_UPLOAD_KEY`, Q9).
+  - Mọi đường khác bị từ chối. Tải về vẫn đọc công khai như âm thanh.
+- Anh tự đặt 2 khóa, tự thêm vào secret của Worker và GitHub Secrets. AI hướng dẫn từng bước, không hỏi khóa qua chat.
+- AI dùng connector triển khai Worker (hỏi anh trước).
+- Xong khi: test Worker xanh, gọi thử từ máy dựng GitHub được.
+
+### Bước 6: Sao lưu trên cloud trong app (một lần đẩy)
+- Workflow đưa `DEFAULT_PROGRAM_UPLOAD_KEY` vào BuildConfig lúc dựng (như `ADMIN_DEFAULT_PASSWORD`). Không ghi khóa vào mã nguồn.
+- Làm M4 theo Q5. Dùng lại mã Xuất/Nhập sao lưu, thêm phần giữ cài đặt riêng của máy. Test bằng máy chủ giả: đẩy lên, danh sách 7 bản, cài bản chọn, có sao lưu trước khi cài, cài đặt riêng của máy giữ nguyên, file quá 100 MB thì báo.
+- Xong khi: Kiểm thử xanh.
+
+### Bước 7: tự cập nhật (một lần đẩy) → bản thử thu2
+- Workflow "Dựng APK": bản chính thức đưa APK và `apk/latest.json` (số phiên bản, versionCode, ghi chú, SHA-256, kích thước) lên R2 qua Worker. Bản thử đưa vào kênh thử `apk/test/` (Q8).
+- App theo Q7: so versionCode, tải APK vào bộ nhớ riêng, kiểm tra SHA-256, mở màn cài qua FileProvider. Thêm quyền REQUEST_INSTALL_PACKAGES. Lần đầu dẫn người dùng tới chỗ cho phép.
+- Test: so phiên bản; sai SHA-256 thì không mở màn cài; workflow có bước kiểm tra `latest.json` đúng dạng.
+- Hỏi anh, dựng `v1.3-thu2` rồi `v1.3-thu3`, để anh thử cập nhật thật từ thu2 lên thu3 qua kênh thử.
+- Xong khi: anh cập nhật được trên máy thật.
+
+### Bước 8: hướng dẫn và ảnh (một lần đẩy)
+- Thêm mục mới vào Hướng dẫn sử dụng: kho âm thanh và nhóm, cập nhật app.
+- Thêm mục mới vào Hướng dẫn quản trị: Sao lưu trên cloud.
+- Soạn tiếng Việt, anh duyệt; dịch tiếng Anh, anh duyệt. Ảnh chụp tự động như 1.2. Nút ? trỏ đúng mục (test `everyHelpLinkPointsToTheRightSection`).
+- Xong khi: Kiểm thử xanh, anh soát bản thử kế tiếp.
+
+### Bước 9: việc tồn T1
+- Tìm nguyên nhân lỗi hiếm ở màn Hôm nay.
+- Nếu test chụp ảnh lại treo thì đề xuất tách các lớp chụp ảnh sang bước riêng (hỏi anh trước).
+
+### Bước 10: phát hành 1.3 (chỉ khi anh soát xong và đồng ý)
+- Ghi chú phát hành đưa anh duyệt. Dựng `phien_ban=1.3`, `ban_thu=false`.
+- Xem release `v1.3` là Latest, có APK, và `apk/latest.json` trên R2 đúng bản 1.3.
+
+## 6. Rủi ro và cách xử lý
+
+1. **Sao lưu phình 2 GB:** xử lý theo Q1.
+2. **Hết chỗ trống trên máy:** kiểm tra chỗ trống trước khi tải; hiện tổng dung lượng đã tải để xóa bớt.
+3. **r2.dev bị giới hạn tốc độ:** dùng link chính; r2.dev chỉ để dự phòng.
+4. **Tên miền hết hạn 16-12-2027:** link chính chết thì app tự chuyển sang link dự phòng. Anh nên đặt nhắc gia hạn.
+5. **Khóa Worker trong app bị bóc:** người lấy được chỉ đẩy được một bản sao lưu sai lên cloud; lấy lại từ 7 bản. Không ghi được âm thanh hay APK (Q9). Đổi khóa thì dựng APK mới.
+6. **Cập nhật cài sai file:** kiểm tra SHA-256 và cùng khóa ký. Android cũng từ chối cài đè APK khác khóa.
+7. **Play Protect cảnh báo khi cài APK ngoài cửa hàng:** ghi vào hướng dẫn cách bấm "Vẫn cài".
+8. **Kiểm thử không vào được R2 thật:** mọi test dùng máy chủ giả. Thử thật trên bản thử.
+9. **Maven trả 429 khi Kiểm thử:** chạy lại job lỗi một lần như 1.2.
+10. **Chi phí Cloudflare:** gói miễn phí đủ dùng (10 GB lưu, tải về miễn phí). Anh nên bật cảnh báo chi phí trên Cloudflare và đổi mật khẩu Cloudflare (đã lộ trong một ảnh chụp, theo file bàn giao R2).
+
+## 7. Việc anh cần tự làm (AI hướng dẫn từng bước khi tới bước đó)
+
+- Bước 0: chốt Q1–Q10; nếu dùng tài khoản Claude khác thì kết nối lại connector Cloudflare.
+- Bước 5: đặt 2 khóa `DEFAULT_PROGRAM_UPLOAD_KEY`, `APK_UPLOAD_KEY`, thêm vào Worker và GitHub Secrets.
+- Bước 4, 7: cài và soát bản thử trên máy thật.
+- Ngoài kế hoạch: gia hạn tên miền trước 16-12-2027; bật cảnh báo chi phí Cloudflare.
+
+## 8. Giữ việc khi hết token giữa chừng
+
+- Kế hoạch này và `BAN-GIAO-v1.3.md` là nơi ghi tiến độ. AI đánh dấu [x] ngay sau mỗi bước.
+- Mỗi lần đẩy ghi "Đang ở đâu" và một mục "Lần N": đã làm gì, Kiểm thử ra sao, việc tiếp theo.
+- AI sau đọc `BAN-GIAO-v1.3.md` mục "Đang ở đâu", rồi làm tiếp từ ô [ ] đầu tiên của mục 5.

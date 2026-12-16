@@ -55,6 +55,7 @@ import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Ext
 import vn.chuongthien.app.data.Part
 import vn.chuongthien.app.data.Ringtone
+import vn.chuongthien.app.data.Library
 import vn.chuongthien.app.data.Timeline
 import java.time.LocalDate
 
@@ -508,9 +509,25 @@ fun RingtonePicker(ringtones: List<Ringtone>, selected: Long, label: String? = n
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            ringtones.forEach { r ->
-                DropdownMenuItem(text = { Text("${r.label} · ${Timeline.length(r.durationMs)}") }, onClick = { onPick(r.id); open = false })
-            }
+            GroupedRingtoneItems(ringtones, selected) { onPick(it); open = false }
+        }
+    }
+}
+
+/**
+ * Danh sách chọn nhạc chia nhóm (bản 1.3, việc 13): Chuông, các nhóm kho âm thanh, Tự thêm; nhóm trống thì ẩn.
+ * Bài kho chưa tải về máy thì không hiện (trừ bài đang chọn), tải ở Cài đặt › Nhạc chuông.
+ */
+@Composable
+internal fun GroupedRingtoneItems(ringtones: List<Ringtone>, selected: Long?, onPick: (Long) -> Unit) {
+    val ctx = LocalContext.current
+    val shown = ringtones.filter { it.id == selected || Library.downloaded(ctx, it) }
+    (Library.ORDER + shown.map { Library.groupOf(it) }).distinct().forEach { gid ->
+        val rs = shown.filter { Library.groupOf(it) == gid }.let { if (it.any { r -> r.remoteKey != null }) it.sortedBy { r -> r.remoteKey } else it }
+        if (rs.isEmpty()) return@forEach
+        Text(Library.groupName(gid), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp), color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        rs.forEach { r ->
+            DropdownMenuItem(text = { Text("${r.label} · ${Timeline.length(r.durationMs)}") }, onClick = { onPick(r.id) })
         }
     }
 }
@@ -941,9 +958,7 @@ private fun ItemRow(
         Box {
             TextButton(onClick = { addOpen = true }) { Text(tr("+ Thêm bài nối tiếp", "+ Add a following sound")) }
             DropdownMenu(expanded = addOpen, onDismissRequest = { addOpen = false }) {
-                ringtones.forEach { r ->
-                    DropdownMenuItem(text = { Text("${r.label} · ${Timeline.length(r.durationMs)}") }, onClick = { addOpen = false; onChange(item + r.id) })
-                }
+                GroupedRingtoneItems(ringtones, null) { addOpen = false; onChange(item + it) }
             }
         }
     }

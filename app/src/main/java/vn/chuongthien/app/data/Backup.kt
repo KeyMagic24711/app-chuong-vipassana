@@ -29,8 +29,10 @@ object Backup {
      * 4: chương trình có ngày bắt đầu khóa (startIndex, startPinned) và loại Thiền chung (groupSit).
      * 5 (bản 1.2): Bảo vệ bằng mật khẩu (protect), Đánh số ngày tự động (numbered); groupSit là Hiện thanh thời gian khi phát.
      * 6 (bản 1.2): chương trình mặc định tên "Ngày không có khóa thiền"; nhập file cũ hơn thì đổi tên "Ngày thường".
+     * 7 (bản 1.3): nhạc có cột remoteKey (bài tải từ kho âm thanh). File bài kho (tên "kho_…") không chép vào sao lưu
+     *   (Q1 anh chốt: sao lưu khỏi phình tới 2 GB); khôi phục xong, bài nào chưa có file thì tải lại ở màn Nhạc chuông.
      */
-    private const val SCHEMA = 6
+    private const val SCHEMA = 7
     private val TABLES = listOf("ringtone", "program", "bell", "course_run")
     const val PREFIX = "VipassanaBell-"
 
@@ -67,7 +69,7 @@ object Backup {
 
     /** Dấu nội dung (bảng, cài đặt, tên và cỡ file nhạc): giống bản trước thì không cần lưu bản mới. */
     fun fingerprint(ctx: Context): String {
-        val music = RingService.musicDir(ctx).listFiles()?.filter { it.isFile }?.sortedBy { it.name }
+        val music = ownMusic(ctx).sortedBy { it.name }
             ?.joinToString("|") { "${it.name}:${it.length()}" }.orEmpty()
         val md = java.security.MessageDigest.getInstance("SHA-256")
         md.update(content(ctx).toString().toByteArray(Charsets.UTF_8))
@@ -84,13 +86,17 @@ object Backup {
             zip.putNextEntry(ZipEntry("data.json"))
             zip.write(data.toString().toByteArray(Charsets.UTF_8))
             zip.closeEntry()
-            RingService.musicDir(ctx).listFiles()?.filter { it.isFile }?.forEach { f ->
+            ownMusic(ctx).forEach { f ->
                 zip.putNextEntry(ZipEntry("nhac/" + f.name))
                 f.inputStream().use { it.copyTo(zip) }
                 zip.closeEntry()
             }
         }
     }
+
+    /** File nhạc đi theo sao lưu: nhạc tự thêm; bỏ bài tải từ kho và file đang tải dở (Q1, bản 1.3). */
+    private fun ownMusic(ctx: Context): List<File> =
+        RingService.musicDir(ctx).listFiles()?.filter { it.isFile && !Library.isLibraryFile(it.name) && !it.name.endsWith(".part") }.orEmpty()
 
     fun exportTo(ctx: Context, uri: Uri) {
         val os = ctx.contentResolver.openOutputStream(uri, "w") ?: throw IllegalStateException(tr("Không mở được file để ghi", "Could not open the file for writing"))
@@ -201,7 +207,8 @@ object Backup {
                 db.endTransaction()
             }
             val dir = RingService.musicDir(ctx)
-            dir.listFiles()?.forEach { it.delete() }
+            // Bài đã tải từ kho giữ lại (sao lưu không chứa chúng): dòng bài kho trong file khớp lại với file trên máy.
+            dir.listFiles()?.filter { !Library.isLibraryFile(it.name) }?.forEach { it.delete() }
             l.music.listFiles()?.forEach { f -> f.copyTo(File(dir, f.name), overwrite = true) }
             l.data.optJSONObject("prefs")?.let { o ->
                 val m = HashMap<String, Any?>()
