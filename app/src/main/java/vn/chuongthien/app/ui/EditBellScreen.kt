@@ -100,19 +100,21 @@ object TimeInput {
 /**
  * Ô giờ to trên thẻ giờ. Bấm vào: bàn phím số của máy hiện ra, cả giờ được bôi đen nên gõ là thay luôn.
  * Không gõ gì mà rời đi thì giữ giờ cũ; gõ sai thì báo đỏ và giữ giờ cũ.
- * [live]: báo [onChange] ngay khi chữ đang gõ là giờ hợp lệ (hộp Tạm tắt đến, bấm Chọn mà chưa rời ô).
+ * [text]: chữ trong ô do nơi gọi giữ (hộp Tạm tắt đến đọc thẳng chữ đang hiện khi bấm Chọn mà chưa rời ô).
  * [autoFocus]: mở bàn phím số ngay khi ô hiện ra. [hint]: dòng nhắc khi đang gõ.
  */
 @Composable
 fun TimeField(
     hour: Int, minute: Int, onChange: (Int, Int) -> Unit, modifier: Modifier = Modifier,
-    fontSize: androidx.compose.ui.unit.TextUnit = 60.sp, width: Dp = 220.dp, live: Boolean = false,
+    fontSize: androidx.compose.ui.unit.TextUnit = 60.sp, width: Dp = 220.dp,
+    text: MutableState<TextFieldValue>? = null,
     autoFocus: Boolean = false, hint: String? = null, tag: String = "bell-time",
 ) {
     val focus = LocalFocusManager.current
     val requester = remember { androidx.compose.ui.focus.FocusRequester() }
     if (autoFocus) LaunchedEffect(Unit) { runCatching { requester.requestFocus() } }
-    var value by remember { mutableStateOf(TextFieldValue(TimeInput.of(hour, minute))) }
+    val own = remember { mutableStateOf(TextFieldValue(TimeInput.of(hour, minute))) }
+    var value by (text ?: own)
     var focused by remember { mutableStateOf(false) }
     var selectAll by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -140,7 +142,6 @@ fun TimeField(
                 val d = TimeInput.digits(v.text)
                 value = if (selectAll && d == value.text) { selectAll = false; value.copy(selection = TextRange(0, d.length)) }
                 else { if (d != value.text) selectAll = false; TextFieldValue(d, TextRange(minOf(v.selection.end, d.length))) }
-                if (live) TimeInput.parse(value.text)?.let { (h, m) -> if (h != hour || m != minute) onChange(h, m) }
             },
             singleLine = true,
             visualTransformation = TimeInput.colon,
