@@ -8,6 +8,7 @@ Nguồn: KE-HOACH-v1.2.md mục "Bản 1.3" trên nhánh ban-1.2 (commit b896641
 - 16/12 11:37: anh hỏi đặt file chế độ mặc định chuẩn trên R2: được, thuộc Việc 14.
 - 16/12 11:48: anh bảo tải âm thanh lên luôn (không đợi 1.3), và lưu kế hoạch, cách làm lên GitHub để hết hạn mức thì AI khác tiếp được.
 - 16/12 11:44: anh nói bản sao lưu riêng của từng máy cũng đẩy lên R2 được (Việc 16). 16/12 12:19 anh bỏ: "Không cần backup đâu nhé". Việc 16 hủy, thư mục backup/ trên R2 đã xóa.
+- 16/12 12:42: anh yêu cầu trang hướng dẫn cũng đổi được sang tiếng Anh (hiện không đổi được): thêm Việc 17 (số 16 đã dùng cho việc sao lưu từng máy, anh bỏ).
 - Việc 15 (APK tự cập nhật) trong file gốc đặt ở kho GitHub công khai. 16/12 11:45 anh chọn: đặt APK trên R2.
 
 ## Các việc
@@ -17,5 +18,6 @@ Nguồn: KE-HOACH-v1.2.md mục "Bản 1.3" trên nhánh ban-1.2 (commit b896641
 | 13 | Nhóm âm thanh: Chuông (4 nhạc có sẵn), Morning Chantings, Dohas, Special Chantings, Group Sittings, Tự thêm; nhóm trống thì ẩn | Mockup màn chọn âm thanh; anh xác nhận thứ tự nhóm |
 | 14 | File "chế độ mặc định chuẩn" trên R2, nút tải trong Quản trị, nút xuất file trong Quản trị | Định dạng file giống sao lưu |
 | 15 | Tự cập nhật app: chỉ bản chính thức + file thông tin bản mới (số phiên bản, ghi chú, SHA-256). Cài đặt có dòng "Có bản mới · Cập nhật": tải APK, kiểm tra mã, mở màn cài đặt của Android | APK đặt trên R2 (anh chọn 16/12); quyền REQUEST_INSTALL_PACKAGES, lần đầu cho phép "Cài ứng dụng không rõ nguồn gốc"; cùng khóa ký; workflow "Dựng APK" bản chính thức tự đưa APK và file thông tin lên R2 (cần anh tạo token R2 và thêm làm secret của kho mã); mockup |
+| 17 | Trang Hướng dẫn sử dụng và Hướng dẫn quản trị đổi theo ngôn ngữ app: chọn tiếng Anh thì hai trang hiện tiếng Anh (anh yêu cầu 16/12 12:42, bản 1.2 chỉ có tiếng Việt) | Dịch lời 2 trang (ban-giao/huong-dan/) sang tiếng Anh, anh duyệt bản dịch trước; giữ thẻ thu gọn theo hãng máy; tên nút trong bản dịch khớp chữ tiếng Anh của app; có test kiểm tra đổi ngôn ngữ thì trang đổi theo |
 
 Bắt đầu 1.3 sau khi v1.2 chạy ổn trên máy anh và anh nói "bắt đầu".

@@ -29,4 +29,4 @@ Cập nhật 16/12/2026. Viết cho AI hoặc người tiếp quản khi tài kh
 ## Việc còn lại
 - Tải 47 file lên bucket (anh kéo thả, hoặc cách khác anh duyệt).
 - Bật đọc công khai cho bucket (hỏi anh trước), rồi điền khóa R2 vào danh-sach.json và đưa lên audio/.
-- Phần app (Việc 12–15; Việc 16 sao lưu từng máy anh bỏ 16/12 12:19) theo KE-HOACH-v1.3.md, bắt đầu khi anh nói "bắt đầu" bản 1.3.
+- Phần app (Việc 12–15 và 17; Việc 16 sao lưu từng máy anh bỏ 16/12 12:19) theo KE-HOACH-v1.3.md, bắt đầu khi anh nói "bắt đầu" bản 1.3.
