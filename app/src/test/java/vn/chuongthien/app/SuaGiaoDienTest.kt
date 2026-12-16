@@ -3,6 +3,7 @@ package vn.chuongthien.app
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -102,7 +103,7 @@ class SuaGiaoDienTest {
     /** C2: chương trình một ngày luôn có hai nút Thêm chuông, Thêm ngày xếp dọc; không còn câu "chưa chạy" và nút tròn +. */
     @Test fun oneDayProgramAlwaysHasBothButtons() {
         val db = AppDb.get(ctx)
-        val pid = runBlocking { db.programs().insert(Program(name = "Thiền buổi tối")) }
+        val pid = runBlocking { db.programs().insert(Program(name = "Thiền buổi tối", isCourse = false, dayCount = 1)) }
         var added = 0
         val id = mutableIntStateOf(0)
         rule.setContent {
