@@ -72,6 +72,26 @@ class RingUiTest {
         rule.onNodeWithText("52:00").assertExists()
     }
 
+    /** Anh báo 16/12: đang 1:42 kéo tới 3:27 thì thanh và số nhảy về 1:42 một cái rồi mới tới 3:27. */
+    @Test fun seekHoldsTheDraggedPlaceUntilPlaybackGetsThere() {
+        Lang.set(ctx, Lang.VI)
+        var pos = 102_000
+        rule.setContent { ChuongTheme(1) { RingContent(state(true), {}, { pos to 360_000 }) } }
+        repeat(2) { rule.waitForIdle(); Thread.sleep(300) }
+        rule.onNodeWithText("1:42").assertExists()
+        rule.onNode(seekBar).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(207_000f) }
+        // Nhạc chưa kịp tới chỗ mới: vẫn hiện chỗ vừa kéo, không quay về 1:42.
+        repeat(3) { rule.waitForIdle(); Thread.sleep(300) }
+        rule.onNodeWithText("3:27").assertExists()
+        rule.onNodeWithText("1:42").assertDoesNotExist()
+        // Nhạc tới nơi rồi chạy tiếp: hiện đúng chỗ đang phát.
+        pos = 207_300
+        repeat(2) { rule.waitForIdle(); Thread.sleep(300) }
+        pos = 210_000
+        repeat(2) { rule.waitForIdle(); Thread.sleep(300) }
+        rule.onNodeWithText("3:30").assertExists()
+    }
+
     @Test fun stopButtonIsRoundWithTextInsideAtTheBottomAndStops() {
         val stops = IntArray(1)
         show(state(false), stops)

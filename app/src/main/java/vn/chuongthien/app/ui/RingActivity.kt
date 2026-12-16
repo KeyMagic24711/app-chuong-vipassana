@@ -107,15 +107,25 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit, progress: () -> 
                 if (st?.groupSit == true && p != null && p.second > 0) {
                     // Thiền chung: thanh tua kéo được (kiểu cũ); dưới thanh: đang phát tới đâu (trái) và tổng thời gian bài (phải), không có bộ đếm giữa.
                     var drag by remember { mutableStateOf<Float?>(null) }
+                    // Vừa buông tay: giữ chỗ vừa kéo tới khi nhạc thật sự phát tới đó (tối đa 3 giây), không nhảy về chỗ cũ
+                    // rồi mới tới chỗ mới (anh báo 16/12).
+                    var pending by remember { mutableStateOf<Pair<Float, Long>?>(null) }
+                    LaunchedEffect(p.first, tick) {
+                        pending?.let { (v, t) -> if (kotlin.math.abs(p.first - v) < 1500f || tick - t > 3000) pending = null }
+                    }
+                    val shownPos = drag ?: pending?.first ?: p.first.toFloat()
                     Slider(
-                        value = drag ?: p.first.toFloat(), valueRange = 0f..p.second.toFloat(),
+                        value = shownPos, valueRange = 0f..p.second.toFloat(),
                         onValueChange = { drag = it },
-                        onValueChangeFinished = { drag?.let { RingService.seekTo(it.toInt()) }; drag = null },
+                        onValueChangeFinished = {
+                            drag?.let { RingService.seekTo(it.toInt()); pending = it to System.currentTimeMillis(); prog = progress() }
+                            drag = null
+                        },
                         colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
                         modifier = Modifier.widthIn(max = 280.dp),
                     )
                     Row(Modifier.widthIn(max = 280.dp).fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(Lang.clock((drag?.toInt() ?: p.first).toLong()), fontSize = 14.sp, color = pal.ink2)
+                        Text(Lang.clock(shownPos.toLong()), fontSize = 14.sp, color = pal.ink2)
                         Text(Lang.clock(p.second.toLong()), fontSize = 14.sp, color = pal.ink2)
                     }
                 } else if (st != null && st.quick.isEmpty()) {

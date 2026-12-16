@@ -231,6 +231,20 @@ class RingService : Service() {
         // Kéo tới cuối thanh: phát giây cuối cùng chứ không dừng ngay.
         val sk = w.seek(x.coerceIn(0, (w.total - 1000).coerceAtLeast(0))) ?: return
         val now = System.currentTimeMillis()
+        val item0 = queue[sk.index]
+        // Tua trong bài đang phát: chỉ dời chỗ phát, không mở lại file, không phát đoạn im đánh thức loa (anh báo 16/12: tua bị khựng).
+        val cur = player
+        if (sk.offset != null && sk.index == pos && cur != null && waitingUntil == 0L && silence == null) {
+            try {
+                cur.seekTo(sk.offset.toInt())
+                shift = now - sk.offset - item0.at
+                holdAwake(w.total - (w.rel[sk.index] + sk.offset))
+                publish()
+                return
+            } catch (_: IllegalStateException) {}
+        }
+        // Loa đang kêu thì đã thức: chuyển bài không cần phát đoạn im đánh thức loa.
+        val awake = cur != null && waitingUntil == 0L
         handler.removeCallbacksAndMessages(null)
         stopSilence()
         player?.let {
@@ -245,7 +259,7 @@ class RingService : Service() {
         holdAwake(w.total - (sk.offset?.let { w.rel[sk.index] + it } ?: (w.rel[sk.index] - sk.waitMs)))
         if (sk.offset != null) {
             waitingUntil = 0
-            play(item.uri, fallbackAllowed = item.fallback, startAt = sk.offset.toInt())
+            play(item.uri, fallbackAllowed = item.fallback, startAt = sk.offset.toInt(), wake = !awake)
         } else {
             playCurrent()
         }
@@ -573,7 +587,8 @@ class RingService : Service() {
         am.requestAudioFocus(r)
     }
 
-    private fun play(uri: String, fallbackAllowed: Boolean, startAt: Int = 0, forceSpeaker: Boolean = false) {
+    /** [wake] = false: loa Bluetooth đang kêu sẵn (tua sang bài khác), không phát đoạn im đánh thức loa. */
+    private fun play(uri: String, fallbackAllowed: Boolean, startAt: Int = 0, forceSpeaker: Boolean = false, wake: Boolean = true) {
         val target = if (forceSpeaker) Output.Target(null, Output.SPEAKER, false, false)
         else Output.pick(this, Prefs(this).externalOnly)
         device = target.device
@@ -629,7 +644,7 @@ class RingService : Service() {
         if (Build.VERSION.SDK_INT >= 28 && target.device != null) mp.setPreferredDevice(target.device)
         // Đặt sẵn vị trí trước khi phát (0 hoặc chỗ đang kêu dở khi đổi loa); không tua trong lúc đang phát.
         if (startAt > 0) mp.seekTo(startAt)
-        if (target.bluetooth) {
+        if (target.bluetooth && wake) {
             // Loa Bluetooth cần chừng một giây để thức dậy: phát trước một đoạn im lặng thật (file lang_2_giay, dài theo Quản trị) ra đúng loa đó,
             // nối liền không khe hở sang trình phát chuông đã chuẩn bị sẵn. Không tua, không tắt/bật tiếng trong lúc phát
             // (bản cũ phát chuông tắt tiếng rồi tua về 0 nên đầu chuông bị vấp, nghe như vọng).
