@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 43)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 44)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -35,9 +35,10 @@
 - Lần 40: anh báo kéo thanh tua (Thiền chung, chuông kết hợp) thì thanh và số nhảy về chỗ cũ một cái rồi mới tới chỗ mới, tiếng khựng; đã sửa. Lần 41 sửa test. Kiểm thử Lần 41 (`d28cef9`) xanh cả 2 job (sau 1 lần chạy lại vì lỗi ngẫu nhiên `HistoryLangTest.oldRowsFollowTheAppLanguage` hết 5 giây chờ).
 - Bản thử `v1.2-thu6` (pre-release, từ `d28cef9`, file `VipassanaBell-1.2-thu6.apk`), có Lần 39 đến 41: anh bảo dựng 16/12. Lần dựng đầu lỗi vì Maven báo 429 (quá tải), chạy lại thì xong. Latest vẫn là v1.1a.
 
-- Lần 43: anh gửi file yêu cầu sửa giao diện (mục A đến F). Mockup `ban-giao/mockup-v1.2/sua-16-12.html` (tạo bằng `gen-sua-16-12.py`), anh sửa 2 lần rồi duyệt 16/12 "Duyệt làm mã". Đã làm mã A1–A4, B1, C1–C2, D1, E1–E5, F1; test `SuaGiaoDienTest`. Chưa có kết quả Kiểm thử. F2 (gộp mục) và F3 (viết lại lời hướng dẫn) chưa làm: phải soạn lời mới đưa anh duyệt chữ trước (lời hướng dẫn đã duyệt dùng nguyên văn).
+- Lần 42 (chỉ tài liệu) Kiểm thử lỗi `PreviewTest.previewOpensRingScreenAndLeavesNoTrace`, em báo sót. Nguyên nhân thật (Lần 44): test đọc hẹn giờ bằng `nextScheduledAlarm` của Robolectric, hàm này lấy hẹn giờ ra khỏi danh sách nên lần đọc sau thấy hẹn khác; chỉ qua khi app kịp hẹn lại. Đã đổi sang `peekNextScheduledAlarm()` (chỉ xem). Không phải lỗi của app.
+- Lần 43: anh gửi file yêu cầu sửa giao diện (mục A đến F). Mockup `ban-giao/mockup-v1.2/sua-16-12.html` (tạo bằng `gen-sua-16-12.py`), anh sửa 2 lần rồi duyệt 16/12 "Duyệt làm mã". Đã làm mã A1–A4, B1, C1–C2, D1, E1–E5, F1; test `SuaGiaoDienTest`. Kiểm thử Lần 43 (`45e5a1a`) đang chạy; Lần 44 có thêm bản sửa test PreviewTest. F2 (gộp mục) và F3 (viết lại lời hướng dẫn) chưa làm: phải soạn lời mới đưa anh duyệt chữ trước (lời hướng dẫn đã duyệt dùng nguyên văn).
 
-**Đang chờ anh:** soát thu6; duyệt lời hướng dẫn viết lại (F2, F3) khi em gửi.
+**Đang chờ anh:** soát thu6; duyệt bản nháp lời hướng dẫn viết lại (F2, F3): `ban-giao/huong-dan/huong-dan-su-dung-v1.2b.md` và `huong-dan-quan-tri-v1.2b.md`, đã gửi anh 16/12.
 
 **Việc tiếp theo, theo thứ tự:**
 1. Soạn lời hướng dẫn mới (F2 gộp mục: Hướng dẫn sử dụng 9 mục, gộp Chương trình nhiều ngày vào Chương trình chuông; Hướng dẫn quản trị 5 mục: Màn hình chính, Vào Quản trị và mật khẩu, Các công tắc ở menu, Kênh phát và loa Bluetooth, Các bản tự sao lưu. F3 câu ngắn, đi thẳng vào việc), tiếng Việt cho anh duyệt, rồi dịch tiếng Anh; sửa số mục trong các nút ? (`guide = N`).
@@ -503,3 +504,10 @@ Mockup: `ban-giao/mockup-v1.2/sua-16-12.html` (`python3 gen-sua-16-12.py <thư m
 - E1–E5 (`AdminScreen.kt`): bỏ "Không hỏi mật khẩu"; ô mật khẩu nền trắng; Bật Mật khẩu tắt thì Nhớ mật khẩu 10 phút và Danh sách thao tác cần mật khẩu xám, không bấm được; tiêu đề "Màn hình chính"; khối công tắc không còn tiêu đề "Công tắc". Mọi cài đặt khác giữ nguyên.
 - F1 (`GuideScreen.kt`): hai trang hướng dẫn thành một trang cuộn; bấm chủ đề thì xổ ra tại chỗ và cuộn tới, bấm lại thì thu gọn; link trong hộp ? mở sẵn đúng chủ đề; tìm thì tự xổ ra các chủ đề có chữ đó.
 - Test: `SuaGiaoDienTest` (9 test). Sửa theo yêu cầu mới: `LockUiTest` (không còn chữ "Công tắc"), chú thích trong `HelpTest`, `HomeModeTest`.
+
+Lần 43 còn có 2 file bản nháp hướng dẫn (`ban-giao/huong-dan/huong-dan-su-dung-v1.2b.md`, `huong-dan-quan-tri-v1.2b.md`), chưa đưa vào app, chờ anh duyệt.
+
+## Lần 44, 16/12/2026: sửa test PreviewTest (lỗi ở Kiểm thử Lần 42)
+
+**Sửa:** `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` đọc hẹn giờ bằng `peekNextScheduledAlarm()` thay vì `nextScheduledAlarm`. Hàm cũ của Robolectric lấy hẹn giờ ra khỏi danh sách: lần đọc trước khi phát thử lấy mất chuông kế tiếp, lần đọc sau ra hẹn 20:00 nên báo khác. Test chỉ qua khi app kịp hẹn lại chuông, vì vậy trước đây tưởng là lỗi ngẫu nhiên "phụ thuộc giờ chạy". Test vẫn kiểm tra đủ: phát thử không đổi hẹn chuông, không ghi lịch sử, không đổi tạm tắt.
+**Không đổi:** mã app.

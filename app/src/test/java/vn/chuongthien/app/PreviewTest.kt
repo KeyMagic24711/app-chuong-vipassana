@@ -30,7 +30,7 @@ class PreviewTest {
     @Test fun previewOpensRingScreenAndLeavesNoTrace() = runBlocking {
         val startedAt = System.currentTimeMillis()
         Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
-        val alarmBefore = shadowOf(app.getSystemService(AlarmManager::class.java)).nextScheduledAlarm?.triggerAtTime
+        val alarmBefore = shadowOf(app.getSystemService(AlarmManager::class.java)).peekNextScheduledAlarm()?.triggerAtTime
         val historyBefore = AppDb.get(app).history().observeRecent().first().size
         val pauseBefore = Prefs(app).pauseUntil
         val tone = AppDb.get(app).ringtones().all().firstOrNull()?.id ?: 0L
@@ -55,9 +55,10 @@ class PreviewTest {
 
         assertNull(RingService.state.value)
         assertEquals(historyBefore, AppDb.get(app).history().observeRecent().first().size)
+        // peek chỉ xem, không lấy hẹn giờ ra khỏi danh sách (nextScheduledAlarm lấy ra luôn, lần đọc sau thấy hẹn khác).
         // Chuông thật đến giờ ngay lúc chạy test thì lịch hẹn đổi theo, không do phát thử: bỏ qua so sánh lúc đó.
         if (alarmBefore == null || alarmBefore > startedAt + 120_000)
-            assertEquals(alarmBefore, shadowOf(app.getSystemService(AlarmManager::class.java)).nextScheduledAlarm?.triggerAtTime)
+            assertEquals(alarmBefore, shadowOf(app.getSystemService(AlarmManager::class.java)).peekNextScheduledAlarm()?.triggerAtTime)
         assertEquals(pauseBefore, Prefs(app).pauseUntil)
     }
 
