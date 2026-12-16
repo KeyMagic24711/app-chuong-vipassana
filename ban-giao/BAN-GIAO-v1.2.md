@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 28)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 29)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -21,13 +21,13 @@
 - Bước 10 (Lần 21, anh duyệt danh sách 15/12 22:25): chế độ màn hình chính, khối Màn hình chính và Ghim trong Quản trị, hộp Chưa lưu thay đổi khi bấm Home (M11), trang Hướng dẫn quản trị có thẻ hãng máy. Lần 21 lỗi 1 test do test viết sai (đã sửa ở Lần 22) và 1 lỗi ngẫu nhiên trên máy ảo; Lần 22 test đó vẫn lỗi (mở Cài đặt qua menu không ổn định trong Robolectric), sửa lại ở Lần 23: Kiểm thử xanh cả 2 job (commit `6eb92c5`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `previewShowsRealRingScreenWithoutTrace` trên máy ảo).
 - Bản thử `v1.2-thu3` (pre-release, từ `6eb92c5`, có Bước 10, chưa có ảnh hướng dẫn): anh bảo dựng 15/12 23:18, đã có APK. Đang chờ anh cài thử chế độ màn hình chính trên máy thật.
 - Bước 11 (Lần 24): ảnh minh họa cho Hướng dẫn sử dụng. Lần 24 không dựng được test (dùng java.awt, test Android không có); sửa ở Lần 25: Kiểm thử xanh cả 2 job (commit `2bdfcf3`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `createCourseAddDaysThenBellsThenSchedule` trên máy ảo). Bước chụp ra đủ 7 ảnh, tổng khoảng 400 KB (30 đến 80 KB mỗi ảnh).
-- Đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (Lần 27, anh yêu cầu 16/12 02:53): CSDL 6 có migration chỉ đổi tên, file sao lưu cũ nhập vào cũng đổi. Lần 27 Kiểm thử lỗi `DefaultNameTest` (hàm test trả giá trị khác Unit nên JUnit không nhận), sửa ở Lần 28. Chờ Kiểm thử.
+- Đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (Lần 27, anh yêu cầu 16/12 02:53): CSDL 6 có migration chỉ đổi tên, file sao lưu cũ nhập vào cũng đổi. Lần 27 Kiểm thử lỗi `DefaultNameTest` (hàm test trả giá trị khác Unit nên JUnit không nhận), sửa ở Lần 28. Lần 28 Kiểm thử treo (43 test giao diện chờ quá giờ sau `DefaultNameTest`), sửa ở Lần 29. Chờ Kiểm thử.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Kiểm thử Lần 27 xanh, rồi hỏi anh và dựng bản thử `v1.2-thu4` (pre-release, `ban_thu=true`). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử (thu4, thu5…), không phải bản chốt.
+1. Kiểm thử Lần 29 xanh, rồi hỏi anh và dựng bản thử `v1.2-thu4` (pre-release, `ban_thu=true`). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử (thu4, thu5…), không phải bản chốt.
 2. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
 3. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
 
@@ -363,3 +363,17 @@ Anh cho thread trong kênh Claude làm tiếp (16/12 8:54), duyệt đẩy lúc 
 **Không đổi:** mã app, test khác, mockup, release.
 
 **Việc tiếp theo:** Kiểm thử xanh thì dựng bản thử `v1.2-thu4` (`ban_thu=true`).
+
+## Lần 29, 16/12/2026: sửa Kiểm thử treo sau DefaultNameTest; thêm việc 15 vào kế hoạch 1.3
+
+Anh duyệt đẩy lúc 10:23.
+
+**Lỗi Lần 28:** job "Dựng, lint, unit test" treo khoảng 50 phút, đã hủy lượt chạy. Từ `EditTimeTest` trở đi 43 test giao diện (EditTimeTest 7, ExtEditorUiTest 1, GuideImagesTest 3, GuideTest 9, HelpTest 5, HomeModeTest 10, LockUiTest 8) đều lỗi "AppNotIdleException: Compose did not get idle". Nguyên nhân (suy đoán, chưa chạy được ở máy AI): `DefaultNameTest` chạy lần đầu, ghi vào state Compose (`Lang.set`, `TextSize.load` khi nhập sao lưu) mà không có rule Compose, để lại thay đổi snapshot treo nên các test sau không rảnh. Job máy ảo lần đó lỗi `UiFlowTest.addBellFromToday` (lỗi ngẫu nhiên, mã app không đổi so với `f336612` xanh).
+
+**Sửa:** `DefaultNameTest` có `createComposeRule()` và hàm `@After` đặt lại tiếng Việt, gửi `Snapshot.sendApplyNotifications()`, chờ `waitForIdle()`. Nội dung kiểm tra giữ nguyên. Workflow Kiểm thử: job "Dựng, lint, unit test" có `timeout-minutes: 45`.
+
+**Kế hoạch:** `KE-HOACH-v1.2.md` mục Bản 1.3 thêm việc 15 (tự cập nhật app, anh yêu cầu 16/12). Chỉ là phương án, chưa làm.
+
+**Không đổi:** mã app, test khác, mockup, release.
+
+**Việc tiếp theo:** Kiểm thử xanh thì dựng bản thử `v1.2-thu4` (`ban_thu=true`). Nếu vẫn treo thì xem lại cách `DefaultNameTest` đổi ngôn ngữ.

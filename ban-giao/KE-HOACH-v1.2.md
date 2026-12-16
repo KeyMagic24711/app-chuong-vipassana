@@ -276,5 +276,6 @@ Cách viết chữ: `tr("tiếng Việt", "English")` ngay trong mã. Ngày: `La
 | 12 | Kho âm thanh trên mạng, tải về khi bấm, tên lấy từ tiêu đề trong file mp3 | Kho GitHub công khai riêng; kiểm tra quyền dùng các bản ghi; thêm quyền INTERNET; mockup |
 | 13 | Nhóm âm thanh: Chuông / Bài tụng buổi sáng / Thiền chung / Tự thêm, nhóm trống thì ẩn | Mockup màn chọn âm thanh |
 | 14 | File "chế độ mặc định chuẩn" trên mạng, nút tải trong Quản trị, nút xuất file trong Quản trị | Kho công khai ở việc 12; định dạng file giống sao lưu |
+| 15 | Tự cập nhật app (anh yêu cầu 16/12/2026): kho công khai ở việc 12 giữ APK bản ổn định (chỉ bản chính thức, không đưa bản thử) và 1 file thông tin bản mới (số phiên bản, ghi chú, mã kiểm tra SHA-256). Cài đặt có dòng "Có bản mới · Cập nhật": bấm thì tải APK, kiểm tra mã, mở màn cài đặt của Android để người dùng bấm Cài đặt. | Kho công khai ở việc 12; APK đặt ở mục Release của kho công khai, không commit APK; workflow "Dựng APK" bản chính thức tự đưa APK lên đó (cần anh thêm secret token có quyền ghi kho công khai); thêm quyền cài ứng dụng (REQUEST_INSTALL_PACKAGES), lần đầu người dùng phải cho phép "Cài ứng dụng không rõ nguồn gốc"; cùng khóa ký để cài đè; mockup |
 
 Bắt đầu 1.3 sau khi v1.2 chạy ổn trên máy anh và anh nói "bắt đầu" cho 1.3.

@@ -15,6 +15,7 @@ jobs:
   build:
     name: Dựng, lint, unit test
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
