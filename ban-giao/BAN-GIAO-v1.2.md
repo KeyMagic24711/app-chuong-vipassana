@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 27)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 28)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -21,7 +21,7 @@
 - Bước 10 (Lần 21, anh duyệt danh sách 15/12 22:25): chế độ màn hình chính, khối Màn hình chính và Ghim trong Quản trị, hộp Chưa lưu thay đổi khi bấm Home (M11), trang Hướng dẫn quản trị có thẻ hãng máy. Lần 21 lỗi 1 test do test viết sai (đã sửa ở Lần 22) và 1 lỗi ngẫu nhiên trên máy ảo; Lần 22 test đó vẫn lỗi (mở Cài đặt qua menu không ổn định trong Robolectric), sửa lại ở Lần 23: Kiểm thử xanh cả 2 job (commit `6eb92c5`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `previewShowsRealRingScreenWithoutTrace` trên máy ảo).
 - Bản thử `v1.2-thu3` (pre-release, từ `6eb92c5`, có Bước 10, chưa có ảnh hướng dẫn): anh bảo dựng 15/12 23:18, đã có APK. Đang chờ anh cài thử chế độ màn hình chính trên máy thật.
 - Bước 11 (Lần 24): ảnh minh họa cho Hướng dẫn sử dụng. Lần 24 không dựng được test (dùng java.awt, test Android không có); sửa ở Lần 25: Kiểm thử xanh cả 2 job (commit `2bdfcf3`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `createCourseAddDaysThenBellsThenSchedule` trên máy ảo). Bước chụp ra đủ 7 ảnh, tổng khoảng 400 KB (30 đến 80 KB mỗi ảnh).
-- Đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (Lần 27, anh yêu cầu 16/12 02:53): CSDL 6 có migration chỉ đổi tên, file sao lưu cũ nhập vào cũng đổi. Chờ Kiểm thử.
+- Đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (Lần 27, anh yêu cầu 16/12 02:53): CSDL 6 có migration chỉ đổi tên, file sao lưu cũ nhập vào cũng đổi. Lần 27 Kiểm thử lỗi `DefaultNameTest` (hàm test trả giá trị khác Unit nên JUnit không nhận), sửa ở Lần 28. Chờ Kiểm thử.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
@@ -353,3 +353,13 @@ Anh yêu cầu (16/12 02:53): đổi tên chương trình mặc định "Ngày t
 **Không đổi:** bố cục màn hình, release, workflow. Hai file trích chữ `ban-giao/huong-dan/*.txt` là bản chụp lúc `b7f4990`, không sửa.
 
 **Lưu ý:** tên mới dài hơn; ở Hôm nay tiêu đề một dòng, chữ cỡ lớn trên máy màn hẹp có thể bị cắt "…". Anh xem trên máy thật khi cài thu4.
+
+## Lần 28, 16/12/2026: sửa DefaultNameTest (Lần 27 Kiểm thử lỗi)
+
+Anh cho thread trong kênh Claude làm tiếp (16/12 8:54), duyệt đẩy lúc 9:21.
+
+**Sửa:** `DefaultNameTest`: 3 hàm test dùng `runBlocking<Unit>` thay `runBlocking`. Hàm `importingOldBackupRenamesOldDefault` trước đó trả về giá trị của dòng cuối (`f.delete()`, kiểu Boolean), JUnit báo "should be void" và không chạy test nào trong lớp. Nội dung kiểm tra giữ nguyên.
+
+**Không đổi:** mã app, test khác, mockup, release.
+
+**Việc tiếp theo:** Kiểm thử xanh thì dựng bản thử `v1.2-thu4` (`ban_thu=true`).

@@ -30,7 +30,7 @@ import java.util.zip.ZipOutputStream
 class DefaultNameTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
-    @Test fun freshInstallUsesNewNameInBothLanguages() = runBlocking {
+    @Test fun freshInstallUsesNewNameInBothLanguages() = runBlocking<Unit> {
         val p = AppDb.get(ctx).programs().get(Seed.DEFAULT_ID)!!
         assertEquals("Ngày không có khóa thiền", p.name)
         try {
@@ -43,7 +43,7 @@ class DefaultNameTest {
         }
     }
 
-    @Test fun upgradeFromVersion5RenamesOldDefault() = runBlocking {
+    @Test fun upgradeFromVersion5RenamesOldDefault() = runBlocking<Unit> {
         val file = ctx.getDatabasePath("mig5.db").also { it.parentFile?.mkdirs(); it.delete() }
         SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
             listOf(
@@ -77,7 +77,7 @@ class DefaultNameTest {
         }
     }
 
-    @Test fun importingOldBackupRenamesOldDefault() = runBlocking {
+    @Test fun importingOldBackupRenamesOldDefault() = runBlocking<Unit> {
         val db = AppDb.get(ctx)
         val bellsBefore = db.bells().all().size
         // File sao lưu từ bản thử cũ: schema 5, chương trình mặc định còn tên "Ngày thường".
