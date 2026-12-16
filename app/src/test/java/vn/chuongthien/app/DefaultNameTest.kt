@@ -2,11 +2,15 @@ package vn.chuongthien.app
 
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -29,6 +33,16 @@ import java.util.zip.ZipOutputStream
 @Config(sdk = [34])
 class DefaultNameTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
+
+    // Lang.set và TextSize.load ghi vào state của Compose. Không có rule Compose thì thay đổi đó treo lại
+    // và các test giao diện chạy sau (EditTimeTest, HomeModeTest, LockUiTest…) không bao giờ rảnh (Lần 28).
+    @get:Rule val rule = createComposeRule()
+
+    @After fun flush() {
+        Lang.set(ctx, Lang.VI)
+        Snapshot.sendApplyNotifications()
+        rule.waitForIdle()
+    }
 
     @Test fun freshInstallUsesNewNameInBothLanguages() = runBlocking<Unit> {
         val p = AppDb.get(ctx).programs().get(Seed.DEFAULT_ID)!!
