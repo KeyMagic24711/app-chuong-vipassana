@@ -48,7 +48,7 @@
 
 **Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
 
-**Quy tắc đẩy (anh dặn 16/12):** lần đẩy chính (việc mới, thay đổi lớn) thì hỏi anh trước. Lần đẩy phụ để sửa lỗi nhỏ (vd test lỗi sau lần đẩy chính) thì tự đẩy, không cần xin phép. Nên gom việc thành một lần đẩy rồi để Kiểm thử chạy cả bộ.
+**Quy tắc đẩy (anh dặn 16/12):** lần đẩy chính (việc mới, thay đổi lớn) thì hỏi anh trước. Lần đẩy phụ để sửa lỗi nhỏ (vd test lỗi sau lần đẩy chính) thì tự đẩy, không cần xin phép. Nên gom việc thành một lần đẩy rồi để Kiểm thử chạy cả bộ. **Anh dặn thêm 16/12 tối:** từ giờ các lần đẩy đều được duyệt, không cần hỏi lại, cho tới khi anh có yêu cầu khác. AI phải theo dõi kết quả Kiểm thử của MỌI lần đẩy (kể cả lần bị hủy vì có lần đẩy sau: xem log xem đã lộ lỗi gì chưa), không được bỏ sót lần nào; lỗi thì báo anh ngay và sửa.
 
 **Ghi chú kỹ thuật cho AI sau:**
 - Máy làm việc của AI thường không có Android SDK: chỉ kiểm tra được bằng workflow "Kiểm thử" (tự chạy khi đẩy lên nhánh khác `main`).
