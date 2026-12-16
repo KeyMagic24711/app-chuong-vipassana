@@ -18,7 +18,6 @@ Cập nhật 16/12/2026. Viết cho AI hoặc người tiếp quản khi tài kh
   - audio/list.json                  (danh sách: tên, nhóm, dung lượng, thời lượng, khóa trên R2)
   - default-program/...              (Việc 14)
   - apk/ + apk/latest.json           (Việc 15, chỉ bản chính thức)
-  - backup/<mã máy>/...              (Việc 16, ghi qua Worker, không nhét khóa ghi vào APK)
 
 ## Âm thanh
 - Nguồn: OneDrive của anh, "UCENLIST_Visa thầy cô/Audio - Vipassana" (4 thư mục Dohas, Group_Sittings, Morning_Chantings, Special_Chantings; 47 file, 2.107.250.476 byte). Máy tính anh có sẵn bản đồng bộ tại C:\Users\nguye\OneDrive\UCENLIST_Visa thầy cô\Audio - Vipassana.
@@ -29,4 +28,4 @@ Cập nhật 16/12/2026. Viết cho AI hoặc người tiếp quản khi tài kh
 ## Việc còn lại
 - Tải 47 file lên bucket (anh kéo thả, hoặc cách khác anh duyệt).
 - Bật đọc công khai cho bucket (hỏi anh trước), rồi điền khóa R2 vào danh-sach.json và đưa lên audio/.
-- Phần app (Việc 12–16) theo KE-HOACH-v1.3.md, bắt đầu khi anh nói "bắt đầu" bản 1.3.
+- Phần app (Việc 12–15; Việc 16 sao lưu từng máy anh bỏ 16/12 12:19) theo KE-HOACH-v1.3.md, bắt đầu khi anh nói "bắt đầu" bản 1.3.

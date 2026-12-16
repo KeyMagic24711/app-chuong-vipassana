@@ -7,7 +7,7 @@ Nguồn: KE-HOACH-v1.2.md mục "Bản 1.3" trên nhánh ban-1.2 (commit b896641
 - 16/12 10:39: âm thanh 47 bài, tên theo bảng Title anh gửi (không lấy từ tiêu đề trong file mp3), nhóm theo Album: Morning Chantings, Dohas, Special Chantings, Group Sittings. Danh sách: data-am-thanh/danh-sach-am-thanh.json.
 - 16/12 11:37: anh hỏi đặt file chế độ mặc định chuẩn trên R2: được, thuộc Việc 14.
 - 16/12 11:48: anh bảo tải âm thanh lên luôn (không đợi 1.3), và lưu kế hoạch, cách làm lên GitHub để hết hạn mức thì AI khác tiếp được.
-- 16/12 11:44: anh nói bản sao lưu riêng của từng máy cũng đẩy lên R2 được: thêm Việc 16.
+- 16/12 11:44: anh nói bản sao lưu riêng của từng máy cũng đẩy lên R2 được (Việc 16). 16/12 12:19 anh bỏ: "Không cần backup đâu nhé". Việc 16 hủy, thư mục backup/ trên R2 đã xóa.
 - Việc 15 (APK tự cập nhật) trong file gốc đặt ở kho GitHub công khai. 16/12 11:45 anh chọn: đặt APK trên R2.
 
 ## Các việc
@@ -17,6 +17,5 @@ Nguồn: KE-HOACH-v1.2.md mục "Bản 1.3" trên nhánh ban-1.2 (commit b896641
 | 13 | Nhóm âm thanh: Chuông (4 nhạc có sẵn), Morning Chantings, Dohas, Special Chantings, Group Sittings, Tự thêm; nhóm trống thì ẩn | Mockup màn chọn âm thanh; anh xác nhận thứ tự nhóm |
 | 14 | File "chế độ mặc định chuẩn" trên R2, nút tải trong Quản trị, nút xuất file trong Quản trị | Định dạng file giống sao lưu |
 | 15 | Tự cập nhật app: chỉ bản chính thức + file thông tin bản mới (số phiên bản, ghi chú, SHA-256). Cài đặt có dòng "Có bản mới · Cập nhật": tải APK, kiểm tra mã, mở màn cài đặt của Android | APK đặt trên R2 (anh chọn 16/12); quyền REQUEST_INSTALL_PACKAGES, lần đầu cho phép "Cài ứng dụng không rõ nguồn gốc"; cùng khóa ký; workflow "Dựng APK" bản chính thức tự đưa APK và file thông tin lên R2 (cần anh tạo token R2 và thêm làm secret của kho mã); mockup |
-| 16 | Sao lưu riêng từng máy đẩy lên R2 (anh yêu cầu 16/12/2026), mỗi máy một chỗ riêng, lấy lại được khi đổi máy hoặc cài lại | Không nhét khóa ghi R2 vào APK: dùng một Worker nhỏ trên Cloudflare nhận file, mỗi máy một mã riêng; cách làm trình bày cho anh duyệt trước khi code; mockup |
 
 Bắt đầu 1.3 sau khi v1.2 chạy ổn trên máy anh và anh nói "bắt đầu".
