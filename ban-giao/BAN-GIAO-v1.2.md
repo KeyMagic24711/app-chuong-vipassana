@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 49)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 50)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -42,7 +42,9 @@
 
 - Bản thử `v1.2-thu7` (pre-release, từ `5d763ed`, file `VipassanaBell-1.2-thu7.apk`, run 49842204313), có đủ 16 mục A1–F3: anh bảo dựng 16/12, dựng xong ngay lần đầu. Latest vẫn là v1.1a.
 
-**Đang chờ anh:** anh soát thu7, đã báo lỗi; phát hành v1.2 TẠM DỪNG (anh nói "À khoan nhé").
+**ĐÃ PHÁT HÀNH v1.2 (16/12/2026 khuya).** Anh nói "Phát hành bản này là 1.2 chính thức. Cho phép toàn quyền đến khi ra bản 1.2". Dựng từ `3adc778` (cùng mã với thu8, Kiểm thử run 49860122261 xanh), run 49863833299; release `v1.2` là Latest, file `VipassanaBell-1.2.apk`; ghi chú phát hành là bản anh duyệt thêm 2 dòng cho các sửa của thu8. **Quyền anh ủy quyền hết khi ra bản 1.2: từ đây mọi việc lại hỏi anh trước.** Việc còn lại (chờ anh): lỗi hiếm ở danh sách màn Hôm nay (B6, chưa thấy nguyên nhân); các việc của bản 1.3.
+
+(Ghi chép cũ:) anh soát thu7, đã báo lỗi; phát hành v1.2 tạm dừng (anh nói "À khoan nhé").
 
 **Anh ủy quyền 16/12 khuya:** "toàn quyền chấp thuận bất kỳ thao tác gì để ra được kết quả cuối cùng là file APK bản kiểm thử thứ 8", anh không trả lời trong lúc làm. Điều kiện anh đặt: kế hoạch đẩy rõ ràng, ghi đúng kết quả Kiểm thử, lần đẩy mới chỉ khi lần trước đã xong. **Ra xong APK thu8 thì quyền này hết: mọi việc lại hỏi anh như cũ.** Vì vậy mockup và lời hướng dẫn của các góp ý thu7 do AI tự soạn theo đúng ý anh đã nói, anh soát lại trên bản thu8. Lần 48 làm các góp ý dưới đây.
 
@@ -72,12 +74,12 @@ Giai đoạn B, làm mã trên máy, theo thứ tự này (phần lõi trước,
 - [x] B8. Tự soát: đọc lại toàn bộ thay đổi; đủ import (bài học Lần 43); không đổi cấu trúc dữ liệu (nếu buộc phải đổi thì phải có migration Room); mọi nút ? vẫn đúng mục; ghi "Lần 48" và "Đang ở đâu".
 
 Giai đoạn C, đẩy và kiểm:
-- [ ] C1. Hỏi anh, đẩy MỘT lần (Lần 48). Chờ Kiểm thử chạy hết cả 2 job, báo anh. Lỗi mạng hay lỗi ngẫu nhiên đã biết thì chạy lại job lỗi một lần; lỗi thật thì gom sửa hết, hỏi anh, đẩy một lần nữa.
-- [ ] C2. Hỏi anh, dựng `v1.2-thu8` (`phien_ban=1.2-thu8`, `ban_thu=true`).
+- [x] C1. (Lần 48 + Lần 49 sửa test; Kiểm thử `3adc778` run 49860122261 xanh cả 2 job ngay lần đầu.) Hỏi anh, đẩy MỘT lần (Lần 48). Chờ Kiểm thử chạy hết cả 2 job, báo anh. Lỗi mạng hay lỗi ngẫu nhiên đã biết thì chạy lại job lỗi một lần; lỗi thật thì gom sửa hết, hỏi anh, đẩy một lần nữa.
+- [x] C2. (Dựng xong 16/12 khuya, run 49861794487, pre-release `v1.2-thu8`, file `VipassanaBell-1.2-thu8.apk`; Latest vẫn v1.1a. Quyền anh ủy quyền đã hết: từ đây mọi việc hỏi anh.) Hỏi anh, dựng `v1.2-thu8` (`phien_ban=1.2-thu8`, `ban_thu=true`).
 - [ ] C3. Anh soát trên máy thật: kéo con trỏ ô Tên tới chữ cuối; 1 bài 40 phút kết thúc 14:00 thì ô to 13:20; gõ ô to thì cả bộ dời; dòng ghi chú luôn hiện; giờ tự điền phần 2; chỉnh sớm quá thì báo lỗi, không lưu được; dời qua 0 giờ thì báo lỗi.
 
 Giai đoạn D, phát hành (chỉ khi anh nói soát xong và đồng ý):
-- [ ] D1. Thêm vào ghi chú phát hành đã duyệt một dòng cho các ý mới; anh duyệt lại. Dựng `phien_ban=1.2`, `ban_thu=false`; xem v1.2 là Latest và có APK.
+- [x] D1. (Xong 16/12 khuya, xem Lần 50.) Thêm vào ghi chú phát hành đã duyệt một dòng cho các ý mới; anh duyệt lại. Dựng `phien_ban=1.2`, `ban_thu=false`; xem v1.2 là Latest và có APK.
 
 Giữ việc khi hết token giữa chừng:
 - Kế hoạch và danh sách [ ] nằm ở file này; AI đánh dấu ngay sau mỗi bước.
@@ -583,3 +585,9 @@ Lần chạy `0b8a88c`: máy ảo xanh; unit test 357 test, lỗi 5:
 
 Kiểm thử Lần 48 (`5c7642a`, run 49856910981): máy ảo xanh. Unit test lần 1 lỗi mạng (Maven 429 khi tải thư viện, mã app đã biên dịch qua), chạy lại job lỗi: 367 test, lỗi 2 (`GioBatDauTest.noteShowsWithAdvancedSettings`, `typingBigTimeMovesTheWholeBell`): cơ sở dữ liệu dùng chung giữa các test trong lớp nên test sau thêm lại bài nhạc thử bị trùng mã. Sửa test: bài nào có rồi thì không thêm lại. Các test khác của tính năng mới đã xanh.
 **Không đổi:** mã app.
+
+## Lần 50, 16/12/2026: phát hành v1.2 chính thức
+
+- Kiểm thử Lần 49 (`3adc778`, run 49860122261) xanh cả 2 job ngay lần đầu. Bản thử `v1.2-thu8` (run 49861794487) dựng xong ngay lần đầu.
+- Anh bảo phát hành bản này là 1.2 chính thức: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false` từ `3adc778` (run 49863833299, xanh). Release `v1.2` là Latest, có `VipassanaBell-1.2.apk`. Không xóa release nào, không đụng nhánh và tag cấm.
+- Lần đẩy này chỉ có bàn giao (ghi kết quả thu8 và phát hành).
