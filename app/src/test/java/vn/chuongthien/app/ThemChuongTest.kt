@@ -1,6 +1,9 @@
 package vn.chuongthien.app
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,11 +51,12 @@ class ThemChuongTest {
     private var ext by mutableStateOf<Ext?>(null)
 
     private fun editor(tl: Timeline.Result = one) = rule.setContent {
-        ChuongTheme(1) {
+        // Cuộn được: Phần 2 nằm dưới màn hình thử (chạm vào chỗ ngoài màn hình thì không trúng).
+        ChuongTheme(1) { Column(Modifier.verticalScroll(rememberScrollState())) {
             ExtEditor(open = true, onToggleOpen = {}, ext = ext, ringtoneId = 1, ringtones = listOf(bell, nine),
                 today = 0, timeline = tl, overlapPart = null, onChange = { ext = it },
                 bellHour = h, bellMinute = m, onBellTime = { a, b -> h = a; m = b })
-        }
+        } }
     }
 
     /** Ý 3: Nhạc chuông đổi theo ngày xếp trước Kết hợp nhạc chuông. */
@@ -142,7 +146,8 @@ class ThemChuongTest {
     @Test fun choosingTimedOpensTheField() {
         ext = Ext(Ext.COMBO, listOf(Part(listOf(listOf(1L))), Part(listOf(listOf(2L)), timing = Part.AFTER)))
         editor(Timeline.Result(listOf(Timeline.Seg(at1920, 1, 12_000, 0, 0), Timeline.Seg(at1920 + 12_000, 2, 90_000, 1, 0)), null))
-        rule.onNodeWithText("Nối tiếp").performClick()
+        rule.onNodeWithText("Nối tiếp").performScrollTo().performClick()
+        rule.waitForIdle()
         rule.onNodeWithText("Kết thúc lúc…").performClick()
         rule.waitForIdle()
         assertEquals(Part.END, ext!!.parts[1].timing)
