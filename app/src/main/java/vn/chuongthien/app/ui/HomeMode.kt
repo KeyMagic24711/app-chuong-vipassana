@@ -10,7 +10,7 @@ import android.provider.Settings
 import androidx.compose.runtime.mutableStateOf
 
 /**
- * Dùng app làm màn hình chính (bản 1.2, Bước 10; mockup M1, lời trong Hướng dẫn quản trị mục 1, 2).
+ * Dùng app làm màn hình chính (bản 1.2, Bước 10; mockup M1, lời trong Hướng dẫn quản trị mục 1).
  * App có một activity-alias HOME (`.ui.HomeAlias`) mặc định tắt:
  * - Chọn ứng dụng màn hình chính: bật alias, rồi Android 10 trở lên mở hộp hỏi của máy (RoleManager), máy cũ mở trang cài đặt.
  * - Thôi dùng: tắt alias (app không còn là màn hình chính được nữa), rồi gửi lệnh Home để máy về hoặc hỏi màn hình chính cũ.

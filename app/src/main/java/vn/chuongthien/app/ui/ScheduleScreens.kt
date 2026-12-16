@@ -68,7 +68,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
         // Mockup D1 (anh duyệt 16/12): dấu ? giải thích ngắn màn này dùng làm gì.
         topBar = { TopBar(tr("Lịch khóa thiền", "Course schedule"), openDrawer, help = tr(
             "Xếp lịch các khóa thiền ở đây.\nĐến ngày đã xếp, app tự chạy chương trình chuông của khóa, không cần bấm Bắt đầu.",
-            "Schedule your courses here.\nOn the scheduled day the app runs the course's bell program by itself; there is no need to tap Start."), guide = 5) },
+            "Schedule your courses here.\nOn the scheduled day the app runs the course's bell program by itself; there is no need to tap Start."), guide = 4) },
         floatingActionButton = { GoldFab(tr("Thêm lịch mới", "New course"), onAdd) },
     ) { pad ->
         val past = infos.filter { it.state == Courses.DONE }.reversed()
@@ -524,7 +524,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
                 }
                 HelpButton(tr("Chọn ngày khác của khóa", "Choose another day of the course"), tr(
                     "Dùng khi khóa đã bắt đầu từ trước, ví dụ khóa đang ở ngày 3 thì mới cài app.\nChọn hôm nay là ngày mấy của khóa. App tính ra ngày bắt đầu khóa và chạy chuông từ ngày đó.",
-                    "Use this when the course has already started, for example the app is installed on day 3.\nChoose which day of the course today is. The app works out the opening day and rings from that day."), guide = 5)
+                    "Use this when the course has already started, for example the app is installed on day 3.\nChoose which day of the course today is. The app works out the opening day and rings from that day."), guide = 4)
             }
             if (otherDay) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 (0 until p.dayCount).forEach { d ->

@@ -47,7 +47,7 @@ class GuideEnTest {
         for (file in listOf(Guide.USER, Guide.ADMIN))
             assertEquals(Guide.load(ctx, file, en = false).map { it.num }, Guide.load(ctx, file, en = true).map { it.num })
         assertEquals("Quick start", Guide.load(ctx, Guide.USER, en = true)[0].title)
-        assertEquals("Set the app as the home screen", Guide.load(ctx, Guide.ADMIN, en = true)[0].title)
+        assertEquals("Home screen", Guide.load(ctx, Guide.ADMIN, en = true)[0].title)
     }
 
     /** Thẻ hãng máy giữ nguyên như bản tiếng Việt: cùng hãng, máy lạ mở thẻ Other brands. */
