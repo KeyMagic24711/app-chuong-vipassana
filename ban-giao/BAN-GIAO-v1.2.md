@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 33)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 34)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -22,8 +22,8 @@
 - Bản thử `v1.2-thu3` (pre-release, từ `6eb92c5`, có Bước 10, chưa có ảnh hướng dẫn): anh bảo dựng 15/12 23:18, đã có APK. Đang chờ anh cài thử chế độ màn hình chính trên máy thật.
 - Bước 11 (Lần 24): ảnh minh họa cho Hướng dẫn sử dụng. Lần 24 không dựng được test (dùng java.awt, test Android không có); sửa ở Lần 25: Kiểm thử xanh cả 2 job (commit `2bdfcf3`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `createCourseAddDaysThenBellsThenSchedule` trên máy ảo). Bước chụp ra đủ 7 ảnh, tổng khoảng 400 KB (30 đến 80 KB mỗi ảnh).
 - Đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (Lần 27, anh yêu cầu 16/12 02:53): CSDL 6 có migration chỉ đổi tên, file sao lưu cũ nhập vào cũng đổi. Lần 27 Kiểm thử lỗi `DefaultNameTest` (hàm test trả giá trị khác Unit nên JUnit không nhận), sửa ở Lần 28. Lần 28 Kiểm thử treo (43 test giao diện chờ quá giờ sau `DefaultNameTest`), sửa ở Lần 29: Kiểm thử xanh cả 2 job (commit `b896641`).
-- Bản thử thu4 (16/12 03:51 UTC, từ `b896641`): AI trước dựng nhầm với `phien_ban=1.2`, nên bản thử mang tên **v1.2** (pre-release, file `VipassanaBell-1.2.apk`); lần đó không ghi vào file này. Anh đã cài và góp ý (Lần 30). Anh chọn đổi tên bản đó thành `v1.2-thu4`; phiên AI không có quyền sửa release nên chạy "Dựng APK" với ô `doi_ten_tu=v1.2`, `doi_ten_sang=v1.2-thu4` (Lần 31; chỉ đổi tên, không dựng).
-- Lần 30: Hướng dẫn tiếng Anh (anh chuyển từ 1.3 sang, duyệt bản dịch 16/12), Lịch sử chuông đổi theo ngôn ngữ app, Tạm tắt chuông › Chọn giờ gõ số (màn E). Kiểm thử Lần 30 (`9c36ec7`): máy ảo xanh; job unit test lỗi 3 test: `EditTimeTest.pausePickTimeIsTypedWithNumberKeys` (test mới, không mở được hộp trong bảng trượt Robolectric, sửa ở Lần 31), `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` và `SoSanhTest.holdProgram` (lỗi ngẫu nhiên đã gặp, không đụng mã Lần 30). Kiểm thử Lần 31 (`14c582c`): máy ảo xanh, unit test chỉ còn lỗi `pausePickTimeIsTypedWithNumberKeys` (bấm Chọn ra 10:00, giờ mặc định, thay vì 14:05 vừa gõ). Lần 32: ô hiện đúng "14:05" mà Chọn vẫn ra 10:00; nguyên nhân và cách sửa ở Lần 33. Chờ Kiểm thử Lần 33.
+- Bản thử thu4 (16/12 03:51 UTC, từ `b896641`): AI trước dựng nhầm với `phien_ban=1.2`, nên bản thử mang tên **v1.2** (pre-release, file `VipassanaBell-1.2.apk`); lần đó không ghi vào file này. Anh đã cài và góp ý (Lần 30). Anh chọn đổi tên bản đó thành `v1.2-thu4`; phiên AI không có quyền sửa release nên chạy "Dựng APK" với ô `doi_ten_tu=v1.2`, `doi_ten_sang=v1.2-thu4` (chỉ đổi tên, không dựng). **Đã đổi 16/12 10:26 UTC:** giờ là bản thử `v1.2-thu4` (file vẫn tên `VipassanaBell-1.2.apk`), nhãn `v1.2` đã gỡ, tên v1.2 để dành cho bản chính thức.
+- Lần 30: Hướng dẫn tiếng Anh (anh chuyển từ 1.3 sang, duyệt bản dịch 16/12), Lịch sử chuông đổi theo ngôn ngữ app, Tạm tắt chuông › Chọn giờ gõ số (màn E). Kiểm thử Lần 30 (`9c36ec7`): máy ảo xanh; job unit test lỗi 3 test: `EditTimeTest.pausePickTimeIsTypedWithNumberKeys` (test mới, không mở được hộp trong bảng trượt Robolectric, sửa ở Lần 31), `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` và `SoSanhTest.holdProgram` (lỗi ngẫu nhiên đã gặp, không đụng mã Lần 30). Kiểm thử Lần 31 (`14c582c`): máy ảo xanh, unit test chỉ còn lỗi `pausePickTimeIsTypedWithNumberKeys` (bấm Chọn ra 10:00, giờ mặc định, thay vì 14:05 vừa gõ). Lần 32: ô hiện đúng "14:05" mà Chọn vẫn ra 10:00; nguyên nhân và cách sửa ở Lần 33. Kiểm thử Lần 33 (`c0e30f0`) xanh cả 2 job (sau 1 lần chạy lại vì lỗi ngẫu nhiên `PreviewTest.previewOpensRingScreenAndLeavesNoTrace`).
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
@@ -31,13 +31,14 @@
 **Đang chờ anh:** chỉ chỗ cần sửa trong mockup "Sửa màn Thêm chuông" (màn A, B, C, D, F, G, H, I; anh trả lời "Cần sửa mockup" nhưng chưa nói sửa gì). Chưa viết mã các ý 1 đến 6 của mockup đó.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Kiểm thử Lần 31 xanh. Chạy "Dựng APK" trên nhánh `ban-1.2` với `doi_ten_tu=v1.2`, `doi_ten_sang=v1.2-thu4` (chỉ đổi tên bản thử, không dựng APK) để trả tên v1.2 cho bản chính thức.
-2. Anh duyệt mockup sửa màn Thêm chuông, làm 6 ý (mỗi ý một test): (1) kiểu 1 bài dùng ô chọn Phát lúc/Kết thúc lúc và ô giờ như Phần 1 của Kết hợp; (2) ô giờ các phần sau gõ số, không mặt đồng hồ; (3) Nhạc chuông đổi theo ngày xếp trước Kết hợp nhạc chuông; (4) ô giờ nhỏ gõ được và đồng bộ với giờ to; (5) ô Tên hiển thị chạm lần đầu bôi đen cả tên, kéo con trỏ thì cuộn tới cuối, không nút xóa; (6) tên loa Bluetooth dài tự chạy chữ ở dòng Đang nối và Loa và tai nghe.
-3. Dựng bản thử `v1.2-thu5` (`phien_ban=1.2-thu5`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
-4. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
-5. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
+1. Anh duyệt mockup sửa màn Thêm chuông, làm 6 ý (mỗi ý một test): (1) kiểu 1 bài dùng ô chọn Phát lúc/Kết thúc lúc và ô giờ như Phần 1 của Kết hợp; (2) ô giờ các phần sau gõ số, không mặt đồng hồ; (3) Nhạc chuông đổi theo ngày xếp trước Kết hợp nhạc chuông; (4) ô giờ nhỏ gõ được và đồng bộ với giờ to; (5) ô Tên hiển thị chạm lần đầu bôi đen cả tên, kéo con trỏ thì cuộn tới cuối, không nút xóa; (6) tên loa Bluetooth dài tự chạy chữ ở dòng Đang nối và Loa và tai nghe.
+2. Dựng bản thử `v1.2-thu5` (`phien_ban=1.2-thu5`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
+3. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
+4. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
 
 **Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
+
+**Quy tắc đẩy (anh dặn 16/12):** lần đẩy chính (việc mới, thay đổi lớn) thì hỏi anh trước. Lần đẩy phụ để sửa lỗi nhỏ (vd test lỗi sau lần đẩy chính) thì tự đẩy, không cần xin phép. Nên gom việc thành một lần đẩy rồi để Kiểm thử chạy cả bộ.
 
 **Ghi chú kỹ thuật cho AI sau:**
 - Máy làm việc của AI thường không có Android SDK: chỉ kiểm tra được bằng workflow "Kiểm thử" (tự chạy khi đẩy lên nhánh khác `main`).
@@ -424,4 +425,10 @@ AI mới tiếp quản (16/12 chiều). Đã kiểm tra: Kiểm thử Lần 29 x
 - **Lỗi (do mã Lần 30, chưa lên bản nào):** tham số `live` thêm vào `TimeField` bị biến cục bộ cùng tên `live` (báo chữ gõ sai) che mất, nên hộp "Tạm tắt đến" không nhận giờ vừa gõ: bấm Chọn ra giờ mặc định. Test Lần 32 cho thấy ô hiện đúng 14:05 mà Chọn ra 10:00.
 - **Sửa:** bỏ tham số `live`. `TimeField` nhận `text` (chữ trong ô do nơi gọi giữ); `PauseUntilDialog` giữ chữ đó, bấm Chọn thì đọc thẳng giờ đang hiện, gõ sai thì giữ giờ cũ. Ô giờ chuông không đổi.
 - Test: `EditTimeTest.pausePickTimeIsTypedWithNumberKeys` giữ nguyên (gõ 1405, bấm Chọn phải ra 14:05).
+
+## Lần 34, 16/12/2026: chỉ cập nhật bàn giao
+
+- Kiểm thử Lần 33 xanh. Hộp Tạm tắt đến đã lấy đúng giờ vừa gõ.
+- Đã chạy "Dựng APK" chế độ đổi tên: bản thử lỡ tên `v1.2` giờ là `v1.2-thu4`, giữ APK, nhãn `v1.2` đã gỡ.
+- Ghi quy tắc đẩy mới của anh (lần đẩy phụ sửa lỗi nhỏ thì tự đẩy) vào "Đang ở đâu".
 
