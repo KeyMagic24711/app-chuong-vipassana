@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 31)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 32)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -23,7 +23,7 @@
 - Bước 11 (Lần 24): ảnh minh họa cho Hướng dẫn sử dụng. Lần 24 không dựng được test (dùng java.awt, test Android không có); sửa ở Lần 25: Kiểm thử xanh cả 2 job (commit `2bdfcf3`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `createCourseAddDaysThenBellsThenSchedule` trên máy ảo). Bước chụp ra đủ 7 ảnh, tổng khoảng 400 KB (30 đến 80 KB mỗi ảnh).
 - Đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (Lần 27, anh yêu cầu 16/12 02:53): CSDL 6 có migration chỉ đổi tên, file sao lưu cũ nhập vào cũng đổi. Lần 27 Kiểm thử lỗi `DefaultNameTest` (hàm test trả giá trị khác Unit nên JUnit không nhận), sửa ở Lần 28. Lần 28 Kiểm thử treo (43 test giao diện chờ quá giờ sau `DefaultNameTest`), sửa ở Lần 29: Kiểm thử xanh cả 2 job (commit `b896641`).
 - Bản thử thu4 (16/12 03:51 UTC, từ `b896641`): AI trước dựng nhầm với `phien_ban=1.2`, nên bản thử mang tên **v1.2** (pre-release, file `VipassanaBell-1.2.apk`); lần đó không ghi vào file này. Anh đã cài và góp ý (Lần 30). Anh chọn đổi tên bản đó thành `v1.2-thu4`; phiên AI không có quyền sửa release nên chạy "Dựng APK" với ô `doi_ten_tu=v1.2`, `doi_ten_sang=v1.2-thu4` (Lần 31; chỉ đổi tên, không dựng).
-- Lần 30: Hướng dẫn tiếng Anh (anh chuyển từ 1.3 sang, duyệt bản dịch 16/12), Lịch sử chuông đổi theo ngôn ngữ app, Tạm tắt chuông › Chọn giờ gõ số (màn E). Kiểm thử Lần 30 (`9c36ec7`): máy ảo xanh; job unit test lỗi 3 test: `EditTimeTest.pausePickTimeIsTypedWithNumberKeys` (test mới, không mở được hộp trong bảng trượt Robolectric, sửa ở Lần 31), `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` và `SoSanhTest.holdProgram` (lỗi ngẫu nhiên đã gặp, không đụng mã Lần 30). Lần 31 chờ Kiểm thử.
+- Lần 30: Hướng dẫn tiếng Anh (anh chuyển từ 1.3 sang, duyệt bản dịch 16/12), Lịch sử chuông đổi theo ngôn ngữ app, Tạm tắt chuông › Chọn giờ gõ số (màn E). Kiểm thử Lần 30 (`9c36ec7`): máy ảo xanh; job unit test lỗi 3 test: `EditTimeTest.pausePickTimeIsTypedWithNumberKeys` (test mới, không mở được hộp trong bảng trượt Robolectric, sửa ở Lần 31), `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` và `SoSanhTest.holdProgram` (lỗi ngẫu nhiên đã gặp, không đụng mã Lần 30). Kiểm thử Lần 31 (`14c582c`): máy ảo xanh, unit test chỉ còn lỗi `pausePickTimeIsTypedWithNumberKeys` (bấm Chọn ra 10:00, giờ mặc định, thay vì 14:05 vừa gõ). Lần 32 thêm bước kiểm tra giữa chừng, chờ Kiểm thử.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
@@ -413,4 +413,9 @@ AI mới tiếp quản (16/12 chiều). Đã kiểm tra: Kiểm thử Lần 29 x
 - Workflow riêng "Đổi tên bản thử" (Lần 30) không chạy tay được: GitHub chỉ cho chạy tay workflow đã có trên `main`, mà không được sửa `main`. Đã xóa file đó, chuyển việc đổi tên vào "Dựng APK" (đã có trên `main`, chạy tay trên nhánh `ban-1.2` thì dùng bản của nhánh): 2 ô mới `doi_ten_tu`, `doi_ten_sang`; có điền thì chỉ chạy job `doi-ten` (từ chối nếu không phải bản thử, giữ bản phát hành và APK, gỡ nhãn cũ), không dựng APK. `WorkflowTest` sửa theo.
 
 **Không đổi:** mã app khác, dữ liệu, mockup, release.
+
+## Lần 32, 16/12/2026: tìm lỗi test Tạm tắt gõ giờ
+
+- Kiểm thử Lần 31: 335/336 qua, chỉ lỗi `EditTimeTest.pausePickTimeIsTypedWithNumberKeys`: hộp mở được, ô bôi đen cả giờ đúng, nhưng bấm Chọn trả về 10:00 (giờ mặc định) thay vì 14:05. Chưa rõ số gõ không vào ô hay ô không báo giờ mới lên hộp.
+- Test thêm bước kiểm tra ô hiện "14:05" ngay sau khi gõ, để biết lỗi nằm ở đâu. Chưa đổi mã app.
 
