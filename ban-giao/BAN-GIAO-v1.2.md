@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 42)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 43)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -35,10 +35,13 @@
 - Lần 40: anh báo kéo thanh tua (Thiền chung, chuông kết hợp) thì thanh và số nhảy về chỗ cũ một cái rồi mới tới chỗ mới, tiếng khựng; đã sửa. Lần 41 sửa test. Kiểm thử Lần 41 (`d28cef9`) xanh cả 2 job (sau 1 lần chạy lại vì lỗi ngẫu nhiên `HistoryLangTest.oldRowsFollowTheAppLanguage` hết 5 giây chờ).
 - Bản thử `v1.2-thu6` (pre-release, từ `d28cef9`, file `VipassanaBell-1.2-thu6.apk`), có Lần 39 đến 41: anh bảo dựng 16/12. Lần dựng đầu lỗi vì Maven báo 429 (quá tải), chạy lại thì xong. Latest vẫn là v1.1a.
 
-**Đang chờ anh:** cài thu6 và soát.
+- Lần 43: anh gửi file yêu cầu sửa giao diện (mục A đến F). Mockup `ban-giao/mockup-v1.2/sua-16-12.html` (tạo bằng `gen-sua-16-12.py`), anh sửa 2 lần rồi duyệt 16/12 "Duyệt làm mã". Đã làm mã A1–A4, B1, C1–C2, D1, E1–E5, F1; test `SuaGiaoDienTest`. Chưa có kết quả Kiểm thử. F2 (gộp mục) và F3 (viết lại lời hướng dẫn) chưa làm: phải soạn lời mới đưa anh duyệt chữ trước (lời hướng dẫn đã duyệt dùng nguyên văn).
+
+**Đang chờ anh:** soát thu6; duyệt lời hướng dẫn viết lại (F2, F3) khi em gửi.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Bản thử tiếp theo (nếu có) là `v1.2-thu7` (`phien_ban=1.2-thu7`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
+1. Soạn lời hướng dẫn mới (F2 gộp mục: Hướng dẫn sử dụng 9 mục, gộp Chương trình nhiều ngày vào Chương trình chuông; Hướng dẫn quản trị 5 mục: Màn hình chính, Vào Quản trị và mật khẩu, Các công tắc ở menu, Kênh phát và loa Bluetooth, Các bản tự sao lưu. F3 câu ngắn, đi thẳng vào việc), tiếng Việt cho anh duyệt, rồi dịch tiếng Anh; sửa số mục trong các nút ? (`guide = N`).
+1b. Bản thử tiếp theo (nếu có) là `v1.2-thu7` (`phien_ban=1.2-thu7`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
 3. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
 4. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
 
@@ -486,3 +489,17 @@ Mockup: `ban-giao/mockup-v1.2/them-chuong.html`, tạo bằng `python3 gen-them-
 
 - Kiểm thử Lần 41 xanh. Đã dựng bản thử `v1.2-thu6` có APK (lần đầu lỗi Maven 429, chạy lại job thì qua).
 - Ghi chú cho AI sau: theo dõi workflow bằng lệnh chạy nền (`gh run watch` chạy nền) để được báo ngay khi xong hoặc hỏng; đừng ngủ chờ cố định 10 phút (anh phàn nàn báo chậm 16/12).
+
+## Lần 43, 16/12/2026: sửa giao diện theo file yêu cầu của anh (mục A đến F, trừ F2, F3)
+
+Mockup: `ban-giao/mockup-v1.2/sua-16-12.html` (`python3 gen-sua-16-12.py <thư mục mockup của nhánh mockup-14-12-2026>`), anh duyệt 16/12.
+- A1 (`SettingsScreens.kt`, `TextSizeDialog`): chọn cỡ chữ chỉ đổi dòng Xem trước; Áp dụng mới đổi cả app, Hủy hay thoát thì giữ cỡ cũ. Bỏ dòng chữ mờ.
+- A2, A3 (`SettingsScreens.kt` SpeakerScreen, `Output.connected`, `rememberConnected` trong `TodayScreen.kt`): đoạn giới thiệu Tắt loa ngoài chuyển vào dấu ?. Dòng trạng thái: chữ "Bluetooth" (cắm dây thì "Tai nghe dây") bên trái, tên thiết bị bên phải cùng một dòng, dài thì chạy chữ; không có thì "Chưa kết nối"; dây không tên thì "Đã cắm". Dòng này hiện thiết bị đang nối dù Tắt loa ngoài bật hay tắt.
+- A4 (`SettingsScreens.kt` RestoreScreen): mỗi bản tự sao lưu có nút Xóa (hỏi lại, cần mật khẩu như Khôi phục: việc Nhập file sao lưu). Đoạn chữ mờ đầu màn chuyển vào dấu ? trên thanh tiêu đề (`PageScaffold` thêm `help`).
+- B1 (`ScheduleScreens.kt` StartCourseScreen): dòng "Hôm nay là Ngày 0 (ngày bắt đầu khóa): …"; chọn ngày khác thu gọn thành dòng chữ nhỏ "Chọn ngày khác của khóa ▾" có dấu ?, bấm mới xổ ra các ngày.
+- C1 (`ProgramScreens.kt`): bỏ dòng chữ mờ ở danh sách Chương trình chuông.
+- C2 (`ProgramScreens.kt`): chương trình một ngày không còn câu "Chương trình này chưa chạy…" và nút tròn +; luôn có hai nút "+ Thêm chuông", "Thêm ngày" xếp dọc ở cuối.
+- D1 (`ScheduleScreens.kt`): dấu ? ở Lịch khóa thiền.
+- E1–E5 (`AdminScreen.kt`): bỏ "Không hỏi mật khẩu"; ô mật khẩu nền trắng; Bật Mật khẩu tắt thì Nhớ mật khẩu 10 phút và Danh sách thao tác cần mật khẩu xám, không bấm được; tiêu đề "Màn hình chính"; khối công tắc không còn tiêu đề "Công tắc". Mọi cài đặt khác giữ nguyên.
+- F1 (`GuideScreen.kt`): hai trang hướng dẫn thành một trang cuộn; bấm chủ đề thì xổ ra tại chỗ và cuộn tới, bấm lại thì thu gọn; link trong hộp ? mở sẵn đúng chủ đề; tìm thì tự xổ ra các chủ đề có chữ đó.
+- Test: `SuaGiaoDienTest` (9 test). Sửa theo yêu cầu mới: `LockUiTest` (không còn chữ "Công tắc"), chú thích trong `HelpTest`, `HomeModeTest`.

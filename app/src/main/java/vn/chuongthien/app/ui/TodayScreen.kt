@@ -68,6 +68,24 @@ fun rememberOutputLine(): Pair<String, Boolean> {
     }
 }
 
+/** Thiết bị ngoài đang nối, tự cập nhật khi cắm, rút, nối, ngắt (Cài đặt › Loa và tai nghe, mockup A2, A2b, A3). */
+@Composable
+fun rememberConnected(): Output.Conn? {
+    val ctx = LocalContext.current
+    var devTick by remember { mutableIntStateOf(0) }
+    DisposableEffect(Unit) {
+        val am = ctx.getSystemService(AudioManager::class.java)
+        val cb = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) { devTick++ }
+            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) { devTick++ }
+        }
+        am.registerAudioDeviceCallback(cb, Handler(Looper.getMainLooper()))
+        onDispose { am.unregisterAudioDeviceCallback(cb) }
+    }
+    val resume = rememberResumeTick()
+    return remember(devTick, resume) { Output.connected(ctx) }
+}
+
 /** Dòng ngắn mô tả nhạc của chuông. */
 fun soundLabel(b: Bell, tones: Map<Long, Ringtone>): String {
     val one = tr("1 tiếng chuông", "1 bell strike")

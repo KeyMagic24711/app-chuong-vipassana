@@ -30,7 +30,7 @@ class HelpTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         val key = "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu."
         rule.onAllNodesWithText(key).assertCountEquals(0)
-        // Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Màn hình chính và Ghim, Tạm tắt, Hiện Hướng dẫn sử dụng, Kênh phát, Thời gian lặng
+        // Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Màn hình chính, Tạm tắt, Hiện Hướng dẫn sử dụng, Kênh phát, Thời gian lặng
         val helps = rule.onAllNodesWithContentDescription("Giải thích")
         assertEquals(9, helps.fetchSemanticsNodes().size)
         helps[3].performScrollTo().performClick()

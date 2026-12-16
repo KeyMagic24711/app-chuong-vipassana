@@ -204,10 +204,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item {
-                Muted(tr("Mỗi chương trình là một bộ giờ chuông xếp theo ngày. Chế độ mặc định là chương trình áp dụng khi không có khóa thiền nào được cài.",
-                    "Each program is a set of bell times arranged by day. The default mode is the program used when no course is scheduled."), size = 13)
-            }
+            // Mockup C1 (anh duyệt 16/12): bỏ dòng chữ mờ, giải thích chỉ còn ở dấu ? trên thanh tiêu đề.
             items(programs, key = { it.id }) { p ->
                 val isDefault = p.id == defaultId
                 Box {
@@ -384,6 +381,8 @@ private fun ProgramMenu(
 private fun DayBells(
     p: Program, day: Int, header: @Composable () -> Unit, pad: PaddingValues,
     onEdit: (Long) -> Unit, onDuplicate: (Long) -> Unit, onAdd: () -> Unit, footer: (@Composable () -> Unit)? = null,
+    /** false: không vẽ nút Thêm chuông khi ngày trống (nút đã có ở [footer]). */
+    emptyButton: Boolean = true,
 ) {
     val gate = rememberGate()
     val reason = programReason(p)
@@ -406,7 +405,7 @@ private fun DayBells(
         if (list != null && list.isEmpty()) item {
             Column(Modifier.padding(vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Muted(tr("Ngày này chưa có chuông nào.", "No bells on this day yet."))
-                PrimaryButton(tr("Thêm chuông", "Add bell"), onAdd, Modifier.fillMaxWidth())
+                if (emptyButton) PrimaryButton(tr("Thêm chuông", "Add bell"), onAdd, Modifier.fillMaxWidth())
             }
         }
         items(list.orEmpty(), key = { it.id }) { b ->
@@ -466,7 +465,6 @@ fun ProgramScreen(
             }
         },
         // Chương trình Khóa thiền luôn đi theo ngày: thêm ngày trước, rồi chạm từng ngày để thêm chuông.
-        floatingActionButton = { if (p != null && p.dayCount == 1 && !p.isCourse) GoldFab("", { onAdd(p.id, 0) }, tr("Thêm chuông", "Add bell")) },
     ) { pad ->
         if (p == null) return@Scaffold
         val isDefault = p.id == defaultId
@@ -483,8 +481,6 @@ fun ProgramScreen(
                     )
                     KindBadges(p, isDefault, short = true)
                 }
-                if (!p.isCourse && !isDefault) Muted(tr("Chương trình này chưa chạy. Muốn dùng hằng ngày thì bấm ⋮ và chọn Đặt làm Chế độ mặc định.",
-                    "This program is not running. To use it daily, choose Set as default mode in the ⋮ menu."), size = 13)
                 // Như mockup: dòng Ngày bắt đầu khóa trong khung be, có cờ vàng.
                 if (p.isCourse && p.dayCount > 1) SoftCard {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
@@ -504,8 +500,15 @@ fun ProgramScreen(
         }
         if (p.dayCount == 1 && !p.isCourse) {
             // Chương trình một ngày: hiện thẳng chuông; nút Thêm ngày ở cuối để thành chương trình nhiều ngày (mockup M6).
+            // Mockup C2, C2a (anh duyệt 16/12): luôn có hai nút Thêm chuông, Thêm ngày xếp dọc ở cuối; bỏ nút tròn +.
             DayBells(p, 0, header = head, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate, onAdd = { onAdd(p.id, 0) },
-                footer = { OutlineButton(tr("Thêm ngày", "Add day"), addDay, icon = Ico.Plus) })
+                emptyButton = false,
+                footer = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PrimaryButton("+ " + tr("Thêm chuông", "Add bell"), { onAdd(p.id, 0) }, Modifier.fillMaxWidth())
+                        OutlineButton(tr("Thêm ngày", "Add day"), addDay, icon = Ico.Plus)
+                    }
+                })
         } else LazyColumn(
             Modifier.fillMaxSize().padding(pad),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 32.dp),

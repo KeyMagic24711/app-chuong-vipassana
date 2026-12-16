@@ -53,6 +53,16 @@ object Output {
 
     val SPEAKER get() = tr("Loa điện thoại", "Phone speaker")
 
+    /** Thiết bị ngoài đang nối (dù có bật Tắt loa ngoài hay không): [wired] là dây cắm (cả USB), [name] là tên (rỗng nếu máy không cho biết). */
+    data class Conn(val wired: Boolean, val name: String)
+
+    fun connected(ctx: Context): Conn? {
+        val am = ctx.getSystemService(AudioManager::class.java)
+        val d = externalDevices(am).firstOrNull() ?: return null
+        val name = if (d.type in WIRED) "" else d.productName?.toString()?.trim().orEmpty()
+        return Conn(d.type !in BT, name)
+    }
+
     fun pick(ctx: Context, externalOnly: Boolean): Target {
         if (!externalOnly) return Target(null, SPEAKER, external = false, bluetooth = false)
         val am = ctx.getSystemService(AudioManager::class.java)
