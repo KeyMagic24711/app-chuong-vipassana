@@ -79,11 +79,13 @@ class KhoAmThanhTest {
                 body == null -> { ex.sendResponseHeaders(404, -1); ex.close() }
                 else -> {
                     val range = ex.requestHeaders.getFirst("Range")
-                    if (range != null) synchronized(ranges) { ranges += range }
+                    if (range != null) synchronized(ranges) { ranges.add(range) }
                     val from = range?.removePrefix("bytes=")?.removeSuffix("-")?.toIntOrNull() ?: 0
                     val part = body.copyOfRange(from, body.size)
                     ex.sendResponseHeaders(if (from > 0) 206 else 200, part.size.toLong())
-                    ex.responseBody.use { it.write(part) }
+                    val out = ex.responseBody
+                    out.write(part)
+                    out.close()
                 }
             }
         }
