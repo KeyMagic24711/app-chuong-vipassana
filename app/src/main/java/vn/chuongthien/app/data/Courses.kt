@@ -104,7 +104,7 @@ object Courses {
             saved = r.copy(copyId = 0, dayCount = 0)
         }
         db.runs().update(saved)
-        if (wasRunning && info(saved, programOf(db, saved)).state != RUNNING) logEnd(ctx, saved.name, tr("Đổi ngày khóa, hôm nay không còn trong khóa", "Course dates changed, today is outside the course"))
+        if (wasRunning && info(saved, programOf(db, saved)).state != RUNNING) logEnd(ctx, saved.name) { tr("Đổi ngày khóa, hôm nay không còn trong khóa", "Course dates changed, today is outside the course") }
         ensureCopies(ctx)
     }
 
@@ -115,21 +115,25 @@ object Courses {
             if (r.copyId > 0) dropProgram(db, r.copyId)
             db.runs().delete(r)
         }
-        if (wasRunning) logEnd(ctx, r.name, tr("Đã xóa khóa đang chạy", "Running course deleted"))
+        if (wasRunning) logEnd(ctx, r.name) { tr("Đã xóa khóa đang chạy", "Running course deleted") }
     }
 
     /** Dừng khóa đang chạy: các chuông còn lại của khóa không kêu, về Chế độ mặc định từ chuông kế tiếp. */
     suspend fun stop(ctx: Context, r: CourseRun) {
         AppDb.get(ctx).runs().update(r.copy(endedAt = System.currentTimeMillis(), endNotified = true))
-        logEnd(ctx, r.name, tr("Đã dừng khóa", "Course stopped"))
+        logEnd(ctx, r.name) { tr("Đã dừng khóa", "Course stopped") }
     }
 
     /** Ghi Lịch sử khi khóa đang chạy kết thúc giữa chừng, kèm chương trình chạy tiếp. */
-    private suspend fun logEnd(ctx: Context, name: String, why: String) {
-        val next = Plan.defaultProgram(ctx)?.let { tr("về Chế độ mặc định: ", "back to default mode: ") + it.label }
-            ?: tr("chưa đặt Chế độ mặc định, không còn chuông nào", "no default mode set, no more bells")
+    private suspend fun logEnd(ctx: Context, name: String, why: () -> String) {
+        val def = Plan.defaultProgram(ctx)
+        val detail = vn.chuongthien.app.both {
+            val next = def?.let { tr("về Chế độ mặc định: ", "back to default mode: ") + it.label }
+                ?: tr("chưa đặt Chế độ mặc định, không còn chuông nào", "no default mode set, no more bells")
+            "${why()} · $next"
+        }
         val now = System.currentTimeMillis()
-        AppDb.get(ctx).history().insert(HistoryEntry(bellName = runLabel(name), scheduledAt = now, status = "course", detail = "$why · $next", at = now))
+        AppDb.get(ctx).history().insert(HistoryEntry(bellName = vn.chuongthien.app.both { runLabel(name) }, scheduledAt = now, status = "course", detail = detail, at = now))
     }
 
     /** Từ hôm nay chuông chạy theo Ngày [newNum] (số hiện cho người dùng, có thể âm). */

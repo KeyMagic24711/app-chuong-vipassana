@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 29)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 30)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -21,15 +21,21 @@
 - Bước 10 (Lần 21, anh duyệt danh sách 15/12 22:25): chế độ màn hình chính, khối Màn hình chính và Ghim trong Quản trị, hộp Chưa lưu thay đổi khi bấm Home (M11), trang Hướng dẫn quản trị có thẻ hãng máy. Lần 21 lỗi 1 test do test viết sai (đã sửa ở Lần 22) và 1 lỗi ngẫu nhiên trên máy ảo; Lần 22 test đó vẫn lỗi (mở Cài đặt qua menu không ổn định trong Robolectric), sửa lại ở Lần 23: Kiểm thử xanh cả 2 job (commit `6eb92c5`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `previewShowsRealRingScreenWithoutTrace` trên máy ảo).
 - Bản thử `v1.2-thu3` (pre-release, từ `6eb92c5`, có Bước 10, chưa có ảnh hướng dẫn): anh bảo dựng 15/12 23:18, đã có APK. Đang chờ anh cài thử chế độ màn hình chính trên máy thật.
 - Bước 11 (Lần 24): ảnh minh họa cho Hướng dẫn sử dụng. Lần 24 không dựng được test (dùng java.awt, test Android không có); sửa ở Lần 25: Kiểm thử xanh cả 2 job (commit `2bdfcf3`, sau 1 lần chạy lại vì lỗi ngẫu nhiên `createCourseAddDaysThenBellsThenSchedule` trên máy ảo). Bước chụp ra đủ 7 ảnh, tổng khoảng 400 KB (30 đến 80 KB mỗi ảnh).
-- Đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (Lần 27, anh yêu cầu 16/12 02:53): CSDL 6 có migration chỉ đổi tên, file sao lưu cũ nhập vào cũng đổi. Lần 27 Kiểm thử lỗi `DefaultNameTest` (hàm test trả giá trị khác Unit nên JUnit không nhận), sửa ở Lần 28. Lần 28 Kiểm thử treo (43 test giao diện chờ quá giờ sau `DefaultNameTest`), sửa ở Lần 29. Chờ Kiểm thử.
+- Đổi tên chương trình mặc định "Ngày thường" thành "Ngày không có khóa thiền" (Lần 27, anh yêu cầu 16/12 02:53): CSDL 6 có migration chỉ đổi tên, file sao lưu cũ nhập vào cũng đổi. Lần 27 Kiểm thử lỗi `DefaultNameTest` (hàm test trả giá trị khác Unit nên JUnit không nhận), sửa ở Lần 28. Lần 28 Kiểm thử treo (43 test giao diện chờ quá giờ sau `DefaultNameTest`), sửa ở Lần 29: Kiểm thử xanh cả 2 job (commit `b896641`).
+- Bản thử thu4 (16/12 03:51 UTC, từ `b896641`): AI trước dựng nhầm với `phien_ban=1.2`, nên bản thử mang tên **v1.2** (pre-release, file `VipassanaBell-1.2.apk`); lần đó không ghi vào file này. Anh đã cài và góp ý (Lần 30). Anh chọn đổi tên bản đó thành `v1.2-thu4`; phiên AI không có quyền sửa release nên Lần 30 thêm workflow "Đổi tên bản thử" để chạy.
+- Lần 30: Hướng dẫn tiếng Anh (anh chuyển từ 1.3 sang, duyệt bản dịch 16/12), Lịch sử chuông đổi theo ngôn ngữ app, Tạm tắt chuông › Chọn giờ gõ số (màn E). Chờ Kiểm thử.
 - Công tắc Nhớ mật khẩu 10 phút (Lần 16, mockup M1a, M1b trong `ban-giao/mockup-v1.2/m1a-nho-mat-khau.html`, anh duyệt 15/12): Kiểm thử xanh cả 2 job (commit `b7f4990`, sau 2 lần chạy lại job lỗi ngẫu nhiên).
 
 **Kiểm thử:** lần xanh gần nhất là commit `b7f4990` (Lần 16): lần đầu lỗi `CourseFlowTest.createCourseThenDaysThenBells` (không thấy "Ngày 2") và `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("No compose hierarchies found"), chạy lại thì lỗi `SoSanhTest.history` (IndexOutOfBounds trong danh sách), chạy lại lần nữa thì xanh; cả 3 test đều không liên quan tới mã Lần 16. `13bd4d3` (Bước 8) xanh ngay. `bea17ce` (Bước 7) cũng xanh ngay lần đầu. Trước đó `ed06cc2` (Bước 6b) lần đầu lỗi `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo, chạy lại job lỗi thì xanh. Test này lỗi ngẫu nhiên 2 trong 3 lần chạy gần nhất, mỗi lần một kiểu (hết giờ chờ, "multithreaded access to SnapshotStateObserver"); nếu lỗi tiếp thì nên xem lại cách test chờ màn hình. Lỗi ngẫu nhiên đã gặp, chạy lại thì qua, không do mã 1.2 (`LogicTest.backupFingerprintChangesOnlyWithData` đã sửa ở Lần 12): `PreviewTest.previewOpensRingScreenAndLeavesNoTrace` (phụ thuộc giờ chạy), `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` trên máy ảo ("performMeasureAndLayout called during measure layout"), tải thư viện Maven báo 429. Gặp lại thì chạy lại job lỗi (`rerun-failed-jobs`) trước khi sửa.
 
+**Đang chờ anh:** chỉ chỗ cần sửa trong mockup "Sửa màn Thêm chuông" (màn A, B, C, D, F, G, H, I; anh trả lời "Cần sửa mockup" nhưng chưa nói sửa gì). Chưa viết mã các ý 1 đến 6 của mockup đó.
+
 **Việc tiếp theo, theo thứ tự:**
-1. Kiểm thử Lần 29 xanh, rồi hỏi anh và dựng bản thử `v1.2-thu4` (pre-release, `ban_thu=true`). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử (thu4, thu5…), không phải bản chốt.
-2. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
-3. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
+1. Kiểm thử Lần 30 xanh. Chạy workflow "Đổi tên bản thử" (`tu=v1.2`, `sang=v1.2-thu4`) để trả tên v1.2 cho bản chính thức.
+2. Anh duyệt mockup sửa màn Thêm chuông, làm 6 ý (mỗi ý một test): (1) kiểu 1 bài dùng ô chọn Phát lúc/Kết thúc lúc và ô giờ như Phần 1 của Kết hợp; (2) ô giờ các phần sau gõ số, không mặt đồng hồ; (3) Nhạc chuông đổi theo ngày xếp trước Kết hợp nhạc chuông; (4) ô giờ nhỏ gõ được và đồng bộ với giờ to; (5) ô Tên hiển thị chạm lần đầu bôi đen cả tên, kéo con trỏ thì cuộn tới cuối, không nút xóa; (6) tên loa Bluetooth dài tự chạy chữ ở dòng Đang nối và Loa và tai nghe.
+3. Dựng bản thử `v1.2-thu5` (`phien_ban=1.2-thu5`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
+4. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
+5. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
 
 **Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
 
@@ -377,3 +383,26 @@ Anh duyệt đẩy lúc 10:23.
 **Không đổi:** mã app, test khác, mockup, release.
 
 **Việc tiếp theo:** Kiểm thử xanh thì dựng bản thử `v1.2-thu4` (`ban_thu=true`). Nếu vẫn treo thì xem lại cách `DefaultNameTest` đổi ngôn ngữ.
+
+## Lần 30, 16/12/2026: hướng dẫn tiếng Anh, Lịch sử chuông theo ngôn ngữ, Tạm tắt gõ giờ, workflow đổi tên bản thử
+
+AI mới tiếp quản (16/12 chiều). Đã kiểm tra: Kiểm thử Lần 29 xanh; bản thử thu4 đã dựng nhưng mang tên `v1.2` (xem "Đang ở đâu"). Anh gửi 4 file trao đổi với AI làm kế hoạch 1.3 (16/12): góp ý sau khi cài thu4, mockup "Sửa màn Thêm chuông", bản dịch hướng dẫn tiếng Anh, bàn giao kho âm thanh R2 (cho bản 1.3, chưa dùng ở 1.2).
+
+**Góp ý của anh cho bản 1.2 (16/12), tình trạng:**
+- Hướng dẫn tiếng Anh (việc 17 cũ của 1.3): anh duyệt bản dịch và cả 5 điểm chốt (tên chương trình có sẵn giữ tiếng Việt; đường dẫn cài đặt theo máy tiếng Anh; ảnh chụp giao diện tiếng Anh; tên nút lấy đúng chữ tiếng Anh trên app; thẻ hãng máy giữ như bản tiếng Việt). **Đã làm.**
+- Lịch sử chuông đổi theo ngôn ngữ app, cả dòng cũ. **Đã làm.**
+- Màn E: Tạm tắt chuông › Chọn giờ… gõ số thay mặt đồng hồ (anh chọn "Đổi sang gõ số"). **Đã làm.**
+- Mockup "Sửa màn Thêm chuông" (6 ý, xem Việc tiếp theo mục 2): anh trả lời "Cần sửa mockup", chưa nói sửa gì. **Chưa làm.** Mockup gốc là file `Mockup_sửa_màn_Thêm_chuông_16_12_1.md` anh gửi (AI 1.3 vẽ); khi anh nói sửa gì thì vẽ lại vào `ban-giao/mockup-v1.2/` để duyệt.
+
+**Làm thêm:**
+- `ban-giao/huong-dan/huong-dan-su-dung-v1.2-en.md`, `huong-dan-quan-tri-v1.2-en.md`: lời tiếng Anh anh duyệt, nguyên văn; thẻ hãng máy viết lại thành `<details data-brand>` cùng hãng như bản tiếng Việt. Chép vào `assets/huong-dan-su-dung-en.md`, `huong-dan-quan-tri-en.md`. Đã đối chiếu: mọi tên nút in đậm có trong chữ tiếng Anh của app.
+- `ui/GuideScreen.kt`: app đang tiếng Anh thì mở file `-en` (`Guide.localized`), đổi ngôn ngữ thì trang đang mở đổi theo. Dòng "Image: …" dùng ảnh trong `assets/guide/en/` (`Guide.IMAGES_EN`), cùng tên file với ảnh tiếng Việt. Số mục giữ như bản Việt nên link "Xem hướng dẫn đầy đủ" mở đúng mục ở cả hai thứ tiếng.
+- `GuideShotsTest`: mỗi ảnh chụp 2 lần, tiếng Việt vào `guide/`, tiếng Anh vào `guide/en/` (mỗi thứ tiếng tối đa 8 ảnh, tổng dưới 700 KB). Workflow in `ls -lR` thư mục ảnh.
+- Lịch sử chuông: `Lang.kt` thêm `both { … }` (tính chữ hai lần, tiếng Việt và tiếng Anh, lưu cả hai trong một chuỗi có mã ngăn cách) và `shown(…)` (lấy phần đúng ngôn ngữ đang dùng). Mọi chỗ ghi Lịch sử (`RingService`, `Scheduler`, `Receivers`, `Dnd`, `Courses.logEnd`, `TodayEdit.log`) dùng `both`; màn Lịch sử chuông, màn chuông đang kêu và thông báo dùng `shown`. Không đổi cấu trúc dữ liệu (không cần migration). Dòng ghi trước bản này vẫn giữ ngôn ngữ lúc ghi (tự xóa sau 30 ngày). Tên chuông do người dùng đặt không đổi.
+- Tạm tắt chuông › Chọn giờ…: hộp "Tạm tắt đến" có ô giờ gõ số (dùng lại `TimeField`, thêm tham số `live`, `autoFocus`, `hint`, cỡ chữ), bàn phím mở sẵn, cả giờ bôi đen, nhắc "Gõ giờ rồi bấm Chọn".
+- `.github/workflows/doi-ten-ban-thu.yml` (mới, chạy tay): đổi tên một bản thử (`tu`, `sang`), giữ bản phát hành và APK, gỡ nhãn cũ; từ chối nếu không phải bản thử. Dùng để đổi `v1.2` thành `v1.2-thu4`.
+
+**Test mới:** `GuideEnTest` (bản tiếng Anh đúng nguyên văn, cùng số mục, thẻ hãng máy, ảnh, đổi ngôn ngữ thì trang đổi), `HistoryLangTest` (lưu hai thứ tiếng, dòng cũ đổi theo ngôn ngữ), `CourseEndTest.stopLogReadsInBothLanguages`, `EditTimeTest.pausePickTimeIsTypedWithNumberKeys`, `WorkflowTest.renamePrereleaseOnlyTouchesPrereleases`.
+
+**Không đổi:** cấu trúc dữ liệu, versionCode (tự tăng khi dựng), mockup, release.
+

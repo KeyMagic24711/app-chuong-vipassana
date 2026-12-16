@@ -41,6 +41,13 @@ object Guide {
     const val ADMIN = "huong-dan-quan-tri.md"
 
     /**
+     * Bản tiếng Anh (anh chuyển việc 17 từ 1.3 sang 1.2, duyệt bản dịch 16/12): cùng tên file thêm "-en",
+     * cùng số mục và thẻ hãng máy. App đang tiếng Anh thì mở bản này.
+     */
+    fun localized(file: String, en: Boolean = vn.chuongthien.app.Lang.en): String =
+        if (en) file.removeSuffix(".md") + "-en.md" else file
+
+    /**
      * Ảnh minh họa (Bước 11): dòng "Ảnh: ..." đã duyệt → file trong assets/guide. Ảnh không nằm trong kho:
      * workflow chụp bằng GuideShotsTest (Robolectric, tiếng Việt, giao diện sáng) ngay trước khi dựng APK,
      * nên ảnh luôn khớp giao diện của chính bản đó. Thiếu file (hoặc dòng không có trong bảng) thì ẩn dòng đi.
@@ -55,9 +62,23 @@ object Guide {
         "Ảnh: màn Khắc phục sự cố." to "guide/khac-phuc.jpg",
     )
 
+    /** Ảnh của bản tiếng Anh: chụp giao diện tiếng Anh (anh chốt 16/12), cùng tên file trong guide/en. */
+    val IMAGES_EN = linkedMapOf(
+        "Image: the First setup screen." to "guide/en/thiet-lap-ban-dau.jpg",
+        "Image: the Today screen with the next bell." to "guide/en/hom-nay.jpg",
+        "Image: the New program screen with 4 switches." to "guide/en/tao-chuong-trinh.jpg",
+        "Image: a list of 3 days." to "guide/en/danh-sach-ngay.jpg",
+        "Image: the New course screen." to "guide/en/them-lich.jpg",
+        "Image: a combined bell with 2 parts." to "guide/en/chuong-ket-hop.jpg",
+        "Image: the Troubleshooting screen." to "guide/en/khac-phuc.jpg",
+    )
+
+    /** Dòng ảnh của bản tiếng Việt ("Ảnh: ") hoặc tiếng Anh ("Image: "). */
+    fun isImageLine(line: String): Boolean = line.startsWith("Ảnh: ") || line.startsWith("Image: ")
+
     /** Ảnh của dòng "Ảnh: ...", hoặc null nếu không có. */
     fun image(ctx: Context, line: String): android.graphics.Bitmap? {
-        val path = IMAGES[line.trim()] ?: return null
+        val path = IMAGES[line.trim()] ?: IMAGES_EN[line.trim()] ?: return null
         return runCatching { ctx.assets.open(path).use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull()
     }
 
@@ -132,8 +153,9 @@ object Guide {
     }
 
     private val cache = mutableMapOf<String, List<Section>>()
-    fun load(ctx: Context, file: String): List<Section> = synchronized(cache) {
-        cache.getOrPut(file) { parse(ctx.assets.open(file).use { it.readBytes().toString(Charsets.UTF_8) }) }
+    fun load(ctx: Context, file: String, en: Boolean = vn.chuongthien.app.Lang.en): List<Section> = synchronized(cache) {
+        val name = localized(file, en)
+        cache.getOrPut(name) { parse(ctx.assets.open(name).use { it.readBytes().toString(Charsets.UTF_8) }) }
     }
 
     /** Bỏ dấu tiếng Việt và chữ hoa: gõ "bo ghim" vẫn tìm ra "Bỏ ghim". */
@@ -164,11 +186,12 @@ private fun inline(text: String, bold: SpanStyle): AnnotatedString = buildAnnota
 @Composable
 fun GuideScreen(file: String, title: String, section: Int, onBack: () -> Unit, onOpen: (Int) -> Unit, brands: List<String> = Guide.deviceBrands()) {
     val ctx = LocalContext.current
-    val sections = remember(file) { Guide.load(ctx, file) }
+    val en = vn.chuongthien.app.Lang.en
+    val sections = remember(file, en) { Guide.load(ctx, file, en) }
     val s = sections.firstOrNull { it.num == section }
     if (s != null) { GuideSection(s, onBack, brands); return }
     var query by remember { mutableStateOf("") }
-    val found = remember(query) { Guide.search(sections, query) }
+    val found = remember(query, sections) { Guide.search(sections, query) }
     PageScaffold(title, onBack, bg = pal.bg) {
         OutlinedTextField(
             value = query, onValueChange = { query = it }, singleLine = true, shape = RoundedCornerShape(12.dp),
@@ -252,7 +275,7 @@ private fun GuideLine(raw: String) {
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(pal.surface2)
                 .border(1.dp, pal.gold.copy(alpha = 0.55f), RoundedCornerShape(12.dp)).padding(12.dp),
         ) { Text(inline(line.removePrefix("> "), bold), color = pal.ink, fontSize = body, lineHeight = lh) }
-        line.startsWith("Ảnh: ") -> GuideImage(line)
+        Guide.isImageLine(line) -> GuideImage(line)
         line.startsWith("*") && line.endsWith("*") && !line.startsWith("**") ->
             Text(inline(line.trim('*'), bold), pad, color = pal.ink2, fontSize = body, lineHeight = lh, fontStyle = FontStyle.Italic)
         line.startsWith("- ") -> Row(pad) {
@@ -274,7 +297,7 @@ private fun GuideImage(line: String) {
     val bmp = remember(line) { Guide.image(ctx, line)?.asImageBitmap() } ?: return
     Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
         Image(
-            bmp, line.removePrefix("Ảnh: ").trimEnd('.'),
+            bmp, line.removePrefix("Ảnh: ").removePrefix("Image: ").trimEnd('.'),
             Modifier.fillMaxWidth(0.72f).clip(RoundedCornerShape(12.dp)).border(1.dp, pal.line, RoundedCornerShape(12.dp)),
             contentScale = ContentScale.FillWidth,
         )

@@ -182,13 +182,13 @@ object Scheduler {
         if (to > from) {
             occurrences(ctx, from, to).forEach { n ->
                 val b = n.bell ?: return@forEach
-                if (n.paused) db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "off", detail = tr("Đang tạm tắt chuông", "Bells paused")))
-                else db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = missedReason(n.at, bootAt)))
+                if (n.paused) db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "off", detail = vn.chuongthien.app.both { tr("Đang tạm tắt chuông", "Bells paused") }))
+                else db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = vn.chuongthien.app.both { missedReason(n.at, bootAt) }))
             }
         }
         val test = p.testAt
         if (test in 1..to) {
-            db.history().insert(HistoryEntry(bellName = TEST_NAME, scheduledAt = test, status = "missed", detail = missedReason(test, bootAt)))
+            db.history().insert(HistoryEntry(bellName = vn.chuongthien.app.both { TEST_NAME }, scheduledAt = test, status = "missed", detail = vn.chuongthien.app.both { missedReason(test, bootAt) }))
             p.testAt = 0
         }
         if (to > p.lastCheckedAt) p.lastCheckedAt = to

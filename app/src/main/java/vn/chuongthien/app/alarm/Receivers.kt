@@ -28,7 +28,7 @@ class AlarmReceiver : BroadcastReceiver() {
         try {
             ContextCompat.startForegroundService(app, svc)
         } catch (e: Exception) {
-            RingService.recordFailure(app, bellId, at, tr("Máy không cho app bật chuông (${e.javaClass.simpleName})", "The phone does not let the app ring (${e.javaClass.simpleName})"))
+            RingService.recordFailure(app, bellId, at, vn.chuongthien.app.both { tr("Máy không cho app bật chuông (${e.javaClass.simpleName})", "The phone does not let the app ring (${e.javaClass.simpleName})") })
         }
         val pending = goAsync()
         Scheduler.scope.launch {

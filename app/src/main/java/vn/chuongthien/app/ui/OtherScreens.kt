@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.chuongthien.app.tr
+import vn.chuongthien.app.shown
 import vn.chuongthien.app.Lang
 import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.Timeline
@@ -510,8 +511,9 @@ fun HistoryScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(horizontal = 2.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text(Scheduler.hhmm(h.scheduledAt), color = pal.title, fontSize = 16.sp, fontWeight = FontWeight.Medium, modifier = Modifier.widthIn(min = 56.dp).padding(end = 8.dp))
                             Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                                Text(h.bellName, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-                                val line = listOf(h.output, h.detail).filter { it.isNotEmpty() }.joinToString(" · ")
+                                // Chữ lưu cả hai thứ tiếng: hiện theo ngôn ngữ app đang dùng, cả dòng cũ (lỗi anh báo 16/12).
+                                Text(shown(h.bellName), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+                                val line = listOf(h.output, h.detail).map { shown(it) }.filter { it.isNotEmpty() }.joinToString(" · ")
                                 if (line.isNotEmpty()) Muted(line, size = 12)
                             }
                             Badge(badge, bad = tone == Tone.BAD, good = tone == Tone.GOOD)
