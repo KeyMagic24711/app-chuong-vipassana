@@ -59,6 +59,20 @@ Kế hoạch chỉ là phương án. **Chưa làm gì cho đến khi anh nói "b
 | Q9 | Bản dựng đưa APK lên R2 bằng cách nào? | Qua cùng Worker của Việc 14 nhưng bằng một khóa riêng `APK_UPLOAD_KEY`, chỉ nằm trong GitHub Secrets và Worker, không đóng vào app. Lộ khóa trong app thì cũng không ghi được APK. |
 | Q10 | Máy đang chạy 1.2 chưa có tính năng tự cập nhật. | Lần này cài tay bản 1.3 (như 1.2). Từ 1.3 trở đi app tự báo bản mới. |
 
+### Q11 (ý anh 16/12/2026 khuya, CHỜ ANH DUYỆT phương án; chưa sửa Q5, Bước 5, Bước 6)
+
+Ý anh: chỉ ở **Quản trị** (sao lưu cloud): nhạc tự thêm đẩy lên lần lượt vào một thư mục riêng trong `audio/`; bản sao lưu cloud **chỉ là file dữ liệu, không kèm nhạc**; máy tải bản về chỉ tải file đó, nhạc (cả nhạc kho lẫn nhạc tự thêm) tải sau. **Cài đặt › Sao lưu và khôi phục giữ như cũ** (file .zip kèm nhạc tự thêm).
+
+Phương án AI đề xuất:
+1. **Định dạng file cloud:** `.json`, nội dung đúng bằng `data.json` trong file .zip sao lưu hiện nay (cùng schema), thêm danh sách nhạc trên cloud. Tên: `VipassanaBell-cloud-<ngày-giờ>.json`. Lý do: chỉ vài chục KB; app dùng chung bộ đọc với Nhập sao lưu; Worker đọc và kiểm JSON dễ, khó gửi nhầm file rác. (Phương án khác: giữ .zip bỏ thư mục nhạc, hoặc đuôi riêng `.vbell`: không lợi gì thêm, Worker phải giải nén mới kiểm được.)
+2. **Thư mục nhạc tự thêm:** `audio/own/`. Mỗi file đặt tên theo mã băm nội dung (vd `audio/own/3f9a…c2.mp3`): cùng một file chỉ đẩy một lần dù đẩy nhiều bản hay từ nhiều máy; tên hiển thị vẫn nằm trong file dữ liệu. Không ghi vào `list.json` của kho (không hiện cho người khác).
+3. **Thứ tự đẩy:** đẩy từng bài còn thiếu trước (có phần trăm, mất mạng thì lần sau đẩy tiếp các bài còn lại), **đẩy file dữ liệu sau cùng**. Như vậy bản nào hiện trong danh sách 7 bản thì nhạc của nó đã có đủ trên cloud.
+4. **Giới hạn:** mỗi bài tối đa 100 MB (thay cho "100 MB mỗi lần" của Q5); file dữ liệu tối đa 1 MB.
+5. **Máy nhận:** cài file dữ liệu (giữ các điều của Q5: sao lưu máy trước, giữ cài đặt riêng của máy, không đổi mật khẩu quản trị). Nhạc tự thêm chưa có thì hiện "Tải về" trong nhóm Tự thêm ở Cài đặt › Nhạc chuông, giống bài kho.
+6. **An toàn tiếng chuông (đề xuất thêm):** cài xong mà còn bài chưa tải thì hỏi ngay "Còn n bài chưa có trên máy (x MB). Tải luôn?" (dữ liệu di động thì hỏi như Q2). Đến giờ chuông mà bài chưa có file thì đánh "1 tiếng chuông" thay, không im lặng; màn Hôm nay báo còn bài chưa tải.
+7. **Dọn cloud:** khi bản thứ 8 đẩy lên và bản cũ nhất bị xóa, Worker xóa luôn các bài trong `audio/own/` không còn bản nào trong 7 bản dùng.
+8. **Lưu ý:** file trong `audio/own/` cũng công khai như kho (ai có đúng link mới tải được; tên là mã băm nên không đoán được).
+
 ## 5. Thứ tự làm
 
 Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong để AI sau biết đang ở đâu. Mỗi bước có mã là một lần đẩy riêng.
