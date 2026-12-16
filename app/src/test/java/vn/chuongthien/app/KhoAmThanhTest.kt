@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
-import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -25,7 +24,9 @@ import vn.chuongthien.app.ui.ChuongTheme
 import vn.chuongthien.app.ui.RingtonesScreen
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.net.InetSocketAddress
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
 import java.util.zip.ZipInputStream
 
 /**
@@ -33,12 +34,13 @@ import java.util.zip.ZipInputStream
  * Test dùng máy chủ giả trên máy (không ra mạng thật): /a/ là link chính, /b/ là link dự phòng.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+// Màn cao để mọi nhóm và bài đều được vẽ (danh sách cuộn chỉ vẽ phần trong màn).
+@Config(sdk = [34], qualifiers = "w400dp-h1600dp-mdpi")
 class KhoAmThanhTest {
     @get:Rule val rule = createComposeRule()
     private val ctx get() = ApplicationProvider.getApplicationContext<Application>()
 
-    private lateinit var server: HttpServer
+    private lateinit var server: FakeServer
     private val files = mutableMapOf<String, ByteArray>()
     /** Đường dẫn (sau /a/ hoặc /b/) mà link chính trả lỗi 500. */
     private val primaryDown = mutableSetOf<String>()
@@ -68,29 +70,19 @@ class KhoAmThanhTest {
         File(ctx.filesDir, "kho-list.json").delete()
         files["audio/list.json"] = listJson().toByteArray()
         files[key] = song
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/") { ex ->
-            val raw = ex.requestURI.rawPath
-            val which = raw.substring(1, 2)
-            val path = java.net.URLDecoder.decode(raw.substring(3).replace("+", "%2B"), "UTF-8")
+        server = FakeServer { which, path, range ->
             val body = files[path]
             when {
-                which == "a" && path in primaryDown -> { ex.sendResponseHeaders(500, -1); ex.close() }
-                body == null -> { ex.sendResponseHeaders(404, -1); ex.close() }
+                which == "a" && path in primaryDown -> Triple(500, ByteArray(0), false)
+                body == null -> Triple(404, ByteArray(0), false)
                 else -> {
-                    val range = ex.requestHeaders.getFirst("Range")
                     if (range != null) synchronized(ranges) { ranges.add(range) }
                     val from = range?.removePrefix("bytes=")?.removeSuffix("-")?.toIntOrNull() ?: 0
-                    val part = body.copyOfRange(from, body.size)
-                    ex.sendResponseHeaders(if (from > 0) 206 else 200, part.size.toLong())
-                    val out = ex.responseBody
-                    out.write(part)
-                    out.close()
+                    Triple(if (from > 0) 206 else 200, body.copyOfRange(from, body.size), true)
                 }
             }
         }
-        server.start()
-        val port = server.address.port
+        val port = server.port
         Library.bases = listOf("http://127.0.0.1:$port/a/", "http://127.0.0.1:$port/b/")
     }
 
@@ -201,5 +193,48 @@ class KhoAmThanhTest {
         rule.waitUntil(15_000) { runBlocking { AppDb.get(ctx).ringtones().byKey(key) != null } }
         rule.waitUntil(10_000) { rule.onAllNodesWithText("đã tải 1/2", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("Tải về").assertCountEquals(1)
+    }
+}
+
+/**
+ * Máy chủ HTTP giả rất nhỏ trên 127.0.0.1 (bộ Android mà test biên dịch theo không có com.sun.net.httpserver).
+ * Đường dẫn "/a/<key>" hoặc "/b/<key>": [handle] nhận "a"/"b", key đã giải mã và header Range, trả mã, nội dung.
+ */
+private class FakeServer(val handle: (String, String, String?) -> Triple<Int, ByteArray, Boolean>) {
+    private val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+    val port get() = socket.localPort
+
+    init {
+        Thread {
+            while (!socket.isClosed) {
+                val c = runCatching { socket.accept() }.getOrNull() ?: break
+                Thread { runCatching { serve(c) }; runCatching { c.close() } }.apply { isDaemon = true }.start()
+            }
+        }.apply { isDaemon = true }.start()
+    }
+
+    private fun serve(c: Socket) {
+        val input = c.getInputStream().bufferedReader(Charsets.ISO_8859_1)
+        val first = input.readLine() ?: return
+        var range: String? = null
+        while (true) {
+            val line = input.readLine() ?: break
+            if (line.isEmpty()) break
+            val i = line.indexOf(':')
+            if (i > 0 && line.substring(0, i).trim().equals("Range", ignoreCase = true)) range = line.substring(i + 1).trim()
+        }
+        val raw = first.split(' ').getOrElse(1) { "/" }
+        val which = raw.substring(1, 2)
+        val path = java.net.URLDecoder.decode(raw.substring(3).replace("+", "%2B"), "UTF-8")
+        val (code, body, _) = handle(which, path, range)
+        val reason = when (code) { 200 -> "OK"; 206 -> "Partial Content"; 404 -> "Not Found"; else -> "Error" }
+        val out = c.getOutputStream()
+        out.write("HTTP/1.1 $code $reason\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray(Charsets.ISO_8859_1))
+        out.write(body)
+        out.flush()
+    }
+
+    fun stop(@Suppress("UNUSED_PARAMETER") delay: Int = 0) {
+        runCatching { socket.close() }
     }
 }

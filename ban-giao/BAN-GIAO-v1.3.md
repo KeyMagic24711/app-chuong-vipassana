@@ -22,3 +22,8 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q10 an
 ## Lần 2, 16/12/2026: sửa lỗi biên dịch test
 
 - Kiểm thử Lần 1 (run 49871762200): máy ảo **xanh**; job dựng **đỏ** ở bước chụp ảnh hướng dẫn vì `KhoAmThanhTest` không biên dịch được (2 lỗi kiểu dữ liệu ở máy chủ giả: `ranges += range`, `responseBody.use`). Mã app biên dịch được. Sửa: `ranges.add(range)`, ghi rồi đóng luồng trả lời bằng lệnh thường.
+
+## Lần 3, 16/12/2026: máy chủ giả trong test
+
+- Kiểm thử Lần 2 (run 49873394788): job dựng **đỏ**: test vẫn không biên dịch vì `com.sun.net.httpserver` không có trong bộ Android mà unit test biên dịch theo. Máy ảo **đỏ** do lỗi hạ tầng (tải ảnh hệ thống máy ảo hỏng: "Error reading Zip content", adb không nối được), không phải do mã.
+- Sửa: `KhoAmThanhTest` dùng máy chủ giả tự viết (`FakeServer`, `java.net.ServerSocket`); đã chạy thử máy chủ này ngoài CI (500, 200, 206 tải tiếp, 404, mất mạng đều đúng). Màn test cao 1600dp để danh sách vẽ hết các bài.
