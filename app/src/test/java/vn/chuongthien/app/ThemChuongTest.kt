@@ -10,11 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.*
@@ -31,7 +29,6 @@ import vn.chuongthien.app.data.Timeline
 import vn.chuongthien.app.ui.ChuongTheme
 import vn.chuongthien.app.ui.ExtEditor
 import vn.chuongthien.app.ui.MarqueeText
-import vn.chuongthien.app.ui.SelectAllField
 
 /** Sửa màn Thêm chuông theo 6 ý anh góp 16/12/2026 (mockup ban-giao/mockup-v1.2/them-chuong.html, anh duyệt 16/12). */
 @RunWith(RobolectricTestRunner::class)
@@ -155,19 +152,7 @@ class ThemChuongTest {
         rule.onAllNodes(isDialog()).assertCountEquals(0)
     }
 
-    /** Ý 5 (mockup H): chạm lần đầu ô Tên hiển thị thì bôi đen cả tên, gõ là thay luôn. */
-    @Test fun nameFieldSelectsAllOnFirstTap() {
-        val long = "Minimal-Short-Instr_Tiếng Việt_English_Group Sitting_GroupSitting_VIA_1985"
-        var name by mutableStateOf(long)
-        rule.setContent { ChuongTheme(1) { SelectAllField(name, { name = it }, "Tên hiển thị") } }
-        val f = rule.onNodeWithTag("name-field")
-        f.performClick()
-        rule.waitForIdle()
-        f.assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(0, long.length)))
-        f.performTextInput("Thiền nhóm 1985")
-        rule.waitForIdle()
-        assertEquals("Thiền nhóm 1985", name)
-    }
+    // Ý 5 (ô Tên hiển thị) chuyển sang TenHienThiTest: ô đổi sang ô gõ chữ của Android sau góp ý thu7, test đọc ô đó trực tiếp.
 
     /** Ý 6 (mockup I): tên loa dài không bị cắt "…", hiện đủ và tự chạy chữ. */
     @Test fun longSpeakerNameIsNotCut() {

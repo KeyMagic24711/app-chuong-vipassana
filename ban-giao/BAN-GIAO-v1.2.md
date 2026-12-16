@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 47)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 48)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -42,15 +42,47 @@
 
 - Bản thử `v1.2-thu7` (pre-release, từ `5d763ed`, file `VipassanaBell-1.2-thu7.apk`, run 49842204313), có đủ 16 mục A1–F3: anh bảo dựng 16/12, dựng xong ngay lần đầu. Latest vẫn là v1.1a.
 
-**Đang chờ anh:** cài và soát thu7 (Bước 4). Bản thử kế tiếp nếu có là `v1.2-thu8`.
+**Đang chờ anh:** anh soát thu7, đã báo lỗi; phát hành v1.2 TẠM DỪNG (anh nói "À khoan nhé").
 
-**Việc tiếp theo, theo thứ tự (kế hoạch anh duyệt 16/12 tối, theo file yêu cầu A–F của anh):**
-1. Bước 1: chốt 14 mục đã có mã (A1–A4, B1, C1–C2, D1, E1–E5, F1): đẩy Lần 46, chờ Kiểm thử chạy hết. Lỗi mạng hoặc lỗi ngẫu nhiên đã biết thì chạy lại job lỗi một lần; lỗi thật thì gom sửa hết, hỏi anh rồi mới đẩy.
-2. Bước 2: F2, F3 lời hướng dẫn, một lần đẩy. **Đã làm ở Lần 47 (chờ Kiểm thử); các file nháp v1.2b dưới đây đã thành bản `-v1.2`.** (1) Anh duyệt bản nháp VI `ban-giao/huong-dan/huong-dan-su-dung-v1.2b.md`, `huong-dan-quan-tri-v1.2b.md`. (2) Dịch EN, anh duyệt. (3) Thay assets VI và EN; sửa số mục `guide = N` của mọi nút ? (sử dụng: cũ 4→3, 5→4, 6→5, 7→6, 8→7, 9→8, 10→9; quản trị: cũ 1, 2, 6→1; 3, 4, 5→2; 7→3; 8→4; 9→5); sửa test đếm mục và tìm kiếm (`GuideTest`, `GuideEnTest`, `HomeModeTest`, `HelpTest`). (4) Tự soát: nút ? nào cũng mở đúng mục cả VI và EN, mọi dòng "Ảnh:" khớp `Guide.IMAGES`/`IMAGES_EN`, thẻ hãng máy đủ. (5) Hỏi anh, đẩy một lần.
-3. Bước 3: báo cáo theo "Danh sách kiểm tra" cuối file yêu cầu: mục nào sửa ở file nào; mục làm khác gợi ý theo mockup đã duyệt: A3 chữ "Bluetooth" bên trái và tên thiết bị bên phải; A4 nút Xóa là hình thùng rác; B1 dòng "Chọn ngày khác của khóa ▾" có dấu ?; F1 xổ tại chỗ và tự cuộn tới.
-4. Bước 4: bản thử `v1.2-thu7` (`phien_ban=1.2-thu7`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử), hỏi anh trước khi dựng; anh cài soát đủ 16 mục.
-5. Bước 5: gom góp ý của anh; đổi bố cục thì vẽ mockup duyệt trước; sửa xong một lần đẩy; dựng thu8 nếu cần.
-6. Bước 6 (Bước 12 cũ), chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
+**Anh ủy quyền 16/12 khuya:** "toàn quyền chấp thuận bất kỳ thao tác gì để ra được kết quả cuối cùng là file APK bản kiểm thử thứ 8", anh không trả lời trong lúc làm. Điều kiện anh đặt: kế hoạch đẩy rõ ràng, ghi đúng kết quả Kiểm thử, lần đẩy mới chỉ khi lần trước đã xong. **Ra xong APK thu8 thì quyền này hết: mọi việc lại hỏi anh như cũ.** Vì vậy mockup và lời hướng dẫn của các góp ý thu7 do AI tự soạn theo đúng ý anh đã nói, anh soát lại trên bản thu8. Lần 48 làm các góp ý dưới đây.
+
+**Góp ý khi soát thu7 (ghi nhận 16/12, chờ anh duyệt mới làm):**
+1. Ô **Tên hiển thị** (hộp Thêm nhạc chuông, Sửa tên nhạc chuông; `SelectAllField` trong `Kit.kt`): tên dài thì kéo con trỏ ra mép không tới được chữ cuối (video của anh). Cách anh chọn: kéo con trỏ ra mép thì ô tự cuộn như app khác; vẫn một dòng, giữ hình dáng, chạm lần đầu chọn hết chữ (anh không muốn ô xuống dòng). Hướng làm: dùng ô gõ chữ có sẵn của Android (EditText). Có bản sửa dở chưa commit trong `Kit.kt`; phải sửa `ThemChuongTest.nameFieldSelectsAllOnFirstTap`. Kéo con trỏ chỉ thử được trên máy thật (thu8).
+2. **Chuông kết hợp, giờ tự điền:** ở Phần 2 trở đi, chọn "Phát lúc…" hay "Kết thúc lúc…" thì app tự điền giờ sớm nhất mà hai phần không chồng nhau (Phát lúc = lúc phần trước xong; Kết thúc lúc = lúc phần trước xong + độ dài phần này; làm tròn lên phút; phần đổi theo ngày lấy bài dài nhất). Người dùng tự chỉnh muộn hơn để thêm khoảng lặng. Chỉnh sớm hơn mức đó thì báo lỗi đỏ, không cho lưu (đã có sẵn); đề xuất thêm "Sớm nhất: H:MM" vào câu báo lỗi. Giờ không tự dời. Cần thêm 1 câu vào hướng dẫn mục 5 bước 3 (VI và EN), đưa anh duyệt trước.
+3. **Ô giờ to ở màn Thêm/Sửa chuông: anh chọn CÁCH A** (16/12). Ô to luôn hiện lúc nhạc bắt đầu kêu: 1 bài "Kết thúc lúc" thì = giờ chuông − độ dài bài (vd 40 phút, kết thúc 14:00 → ô to 13:20); chuông kết hợp phần đầu "Phát lúc" thì = giờ chuông như cũ; phần đầu "Kết thúc lúc" thì = lúc Phần 1 bắt đầu; đổi theo ngày thì theo bài hôm nay. Ô nhỏ cạnh "Kết thúc lúc ▾" vẫn là giờ chuông. Danh sách chuông và màn Hôm nay vẫn hiện giờ chuông (không đổi). Phải sửa câu hướng dẫn mục 5 "Giờ phát" (VI, rồi EN đưa anh duyệt) thành: "Ô giờ bên cạnh chính là giờ chuông. Giờ to phía trên là lúc nhạc bắt đầu kêu: với Phát lúc thì giống ô này, với Kết thúc lúc thì sớm hơn đúng bằng độ dài bài." Không đổi bố cục nên không cần mockup.
+4. **Gõ ô giờ to = dời cả bộ chuông** (anh muốn 16/12; AI khuyên áp dụng từ lần cài đầu, không chỉ khi sửa lại). Gõ ô to: mọi phần dời cùng một khoảng, khoảng lặng giữ nguyên (vd Phần 1 phát lúc 17:50, Phần 2 kết thúc lúc 18:00; gõ ô to 18:50 → 18:50 và 19:00; 1 bài 40 phút kết thúc 14:00, ô to 13:20, gõ 13:00 → ô nhỏ 13:40). Gõ ô nhỏ hay ô giờ từng phần: chỉ sửa riêng phần đó. Dời làm một phần qua 0 giờ đêm thì báo lỗi đỏ, không cho lưu. Thêm vào hướng dẫn mục 5 câu "Gõ giờ to để dời cả bộ; khoảng cách giữa các phần giữ nguyên" (VI, EN, anh duyệt).
+   **Kèm dòng ghi chú luôn hiện** ngay dưới ô giờ to khi đang mở Cài đặt mở rộng: chữ thật, ngắn, không giấu sau biểu tượng (anh dặn). Lời đề xuất: "Gõ giờ này để dời cả bộ chuông". Thêm dòng = đổi bố cục, nên **phải vẽ mockup cho anh duyệt trước**.
+5. Cũng ở Bước 5: xem lỗi hiếm IndexOutOfBounds ở danh sách màn Hôm nay (từng gặp ở `GuideShotsTest.today`).
+
+**Kế hoạch bản thu8 (AI lập 16/12 khuya, CHỜ ANH DUYỆT; các bước 1–5 của kế hoạch cũ đã xong: Lần 46, 47 xanh, đã báo cáo, đã dựng thu7).** Số "Góp ý" là danh sách góp ý ở trên. Mỗi bước có điều kiện "xong khi"; AI đánh dấu [x] ngay khi xong để AI sau biết đang ở đâu.
+
+Giai đoạn A, duyệt trước (chưa đụng mã):
+- [x] A1. (Anh ủy quyền, AI tự vẽ: `ban-giao/mockup-v1.2/gio-bat-dau-thu8.html`.) Mockup dòng ghi chú dưới ô giờ to (Góp ý 4): thêm vào `ban-giao/mockup-v1.2/index.html` 2 khung: chuông kết hợp, và 1 bài "Kết thúc lúc" (ô to 13:20, ô nhỏ 14:00). Xong khi: anh duyệt.
+- [x] A2. (Anh ủy quyền, AI tự soạn, xem Lần 48.) Lời hướng dẫn mục 5 (Góp ý 2, 3, 4): sửa câu "Giờ phát", thêm câu dời cả bộ, thêm câu giờ tự điền ở bước 3. VI trước, rồi EN. Xong khi: anh duyệt cả hai.
+- [x] A3. Anh nói "duyệt làm mã".
+
+Giai đoạn B, làm mã trên máy, theo thứ tự này (phần lõi trước, giao diện sau; mỗi bước commit riêng trên máy, chưa đẩy):
+- [x] B1. Phần tính giờ dùng chung trong `data/Ext.kt` (không giao diện): giờ bắt đầu thật của chuông; giờ sớm nhất của một phần; dời cả bộ một khoảng; báo lỗi khi qua 0 giờ. Test JVM thuần (nhanh, dễ soát). Làm trước vì Góp ý 2, 3, 4 đều dùng.
+- [x] B2. Góp ý 3, ô to hiện giờ bắt đầu (`EditBellScreen.kt`) + test.
+- [x] B3. Góp ý 4, gõ ô to dời cả bộ + dòng ghi chú theo mockup + lỗi qua 0 giờ + test. Sau B2 vì dùng con số B2 hiện ra.
+- [x] B4. Góp ý 2, giờ tự điền + câu lỗi có "Sớm nhất: H:MM" + test.
+- [x] B5. Góp ý 1, ô Tên hiển thị (bản sửa dở trong `Kit.kt`) + viết lại `ThemChuongTest.nameFieldSelectsAllOnFirstTap` cho ô mới (vẫn kiểm đúng việc chạm lần đầu chọn hết chữ; không xóa, không bỏ qua test). Làm riêng vì không dính phần giờ.
+- [x] B6. (Đã xem `TodayScreen.kt`: danh sách có khóa riêng từng mục, không thấy chỗ đọc sai chỉ số; lỗi chỉ gặp trong Robolectric, có thể là lỗi của Compose. Ghi lại, chưa sửa.) Góp ý 5, lỗi hiếm ở danh sách màn Hôm nay: tìm nguyên nhân tối đa một buổi; thấy thì sửa + test, không thấy thì ghi lại, không chặn bản thu8.
+- [x] B7. Chép lời hướng dẫn đã duyệt vào assets (VI, EN); chữ mới có đủ tiếng Anh trong strings.
+- [x] B8. Tự soát: đọc lại toàn bộ thay đổi; đủ import (bài học Lần 43); không đổi cấu trúc dữ liệu (nếu buộc phải đổi thì phải có migration Room); mọi nút ? vẫn đúng mục; ghi "Lần 48" và "Đang ở đâu".
+
+Giai đoạn C, đẩy và kiểm:
+- [ ] C1. Hỏi anh, đẩy MỘT lần (Lần 48). Chờ Kiểm thử chạy hết cả 2 job, báo anh. Lỗi mạng hay lỗi ngẫu nhiên đã biết thì chạy lại job lỗi một lần; lỗi thật thì gom sửa hết, hỏi anh, đẩy một lần nữa.
+- [ ] C2. Hỏi anh, dựng `v1.2-thu8` (`phien_ban=1.2-thu8`, `ban_thu=true`).
+- [ ] C3. Anh soát trên máy thật: kéo con trỏ ô Tên tới chữ cuối; 1 bài 40 phút kết thúc 14:00 thì ô to 13:20; gõ ô to thì cả bộ dời; dòng ghi chú luôn hiện; giờ tự điền phần 2; chỉnh sớm quá thì báo lỗi, không lưu được; dời qua 0 giờ thì báo lỗi.
+
+Giai đoạn D, phát hành (chỉ khi anh nói soát xong và đồng ý):
+- [ ] D1. Thêm vào ghi chú phát hành đã duyệt một dòng cho các ý mới; anh duyệt lại. Dựng `phien_ban=1.2`, `ban_thu=false`; xem v1.2 là Latest và có APK.
+
+Giữ việc khi hết token giữa chừng:
+- Kế hoạch và danh sách [ ] nằm ở file này; AI đánh dấu ngay sau mỗi bước.
+- Mỗi bước B commit riêng trên máy (commit không phải đẩy). Nhưng máy làm việc của AI bị thu hồi khi bỏ lâu, nên commit trên máy có thể mất. **Đề xuất (chờ anh cho phép):** khi sắp hết phiên, đẩy lên một nhánh dự phòng riêng `ban-1.2-dang-lam`, commit có `[skip ci]` để không chạy Kiểm thử. Nhánh `ban-1.2` không đổi. AI sau lấy nhánh đó làm tiếp.
+- AI sau: đọc "Đang ở đâu", danh sách Góp ý và kế hoạch này; `git log` nhánh dự phòng nếu có; làm tiếp từ ô [ ] đầu tiên.
 
 **Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
 
@@ -536,3 +568,13 @@ Lần chạy `0b8a88c`: máy ảo xanh; unit test 357 test, lỗi 5:
 - Lời: `ban-giao/huong-dan/huong-dan-su-dung-v1.2.md`, `-en.md`, `huong-dan-quan-tri-v1.2.md`, `-en.md` thay bằng bản anh duyệt 16/12 (bản nháp v1.2b đã gộp vào, xóa file nháp); chép y nguyên vào `app/src/main/assets/`. Hướng dẫn sử dụng 9 mục (gộp Chương trình nhiều ngày vào mục 3 Chương trình chuông); Hướng dẫn quản trị 5 mục (1 Màn hình chính gồm Cài, Thôi dùng, Màn hình chính hay Ghim; 2 Vào Quản trị và mật khẩu; 3 Các công tắc ở menu; 4 Kênh phát và loa Bluetooth; 5 Các bản tự sao lưu). Thẻ hãng máy giữ nguyên, chỉ sửa câu chỉ sang Ghim màn hình. Dòng ảnh giữ nguyên. Bản tiếng Anh gọi chương trình mặc định là "Between courses" (đúng tên app hiện khi để tiếng Anh).
 - Số mục của nút ? (`guide = N`): `AdminScreen.kt` Mật khẩu và Việc cần mật khẩu 4, 5→2, công tắc menu 7→3, kênh phát và lặng Bluetooth 8→4; `ProgramScreens.kt` Đánh số ngày tự động 4→3; `ScheduleScreens.kt` Lịch khóa thiền và Chọn ngày khác của khóa 5→4; `SettingsScreens.kt` Ghim màn hình 9→8, Tự sao lưu mỗi ngày 8→7.
 - Test: `GuideTest` (9 mục, tìm "bo ghim" ra mục 8, link Ghim mục 8; test mới `everyHelpLinkPointsToTheRightSection` đọc mã, mọi `guide = N` phải trỏ đúng tên mục), `HomeModeTest` (5 mục quản trị), `GuideEnTest` (tên mục 1 quản trị "Home screen").
+
+## Lần 48, 16/12/2026: góp ý của anh khi soát thu7 (anh ủy quyền làm đến bản thu8)
+
+- **Ô giờ to là lúc nhạc bắt đầu kêu (cách A anh chọn):** `EditBellScreen.kt`. 1 bài "Kết thúc lúc" 14:00 dài 40 phút thì ô to 13:20, ô nhỏ vẫn 14:00. Chuông kết hợp phần đầu "Phát lúc" thì ô to là giờ chuông như cũ.
+- **Gõ ô to thì dời cả bộ chuông:** giờ chuông và giờ riêng của các phần sau dời cùng một khoảng, khoảng lặng giữ nguyên (`Timeline.shift` trong `Ext.kt`). Dời qua 0 giờ đêm thì báo đỏ dưới ô to "Dời tới HH:MM thì chuông qua 0 giờ đêm. Chọn giờ khác." và giữ giờ cũ (`TimeField` thêm tham số `reject`). Dòng ghi chú "Gõ giờ này để dời cả bộ chuông" luôn hiện dưới ô to khi mở Cài đặt mở rộng (mockup `ban-giao/mockup-v1.2/gio-bat-dau-thu8.html`).
+- **Giờ tự điền ở chuông kết hợp:** chọn "Phát lúc…"/"Kết thúc lúc…" ở Phần 2 trở đi thì điền giờ sớm nhất không chồng phần trước (`Timeline.earliestSec`, làm tròn lên phút, phần đổi theo ngày lấy bài dài nhất). Câu báo chồng giờ có thêm "Sớm nhất: H:MM."
+- **Ô Tên hiển thị** (hộp Thêm/Sửa nhạc chuông, `SelectAllField` trong `Kit.kt`): dùng ô gõ chữ có sẵn của Android (EditText), một dòng, cuộn ngang, chạm lần đầu chọn hết chữ; kéo con trỏ ra mép thì ô tự cuộn tới chữ cuối. Kéo con trỏ chỉ thử được trên máy thật.
+- **Lời hướng dẫn mục 5** (VI và EN, `ban-giao/huong-dan/huong-dan-su-dung-v1.2*.md`, chép y nguyên vào assets): câu "Giờ phát" viết lại (giờ to là lúc nhạc bắt đầu kêu, gõ giờ to để dời cả bộ); bước 3 Kết hợp thêm câu giờ tự điền và báo đỏ khi gõ sớm hơn.
+- **Test mới:** `GioBatDauTest` (giờ sớm nhất, dời cả bộ giữ khoảng lặng, qua 0 giờ đêm không dời, ô to 13:20 rồi gõ 13:00 thì ô nhỏ 13:40, chuông kết hợp dời cả Phần 2, báo đỏ qua 0 giờ, dòng ghi chú chỉ hiện khi mở Cài đặt mở rộng, câu "Sớm nhất", chọn Phát lúc…/Kết thúc lúc… tự điền 19:21/19:22). `TenHienThiTest` (chạm lần đầu chọn hết chữ, gõ là thay; ô một dòng, cuộn ngang). Test `nameFieldSelectsAllOnFirstTap` chuyển từ `ThemChuongTest` sang `TenHienThiTest`, vẫn kiểm đúng việc cũ (không xóa).
+- **Không đổi:** cấu trúc dữ liệu (không cần migration), danh sách chuông và màn Hôm nay vẫn hiện giờ chuông.

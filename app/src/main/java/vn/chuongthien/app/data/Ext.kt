@@ -183,6 +183,49 @@ object Timeline {
         return Result(segs, overlap)
     }
 
+    /** Tổng độ dài phần [p] (mili giây); phần đổi theo ngày: [conservative] lấy mục dài nhất, không thì mục của hôm [day]. */
+    fun partMs(p: Part, durMs: (Long) -> Long, day: Long, conservative: Boolean = true): Long {
+        if (p.items.isEmpty()) return 0L
+        val ids = if (conservative && p.rotate) p.items.maxByOrNull { item -> item.sumOf { durMs(it) } }!! else p.items[p.itemOn(day)]
+        return ids.sumOf { durMs(it) }
+    }
+
+    /**
+     * Giờ sớm nhất (giây trong ngày, làm tròn lên phút) cho phần [pi] (từ phần thứ hai) với kiểu [timing] (START hoặc END)
+     * để không chồng phần trước, ngày nào cũng vậy (phần đổi theo ngày lấy mục dài nhất). Góp ý anh khi soát thu7:
+     * chọn "Phát lúc…"/"Kết thúc lúc…" thì app tự điền giờ này; người dùng chỉnh muộn hơn để thêm khoảng lặng.
+     */
+    fun earliestSec(bell: Bell, ext: Ext, durMs: (Long) -> Long, day: Long, pi: Int, timing: Int): Int {
+        if (pi <= 0 || pi >= ext.parts.size) return 0
+        val prev = of(bell, Ext(ext.mode, ext.parts.take(pi)), durMs, day, conservative = true)
+        val need = prev.endMs + if (timing == Part.END) partMs(ext.parts[pi], durMs, day) else 0L
+        return ((need + 59_999) / 60_000 * 60).coerceIn(0, 86_340).toInt()
+    }
+
+    /** Kết quả dời cả bộ chuông: giờ chuông mới và cài đặt mở rộng mới. */
+    data class Shifted(val hour: Int, val minute: Int, val ext: Ext?)
+
+    /**
+     * Dời cả bộ chuông [deltaMin] phút (gõ ô giờ to ở màn sửa chuông, góp ý anh khi soát thu7): giờ chuông và giờ riêng
+     * của các phần sau cùng dời một khoảng, khoảng lặng giữa các phần giữ nguyên; phần "Nối tiếp" tự theo.
+     * Trả null nếu dời làm một giờ nào qua 0 giờ đêm (trước 00:00 hay từ 24:00 trở đi): không dời.
+     */
+    fun shift(bell: Bell, ext: Ext?, durMs: (Long) -> Long, day: Long, deltaMin: Int): Shifted? {
+        val at = bell.hour * 60 + bell.minute + deltaMin
+        if (at !in 0 until 24 * 60) return null
+        val first = ext?.parts?.firstOrNull()
+        if (first != null && first.timing == Part.END && at * 60_000L - partMs(first, durMs, day) < 0) return null
+        val parts = ext?.parts?.mapIndexed { pi, p ->
+            if (pi == 0 || p.timing == Part.AFTER) p
+            else {
+                val sec = p.sec + deltaMin * 60
+                if (sec !in 0 until 86_400) return null
+                p.copy(sec = sec)
+            }
+        }
+        return Shifted(at / 60, at % 60, ext?.copy(parts = parts!!))
+    }
+
     fun clock(ms: Long, seconds: Boolean = true): String {
         val s = Math.floorMod(ms / 1000, 86400L)
         return if (seconds) "%02d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60)

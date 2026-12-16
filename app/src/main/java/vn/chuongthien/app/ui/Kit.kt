@@ -22,15 +22,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.chuongthien.app.tr
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.util.TypedValue
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.viewinterop.AndroidView
 
 /* Bộ thành phần giao diện dùng chung, theo mockup đã duyệt: thẻ bo tròn 14, nút viên thuốc, hộp thoại bo 24. */
 
@@ -387,30 +393,61 @@ fun MarqueeText(text: String, color: Color, size: Double, modifier: Modifier = M
 
 /**
  * Ô chữ một dòng (Tên hiển thị của nhạc chuông, ý 5 anh góp 16/12, mockup H): chạm lần đầu thì bôi đen cả chữ,
- * gõ là thay luôn; chạm thêm để đặt con trỏ, ô tự cuộn theo con trỏ tới cuối tên. Không có nút xóa.
+ * gõ là thay luôn. Không có nút xóa.
+ *
+ * Anh báo khi soát thu7 (video 16/12): ô gõ chữ của Compose chỉ tự cuộn khi gõ, kéo con trỏ thì không cuộn quá mép ô,
+ * nên tên dài không kéo tới được chữ cuối. Ô này dùng ô gõ chữ có sẵn của Android (EditText) như các app khác:
+ * kéo con trỏ ra sát mép thì ô tự cuộn tới cuối tên. Khung viền và chữ nhãn vẽ giống ô OutlinedTextField cũ.
  */
 @Composable
 fun SelectAllField(text: String, onText: (String) -> Unit, label: String, modifier: Modifier = Modifier, tag: String = "name-field") {
-    var value by remember { mutableStateOf(TextFieldValue(text)) }
-    var selectAll by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
-    LaunchedEffect(text) { if (text != value.text) value = TextFieldValue(text, TextRange(text.length)) }
-    OutlinedTextField(
-        value = value,
-        onValueChange = { v ->
-            // Lần chạm đầu đặt con trỏ: giữ cả chữ đang bôi đen.
-            value = if (selectAll && v.text == value.text) { selectAll = false; value.copy(selection = TextRange(0, v.text.length)) }
-            else { if (v.text != value.text) selectAll = false; v }
-            if (v.text != text) onText(v.text)
-        },
-        label = { Text(label) }, singleLine = true,
-        modifier = modifier.fillMaxWidth().testTag(tag).onFocusChanged { f ->
-            if (f.isFocused && !focused) {
-                selectAll = true
-                value = value.copy(selection = TextRange(0, value.text.length))
-            }
-            focused = f.isFocused
-        },
-    )
+    val latest by rememberUpdatedState(onText)
+    val ink = pal.ink.toArgb()
+    val accent = MaterialTheme.colorScheme.primary
+    val px = with(LocalDensity.current) { 16.sp.toPx() }
+    val viewTag = tag
+    val initial = text
+    Box(modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Box(
+            Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                .border(if (focused) 2.dp else 1.dp, if (focused) accent else MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            AndroidView(
+                factory = { c ->
+                    EditText(c).apply {
+                        // Thẻ để test tìm ô (ô gõ chữ của Android không nằm trong cây ngữ nghĩa của Compose).
+                        this.tag = viewTag
+                        setSingleLine(true)
+                        setSelectAllOnFocus(true)
+                        background = null
+                        setPadding(0, 0, 0, 0)
+                        imeOptions = EditorInfo.IME_ACTION_DONE
+                        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                        setText(initial)
+                        addTextChangedListener(object : TextWatcher {
+                            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                            override fun afterTextChanged(s: Editable?) { latest(s?.toString().orEmpty()) }
+                        })
+                        setOnFocusChangeListener { _, f -> focused = f }
+                    }
+                },
+                update = { v ->
+                    if (v.text.toString() != text) { v.setText(text); v.setSelection(text.length) }
+                    v.setTextColor(ink)
+                    v.setTextSize(TypedValue.COMPLEX_UNIT_PX, px)
+                    v.contentDescription = label
+                },
+                modifier = Modifier.fillMaxWidth().testTag(tag),
+            )
+        }
+        Text(
+            label, Modifier.offset(x = 12.dp, y = (-8).dp).background(pal.surface).padding(horizontal = 4.dp),
+            color = if (focused) accent else pal.ink2, fontSize = 12.sp,
+        )
+    }
 }
 

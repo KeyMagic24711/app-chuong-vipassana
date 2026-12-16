@@ -138,7 +138,7 @@ Mở: ở màn **Thêm chuông** hoặc **Sửa chuông**, bấm **Mở ▾** �
 
 **Kiểu nhạc chuông:** **1 bài**, **Nhạc chuông đổi theo ngày** hoặc **Kết hợp nhạc chuông**.
 
-**Giờ phát:** ô chọn **Phát lúc ▾** (nhạc bắt đầu đúng giờ chuông) hoặc **Kết thúc lúc ▾** (nhạc xong đúng giờ chuông, app tự tính giờ bắt đầu). Ô giờ bên cạnh chính là giờ chuông: bấm vào gõ số, giờ to phía trên đổi theo.
+**Giờ phát:** ô chọn **Phát lúc ▾** (nhạc bắt đầu đúng giờ chuông) hoặc **Kết thúc lúc ▾** (nhạc xong đúng giờ chuông, app tự tính giờ bắt đầu). Ô giờ bên cạnh chính là giờ chuông: bấm vào gõ số. Giờ to phía trên là lúc nhạc bắt đầu kêu: với Phát lúc thì giống ô này, với Kết thúc lúc thì sớm hơn đúng bằng độ dài bài. Gõ giờ to để dời cả bộ; khoảng cách giữa các phần giữ nguyên.
 
 ### Nhạc chuông đổi theo ngày
 
@@ -148,7 +148,7 @@ Chọn bài cho Ngày 1, Ngày 2… Sau 0 giờ app chuyển sang bài kế ti�
 
 1. Chọn **Kết hợp nhạc chuông**.
 2. Chọn bài cho Phần 1. Bấm **+ Thêm phần** để thêm Phần 2, Phần 3…
-3. Ở mỗi phần sau, chọn **Nối ngay sau phần trước**, **Phát lúc…** hoặc **Kết thúc lúc…**. Chọn giờ thì ô giờ mở ra: gõ số (1945 là 19:45), bấm **Xong**.
+3. Ở mỗi phần sau, chọn **Nối ngay sau phần trước**, **Phát lúc…** hoặc **Kết thúc lúc…**. Chọn giờ thì app tự điền giờ sớm nhất không chồng phần trước và ô giờ mở ra. Muốn thêm khoảng lặng thì gõ giờ muộn hơn (1945 là 19:45), bấm **Xong**. Gõ sớm hơn giờ đó thì app báo đỏ, không lưu được.
 4. Soát giờ từng phần ở khung **Hôm nay sẽ phát**, bấm **Lưu**.
 
 *Ví dụ chuông thiền chung 18:00: Phần 1 là 9 tiếng chuông, phát lúc 17:50. Phần 2 là bài tụng, kết thúc lúc 18:00. Giữa hai phần app im lặng chờ.*
