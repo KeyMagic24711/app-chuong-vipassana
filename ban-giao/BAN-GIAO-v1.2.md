@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 45)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 46)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -36,19 +36,21 @@
 - Bản thử `v1.2-thu6` (pre-release, từ `d28cef9`, file `VipassanaBell-1.2-thu6.apk`), có Lần 39 đến 41: anh bảo dựng 16/12. Lần dựng đầu lỗi vì Maven báo 429 (quá tải), chạy lại thì xong. Latest vẫn là v1.1a.
 
 - Lần 42 (chỉ tài liệu) Kiểm thử lỗi `PreviewTest.previewOpensRingScreenAndLeavesNoTrace`, em báo sót. Nguyên nhân thật (Lần 44): test đọc hẹn giờ bằng `nextScheduledAlarm` của Robolectric, hàm này lấy hẹn giờ ra khỏi danh sách nên lần đọc sau thấy hẹn khác; chỉ qua khi app kịp hẹn lại. Đã đổi sang `peekNextScheduledAlarm()` (chỉ xem). Không phải lỗi của app.
-- Lần 43: anh gửi file yêu cầu sửa giao diện (mục A đến F). Mockup `ban-giao/mockup-v1.2/sua-16-12.html` (tạo bằng `gen-sua-16-12.py`), anh sửa 2 lần rồi duyệt 16/12 "Duyệt làm mã". Đã làm mã A1–A4, B1, C1–C2, D1, E1–E5, F1; test `SuaGiaoDienTest`. Kiểm thử Lần 43 (`45e5a1a`) không dịch được `SuaGiaoDienTest` (thiếu import `height`, thiếu tham số `Program`), sửa ở Lần 45. F2 (gộp mục) và F3 (viết lại lời hướng dẫn) chưa làm: phải soạn lời mới đưa anh duyệt chữ trước (lời hướng dẫn đã duyệt dùng nguyên văn).
+- Lần 43: anh gửi file yêu cầu sửa giao diện (mục A đến F). Mockup `ban-giao/mockup-v1.2/sua-16-12.html` (tạo bằng `gen-sua-16-12.py`), anh sửa 2 lần rồi duyệt 16/12 "Duyệt làm mã". Đã làm mã A1–A4, B1, C1–C2, D1, E1–E5, F1; test `SuaGiaoDienTest`. Kiểm thử Lần 43 (`45e5a1a`) không dịch được `SuaGiaoDienTest` (thiếu import `height`, thiếu tham số `Program`), sửa ở Lần 45. Em đẩy liên tiếp 4 lần (Lần 43, 44, 45 và một lần chỉ ghi bàn giao) khi lần trước chưa chạy xong, nên 3 lần chạy bị hủy; anh nhắc. Lần chạy đủ (`0b8a88c`): máy ảo xanh, unit test 357 test lỗi 5, sửa hết ở Lần 46. F2 (gộp mục) và F3 (viết lại lời hướng dẫn) chưa làm: phải soạn lời mới đưa anh duyệt chữ trước (lời hướng dẫn đã duyệt dùng nguyên văn).
 
 **Đang chờ anh:** soát thu6; duyệt bản nháp lời hướng dẫn viết lại (F2, F3): `ban-giao/huong-dan/huong-dan-su-dung-v1.2b.md` và `huong-dan-quan-tri-v1.2b.md`, đã gửi anh 16/12.
 
-**Việc tiếp theo, theo thứ tự:**
-1. Soạn lời hướng dẫn mới (F2 gộp mục: Hướng dẫn sử dụng 9 mục, gộp Chương trình nhiều ngày vào Chương trình chuông; Hướng dẫn quản trị 5 mục: Màn hình chính, Vào Quản trị và mật khẩu, Các công tắc ở menu, Kênh phát và loa Bluetooth, Các bản tự sao lưu. F3 câu ngắn, đi thẳng vào việc), tiếng Việt cho anh duyệt, rồi dịch tiếng Anh; sửa số mục trong các nút ? (`guide = N`).
-1b. Bản thử tiếp theo (nếu có) là `v1.2-thu7` (`phien_ban=1.2-thu7`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
-3. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
-4. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
+**Việc tiếp theo, theo thứ tự (kế hoạch anh duyệt 16/12 tối, theo file yêu cầu A–F của anh):**
+1. Bước 1: chốt 14 mục đã có mã (A1–A4, B1, C1–C2, D1, E1–E5, F1): đẩy Lần 46, chờ Kiểm thử chạy hết. Lỗi mạng hoặc lỗi ngẫu nhiên đã biết thì chạy lại job lỗi một lần; lỗi thật thì gom sửa hết, hỏi anh rồi mới đẩy.
+2. Bước 2: F2, F3 lời hướng dẫn, một lần đẩy. (1) Anh duyệt bản nháp VI `ban-giao/huong-dan/huong-dan-su-dung-v1.2b.md`, `huong-dan-quan-tri-v1.2b.md`. (2) Dịch EN, anh duyệt. (3) Thay assets VI và EN; sửa số mục `guide = N` của mọi nút ? (sử dụng: cũ 4→3, 5→4, 6→5, 7→6, 8→7, 9→8, 10→9; quản trị: cũ 1, 2, 6→1; 3, 4, 5→2; 7→3; 8→4; 9→5); sửa test đếm mục và tìm kiếm (`GuideTest`, `GuideEnTest`, `HomeModeTest`, `HelpTest`). (4) Tự soát: nút ? nào cũng mở đúng mục cả VI và EN, mọi dòng "Ảnh:" khớp `Guide.IMAGES`/`IMAGES_EN`, thẻ hãng máy đủ. (5) Hỏi anh, đẩy một lần.
+3. Bước 3: báo cáo theo "Danh sách kiểm tra" cuối file yêu cầu: mục nào sửa ở file nào; mục làm khác gợi ý theo mockup đã duyệt: A3 chữ "Bluetooth" bên trái và tên thiết bị bên phải; A4 nút Xóa là hình thùng rác; B1 dòng "Chọn ngày khác của khóa ▾" có dấu ?; F1 xổ tại chỗ và tự cuộn tới.
+4. Bước 4: bản thử `v1.2-thu7` (`phien_ban=1.2-thu7`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử), hỏi anh trước khi dựng; anh cài soát đủ 16 mục.
+5. Bước 5: gom góp ý của anh; đổi bố cục thì vẽ mockup duyệt trước; sửa xong một lần đẩy; dựng thu8 nếu cần.
+6. Bước 6 (Bước 12 cũ), chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
 
 **Tài liệu tham khảo cho Bước 9, 10:** `ban-giao/huong-dan/dan-trang-chi-chu-v1.2.txt` (cây giao diện chỉ chữ của mọi màn, có mã HN-, CD-, PG-…) và `thong-bao-va-ghi-chu-v1.2.txt` (chỉ thông báo và chữ giải thích). Đây là bản trích từ mã ở commit `b7f4990` để anh soát chữ, không phải bản chuẩn: mã vẫn là chuẩn.
 
-**Quy tắc đẩy (anh dặn 16/12):** lần đẩy chính (việc mới, thay đổi lớn) thì hỏi anh trước. Lần đẩy phụ để sửa lỗi nhỏ (vd test lỗi sau lần đẩy chính) thì tự đẩy, không cần xin phép. Nên gom việc thành một lần đẩy rồi để Kiểm thử chạy cả bộ. **Anh dặn thêm 16/12 tối:** từ giờ các lần đẩy đều được duyệt, không cần hỏi lại, cho tới khi anh có yêu cầu khác. AI phải theo dõi kết quả Kiểm thử của MỌI lần đẩy (kể cả lần bị hủy vì có lần đẩy sau: xem log xem đã lộ lỗi gì chưa), không được bỏ sót lần nào; lỗi thì báo anh ngay và sửa.
+**Quy tắc đẩy (anh dặn 16/12):** lần đẩy chính (việc mới, thay đổi lớn) thì hỏi anh trước. Lần đẩy phụ để sửa lỗi nhỏ (vd test lỗi sau lần đẩy chính) thì tự đẩy, không cần xin phép. Nên gom việc thành một lần đẩy rồi để Kiểm thử chạy cả bộ. **Anh dặn thêm 16/12 tối:** (anh cho tự đẩy rồi lại dừng: "hoãn không chạy tự động nữa", nên lần đẩy nào cũng HỎI ANH TRƯỚC.) Gom mọi lỗi đã thấy, sửa xong mới đẩy một lần; chờ Kiểm thử chạy hết rồi mới đẩy tiếp; không đẩy riêng phần ghi bàn giao. AI phải theo dõi kết quả Kiểm thử của MỌI lần đẩy (kể cả lần bị hủy vì có lần đẩy sau: xem log xem đã lộ lỗi gì chưa), không được bỏ sót lần nào; lỗi thì báo anh ngay và sửa.
 
 **Ghi chú kỹ thuật cho AI sau:**
 - Máy làm việc của AI thường không có Android SDK: chỉ kiểm tra được bằng workflow "Kiểm thử" (tự chạy khi đẩy lên nhánh khác `main`).
@@ -516,3 +518,11 @@ Lần 43 còn có 2 file bản nháp hướng dẫn (`ban-giao/huong-dan/huong-d
 
 **Sửa:** thêm `import androidx.compose.ui.unit.height` (đo chiều cao dòng Xem trước) và truyền đủ `isCourse`, `dayCount` khi tạo `Program` trong test.
 **Không đổi:** mã app.
+
+## Lần 46, 16/12/2026: sửa 5 test lỗi ở lần chạy đủ của Lần 45 (gom một lần đẩy, anh dặn)
+
+Lần chạy `0b8a88c`: máy ảo xanh; unit test 357 test, lỗi 5:
+- `GuideTest.tocOpensSectionAndSearchFilters`, `SuaGiaoDienTest.guideTopicsFoldInPlace`: trang hướng dẫn giờ là một danh sách cuộn (F1), chủ đề ở xa chưa được vẽ nên `performScrollTo` không tìm thấy "Ghim màn hình". Sửa test: cuộn danh sách tới chủ đề (`performScrollToNode`), cuộn về đầu trước khi gõ ô tìm.
+- `SuaGiaoDienTest.textSizeAppliesOnlyAfterApply`: hộp Cỡ chữ cao hơn màn hình Robolectric nên dòng Xem trước bị cắt, đo khung không thấy to lên. Sửa app (`SettingsScreens.kt`, `TextSizeDialog`): nội dung hộp cuộn được, máy nhỏ hay chữ to vẫn thấy dòng Xem trước. Sửa test: đo cỡ chữ của dòng Xem trước thay vì đo khung, cuộn tới ô trước khi bấm.
+- `SuaGiaoDienTest.oneDayProgramAlwaysHasBothButtons`: test đổi sang chương trình 1 rồi chờ chữ "Thêm ngày", mà chữ đó còn của màn cũ nên chờ xong ngay, rồi màn đổi làm mất nút. Sửa test: tự tạo chương trình 10 chuông, chờ đúng chuông của nó hiện, cuộn danh sách xuống cuối rồi kiểm tra hai nút; xóa dữ liệu test khi xong.
+- `HistoryLangTest.oldRowsFollowTheAppLanguage`: hết 5 giây chờ màn Lịch sử (gặp 2 lần 16/12). Chờ 15 giây như các test khác.
