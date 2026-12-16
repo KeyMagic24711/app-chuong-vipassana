@@ -122,7 +122,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
             SettingRow(Ico.Pin, tr("Ghim màn hình", "Screen pinning"),
                 if (remember(resume) { pinningOn(ctx) }) tr("Đã bật", "On") else tr("Chưa bật", "Off"), { open(Sub.Pin) }, help = tr(
                     "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.\n- Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).\n- Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.\nBỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim.",
-                    "Screen pinning keeps Vipassana Bell on the screen, so others cannot switch to another app.\n- Turn on screen pinning in the phone settings (the button on the next screen opens it).\n- Open Vipassana Bell, go to recent apps, hold the app icon and choose Pin.\nTo unpin: hold Back (on phones with 3 buttons, hold Back and Recents together), then enter the phone's lock code. The phone also shows how to unpin when you pin."), guide = 9)
+                    "Screen pinning keeps Vipassana Bell on the screen, so others cannot switch to another app.\n- Turn on screen pinning in the phone settings (the button on the next screen opens it).\n- Open Vipassana Bell, go to recent apps, hold the app icon and choose Pin.\nTo unpin: hold Back (on phones with 3 buttons, hold Back and Recents together), then enter the phone's lock code. The phone also shows how to unpin when you pin."), guide = 8)
         }
         // Mockup M2: nhóm Trợ giúp luôn có Hướng dẫn sử dụng, dù công tắc ở Quản trị tắt.
         SettingGroup(tr("Trợ giúp", "Help")) {
@@ -301,7 +301,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
                 help = tr(
                     "Bật thì 0 giờ mỗi ngày app kiểm tra dữ liệu. Có thay đổi mới lưu một bản vào thư mục đã chọn, không đổi thì không lưu.\nKhông giới hạn số bản. Xóa bớt bản cũ trong Quản trị › Sao lưu. File sao lưu không chứa mật khẩu.",
                     "When on, the app checks the data at midnight every day. It saves a copy to the chosen folder only if something changed.\nThere is no limit on copies. Delete old ones in Admin › Backup. Backups do not contain the password."),
-                guide = 8,
+                guide = 7,
                 trailing = {
                     AppSwitch(auto, {
                         if (it && prefs.backupTreeUri.isEmpty()) pickFolder.launch(null) else { auto = it; prefs.autoBackup = it }
@@ -429,7 +429,7 @@ fun PinScreen(onBack: () -> Unit) {
     val resume = rememberResumeTick()
     val on = remember(resume) { pinningOn(ctx) }
     PageScaffold(tr("Giữ app trên màn hình", "Keep the app on screen"), onBack) {
-        // Bước 10: đang dùng làm màn hình chính thì Ghim màn hình tắt (Hướng dẫn quản trị mục 1, 6).
+        // Bước 10: đang dùng làm màn hình chính thì Ghim màn hình tắt (Hướng dẫn quản trị mục 1).
         LaunchedEffect(resume) { HomeMode.refresh(ctx) }
         if (HomeMode.on.value) InfoCard(tr("Đang dùng làm màn hình chính nên Ghim màn hình tắt.", "Used as the home screen, so screen pinning is off."), icon = Ico.Home)
         Muted(tr("Dùng khi để điện thoại ở hội trường: ghim app lên màn hình để không ai mở app khác hay vô tình tắt chuông. Chuông vẫn kêu bình thường.",

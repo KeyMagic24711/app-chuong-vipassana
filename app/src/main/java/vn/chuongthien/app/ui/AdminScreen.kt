@@ -85,7 +85,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
             "Entry: tap the version line at the bottom of Settings 10 times."), icon = Ico.Info,
             button = onGuide?.let { tr("Hướng dẫn quản trị", "Admin guide") }, onClick = { onGuide?.invoke(0) })
 
-        AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), guide = 4, help = tr(
+        AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), guide = 2, help = tr(
             "Đây là mật khẩu đang dùng.\nMuốn đổi, sửa trực tiếp tại ô này (ít nhất 4 ký tự) và bấm Lưu.",
             "This is the password in use.\nTo change it, edit it right in this field (at least 4 characters) and tap Save.")) {
             OutlinedTextField(
@@ -114,24 +114,24 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
                 tr("Bật Mật khẩu", "Turn on password"),
                 help = tr("Khi bật, các thao tác trong danh sách dưới đây cần mật khẩu để thực hiện.",
                     "When on, the actions in the list below need the password."),
-                checked = ask, guide = 4, onChange = { ask = it; prefs.askPassword = it },
+                checked = ask, guide = 2, onChange = { ask = it; prefs.askPassword = it },
             )
             SwitchLine(
                 tr("Nhớ mật khẩu 10 phút", "Remember password for 10 minutes"),
                 sub = tr("Tắt: lần nào cũng hỏi mật khẩu", "Off: the password is asked every time"),
                 help = rememberHelp(),
-                checked = rememberPw, enabled = ask, guide = 4,
+                checked = rememberPw, enabled = ask, guide = 2,
                 onChange = { rememberPw = it; prefs.rememberPw = it; if (!it) Admin.lock() },
             )
             // Mockup E1, E1a (anh duyệt 16/12): Bật Mật khẩu tắt thì hai mục này xám, không bấm được (nút ? vẫn xem được).
-            ActsHeader(actsOpen && ask, locked.size, { actsOpen = !actsOpen }, enabled = ask, guide = 5, help = tr(
+            ActsHeader(actsOpen && ask, locked.size, { actsOpen = !actsOpen }, enabled = ask, guide = 2, help = tr(
                 "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu.",
                 "Untick an action to allow it without the password."))
             if (actsOpen && ask) {
                 ActGroups.forEach { (g, title, help) ->
                     Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(title, Modifier.weight(1f, fill = false).padding(vertical = if (help == null) 12.dp else 0.dp), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                        if (help != null) HelpButton(title, help, guide = 5)
+                        if (help != null) HelpButton(title, help, guide = 2)
                     }
                     Act.entries.filter { it.group == g }.forEach { a ->
                         val (t, h) = actText(a)
@@ -155,7 +155,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
                 tr("Hiện Tạm tắt chuông ở menu", "Show Pause bells in the menu"),
                 help = tr("Tắt (mặc định): menu không có mục Tạm tắt chuông. Đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.",
                     "Off (default): the menu has no Pause bells item. Turning this off while bells are paused makes them ring again at once."),
-                checked = showPause, guide = 7,
+                checked = showPause, guide = 3,
                 onChange = { on ->
                     showPause = on
                     pauseNote = null
@@ -172,16 +172,16 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
                 tr("Hiện Hướng dẫn sử dụng ở menu", "Show User guide in the menu"),
                 help = tr("Tắt (mặc định): menu không có mục Hướng dẫn sử dụng, mục này chỉ còn trong Cài đặt.\nBật: menu có thêm mục Hướng dẫn sử dụng, dưới Cài đặt.",
                     "Off (default): the menu has no User guide item; it is only in Settings.\nOn: the menu also has User guide, below Settings."),
-                checked = showGuide, guide = 7,
+                checked = showGuide, guide = 3,
                 onChange = { showGuide = it; prefs.showGuide = it },
             )
             SectionLabel(tr("Kênh phát cho tai nghe và loa Bluetooth", "Channel for headphones & Bluetooth speakers"), help = tr("Dùng khi bật Tắt loa ngoài (Cài đặt › Loa và tai nghe).\n- Kênh nhạc (mặc định): loa điện thoại im khi có tai nghe hoặc loa Bluetooth.\n- Kênh báo thức: kêu được cả khi bật Không làm phiền, nhưng vài máy kêu cả loa điện thoại.\nThử từng kênh bằng nút Phát thử rồi chọn. Loa điện thoại luôn dùng kênh báo thức.",
-                    "Used when Mute phone speaker is on (Settings › Speakers and headphones).\n- Media channel (default): the phone speaker stays silent while headphones or a Bluetooth speaker are connected.\n- Alarm channel: rings even with Do Not Disturb on, but some phones also ring on the phone speaker.\nTry each channel with Play test, then choose. The phone speaker always uses the alarm channel."), guide = 8)
+                    "Used when Mute phone speaker is on (Settings › Speakers and headphones).\n- Media channel (default): the phone speaker stays silent while headphones or a Bluetooth speaker are connected.\n- Alarm channel: rings even with Do Not Disturb on, but some phones also ring on the phone speaker.\nTry each channel with Play test, then choose. The phone speaker always uses the alarm channel."), guide = 4)
             Segmented(listOf(tr("Kênh nhạc", "Media"), tr("Kênh báo thức", "Alarm")), if (extAlarm) 1 else 0) {
                 extAlarm = it == 1; prefs.externalAlarm = extAlarm
             }
             SectionLabel(tr("Thời gian lặng đánh thức loa Bluetooth", "Bluetooth speaker wake-up silence"), help = tr("Trước khi kêu qua loa Bluetooth, app phát một đoạn im lặng để loa thức dậy, nhờ vậy không mất tiếng đầu chuông. Mặc định 1 giây. Loa nào vẫn mất tiếng đầu thì chọn 2 giây.",
-                    "Before ringing on a Bluetooth speaker, the app plays a short silence to wake it, so the start of the bell is not lost. Default 1 second. If a speaker still loses the start, choose 2 seconds."), guide = 8)
+                    "Before ringing on a Bluetooth speaker, the app plays a short silence to wake it, so the start of the bell is not lost. Default 1 second. If a speaker still loses the start, choose 2 seconds."), guide = 4)
             Segmented(listOf(tr("Tắt", "Off"), tr("0,5 giây", "0.5 s"), tr("1 giây", "1 s"), tr("2 giây", "2 s")), wakeSteps.indexOf(wake).coerceAtLeast(0)) {
                 wake = wakeSteps[it]; prefs.btWakeMs = wake
             }
@@ -315,7 +315,7 @@ internal fun rememberHelp() = tr(
     "On: after the password is entered correctly once, actions that need it go ahead for the next 10 minutes without asking again.\n- Off (default): the password is asked every time such an action is done.\n- Works only while Turn on password is on.")
 
 /**
- * Khối Màn hình chính và Ghim (mockup M1; lời trong Hướng dẫn quản trị mục 1, 2, 6). Không hỏi mật khẩu:
+ * Khối Màn hình chính và Ghim (mockup M1; lời trong Hướng dẫn quản trị mục 1). Không hỏi mật khẩu:
  * vào được Quản trị là thôi dùng được.
  */
 @Composable

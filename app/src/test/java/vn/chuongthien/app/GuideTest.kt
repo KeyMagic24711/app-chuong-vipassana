@@ -38,23 +38,49 @@ class GuideTest {
         assertEquals(approved.readText(), inApp.readText())
     }
 
-    @Test fun tenSectionsInOrderWithoutAdminSections() {
+    /** F2 (anh duyệt 16/12): 9 mục, "Chương trình nhiều ngày" gộp vào mục 3 Chương trình chuông. */
+    @Test fun nineSectionsInOrderWithoutAdminSections() {
         val s = Guide.load(ctx, Guide.USER)
-        assertEquals((1..10).toList(), s.map { it.num })
+        assertEquals((1..9).toList(), s.map { it.num })
         assertEquals("Bắt đầu nhanh", s[0].title)
-        assertEquals("Ghim màn hình", s[8].title)
-        assertEquals("Khi chuông không kêu", s[9].title)
+        assertEquals("Chương trình chuông", s[2].title)
+        assertTrue(s[2].lines.contains("### Chương trình nhiều ngày"))
+        assertEquals("Lịch khóa thiền", s[3].title)
+        assertEquals("Ghim màn hình", s[7].title)
+        assertEquals("Khi chuông không kêu", s[8].title)
         // Các mục của Hướng dẫn quản trị không có ở đây (anh chốt 15/12)
         for (admin in listOf("Vào Quản trị", "màn hình chính", "Việc cần mật khẩu", "Kênh phát"))
             assertTrue(admin, s.none { Guide.fold(admin) in it.plain })
     }
 
+    /**
+     * F2: sau khi gộp mục, số mục của mọi nút ? (`guide = N` trong mã) trỏ đúng tên mục.
+     * Màn Quản trị dùng Hướng dẫn quản trị, các màn khác dùng Hướng dẫn sử dụng.
+     */
+    @Test fun everyHelpLinkPointsToTheRightSection() {
+        val user = Guide.load(ctx, Guide.USER, en = false).associate { it.num to it.title }
+        val admin = Guide.load(ctx, Guide.ADMIN, en = false).associate { it.num to it.title }
+        val expected = mapOf(
+            "AdminScreen.kt" to (admin to setOf("Màn hình chính", "Vào Quản trị và mật khẩu", "Các công tắc ở menu", "Kênh phát và loa Bluetooth")),
+            "ProgramScreens.kt" to (user to setOf("Chương trình chuông")),
+            "ScheduleScreens.kt" to (user to setOf("Lịch khóa thiền")),
+            "SettingsScreens.kt" to (user to setOf("Sao lưu và khôi phục", "Ghim màn hình")),
+        )
+        for ((file, pair) in expected) {
+            val (titles, want) = pair
+            val nums = Regex("""guide = (\d+)""").findAll(File("src/main/java/vn/chuongthien/app/ui/$file").readText())
+                .map { it.groupValues[1].toInt() }.toSet()
+            assertTrue(file, nums.isNotEmpty())
+            assertEquals(file, want, nums.map { titles[it] ?: "không có mục $it" }.toSet())
+        }
+    }
+
     @Test fun searchIgnoresAccents() {
         val s = Guide.load(ctx, Guide.USER)
         val hit = Guide.search(s, "bo ghim")
-        assertEquals(listOf(9), hit.map { it.first.num })
+        assertEquals(listOf(8), hit.map { it.first.num })
         assertTrue(hit[0].second!!.startsWith("Bỏ ghim:"))
-        assertEquals(10, Guide.search(s, "  ").size)
+        assertEquals(9, Guide.search(s, "  ").size)
         assertTrue(Guide.search(s, "quản trị viên xyz").isEmpty())
     }
 
@@ -97,20 +123,20 @@ class GuideTest {
         rule.setContent {
             ChuongTheme(1) {
                 CompositionLocalProvider(LocalOpenGuide provides if (withLink.value) ({ n: Int -> opened = n }) else null) {
-                    HelpButton("Ghim màn hình", "Lời giải thích", guide = 9)
+                    HelpButton("Ghim màn hình", "Lời giải thích", guide = 8)
                 }
             }
         }
         rule.onNodeWithContentDescription("Giải thích").performClick()
         rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
-        assertEquals(9, opened)
+        assertEquals(8, opened)
         rule.onAllNodesWithText("Lời giải thích").assertCountEquals(0)
         rule.runOnIdle { withLink.value = false }
         rule.onNodeWithContentDescription("Giải thích").performClick()
         rule.onAllNodesWithText("Xem hướng dẫn đầy đủ ›").assertCountEquals(0)
     }
 
-    /** Cài đặt luôn có Trợ giúp › Hướng dẫn sử dụng; hộp ? của Ghim màn hình dùng câu bỏ ghim mới và link mục 9. */
+    /** Cài đặt luôn có Trợ giúp › Hướng dẫn sử dụng; hộp ? của Ghim màn hình dùng câu bỏ ghim mới và link mục 8 (Ghim màn hình, sau khi gộp mục). */
     @Test fun settingsHasGuideAndNewUnpinText() {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).showGuide = false
@@ -127,7 +153,7 @@ class GuideTest {
         rule.onAllNodesWithContentDescription("Giải thích")[0].performScrollTo().performClick()
         rule.onNodeWithText(unpin).assertExists()
         rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
-        assertEquals(9, guide)
+        assertEquals(8, guide)
     }
 
     @Test fun pinScreenUsesNewUnpinText() {

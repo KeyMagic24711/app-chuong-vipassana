@@ -48,12 +48,14 @@ class HomeModeTest {
         assertFalse(inApp.contains("GHI CHÚ CHO AI"))
     }
 
-    @Test fun adminGuideHasNineSectionsHomeFirst() {
+    /** F2 (anh duyệt 16/12): 5 mục; Cài, Thôi dùng, Màn hình chính hay Ghim gộp vào mục 1; Vào Quản trị và mật khẩu gộp vào mục 2. */
+    @Test fun adminGuideHasFiveSectionsHomeFirst() {
         val s = Guide.load(ctx, Guide.ADMIN)
-        assertEquals((1..9).toList(), s.map { it.num })
-        assertEquals("Cài app làm màn hình chính", s[0].title)
-        assertEquals("Thôi dùng app làm màn hình chính", s[1].title)
-        assertEquals("Các bản tự sao lưu", s[8].title)
+        assertEquals((1..5).toList(), s.map { it.num })
+        assertEquals("Màn hình chính", s[0].title)
+        assertTrue(s[0].lines.contains("### Thôi dùng"))
+        assertEquals("Vào Quản trị và mật khẩu", s[1].title)
+        assertEquals("Các bản tự sao lưu", s[4].title)
         assertEquals(listOf(1), Guide.search(s, "xiaomi").map { it.first.num })
     }
 
