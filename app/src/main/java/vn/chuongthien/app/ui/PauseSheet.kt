@@ -97,25 +97,10 @@ fun PauseSheet(onDismiss: () -> Unit) {
         }
     }
 
-    if (pickTime) {
-        // Màn E (anh chọn 16/12): gõ giờ bằng bàn phím số như ô giờ chuông, không còn mặt đồng hồ.
-        var h by remember { mutableIntStateOf((LocalTime.now().hour + 1) % 24) }
-        var m by remember { mutableIntStateOf(0) }
-        AppDialog(
-            title = tr("Tạm tắt đến", "Pause until"), onDismiss = { pickTime = false }, confirm = tr("Chọn", "Choose"),
-            onConfirm = {
-                var t = LocalDate.now().atTime(h, m).atZone(zone).toInstant().toEpochMilli()
-                if (t <= System.currentTimeMillis()) t += 24 * 3600_000L
-                custom = t
-                sel = opts.size - (if (custom > 0) 1 else 0)
-                pickTime = false
-            },
-        ) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                TimeField(h, m, { nh, nm -> h = nh; m = nm }, live = true, autoFocus = true, tag = "pause-time",
-                    hint = tr("Gõ giờ rồi bấm Chọn", "Type the time, then tap Choose"))
-            }
-        }
+    if (pickTime) PauseUntilDialog(onDismiss = { pickTime = false }) { t ->
+        custom = t
+        sel = opts.size - (if (custom > 0) 1 else 0)
+        pickTime = false
     }
     LaunchedEffect(custom) { if (custom > 0) sel = opts.lastIndex }
 
@@ -128,5 +113,28 @@ fun PauseSheet(onDismiss: () -> Unit) {
             confirm = tr("Tạm tắt", "Pause"),
             onBack = { confirm = false },
         ) { confirm = false; apply(o.until) }
+    }
+}
+
+/**
+ * Hộp "Tạm tắt đến" (màn E, anh chọn 16/12): gõ giờ bằng bàn phím số như ô giờ chuông, không còn mặt đồng hồ.
+ * Bàn phím mở sẵn, cả giờ bôi đen. Bấm Chọn: [onPick] nhận mốc giờ (đã qua giờ đó hôm nay thì là ngày mai).
+ */
+@Composable
+fun PauseUntilDialog(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
+    var h by remember { mutableIntStateOf((LocalTime.now().hour + 1) % 24) }
+    var m by remember { mutableIntStateOf(0) }
+    AppDialog(
+        title = tr("Tạm tắt đến", "Pause until"), onDismiss = onDismiss, confirm = tr("Chọn", "Choose"),
+        onConfirm = {
+            var t = LocalDate.now().atTime(h, m).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            if (t <= System.currentTimeMillis()) t += 24 * 3600_000L
+            onPick(t)
+        },
+    ) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            TimeField(h, m, { nh, nm -> h = nh; m = nm }, live = true, autoFocus = true, tag = "pause-time",
+                hint = tr("Gõ giờ rồi bấm Chọn", "Type the time, then tap Choose"))
+        }
     }
 }

@@ -87,8 +87,8 @@ class EditTimeTest {
     /** Màn E (anh chọn 16/12): Tạm tắt chuông › Chọn giờ… gõ số như ô giờ chuông, không còn mặt đồng hồ. */
     @Test fun pausePickTimeIsTypedWithNumberKeys() {
         Lang.set(app, Lang.VI)
-        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.ui.PauseSheet(onDismiss = {}) } }
-        rule.onNodeWithText("Chọn giờ…").performScrollTo().performClick()
+        var picked = 0L
+        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.ui.PauseUntilDialog(onDismiss = {}, onPick = { picked = it }) } }
         rule.waitForIdle()
         val f = rule.onNodeWithTag("pause-time")
         f.performClick()
@@ -98,7 +98,9 @@ class EditTimeTest {
         f.performTextInput("1405")
         rule.onNodeWithText("Chọn").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Đến 14:05").assertExists()
+        val t = java.time.Instant.ofEpochMilli(picked).atZone(java.time.ZoneId.systemDefault())
+        assertEquals(14 to 5, t.hour to t.minute)
+        assertTrue(picked > System.currentTimeMillis())
     }
 
     @Test fun pauseHiddenByDefaultAndTurningOffEndsPause() {
