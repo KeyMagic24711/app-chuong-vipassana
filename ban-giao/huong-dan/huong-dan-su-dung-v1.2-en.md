@@ -138,7 +138,7 @@ To open: on the **Add bell** or **Edit bell** screen, tap **Open ▾** on the **
 
 **Sound type:** **1 sound**, **Sound changes by day** or **Combine sounds**.
 
-**Play time:** the **Plays at ▾** box (the sound starts at the bell time) or **Ends at ▾** (the sound ends at the bell time; the app works out the start time). The time box next to it is the bell time: tap it to type the numbers, and the big time above follows.
+**Play time:** the **Plays at ▾** box (the sound starts at the bell time) or **Ends at ▾** (the sound ends at the bell time; the app works out the start time). The time box next to it is the bell time: tap it to type the numbers. The big time above is when the sound starts: with Plays at it is the same as this box, with Ends at it is earlier by exactly the length of the sound. Type the big time to move the whole bell; the gaps between parts stay the same.
 
 ### Sound changes by day
 
@@ -148,7 +148,7 @@ Choose a sound for Day 1, Day 2… After midnight the app moves to the next soun
 
 1. Choose **Combine sounds**.
 2. Choose the sound for Part 1. Tap **+ Add part** to add Part 2, Part 3…
-3. For each later part, choose **Right after the previous part**, **Plays at…** or **Ends at…**. If you choose a time, the time box opens: type the numbers (1945 is 19:45), tap **Done**.
+3. For each later part, choose **Right after the previous part**, **Plays at…** or **Ends at…**. If you choose a time, the app fills in the earliest time that does not overlap the previous part and the time box opens. To add a silence, type a later time (1945 is 19:45), tap **Done**. A time earlier than that shows in red and cannot be saved.
 4. Check each part's time in the **Today it will play** box, tap **Save**.
 
 *Example for an 18:00 group sitting bell: Part 1 is 9 bell strikes, playing at 17:50. Part 2 is a chanting, ending at 18:00. Between the two parts the app waits in silence.*

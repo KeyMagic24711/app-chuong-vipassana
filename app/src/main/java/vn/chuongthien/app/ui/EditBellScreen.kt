@@ -112,6 +112,7 @@ fun TimeField(
     text: MutableState<TextFieldValue>? = null,
     autoFocus: Boolean = false, hint: String? = null, tag: String = "bell-time",
     boxed: Boolean = false, message: MutableState<TimeMsg?>? = null, focusKey: Any? = Unit,
+    reject: ((Int, Int) -> String?)? = null,
 ) {
     val focus = LocalFocusManager.current
     val requester = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -126,8 +127,15 @@ fun TimeField(
     fun commit() {
         val typed = value.text
         val p = TimeInput.parse(typed)
+        val refused = if (p != null && typed != TimeInput.of(hour, minute)) reject?.invoke(p.first, p.second) else null
         when {
             typed == TimeInput.of(hour, minute) -> error = null
+            // [reject]: nơi gọi không nhận giờ này (vd dời cả bộ chuông qua 0 giờ đêm): báo đỏ, giữ giờ cũ.
+            refused != null -> {
+                error = refused
+                value = TextFieldValue(TimeInput.of(hour, minute))
+                return
+            }
             p != null -> { error = null; onChange(p.first, p.second) }
             typed.isNotEmpty() -> error = tr("Giờ %s không hợp lệ, vẫn giữ %02d:%02d.", "Time %s is not valid; kept %02d:%02d.")
                 .format(TimeInput.shown(typed), hour, minute)
@@ -354,7 +362,23 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (planText.isNotEmpty()) Muted(planText, size = 12)
-                TimeField(hour, minute, { h, m -> hour = h; minute = m })
+                // Góp ý anh khi soát thu7 (cách A): ô to luôn là lúc nhạc bắt đầu kêu. Phát lúc: bằng giờ chuông;
+                // Kết thúc lúc: sớm hơn giờ chuông đúng bằng độ dài bài. Gõ ô to thì dời cả bộ chuông (Timeline.shift).
+                val startMin = (timeline.startMs / 60_000).toInt().coerceIn(0, 24 * 60 - 1)
+                val shiftTo = { h: Int, m: Int -> Timeline.shift(draft, ext, durOf, today, h * 60 + m - startMin) }
+                TimeField(
+                    startMin / 60, startMin % 60,
+                    { h, m -> shiftTo(h, m)?.let { r -> hour = r.hour; minute = r.minute; ext = r.ext } },
+                    reject = { h, m ->
+                        if (shiftTo(h, m) == null) tr("Dời tới %02d:%02d thì chuông qua 0 giờ đêm. Chọn giờ khác.", "Moving to %02d:%02d takes the bell past midnight. Choose another time.").format(h, m)
+                        else null
+                    },
+                )
+                // Luôn hiện khi mở Cài đặt mở rộng (anh dặn: chữ thật, ngắn, không giấu sau biểu tượng).
+                if (extOpen) Text(
+                    tr("Gõ giờ này để dời cả bộ chuông", "Type this time to move the whole bell"),
+                    Modifier.testTag("shift-note"), color = pal.ink2, fontSize = 12.5.sp, textAlign = TextAlign.Center,
+                )
                 OutlinedButton(
                     onClick = {
                         if (previewing) RingService.stop(ctx)
@@ -403,7 +427,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
 
             if (overlapAny != null) Text(
                 tr("Phần %d chồng giờ với phần trước. Sửa giờ của phần %d rồi mới lưu được.", "Part %d overlaps the previous part. Change the time of part %d before saving.")
-                    .format(overlapAny + 1, overlapAny + 1),
+                    .format(overlapAny + 1, overlapAny + 1) + (ext?.let { e ->
+                        val sec = Timeline.earliestSec(draft, e, durOf, today, overlapAny, e.parts[overlapAny].timing)
+                        tr(" Sớm nhất: %d:%02d.", " Earliest: %d:%02d.").format(sec / 3600, sec / 60 % 60)
+                    } ?: ""),
                 color = pal.danger, fontWeight = FontWeight.Medium,
             )
             clash?.let {
@@ -623,6 +650,10 @@ fun ExtEditor(
                     }
                     PartCard(
                         pi = pi, p = p, single = ext.mode == Ext.ROTATE, names = names, durOf = durOf, at = at,
+                        earliest = { kind ->
+                            val h = bellHour ?: (timeline.startMs / 3_600_000).toInt()
+                            Timeline.earliestSec(Bell(hour = h, minute = bellMinute, name = "", ringtoneId = ringtoneId), ext, durOf, today, pi, kind)
+                        },
                         overlap = overlapPart == pi,
                         onChange = { np -> onChange(ext.copy(parts = ext.parts.toMutableList().also { it[pi] = np })) },
                         onRemove = if (ext.parts.size > 1) ({ onChange(ext.copy(parts = ext.parts.filterIndexed { i, _ -> i != pi })) }) else null,
@@ -735,6 +766,7 @@ private fun PartCard(
     names: Map<Long, String>,
     durOf: (Long) -> Long,
     at: Long?,
+    earliest: (Int) -> Int,
     overlap: Boolean,
     onChange: (Part) -> Unit,
     onRemove: (() -> Unit)?,
@@ -775,8 +807,9 @@ private fun PartCard(
         // Chọn "Phát lúc…" / "Kết thúc lúc…" thì ô giờ tự mở để gõ (mockup C).
         var focusTick by remember { mutableIntStateOf(0) }
         val fixed = pi > 0 && p.timing != Part.AFTER
-        // Phần sau đặt giờ lần đầu: lấy giờ đang tính được, như mặt đồng hồ trước đây.
-        fun withTiming(kind: Int) = p.copy(timing = kind, sec = if (p.sec > 0) p.sec else ((at ?: 0L) / 1000 % 86_400).toInt())
+        // Góp ý anh khi soát thu7: chọn "Phát lúc…"/"Kết thúc lúc…" thì tự điền giờ sớm nhất không chồng phần trước;
+        // người dùng chỉnh muộn hơn để thêm khoảng lặng, sớm hơn thì báo lỗi và không lưu được. Giờ không tự dời về sau.
+        fun withTiming(kind: Int) = p.copy(timing = kind, sec = earliest(kind))
         WhenRow(
             timingName(pi, p.timing),
             if (pi == 0) listOf(
@@ -789,7 +822,7 @@ private fun PartCard(
             ),
         ) {
             when {
-                // Phần đầu: ô giờ chính là giờ chuông, gõ ở đây thì giờ to phía trên đổi theo (Ý 4, mockup F, G).
+                // Phần đầu: ô giờ chính là giờ chuông (Ý 4, mockup F, G); ô to phía trên là lúc bắt đầu kêu.
                 pi == 0 -> BellTimeBox(bellHour, bellMinute, onBellTime, at, msg)
                 // Phần sau có giờ riêng: gõ số ngay tại ô, không còn mặt đồng hồ (Ý 2, mockup C, D).
                 fixed -> TimeField(
