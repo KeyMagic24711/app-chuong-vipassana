@@ -2,7 +2,7 @@
 
 > **AI mới nhận việc:** đọc mục "Đang ở đâu" ngay dưới đây trước, rồi `ban-giao/KE-HOACH-v1.2.md` từ đầu đến cuối. Câu lệnh tiếp quản nằm trong `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 41)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 42)
 
 **Đã xong (mã đã trên nhánh `ban-1.2`):**
 - Bản 1.1a: release v1.1a (Latest) có APK.
@@ -32,12 +32,13 @@
 - Bản thử `v1.2-thu5` (pre-release, từ `c99f36b`, file `VipassanaBell-1.2-thu5.apk`): anh bảo dựng 16/12, đã có APK. Latest vẫn là v1.1a.
 
 - Lần 39: anh soát thu5 báo chuông kết hợp bấm Phát thử không hiện giống lúc kêu thật; đã sửa cho phát thử như phát thật. Kiểm thử Lần 39 (`82d2113`) xanh cả 2 job.
-- Lần 40: anh báo kéo thanh tua (Thiền chung, chuông kết hợp) thì thanh và số nhảy về chỗ cũ một cái rồi mới tới chỗ mới, tiếng khựng; đã sửa. Chưa có kết quả Kiểm thử.
+- Lần 40: anh báo kéo thanh tua (Thiền chung, chuông kết hợp) thì thanh và số nhảy về chỗ cũ một cái rồi mới tới chỗ mới, tiếng khựng; đã sửa. Lần 41 sửa test. Kiểm thử Lần 41 (`d28cef9`) xanh cả 2 job (sau 1 lần chạy lại vì lỗi ngẫu nhiên `HistoryLangTest.oldRowsFollowTheAppLanguage` hết 5 giây chờ).
+- Bản thử `v1.2-thu6` (pre-release, từ `d28cef9`, file `VipassanaBell-1.2-thu6.apk`), có Lần 39 đến 41: anh bảo dựng 16/12. Lần dựng đầu lỗi vì Maven báo 429 (quá tải), chạy lại thì xong. Latest vẫn là v1.1a.
 
-**Đang chờ anh:** soát tiếp thu5; Lần 39, 40 sẽ vào bản thử thu6.
+**Đang chờ anh:** cài thu6 và soát.
 
 **Việc tiếp theo, theo thứ tự:**
-1. Bản thử tiếp theo (nếu có) là `v1.2-thu6` (`phien_ban=1.2-thu6`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
+1. Bản thử tiếp theo (nếu có) là `v1.2-thu7` (`phien_ban=1.2-thu7`, `ban_thu=true`; KHÔNG dùng `phien_ban=1.2` cho bản thử). Anh dặn 16/12: các bản dựng tiếp theo đều là bản thử, không phải bản chốt.
 3. Anh cài soát từng bản thử, báo lỗi thì sửa (mỗi lỗi một test) và dựng bản thử kế tiếp.
 4. Bước 12, chỉ khi anh nói đã soát xong và đồng ý phát hành: chạy "Dựng APK" với `phien_ban=1.2`, `ban_thu=false`, ghi chú tiếng Việt (mẫu ở Lần 26, đưa anh duyệt trước). Workflow tự chụp ảnh hướng dẫn, versionCode tự tăng. Xong thì xem release v1.2 là Latest và có APK.
 
@@ -480,3 +481,8 @@ Mockup: `ban-giao/mockup-v1.2/them-chuong.html`, tạo bằng `python3 gen-them-
 ## Lần 41, 16/12/2026: sửa test thanh tua của Lần 40
 
 - Kiểm thử Lần 40 (`de4370b`): unit test 348, lỗi 2: `RingUiTest.seekHoldsTheDraggedPlaceUntilPlaybackGetsThere` (test mới: phần giữ 3:27 đã qua; bước sau không cho đồng hồ thử chạy nên màn không đọc lại vị trí, sửa test) và `ScreenshotTest.history[rat-lon]` (IndexOutOfBounds trong danh sách, cùng kiểu lỗi ngẫu nhiên `SoSanhTest.history`). Máy ảo lỗi `UiFlowTest.previewShowsRealRingScreenWithoutTrace` ("Compose Runtime internal error", lỗi ngẫu nhiên đã gặp của test này). Không đổi mã app.
+
+## Lần 42, 16/12/2026: chỉ cập nhật bàn giao
+
+- Kiểm thử Lần 41 xanh. Đã dựng bản thử `v1.2-thu6` có APK (lần đầu lỗi Maven 429, chạy lại job thì qua).
+- Ghi chú cho AI sau: theo dõi workflow bằng lệnh chạy nền (`gh run watch` chạy nền) để được báo ngay khi xong hoặc hỏng; đừng ngủ chờ cố định 10 phút (anh phàn nàn báo chậm 16/12).
