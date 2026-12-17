@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { deflateRawSync } from "node:zlib";
-import worker, { inspectBackup } from "../src/index.js";
+import worker, { inspectBackup, LIMITS } from "../src/index.js";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const PROGRAM_KEY = "khoa-chuong-trinh-thu";
@@ -155,4 +155,75 @@ test("APK: chỉ khóa APK đẩy được; latest.json phải đúng dạng và
   assert.equal((await call(e, "PUT", "/v1/apk/khac/latest.json", { key: APK_KEY, body: "{}" })).status, 404);
   assert.equal((await call(e, "PUT", "/v1/apk/test/../x.apk", { key: APK_KEY, body: apk })).status, 404);
   assert.equal((await call(e, "PUT", "/v1/apk/test/virus.exe", { key: APK_KEY, body: apk })).status, 400);
+});
+
+// ───────── Rà soát 17/12/2026, mục 4 (anh chốt): trần tổng 2 GB nhạc tự thêm, giới hạn số lần đẩy mỗi giờ ─────────
+
+const songN = (i) => new Uint8Array(3000).map((_, k) => (k * (i + 3)) % 251);
+const withLimits = async (patch, fn) => {
+  const old = { ...LIMITS };
+  Object.assign(LIMITS, patch);
+  try { await fn(); } finally { Object.assign(LIMITS, old); }
+};
+
+test("trần mặc định: 2 GB nhạc tự thêm, 60 bài và 10 bản sao lưu mỗi giờ", () => {
+  assert.equal(LIMITS.ownTotal, 2 * 1024 * 1024 * 1024);
+  assert.equal(LIMITS.ownPerHour, 60);
+  assert.equal(LIMITS.backupsPerHour, 10);
+});
+
+test("nhạc tự thêm vượt tổng 2 GB thì từ chối, bài đã có vẫn trả về được", async () => {
+  await withLimits({ ownTotal: 7000 }, async () => {
+    const e = env();
+    const a = songN(1), b = songN(2), c = songN(3);
+    assert.equal((await call(e, "PUT", "/v1/own/" + sha(a) + ".mp3", { key: PROGRAM_KEY, body: a })).status, 200);
+    assert.equal((await call(e, "PUT", "/v1/own/" + sha(b) + ".mp3", { key: PROGRAM_KEY, body: b })).status, 200);
+    const full = await call(e, "PUT", "/v1/own/" + sha(c) + ".mp3", { key: PROGRAM_KEY, body: c });
+    assert.equal(full.status, 413);
+    assert.match((await full.json()).error, /2 GB/);
+    assert.equal(await e.BUCKET.head("audio/own/" + sha(c) + ".mp3"), null);
+    // Đẩy lại bài đã có (máy đẩy tiếp sau khi mất mạng) không bị chặn.
+    assert.equal((await (await call(e, "PUT", "/v1/own/" + sha(a) + ".mp3", { key: PROGRAM_KEY, body: a })).json()).existed, true);
+  });
+});
+
+test("quá số bài mỗi giờ thì báo đợi; qua 1 giờ thì đẩy tiếp được; bài đã có không tính", async () => {
+  await withLimits({ ownPerHour: 2 }, async () => {
+    const e = env();
+    const realNow = Date.now;
+    let now = realNow();
+    Date.now = () => now;
+    try {
+      for (const i of [1, 2]) {
+        const s = songN(i);
+        assert.equal((await call(e, "PUT", "/v1/own/" + sha(s) + ".mp3", { key: PROGRAM_KEY, body: s })).status, 200);
+      }
+      const again = songN(1);
+      assert.equal((await call(e, "PUT", "/v1/own/" + sha(again) + ".mp3", { key: PROGRAM_KEY, body: again })).status, 200);
+      const s3 = songN(3);
+      const r = await call(e, "PUT", "/v1/own/" + sha(s3) + ".mp3", { key: PROGRAM_KEY, body: s3 });
+      assert.equal(r.status, 429);
+      assert.match((await r.json()).error, /Đợi khoảng 60 phút/);
+      now += 3600 * 1000 + 1;
+      assert.equal((await call(e, "PUT", "/v1/own/" + sha(s3) + ".mp3", { key: PROGRAM_KEY, body: s3 })).status, 200);
+    } finally {
+      Date.now = realNow;
+    }
+  });
+});
+
+test("quá số bản sao lưu mỗi giờ thì báo đợi, không xóa bản cũ", async () => {
+  await withLimits({ backupsPerHour: 2 }, async () => {
+    const e = env();
+    await call(e, "PUT", "/v1/own/" + songName, { key: PROGRAM_KEY, body: song });
+    const z = zip({ "data.json": data() });
+    for (let n = 0; n < 2; n++) {
+      assert.equal((await call(e, "PUT", "/v1/backups", { key: PROGRAM_KEY, body: z })).status, 200);
+      await new Promise((res) => setTimeout(res, 1100));
+    }
+    const r = await call(e, "PUT", "/v1/backups", { key: PROGRAM_KEY, body: z });
+    assert.equal(r.status, 429);
+    assert.match((await r.json()).error, /bản sao lưu trong 1 giờ qua/);
+    assert.equal((await (await call(e, "GET", "/v1/backups")).json()).items.length, 2);
+  });
 });

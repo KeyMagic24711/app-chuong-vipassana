@@ -98,8 +98,8 @@ private fun durText(ms: Long): String {
 fun RingtonesScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
-    val list by db.ringtones().observeAll().collectAsState(initial = emptyList())
-    val ringing by RingService.state.collectAsState()
+    val list by db.ringtones().observeAll().collectAsState(emptyList(), UiMain)
+    val ringing by RingService.state.collectAsState(UiMain)
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf<String?>(null) }
     /** Nhạc đã thêm đang sửa (tên, file), kèm file mới vừa chọn (chưa lưu) và tên file gốc của nó. */
@@ -114,7 +114,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     var listing by remember { mutableStateOf<Library.Listing?>(null) }
     var reload by remember { mutableIntStateOf(0) }
     LaunchedEffect(reload) { listing = Library.load(ctx) }
-    val active by Library.active.collectAsState()
+    val active by Library.active.collectAsState(UiMain)
     var openGroups by remember { mutableStateOf(setOf<String>()) }
     var askMetered by remember { mutableStateOf<Library.Item?>(null) }
     val libRows = list.filter { it.remoteKey != null && !it.remoteKey.startsWith(Library.OWN_PREFIX) && Library.downloaded(ctx, it) }
@@ -516,7 +516,7 @@ private fun BatteryCard(resume: Int) {
 private fun QuickTestCard() {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
-    val ringing by RingService.state.collectAsState()
+    val ringing by RingService.state.collectAsState(UiMain)
     data class Opt(val label: String, val programId: Long, val day: Long, val count: Int)
     var opts by remember { mutableStateOf<List<Opt>>(emptyList()) }
     var sel by remember { mutableIntStateOf(0) }
@@ -587,7 +587,7 @@ private fun statusBadge(h: HistoryEntry): Pair<String, Tone> = when (h.status) {
 fun HistoryScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
-    val list by db.history().observeRecent().collectAsState(initial = null)
+    val list by db.history().observeRecent().collectAsState(null, UiMain)
     val today = remember { java.time.LocalDate.now() }
     Scaffold(containerColor = pal.bg, topBar = { TopBar(tr("Lịch sử chuông", "Bell history"), onBack = onBack) }) { pad ->
         val sorted = list.orEmpty().sortedByDescending { it.scheduledAt }

@@ -109,11 +109,11 @@ fun TodayScreen(
 ) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
-    val ringtones by db.ringtones().observeAll().collectAsState(initial = emptyList())
+    val ringtones by db.ringtones().observeAll().collectAsState(emptyList(), UiMain)
     val tones = remember(ringtones) { ringtones.associateBy { it.id } }
-    val allBells by db.bells().observeAll().collectAsState(initial = emptyList())
-    val progIds by db.programs().observeIds().collectAsState(initial = emptyList())
-    val runs by db.runs().observeAll().collectAsState(initial = emptyList())
+    val allBells by db.bells().observeAll().collectAsState(emptyList(), UiMain)
+    val progIds by db.programs().observeIds().collectAsState(emptyList(), UiMain)
+    val runs by db.runs().observeAll().collectAsState(emptyList(), UiMain)
     val resume = rememberResumeTick()
     val restricted = remember(resume) { Checks.restricted(ctx) }
     val (outputText, _) = rememberOutputLine()
@@ -121,10 +121,14 @@ fun TodayScreen(
     val saver = rememberBellSaver()
     val undo = LocalUndo.current
     // Bản 1.3 (Q11, mockup M4e): bài nhạc chuông đang dùng mà chưa có file trên máy (sau khi cài bản cloud).
-    val dl by vn.chuongthien.app.data.Library.active.collectAsState()
+    val dl by vn.chuongthien.app.data.Library.active.collectAsState(UiMain)
     var missingTones by remember { mutableStateOf<List<vn.chuongthien.app.data.Ringtone>>(emptyList()) }
     var askMetered by remember { mutableStateOf(false) }
-    LaunchedEffect(ringtones, allBells, dl.size) { missingTones = vn.chuongthien.app.data.Library.missingUsed(ctx) }
+    LaunchedEffect(ringtones, allBells, dl.size) {
+        missingTones = vn.chuongthien.app.data.Library.missingUsed(ctx)
+        // Còn bài thiếu (sau khi cài cloud, khôi phục sao lưu): hẹn tự tải khi có Wi-Fi (rà soát 17/12/2026, mục 3).
+        if (missingTones.isNotEmpty()) vn.chuongthien.app.data.MissingSounds.scheduleWifi(ctx)
+    }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
     var today by remember { mutableStateOf(LocalDate.now()) }
@@ -262,7 +266,7 @@ fun TodayScreen(
                         tr(" Đến giờ mà bài chưa có, app đánh \"1 tiếng chuông\" thay.", " If a sound is missing at bell time, the app plays \"1 bell strike\" instead."),
                     icon = Ico.Music, button = if (running > 0) null else tr("Tải ngay", "Download now"),
                 ) {
-                    if (vn.chuongthien.app.data.Library.metered(ctx)) askMetered = true else startMissing(ctx, missingTones)
+                    if (vn.chuongthien.app.data.Library.metered(ctx)) askMetered = true else startMissing(ctx)
                 }
             }
             if (!viewing && pauseUntil > 0) item(key = "pause") {
@@ -398,7 +402,7 @@ fun TodayScreen(
         }
     }
     if (askMetered) AppDialog(tr("Đang dùng dữ liệu di động", "Using mobile data"), { askMetered = false }, confirm = tr("Vẫn tải", "Download anyway"),
-        dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = false; startMissing(ctx, missingTones) }) {
+        dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = false; startMissing(ctx) }) {
         Muted(tr("Còn %d bài nhạc cần tải. Tải bằng dữ liệu di động có thể tốn tiền. Có Wi-Fi thì tải sẽ không hỏi lại.",
             "%d sounds need downloading. Downloading over mobile data may cost money. On Wi-Fi the app will not ask.").format(missingTones.size))
     }

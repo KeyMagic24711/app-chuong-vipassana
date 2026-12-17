@@ -68,14 +68,14 @@ jobs:
     if: ${{ inputs.doi_ten_tu == '' || inputs.doi_ten_tu == null }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: "8.11.1"
 
@@ -132,7 +132,7 @@ jobs:
           echo "file=VipassanaBell-$V.apk" >> "$GITHUB_OUTPUT"
           echo "version=$V" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: ${{ !inputs.chi_kiem_tra_khoa }}
         with:
           name: ${{ steps.name.outputs.file }}
@@ -169,7 +169,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$APK_UPLOAD_KEY" ]; then echo "::warning::Chưa có secret APK_UPLOAD_KEY, không đưa APK lên kênh cập nhật"; exit 0; fi
-          if [ "$BAN_THU" = "true" ]; then CH=test; else CH=release; fi
+          # Bản thử chỉ vào kênh thử. Bản chính thức vào cả kênh chính thức và kênh thử (anh chốt 17/12/2026, mục 1 rà soát):
+          # máy đang chạy bản thử chỉ hỏi kênh thử, nên cũng được báo có bản chính thức.
+          if [ "$BAN_THU" = "true" ]; then CHS="test"; else CHS="release test"; fi
           CODE=$((100 + GITHUB_RUN_NUMBER))
           SHA=$(sha256sum "$FILE" | cut -d' ' -f1)
           SIZE=$(stat -c %s "$FILE")
@@ -177,14 +179,16 @@ jobs:
           jq -n --argjson code "$CODE" --arg name "$VERSION" --arg file "$FILE" --arg sha "$SHA" --argjson size "$SIZE" --arg notes "$NOTES" \
             '{versionCode: $code, versionName: $name, file: $file, sha256: $sha, size: $size, notes: $notes}' > latest.json
           cat latest.json
-          api=https://api.nguyenanhviet.ap.vn/v1/apk/$CH
-          curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $APK_UPLOAD_KEY" -H "Content-Type: application/vnd.android.package-archive" \
-            --data-binary @"$FILE" "$api/$FILE"; echo
-          curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $APK_UPLOAD_KEY" -H "Content-Type: application/json" \
-            --data-binary @latest.json "$api/latest.json"; echo
-          # Đọc lại qua link công khai (link chính, rồi dự phòng) để chắc app đọc được.
-          if [ "$CH" = "test" ]; then P=apk/test; else P=apk; fi
-          for b in https://audio.nguyenanhviet.ap.vn https://pub-3f4b7a95332d47479bf5b7b673909172.r2.dev; do
-            got=$(curl -fsS --retry 3 "$b/$P/latest.json" | jq -r .versionCode || true)
-            echo "$b/$P/latest.json → versionCode $got"
+          for CH in $CHS; do
+            api=https://api.nguyenanhviet.ap.vn/v1/apk/$CH
+            curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $APK_UPLOAD_KEY" -H "Content-Type: application/vnd.android.package-archive" \
+              --data-binary @"$FILE" "$api/$FILE"; echo
+            curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $APK_UPLOAD_KEY" -H "Content-Type: application/json" \
+              --data-binary @latest.json "$api/latest.json"; echo
+            # Đọc lại qua link công khai (link chính, rồi dự phòng) để chắc app đọc được.
+            if [ "$CH" = "test" ]; then P=apk/test; else P=apk; fi
+            for b in https://audio.nguyenanhviet.ap.vn https://pub-3f4b7a95332d47479bf5b7b673909172.r2.dev; do
+              got=$(curl -fsS --retry 3 "$b/$P/latest.json" | jq -r .versionCode || true)
+              echo "$b/$P/latest.json → versionCode $got"
+            done
           done

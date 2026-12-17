@@ -292,18 +292,51 @@ object Backup {
     private fun autoFiles(dir: DocumentFile) =
         dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }.sortedByDescending { it.name }
 
-    data class AutoItem(val uri: Uri, val name: String, val at: Long, val size: Long)
+    /** [local]: bản app tự giữ trong bộ nhớ riêng trước khi cài từ cloud (không nằm trong thư mục tự sao lưu). */
+    data class AutoItem(val uri: Uri, val name: String, val at: Long, val size: Long, val local: Boolean = false)
 
-    /** Các bản tự sao lưu trong thư mục đã chọn, mới nhất trước. */
+    /** Các bản tự sao lưu: trong thư mục đã chọn và bản giữ trong app trước khi cài từ cloud, mới nhất trước. */
     fun autoList(ctx: Context): List<AutoItem> {
         val tree = Prefs(ctx).backupTreeUri
-        if (tree.isEmpty()) return emptyList()
-        return try {
-            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return emptyList()
-            autoList(dir)
+        val folder = if (tree.isEmpty()) emptyList() else try {
+            DocumentFile.fromTreeUri(ctx, Uri.parse(tree))?.let { autoList(it) }.orEmpty()
         } catch (e: Exception) {
             emptyList()
         }
+        val local = localFiles(ctx).map { AutoItem(Uri.fromFile(it), it.name, it.lastModified(), it.length(), local = true) }
+        return (folder + local).sortedByDescending { it.at }
+    }
+
+    // ───────── Bản giữ trong app trước khi cài từ cloud (rà soát 17/12/2026, mục 2, anh chốt) ─────────
+
+    /** Giữ tối đa chừng này bản mới nhất. */
+    const val LOCAL_KEEP = 3
+
+    fun localDir(ctx: Context) = File(ctx.filesDir, "truoc-cai-cloud")
+
+    private fun localFiles(ctx: Context): List<File> =
+        localDir(ctx).listFiles()?.filter { it.isFile && it.name.startsWith(PREFIX) && it.name.endsWith(".zip") }.orEmpty().sortedByDescending { it.name }
+
+    /**
+     * Trước khi cài bản từ cloud: lưu toàn bộ dữ liệu đang có (như Xuất sao lưu, kèm nhạc tự thêm) vào bộ nhớ riêng của app,
+     * không cần thư mục tự sao lưu. Đọc lại file vừa ghi để chắc dùng được. Lỗi (đầy bộ nhớ...) thì ném lỗi để không cài.
+     */
+    fun keepBeforeCloud(ctx: Context, now: Long = System.currentTimeMillis()): File {
+        val dir = localDir(ctx).apply { mkdirs() }
+        // Tên có cả giây: hai lần cài trong cùng một phút không ghi đè bản trước.
+        val dest = File(dir, PREFIX + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(now)) + ".zip")
+        val tmp = File(dir, dest.name + ".tmp")
+        try {
+            tmp.outputStream().use { write(ctx, it) }
+            tmp.inputStream().use { load(ctx, it) }.music.deleteRecursively()
+            dest.delete()
+            if (!tmp.renameTo(dest)) throw java.io.IOException(tr("Không lưu được file", "Could not save the file"))
+        } catch (e: Exception) {
+            tmp.delete()
+            throw e
+        }
+        localFiles(ctx).drop(LOCAL_KEEP).forEach { it.delete() }
+        return dest
     }
 
     internal fun autoList(dir: DocumentFile): List<AutoItem> =
@@ -317,7 +350,10 @@ object Backup {
 
     /** Xóa một bản tự sao lưu (Quản trị). */
     fun deleteAuto(ctx: Context, item: AutoItem): Boolean =
-        try { DocumentFile.fromSingleUri(ctx, item.uri)?.delete() == true } catch (e: Exception) { false }
+        try {
+            if (item.local) File(item.uri.path ?: return false).delete()
+            else DocumentFile.fromSingleUri(ctx, item.uri)?.delete() == true
+        } catch (e: Exception) { false }
 
     fun folderLabel(ctx: Context): String {
         val tree = Prefs(ctx).backupTreeUri

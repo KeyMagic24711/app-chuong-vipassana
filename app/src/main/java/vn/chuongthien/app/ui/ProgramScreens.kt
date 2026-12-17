@@ -185,8 +185,8 @@ private fun KindBadges(p: Program, isDefault: Boolean, short: Boolean = false) {
 fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
-    val programs by db.programs().observeAll().collectAsState(initial = emptyList())
-    val bells by db.bells().observeAll().collectAsState(initial = emptyList())
+    val programs by db.programs().observeAll().collectAsState(emptyList(), UiMain)
+    val bells by db.bells().observeAll().collectAsState(emptyList(), UiMain)
     var defaultId by remember { mutableLongStateOf(Prefs(ctx).defaultProgramId) }
     val resume = rememberResumeTick()
     LaunchedEffect(resume, programs) { defaultId = Plan.defaultProgram(ctx)?.id ?: 0L }
@@ -390,8 +390,8 @@ private fun DayBells(
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
-    val bells by remember(p.id, day) { db.bells().observeDay(p.id, day) }.collectAsState(initial = null)
-    val ringtones by db.ringtones().observeAll().collectAsState(initial = emptyList())
+    val bells by remember(p.id, day) { db.bells().observeDay(p.id, day) }.collectAsState(null, UiMain)
+    val ringtones by db.ringtones().observeAll().collectAsState(emptyList(), UiMain)
     val tones = remember(ringtones) { ringtones.associateBy { it.id } }
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
 
@@ -439,8 +439,8 @@ fun ProgramScreen(
 ) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
-    val program by remember(programId) { db.programs().observe(programId) }.collectAsState(initial = null)
-    val bells by remember(programId) { db.bells().observeProgram(programId) }.collectAsState(initial = emptyList())
+    val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
+    val bells by remember(programId) { db.bells().observeProgram(programId) }.collectAsState(emptyList(), UiMain)
     var menu by remember { mutableIntStateOf(0) }
     var dayMenu by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var opens by remember { mutableIntStateOf(0) }
@@ -569,7 +569,7 @@ fun ProgramDayScreen(
 ) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
-    val program by remember(programId) { db.programs().observe(programId) }.collectAsState(initial = null)
+    val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     var menu by remember { mutableIntStateOf(0) }
     val p = program
     Scaffold(

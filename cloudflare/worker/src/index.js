@@ -15,7 +15,45 @@ export const LIMITS = {
   backup: 5 * 1024 * 1024,
   apk: 60 * 1024 * 1024,
   keep: 7,
+  // Rà soát 17/12/2026, mục 4 (anh chốt): khóa đẩy nằm trong APK công khai nên đặt trần để người lạ không đẩy rác tới mức tốn tiền.
+  ownTotal: 2 * 1024 * 1024 * 1024, // tổng dung lượng nhạc tự thêm trên cloud (audio/own/)
+  ownPerHour: 60, // số bài nhạc tự thêm mới mỗi giờ
+  backupsPerHour: 10, // số bản sao lưu mỗi giờ
 };
+
+/** Sổ đếm lần đẩy trong 1 giờ qua (một file nhỏ trên R2, chỉ ghi giờ đẩy). */
+const RATE_KEY = "meta/rate.json";
+const HOUR = 3600 * 1000;
+
+async function readRate(env, now) {
+  let r = {};
+  try {
+    const o = await env.BUCKET.get(RATE_KEY);
+    if (o) r = JSON.parse(await new Response(o.body).text());
+  } catch (_) {}
+  const keep = (a) => (Array.isArray(a) ? a.filter((t) => Number.isFinite(t) && t > now - HOUR && t <= now) : []);
+  return { own: keep(r.own), backups: keep(r.backups) };
+}
+
+async function noteRate(env, kind, now) {
+  const r = await readRate(env, now);
+  r[kind].push(now);
+  await env.BUCKET.put(RATE_KEY, JSON.stringify(r), { httpMetadata: { contentType: "application/json" } });
+}
+
+/** Còn bao nhiêu phút nữa thì lần đẩy cũ nhất trong giờ hết tính. */
+const waitMinutes = (list, now) => Math.max(1, Math.ceil((Math.min(...list) + HOUR - now) / 60000));
+
+/** Tổng dung lượng các bài nhạc tự thêm đang có trên cloud. */
+async function ownTotal(env) {
+  let total = 0, cursor;
+  do {
+    const l = await env.BUCKET.list({ prefix: "audio/own/", cursor });
+    for (const o of l.objects) total += o.size || 0;
+    cursor = l.truncated ? l.cursor : undefined;
+  } while (cursor);
+  return total;
+}
 
 const OWN_NAME = /^[0-9a-f]{64}\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|amr|3gp|mp4|wma|webm|mid|midi)$/;
 const APK_NAME = /^VipassanaBell-[0-9A-Za-z.\-]{1,40}\.apk$/;
@@ -164,11 +202,18 @@ async function putOwn(request, env, name) {
   const key = "audio/own/" + name;
   const old = await env.BUCKET.head(key);
   if (old) return json({ key, size: old.size, existed: true });
+  const now = Date.now();
+  const rate = await readRate(env, now);
+  if (rate.own.length >= LIMITS.ownPerHour)
+    return err(429, `Đã đẩy ${LIMITS.ownPerHour} bài nhạc trong 1 giờ qua. Đợi khoảng ${waitMinutes(rate.own, now)} phút rồi đẩy tiếp (bài đã lên cloud không phải đẩy lại).`);
+  if ((await ownTotal(env)) + n > LIMITS.ownTotal)
+    return err(413, "Nhạc tự thêm trên cloud đã gần đủ 2 GB nên không nhận thêm bài này. Báo người quản lý app để dọn bớt.");
   try {
     const o = await env.BUCKET.put(key, request.body, {
       sha256: name.slice(0, 64),
       httpMetadata: { contentType: request.headers.get("content-type") || "application/octet-stream" },
     });
+    await noteRate(env, "own", now);
     return json({ key, size: o.size, existed: false });
   } catch (e) {
     return err(400, "Nội dung không khớp mã băm trong tên (file hỏng khi gửi?)");
@@ -178,6 +223,9 @@ async function putOwn(request, env, name) {
 async function putBackup(request, env) {
   const n = length(request);
   if (n > LIMITS.backup) return err(413, "File sao lưu quá 5 MB");
+  const rate = await readRate(env, Date.now());
+  if (rate.backups.length >= LIMITS.backupsPerHour)
+    return err(429, `Đã đẩy ${LIMITS.backupsPerHour} bản sao lưu trong 1 giờ qua. Đợi khoảng ${waitMinutes(rate.backups, Date.now())} phút rồi đẩy lại.`);
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (bytes.length > LIMITS.backup) return err(413, "File sao lưu quá 5 MB");
   let info;
@@ -196,6 +244,7 @@ async function putBackup(request, env) {
   const id = idFor(now);
   const meta = { at: String(now), device, app: info.app, programs: String(info.programs), bells: String(info.bells), runs: String(info.runs), own: String(info.own.length) };
   await env.BUCKET.put("default-program/" + id + ".zip", bytes, { httpMetadata: { contentType: "application/zip" }, customMetadata: meta });
+  await noteRate(env, "backups", now);
   const all = await listBackups(env);
   const removed = all.slice(LIMITS.keep).map((b) => b.id);
   for (const r of removed) await env.BUCKET.delete("default-program/" + r + ".zip");

@@ -149,7 +149,8 @@ object Updater {
         data class Running(val done: Long, val total: Long) : State {
             val percent get() = if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
         }
-        data class Ready(val file: File) : State
+        /** Đã tải xong. [autoOpen]: màn cài của Android chưa tự mở lần nào cho file này (chỉ tự mở một lần, rà soát 17/12/2026 mức 3). */
+        data class Ready(val file: File, val autoOpen: Boolean = true) : State
         data class Error(val message: String) : State
     }
 
@@ -182,5 +183,15 @@ object Updater {
 
     fun reset() {
         if (job?.isActive != true) _state.value = null
+    }
+
+    /** Đã tự mở màn cài một lần: mở lại màn Cập nhật ứng dụng thì chỉ hiện nút Cài, không tự bật màn cài nữa. */
+    fun autoOpened() {
+        (_state.value as? State.Ready)?.let { _state.value = it.copy(autoOpen = false) }
+    }
+
+    /** Test: đặt trạng thái tải. */
+    internal fun setState(s: State?) {
+        _state.value = s
     }
 }

@@ -79,6 +79,15 @@ Phương án AI đề xuất:
 7. ~~**Dọn cloud:** khi bản thứ 8 đẩy lên và bản cũ nhất bị xóa, Worker xóa luôn các bài trong `audio/own/` không còn bản nào trong 7 bản dùng.~~ → chỉnh 2: bản 1.3 chưa tự xóa.
 8. **Lưu ý:** file trong `audio/own/` cũng công khai như kho (ai có đúng link mới tải được; tên là mã băm nên không đoán được).
 
+### Quyết định sau rà soát mã (anh chốt 17/12/2026)
+
+Sửa (Lần 9, xem `BAN-GIAO-v1.3.md`): mục 1, 2, 3, 4, 7 (cách 1), 8; mức 3: phần trăm tải, màn cài tự bật lại, nâng công cụ dựng, Bước 9 (T1); mật khẩu quản trị mặc định: anh tự đặt secret `ADMIN_DEFAULT_PASSWORD` theo hướng dẫn của AI.
+
+Không sửa, giữ như hiện nay (lựa chọn của anh):
+- **Mục 5:** file sao lưu ở Cài đặt không chứa nhạc tự thêm lấy từ cloud. Khôi phục xong thì app báo để tải các bài đó về từ cloud.
+- **Mục 6, chọn (a):** cài từ cloud thay cả các công tắc Bật Mật khẩu, Nhớ mật khẩu 10 phút, Hiện Tạm tắt, Hiện Hướng dẫn theo máy đã đẩy lên.
+- **Mức 3, bản sao lưu cloud tải được không cần khóa:** chấp nhận. Ai biết đường dẫn đều tải được bản sao lưu; chỉ đẩy lên mới cần khóa.
+
 ## 5. Thứ tự làm
 
 Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong để AI sau biết đang ở đâu. Mỗi bước có mã là một lần đẩy riêng.
@@ -156,8 +165,8 @@ Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong �
 - Soạn tiếng Việt, anh duyệt; dịch tiếng Anh, anh duyệt. Ảnh chụp tự động như 1.2. Nút ? trỏ đúng mục (test `everyHelpLinkPointsToTheRightSection`).
 - Xong khi: Kiểm thử xanh, anh soát bản thử kế tiếp.
 
-### Bước 9: việc tồn T1
-- Tìm nguyên nhân lỗi hiếm ở màn Hôm nay.
+### Bước 9: việc tồn T1 (Lần 9: đã tìm ra nguyên nhân và sửa, chờ đẩy)
+- Tìm nguyên nhân lỗi hiếm ở màn Hôm nay. **17/12:** do dữ liệu ghi vào màn ở luồng phụ khi chạy test; sửa bằng `UiMain`, test `LuongChinhTest`.
 - Nếu test chụp ảnh lại treo thì đề xuất tách các lớp chụp ảnh sang bước riêng (hỏi anh trước).
 
 ### Bước 10: phát hành 1.3 (chỉ khi anh soát xong và đồng ý)

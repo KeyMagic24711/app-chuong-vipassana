@@ -78,7 +78,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     var pickLang by remember { mutableStateOf(false) }
     var pickSize by remember { mutableStateOf(false) }
     val todo = remember(resume) { Checks.items(ctx).count { !it.ok } }
-    val music by AppDb.get(ctx).ringtones().observeAll().collectAsState(initial = emptyList())
+    val music by AppDb.get(ctx).ringtones().observeAll().collectAsState(emptyList(), UiMain)
     val gate = rememberGate()
     val (outText, outExt) = rememberOutputLine()
 
@@ -128,7 +128,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         SettingGroup(tr("Trợ giúp", "Help")) {
             SettingRow(Ico.Info, tr("Hướng dẫn sử dụng", "User guide"), onClick = { open(Sub.Guide()) })
             // Bản 1.3 (Q7, mockup M5a): cập nhật ứng dụng; có bản mới thì có chấm đỏ và chữ "Có bản mới".
-            val upd by vn.chuongthien.app.data.Updater.available.collectAsState()
+            val upd by vn.chuongthien.app.data.Updater.available.collectAsState(UiMain)
             SettingRow(Ico.Download, tr("Cập nhật ứng dụng", "App updates"), onClick = { open(Sub.Update) },
                 sub = updateSub(remember(resume, upd) { prefs.updateCheckedAt }, upd), dot = upd != null)
         }
@@ -197,7 +197,7 @@ fun SpeakerScreen(onBack: () -> Unit) {
     val gate = rememberGate()
     val prefs = remember { Prefs(ctx) }
     var externalOnly by remember { mutableStateOf(prefs.externalOnly) }
-    val ringing by RingService.state.collectAsState()
+    val ringing by RingService.state.collectAsState(UiMain)
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
     GateDialog(gate)
@@ -381,7 +381,8 @@ fun RestoreScreen(onBack: () -> Unit) {
         if (l != null && l.isEmpty()) Muted(tr("Chưa có bản tự sao lưu nào. Bật Tự sao lưu và chọn thư mục trước.", "No auto backups yet. Turn on auto backup and choose a folder first."))
         SettingGroup(null) {
             l.orEmpty().forEach { item ->
-                SettingRow(Ico.Save, backupFmt.format(Date(item.at)), sub = "%.1f MB".format(item.size / 1_048_576.0), trailing = {
+                SettingRow(Ico.Save, backupFmt.format(Date(item.at)), sub = "%.1f MB".format(item.size / 1_048_576.0) +
+                    (if (item.local) tr(" · Trước khi cài từ cloud", " · Before a cloud install") else ""), trailing = {
                     SmallPill(tr("Khôi phục", "Restore"), {
                         scope.launch {
                             try { ask = item to withContext(Dispatchers.IO) { Backup.summary(ctx, item.uri) } }
@@ -406,7 +407,8 @@ fun RestoreScreen(onBack: () -> Unit) {
                 }
             }
         }) {
-            Muted(tr("Xóa bản %s khỏi thư mục sao lưu. Không lấy lại được.", "Deletes the copy of %s from the backup folder. It cannot be undone.").format(backupFmt.format(Date(item.at))))
+            Muted((if (item.local) tr("Xóa bản %s app giữ trước khi cài từ cloud. Không lấy lại được.", "Deletes the copy of %s kept before a cloud install. It cannot be undone.")
+                else tr("Xóa bản %s khỏi thư mục sao lưu. Không lấy lại được.", "Deletes the copy of %s from the backup folder. It cannot be undone.")).format(backupFmt.format(Date(item.at))))
         }
     }
     ask?.let { (item, s) ->

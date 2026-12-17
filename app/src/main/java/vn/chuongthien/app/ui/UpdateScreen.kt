@@ -35,8 +35,8 @@ fun UpdateScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val resume = rememberResumeTick()
     LaunchedEffect(Unit) { Updater.load(ctx) }
-    val info by Updater.available.collectAsState()
-    val st by Updater.state.collectAsState()
+    val info by Updater.available.collectAsState(UiMain)
+    val st by Updater.state.collectAsState(UiMain)
     var checking by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
     var checkedAt by remember { mutableLongStateOf(Prefs(ctx).updateCheckedAt) }
@@ -101,12 +101,12 @@ fun UpdateScreen(onBack: () -> Unit) {
             "The app checks once a day and never downloads by itself. Your data stays when you install an update."), size = 12)
     }
 
-    // Tải xong: mở màn cài (hoặc xin quyền cài lần đầu).
-    LaunchedEffect(st) { (st as? Updater.State.Ready)?.let { install(it.file) } }
+    // Tải xong: mở màn cài (hoặc xin quyền cài lần đầu), chỉ một lần. Mở lại màn này sau đó thì bấm nút Cài bản … (rà soát 17/12/2026).
+    LaunchedEffect(st) { (st as? Updater.State.Ready)?.takeIf { it.autoOpen }?.let { Updater.autoOpened(); install(it.file) } }
 
     if (askPermission) AppDialog(tr("Cho phép cài bản cập nhật", "Allow installing updates"), { askPermission = false }, confirm = tr("Mở cài đặt", "Open settings"),
         dismiss = tr("Để sau", "Later"), onConfirm = { runCatching { ctx.startActivity(Updater.permissionIntent(ctx)) } }) {
-        Muted(tr("Android cần anh cho phép Vipassana Bell cài bản cập nhật. Bấm Mở cài đặt, bật \"Cho phép từ nguồn này\", rồi quay lại app. Nếu Play Protect hỏi, chọn \"Vẫn cài\". Dữ liệu trong app giữ nguyên.",
+        Muted(tr("Android cần được cho phép để Vipassana Bell cài bản cập nhật. Bấm Mở cài đặt, bật \"Cho phép từ nguồn này\", rồi quay lại app. Nếu Play Protect hỏi, chọn \"Vẫn cài\". Dữ liệu trong app giữ nguyên.",
             "Android needs your permission for Vipassana Bell to install updates. Tap Open settings, turn on \"Allow from this source\", then come back. If Play Protect asks, choose \"Install anyway\". Your data stays."))
     }
 }

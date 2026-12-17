@@ -115,4 +115,34 @@ class UpdaterTest {
         rule.onNodeWithText("Tải và cài").assertExists()
         rule.onNodeWithText("Kiểm tra lại").assertExists()
     }
+
+    /**
+     * Rà soát 17/12/2026: mục 8, hộp xin quyền cài không xưng "anh"; mức 3, tải xong thì màn cài (hay hộp xin quyền) chỉ tự bật
+     * một lần, mở lại màn Cập nhật ứng dụng thì chỉ còn nút Cài bản ….
+     */
+    @Test fun installerOpensOnlyOnceAndDoesNotSayAnh() {
+        files["apk/test/latest.json"] = latest(134, "1.3-thu3").toByteArray()
+        runBlocking { Updater.check(ctx) }
+        val f = java.io.File(ctx.filesDir, "thu.apk").apply { writeBytes(apk) }
+        Updater.setState(Updater.State.Ready(f))
+        val show = androidx.compose.runtime.mutableStateOf(true)
+        rule.setContent { ChuongTheme(1) { if (show.value) UpdateScreen(onBack = {}) } }
+        // Máy thử chưa cho app cài bản cập nhật: hộp xin quyền tự hiện lần đầu.
+        rule.onNodeWithText("Cho phép cài bản cập nhật").assertExists()
+        rule.onNodeWithText("Android cần được cho phép để Vipassana Bell cài bản cập nhật.", substring = true).assertExists()
+        rule.onAllNodesWithText("cần anh", substring = true).assertCountEquals(0)
+        rule.onNodeWithText("Để sau").performClick()
+        // Rời màn rồi mở lại: không tự bật nữa, chỉ còn nút Cài bản 1.3-thu3.
+        rule.runOnIdle { show.value = false }
+        rule.waitForIdle()
+        rule.runOnIdle { show.value = true }
+        rule.waitForIdle()
+        rule.onAllNodesWithText("Cho phép cài bản cập nhật").assertCountEquals(0)
+        rule.onNodeWithText("Cài bản 1.3-thu3").assertExists()
+        // Bấm nút thì vẫn mở (hộp xin quyền vì chưa được cho phép).
+        rule.onNodeWithText("Cài bản 1.3-thu3").performClick()
+        rule.onNodeWithText("Cho phép cài bản cập nhật").assertExists()
+        Updater.setState(null)
+        f.delete()
+    }
 }

@@ -249,10 +249,14 @@ object Cloud {
         if (pushJob?.isActive != true) _pushState.value = null
     }
 
-    /** Kết quả cài: lời báo về bản tự sao lưu trước khi cài (null là đã lưu được) và các bài nhạc còn thiếu file. */
-    data class Installed(val backupNote: String?, val missing: List<Ringtone>)
+    /** Kết quả cài: bản dữ liệu cũ app đã giữ trước khi cài và các bài nhạc còn thiếu file. */
+    data class Installed(val kept: File, val missing: List<Ringtone>)
 
-    /** Tải bản [v] về và cài (Q5): tự sao lưu máy trước; giữ cài đặt riêng của máy; bài nhạc chưa có thì để tải sau. */
+    /**
+     * Tải bản [v] về và cài (Q5): giữ cài đặt riêng của máy; bài nhạc chưa có thì để tải sau.
+     * Trước khi cài, app luôn giữ một bản dữ liệu đang có trong bộ nhớ riêng (rà soát 17/12/2026, mục 2): không giữ được thì
+     * không cài, dữ liệu trên máy để nguyên.
+     */
     suspend fun install(ctx: Context, v: Version): Installed = withContext(Dispatchers.IO) {
         val tmp = File(ctx.cacheDir, "cloud-" + v.id + ".zip")
         try {
@@ -266,11 +270,15 @@ object Cloud {
             throw net(e)
         }
         try {
-            val note = if (Prefs(ctx).backupTreeUri.isEmpty())
-                tr("Máy chưa chọn thư mục tự sao lưu nên không lưu được bản trước khi cài.", "No auto-backup folder is chosen, so no copy was saved before installing.")
-            else Backup.auto(ctx)?.let { tr("Không lưu được bản trước khi cài: %s", "Could not save a copy before installing: %s").format(it) }
+            val kept = try { Backup.keepBeforeCloud(ctx) } catch (e: Exception) {
+                throw Failure(tr("Không lưu được bản dữ liệu đang có nên chưa cài. Dữ liệu trên máy giữ nguyên. Lỗi: %s",
+                    "Could not save the current data, so nothing was installed. The data on this phone is unchanged. Error: %s")
+                    .format(e.message ?: e.javaClass.simpleName))
+            }
+            // Có thư mục tự sao lưu thì lưu thêm một bản vào đó như trước; lỗi ở đây không chặn việc cài (đã có bản trong app).
+            if (Prefs(ctx).backupTreeUri.isNotEmpty()) Backup.auto(ctx)
             Backup.importFrom(ctx, Uri.fromFile(tmp), cloud = true)
-            Installed(note, Library.missingUsed(ctx))
+            Installed(kept, Library.missingUsed(ctx))
         } finally {
             tmp.delete()
         }
