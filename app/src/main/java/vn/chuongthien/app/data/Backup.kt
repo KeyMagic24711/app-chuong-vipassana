@@ -351,7 +351,7 @@ object Backup {
     /** Xóa một bản tự sao lưu (Quản trị). */
     fun deleteAuto(ctx: Context, item: AutoItem): Boolean =
         try {
-            if (item.local) File(item.uri.path ?: return false).delete()
+            if (item.local) item.uri.path?.let { File(it).delete() } == true
             else DocumentFile.fromSingleUri(ctx, item.uri)?.delete() == true
         } catch (e: Exception) { false }
 

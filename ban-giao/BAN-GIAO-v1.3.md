@@ -2,14 +2,15 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 9 sửa lỗi rà soát đã commit trên máy, CHƯA ĐẨY; ỦY QUYỀN ĐÃ HẾT)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 9 sửa lỗi rà soát đã đẩy (anh cho phép), đang chờ Kiểm thử; ỦY QUYỀN ĐÃ HẾT)
 
 **KHÔNG CÒN ỦY QUYỀN NÀO.** Mọi việc (đẩy mã, dựng bản thử, triển khai Worker, đổi giao diện) phải hỏi anh trước. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
 **Lần 9 (sửa lỗi rà soát theo quyết định của anh 17/12, xem mục Lần 9):**
 - [x] Viết mã + test các mục 1, 2, 3, 4, 7, 8 và mức 3 (phần trăm tải, màn cài tự bật lại, nâng công cụ dựng, Bước 9 T1).
 - [x] Ghi lựa chọn mục 5, 6, sao lưu cloud không cần khóa vào `KE-HOACH-v1.3.md` (mục 4, "Quyết định sau rà soát").
-- [ ] **Chờ anh cho phép đẩy** Lần 9 lên GitHub; chờ Kiểm thử xanh cả 3 job (lỗi hay gặp: chạy lại job lỗi).
+- [x] Anh cho phép đẩy (17/12). Đẩy `5dc5823`: Kiểm thử run 49969629366 **đỏ**: lỗi biên dịch `Backup.kt` (`return` trong hàm thân biểu thức); máy ảo đỏ theo vì cùng lỗi; Worker xanh.
+- [ ] Đẩy bản sửa lỗi biên dịch; chờ Kiểm thử xanh cả 3 job (lỗi hay gặp: chạy lại job lỗi).
 - [ ] **Chờ anh cho phép** triển khai Worker mới (trần 2 GB, giới hạn mỗi giờ) lên Cloudflare, sau khi Kiểm thử xanh. Worker đang chạy vẫn là bản Lần 5.
 - [ ] Anh tự đặt secret `ADMIN_DEFAULT_PASSWORD` (AI đã gửi các bước; không hỏi mật khẩu qua chat).
 - [ ] **Chờ anh cho phép** dựng `v1.3-thu4` (phien_ban=1.3-thu4, ban_thu=true).
@@ -146,7 +147,7 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - Bản cũ để khôi phục: R2 `backup/list-truoc-khi-sua-2026-12-17.json`. Đọc lại qua link chính và r2.dev: 47 bài, tên mới đã lên.
 - Bài đã tải về máy từ trước vẫn giữ tên cũ trên máy đó (app giữ tên lúc tải).
 
-## Lần 9, 17/12/2026: sửa các mục rà soát lỗi theo quyết định của anh (CHƯA ĐẨY)
+## Lần 9, 17/12/2026: sửa các mục rà soát lỗi theo quyết định của anh (đã đẩy)
 
 Anh quyết định 17/12 (sau bản rà soát toàn bộ mã). Mỗi lỗi sửa có test mới; không tắt, bỏ hay xóa test nào. Không đổi bố cục màn nào nên không cần mockup (chỉ đổi chữ, bỏ một dòng cảnh báo đỏ).
 
@@ -163,3 +164,4 @@ Anh quyết định 17/12 (sau bản rà soát toàn bộ mã). Mỗi lỗi sử
 - **Mật khẩu quản trị mặc định:** AI gửi anh các bước tự đặt secret `ADMIN_DEFAULT_PASSWORD` trên GitHub (không hỏi mật khẩu qua chat). Có hiệu lực từ lần dựng APK sau; máy đã tự đặt mật khẩu riêng thì giữ mật khẩu đó.
 - **Không sửa (anh chọn):** mục 5, mục 6 (a), sao lưu cloud tải được không cần khóa. Ghi ở `KE-HOACH-v1.3.md` mục 4.
 - Kiểm tra: chỉ chạy được test Worker trên máy (11/11 đạt). Mã Kotlin chưa biên dịch ở đây (không có Android SDK); Kiểm thử trên GitHub sẽ biên dịch và chạy test khi anh cho đẩy.
+- Kiểm thử lần đẩy đầu (run 49969629366, `5dc5823`): **đỏ** do lỗi biên dịch ở `Backup.deleteAuto`. Sửa trong lần đẩy tiếp theo; AI đã soát lại toàn bộ mã và test mới của Lần 9 trước khi đẩy.
