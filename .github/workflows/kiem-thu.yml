@@ -98,3 +98,26 @@ jobs:
           path: |
             app/build/reports/androidTests/
             app/build/emulator-shots/
+
+  worker:
+    name: Test Worker Cloudflare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test Worker (R2 giả)
+        run: node --test cloudflare/worker/test/*.test.mjs
+      - name: Gọi thử Worker thật bằng 2 khóa (chỉ đường kiểm khóa, không ghi gì)
+        env:
+          K1: ${{ secrets.DEFAULT_PROGRAM_UPLOAD_KEY }}
+          K2: ${{ secrets.APK_UPLOAD_KEY }}
+        run: |
+          set -e
+          api=https://api.nguyenanhviet.ap.vn/v1
+          curl -fsS --retry 3 "$api/ping"; echo
+          r1=$(curl -sS --retry 3 -H "Authorization: Bearer $K1" "$api/auth"); echo "khóa chương trình: $r1"
+          r2=$(curl -sS --retry 3 -H "Authorization: Bearer $K2" "$api/auth"); echo "khóa APK: $r2"
+          [ "$r1" = '{"role":"program"}' ] && [ "$r2" = '{"role":"apk"}' ]

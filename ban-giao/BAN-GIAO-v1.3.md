@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 4)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 5)
 
 **ỦY QUYỀN ĐANG CÓ HIỆU LỰC (anh nói 17/12/2026):** "Ủy quyền toàn quyền tự quyết mọi việc để ra được file APK 1.3 thu 2" và "Ủy quyền toàn bộ những công việc ưu tiên đó… phương án lên GitHub để hết token giữa chừng thì có AI khác làm tiếp được. Ghi nhớ ủy quyền này."
 - Nghĩa là: AI (kể cả AI khác tiếp quản) tự quyết, tự vẽ mockup (ghi lại để anh soát trên bản thử), tự đẩy mã, tự triển khai Worker trên Cloudflare, tự dựng bản thử, **cho đến khi có release `v1.3-thu2` kèm APK** và gửi APK cho anh.
@@ -12,8 +12,8 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 **Đã xong:** bản thử `v1.3-thu1` (Bước 0–4: kho âm thanh, nhóm nhạc). Anh đã chốt Q11 (file cloud .zip không kèm nhạc, nhạc tự thêm lên `audio/own/`), giữ dòng "Các bản tự sao lưu", và **đã dán 2 khóa** vào GitHub Secrets (17/12; bước "Kiểm 2 khóa cloud" trong Kiểm thử xác nhận khớp mã băm).
 
 **Kế hoạch đẩy đến thu2** (mỗi lần một lần đẩy, chờ Kiểm thử xanh cả 2 job rồi mới làm lần sau; lỗi thì gom sửa trong một lần đẩy):
-- [ ] **Lần 4:** tài liệu ủy quyền và kế hoạch này, mockup M4, M5 (`ban-giao/mockup-v1.3/sao-luu-cloud-cap-nhat.html`), bước "Kiểm 2 khóa cloud" trong `kiem-thu.yml`, câu lệnh tiếp quản `ban-giao/LENH-TIEP-TUC.md` cho 1.3.
-- [ ] **Lần 5 (Bước 5):** mã Worker trong `cloudflare/worker/` + test (Node, R2 giả) + job chạy test Worker trong Kiểm thử. Sau khi xanh: triển khai Worker `vipassana-bell-api` bằng connector Cloudflare, gắn R2 `vipassana-bell-data`, tên miền riêng `api.nguyenanhviet.ap.vn` (tài khoản chưa có workers.dev; zone `nguyenanhviet.ap.vn` đang active). Mã băm khóa để ở biến thường của Worker (không phải bí mật).
+- [x] **Lần 4:** tài liệu ủy quyền và kế hoạch này, mockup M4, M5 (`ban-giao/mockup-v1.3/sao-luu-cloud-cap-nhat.html`), bước "Kiểm 2 khóa cloud" trong `kiem-thu.yml`, câu lệnh tiếp quản `ban-giao/LENH-TIEP-TUC.md` cho 1.3.
+- [x] **Lần 5 (Bước 5)** (đã triển khai Worker; chờ Kiểm thử xác nhận gọi thật được): mã Worker trong `cloudflare/worker/` + test (Node, R2 giả) + job chạy test Worker trong Kiểm thử. Sau khi xanh: triển khai Worker `vipassana-bell-api` bằng connector Cloudflare, gắn R2 `vipassana-bell-data`, tên miền riêng `api.nguyenanhviet.ap.vn` (tài khoản chưa có workers.dev; zone `nguyenanhviet.ap.vn` đang active). Mã băm khóa để ở biến thường của Worker (không phải bí mật).
 - [ ] **Lần 6 (Bước 6):** app: sao lưu trên cloud trong Quản trị theo Q5, Q11, M4; workflow đưa `DEFAULT_PROGRAM_UPLOAD_KEY` vào BuildConfig; bước Kiểm thử gọi thử Worker thật bằng khóa (chỉ đường kiểm khóa, không ghi gì).
 - [ ] **Lần 7 (Bước 7):** tự cập nhật theo Q7, Q8, M5; `build.yml` đưa APK + `latest.json` lên R2 qua Worker (bản thử vào `apk/test/`).
 - [ ] **Dựng `v1.3-thu2`** (phien_ban=1.3-thu2, ban_thu=true), tải APK về kiểm (versionCode tăng, cùng chứng chỉ ký với 1.2), gửi anh. Ghi mục "Bản thử v1.3-thu2". **Quyền hết.**
@@ -56,3 +56,13 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - Ghi ủy quyền và kế hoạch đẩy đến thu2 (mục "Đang ở đâu"). Câu lệnh tiếp quản `LENH-TIEP-TUC.md` viết lại cho bản 1.3.
 - Mockup M4 (Quản trị › Sao lưu cloud: đẩy lên, danh sách 7 bản, cài, báo bài chưa tải) và M5 (cập nhật ứng dụng), AI tự vẽ theo ủy quyền.
 - `kiem-thu.yml`: bước "Kiểm 2 khóa cloud" so SHA-256 của 2 secret với mã băm trong kế hoạch, chỉ in khớp hay không.
+- Kiểm thử Lần 4 (run 49938794336): **xanh cả hai job**; bước "Kiểm 2 khóa cloud" báo cả 2 khóa có và khớp mã băm.
+
+## Lần 5, 17/12/2026: Worker trên Cloudflare (Bước 5)
+
+- Mã: `cloudflare/worker/src/index.js`; test `cloudflare/worker/test/worker.test.mjs` (R2 giả, 7 test, chạy `node --test cloudflare/worker/test/*.test.mjs`; đã chạy qua trên máy AI, và thử đọc file .zip do Java `ZipOutputStream` tạo).
+- **Đã triển khai** bằng connector Cloudflare: Worker `vipassana-bell-api` (compatibility_date 2025-11-01), binding R2 `BUCKET` = `vipassana-bell-data`, biến thường `PROGRAM_KEY_SHA256`, `APK_KEY_SHA256` (mã băm ở mục 7 kế hoạch). Tên miền riêng `api.nguyenanhviet.ap.vn` (Workers Custom Domain, zone `nguyenanhviet.ap.vn`). Tài khoản chưa có workers.dev. Nội dung triển khai đúng bằng file trong kho (đã so SHA-256 `dd3ecd0c…14e8` trước khi gửi).
+- **Sửa Worker sau này:** sửa file trong kho, chạy test, rồi gửi lại bằng connector: `PUT /accounts/{id}/workers/scripts/vipassana-bell-api` (multipart: metadata như trên + `index.js`), xem mẫu trong lịch sử phiên. Đổi khóa: chỉ đổi 2 biến mã băm.
+- Các đường (`/v1/…`): `GET ping`; `GET auth` (Bearer khóa → vai trò); `GET own/<sha256>.<đuôi>` (có chưa), `PUT own/…` (khóa chương trình, ≤95 MB vì Cloudflare miễn phí nhận tối đa 100 MB mỗi lần gửi, R2 tự kiểm SHA-256 khớp tên); `GET backups` (danh sách, mới nhất trước, lấy từ customMetadata nên không cần file mục lục), `GET backups/<id>` (tải .zip), `PUT backups` (khóa chương trình, ≤5 MB, mở .zip kiểm `data.json` schema ≥7, không có `nhac/`, mọi bài `audio/own/` phải có sẵn; header `X-Device` là tên máy; giữ 7 bản); `PUT apk/<release|test>/<VipassanaBell-x.apk|latest.json>` (khóa APK; latest.json phải trỏ tới APK đã có).
+- Giới hạn mỗi bài nhạc tự thêm là **95 MB** (Q11 ghi 100 MB; hạ một chút vì giới hạn 100 MB của Cloudflare tính cả phần đầu thư).
+- Kiểm thử thêm job "Test Worker Cloudflare": chạy test Worker và gọi Worker thật bằng 2 khóa (`/v1/auth`, chỉ đọc).
