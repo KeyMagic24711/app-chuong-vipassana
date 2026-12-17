@@ -83,6 +83,15 @@ Phương án AI đề xuất:
 
 Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong để AI sau biết đang ở đâu. Mỗi bước có mã là một lần đẩy riêng.
 
+**Tiến độ (17/12/2026, sau bản thử v1.3-thu3):**
+- [x] Bước 0–4: xong, bản thử `v1.3-thu1`.
+- [x] Bước 5: Worker `vipassana-bell-api` chạy thật (Lần 5).
+- [x] Bước 6: sao lưu trên cloud trong Quản trị (Lần 6).
+- [x] Bước 7: tự cập nhật, workflow đưa APK lên kênh cập nhật (Lần 7); bản thử `v1.3-thu2` (versionCode 134) rồi `v1.3-thu3` (135) trên kênh thử. **Còn chờ:** anh cập nhật thật thu2 → thu3 trên máy.
+- [~] Bước 8: lời hướng dẫn VI và EN đã soạn và vào app (Lần 8, trong thu3), nút ? trỏ đúng mục. **Còn chờ:** anh soát lời; ảnh minh họa mới; sửa `thong-bao-va-ghi-chu`, `dan-trang` cho 1.3 (QT-16).
+- [ ] Bước 9: việc tồn T1.
+- [ ] Bước 10: phát hành 1.3.
+
 ### Bước 0: chuẩn bị (chưa có mã)
 - [x] Anh chốt Q1–Q10 (16/12 khuya).
 - [x] Anh nói làm (16/12 khuya: toàn quyền đến bản thử v1.3-thu1).
