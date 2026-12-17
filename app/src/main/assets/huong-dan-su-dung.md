@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng Vipassana Bell 1.2
+# Hướng dẫn sử dụng Vipassana Bell 1.3
 
 ## 1. Bắt đầu nhanh
 
@@ -41,6 +41,7 @@ Các dòng có thể hiện:
 - **"Đã sửa riêng hôm nay"** (dưới tiêu đề): hôm nay khác lịch gốc.
 - **"Điện thoại đang hạn chế app. Chuông có thể kêu trễ hoặc không kêu."**: bấm **Sửa ngay** (mục 9).
 - **Ngày cuối khóa:** ghi khóa kết thúc sau chuông nào và từ sáng mai chạy chương trình nào.
+- **"Còn … bài nhạc chưa tải về máy"**: có chuông dùng bài chưa có trên máy (thường sau khi khôi phục hoặc cài bản sao lưu từ cloud). Bấm **Tải ngay** (mục 5, Kho âm thanh trên mạng).
 
 ## 3. Chương trình chuông
 
@@ -163,6 +164,19 @@ Khi kêu, cả bộ tính như một bài: thanh thời gian gồm cả khoảng
 - **Thêm nhạc riêng:** **Cài đặt › Nhạc chuông › Thêm nhạc chuông**. App chép file vào bộ nhớ riêng, xóa file gốc chuông vẫn kêu. Chạm lần đầu vào ô **Tên hiển thị** thì cả tên được bôi đen, gõ là thay.
 - 4 nhạc có sẵn (1, 3, 6, 9 tiếng chuông) không đổi tên, không xóa được.
 
+### Kho âm thanh trên mạng
+
+**Cài đặt › Nhạc chuông** chia nhóm: **Chuông** (4 nhạc có sẵn), 4 nhóm của kho trên mạng (**Morning Chantings**, **Dohas**, **Special Chantings**, **Group Sittings**) và **Tự thêm**.
+
+1. Bấm tên nhóm để mở. Bên phải ghi số bài đã tải.
+2. Bấm **Tải về** ở bài cần dùng. Đang tải có phần trăm; bấm **✕** để hủy. Mất mạng giữa chừng thì bấm **Thử lại**, app tải tiếp từ chỗ dở.
+3. Tải xong, bài dùng như nhạc chuông khác: chọn ở ô nhạc khi thêm hoặc sửa chuông.
+
+- Đang dùng dữ liệu di động thì app hỏi trước khi tải. Có Wi-Fi thì không hỏi.
+- Ô chọn nhạc khi thêm, sửa chuông chỉ hiện bài đã tải.
+- Dòng dưới nhóm Chuông ghi số bài đã tải và dung lượng. Máy đầy thì xóa bớt bài không dùng (thùng rác), cần thì tải lại.
+- Không có mạng: danh sách kho vẫn hiện theo lần tải trước, chỉ chưa tải được bài mới.
+
 ### Không lưu được
 
 - **Báo đỏ:** phần sau chồng giờ với phần trước. Sửa giờ cho hết chồng.
@@ -190,7 +204,7 @@ Ghi chú:
 
 ## 7. Sao lưu và khôi phục
 
-File sao lưu gồm chương trình chuông, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Không gồm mật khẩu và quyền của máy.
+File sao lưu gồm chương trình chuông, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Không gồm mật khẩu và quyền của máy. Bài tải từ kho âm thanh trên mạng chỉ ghi tên, không chép vào file: khôi phục xong, bài nào chưa có thì tải lại (màn Hôm nay có nút **Tải ngay**).
 
 > **Chú ý:** nhập file hoặc khôi phục sẽ thay toàn bộ dữ liệu đang có trên máy.
 
@@ -206,6 +220,8 @@ Vào **Cài đặt › Sao lưu và khôi phục**:
 1. Máy cũ: **Xuất file sao lưu**, gửi file sang máy mới (Zalo, email).
 2. Máy mới: cài Vipassana Bell, vào **Sao lưu và khôi phục** › **Nhập từ file**.
 3. Làm lại các mục trong **Khắc phục sự cố** (quyền của máy không đi theo file).
+
+Nhiều máy ở nhiều nơi dùng chung một bộ chương trình thì quản trị viên dùng **Sao lưu trên cloud** (Hướng dẫn quản trị, mục 6).
 
 ### Nếu gặp
 
@@ -253,3 +269,25 @@ Chuông kêu trễ hoặc không kêu thường do máy hạn chế app để ti
 - Giờ máy phải để tự lấy theo mạng. Giờ máy lệch thì chuông lệch theo.
 - Máy bật **Không làm phiền** thì cho phép mục **Cho phép kêu khi Không làm phiền**.
 - Pin dưới 30% mà chưa cắm sạc thì 20:00 app nhắc.
+
+## 10. Cập nhật ứng dụng
+
+Mỗi ngày app tự kiểm tra một lần có bản mới không. App không tự tải: có bản mới thì dòng **Cài đặt › Cập nhật ứng dụng** có chấm đỏ và ghi **Có bản mới … · Cập nhật**.
+
+1. Bấm **Cập nhật ứng dụng**. Màn này ghi bản đang dùng, bản mới, dung lượng và ghi chú.
+2. Bấm **Tải và cài**. Đang tải có phần trăm; bấm **✕** để hủy.
+3. Tải xong, Android mở màn cài: bấm **Cập nhật** (hoặc **Cài đặt**).
+
+Dữ liệu trong app (chương trình, chuông, lịch, nhạc, cài đặt) giữ nguyên khi cập nhật.
+
+### Lần đầu cập nhật
+
+- App hỏi **Cho phép cài bản cập nhật**: bấm **Mở cài đặt**, bật **Cho phép từ nguồn này**, rồi quay lại app. App mở màn cài luôn.
+- **Play Protect** hỏi về ứng dụng không rõ nguồn gốc: chọn **Vẫn cài** (tên nút khác một chút tùy máy).
+
+### Nếu gặp
+
+- **Muốn kiểm tra ngay:** vào **Cập nhật ứng dụng**, bấm **Kiểm tra lại**.
+- **"Không kiểm tra được"**, **"Không tải được"**: kiểm tra mạng rồi bấm lại.
+- **"File tải về không đúng"**: file hỏng khi tải, app đã bỏ. Bấm **Tải và cài** lần nữa.
+- Bản thử chỉ báo bản thử mới, bản chính thức chỉ báo bản chính thức.

@@ -30,16 +30,16 @@ class HelpTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         val key = "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu."
         rule.onAllNodesWithText(key).assertCountEquals(0)
-        // Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Màn hình chính, Tạm tắt, Hiện Hướng dẫn sử dụng, Kênh phát, Thời gian lặng
+        // Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Màn hình chính, Tạm tắt, Hiện Hướng dẫn sử dụng, Kênh phát, Thời gian lặng, Sao lưu (bản 1.3)
         val helps = rule.onAllNodesWithContentDescription("Giải thích")
-        assertEquals(9, helps.fetchSemanticsNodes().size)
+        assertEquals(10, helps.fetchSemanticsNodes().size)
         helps[3].performScrollTo().performClick()
         rule.onNodeWithText(key).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onAllNodesWithText(key).assertCountEquals(0)
         // Mở danh sách: chỉ nhóm Chương trình chuông và 7 thao tác có điều khó thấy mới có nút ?
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
-        assertEquals(9 + 1 + 7, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
+        assertEquals(10 + 1 + 7, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
         // Không còn phần Quên mật khẩu
         rule.onAllNodesWithText("Quên mật khẩu", substring = true).assertCountEquals(0)
     }

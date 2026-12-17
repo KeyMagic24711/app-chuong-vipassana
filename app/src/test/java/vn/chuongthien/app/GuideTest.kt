@@ -30,18 +30,20 @@ class GuideTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
     private val unpin = "Bỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim."
 
-    /** Lời trong app phải đúng nguyên văn bản anh đã duyệt ở ban-giao/huong-dan. */
+    /** Lời trong app phải đúng nguyên văn bản ở ban-giao/huong-dan (bản 1.3: AI soạn thêm theo ủy quyền 17/12, anh soát trên bản thử). */
     @Test fun assetIsTheApprovedTextVerbatim() {
-        val approved = File("../ban-giao/huong-dan/huong-dan-su-dung-v1.2.md")
+        val approved = File("../ban-giao/huong-dan/huong-dan-su-dung-v1.3.md")
         val inApp = File("src/main/assets/huong-dan-su-dung.md")
         assertTrue(approved.absolutePath, approved.exists())
         assertEquals(approved.readText(), inApp.readText())
     }
 
-    /** F2 (anh duyệt 16/12): 9 mục, "Chương trình nhiều ngày" gộp vào mục 3 Chương trình chuông. */
-    @Test fun nineSectionsInOrderWithoutAdminSections() {
+    /** F2 (anh duyệt 16/12): "Chương trình nhiều ngày" gộp vào mục 3. Bản 1.3: thêm mục 10 Cập nhật ứng dụng, Kho âm thanh trong mục 5. */
+    @Test fun tenSectionsInOrderWithoutAdminSections() {
         val s = Guide.load(ctx, Guide.USER)
-        assertEquals((1..9).toList(), s.map { it.num })
+        assertEquals((1..10).toList(), s.map { it.num })
+        assertEquals("Cập nhật ứng dụng", s[9].title)
+        assertTrue(s[4].lines.contains("### Kho âm thanh trên mạng"))
         assertEquals("Bắt đầu nhanh", s[0].title)
         assertEquals("Chương trình chuông", s[2].title)
         assertTrue(s[2].lines.contains("### Chương trình nhiều ngày"))
@@ -61,7 +63,8 @@ class GuideTest {
         val user = Guide.load(ctx, Guide.USER, en = false).associate { it.num to it.title }
         val admin = Guide.load(ctx, Guide.ADMIN, en = false).associate { it.num to it.title }
         val expected = mapOf(
-            "AdminScreen.kt" to (admin to setOf("Màn hình chính", "Vào Quản trị và mật khẩu", "Các công tắc ở menu", "Kênh phát và loa Bluetooth")),
+            "AdminScreen.kt" to (admin to setOf("Màn hình chính", "Vào Quản trị và mật khẩu", "Các công tắc ở menu", "Kênh phát và loa Bluetooth", "Sao lưu trên cloud")),
+            "UpdateScreen.kt" to (user to setOf("Cập nhật ứng dụng")),
             "ProgramScreens.kt" to (user to setOf("Chương trình chuông")),
             "ScheduleScreens.kt" to (user to setOf("Lịch khóa thiền")),
             "SettingsScreens.kt" to (user to setOf("Sao lưu và khôi phục", "Ghim màn hình")),
@@ -80,7 +83,7 @@ class GuideTest {
         val hit = Guide.search(s, "bo ghim")
         assertEquals(listOf(8), hit.map { it.first.num })
         assertTrue(hit[0].second!!.startsWith("Bỏ ghim:"))
-        assertEquals(9, Guide.search(s, "  ").size)
+        assertEquals(10, Guide.search(s, "  ").size)
         assertTrue(Guide.search(s, "quản trị viên xyz").isEmpty())
     }
 

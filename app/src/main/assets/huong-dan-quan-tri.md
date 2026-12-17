@@ -1,4 +1,4 @@
-# Hướng dẫn quản trị Vipassana Bell 1.2
+# Hướng dẫn quản trị Vipassana Bell 1.3
 
 ## 1. Màn hình chính
 
@@ -168,6 +168,39 @@ Thử từng kênh bằng nút **Phát thử 1 tiếng chuông** rồi chọn. L
 
 Khi bật **Tự sao lưu mỗi ngày** (Cài đặt › Sao lưu và khôi phục), 0 giờ mỗi ngày app lưu một bản vào thư mục đã chọn, chỉ khi dữ liệu có thay đổi.
 
-- Không giới hạn số bản. Dòng **Các bản tự sao lưu** trong Quản trị ghi số bản, dung lượng và thư mục.
+- Không giới hạn số bản. Dòng **Các bản tự sao lưu trên máy này** trong Quản trị › Sao lưu ghi số bản, dung lượng và thư mục.
 - **Xóa bớt bản cũ:** bấm vào dòng đó, hoặc vào Cài đặt › Sao lưu và khôi phục › **Khôi phục bản tự sao lưu**, bấm thùng rác ở bản cần xóa.
 - **Khôi phục một bản:** Cài đặt › Sao lưu và khôi phục › **Khôi phục bản tự sao lưu**.
+- Trước mỗi lần cài bản sao lưu từ cloud (mục 6), máy tự lưu một bản. Cài nhầm thì khôi phục bản đó.
+
+## 6. Sao lưu trên cloud
+
+Dùng khi soạn chương trình chuông trên một máy rồi cài sang các máy khác, ở đâu cũng được (cần mạng). Bản trên cloud là một bản sao lưu như **Xuất file sao lưu**, nhưng nhạc tự thêm đẩy lên riêng từng bài.
+
+### Đẩy bản sao lưu lên cloud (máy đã soạn chương trình)
+
+1. Vào **Quản trị › Sao lưu › Đẩy bản sao lưu lên cloud**.
+2. Soát số chương trình, chuông, lịch khóa thiền và bài nhạc tự thêm, bấm **Đẩy lên**.
+3. Bài nhạc tự thêm nào chưa có trên cloud được đẩy trước, có phần trăm; bấm **✕** để hủy. Mất mạng giữa chừng thì đẩy lại: bài đã lên không phải đẩy lại.
+4. Xong, app ghi **Đã đẩy lên cloud lúc …**. Dòng **Đẩy bản sao lưu lên cloud** ghi lần đẩy cuối của máy này.
+
+- Cloud giữ 7 bản mới nhất. Đẩy bản thứ 8 thì bản cũ nhất bị xóa.
+- Mỗi bài nhạc tự thêm tối đa 95 MB. Bài nặng hơn thì app báo, không đẩy gì; thay bằng file nhỏ hơn rồi đẩy lại.
+- Bản đẩy lên gồm: chương trình chuông, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và danh sách việc cần mật khẩu. Không gồm: mật khẩu quản trị, thư mục tự sao lưu, cài đặt riêng của máy (ngôn ngữ, cỡ chữ, sáng/tối, loa và kênh phát, âm lượng). Bài trong kho âm thanh chỉ ghi tên.
+
+### Lấy bản sao lưu từ cloud về (máy cần cài)
+
+1. Nên bật **Tự sao lưu mỗi ngày** và chọn thư mục trước (Cài đặt › Sao lưu và khôi phục), để máy lưu được bản đang có trước khi cài.
+2. Vào **Quản trị › Sao lưu › Lấy bản sao lưu từ cloud về**. Mỗi bản ghi ngày giờ, tên máy đã đẩy, số chương trình, chuông, bài tự thêm.
+3. Bấm **Cài** ở bản cần dùng, rồi **Cài bản này**.
+4. App tự lưu bản đang có, cài bản đã chọn, rồi báo **Đã cài bản …**.
+5. Bài nhạc chưa có trên máy: đang dùng Wi-Fi thì app tự tải; dữ liệu di động thì app hỏi trước. Chưa tải xong thì màn Hôm nay ghi **Còn … bài nhạc chưa tải về máy**, bấm **Tải ngay**. Đến giờ mà bài chưa có, chuông đánh 1 tiếng chuông thay.
+
+Cài đặt riêng của máy và mật khẩu quản trị giữ nguyên sau khi cài.
+
+### Nếu gặp
+
+- **Cài nhầm bản:** Quản trị › **Các bản tự sao lưu trên máy này**, khôi phục bản lưu trước giờ cài.
+- **"Không nối được cloud"**, **"Không tải được danh sách"**: kiểm tra mạng rồi thử lại.
+- **"Khóa cloud của bản app này không đúng"**: cài bản app mới nhất (Cài đặt › Cập nhật ứng dụng) rồi đẩy lại.
+- **"Máy chưa chọn thư mục tự sao lưu…"**: vẫn cài được nhưng không có bản để quay lại. Nên chọn thư mục trước.
