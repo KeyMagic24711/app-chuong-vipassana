@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, đang làm theo ỦY QUYỀN ĐẾN THU4)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, bản thử v1.3-thu4 đã ra; ỦY QUYỀN ĐÃ HẾT)
 
-**ĐANG CÓ ỦY QUYỀN đến khi ra xong `v1.3-thu4` và gửi APK cho anh** (nguyên văn ở dưới). Ra xong thu4 thì hết quyền; mọi việc sau đó (phát hành 1.3 chính thức...) phải hỏi anh. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+**KHÔNG CÒN ỦY QUYỀN NÀO.** Ủy quyền đến thu4 (nguyên văn ở dưới) đã hết khi ra `v1.3-thu4` và gửi APK cho anh (17/12/2026). Mọi việc tiếp theo (đẩy mã, dựng bản thử, triển khai Worker, đổi giao diện, phát hành 1.3 chính thức) phải hỏi anh trước. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
 **Kế hoạch đến thu4 (Lần 10; ô [ ] đầu tiên là việc tiếp theo):**
 - [x] Lần 9: mã + test các mục rà soát; đẩy `5dc5823` (Kiểm thử run 49969629366 **đỏ**: lỗi biên dịch `Backup.kt`, máy ảo đỏ theo, Worker xanh); đẩy bản sửa `0475c1e` (run 49970158119 **xanh cả 3 job**).
@@ -14,7 +14,7 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - [x] Đẩy Lần 10b `07a0a66`: sửa 2 lỗi trên + câu cảnh báo mới anh chốt (xem mục Lần 10). Kiểm thử run 49975266456 **xanh cả 3 job** ngay lần đầu.
 - [x] Đẩy Lần 10c `869687f` (câu hộp khi Lưu anh sửa tiếp): Kiểm thử run 49976318046 **xanh cả 3 job** ngay lần đầu.
 - [x] Đưa Worker mới lên Cloudflare (17/12, ~04:33 UTC, sau Kiểm thử Lần 10b xanh; mã Worker không đổi từ `5dc5823`): bản cũ đang chạy trước đó đọc lại có SHA-256 `dd3ecd0c…14e8` = `cloudflare/worker/src/index.js` ở `217779a` (dùng để đưa lại nếu sự cố). Bản mới: so SHA-256 trước khi gửi và đọc lại sau khi gửi đều `4ed13508…7fafb` = file ở `869687f`; 3 liên kết giữ nguyên (BUCKET, PROGRAM_KEY_SHA256, APK_KEY_SHA256), compatibility_date 2025-11-01. Kiểm trả lời: máy AI không vào được api.nguyenanhviet.ap.vn (proxy chặn) nên chạy lại job "Test Worker Cloudflare" của run 49976318046 (job 154050262847, 04:39 UTC, **xanh**): `/v1/ping` → `{"ok":true}`, khóa chương trình → `{"role":"program"}`, khóa APK → `{"role":"apk"}`. Không có sự cố, không phải đưa lại bản cũ.
-- [ ] Dựng `v1.3-thu4`: đã chạy workflow "Dựng APK" run 49977646162 (run_number 36, từ `869687f`, phien_ban=1.3-thu4, ban_thu=true). Chờ kết quả rồi kiểm APK và kênh thử.
+- [x] Dựng `v1.3-thu4`: run 49977646162 (run_number 36, từ `869687f`) **thành công**; release `v1.3-thu4` là pre-release, Latest vẫn `v1.2`. Kiểm APK: versionName 1.3-thu4, versionCode 136 (thu3 là 135), cùng chứng chỉ ký với 1.2 và thu3 (`5b541fdc…`), SHA-256 `d2f97ed3…27cc` khớp `latest.json` (file trên R2 và file trên GitHub giống hệt), có hướng dẫn "Chuông đè giờ". `apk/test/latest.json` đọc lại qua `audio.nguyenanhviet.ap.vn` và r2.dev đều ra 136 / 1.3-thu4: máy chạy thu3 sẽ tự báo cập nhật. Đã gửi APK cho anh. **Hết ủy quyền.**
 - [ ] Anh tự đặt secret `ADMIN_DEFAULT_PASSWORD` (AI đã gửi các bước; không hỏi mật khẩu qua chat). Không chặn thu4.
 
 **Nguyên văn ủy quyền (anh gửi 17/12/2026, sau Lần 9):**
@@ -66,6 +66,10 @@ VẪN GIỮ NGUYÊN CÁC QUY TẮC:
 - Không đổi tên file, không xóa file nhạc và không sửa audio/list.json trên R2.
 - Trả lời tôi bằng tiếng Việt, ngắn gọn.
 ```
+
+**Việc tiếp theo (chờ anh):**
+- Anh cập nhật thu3 → thu4 trên máy (Cài đặt › Cập nhật ứng dụng) và soát trên bản thử: dấu ⚠ và hộp "Sửa giờ / Vẫn lưu" (mockup M6), hướng dẫn mục 3 "Chuông đè giờ", giữ bản trước khi cài từ cloud, tự tải nhạc khi có Wi-Fi, Lịch sử ghi chuông bị cắt.
+- Anh tự đặt secret `ADMIN_DEFAULT_PASSWORD` nếu muốn mật khẩu quản trị mặc định (có hiệu lực từ lần dựng sau).
 
 **Việc khác còn chờ anh:**
 1. Anh cập nhật thật thu2 → thu3 trên máy (Cài đặt › Cập nhật ứng dụng › Kiểm tra lại › Tải và cài). Báo kết quả để đánh dấu xong Bước 7.
@@ -235,3 +239,11 @@ Anh quyết định 17/12 (sau bản rà soát toàn bộ mã). Mỗi lỗi sử
 - Test mới `DeGioTest` (9 test, theo câu mới): cách tính và lời ghi (ví dụ của anh, tiếng Anh, không trùng, cùng giây, mỗi chuông một dòng), dấu ở màn chương trình (2 dấu) và bấm xem lời, thẻ chuông chỉ có dấu khi trùng, hộp khi Lưu (Sửa giờ / Vẫn lưu), chuông đang sửa cắt chuông khác, không trùng thì lưu ngay.
 - Kiểm thử `8a632d5` (run 49972460593): **đỏ** job "Dựng, lint, unit test": 5 test DeGioTest (bellCardMarkOnlyWhenOverlapping, programScreenShowsMarkAndExplains: không thấy nhãn `overlap-warn` vì nhãn đặt trên Box bị gộp vào thẻ chuông; saveAsksChangeTimeOrSaveAnyway, saveWarnsWhenThisBellCutsAnother, saveWithoutOverlapHasNoDialog: chờ `done` bằng waitUntil, Robolectric không chạy việc luồng chính nên lưu đứng yên). 406 test khác đạt; máy ảo và Worker xanh. Sửa ở Lần 10b: nhãn đặt trên chính nút ⚠; test chờ lưu bằng waitForIdle.
 - Kiểm thử `07a0a66` (Lần 10b, run 49975266456): **xanh cả 3 job** ngay lần đầu.
+
+## Bản thử v1.3-thu4, 17/12/2026 (theo ủy quyền đến thu4)
+
+- Dựng APK run 49977646162 (run_number 36, từ `869687f`, phien_ban=1.3-thu4, ban_thu=true): thành công. Release `v1.3-thu4` pre-release; Latest vẫn `v1.2`. File `VipassanaBell-1.3-thu4.apk` (11,5 MB).
+- Kiểm file: versionCode 136, cùng chứng chỉ ký với 1.2, SHA-256 `d2f97ed3…27cc` khớp `latest.json`; `apk/test/latest.json` qua 2 link ra 136.
+- Mới so với thu3: Lần 9 (giữ bản dữ liệu trong app trước khi cài từ cloud; tự tải nhạc thiếu khi Wi-Fi bằng WorkManager; hai chuông trùng giây đều được tính, Lịch sử ghi chuông bị cắt; phần trăm tải đúng; màn cài chỉ tự mở một lần; bỏ chữ "anh"; bản chính thức lên cả kênh thử; công cụ dựng Node 24; sửa lỗi T1 test) và Lần 10 (cảnh báo chuông đè giờ). Worker mới (trần 2 GB, giới hạn mỗi giờ) đã chạy trên Cloudflare.
+- **Ủy quyền đến thu4 đã hết.**
+- Kiểm thử lần đẩy ghi chép `46a2b2c` (run 49977770912): **xanh cả 3 job**.

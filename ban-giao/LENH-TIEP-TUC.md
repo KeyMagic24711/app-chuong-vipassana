@@ -1,18 +1,18 @@
 # Câu lệnh tiếp quản bản 1.3
 
-Khi AI đang làm hết lượt giữa chừng, anh Việt chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 17/12/2026, sau bản thử `v1.3-thu3`; sửa 17/12 khi anh ủy quyền đến thu4. (Câu lệnh cũ đến thu2 và của bản 1.2 xem lịch sử git của file này.)
+Khi AI đang làm hết lượt giữa chừng, anh Việt chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 17/12/2026, sau bản thử `v1.3-thu3`; sửa 17/12 khi anh ủy quyền đến thu4; ủy quyền đó đã hết khi ra thu4. (Câu lệnh cũ đến thu2 và của bản 1.2 xem lịch sử git của file này.)
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, package vn.chuongthien.app).
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.3
 
-Đang có ủy quyền đến khi ra xong bản thử v1.3-thu4 và gửi APK cho tôi (nguyên văn trong BAN-GIAO-v1.3.md, mục "Đang ở đâu"): làm tiếp từ ô [ ] đầu tiên của "Kế hoạch đến thu4" mà không cần hỏi. Ra xong thu4 thì hết quyền: từ đó hỏi tôi trước khi đẩy mã, dựng bản thử, triển khai Worker trên Cloudflare hay đổi giao diện.
+Hiện KHÔNG có ủy quyền nào (ủy quyền đến thu4 đã hết khi ra v1.3-thu4): hỏi tôi trước khi đẩy mã, dựng bản thử, triển khai Worker trên Cloudflare hay đổi giao diện.
 
 Các bước:
 1. Đọc ban-giao/BAN-GIAO-v1.3.md trên nhánh ban-1.3, trước hết mục "Đang ở đâu" (việc tiếp theo đang chờ tôi). Sau đó đọc ban-giao/KE-HOACH-v1.3.md (quy tắc, Q1–Q11 tôi đã chốt, mục 5 tiến độ các bước, mã băm 2 khóa ở mục 7) và mockup trong ban-giao/mockup-v1.3/.
-2. Kiểm tra thực tế trước khi làm: git log nhánh ban-1.3, kết quả workflow "Kiểm thử" mới nhất, release mới nhất (v1.3-thu3 hoặc thu4 là pre-release, Latest vẫn là v1.2). Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
-3. Trong thời gian ủy quyền: làm tiếp theo "Kế hoạch đến thu4". Hết ủy quyền: hỏi tôi việc cần làm tiếp, đề xuất theo danh sách "Việc khác còn chờ anh". Mỗi tính năng hoặc lỗi thêm test; test chạy trên GitHub Actions ("Kiểm thử").
+2. Kiểm tra thực tế trước khi làm: git log nhánh ban-1.3, kết quả workflow "Kiểm thử" mới nhất, release mới nhất (v1.3-thu4 là pre-release, Latest vẫn là v1.2). Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
+3. Hỏi tôi việc cần làm tiếp, đề xuất theo danh sách "Việc tiếp theo (chờ anh)" và "Việc khác còn chờ anh". Mỗi tính năng hoặc lỗi thêm test; test chạy trên GitHub Actions ("Kiểm thử").
 4. Mỗi lần đẩy (sau khi tôi đồng ý): chỉ đẩy khi run Kiểm thử trước đã chạy xong hẳn; gom sửa vào một lần đẩy; cập nhật "Đang ở đâu" và thêm mục "Lần N" trong BAN-GIAO-v1.3.md, đẩy kèm mã. Ghi đúng kết quả từng run (xanh, đỏ, bị hủy). Lỗi mạng Maven 429 hay test máy ảo quá giờ không do mã thì chạy lại job lỗi.
 5. Dựng bản thử (khi tôi đồng ý): workflow "Dựng APK" với phien_ban=1.3-thuN (N tiếp theo), ban_thu=true, ghi chú tiếng Việt. Workflow tự đưa APK lên kênh thử apk/test/ để máy đang chạy bản thử tự báo. Tải APK về kiểm (versionCode tăng, cùng chứng chỉ ký với bản 1.2, SHA-256 khớp latest.json) rồi gửi tôi link và file.
 

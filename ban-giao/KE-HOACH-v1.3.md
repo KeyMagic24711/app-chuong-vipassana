@@ -88,7 +88,7 @@ Không sửa, giữ như hiện nay (lựa chọn của anh):
 - **Mục 6, chọn (a):** cài từ cloud thay cả các công tắc Bật Mật khẩu, Nhớ mật khẩu 10 phút, Hiện Tạm tắt, Hiện Hướng dẫn theo máy đã đẩy lên.
 - **Mức 3, bản sao lưu cloud tải được không cần khóa:** chấp nhận. Ai biết đường dẫn đều tải được bản sao lưu; chỉ đẩy lên mới cần khóa.
 
-### Ủy quyền đến thu4 (anh gửi 17/12/2026, sau Lần 9)
+### Ủy quyền đến thu4 (anh gửi 17/12/2026, sau Lần 9; ĐÃ HẾT khi ra v1.3-thu4 cùng ngày)
 
 Toàn quyền đến khi ra xong `v1.3-thu4` và gửi APK; xong thì hết quyền. Nguyên văn và tiến độ: `BAN-GIAO-v1.3.md` mục "Đang ở đâu". Gồm: đẩy và làm xanh Lần 9; kiểm dung lượng R2 rồi đưa Worker mới lên (nâng trần 4 GB nếu `audio/own/` quá 1,5 GB: 17/12 là 0 MB nên giữ 2 GB); **mục 7 bổ sung** (thay "Không thêm cảnh báo ở màn sửa chuông"): dấu ⚠ chuông đè giờ ở màn chương trình và Hôm nay, hộp "Sửa giờ" / "Vẫn lưu" khi Lưu, vẫn giữ cách 1; dựng thu4.
 
