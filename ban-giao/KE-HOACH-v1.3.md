@@ -177,7 +177,7 @@ Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong �
 - Ghi chú phát hành đưa anh duyệt. Dựng `phien_ban=1.3`, `ban_thu=false`.
 - Xem release `v1.3` là Latest, có APK, và `apk/latest.json` trên R2 đúng bản 1.3.
 
-### Ủy quyền đến thu5 (anh gửi 17/12/2026, sau khi duyệt bản chữ mới)
+### Ủy quyền đến thu5 (anh gửi 17/12/2026, sau khi duyệt bản chữ mới; ĐÃ HẾT sau bản thử `v1.3-thu5`)
 
 Toàn quyền duyệt mọi việc để ra bản thử `v1.3-thu5`, gửi APK và đẩy bàn giao lên GitHub; xong thì hết quyền. Nguyên văn và tiến độ: `BAN-GIAO-v1.3.md` mục "Đang ở đâu". Gồm (Lần 11): sửa chữ theo `de-xuat-ngon-ngu-v1.3.md` (A–G); 3 việc giao diện theo `tong-hop-chinh-sua-ban-tiep-theo.md` (Tạm tắt chuông và ⓘ Tìm hiểu vào menu ⋮ của màn hình "Hôm nay"; Kênh phát qua tai nghe và Đánh thức loa Bluetooth ra Cài đặt › Loa và tai nghe, ô sổ xuống, mờ khi tắt Tắt loa ngoài, không cần mật khẩu; ô chọn nhạc giới hạn chiều cao, cuộn tới bài đang chọn); không nhắc Quản trị ngoài màn Quản trị; sửa hướng dẫn; mockup M7 AI tự duyệt.
 

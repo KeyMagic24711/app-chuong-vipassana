@@ -2,9 +2,11 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, đang làm Lần 11 theo ỦY QUYỀN ĐẾN THU5)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, đã ra `v1.3-thu5`, ỦY QUYỀN ĐẾN THU5 ĐÃ HẾT)
 
-**ĐANG CÓ ỦY QUYỀN ĐẾN THU5** (nguyên văn ngay dưới). Hết quyền khi đã ra `v1.3-thu5`, gửi APK cho anh và đẩy xong bàn giao lên GitHub. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+**ỦY QUYỀN ĐẾN THU5 ĐÃ HẾT** (đã ra `v1.3-thu5`, gửi APK cho anh, đẩy bàn giao). Từ giờ hỏi anh trước khi đẩy mã, dựng bản thử, triển khai Worker hay đổi giao diện. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+
+**Việc tiếp theo (chờ anh):** anh cài `v1.3-thu5` (hoặc để app tự báo cập nhật ở kênh thử), soát chữ mới và 3 việc giao diện; góp ý thì ghi vào lần tiếp theo. Bản 1.3 chính thức chỉ dựng khi anh đồng ý.
 
 **Nguyên văn ủy quyền thu5 (anh gửi 17/12/2026, sau khi duyệt bản chữ mới và tổng hợp chỉnh sửa):**
 
@@ -24,9 +26,9 @@ Hiểu là: AI tự duyệt mọi việc (kể cả mockup M7 cho các thay đ�
 - [x] Sửa chữ theo bản chữ mới (VI + EN), sửa test theo câu mới.
 - [x] 3 việc giao diện + test.
 - [x] Sửa Hướng dẫn sử dụng và quản trị (VI + EN), chép sang `ban-giao/huong-dan/`.
-- [ ] Đẩy Lần 11, Kiểm thử xanh cả 3 job.
-- [ ] Dựng `v1.3-thu5` (phien_ban=1.3-thu5, ban_thu=true), kiểm APK (versionCode tăng, cùng chứng chỉ, SHA-256 khớp latest.json, kênh thử ra bản mới), gửi APK cho anh.
-- [ ] Ghi kết quả, đẩy bàn giao. Hết ủy quyền.
+- [x] Đẩy Lần 11, Kiểm thử xanh cả 3 job (run 50134301110, `1fb05a0`).
+- [x] Dựng `v1.3-thu5` (phien_ban=1.3-thu5, ban_thu=true), kiểm APK (versionCode tăng, cùng chứng chỉ, SHA-256 khớp latest.json, kênh thử ra bản mới), gửi APK cho anh.
+- [x] Ghi kết quả, đẩy bàn giao. Hết ủy quyền.
 
 ## Lần 11, 17/12/2026: bản chữ mới và 3 việc giao diện (theo ủy quyền đến thu5)
 
@@ -43,6 +45,14 @@ Các lần chạy Kiểm thử (ghi đủ, kể cả đỏ):
 - Run 49978837207 (550ad90, đẩy tài liệu cuối thu4): job "Dựng, lint, unit test" ĐỎ do Maven Central trả 429 (Too Many Requests) khi tải thư viện test; không do mã. Hai job kia xanh.
 - Run 50129299144 (b62a811, Lần 11): lần 1 và lần 2 job unit test ĐỎ cùng lỗi 429; lần 3 tải được thư viện thì lộ lỗi biên dịch thật ở test mới `LoaTaiNgheTest` (`DpRect.height` thiếu import) → sửa bằng `bottom - top`, đẩy lại. Máy ảo và Worker xanh cả 3 lần.
 - Run 50132686266 (5ef72f7): máy ảo, Worker xanh; unit test ĐỎ 4/417 do test chưa khớp bản mới: ExtEditorUiTest (kiểu "Một bài" giờ có 3 chỗ), GioBatDauTest (câu "Dời đến … kéo sang ngày hôm sau"), GuideTest (link `guide = 6` của 2 dòng mới viết theo tên), LoaTaiNgheTest (dòng phụ thụt ngang chữ tiêu đề như mockup, không thụt sâu hơn). Sửa test và cách gọi, đẩy lại.
+- Run 50134301110 (`1fb05a0`): **xanh cả 3 job** (417 test unit).
+
+## Bản thử v1.3-thu5, 17/12/2026 (theo ủy quyền đến thu5)
+
+- Dựng APK run 50135888628 (run_number 37, từ `1fb05a0`, phien_ban=1.3-thu5, ban_thu=true): lần 1 và lần 2 ĐỎ do Maven Central trả 429 khi tải thư viện Robolectric (bước chụp ảnh hướng dẫn), không do mã; lần 3 thành công. Release `v1.3-thu5` pre-release; Latest vẫn `v1.2`. File `VipassanaBell-1.3-thu5.apk` (11,5 MB).
+- Kiểm file: versionCode 137 (thu4 là 136), cùng chứng chỉ ký với 1.2 (`5b541fdc…`), SHA-256 `8c50a073…f447` khớp `latest.json`; `apk/test/latest.json` qua 2 link (audio.nguyenanhviet.ap.vn và r2.dev) ra 137, `1.3-thu5`.
+- Mới so với thu4: Lần 11 (bản chữ mới VI và EN; Tạm tắt chuông và Tìm hiểu ở menu ⋮ màn hình "Hôm nay"; Kênh phát qua tai nghe và Đánh thức loa Bluetooth ở Cài đặt › Loa và tai nghe, không hỏi mật khẩu; ô chọn nhạc nửa màn hình, tự cuộn tới bài đang chọn; hướng dẫn sửa theo).
+- Đã gửi APK cho anh. **Ủy quyền đến thu5 đã hết.**
 
 ## Lịch sử thu4 (ủy quyền thu4 đã hết)
 
