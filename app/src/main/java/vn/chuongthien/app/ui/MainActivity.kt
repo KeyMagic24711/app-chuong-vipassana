@@ -21,6 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import vn.chuongthien.app.Lang
 import vn.chuongthien.app.alarm.Checks
 import vn.chuongthien.app.alarm.Maint
@@ -48,6 +50,8 @@ sealed interface Sub {
     data object Restore : Sub
     /** Bản 1.3: Quản trị › Lấy bản sao lưu từ cloud về. */
     data object Cloud : Sub
+    /** Bản 1.3: Cài đặt › Cập nhật ứng dụng. */
+    data object Update : Sub
     data object Pin : Sub
     /** Hướng dẫn sử dụng ([admin] false) hoặc Hướng dẫn quản trị ([admin] true, chỉ mở từ Quản trị);
      *  [section] 0 là mục lục, khác 0 là mở thẳng mục đó (từ link trong hộp ?). */
@@ -136,6 +140,11 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     LaunchedEffect(screen, stack.size) { if (screen != Screen.TODAY || stack.isNotEmpty()) pauseOpen = false }
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { Prefs.pauseShown.value = Prefs(ctx).showPause; Prefs.guideShown.value = Prefs(ctx).showGuide }
+    // Bản 1.3 (Q7): mỗi ngày kiểm một lần có bản mới không (không tự tải); dọn file cập nhật cũ.
+    LaunchedEffect(Unit) {
+        vn.chuongthien.app.data.Updater.checkDaily(ctx)
+        withContext(Dispatchers.IO) { vn.chuongthien.app.data.Updater.cleanup(ctx) }
+    }
     LaunchedEffect(openRequest) {
         when (openRequest) {
             "CHECK" -> { stack.clear(); screen = Screen.SETTINGS; stack.add(Sub.Check()) }
@@ -184,6 +193,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 Sub.Backup -> BackupScreen(onBack = pop, onOpenRestore = { push(Sub.Restore) })
                 Sub.Restore -> RestoreScreen(onBack = pop)
                 Sub.Cloud -> CloudScreen(onBack = pop)
+                Sub.Update -> UpdateScreen(onBack = pop)
                 Sub.Pin -> PinScreen(onBack = pop)
                 is Sub.Guide -> GuideScreen(
                     if (top.admin) Guide.ADMIN else Guide.USER,

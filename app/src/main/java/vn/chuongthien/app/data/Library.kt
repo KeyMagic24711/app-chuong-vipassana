@@ -218,7 +218,7 @@ object Library {
     }
 
     /** Tải về [part], tiếp từ chỗ dở nếu máy chủ cho (206); máy chủ gửi lại từ đầu (200) thì ghi lại từ đầu. */
-    private suspend fun fetchTo(url: String, part: File, progress: (Long, Long) -> Unit) {
+    internal suspend fun fetchTo(url: String, part: File, progress: (Long, Long) -> Unit) {
         val have = part.length()
         val c = open(url, have)
         try {

@@ -127,6 +127,10 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         // Mockup M2: nhóm Trợ giúp luôn có Hướng dẫn sử dụng, dù công tắc ở Quản trị tắt.
         SettingGroup(tr("Trợ giúp", "Help")) {
             SettingRow(Ico.Info, tr("Hướng dẫn sử dụng", "User guide"), onClick = { open(Sub.Guide()) })
+            // Bản 1.3 (Q7, mockup M5a): cập nhật ứng dụng; có bản mới thì có chấm đỏ và chữ "Có bản mới".
+            val upd by vn.chuongthien.app.data.Updater.available.collectAsState()
+            SettingRow(Ico.Download, tr("Cập nhật ứng dụng", "App updates"), onClick = { open(Sub.Update) },
+                sub = updateSub(remember(resume, upd) { prefs.updateCheckedAt }, upd), dot = upd != null)
         }
         var taps by remember { mutableIntStateOf(0) }
         var lastTap by remember { mutableLongStateOf(0L) }
