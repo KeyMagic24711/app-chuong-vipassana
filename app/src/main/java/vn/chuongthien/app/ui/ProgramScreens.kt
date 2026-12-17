@@ -25,6 +25,7 @@ import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
+import vn.chuongthien.app.data.Overlap
 import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
@@ -394,6 +395,10 @@ private fun DayBells(
     val ringtones by db.ringtones().observeAll().collectAsState(emptyList(), UiMain)
     val tones = remember(ringtones) { ringtones.associateBy { it.id } }
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
+    // Chuông đè giờ chuông khác trong ngày (mục 7 bổ sung, mockup M6a); bài đổi theo ngày lấy bài dài nhất.
+    val warns = remember(bells, tones) {
+        Overlap.hits(bells.orEmpty(), { id -> tones[id]?.durationMs ?: 0L }, 0L, conservative = true).mapValues { Overlap.text(it.value) }
+    }
 
     LazyColumn(
         Modifier.fillMaxSize().padding(pad),
@@ -413,6 +418,7 @@ private fun DayBells(
                 b = b, ringtoneName = soundLabel(b, tones), past = false,
                 onEdit = { onEdit(b.id) }, onDuplicate = { onDuplicate(b.id) }, onDelete = { deleteAsk = b },
                 onToggle = { on -> guarded { scope.launch { db.bells().update(b.copy(enabled = on)); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED) } } },
+                warn = warns[b.id],
             )
         }
         if (footer != null) item(key = "footer") { footer() }

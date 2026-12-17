@@ -2,18 +2,68 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 9 sửa lỗi rà soát đã đẩy, Kiểm thử xanh cả 3 job; ỦY QUYỀN ĐÃ HẾT)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, đang làm theo ỦY QUYỀN ĐẾN THU4)
 
-**KHÔNG CÒN ỦY QUYỀN NÀO.** Mọi việc (đẩy mã, dựng bản thử, triển khai Worker, đổi giao diện) phải hỏi anh trước. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+**ĐANG CÓ ỦY QUYỀN đến khi ra xong `v1.3-thu4` và gửi APK cho anh** (nguyên văn ở dưới). Ra xong thu4 thì hết quyền; mọi việc sau đó (phát hành 1.3 chính thức...) phải hỏi anh. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-**Lần 9 (sửa lỗi rà soát theo quyết định của anh 17/12, xem mục Lần 9):**
-- [x] Viết mã + test các mục 1, 2, 3, 4, 7, 8 và mức 3 (phần trăm tải, màn cài tự bật lại, nâng công cụ dựng, Bước 9 T1).
-- [x] Ghi lựa chọn mục 5, 6, sao lưu cloud không cần khóa vào `KE-HOACH-v1.3.md` (mục 4, "Quyết định sau rà soát").
-- [x] Anh cho phép đẩy (17/12). Đẩy `5dc5823`: Kiểm thử run 49969629366 **đỏ**: lỗi biên dịch `Backup.kt` (`return` trong hàm thân biểu thức); máy ảo đỏ theo vì cùng lỗi; Worker xanh.
-- [x] Đẩy bản sửa lỗi biên dịch `0475c1e`: Kiểm thử run 49970158119 **xanh cả 3 job** ngay lần đầu.
-- [ ] **Chờ anh cho phép** triển khai Worker mới (trần 2 GB, giới hạn mỗi giờ) lên Cloudflare, sau khi Kiểm thử xanh. Worker đang chạy vẫn là bản Lần 5.
-- [ ] Anh tự đặt secret `ADMIN_DEFAULT_PASSWORD` (AI đã gửi các bước; không hỏi mật khẩu qua chat).
-- [ ] **Chờ anh cho phép** dựng `v1.3-thu4` (phien_ban=1.3-thu4, ban_thu=true).
+**Kế hoạch đến thu4 (Lần 10; ô [ ] đầu tiên là việc tiếp theo):**
+- [x] Lần 9: mã + test các mục rà soát; đẩy `5dc5823` (Kiểm thử run 49969629366 **đỏ**: lỗi biên dịch `Backup.kt`, máy ảo đỏ theo, Worker xanh); đẩy bản sửa `0475c1e` (run 49970158119 **xanh cả 3 job**).
+- [x] Kiểm dung lượng R2 (17/12, trước khi đưa Worker lên): tổng 1,98 GB / 60 file. Kho âm thanh `audio/` (trừ own) 2.009,6 MB / 54 file; `audio/own/` **0 file, 0 MB**; bản sao lưu cloud `default-program/` chỉ có thư mục rỗng (chưa ai đẩy); `apk/` chính thức chỉ có thư mục rỗng; `apk/test/` 21,5 MB (thu2, thu3, latest.json); `backup/` 1 file 6,8 KB (bản list.json cũ). `audio/own/` dưới 1,5 GB nên **giữ trần 2 GB** (không nâng lên 4 GB). Tổng tối đa ước tính ~4 GB, dưới 10 GB miễn phí.
+- [x] Mục 7 bổ sung (mã, test, mockup M6 `ban-giao/mockup-v1.3/canh-bao-chuong-de-gio.html`, hướng dẫn sử dụng mục 3 "Chuông đè giờ"): xem mục Lần 10.
+- [ ] Đẩy Lần 10 (gồm ghi chép Lần 9 còn trên máy); Kiểm thử xanh cả 3 job (lỗi mạng/quá giờ: chạy lại job lỗi; lỗi mã: sửa, đẩy lại).
+- [ ] Đưa Worker mới (Lần 9, mục 4) lên Cloudflare bằng connector: so SHA-256 mã đưa lên với `cloudflare/worker/src/index.js` của commit đã xanh; kiểm Worker trả lời bình thường (GET danh sách bản sao lưu, `apk/test/latest.json` qua Worker nếu có đường đó). Sự cố thì đưa lại bản cũ (bản cũ: `cloudflare/worker/src/index.js` ở commit `217779a`).
+- [ ] Dựng `v1.3-thu4` (phien_ban=1.3-thu4, ban_thu=true); kiểm versionCode tăng, cùng chứng chỉ với 1.2, SHA-256 khớp `latest.json`; `apk/test/latest.json` đọc lại qua `audio.nguyenanhviet.ap.vn` và r2.dev ra bản mới; gửi APK + danh sách mới so với thu3. **Xong thì hết quyền.**
+- [ ] Anh tự đặt secret `ADMIN_DEFAULT_PASSWORD` (AI đã gửi các bước; không hỏi mật khẩu qua chat). Không chặn thu4.
+
+**Nguyên văn ủy quyền (anh gửi 17/12/2026, sau Lần 9):**
+
+```
+ỦY QUYỀN TOÀN QUYỀN đến khi ra xong bản thử v1.3-thu4 và gửi APK cho tôi. Ra xong thu4 thì hết quyền. Mọi việc sau đó (phát hành 1.3 chính thức...) phải hỏi tôi.
+
+Trong thời gian ủy quyền, được tự quyết và tự làm, không cần hỏi tôi:
+
+1. VIỆC CŨ (Lần 9):
+- Đẩy các commit còn trên máy (ghi chép bàn giao).
+- Kiểm thử đỏ thì sửa lỗi, đẩy lại, chạy lại phần lỗi mạng hoặc quá giờ, cho đến khi xanh cả 3 phần.
+
+2. WORKER MỚI (mục 4):
+- Trước khi đưa lên: kiểm dung lượng từng thư mục trên R2 (kho âm thanh, audio/own/, backups/, apk/) và ghi vào bàn giao.
+- Nếu audio/own/ đã quá 1,5 GB thì nâng trần lên 4 GB (sửa mã, sửa test, chạy lại test), sao cho tổng R2 vẫn dưới 10 GB miễn phí.
+- Đưa Worker lên Cloudflare khi Kiểm thử xanh, kiểm mã nguồn đưa lên đúng bản đã test.
+- Đưa lên xong thì kiểm Worker vẫn trả lời bình thường.
+- Có sự cố thì đưa lại bản Worker cũ.
+
+3. MỤC 7 BỔ SUNG (thay dòng "Không thêm cảnh báo ở màn sửa chuông" trong yêu cầu trước):
+- Dấu cảnh báo nhỏ cạnh chuông có giờ phát thật (tính cả "Kết thúc lúc" và độ dài bài) đè lên chuông khác cùng ngày, ở màn chương trình và màn Hôm nay. Bấm vào dấu thì giải thích ngắn, ví dụ: "Chuông này phát 04:55–05:10, đè lên chuông 05:00 Thiền sáng. Đến 05:00 chuông này sẽ bị cắt."
+- Hộp cảnh báo khi bấm Lưu một chuông có giờ phát thật đè lên chuông khác, cùng lời giải thích như trên, có 2 nút "Sửa giờ" và "Vẫn lưu". Không cấm lưu.
+- Vẫn giữ cách 1: chuông sau cắt chuông trước.
+- Tự vẽ mockup, tự duyệt theo ủy quyền, lưu vào ban-giao/mockup-v1.3/, gửi tôi xem lại trên bản thử.
+- Thêm test cho cả dấu cảnh báo và hộp cảnh báo khi lưu.
+- Cập nhật lời hướng dẫn sử dụng cho phần này.
+
+4. DỰNG v1.3-thu4:
+- Khi tất cả ở trên xong và Kiểm thử xanh cả 3 phần: dựng bản thử với phien_ban=1.3-thu4, ban_thu=true.
+- Kiểm APK: versionCode tăng, cùng chứng chỉ ký với 1.2, SHA-256 khớp latest.json.
+- Kiểm kênh thử: apk/test/latest.json đọc lại qua cả 2 link ra bản mới, để máy chạy thu3 tự báo cập nhật.
+- Gửi APK cho tôi, kèm danh sách những gì mới so với thu3.
+
+5. GHI CHÉP:
+- Ghi tiến độ vào BAN-GIAO-v1.3.md ("Đang ở đâu", "Lần N"), KE-HOACH-v1.3.md và LENH-TIEP-TUC.md, đủ để AI khác làm tiếp nếu hết token giữa chừng.
+- Ghi đúng mọi lần chạy, kể cả lần đỏ và lần bị hủy.
+- Ghi lại nguyên văn ủy quyền này.
+- Tài liệu đẩy cùng mã.
+
+VẪN GIỮ NGUYÊN CÁC QUY TẮC:
+- Mỗi lỗi sửa đều có test. Không tắt, bỏ qua hay xóa test để cho xanh.
+- Mỗi lần chỉ đẩy một lần, chờ Kiểm thử lần trước chạy xong hẳn mới đẩy tiếp. Gom các bản sửa vào một lần đẩy.
+- Đổi cấu trúc dữ liệu phải có migration Room, không xóa dữ liệu cũ; versionCode phải tăng.
+- Không sửa hay xóa nhánh main, mockup-14-12-2026, sua-theo-mockup, sua-loi-v1.1a và các tag từ v1.1a trở về trước. Không xóa release. Không commit APK, keystore hay mật khẩu.
+- Không tự tạo khóa ký, dùng khóa trong secret của kho. Không hỏi mật khẩu, khóa hay token qua chat.
+- Quản trị không bao giờ hỏi mật khẩu, chỉ mở bằng chạm 10 lần dòng Phiên bản.
+- Bản thử đặt tên 1.3-thuN, không dùng phien_ban=1.3 cho bản thử.
+- Không đổi tên file, không xóa file nhạc và không sửa audio/list.json trên R2.
+- Trả lời tôi bằng tiếng Việt, ngắn gọn.
+```
 
 **Việc khác còn chờ anh:**
 1. Anh cập nhật thật thu2 → thu3 trên máy (Cài đặt › Cập nhật ứng dụng › Kiểm tra lại › Tải và cài). Báo kết quả để đánh dấu xong Bước 7.
@@ -166,3 +216,12 @@ Anh quyết định 17/12 (sau bản rà soát toàn bộ mã). Mỗi lỗi sử
 - Kiểm tra: chỉ chạy được test Worker trên máy (11/11 đạt). Mã Kotlin chưa biên dịch ở đây (không có Android SDK); Kiểm thử trên GitHub sẽ biên dịch và chạy test khi anh cho đẩy.
 - Kiểm thử lần đẩy đầu (run 49969629366, `5dc5823`): **đỏ** do lỗi biên dịch ở `Backup.deleteAuto`. Sửa trong lần đẩy tiếp theo; AI đã soát lại toàn bộ mã và test mới của Lần 9 trước khi đẩy.
 - Kiểm thử lần đẩy sửa (run 49970158119, `0475c1e`): **xanh cả 3 job** ngay lần đầu.
+
+## Lần 10, 17/12/2026: mục 7 bổ sung, cảnh báo chuông đè giờ (theo ủy quyền đến thu4)
+
+- Mockup M6 (AI tự vẽ, tự duyệt theo ủy quyền; anh xem lại trên bản thử): `ban-giao/mockup-v1.3/canh-bao-chuong-de-gio.html`. Bố cục thẻ chuông giữ nguyên, chỉ thêm dấu ⚠ đỏ trước công tắc.
+- `data/Overlap.kt`: giờ phát thật = `Timeline` (tính cả "Kết thúc lúc", độ dài bài; nhiều phần). Chuông A bị B cắt nếu B bắt đầu khi A đang phát, hoặc cùng giây mà A có id nhỏ hơn (A kêu trước, như Scheduler). Chỉ xét chuông đang bật, cùng ngày. Màn chương trình (không có ngày thật) tính bài đổi theo ngày bằng bài dài nhất.
+- Dấu ⚠ ở màn chương trình (`DayBells`) và màn Hôm nay (cả khi xem ngày khác); bấm thì hộp "Chuông đè giờ" với lời: "Chuông này phát 04:55–05:10, đè lên chuông 05:00 Thiền sáng. Đến 05:00 chuông này sẽ bị cắt." Nút "Đã hiểu".
+- Màn sửa chuông, bấm Lưu: đè giờ thì hộp "Chuông đè giờ" có 2 nút "Sửa giờ" (ở lại) và "Vẫn lưu" (lưu như thường). Chuông đang sửa cắt chuông khác thì ghi "Chuông 04:50 Tụng kinh phát 04:50–05:05, bị chuông này đè lên. Đến 04:55 chuông 04:50 Tụng kinh sẽ bị cắt." Không cấm lưu. Vẫn giữ cách 1.
+- Hướng dẫn sử dụng mục 3 thêm "### Chuông đè giờ" (VI và EN; `ban-giao/huong-dan/huong-dan-su-dung-v1.3*.md` chép giống hệt).
+- Test mới `DeGioTest` (8 test): cách tính (ví dụ của anh, không đè, cùng giây), dấu ở màn chương trình và bấm xem giải thích, thẻ chuông chỉ có dấu khi đè, hộp khi Lưu (Sửa giờ / Vẫn lưu), chuông đang sửa cắt chuông khác, không đè thì lưu ngay.

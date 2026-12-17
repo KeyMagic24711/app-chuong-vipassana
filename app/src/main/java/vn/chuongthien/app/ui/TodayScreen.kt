@@ -178,6 +178,15 @@ fun TodayScreen(
     LaunchedEffect(main?.program?.id, viewIndex, allBells) {
         if (main != null && main.program.id > 0) viewBells = db.bells().day(main.program.id, viewIndex)
     }
+    // Chuông đè giờ chuông khác (mục 7 bổ sung, mockup M6a): dấu ⚠ ở chuông sẽ bị cắt.
+    val warns = remember(bells, tones, today) {
+        bells?.let { l -> vn.chuongthien.app.data.Overlap.hits(l.map { it.first }, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay()) }
+            .orEmpty().mapValues { vn.chuongthien.app.data.Overlap.text(it.value) }
+    }
+    val viewWarns = remember(viewBells, tones) {
+        vn.chuongthien.app.data.Overlap.hits(viewBells, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay(), conservative = true)
+            .mapValues { vn.chuongthien.app.data.Overlap.text(it.value) }
+    }
 
     var next by remember { mutableStateOf<Scheduler.Next?>(null) }
     LaunchedEffect(bells, now, pauseTick) { next = Scheduler.computeNext(ctx) }
@@ -350,6 +359,7 @@ fun TodayScreen(
                         onDuplicate = { onEdit(EditTarget(copyOf = b.id, date = editDay?.toEpochDay())) },
                         onDelete = { deleteAsk = b },
                         onToggle = { on -> saver.launch(b, b.copy(enabled = on), editDay) },
+                        warn = viewWarns[b.id],
                     )
                 }
             } else {
@@ -377,6 +387,7 @@ fun TodayScreen(
                             onDuplicate = { onEdit(EditTarget(copyOf = b.id, date = editDay?.toEpochDay())) },
                             onDelete = { deleteAsk = b },
                             onToggle = { on -> saver.launch(b, b.copy(enabled = on), editDay) },
+                            warn = warns[b.id],
                         )
                     }
                 }
