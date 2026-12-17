@@ -95,7 +95,7 @@ Image: a list of 3 days.
 A bell's real playing time includes **Ends at** and the length of the sound. If two bells on the same day overlap, the one that comes later cuts off the earlier one.
 
 - Both bells have a red **⚠** next to their switch, on the program screen and on Today. Tap it to read, for example: *Plays 04:55–05:10, overlaps Morning sitting (05:00) — the bell that plays later will cut off the earlier one.* A sound shorter than 1 minute shows only its start time. If a bell overlaps several bells, each one gets its own line.
-- When you tap **Save** on a bell that overlaps another, the app asks, for example: *This bell plays 04:55–05:10 and overlaps Morning sitting (05:00). When two bells overlap, the one that comes later cuts off the earlier one.* Tap **Change time** to go back and edit, **Save anyway** to keep it.
+- When you tap **Save** on a bell that overlaps another, the app asks, for example: *This bell plays 04:55–05:10 and overlaps Morning sitting (05:00). When two bells overlap, the bell that plays later will cut off the earlier one.* Tap **Change time** to go back and edit, **Save anyway** to keep it.
 - Bell history says which bell cut it off: *Cut off by the 05:00 Morning sitting bell at 05:00*.
 
 ### When the app does not allow it
