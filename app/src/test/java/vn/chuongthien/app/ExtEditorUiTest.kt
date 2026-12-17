@@ -45,7 +45,8 @@ class ExtEditorUiTest {
             "Các phần, phát theo thứ tự", "Phần 1", "Phần 2", "Bài tụng mở đầu · 12:30", "Đổi theo ngày: Bài thiền 1–22",
             "Phát lúc", "Kết thúc lúc", "18:00", "19:00", "+ Thêm phần",
         ).forEach { rule.onAllNodesWithText(it)[0].assertExists() }
-        rule.onAllNodesWithText("Một bài").assertCountEquals(2)
+        // Bản 1.3-thu5: kiểu nhạc "1 bài" đổi tên thành "Một bài" nên có 3 chỗ (ô chọn kiểu và nhãn của 2 phần).
+        rule.onAllNodesWithText("Một bài").assertCountEquals(3)
         // Nhãn thứ hai của mỗi phần là số bài mỗi lần phát (như mẫu: cả hai phần đều "Một bài"); đổi theo ngày ghi ở dòng bài.
         rule.onNode(hasText("Kết hợp nhiều phần") and isSelectable()).assertIsSelected()
         rule.onAllNodesWithContentDescription("Xóa phần", substring = true).assertCountEquals(2)

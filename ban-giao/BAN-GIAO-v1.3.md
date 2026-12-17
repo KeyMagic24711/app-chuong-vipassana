@@ -42,6 +42,7 @@ Mã và tài liệu (chưa dựng bản thử khi đẩy):
 Các lần chạy Kiểm thử (ghi đủ, kể cả đỏ):
 - Run 49978837207 (550ad90, đẩy tài liệu cuối thu4): job "Dựng, lint, unit test" ĐỎ do Maven Central trả 429 (Too Many Requests) khi tải thư viện test; không do mã. Hai job kia xanh.
 - Run 50129299144 (b62a811, Lần 11): lần 1 và lần 2 job unit test ĐỎ cùng lỗi 429; lần 3 tải được thư viện thì lộ lỗi biên dịch thật ở test mới `LoaTaiNgheTest` (`DpRect.height` thiếu import) → sửa bằng `bottom - top`, đẩy lại. Máy ảo và Worker xanh cả 3 lần.
+- Run 50132686266 (5ef72f7): máy ảo, Worker xanh; unit test ĐỎ 4/417 do test chưa khớp bản mới: ExtEditorUiTest (kiểu "Một bài" giờ có 3 chỗ), GioBatDauTest (câu "Dời đến … kéo sang ngày hôm sau"), GuideTest (link `guide = 6` của 2 dòng mới viết theo tên), LoaTaiNgheTest (dòng phụ thụt ngang chữ tiêu đề như mockup, không thụt sâu hơn). Sửa test và cách gọi, đẩy lại.
 
 ## Lịch sử thu4 (ủy quyền thu4 đã hết)
 
