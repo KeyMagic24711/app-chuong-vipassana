@@ -4,7 +4,15 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 
 ## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, bản thử v1.3-thu3 đã ra; ỦY QUYỀN ĐÃ HẾT)
 
-**Kế hoạch đến thu3:**
+**KHÔNG CÒN ỦY QUYỀN NÀO.** Mọi việc (đẩy mã, dựng bản thử, triển khai Worker, đổi giao diện) phải hỏi anh trước. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+
+**Việc tiếp theo (chờ anh):**
+1. Anh cập nhật thật thu2 → thu3 trên máy (Cài đặt › Cập nhật ứng dụng › Kiểm tra lại › Tải và cài). Báo kết quả để đánh dấu xong Bước 7.
+2. Anh soát lời hướng dẫn mới trên thu3: Hướng dẫn sử dụng mục 2, 5 (Kho âm thanh trên mạng), 7, 10 (Cập nhật ứng dụng); Hướng dẫn quản trị mục 5, 6 (Sao lưu trên cloud). Sửa theo ý anh.
+3. Phần còn của Bước 8: ảnh minh họa mới; sửa `thong-bao-va-ghi-chu`, `dan-trang` cho 1.3 (gồm QT-16).
+4. Bước 9 (T1), Bước 10 (phát hành 1.3, ghi chú phát hành đưa anh duyệt trước).
+
+**Kế hoạch đến thu3 (đã xong):**
 - [x] **Lần 8:** lời hướng dẫn 1.3 (xem mục Lần 8), nút ? mới, test theo lời mới.
 - [x] Kiểm thử Lần 8 xanh cả 3 job (sau chạy lại).
 - [x] Dựng `v1.3-thu3` (phien_ban=1.3-thu3, ban_thu=true): workflow tự đưa lên `apk/test/`; kiểm `latest.json` đọc lại có versionCode mới; tải APK kiểm chứng chỉ, gửi anh. **Xong thì hết quyền.**
