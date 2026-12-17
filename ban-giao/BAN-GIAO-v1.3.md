@@ -2,15 +2,23 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, bản thử v1.3-thu3 đã ra; ỦY QUYỀN ĐÃ HẾT)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 9 sửa lỗi rà soát đã commit trên máy, CHƯA ĐẨY; ỦY QUYỀN ĐÃ HẾT)
 
 **KHÔNG CÒN ỦY QUYỀN NÀO.** Mọi việc (đẩy mã, dựng bản thử, triển khai Worker, đổi giao diện) phải hỏi anh trước. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-**Việc tiếp theo (chờ anh):**
+**Lần 9 (sửa lỗi rà soát theo quyết định của anh 17/12, xem mục Lần 9):**
+- [x] Viết mã + test các mục 1, 2, 3, 4, 7, 8 và mức 3 (phần trăm tải, màn cài tự bật lại, nâng công cụ dựng, Bước 9 T1).
+- [x] Ghi lựa chọn mục 5, 6, sao lưu cloud không cần khóa vào `KE-HOACH-v1.3.md` (mục 4, "Quyết định sau rà soát").
+- [ ] **Chờ anh cho phép đẩy** Lần 9 lên GitHub; chờ Kiểm thử xanh cả 3 job (lỗi hay gặp: chạy lại job lỗi).
+- [ ] **Chờ anh cho phép** triển khai Worker mới (trần 2 GB, giới hạn mỗi giờ) lên Cloudflare, sau khi Kiểm thử xanh. Worker đang chạy vẫn là bản Lần 5.
+- [ ] Anh tự đặt secret `ADMIN_DEFAULT_PASSWORD` (AI đã gửi các bước; không hỏi mật khẩu qua chat).
+- [ ] **Chờ anh cho phép** dựng `v1.3-thu4` (phien_ban=1.3-thu4, ban_thu=true).
+
+**Việc khác còn chờ anh:**
 1. Anh cập nhật thật thu2 → thu3 trên máy (Cài đặt › Cập nhật ứng dụng › Kiểm tra lại › Tải và cài). Báo kết quả để đánh dấu xong Bước 7.
-2. Anh soát lời hướng dẫn mới trên thu3: Hướng dẫn sử dụng mục 2, 5 (Kho âm thanh trên mạng), 7, 10 (Cập nhật ứng dụng); Hướng dẫn quản trị mục 5, 6 (Sao lưu trên cloud). Sửa theo ý anh.
+2. Anh soát lời hướng dẫn mới trên bản thử: Hướng dẫn sử dụng mục 2, 5 (Kho âm thanh trên mạng), 7, 10 (Cập nhật ứng dụng); Hướng dẫn quản trị mục 5, 6 (Sao lưu trên cloud). Sửa theo ý anh. Lưu ý: Lần 9 đổi cách giữ bản dữ liệu trước khi cài từ cloud (giữ trong app, không cần thư mục) và cách tải nhạc thiếu (tự tải khi có Wi-Fi), lời hướng dẫn mục 6 quản trị cần soát lại cho khớp.
 3. Phần còn của Bước 8: ảnh minh họa mới; sửa `thong-bao-va-ghi-chu`, `dan-trang` cho 1.3 (gồm QT-16).
-4. Bước 9 (T1), Bước 10 (phát hành 1.3, ghi chú phát hành đưa anh duyệt trước).
+4. Bước 10 (phát hành 1.3, ghi chú phát hành đưa anh duyệt trước).
 
 **Kế hoạch đến thu3 (đã xong):**
 - [x] **Lần 8:** lời hướng dẫn 1.3 (xem mục Lần 8), nút ? mới, test theo lời mới.
@@ -131,3 +139,27 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - Đã kiểm file: versionName 1.3-thu3, versionCode 135, cùng chứng chỉ ký với 1.2, SHA-256 `f570d5b9…d7ae` khớp `latest.json`, có lời hướng dẫn mục 10.
 - **Ủy quyền đến thu3 đã hết.** Mọi việc tiếp theo phải hỏi anh. Ghi chú này chỉ commit trên máy, đẩy cùng lần mã sau.
 - Việc tiếp theo (chờ anh): anh thử tự cập nhật thu2 → thu3 (Cài đặt › Cập nhật ứng dụng); soát lời hướng dẫn mới (mục 10, mục 5 kho âm thanh; quản trị mục 6); Bước 9 (T1), Bước 10 (phát hành 1.3).
+
+## 17/12/2026: đổi tên 6 bài Thiền nhóm trên R2 (theo yêu cầu anh, không đụng mã)
+
+- Sửa ô "title" trong `audio/list.json` (bài 01 đã đúng sẵn, đổi 5 bài). Giữ nguyên tên file, đường dẫn, thứ tự, dung lượng, thời lượng.
+- Bản cũ để khôi phục: R2 `backup/list-truoc-khi-sua-2026-12-17.json`. Đọc lại qua link chính và r2.dev: 47 bài, tên mới đã lên.
+- Bài đã tải về máy từ trước vẫn giữ tên cũ trên máy đó (app giữ tên lúc tải).
+
+## Lần 9, 17/12/2026: sửa các mục rà soát lỗi theo quyết định của anh (CHƯA ĐẨY)
+
+Anh quyết định 17/12 (sau bản rà soát toàn bộ mã). Mỗi lỗi sửa có test mới; không tắt, bỏ hay xóa test nào. Không đổi bố cục màn nào nên không cần mockup (chỉ đổi chữ, bỏ một dòng cảnh báo đỏ).
+
+- **Mục 1 (bản chính thức lên cả 2 kênh):** `build.yml` bản chính thức (`ban_thu=false`) đưa APK + `latest.json` lên cả `apk/` và `apk/test/`, đọc lại cả hai. Máy đang chạy bản thử cũng được báo bản chính thức. Test: `WorkflowTest.releaseGoesToBothUpdateChannels`.
+- **Mục 2 (giữ dữ liệu trước khi cài từ cloud):** trước khi cài, app luôn lưu một file .zip đầy đủ (gồm nhạc tự thêm) vào bộ nhớ riêng của app (`truoc-cai-cloud/`, giữ 3 bản mới nhất), đọc lại kiểm tra được mới cài. Lưu không được thì dừng, báo lỗi, dữ liệu giữ nguyên. Có thư mục tự sao lưu thì vẫn lưu thêm vào đó như cũ. Các bản này hiện ở Quản trị › Các bản tự sao lưu trên máy này và ở Khôi phục (ghi "Trước khi cài từ cloud"), xóa được. Bỏ dòng cảnh báo đỏ "chưa chọn thư mục". Test: `CloudTest.installKeepsCopyInsideAppWithoutFolder`, `installStopsWhenCopyCannotBeSaved`, `keepsAtMostThreeCopies`.
+- **Mục 3 (tải nhạc thiếu chạy nền):** thêm WorkManager (`androidx.work` 2.9.1). `MissingSounds`: có Wi-Fi (mạng không tính tiền) thì tự tải các bài nhạc chuông đang dùng mà còn thiếu, app bị tắt vẫn tải tiếp, lỗi mạng thì thử lại (tối đa 8 lần, giãn dần). Dữ liệu di động: vẫn hỏi như cũ, đồng ý thì tải ngay bằng mạng bất kỳ. Test: `MissingSoundsTest` (5 test).
+- **Mục 4 (Worker):** trần tổng nhạc tự thêm 2 GB (413), tối đa 60 bài nhạc mới mỗi giờ và 10 bản sao lưu mỗi giờ (429, báo đợi bao nhiêu phút). Bài đã có trên cloud thì không tính. Test Worker 8–11 (chạy trên máy: 11/11 đạt). **Chưa triển khai lên Cloudflare** (chờ anh cho phép, sau Kiểm thử xanh).
+- **Mục 7 (chuông trùng giây):** giữ cách chuông sau cắt chuông trước. (a) Hai chuông cùng đúng một giây thì cả hai đều được hẹn và ghi Lịch sử; chuông nào không kêu được thì ghi "Bị lỡ", không bỏ mà không ghi. (b) Chuông bị cắt ghi trong Lịch sử: "Bị chuông HH:MM Tên cắt lúc HH:MM, đã kêu m:ss". Không thêm cảnh báo ở màn sửa chuông. Test: `TrungGiayTest` (3 test).
+- **Mục 8:** hộp xin quyền cài bản cập nhật bỏ chữ "anh": "Android cần được cho phép để Vipassana Bell cài bản cập nhật. …". Test: `UpdaterTest.installerOpensOnlyOnceAndDoesNotSayAnh`.
+- **Mức 3, phần trăm tải hiện sai:** nhiều bài tải cùng lúc ghi đè tiến độ của nhau; nay ghi nguyên tử. Test: `MissingSoundsTest.progressOfManyDownloadsDoesNotOverwrite`.
+- **Mức 3, màn cài tự bật lại:** màn cài của Android chỉ tự mở một lần khi tải xong, không bật lại mỗi lần mở màn Cập nhật ứng dụng (vẫn có nút Cài). Test: như mục 8.
+- **Mức 3, công cụ dựng:** `checkout@v6`, `setup-java@v5`, `setup-gradle@v5`, `upload-artifact@v6`, `setup-node@v6` (Node 24). Test: `WorkflowTest.workflowsUseNode24Actions`.
+- **Bước 9 (T1):** đọc log run 49793744034 (ScreenshotTest.history[rat-lon]): `IndexOutOfBoundsException: Index 1, size 1` trong LazyColumn. Nguyên nhân: khi chạy test, Compose chạy hiệu ứng bằng bộ điều phối "Unconfined", nên dữ liệu mới từ Room/StateFlow được ghi vào màn ngay ở luồng phụ, trùng lúc luồng chính đang đo danh sách (đọc số dòng hai lần ra hai số khác nhau). Trên máy thật không xảy ra (luôn ở luồng chính). Sửa: mọi `collectAsState` trong app chạy ở luồng chính (`ui/UiMain.kt`). Test: `LuongChinhTest` (giá trị gửi từ luồng phụ tới màn ở luồng chính; mọi chỗ đổ dữ liệu vào màn đều dùng `UiMain`). Còn lại: các chỗ `withContext(Dispatchers.IO)` rồi gán vào màn trong `LaunchedEffect` vẫn có thể ghi ở luồng phụ khi chạy test (ít gặp, chưa thấy lỗi); nếu còn đỏ ngẫu nhiên thì sửa tiếp theo cách này.
+- **Mật khẩu quản trị mặc định:** AI gửi anh các bước tự đặt secret `ADMIN_DEFAULT_PASSWORD` trên GitHub (không hỏi mật khẩu qua chat). Có hiệu lực từ lần dựng APK sau; máy đã tự đặt mật khẩu riêng thì giữ mật khẩu đó.
+- **Không sửa (anh chọn):** mục 5, mục 6 (a), sao lưu cloud tải được không cần khóa. Ghi ở `KE-HOACH-v1.3.md` mục 4.
+- Kiểm tra: chỉ chạy được test Worker trên máy (11/11 đạt). Mã Kotlin chưa biên dịch ở đây (không có Android SDK); Kiểm thử trên GitHub sẽ biên dịch và chạy test khi anh cho đẩy.

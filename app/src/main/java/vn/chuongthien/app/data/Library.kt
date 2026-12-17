@@ -11,6 +11,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -293,15 +294,33 @@ object Library {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val jobs = ConcurrentHashMap<String, Job>()
 
-    private fun put(key: String, p: Progress?) {
-        _active.value = _active.value.toMutableMap().also { if (p == null) it.remove(key) else it[key] = p }
+    /**
+     * Đổi trạng thái một bài. Đổi nguyên khối ([update]) để nhiều bài tải cùng lúc không ghi đè nhau (rà soát 17/12/2026, mức 3:
+     * trước đây hai bài cùng báo phần trăm có thể làm một bài đã tải xong vẫn hiện "đang tải").
+     */
+    internal fun put(key: String, p: Progress?) {
+        _active.update { m -> m.toMutableMap().also { if (p == null) it.remove(key) else it[key] = p } }
     }
 
+    /** Bắt đầu tải một bài chạy nền (khi app còn chạy); bài đang tải thì thôi. */
     fun start(ctx: Context, item: Item) {
-        if (jobs[item.key]?.isActive == true) return
+        synchronized(jobs) { if (jobs[item.key]?.isActive != true) launch(ctx, item) }
+    }
+
+    /**
+     * Tải một bài và chờ xong (việc tải nền của Android, [MissingSoundsWorker]). Bài đang tải (người dùng vừa bấm Tải về)
+     * thì chờ chính lần tải đó, không tải hai lần. Lỗi thì ném [Failure].
+     */
+    suspend fun run(ctx: Context, item: Item) {
+        val job = synchronized(jobs) { jobs[item.key]?.takeIf { it.isActive } ?: launch(ctx, item) }
+        job.join()
+        _active.value[item.key]?.error?.let { throw Failure(it) }
+    }
+
+    private fun launch(ctx: Context, item: Item): Job {
         val app = ctx.applicationContext
         put(item.key, Progress(0, item.size))
-        jobs[item.key] = scope.launch {
+        val job = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             try {
                 download(app, item) { done, total -> put(item.key, Progress(done, if (item.size > 0) item.size else total)) }
                 put(item.key, null)
@@ -312,9 +331,12 @@ object Library {
             } catch (e: Exception) {
                 put(item.key, Progress(0, item.size, (e as? Failure)?.message ?: tr("Không tải được. Kiểm tra mạng rồi thử lại.", "Could not download. Check the connection and try again.")))
             } finally {
-                jobs.remove(item.key)
+                coroutineContext[Job]?.let { jobs.remove(item.key, it) }
             }
         }
+        jobs[item.key] = job
+        job.start()
+        return job
     }
 
     fun cancel(key: String) {

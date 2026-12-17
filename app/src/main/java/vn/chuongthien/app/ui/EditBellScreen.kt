@@ -218,8 +218,8 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val focus = LocalFocusManager.current
-    val ringtones by db.ringtones().observeAll().collectAsState(initial = emptyList())
-    val ringing by RingService.state.collectAsState()
+    val ringtones by db.ringtones().observeAll().collectAsState(emptyList(), UiMain)
+    val ringing by RingService.state.collectAsState(UiMain)
     val saver = rememberBellSaver()
     val undo = LocalUndo.current
     val date = target.date?.let { LocalDate.ofEpochDay(it) }
@@ -304,7 +304,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
     // Hai chuông cùng phút trong một ngày thì máy chỉ hẹn được một, nên không cho lưu trùng.
-    val sameDay by remember(programId, day) { db.bells().observeDay(programId, day) }.collectAsState(initial = emptyList())
+    val sameDay by remember(programId, day) { db.bells().observeDay(programId, day) }.collectAsState(emptyList(), UiMain)
     val clash = sameDay.firstOrNull { it.id != (original?.id ?: 0L) && it.hour == hour && it.minute == minute }
     val canSave = overlapAny == null && !emptyPart && clash == null
 

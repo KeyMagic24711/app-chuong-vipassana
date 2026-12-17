@@ -72,8 +72,10 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
     LaunchedEffect(Unit) {
         backups = withContext(Dispatchers.IO) {
-            if (prefs.backupTreeUri.isEmpty()) null
-            else Backup.usageText(Backup.autoList(ctx)) + tr(" trong ", " in ") + Backup.folderLabel(ctx)
+            // Gồm cả bản app tự giữ trước khi cài từ cloud (rà soát 17/12/2026, mục 2), có khi chưa chọn thư mục.
+            val list = Backup.autoList(ctx)
+            if (list.isEmpty() && prefs.backupTreeUri.isEmpty()) null
+            else Backup.usageText(list) + (if (prefs.backupTreeUri.isEmpty()) "" else tr(" trong ", " in ") + Backup.folderLabel(ctx))
         }
     }
     val hasPw = remember(current, msg) { Admin.hasPassword(ctx) }
@@ -193,7 +195,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
         AdminBlock(Ico.Save, tr("Sao lưu", "Backup"), guide = 6, help = tr(
             "- Đẩy bản sao lưu lên cloud: máy đã soạn chương trình đẩy lên; cloud giữ 7 bản mới nhất.\n- Lấy bản sao lưu từ cloud về: máy khác chọn một bản để cài; cài đặt riêng của máy và mật khẩu giữ nguyên.\n- Các bản tự sao lưu trên máy này: quay lại bản trước khi cài nhầm.",
             "- Upload a backup to the cloud: the phone with the programs uploads; the cloud keeps the 7 latest copies.\n- Get a backup from the cloud: another phone picks a copy to install; its own settings and the password stay.\n- Auto backups on this phone: go back to the copy saved before a wrong install.")) {
-            val ps by Cloud.pushState.collectAsState()
+            val ps by Cloud.pushState.collectAsState(UiMain)
             val lastPush = remember(ps) { prefs.cloudLastPush }
             SettingRow(Ico.Upload, tr("Đẩy bản sao lưu lên cloud", "Upload a backup to the cloud"),
                 sub = if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) + prefs.cloudLastDevice.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()

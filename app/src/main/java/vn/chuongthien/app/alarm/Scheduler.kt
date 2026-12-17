@@ -104,13 +104,28 @@ object Scheduler {
         return out.sortedBy { it.at }
     }
 
+    /** Chuông trùng giây với chuông vừa kêu mà chưa tới lượt chỉ còn được hẹn trong chừng ấy (quá thì ghi là lỡ). */
+    const val TIE_WINDOW = 10 * 60_000L
+
+    /**
+     * Rà soát 17/12/2026, mục 7 (anh chốt): hai chuông bắt đầu trùng đúng giây thì cả hai đều được tính. Chuông vừa kêu là
+     * ([Prefs.firedAt], [Prefs.firedBell]); chuông cùng giây có id lớn hơn là chuông kế tiếp (hẹn ngay, cắt chuông trước
+     * như hai chuông chồng giờ, Lịch sử ghi rõ bị cắt).
+     */
+    private fun tieAfter(p: Prefs, n: Next, after: Long): Boolean {
+        val f = p.firedAt
+        return f > 0 && n.at == f && f <= after && after - f < TIE_WINDOW && (n.bell?.id ?: 0L) > p.firedBell
+    }
+
     /** Chuông kế tiếp sẽ thật sự kêu (bỏ qua chuông trong lúc tạm tắt). */
     suspend fun computeNext(ctx: Context, after: Long = System.currentTimeMillis(), includePaused: Boolean = false): Next? {
         val dur = durations(ctx)
+        val p = Prefs(ctx)
         var best: Next? = null
-        var d = dateOf(after)
+        // Chuông trùng giây đang chờ có thể thuộc hôm trước (vừa qua 0 giờ).
+        var d = dateOf(if (p.firedAt in (after - TIE_WINDOW + 1)..after) p.firedAt else after)
         for (i in 0..14) {
-            best = onDate(ctx, d, dur).filter { it.at > after && (includePaused || !it.paused) }
+            best = onDate(ctx, d, dur).filter { (it.at > after || tieAfter(p, it, after)) && (includePaused || !it.paused) }
                 .minWithOrNull(compareBy<Next> { it.at }.thenBy { it.bell?.id ?: 0L })
             if (best != null) break
             d = d.plusDays(1)
@@ -158,6 +173,7 @@ object Scheduler {
         recordMissedUpTo(ctx, at - 1)
         val p = Prefs(ctx)
         if (p.lastCheckedAt < at) p.lastCheckedAt = at
+        if (bellId > 0 && (at > p.firedAt || (at == p.firedAt && bellId > p.firedBell))) { p.firedAt = at; p.firedBell = bellId }
         val next = computeNext(ctx, maxOf(at, System.currentTimeMillis()))
         schedule(ctx, next)
         if (bellId > 0) Maint.afterBell(ctx, at, bellId, next)
@@ -179,8 +195,13 @@ object Scheduler {
         if (from == 0L) from = to
         from = maxOf(from, to - 24 * 3600_000L)
         val bootAt = now - SystemClock.elapsedRealtime()
-        if (to > from) {
-            occurrences(ctx, from, to).forEach { n ->
+        // Chuông trùng giây với chuông đã kêu mà quá lâu chưa kêu (máy tắt...): cũng ghi là lỡ, rồi thôi chờ (mục 7).
+        val f = p.firedAt
+        val ties = if (f > 0 && f in from..to && to - f >= TIE_WINDOW && p.firedBell < Long.MAX_VALUE)
+            onDate(ctx, dateOf(f), durations(ctx)).filter { it.at == f && (it.bell?.id ?: 0L) > p.firedBell }.also { p.firedBell = Long.MAX_VALUE }
+        else emptyList()
+        if (to > from || ties.isNotEmpty()) {
+            (ties + if (to > from) occurrences(ctx, from, to) else emptyList()).forEach { n ->
                 val b = n.bell ?: return@forEach
                 if (n.paused) db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "off", detail = vn.chuongthien.app.both { tr("Đang tạm tắt chuông", "Bells paused") }))
                 else db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = vn.chuongthien.app.both { missedReason(n.at, bootAt) }))

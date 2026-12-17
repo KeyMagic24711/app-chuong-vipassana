@@ -52,7 +52,7 @@ class RingActivity : ComponentActivity() {
         TextSize.load(this)
         setContent {
             ChuongTheme(mode) {
-                val s by RingService.state.collectAsState()
+                val s by RingService.state.collectAsState(UiMain)
                 var seen by remember { mutableStateOf(false) }
                 LaunchedEffect(s) {
                     if (s != null) seen = true

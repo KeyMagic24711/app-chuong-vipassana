@@ -23,10 +23,11 @@ import java.util.Locale
 
 private val cloudFmt get() = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
 
-/** Bắt đầu tải các bài nhạc còn thiếu file (bài kho hoặc nhạc tự thêm trên cloud). */
-fun startMissing(ctx: Context, rows: List<Ringtone>) {
-    rows.forEach { r -> Library.itemFor(ctx, r)?.let { Library.start(ctx, it) } }
-}
+/**
+ * Tải ngay các bài nhạc còn thiếu file (bài kho hoặc nhạc tự thêm trên cloud) bằng việc tải nền của Android: app bị tắt vẫn
+ * tải tiếp (rà soát 17/12/2026, mục 3). Gọi khi đang Wi-Fi, hoặc khi người dùng đã đồng ý tải bằng dữ liệu di động.
+ */
+fun startMissing(ctx: Context) = vn.chuongthien.app.data.MissingSounds.startNow(ctx)
 
 /**
  * Quản trị › Lấy bản sao lưu từ cloud về (bản 1.3, Q5 và Q11, mockup M4d): danh sách tối đa 7 bản, mới nhất trên cùng.
@@ -53,8 +54,7 @@ fun CloudScreen(onBack: () -> Unit) {
     var msg by remember { mutableStateOf<String?>(null) }
     var missing by remember { mutableStateOf<List<Ringtone>>(emptyList()) }
     var askMetered by remember { mutableStateOf(false) }
-    val active by Library.active.collectAsState()
-    val noFolder = remember { Prefs(ctx).backupTreeUri.isEmpty() }
+    val active by Library.active.collectAsState(UiMain)
 
     PageScaffold(tr("Bản sao lưu trên cloud", "Cloud backups"), onBack) {
         InfoCard(tr("Cài một bản sẽ thay chương trình, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và việc cần mật khẩu. Giữ nguyên cài đặt riêng của máy (ngôn ngữ, cỡ chữ, sáng/tối, loa và kênh phát, âm lượng) và mật khẩu quản trị. Máy tự lưu một bản trước khi cài.",
@@ -83,7 +83,7 @@ fun CloudScreen(onBack: () -> Unit) {
             else InfoCard(tr("Còn %d bài nhạc chưa tải về máy. Đến giờ mà bài chưa có, app đánh \"1 tiếng chuông\" thay.",
                 "%d sounds are not on this phone yet. If a sound is missing at bell time, the app plays \"1 bell strike\" instead.").format(waiting.size),
                 icon = Ico.Music, button = tr("Tải ngay", "Download now"),
-                onClick = { if (Library.metered(ctx)) askMetered = true else startMissing(ctx, waiting) })
+                onClick = { if (Library.metered(ctx)) askMetered = true else startMissing(ctx) })
         }
     }
 
@@ -100,8 +100,9 @@ fun CloudScreen(onBack: () -> Unit) {
                         res
                     }
                     missing = r.missing
-                    msg = tr("Đã cài bản %s.", "Installed the copy of %s.").format(cloudFmt.format(Date(v.at))) + r.backupNote?.let { " $it" }.orEmpty()
-                    if (r.missing.isNotEmpty()) { if (Library.metered(ctx)) askMetered = true else startMissing(ctx, r.missing) }
+                    msg = tr("Đã cài bản %s.", "Installed the copy of %s.").format(cloudFmt.format(Date(v.at)))  + tr(" Bản dữ liệu cũ đã giữ ở Quản trị › Các bản tự sao lưu trên máy này.", " The old data is kept in Admin › Auto backups on this phone.")
+                    // Còn bài thiếu: hẹn tự tải khi có Wi-Fi (đang Wi-Fi thì tải luôn); đang dữ liệu di động thì hỏi như cũ.
+                    if (r.missing.isNotEmpty()) { vn.chuongthien.app.data.MissingSounds.scheduleWifi(ctx); if (Library.metered(ctx)) askMetered = true }
                 } catch (e: Exception) {
                     msg = null
                     error = (e as? Cloud.Failure)?.message ?: tr("Không cài được: %s", "Install failed: %s").format(e.message ?: e.javaClass.simpleName)
@@ -110,16 +111,14 @@ fun CloudScreen(onBack: () -> Unit) {
                 }
             }
         }) {
-            Muted(tr("Máy sẽ tự lưu dữ liệu đang có trước khi cài. Bài nhạc nào chưa có trên máy sẽ được tải sau khi cài.",
-                "The phone saves its current data before installing. Sounds not on this phone are downloaded after installing."))
-            if (noFolder) Text(tr("Máy chưa chọn thư mục tự sao lưu (Cài đặt › Sao lưu và khôi phục) nên không lưu được bản trước khi cài.",
-                "No auto-backup folder is chosen (Settings › Backup and restore), so no copy can be saved before installing."), color = pal.danger, fontSize = 13.sp)
+            Muted(tr("Máy sẽ tự lưu dữ liệu đang có trước khi cài; không lưu được thì không cài. Bài nhạc nào chưa có trên máy sẽ được tải sau khi cài.",
+                "The phone saves its current data before installing; if it cannot, nothing is installed. Sounds not on this phone are downloaded after installing."))
         }
     }
     if (askMetered) {
         val rows = missing.filter { !Library.downloaded(ctx, it) }
         AppDialog(tr("Đang dùng dữ liệu di động", "Using mobile data"), { askMetered = false }, confirm = tr("Vẫn tải", "Download anyway"),
-            dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = false; startMissing(ctx, rows) }) {
+            dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = false; startMissing(ctx) }) {
             Muted(tr("Còn %d bài nhạc cần tải. Tải bằng dữ liệu di động có thể tốn tiền. Có Wi-Fi thì tải sẽ không hỏi lại.",
                 "%d sounds need downloading. Downloading over mobile data may cost money. On Wi-Fi the app will not ask.").format(rows.size))
         }

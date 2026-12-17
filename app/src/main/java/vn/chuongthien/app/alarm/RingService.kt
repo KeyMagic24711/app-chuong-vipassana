@@ -302,7 +302,8 @@ class RingService : Service() {
                 val title = intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty()
                 goForeground(tr("Chuông", "Bell"), at, fullScreen = true)
                 showRingScreen()
-                if (active) finish(if (preview) "preview" else "replaced", stopService = false)
+                // Chuông sau cắt chuông trước đang kêu (anh chốt 17/12/2026, mục 7): Lịch sử của chuông trước ghi rõ bị chuông nào cắt, lúc nào.
+                if (active) finish(if (preview) "preview" else "replaced", stopService = false, cutBy = bellId to at)
                 startRing(bellId, at, day, title)
             }
             ACTION_PREVIEW -> {
@@ -754,7 +755,8 @@ class RingService : Service() {
         }
     }
 
-    private fun finish(status: String, stopService: Boolean = true) {
+    /** [cutBy]: chuông (id, giờ bắt đầu) vừa tới giờ và cắt chuông đang kêu. */
+    private fun finish(status: String, stopService: Boolean = true, cutBy: Pair<Long, Long>? = null) {
         if (!active) {
             if (stopService) stopSelfNow()
             return
@@ -788,7 +790,12 @@ class RingService : Service() {
                 detail = details.joinToString(". "),
             )
             val app = applicationContext
-            Scheduler.scope.launch { AppDb.get(app).history().insert(entry) }
+            val cutAt = System.currentTimeMillis()
+            Scheduler.scope.launch {
+                val db = AppDb.get(app)
+                val cut = cutBy?.let { (id, at) -> cutNote(db, id, at, cutAt, el) }
+                db.history().insert(if (cut == null) entry else entry.copy(detail = listOf(entry.detail, cut).filter { it.isNotEmpty() }.joinToString(". ")))
+            }
         }
         outputLabel = ""
         details.clear()
@@ -797,6 +804,14 @@ class RingService : Service() {
         waitingUntil = 0
         _state.value = null
         if (stopService) stopSelfNow()
+    }
+
+    /** "Bị chuông 05:00 Ngồi thiền cắt lúc 05:00, đã kêu 0:12". Giờ chuông là giờ ghi trên chuông (chuông "Kết thúc lúc" bắt đầu sớm hơn). */
+    private suspend fun cutNote(db: AppDb, id: Long, at: Long, cutAt: Long, el: String): String {
+        val bell = if (id > 0) db.bells().get(id) else null
+        val name = bell?.name ?: if (id == Scheduler.TEST_BELL_ID) both { Scheduler.TEST_NAME } else both { tr("Chuông", "Bell") }
+        val time = bell?.let { "%02d:%02d".format(it.hour, it.minute) } ?: Scheduler.hhmm(at)
+        return both { tr("Bị chuông %s %s cắt lúc %s, đã kêu %s", "Cut off by the %s %s bell at %s, after %s").format(time, shown(name), Scheduler.hhmm(cutAt), el) }
     }
 
     private fun stopSelfNow() {

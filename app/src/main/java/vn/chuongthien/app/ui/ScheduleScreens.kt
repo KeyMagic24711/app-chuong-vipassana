@@ -45,8 +45,8 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
-    val runs by db.runs().observeAll().collectAsState(initial = emptyList())
-    val progIds by db.programs().observeIds().collectAsState(initial = emptyList())
+    val runs by db.runs().observeAll().collectAsState(emptyList(), UiMain)
+    val progIds by db.programs().observeIds().collectAsState(emptyList(), UiMain)
     val resume = rememberResumeTick()
     var infos by remember { mutableStateOf<List<Courses.Info>>(emptyList()) }
     var defName by remember { mutableStateOf("") }
@@ -290,8 +290,8 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
-    val programs by db.programs().observeAll().collectAsState(initial = emptyList())
-    val allBells by db.bells().observeAll().collectAsState(initial = emptyList())
+    val programs by db.programs().observeAll().collectAsState(emptyList(), UiMain)
+    val allBells by db.bells().observeAll().collectAsState(emptyList(), UiMain)
     val courses = programs.filter { it.isCourse }
     var run by remember { mutableStateOf<CourseRun?>(null) }
     var programId by remember { mutableLongStateOf(0L) }
@@ -479,8 +479,8 @@ fun StartCourseScreen(onBack: () -> Unit) {
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
     val gate = rememberGate()
-    val programs by db.programs().observeAll().collectAsState(initial = emptyList())
-    val allBells by db.bells().observeAll().collectAsState(initial = emptyList())
+    val programs by db.programs().observeAll().collectAsState(emptyList(), UiMain)
+    val allBells by db.bells().observeAll().collectAsState(emptyList(), UiMain)
     val courses = programs.filter { it.isCourse }
     var programId by rememberSaveable { mutableLongStateOf(0L) }
     var index by rememberSaveable { mutableIntStateOf(-1) }

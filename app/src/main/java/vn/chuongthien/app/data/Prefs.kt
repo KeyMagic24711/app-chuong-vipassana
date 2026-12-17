@@ -34,6 +34,18 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("lastCheckedAt", 0L)
         set(v) = sp.edit().putLong("lastCheckedAt", v).apply()
 
+    /**
+     * Chuông thật kêu gần nhất: giờ bắt đầu và id chuông (rà soát 17/12/2026, mục 7). Hai chuông bắt đầu trùng đúng giây thì
+     * máy chỉ hẹn được từng chuông một: nhờ mốc này chuông còn lại (id lớn hơn) vẫn được hẹn ngay sau, không bị bỏ.
+     */
+    var firedAt: Long
+        get() = sp.getLong("firedAt", 0L)
+        set(v) = sp.edit().putLong("firedAt", v).apply()
+
+    var firedBell: Long
+        get() = sp.getLong("firedBell", 0L)
+        set(v) = sp.edit().putLong("firedBell", v).apply()
+
     /** Giờ "Thử chuông sau 2 phút"; 0 là không có. */
     var testAt: Long
         get() = sp.getLong("testAt", 0L)

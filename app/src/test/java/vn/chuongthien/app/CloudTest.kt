@@ -17,6 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.data.AppDb
+import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Cloud
 import vn.chuongthien.app.data.Library
@@ -62,6 +63,7 @@ class CloudTest {
             db.bells().all().filter { it.name == "Chuông thử cloud" }.forEach { db.bells().delete(it) }
         }
         RingService.musicDir(ctx).listFiles()?.forEach { it.delete() }
+        Backup.localDir(ctx).deleteRecursively()
         server = FakeServer { req ->
             val p = req.path
             val authed = req.headers["authorization"] == "Bearer test-key"
@@ -251,5 +253,53 @@ class CloudTest {
         rule.onNodeWithText("Cài").performClick()
         rule.onNodeWithText("Cài bản này").performClick()
         rule.waitUntil(15_000) { rule.onAllNodesWithText("Đã cài bản", substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /**
+     * Rà soát 17/12/2026, mục 2 (anh chốt): trước khi cài bản cloud, app luôn giữ một bản dữ liệu đang có trong bộ nhớ riêng,
+     * không cần thư mục tự sao lưu. Bản đó hiện trong Các bản tự sao lưu trên máy này và khôi phục lại được như cũ.
+     */
+    @Test fun installKeepsCopyInsideAppWithoutFolder() = runBlocking {
+        Prefs(ctx).backupTreeUri = ""
+        addOwn()
+        val v = Cloud.push(ctx)
+        // Sau khi đẩy, máy này thêm một bài và một chuông: đó là dữ liệu sẽ bị thay khi cài.
+        val extra = addOwn("Bài chỉ máy này có", ByteArray(700) { 3 })
+        val res = Cloud.install(ctx, Cloud.list().first { it.id == v.id })
+        assertTrue(res.kept.isFile)
+        assertFalse(db.ringtones().all().any { it.name == extra.name })
+        val copies = Backup.autoList(ctx)
+        assertEquals(1, copies.size)
+        assertTrue(copies[0].local)
+        // Khôi phục bản app đã giữ: bài và chuông của máy trở lại đủ, kèm cả file nhạc.
+        Backup.importFrom(ctx, copies[0].uri)
+        val back = db.ringtones().all().first { it.name == extra.name }
+        assertArrayEquals(ByteArray(700) { 3 }, File(RingService.musicDir(ctx), back.uri.removePrefix("file:")).readBytes())
+        assertEquals(2, db.bells().all().count { it.name == "Chuông thử cloud" })
+    }
+
+    /** Không giữ được bản dữ liệu (ví dụ bộ nhớ đầy): báo lỗi và không cài, dữ liệu trên máy để nguyên. */
+    @Test fun installStopsWhenCopyCannotBeSaved() = runBlocking {
+        addOwn()
+        val v = Cloud.push(ctx)
+        val extra = addOwn("Bài chỉ máy này có", ByteArray(700) { 3 })
+        // Chỗ cất bản giữ bị chiếm bởi một file thường: không tạo được thư mục, không ghi được.
+        Backup.localDir(ctx).apply { deleteRecursively(); writeText("chiếm chỗ") }
+        val e = runCatching { Cloud.install(ctx, Cloud.list().first { it.id == v.id }) }.exceptionOrNull()
+        Backup.localDir(ctx).delete()
+        assertTrue(e is Cloud.Failure)
+        assertTrue(e!!.message!!.startsWith("Không lưu được bản dữ liệu đang có nên chưa cài."))
+        assertTrue(db.ringtones().all().any { it.name == extra.name })
+        assertTrue(File(RingService.musicDir(ctx), extra.uri.removePrefix("file:")).isFile)
+    }
+
+    /** App giữ tối đa 3 bản mới nhất; tên có cả giây nên hai lần cài trong một phút không đè nhau. */
+    @Test fun keepsAtMostThreeCopies() {
+        addOwn()
+        val t0 = 1_797_500_000_000L
+        val files = (0 until 5).map { Backup.keepBeforeCloud(ctx, t0 + it * 1000L) }
+        val left = Backup.localDir(ctx).listFiles()!!.map { it.name }.sorted()
+        assertEquals(files.takeLast(3).map { it.name }.sorted(), left)
+        assertFalse(left.any { it.endsWith(".tmp") })
     }
 }

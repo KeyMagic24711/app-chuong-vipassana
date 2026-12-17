@@ -33,4 +33,34 @@ class WorkflowTest {
         assertFalse(f.contains("gh release delete"))
         assertFalse(Regex("run:[^\\n]*\\$\\{\\{ inputs").containsMatchIn(f))
     }
+
+    /**
+     * Rà soát 17/12/2026, mục 1 (anh chốt): bản chính thức đưa APK và latest.json lên cả kênh chính thức (apk/) và kênh thử
+     * (apk/test/), để máy đang chạy bản thử (chỉ hỏi kênh thử) cũng được báo; bản thử chỉ vào kênh thử.
+     */
+    @Test fun releaseGoesToBothUpdateChannels() {
+        assertTrue(yml.contains("if [ \"\$BAN_THU\" = \"true\" ]; then CHS=\"test\"; else CHS=\"release test\"; fi"))
+        val loop = yml.substringAfter("for CH in \$CHS; do")
+        assertTrue(loop.contains("api=https://api.nguyenanhviet.ap.vn/v1/apk/\$CH"))
+        // Mỗi kênh nhận cả file APK lẫn latest.json (app tải APK từ đúng kênh của nó).
+        assertTrue(loop.contains("--data-binary @\"\$FILE\" \"\$api/\$FILE\""))
+        assertTrue(loop.contains("--data-binary @latest.json \"\$api/latest.json\""))
+        assertTrue(loop.contains("if [ \"\$CH\" = \"test\" ]; then P=apk/test; else P=apk; fi"))
+    }
+
+    /**
+     * Rà soát 17/12/2026, mức 3: GitHub báo các bước chạy Node 20 sắp ngừng. Hai workflow dùng bản chạy Node 24:
+     * checkout v6, setup-java v5, setup-gradle v5, upload-artifact v6, setup-node v6; không còn bản cũ nào.
+     */
+    @Test fun workflowsUseNode24Actions() {
+        val kiem = listOf(File("../.github/workflows/kiem-thu.yml"), File(".github/workflows/kiem-thu.yml")).first { it.exists() }.readText()
+        for (f in listOf(yml, kiem)) {
+            assertFalse(Regex("actions/(checkout|setup-java|upload-artifact|setup-node)@v[1-4]\\b|setup-gradle@v[1-4]\\b").containsMatchIn(f))
+            assertTrue(f.contains("actions/checkout@v6"))
+            assertTrue(f.contains("actions/setup-java@v5"))
+            assertTrue(f.contains("gradle/actions/setup-gradle@v5"))
+            assertTrue(f.contains("actions/upload-artifact@v6"))
+        }
+        assertTrue(kiem.contains("actions/setup-node@v6"))
+    }
 }
