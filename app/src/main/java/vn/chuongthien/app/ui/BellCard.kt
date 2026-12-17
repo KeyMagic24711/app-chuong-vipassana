@@ -26,8 +26,8 @@ fun BellCard(
     onDelete: () -> Unit,
     onToggle: (Boolean) -> Unit,
     next: Boolean = false,
-    /** Chuông này đè giờ chuông khác (mục 7 bổ sung, mockup M6): lời giải thích; null là không đè. */
-    warn: String? = null,
+    /** Chuông này trùng giờ phát với chuông khác (mục 7 bổ sung, mockup M6): mỗi chuông kia một dòng; null hay rỗng là không trùng. */
+    warn: List<String>? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
     var why by remember { mutableStateOf(false) }
@@ -53,13 +53,14 @@ fun BellCard(
                         size = 12,
                     )
                 }
-                if (warn != null) Box(Modifier.testTag("overlap-warn")) {
-                    IconBtn(Ico.Warn, tr("Chuông đè giờ", "Overlapping bell"), { why = true }, tint = pal.danger, size = 20.dp)
+                // Nhãn test đặt trên chính nút (nút là một khối riêng), không bị gộp vào thẻ chuông bấm được.
+                if (!warn.isNullOrEmpty()) IconButton(onClick = { why = true }, modifier = Modifier.testTag("overlap-warn")) {
+                    Icon(Ico.Warn, tr("Chuông đè giờ", "Overlapping bell"), tint = pal.danger, modifier = Modifier.size(20.dp))
                 }
                 AppSwitch(b.enabled, onToggle)
             }
         }
-        if (why && warn != null) OverlapDialog(listOf(warn), onDismiss = { why = false })
+        if (why && !warn.isNullOrEmpty()) OverlapDialog(warn, onDismiss = { why = false })
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = pal.surface) {
             DropdownMenuItem(text = { Text(tr("Sửa", "Edit")) }, onClick = { menu = false; onEdit() })
             DropdownMenuItem(text = { Text(tr("Nhân bản", "Duplicate")) }, onClick = { menu = false; onDuplicate() })
@@ -92,6 +93,5 @@ fun OverlapDialog(lines: List<String>, onDismiss: () -> Unit, onSave: (() -> Uni
         dismiss = if (onSave == null) null else tr("Sửa giờ", "Change time"),
     ) {
         lines.forEach { Text(it, color = pal.ink, fontSize = 14.5.sp) }
-        if (onSave != null) Muted(tr("Chuông sau cắt chuông trước. Vẫn lưu được.", "The later bell cuts off the earlier one. You can still save."), size = 13)
     }
 }
