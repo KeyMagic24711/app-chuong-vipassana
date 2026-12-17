@@ -2,14 +2,14 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 8 hướng dẫn 1.3, đang làm thu3 theo ủy quyền mới)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, bản thử v1.3-thu3 đã ra; ỦY QUYỀN ĐÃ HẾT)
 
 **Kế hoạch đến thu3:**
 - [x] **Lần 8:** lời hướng dẫn 1.3 (xem mục Lần 8), nút ? mới, test theo lời mới.
-- [ ] Kiểm thử Lần 8 xanh cả 3 job.
-- [ ] Dựng `v1.3-thu3` (phien_ban=1.3-thu3, ban_thu=true): workflow tự đưa lên `apk/test/`; kiểm `latest.json` đọc lại có versionCode mới; tải APK kiểm chứng chỉ, gửi anh. **Xong thì hết quyền.**
+- [x] Kiểm thử Lần 8 xanh cả 3 job (sau chạy lại).
+- [x] Dựng `v1.3-thu3` (phien_ban=1.3-thu3, ban_thu=true): workflow tự đưa lên `apk/test/`; kiểm `latest.json` đọc lại có versionCode mới; tải APK kiểm chứng chỉ, gửi anh. **Xong thì hết quyền.**
 
-**ỦY QUYỀN MỚI ĐANG CÓ HIỆU LỰC (anh nói 17/12/2026, sau thu2):** "Rà soát bổ sung những hướng dẫn mới phù hợp cho bản có tự cập nhật rồi cả hướng dẫn quản trị cho việc soạn lưu chương trình hay tải chương trình từ cloud nhé. Toàn quyền cho đến khi xong bản thử 3. Tự đưa thử 3 vào cloud để thu2 tự cập nhật."
+**Ủy quyền đến thu3 (anh nói 17/12/2026, sau thu2; ĐÃ HẾT khi ra thu3):** "Rà soát bổ sung những hướng dẫn mới phù hợp cho bản có tự cập nhật rồi cả hướng dẫn quản trị cho việc soạn lưu chương trình hay tải chương trình từ cloud nhé. Toàn quyền cho đến khi xong bản thử 3. Tự đưa thử 3 vào cloud để thu2 tự cập nhật."
 - Nghĩa là: AI tự soạn lời hướng dẫn mới (Hướng dẫn sử dụng: kho âm thanh, cập nhật ứng dụng; Hướng dẫn quản trị: đẩy/lấy sao lưu cloud), ghi lại để anh soát trên bản thử, tự đẩy mã, tự dựng `v1.3-thu3` (bước workflow tự đưa thu3 lên kênh thử `apk/test/` để máy chạy thu2 tự báo bản mới) và gửi anh. **Xong thu3 thì hết quyền.**
 - Ủy quyền trước (đến thu2) đã dùng xong.
 
@@ -114,3 +114,12 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - Nút ? mới: Quản trị › khối Sao lưu (link mục 6 quản trị), màn Cập nhật ứng dụng (link mục 10).
 - Test sửa theo lời mới (không bỏ test nào): GuideTest (10 mục, link ?), GuideEnTest, HomeModeTest (6 mục), HelpTest (thêm 1 nút ? ở Quản trị).
 - Chưa làm: ảnh minh họa mới; file `thong-bao-va-ghi-chu`, `dan-trang` chưa cập nhật cho 1.3.
+- Kiểm thử Lần 8 (run 49948076535): lần 1 **đỏ 2 job**: unit có 8 test GuideShotsTest lỗi Maven 429 (không tải được thư viện Robolectric), máy ảo có UiFlowTest.createCourseAddDaysThenBellsThenSchedule quá giờ 10 s; Worker xanh. Chạy lại job lỗi: **xanh cả 3 job**.
+
+## Bản thử v1.3-thu3, 17/12/2026
+
+- Dựng APK run 49950251514 (từ `ebeba15`, ban_thu=true): thành công. Release `v1.3-thu3` là pre-release; Latest vẫn là `v1.2`. File `VipassanaBell-1.3-thu3.apk` (11,3 MB).
+- Bước "Đưa APK lên kênh cập nhật": `apk/test/latest.json` versionCode 135, đọc lại qua `audio.nguyenanhviet.ap.vn` và r2.dev đều ra 135. Máy chạy thu2 (134) sẽ báo có bản mới.
+- Đã kiểm file: versionName 1.3-thu3, versionCode 135, cùng chứng chỉ ký với 1.2, SHA-256 `f570d5b9…d7ae` khớp `latest.json`, có lời hướng dẫn mục 10.
+- **Ủy quyền đến thu3 đã hết.** Mọi việc tiếp theo phải hỏi anh. Ghi chú này chỉ commit trên máy, đẩy cùng lần mã sau.
+- Việc tiếp theo (chờ anh): anh thử tự cập nhật thu2 → thu3 (Cài đặt › Cập nhật ứng dụng); soát lời hướng dẫn mới (mục 10, mục 5 kho âm thanh; quản trị mục 6); Bước 9 (T1), Bước 10 (phát hành 1.3).
