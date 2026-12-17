@@ -51,7 +51,9 @@ fun UpdateScreen(onBack: () -> Unit) {
         if (askPermission && s is Updater.State.Ready && Updater.canInstall(ctx)) { askPermission = false; install(s.file) }
     }
 
-    PageScaffold(tr("Cập nhật ứng dụng", "App updates"), onBack) {
+    PageScaffold(tr("Cập nhật ứng dụng", "App updates"), onBack, guide = 10, help = tr(
+        "Mỗi ngày app tự kiểm tra một lần, không tự tải. Bấm Tải và cài rồi bấm Cập nhật ở màn cài của Android. Dữ liệu giữ nguyên.",
+        "The app checks once a day and never downloads by itself. Tap Download and install, then Update in Android's installer. Your data stays.")) {
         SettingGroup(null) {
             SettingRow(Ico.Info, tr("Đang dùng", "Current version"), sub = Updater.currentName)
             info?.let { i ->

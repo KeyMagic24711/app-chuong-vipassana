@@ -1,4 +1,4 @@
-# Vipassana Bell 1.2 Admin guide
+# Vipassana Bell 1.3 Admin guide
 
 ## 1. Home screen
 
@@ -166,6 +166,39 @@ Try each channel with the **Play 1 bell strike** button, then choose. The phone 
 
 When **Daily auto backup** is on (Settings › Backup and restore), at midnight every day the app saves a copy to the chosen folder, only if the data has changed.
 
-- There is no limit on the number of copies. The **Auto backups** line in Admin shows the number of copies, their size and the folder.
+- There is no limit on the number of copies. The **Auto backups on this phone** line in Admin › Backup shows the number of copies, their size and the folder.
 - **Delete old copies:** tap that line, or go to Settings › Backup and restore › **Restore an auto backup**, and tap the trash icon on the copy to delete.
 - **Restore a copy:** Settings › Backup and restore › **Restore an auto backup**.
+- Before each cloud backup install (section 6), the phone saves a copy. If you installed the wrong one, restore that copy.
+
+## 6. Cloud backup
+
+Use it to prepare the bell programs on one phone and install them on other phones anywhere (a connection is needed). A cloud copy is a backup like **Export backup file**, but added sounds are uploaded one by one.
+
+### Upload a backup to the cloud (the phone with the programs)
+
+1. Go to **Admin › Backup › Upload a backup to the cloud**.
+2. Check the number of programs, bells, course schedules and added sounds, tap **Upload**.
+3. Added sounds not yet in the cloud are uploaded first, with a percentage; tap **✕** to cancel. If the connection drops, upload again: sounds already uploaded are not sent again.
+4. When done, the app shows **Uploaded at …**. The **Upload a backup to the cloud** line shows this phone's last upload.
+
+- The cloud keeps the 7 latest copies. Uploading an 8th removes the oldest.
+- Each added sound can be up to 95 MB. If one is larger, the app says so and uploads nothing; replace it with a smaller file and upload again.
+- A cloud copy contains: bell programs, bells, course schedules, added sounds, the default mode and the list of actions that need a password. It does not contain: the admin password, the auto-backup folder, this phone's own settings (language, text size, light/dark, speaker and channel, volume). Online library sounds are listed by name only.
+
+### Get a backup from the cloud (the phone to set up)
+
+1. First turn on **Daily auto backup** and choose a folder (Settings › Backup and restore), so the phone can save its current data before installing.
+2. Go to **Admin › Backup › Get a backup from the cloud**. Each copy shows the date and time, the phone that uploaded it, and the number of programs, bells and added sounds.
+3. Tap **Install** on the copy you want, then **Install**.
+4. The app saves the current data, installs the chosen copy, then shows **Installed the copy of …**.
+5. Sounds not on the phone: on Wi-Fi the app downloads them by itself; on mobile data it asks first. Until they are downloaded the Today screen shows **… sounds are not on this phone yet**; tap **Download now**. If a sound is still missing at bell time, the bell plays 1 bell strike instead.
+
+This phone's own settings and the admin password stay after installing.
+
+### If you see
+
+- **Installed the wrong copy:** Admin › **Auto backups on this phone**, restore the copy saved before the install.
+- **"Could not reach the cloud"**, **"Could not load the list"**: check the connection and try again.
+- **"This app build has a wrong cloud key"**: install the latest app (Settings › App updates), then upload again.
+- **"No auto-backup folder is chosen…"**: you can still install, but there is no copy to go back to. Choose a folder first.

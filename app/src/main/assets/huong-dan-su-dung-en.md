@@ -1,4 +1,4 @@
-# Vipassana Bell 1.2 User guide
+# Vipassana Bell 1.3 User guide
 
 ## 1. Quick start
 
@@ -41,6 +41,7 @@ Lines that can appear:
 - **"Changed for today"** (under the title): today differs from the original program.
 - **"The phone is restricting the app. Bells may ring late or not at all."**: tap **Fix now** (section 9).
 - **Last day of a course:** shows after which bell the course ends and which program runs from tomorrow morning.
+- **"… sounds are not on this phone yet"**: a bell uses a sound that is not on the phone (usually after a restore or a cloud backup install). Tap **Download now** (section 5, Online sound library).
 
 ## 3. Bell programs
 
@@ -163,6 +164,19 @@ While ringing, the whole set counts as one sound: the time bar includes the sile
 - **Add your own sound:** **Settings › Bell sounds › Add sound**. The app copies the file into its own storage, so the bell still rings if the original file is deleted. The first tap in the **Display name** box selects the whole name; type to replace it.
 - The 4 built-in sounds (1, 3, 6, 9 bell strikes) cannot be renamed or deleted.
 
+### Online sound library
+
+**Settings › Bell sounds** is split into groups: **Bells** (the 4 built-in sounds), the 4 groups of the online library (**Morning Chantings**, **Dohas**, **Special Chantings**, **Group Sittings**) and **Added by you**.
+
+1. Tap a group name to open it. The right side shows how many sounds are downloaded.
+2. Tap **Download** on the sound you need. While downloading it shows a percentage; tap **✕** to cancel. If the connection drops, tap **Try again** and the app continues where it stopped.
+3. Once downloaded, the sound works like any other: choose it in the sound box when adding or editing a bell.
+
+- On mobile data the app asks before downloading. On Wi-Fi it does not ask.
+- The sound box when adding or editing a bell only lists downloaded sounds.
+- The line under the Bells group shows how many sounds are downloaded and their size. If the phone is full, delete sounds you do not use (trash icon) and download them again when needed.
+- Without a connection the library list still shows as last loaded; only new downloads wait.
+
 ### Cannot save
 
 - **Shown in red:** a later part overlaps the part before. Change the times until they no longer overlap.
@@ -190,7 +204,7 @@ Notes:
 
 ## 7. Backup and restore
 
-A backup file contains the bell programs, course schedule, added sounds and settings. It does not contain the password or the phone's permissions.
+A backup file contains the bell programs, course schedule, added sounds and settings. It does not contain the password or the phone's permissions. Sounds from the online library are listed by name only, not copied into the file: after a restore, download the missing ones again (the Today screen has a **Download now** button).
 
 > **Note:** importing a file or restoring replaces all the data on the phone.
 
@@ -206,6 +220,8 @@ Go to **Settings › Backup and restore**:
 1. Old phone: **Export backup file**, send the file to the new phone (Zalo, email).
 2. New phone: install Vipassana Bell, go to **Backup and restore** › **Import from file**.
 3. Go through the items in **Troubleshooting** again (the phone's permissions do not come with the file).
+
+When many phones in different places share one set of programs, the admin uses **Cloud backup** (Admin guide, section 6).
 
 ### If you see
 
@@ -253,3 +269,25 @@ Image: the Troubleshooting screen.
 - The phone's time must be set automatically from the network. If the phone's time is off, the bells are off too.
 - If the phone uses **Do Not Disturb**, allow **Ring during Do Not Disturb**.
 - If the battery is below 30% and not charging, the app reminds you at 20:00.
+
+## 10. App updates
+
+The app checks for a new version once a day. It never downloads by itself: when there is a new version, the **Settings › App updates** line has a red dot and says **New version … · Update**.
+
+1. Tap **App updates**. The screen shows the current version, the new version, its size and notes.
+2. Tap **Download and install**. While downloading it shows a percentage; tap **✕** to cancel.
+3. When the download finishes, Android opens its installer: tap **Update** (or **Install**).
+
+Your data in the app (programs, bells, schedule, sounds, settings) stays when you update.
+
+### The first update
+
+- The app asks **Allow installing updates**: tap **Open settings**, turn on **Allow from this source**, then come back to the app. The app opens the installer right away.
+- If **Play Protect** asks about an unknown app, choose **Install anyway** (the button name differs a little by phone).
+
+### If you see
+
+- **To check right now:** open **App updates**, tap **Check again**.
+- **"Could not check"**, **"Could not download"**: check the connection and tap again.
+- **"The downloaded file did not match"**: the file was damaged while downloading and the app discarded it. Tap **Download and install** again.
+- Test versions only offer newer test versions; official versions only offer newer official versions.

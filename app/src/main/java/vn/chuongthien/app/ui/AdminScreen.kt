@@ -190,7 +190,9 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
         }
 
         // Bản 1.3 (Q5, Q11, mockup M4): khối Sao lưu dùng để đẩy bản sao lưu lên cloud và lấy bản từ cloud về.
-        AdminBlock(Ico.Save, tr("Sao lưu", "Backup")) {
+        AdminBlock(Ico.Save, tr("Sao lưu", "Backup"), guide = 6, help = tr(
+            "- Đẩy bản sao lưu lên cloud: máy đã soạn chương trình đẩy lên; cloud giữ 7 bản mới nhất.\n- Lấy bản sao lưu từ cloud về: máy khác chọn một bản để cài; cài đặt riêng của máy và mật khẩu giữ nguyên.\n- Các bản tự sao lưu trên máy này: quay lại bản trước khi cài nhầm.",
+            "- Upload a backup to the cloud: the phone with the programs uploads; the cloud keeps the 7 latest copies.\n- Get a backup from the cloud: another phone picks a copy to install; its own settings and the password stay.\n- Auto backups on this phone: go back to the copy saved before a wrong install.")) {
             val ps by Cloud.pushState.collectAsState()
             val lastPush = remember(ps) { prefs.cloudLastPush }
             SettingRow(Ico.Upload, tr("Đẩy bản sao lưu lên cloud", "Upload a backup to the cloud"),

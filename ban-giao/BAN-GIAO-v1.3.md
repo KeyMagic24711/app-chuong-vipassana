@@ -2,9 +2,18 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, bản thử v1.3-thu2 đã ra; ỦY QUYỀN ĐÃ HẾT)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 8 hướng dẫn 1.3, đang làm thu3 theo ủy quyền mới)
 
-**ỦY QUYỀN ĐANG CÓ HIỆU LỰC (anh nói 17/12/2026):** "Ủy quyền toàn quyền tự quyết mọi việc để ra được file APK 1.3 thu 2" và "Ủy quyền toàn bộ những công việc ưu tiên đó… phương án lên GitHub để hết token giữa chừng thì có AI khác làm tiếp được. Ghi nhớ ủy quyền này."
+**Kế hoạch đến thu3:**
+- [x] **Lần 8:** lời hướng dẫn 1.3 (xem mục Lần 8), nút ? mới, test theo lời mới.
+- [ ] Kiểm thử Lần 8 xanh cả 3 job.
+- [ ] Dựng `v1.3-thu3` (phien_ban=1.3-thu3, ban_thu=true): workflow tự đưa lên `apk/test/`; kiểm `latest.json` đọc lại có versionCode mới; tải APK kiểm chứng chỉ, gửi anh. **Xong thì hết quyền.**
+
+**ỦY QUYỀN MỚI ĐANG CÓ HIỆU LỰC (anh nói 17/12/2026, sau thu2):** "Rà soát bổ sung những hướng dẫn mới phù hợp cho bản có tự cập nhật rồi cả hướng dẫn quản trị cho việc soạn lưu chương trình hay tải chương trình từ cloud nhé. Toàn quyền cho đến khi xong bản thử 3. Tự đưa thử 3 vào cloud để thu2 tự cập nhật."
+- Nghĩa là: AI tự soạn lời hướng dẫn mới (Hướng dẫn sử dụng: kho âm thanh, cập nhật ứng dụng; Hướng dẫn quản trị: đẩy/lấy sao lưu cloud), ghi lại để anh soát trên bản thử, tự đẩy mã, tự dựng `v1.3-thu3` (bước workflow tự đưa thu3 lên kênh thử `apk/test/` để máy chạy thu2 tự báo bản mới) và gửi anh. **Xong thu3 thì hết quyền.**
+- Ủy quyền trước (đến thu2) đã dùng xong.
+
+**Ủy quyền trước (17/12/2026, ĐÃ HẾT khi ra thu2):** "Ủy quyền toàn quyền tự quyết mọi việc để ra được file APK 1.3 thu 2" và "Ủy quyền toàn bộ những công việc ưu tiên đó… phương án lên GitHub để hết token giữa chừng thì có AI khác làm tiếp được. Ghi nhớ ủy quyền này."
 - Nghĩa là: AI (kể cả AI khác tiếp quản) tự quyết, tự vẽ mockup (ghi lại để anh soát trên bản thử), tự đẩy mã, tự triển khai Worker trên Cloudflare, tự dựng bản thử, **cho đến khi có release `v1.3-thu2` kèm APK** và gửi APK cho anh.
 - Vẫn giữ: mọi quy tắc ở mục 1 của kế hoạch (không xóa test, migration, không đụng nhánh/tag cấm, không commit khóa/APK); mỗi lần đẩy phải chờ Kiểm thử chạy xong hẳn mới đẩy tiếp; ghi kết quả thật (kể cả lần đỏ, lần bị hủy).
 - **Ra xong APK thu2 thì quyền này hết** (anh nói 17/12: "Đến khi xong thu 2 sẽ hết các ủy quyền"). Dựng thu3 (để thử cập nhật thu2 → thu3) và mọi việc sau phải hỏi anh.
@@ -96,3 +105,12 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - Cảnh báo "Chưa có secret ADMIN_DEFAULT_PASSWORD" có từ trước (thu1 cũng vậy): app hỏi đặt mật khẩu quản trị lần đầu.
 - **Ủy quyền 17/12 đã hết** (anh: "Đến khi xong thu 2 sẽ hết các ủy quyền"). Mọi việc tiếp theo phải hỏi anh. Ghi chú này chỉ commit trên máy, đẩy cùng lần mã sau.
 - Việc tiếp theo (chờ anh): anh cài tay thu2 và soát; nếu anh đồng ý thì dựng `v1.3-thu3` để thử tự cập nhật thu2 → thu3 (Bước 7); Bước 8 (lời hướng dẫn và ảnh cho kho âm thanh, sao lưu cloud, cập nhật: phải gửi anh duyệt lời trước), Bước 9 (T1), Bước 10 (phát hành 1.3).
+
+## Lần 8, 17/12/2026: lời hướng dẫn bản 1.3 (Bước 8, theo ủy quyền đến thu3)
+
+- AI soạn lời mới theo ủy quyền (anh soát trên bản thử thu3, chưa phải bản anh duyệt từng chữ). Bản gốc: `ban-giao/huong-dan/huong-dan-su-dung-v1.3*.md`, `huong-dan-quan-tri-v1.3*.md` (giống hệt file trong app). Bản v1.2 giữ nguyên để đối chiếu.
+- Hướng dẫn sử dụng: mục 2 thêm băng "Còn … bài nhạc chưa tải về máy"; mục 5 thêm "Kho âm thanh trên mạng"; mục 7 ghi nhạc của kho không chép vào file sao lưu; **mục 10 mới "Cập nhật ứng dụng"** (lần đầu cho phép cài, nếu gặp lỗi).
+- Hướng dẫn quản trị: mục 5 đổi tên dòng thành "Các bản tự sao lưu trên máy này", thêm câu máy tự lưu trước khi cài từ cloud; **mục 6 mới "Sao lưu trên cloud"** (đẩy lên, lấy về, nếu gặp).
+- Nút ? mới: Quản trị › khối Sao lưu (link mục 6 quản trị), màn Cập nhật ứng dụng (link mục 10).
+- Test sửa theo lời mới (không bỏ test nào): GuideTest (10 mục, link ?), GuideEnTest, HomeModeTest (6 mục), HelpTest (thêm 1 nút ? ở Quản trị).
+- Chưa làm: ảnh minh họa mới; file `thong-bao-va-ghi-chu`, `dan-trang` chưa cập nhật cho 1.3.
