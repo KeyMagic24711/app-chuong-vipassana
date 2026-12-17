@@ -54,7 +54,8 @@ class LoaTaiNgheTest {
         val wake = rule.onNodeWithText("Đánh thức loa Bluetooth").getBoundsInRoot()
         val bt = rule.onNodeWithText("Bluetooth").getBoundsInRoot()
         assertTrue(mute.bottom <= channel.top && channel.bottom <= wake.top && wake.bottom <= bt.top)
-        assertTrue("thụt vào", channel.left > mute.left)
+        // Thụt vào ngang chữ của dòng Tắt loa ngoài (sau ô biểu tượng), như mockup M7b.
+        assertTrue("thụt vào: $channel / $mute", channel.left >= mute.left - 1.dp && channel.left > 40.dp)
     }
 
     @Test fun choosingChannelAndWakeNeedsNoPassword() {

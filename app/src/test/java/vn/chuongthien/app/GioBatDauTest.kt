@@ -147,7 +147,7 @@ class GioBatDauTest {
         big.performTextInput("2355")
         big.performImeAction()
         rule.waitForIdle()
-        rule.onNodeWithText("Dời tới 23:55 thì chuông qua 0 giờ đêm", substring = true).assertExists()
+        rule.onNodeWithText("Dời đến 23:55 thì chuông kéo sang ngày hôm sau", substring = true).assertExists()
         big.assert(hasText("18:50"))
         rule.onNodeWithTag("part-time-1").assert(hasText("19:00"))
     }

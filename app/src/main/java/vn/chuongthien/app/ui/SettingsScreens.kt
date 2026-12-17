@@ -225,13 +225,13 @@ fun SpeakerScreen(onBack: () -> Unit) {
             // Bản 1.3-thu5 (mockup M7b, M7c): hai mục chuyển từ Quản trị ra đây, ngay dưới Tắt loa ngoài.
             // Chỉ có tác dụng khi bật Tắt loa ngoài nên lúc tắt thì mờ, không chọn được. Không cần mật khẩu (anh chốt 17/12/2026).
             SubDropRow(
-                tr("Kênh phát qua tai nghe", "Headphone channel"), channelHelp(), 6,
-                listOf(tr("Kênh nhạc", "Media channel"), tr("Kênh báo thức", "Alarm channel")), if (extAlarm) 1 else 0,
+                tr("Kênh phát qua tai nghe", "Headphone channel"), channelHelp(), guide = 6,
+                options = listOf(tr("Kênh nhạc", "Media channel"), tr("Kênh báo thức", "Alarm channel")), selected = if (extAlarm) 1 else 0,
                 enabled = externalOnly, tag = "drop-channel",
             ) { extAlarm = it == 1; prefs.externalAlarm = extAlarm }
             SubDropRow(
-                tr("Đánh thức loa Bluetooth", "Wake Bluetooth speaker"), wakeHelp(), 6,
-                WAKE_STEPS.map { wakeLabel(it) }, WAKE_STEPS.indexOf(wake).coerceAtLeast(0),
+                tr("Đánh thức loa Bluetooth", "Wake Bluetooth speaker"), wakeHelp(), guide = 6,
+                options = WAKE_STEPS.map { wakeLabel(it) }, selected = WAKE_STEPS.indexOf(wake).coerceAtLeast(0),
                 enabled = externalOnly, tag = "drop-wake",
             ) { wake = WAKE_STEPS[it]; prefs.btWakeMs = wake }
             // Mockup A2, A2b, A3 (anh duyệt 16/12): chữ Bluetooth (hoặc Tai nghe dây) bên trái, tên thiết bị bên phải cùng một dòng, dài thì tự chạy chữ.
