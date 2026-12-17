@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 6)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 7)
 
 **ỦY QUYỀN ĐANG CÓ HIỆU LỰC (anh nói 17/12/2026):** "Ủy quyền toàn quyền tự quyết mọi việc để ra được file APK 1.3 thu 2" và "Ủy quyền toàn bộ những công việc ưu tiên đó… phương án lên GitHub để hết token giữa chừng thì có AI khác làm tiếp được. Ghi nhớ ủy quyền này."
 - Nghĩa là: AI (kể cả AI khác tiếp quản) tự quyết, tự vẽ mockup (ghi lại để anh soát trên bản thử), tự đẩy mã, tự triển khai Worker trên Cloudflare, tự dựng bản thử, **cho đến khi có release `v1.3-thu2` kèm APK** và gửi APK cho anh.
@@ -15,7 +15,7 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - [x] **Lần 4:** tài liệu ủy quyền và kế hoạch này, mockup M4, M5 (`ban-giao/mockup-v1.3/sao-luu-cloud-cap-nhat.html`), bước "Kiểm 2 khóa cloud" trong `kiem-thu.yml`, câu lệnh tiếp quản `ban-giao/LENH-TIEP-TUC.md` cho 1.3.
 - [x] **Lần 5 (Bước 5)** (Worker đã chạy thật, Kiểm thử gọi được bằng cả 2 khóa): mã Worker trong `cloudflare/worker/` + test (Node, R2 giả) + job chạy test Worker trong Kiểm thử. Sau khi xanh: triển khai Worker `vipassana-bell-api` bằng connector Cloudflare, gắn R2 `vipassana-bell-data`, tên miền riêng `api.nguyenanhviet.ap.vn` (tài khoản chưa có workers.dev; zone `nguyenanhviet.ap.vn` đang active). Mã băm khóa để ở biến thường của Worker (không phải bí mật).
 - [x] **Lần 6 (Bước 6)** (đã đẩy, xem mục Lần 6): app: sao lưu trên cloud trong Quản trị theo Q5, Q11, M4; workflow đưa `DEFAULT_PROGRAM_UPLOAD_KEY` vào BuildConfig; bước Kiểm thử gọi thử Worker thật bằng khóa (chỉ đường kiểm khóa, không ghi gì).
-- [ ] **Lần 7 (Bước 7):** tự cập nhật theo Q7, Q8, M5; `build.yml` đưa APK + `latest.json` lên R2 qua Worker (bản thử vào `apk/test/`).
+- [x] **Lần 7 (Bước 7)** (đã đẩy, xem mục Lần 7): tự cập nhật theo Q7, Q8, M5; `build.yml` đưa APK + `latest.json` lên R2 qua Worker (bản thử vào `apk/test/`).
 - [ ] **Dựng `v1.3-thu2`** (phien_ban=1.3-thu2, ban_thu=true), tải APK về kiểm (versionCode tăng, cùng chứng chỉ ký với 1.2), gửi anh. Ghi mục "Bản thử v1.3-thu2". **Quyền hết.**
 
 **Nếu AI khác tiếp quản giữa chừng:** đọc câu lệnh `ban-giao/LENH-TIEP-TUC.md`; tìm ô [ ] đầu tiên ở danh sách trên; đối chiếu `git log` nhánh `ban-1.3` và run Kiểm thử mới nhất (tin mã và CI hơn ghi chép). Việc triển khai Worker cần connector Cloudflare của anh; nếu AI mới không có connector, nhờ anh kết nối lại (Claude › Connectors › Cloudflare), không hỏi khóa Cloudflare qua chat.
@@ -77,3 +77,12 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - Khóa: `app/build.gradle.kts` đọc `DEFAULT_PROGRAM_UPLOAD_KEY` (chỉ workflow Dựng APK có), che XOR vào `BuildConfig.CLOUD_UPLOAD_MASKED`. Kiểm thử không đưa khóa vào APK debug (kho công khai, ai cũng tải được artifact).
 - Lưu ý: file nhạc lấy từ cloud tên `kho_own_…` nên sao lưu ở Cài đặt không chép (như bài kho, Q1); khôi phục thì tải lại từ cloud.
 - Test mới: `CloudTest` (Worker giả: đẩy lên đúng thứ tự và không kèm nhạc, đẩy lần 2 không đẩy lại bài, bài quá 95 MB, khóa sai, cài giữ cài đặt riêng và giữ file trùng, máy mới tải bài sau, file cloud hỏng bị bỏ, khối Quản trị đẩy qua giao diện, màn cloud cài qua giao diện). Máy chủ giả tách thành `FakeServer.kt` dùng chung với `KhoAmThanhTest`.
+- Kiểm thử Lần 6 (run 49942802684): **xanh cả 3 job** ngay lần đầu.
+
+## Lần 7, 17/12/2026: tự cập nhật ứng dụng (Bước 7; Q7, Q8, Q10, mockup M5)
+
+- `data/Updater.kt`: đọc `latest.json` công khai (link chính rồi dự phòng như kho âm thanh); bản tên có "-thu" đọc `apk/test/`, bản chính thức đọc `apk/` (Q8). Mở app thì kiểm nếu lần trước cách hơn 20 giờ (bản debug không kiểm); không bao giờ tự tải. Tải: vào `filesDir/update/`, tải tiếp từ chỗ dở, kiểm đủ cỡ và SHA-256 rồi mở màn cài của Android qua FileProvider (`${applicationId}.update`, `res/xml/update_paths.xml`). Quyền mới `REQUEST_INSTALL_PACKAGES`; lần đầu chưa được phép thì hộp M5c mở đúng chỗ "Cho phép từ nguồn này", quay lại thì mở màn cài luôn. File cập nhật cũ tự dọn khi mở app.
+- Giao diện: Cài đặt › Trợ giúp có dòng "Cập nhật ứng dụng" (có bản mới: chấm đỏ + "Có bản mới X · Cập nhật"; không có: "Đang dùng bản mới nhất · kiểm tra lúc …"). Màn Cập nhật ứng dụng (M5b): bản đang dùng, bản mới + ghi chú + dung lượng, Tải và cài (phần trăm, hủy), Kiểm tra lại. Không có thông báo hệ thống (mockup M5a đã sửa chữ cho khớp).
+- Workflow Dựng APK: bước "Đưa APK lên kênh cập nhật": tạo `latest.json` (versionCode = 100 + số lần dựng, versionName, file, sha256, size, notes = ghi chú) bằng jq, `PUT` APK rồi `latest.json` qua Worker bằng `APK_UPLOAD_KEY`, rồi đọc lại qua 2 link công khai. Bản thử vào `apk/test/`, bản chính thức vào `apk/`. Chưa có secret thì chỉ cảnh báo.
+- Q10: máy đang chạy 1.2 hoặc thu1 chưa có tính năng này, phải cài tay thu2; từ thu2 trở đi app tự báo.
+- Test mới `UpdaterTest` (kênh, đọc latest.json, chỉ báo bản mới hơn, mất mạng báo lỗi, tải đúng/sai mã băm, dòng Cài đặt và màn cập nhật).

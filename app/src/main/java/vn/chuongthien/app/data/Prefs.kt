@@ -145,6 +145,15 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("defaultAnchor", 0L)
         set(v) = sp.edit().putLong("defaultAnchor", v).apply()
 
+    /** Tự cập nhật (bản 1.3, Q7): lần kiểm gần nhất và latest.json của bản mới (trống là đang dùng bản mới nhất). Riêng từng máy. */
+    var updateCheckedAt: Long
+        get() = sp.getLong("updateCheckedAt", 0L)
+        set(v) = sp.edit().putLong("updateCheckedAt", v).apply()
+
+    var updateJson: String
+        get() = sp.getString("updateJson", "").orEmpty()
+        set(v) = sp.edit().putString("updateJson", v).apply()
+
     /** Lần cuối máy này đẩy bản sao lưu lên cloud (bản 1.3): giờ và tên máy Worker ghi nhận. Riêng từng máy, không sao lưu. */
     var cloudLastPush: Long
         get() = sp.getLong("cloudLastPush", 0L)
