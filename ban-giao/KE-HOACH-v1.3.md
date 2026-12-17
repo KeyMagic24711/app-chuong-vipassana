@@ -1,4 +1,4 @@
-# Kế hoạch bản 1.3 (lập 16/12/2026 khuya; anh đã chốt Q1–Q10, chờ anh nói "bắt đầu")
+# Kế hoạch bản 1.3 (lập 16/12/2026; thu1 xong 16/12; 17/12 anh ủy quyền toàn quyền đến bản thử v1.3-thu2, xem BAN-GIAO-v1.3.md "Đang ở đâu")
 
 Bản 1.2 đã phát hành (tag `v1.2`, Latest). Kế hoạch này gộp:
 - mục "Bản 1.3" trong `KE-HOACH-v1.2.md`;
@@ -97,7 +97,7 @@ Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong �
 - M4. Quản trị, khối "Sao lưu" (anh dặn 16/12 khuya): Đẩy bản sao lưu lên cloud; Lấy bản sao lưu từ cloud về (danh sách tối đa 7 bản có ngày giờ, chọn để cài); hộp xác nhận; báo lỗi mạng và file quá 100 MB.
   - **Anh chốt 16/12/2026: giữ dòng "Các bản tự sao lưu"**, đặt dưới 2 dòng cloud, đổi tên "Các bản tự sao lưu trên máy này"; chữ mờ: "Máy tự lưu một bản trước mỗi lần cài từ cloud. Cài nhầm thì mở đây để quay lại." (sửa QT-16 trong ghi chú khi làm Bước 8).
 - M5. Cài đặt, dòng "Có bản mới · Cập nhật"; màn tải bản mới; hộp nhắc cho phép "Cài ứng dụng không rõ nguồn gốc".
-- Xong khi: anh duyệt cả 5 mockup.
+- M1–M3 AI vẽ theo ủy quyền thu1 (`mockup-v1.3/kho-am-thanh.html`); M4–M5 AI vẽ theo ủy quyền thu2 (`mockup-v1.3/sao-luu-cloud-cap-nhat.html`). Anh soát trên bản thử.
 
 ### Bước 2: dữ liệu (một lần đẩy)
 - Room v6 → v7: bảng Ringtone thêm `groupId` và `remoteKey` (bài kho, có thể trống). Migration giữ nguyên dữ liệu cũ: nhạc có sẵn vào nhóm Chuông, nhạc tự thêm vào nhóm Tự thêm.
@@ -126,7 +126,7 @@ Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong �
   - `PUT` APK và `latest.json` vào `apk/` (cần `APK_UPLOAD_KEY`, Q9).
   - Mọi đường khác bị từ chối. Tải về vẫn đọc công khai như âm thanh.
 - Khóa: anh bảo AI tạo (16/12). AI gửi file khóa cho anh, anh dán vào GitHub Secrets; Worker chỉ giữ mã băm (xem Bước 5 ở mục 7). Không hỏi khóa qua chat.
-- AI dùng connector triển khai Worker (hỏi anh trước).
+- AI dùng connector triển khai Worker (17/12 anh đã ủy quyền, không cần hỏi lại đến thu2). Worker tên `vipassana-bell-api`, tên miền `api.nguyenanhviet.ap.vn`.
 - Xong khi: test Worker xanh, gọi thử từ máy dựng GitHub được.
 
 ### Bước 6: Sao lưu trên cloud trong app (một lần đẩy)
@@ -138,7 +138,7 @@ Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong �
 - Workflow "Dựng APK": bản chính thức đưa APK và `apk/latest.json` (số phiên bản, versionCode, ghi chú, SHA-256, kích thước) lên R2 qua Worker. Bản thử đưa vào kênh thử `apk/test/` (Q8).
 - App theo Q7: so versionCode, tải APK vào bộ nhớ riêng, kiểm tra SHA-256, mở màn cài qua FileProvider. Thêm quyền REQUEST_INSTALL_PACKAGES. Lần đầu dẫn người dùng tới chỗ cho phép.
 - Test: so phiên bản; sai SHA-256 thì không mở màn cài; workflow có bước kiểm tra `latest.json` đúng dạng.
-- Hỏi anh, dựng `v1.3-thu2` rồi `v1.3-thu3`, để anh thử cập nhật thật từ thu2 lên thu3 qua kênh thử.
+- Dựng `v1.3-thu2` (trong ủy quyền 17/12). Sau đó hỏi anh mới dựng `v1.3-thu3` để anh thử cập nhật thật từ thu2 lên thu3 qua kênh thử.
 - Xong khi: anh cập nhật được trên máy thật.
 
 ### Bước 8: hướng dẫn và ảnh (một lần đẩy)

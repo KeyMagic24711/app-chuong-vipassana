@@ -1,13 +1,24 @@
 # Bàn giao bản 1.3 (nhánh `ban-1.3`)
 
-Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q10 anh đã chốt, rủi ro). Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
+Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 16/12/2026, Lần 1)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 4)
 
-- Bản 1.2 đã phát hành (tag `v1.2`, Latest). Nhánh `ban-1.3` tạo từ đầu nhánh `ban-1.2` (`c718750`, gồm mã v1.2 và bàn giao).
-- **Anh ủy quyền 16/12 khuya:** "toàn quyền để làm ra bản thử đầu tiên của v1.3", tức bản `v1.3-thu1` (anh gọi "v1.3-t1"; theo quy ước bản thử dùng tên `thuN`). Ra xong APK thu1 thì quyền này hết, mọi việc lại hỏi anh.
-- Phạm vi thu1 = Bước 0–4 của kế hoạch: kho âm thanh (việc 12) và nhóm nhạc (việc 13). Chưa có sao lưu trên cloud (việc 14) và tự cập nhật (việc 15): hai việc này cần anh đặt khóa cho Worker (Bước 5).
-- Mockup M1–M3 AI tự vẽ theo ủy quyền: `ban-giao/mockup-v1.3/kho-am-thanh.html`. Anh soát trên bản thử.
+**ỦY QUYỀN ĐANG CÓ HIỆU LỰC (anh nói 17/12/2026):** "Ủy quyền toàn quyền tự quyết mọi việc để ra được file APK 1.3 thu 2" và "Ủy quyền toàn bộ những công việc ưu tiên đó… phương án lên GitHub để hết token giữa chừng thì có AI khác làm tiếp được. Ghi nhớ ủy quyền này."
+- Nghĩa là: AI (kể cả AI khác tiếp quản) tự quyết, tự vẽ mockup (ghi lại để anh soát trên bản thử), tự đẩy mã, tự triển khai Worker trên Cloudflare, tự dựng bản thử, **cho đến khi có release `v1.3-thu2` kèm APK** và gửi APK cho anh.
+- Vẫn giữ: mọi quy tắc ở mục 1 của kế hoạch (không xóa test, migration, không đụng nhánh/tag cấm, không commit khóa/APK); mỗi lần đẩy phải chờ Kiểm thử chạy xong hẳn mới đẩy tiếp; ghi kết quả thật (kể cả lần đỏ, lần bị hủy).
+- **Ra xong APK thu2 thì quyền này hết** (anh nói 17/12: "Đến khi xong thu 2 sẽ hết các ủy quyền"). Dựng thu3 (để thử cập nhật thu2 → thu3) và mọi việc sau phải hỏi anh.
+
+**Đã xong:** bản thử `v1.3-thu1` (Bước 0–4: kho âm thanh, nhóm nhạc). Anh đã chốt Q11 (file cloud .zip không kèm nhạc, nhạc tự thêm lên `audio/own/`), giữ dòng "Các bản tự sao lưu", và **đã dán 2 khóa** vào GitHub Secrets (17/12; bước "Kiểm 2 khóa cloud" trong Kiểm thử xác nhận khớp mã băm).
+
+**Kế hoạch đẩy đến thu2** (mỗi lần một lần đẩy, chờ Kiểm thử xanh cả 2 job rồi mới làm lần sau; lỗi thì gom sửa trong một lần đẩy):
+- [ ] **Lần 4:** tài liệu ủy quyền và kế hoạch này, mockup M4, M5 (`ban-giao/mockup-v1.3/sao-luu-cloud-cap-nhat.html`), bước "Kiểm 2 khóa cloud" trong `kiem-thu.yml`, câu lệnh tiếp quản `ban-giao/LENH-TIEP-TUC.md` cho 1.3.
+- [ ] **Lần 5 (Bước 5):** mã Worker trong `cloudflare/worker/` + test (Node, R2 giả) + job chạy test Worker trong Kiểm thử. Sau khi xanh: triển khai Worker `vipassana-bell-api` bằng connector Cloudflare, gắn R2 `vipassana-bell-data`, tên miền riêng `api.nguyenanhviet.ap.vn` (tài khoản chưa có workers.dev; zone `nguyenanhviet.ap.vn` đang active). Mã băm khóa để ở biến thường của Worker (không phải bí mật).
+- [ ] **Lần 6 (Bước 6):** app: sao lưu trên cloud trong Quản trị theo Q5, Q11, M4; workflow đưa `DEFAULT_PROGRAM_UPLOAD_KEY` vào BuildConfig; bước Kiểm thử gọi thử Worker thật bằng khóa (chỉ đường kiểm khóa, không ghi gì).
+- [ ] **Lần 7 (Bước 7):** tự cập nhật theo Q7, Q8, M5; `build.yml` đưa APK + `latest.json` lên R2 qua Worker (bản thử vào `apk/test/`).
+- [ ] **Dựng `v1.3-thu2`** (phien_ban=1.3-thu2, ban_thu=true), tải APK về kiểm (versionCode tăng, cùng chứng chỉ ký với 1.2), gửi anh. Ghi mục "Bản thử v1.3-thu2". **Quyền hết.**
+
+**Nếu AI khác tiếp quản giữa chừng:** đọc câu lệnh `ban-giao/LENH-TIEP-TUC.md`; tìm ô [ ] đầu tiên ở danh sách trên; đối chiếu `git log` nhánh `ban-1.3` và run Kiểm thử mới nhất (tin mã và CI hơn ghi chép). Việc triển khai Worker cần connector Cloudflare của anh; nếu AI mới không có connector, nhờ anh kết nối lại (Claude › Connectors › Cloudflare), không hỏi khóa Cloudflare qua chat.
 
 ## Lần 1, 16/12/2026: kho âm thanh và nhóm nhạc (Bước 0–4)
 
@@ -39,3 +50,9 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q10 an
 ## 17/12/2026: khóa
 
 - Anh báo đã dán 2 secret `DEFAULT_PROGRAM_UPLOAD_KEY`, `APK_UPLOAD_KEY` vào GitHub Secrets. AI chưa kiểm được trực tiếp (proxy chặn API secrets); sẽ kiểm qua một bước trong workflow (chỉ báo có hay không, không in khóa) ở lần đẩy Bước 5.
+
+## Lần 4, 17/12/2026: ủy quyền đến thu2, kế hoạch đẩy, mockup M4–M5, kiểm khóa
+
+- Ghi ủy quyền và kế hoạch đẩy đến thu2 (mục "Đang ở đâu"). Câu lệnh tiếp quản `LENH-TIEP-TUC.md` viết lại cho bản 1.3.
+- Mockup M4 (Quản trị › Sao lưu cloud: đẩy lên, danh sách 7 bản, cài, báo bài chưa tải) và M5 (cập nhật ứng dụng), AI tự vẽ theo ủy quyền.
+- `kiem-thu.yml`: bước "Kiểm 2 khóa cloud" so SHA-256 của 2 secret với mã băm trong kế hoạch, chỉ in khớp hay không.
