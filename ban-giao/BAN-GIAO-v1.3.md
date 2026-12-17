@@ -39,6 +39,10 @@ Mã và tài liệu (chưa dựng bản thử khi đẩy):
 - **Hướng dẫn:** sửa cả 4 file (VI, EN) theo bản chữ mới; Hướng dẫn quản trị bỏ mục 4 "Kênh phát và loa Bluetooth" (nay 5 mục: 1 Màn hình chính, 2 Vào Quản trị và mật khẩu, 3 Các công tắc ở menu, 4 Các bản tự sao lưu, 5 Sao lưu trên cloud); Hướng dẫn sử dụng mục 6 thêm 2 dòng mới, mục 2 thêm Tạm tắt và Tìm hiểu ở menu ⋮, mục 5 thêm ô chọn nhạc nửa màn hình. Chép nguyên văn sang `ban-giao/huong-dan/*-v1.3*.md`.
 - **Test:** sửa các test theo câu mới (HelpTest, GuideTest, HomeModeTest, CloudTest, LockUiTest, SuaGiaoDienTest, RememberPasswordTest, ScheduleListTest, ThemChuongTest, EditTimeTest, GioBatDauTest, DeGioTest, ExtEditorUiTest, TrungGiayTest, CourseFlowTest, SoSanhTest, UiFlowTest); test mới: `LockUiTest.todayMenuHasPauseAndAbout`, `LockUiTest.adminNoLongerHasPauseChannelOrWake`, `LoaTaiNgheTest` (2 dòng mờ khi tắt Tắt loa ngoài, chọn được và không hỏi mật khẩu khi bật, ô chọn nhạc nửa màn hình và tự cuộn tới bài đang chọn), `UiFlowTest.pauseNeverInDrawer` (máy ảo: menu ☰ không có Tạm tắt kể cả khi cờ cũ bật; luồng Tạm tắt đi qua menu ⋮).
 
+Các lần chạy Kiểm thử (ghi đủ, kể cả đỏ):
+- Run 49978837207 (550ad90, đẩy tài liệu cuối thu4): job "Dựng, lint, unit test" ĐỎ do Maven Central trả 429 (Too Many Requests) khi tải thư viện test; không do mã. Hai job kia xanh.
+- Run 50129299144 (b62a811, Lần 11): lần 1 và lần 2 job unit test ĐỎ cùng lỗi 429; lần 3 tải được thư viện thì lộ lỗi biên dịch thật ở test mới `LoaTaiNgheTest` (`DpRect.height` thiếu import) → sửa bằng `bottom - top`, đẩy lại. Máy ảo và Worker xanh cả 3 lần.
+
 ## Lịch sử thu4 (ủy quyền thu4 đã hết)
 
 Ủy quyền đến thu4 (nguyên văn ở dưới) đã hết khi ra `v1.3-thu4` và gửi APK cho anh (17/12/2026).

@@ -90,7 +90,8 @@ class LoaTaiNgheTest {
         }
         settle("Bài 01 ·")
         val menu = rule.onNodeWithTag("tone-menu").getBoundsInRoot()
-        assertTrue("${menu.height} > ${screenH / 2}", menu.height <= (screenH / 2).dp + 1.dp)
+        val h = menu.bottom - menu.top
+        assertTrue("$h > ${screenH / 2}", h <= (screenH / 2).dp + 1.dp)
         val sel = rule.onNodeWithText("Bài 35 ·", substring = true).getBoundsInRoot()
         assertTrue("bài đang chọn nằm trong khung: $sel / $menu", sel.top >= menu.top && sel.bottom <= menu.bottom)
     }
