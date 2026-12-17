@@ -50,7 +50,9 @@ object BellOps {
     /** Sửa nhạc chuông đã thêm: đổi tên, và nếu có [file] mới thì thay file (giữ id nên các chuông đang dùng tự đổi theo), xóa file cũ. */
     suspend fun updateRingtone(ctx: Context, r: Ringtone, name: String, file: Ringtone? = null) {
         if (r.builtIn) return
-        AppDb.get(ctx).ringtones().update(if (file == null) r.copy(name = name) else r.copy(name = name, uri = file.uri, durationMs = file.durationMs))
+        // Thay file nhạc tự thêm đã có trên cloud: thành nhạc riêng của máy (lần đẩy cloud sau sẽ đẩy file mới, Q11).
+        val key = if (file != null && r.remoteKey?.startsWith(Library.OWN_PREFIX) == true) null else r.remoteKey
+        AppDb.get(ctx).ringtones().update(if (file == null) r.copy(name = name) else r.copy(name = name, uri = file.uri, durationMs = file.durationMs, remoteKey = key))
         if (file != null && file.uri != r.uri) musicFile(ctx, r)?.delete()
     }
 

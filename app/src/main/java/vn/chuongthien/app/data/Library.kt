@@ -42,6 +42,8 @@ object Library {
     /** Nhóm nhạc (việc 13), theo thứ tự hiện. Nhóm trống thì ẩn. */
     const val BELLS = "bells"
     const val OWN = "own"
+    /** Nhạc tự thêm đã đẩy lên cloud (Q11): "audio/own/<sha256>.<đuôi>"; nhóm vẫn là Tự thêm. */
+    const val OWN_PREFIX = "audio/own/"
     val ORDER = listOf(BELLS, "morning-chantings", "dohas", "special-chantings", "group-sittings", OWN)
 
     /** Tên nhóm (Q3 anh chốt): 4 nhóm kho giữ tên tiếng Anh như Album; Chuông và Tự thêm đổi theo ngôn ngữ app. */
@@ -63,6 +65,9 @@ object Library {
     }
 
     fun groupOfKey(key: String): String = key.split('/').getOrNull(1)?.takeIf { it.isNotBlank() } ?: OWN
+
+    /** Nhạc người dùng tự thêm (kể cả bài đã đẩy lên cloud hay lấy từ cloud về): sửa tên, thay file được. */
+    fun isOwn(r: Ringtone): Boolean = !r.builtIn && (r.remoteKey == null || r.remoteKey.startsWith(OWN_PREFIX))
 
     data class Item(val group: String, val order: Int, val title: String, val key: String, val size: Long, val durationMs: Long)
     data class Group(val id: String, val name: String, val items: List<Item>)
@@ -165,9 +170,10 @@ object Library {
 
     /**
      * Tải một bài về máy, ghi vào danh sách nhạc chuông (hoặc cập nhật dòng đã có, vd sau khi khôi phục sao lưu).
-     * Tải dở thì lần sau tải tiếp từ chỗ dở. Chỉ coi là xong khi đủ số byte của danh sách. [progress]: số byte đã có.
+     * Tải dở thì lần sau tải tiếp từ chỗ dở. Chỉ coi là xong khi đủ số byte của danh sách (bài kho) hoặc đúng mã băm
+     * trong tên (nhạc tự thêm trên cloud, Q11). [progress]: số byte đã có và tổng số byte (0 nếu chưa biết).
      */
-    suspend fun download(ctx: Context, item: Item, progress: (Long) -> Unit = {}): Ringtone = withContext(Dispatchers.IO) {
+    suspend fun download(ctx: Context, item: Item, progress: (Long, Long) -> Unit = { _, _ -> }): Ringtone = withContext(Dispatchers.IO) {
         val dest = file(ctx, item.key)
         val part = File(dest.parentFile, dest.name + ".part")
         val free = dest.parentFile?.usableSpace ?: Long.MAX_VALUE
@@ -190,6 +196,10 @@ object Library {
             part.delete()
             throw Failure(tr("File tải về không đủ, đã bỏ. Thử tải lại.", "The downloaded file was incomplete and was discarded. Try again."))
         }
+        if (item.key.startsWith(OWN_PREFIX) && sha256(part) != item.key.removePrefix(OWN_PREFIX).substringBefore('.')) {
+            part.delete()
+            throw Failure(tr("File tải về không đúng, đã bỏ. Thử tải lại.", "The downloaded file was damaged and was discarded. Try again."))
+        }
         dest.delete()
         if (!part.renameTo(dest)) throw Failure(tr("Không lưu được file.", "Could not save the file."))
         var dur = 0L
@@ -208,17 +218,19 @@ object Library {
     }
 
     /** Tải về [part], tiếp từ chỗ dở nếu máy chủ cho (206); máy chủ gửi lại từ đầu (200) thì ghi lại từ đầu. */
-    private suspend fun fetchTo(url: String, part: File, progress: (Long) -> Unit) {
+    private suspend fun fetchTo(url: String, part: File, progress: (Long, Long) -> Unit) {
         val have = part.length()
         val c = open(url, have)
         try {
             val code = c.responseCode
-            if (code == 416 && have > 0) { progress(have); return }
+            if (code == 416 && have > 0) { progress(have, have); return }
             if (code >= 500) throw IOException("HTTP $code")
             if (code !in 200..299) throw IOException("HTTP $code")
             val append = code == 206 && have > 0
             var done = if (append) have else 0L
-            progress(done)
+            val len = c.contentLengthLong
+            val total = if (len > 0) done + len else 0L
+            progress(done, total)
             c.inputStream.use { input ->
                 java.io.FileOutputStream(part, append).use { out ->
                     val buf = ByteArray(64 * 1024)
@@ -229,14 +241,40 @@ object Library {
                         if (n < 0) break
                         out.write(buf, 0, n)
                         done += n
-                        if (done - shown >= 256 * 1024) { shown = done; progress(done) }
+                        if (done - shown >= 256 * 1024) { shown = done; progress(done, total) }
                     }
                 }
             }
-            progress(done)
+            progress(done, total)
         } finally {
             c.disconnect()
         }
+    }
+
+    /** Mã băm SHA-256 (chữ thường) của một file. */
+    fun sha256(f: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { input ->
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** Bài để tải lại một dòng nhạc chưa có file (bài kho lấy cỡ file từ danh sách đã lưu; nhạc tự thêm trên cloud không biết trước cỡ). */
+    fun itemFor(ctx: Context, r: Ringtone): Item? {
+        val key = r.remoteKey ?: return null
+        val known = runCatching { parse(cache(ctx).readText()) }.getOrNull().orEmpty().flatMap { it.items }.firstOrNull { it.key == key }
+        return known ?: Item(groupOf(r), 0, r.label, key, 0, r.durationMs)
+    }
+
+    /** Nhạc chưa có file trên máy mà đang có chuông dùng (sau khi cài bản sao lưu cloud hay khôi phục ở máy khác). */
+    suspend fun missingUsed(ctx: Context): List<Ringtone> = withContext(Dispatchers.IO) {
+        AppDb.get(ctx).ringtones().all().filter { it.remoteKey != null && !downloaded(ctx, it) && BellOps.usesRingtone(ctx, it.id) > 0 }
     }
 
     /** "31 MB", "850 KB". */
@@ -265,7 +303,7 @@ object Library {
         put(item.key, Progress(0, item.size))
         jobs[item.key] = scope.launch {
             try {
-                download(app, item) { put(item.key, Progress(it, item.size)) }
+                download(app, item) { done, total -> put(item.key, Progress(done, if (item.size > 0) item.size else total)) }
                 put(item.key, null)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 File(file(app, item.key).path + ".part").delete()

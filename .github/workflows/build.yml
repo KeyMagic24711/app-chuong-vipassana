@@ -115,9 +115,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           ADMIN_DEFAULT_PASSWORD: ${{ secrets.ADMIN_DEFAULT_PASSWORD }}
+          # Bản 1.3: khóa đẩy sao lưu lên cloud (Quản trị), đóng vào app dạng che (xem app/build.gradle.kts).
+          DEFAULT_PROGRAM_UPLOAD_KEY: ${{ secrets.DEFAULT_PROGRAM_UPLOAD_KEY }}
           VERSION_NAME: ${{ inputs.phien_ban || format('1.0.{0}', github.run_number) }}
         run: |
           if [ -n "$ADMIN_DEFAULT_PASSWORD" ]; then echo "Mật khẩu Quản trị mặc định: có"; else echo "::warning::Chưa có secret ADMIN_DEFAULT_PASSWORD, app sẽ hỏi đặt mật khẩu lần đầu"; fi
+          if [ -n "$DEFAULT_PROGRAM_UPLOAD_KEY" ]; then echo "Khóa sao lưu cloud: có"; else echo "::warning::Chưa có secret DEFAULT_PROGRAM_UPLOAD_KEY, Quản trị không đẩy được sao lưu lên cloud"; fi
           gradle --no-daemon assembleRelease
 
       - name: Đặt tên file

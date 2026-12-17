@@ -120,6 +120,11 @@ fun TodayScreen(
     val prefs = remember { Prefs(ctx) }
     val saver = rememberBellSaver()
     val undo = LocalUndo.current
+    // Bản 1.3 (Q11, mockup M4e): bài nhạc chuông đang dùng mà chưa có file trên máy (sau khi cài bản cloud).
+    val dl by vn.chuongthien.app.data.Library.active.collectAsState()
+    var missingTones by remember { mutableStateOf<List<vn.chuongthien.app.data.Ringtone>>(emptyList()) }
+    var askMetered by remember { mutableStateOf(false) }
+    LaunchedEffect(ringtones, allBells, dl.size) { missingTones = vn.chuongthien.app.data.Library.missingUsed(ctx) }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
     var today by remember { mutableStateOf(LocalDate.now()) }
@@ -248,6 +253,17 @@ fun TodayScreen(
             if (!viewing && restricted) item(key = "warn") {
                 WarnCard(tr("Điện thoại đang hạn chế app. Chuông có thể kêu trễ hoặc không kêu.", "The phone is restricting the app. Bells may ring late or not at all."),
                     tr("Sửa ngay", "Fix now"), onOpenCheck)
+            }
+            if (!viewing && missingTones.isNotEmpty()) item(key = "missing") {
+                val running = missingTones.count { r -> r.remoteKey?.let { k -> k in dl && dl[k]?.error == null } == true }
+                InfoCard(
+                    (if (running > 0) tr("Đang tải %d bài nhạc chuông về máy.", "Downloading %d bell sounds.").format(running)
+                    else tr("Còn %d bài nhạc chưa tải về máy.", "%d sounds are not on this phone yet.").format(missingTones.size)) +
+                        tr(" Đến giờ mà bài chưa có, app đánh \"1 tiếng chuông\" thay.", " If a sound is missing at bell time, the app plays \"1 bell strike\" instead."),
+                    icon = Ico.Music, button = if (running > 0) null else tr("Tải ngay", "Download now"),
+                ) {
+                    if (vn.chuongthien.app.data.Library.metered(ctx)) askMetered = true else startMissing(ctx, missingTones)
+                }
             }
             if (!viewing && pauseUntil > 0) item(key = "pause") {
                 InfoCard(
@@ -380,6 +396,11 @@ fun TodayScreen(
             deleteAsk = null
             saver.launch(b, null, editDay, deleted = { undo.bellDeleted(ctx, it) })
         }
+    }
+    if (askMetered) AppDialog(tr("Đang dùng dữ liệu di động", "Using mobile data"), { askMetered = false }, confirm = tr("Vẫn tải", "Download anyway"),
+        dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = false; startMissing(ctx, missingTones) }) {
+        Muted(tr("Còn %d bài nhạc cần tải. Tải bằng dữ liệu di động có thể tốn tiền. Có Wi-Fi thì tải sẽ không hỏi lại.",
+            "%d sounds need downloading. Downloading over mobile data may cost money. On Wi-Fi the app will not ask.").format(missingTones.size))
     }
     BellSaverDialogs(saver)
 }

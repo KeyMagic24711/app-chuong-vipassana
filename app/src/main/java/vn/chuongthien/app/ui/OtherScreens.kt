@@ -117,7 +117,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     val active by Library.active.collectAsState()
     var openGroups by remember { mutableStateOf(setOf<String>()) }
     var askMetered by remember { mutableStateOf<Library.Item?>(null) }
-    val libRows = list.filter { it.remoteKey != null && Library.downloaded(ctx, it) }
+    val libRows = list.filter { it.remoteKey != null && !it.remoteKey.startsWith(Library.OWN_PREFIX) && Library.downloaded(ctx, it) }
     val libCount = libRows.size
     val libBytes = remember(libRows) { libRows.sumOf { BellOps.musicFile(ctx, it)?.length() ?: 0L } }
     DisposableEffect(Unit) { onDispose { if (RingService.state.value?.preview == true) RingService.stop(ctx) } }
@@ -163,7 +163,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     /** Một nhạc đã có trên máy. Nhạc tự thêm: chạm để sửa (tên, file), giữ lâu để chọn Sửa hoặc Xóa. Nhạc có sẵn không sửa, không xóa được. Bài kho: chỉ xóa (tải lại được). */
     val soundCard: @Composable (Ringtone) -> Unit = { r ->
         val playing = ringing?.preview == true && ringing?.track == r.label
-        val own = !r.builtIn && r.remoteKey == null
+        val own = Library.isOwn(r)
         val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu quản trị.", "Deleting a sound needs the admin password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
         Box {
             SoftCard(
@@ -253,7 +253,8 @@ fun RingtonesScreen(onBack: () -> Unit) {
                     val rs = list.filter { Library.groupOf(it) == gid && match(it.label) }
                     if (rs.isEmpty()) return@forEach
                     item(key = "h$gid") { SectionLabel(Library.groupName(gid), right = rs.size.toString()) }
-                    items(rs, key = { it.id }) { r -> soundCard(r) }
+                    // Nhạc tự thêm lấy từ cloud mà chưa có file (Q11): hiện nút Tải về như bài kho.
+                    items(rs, key = { it.id }) { r -> if (Library.downloaded(ctx, r)) soundCard(r) else Library.itemFor(ctx, r)?.let { libCard(it) } ?: soundCard(r) }
                     if (gid == Library.BELLS && libCount > 0) item(key = "libsum") {
                         Muted(tr("Kho âm thanh trên mạng · đã tải %d bài, %s", "Online sound library · %d downloaded, %s").format(libCount, Library.size(libBytes)),
                             Modifier.padding(top = 8.dp), size = 13)

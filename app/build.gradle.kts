@@ -46,6 +46,21 @@ fun adminDefaultMasked(): String {
     return "${b64.encodeToString(mask)}:${b64.encodeToString(out)}"
 }
 
+/**
+ * Khóa đẩy sao lưu lên cloud (bản 1.3, Q5/Q11): secret DEFAULT_PROGRAM_UPLOAD_KEY, chỉ có ở workflow "Dựng APK".
+ * Che bằng XOR với khóa ngẫu nhiên lúc dựng để không nằm nguyên văn trong APK (không phải mã hóa: ai bóc app vẫn lấy được;
+ * lấy được cũng chỉ đẩy được bản sao lưu, không ghi được âm thanh kho hay APK). Trống: app báo không đẩy được.
+ */
+fun cloudKeyMasked(): String {
+    val k = System.getenv("DEFAULT_PROGRAM_UPLOAD_KEY")?.trim()
+    if (k.isNullOrEmpty()) return ""
+    val data = k.toByteArray(Charsets.UTF_8)
+    val mask = ByteArray(data.size).also { SecureRandom().nextBytes(it) }
+    val out = ByteArray(data.size) { (data[it].toInt() xor mask[it].toInt()).toByte() }
+    val b64 = Base64.getEncoder()
+    return "${b64.encodeToString(mask)}:${b64.encodeToString(out)}"
+}
+
 android {
     namespace = "vn.chuongthien.app"
     compileSdk = 35
@@ -58,6 +73,7 @@ android {
         versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0"
         buildConfigField("String", "ADMIN_DEFAULT_HASH", "\"${adminDefaultHash()}\"")
         buildConfigField("String", "ADMIN_DEFAULT_MASKED", "\"${adminDefaultMasked()}\"")
+        buildConfigField("String", "CLOUD_UPLOAD_MASKED", "\"${cloudKeyMasked()}\"")
     }
 
     signingConfigs {

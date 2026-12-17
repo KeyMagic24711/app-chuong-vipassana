@@ -77,16 +77,26 @@ object Backup {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
-    fun write(ctx: Context, out: OutputStream) {
+    /**
+     * Ghi file sao lưu .zip. [cloudKeys] khác null là bản sao lưu cloud (Q5, Q11): không kèm nhạc, dòng nhạc tự thêm
+     * ghi đường dẫn bài trên cloud (id nhạc → "audio/own/<sha256>.<đuôi>").
+     */
+    fun write(ctx: Context, out: OutputStream, cloudKeys: Map<Long, String>? = null) {
         val data = content(ctx)
             .put("schema", SCHEMA)
             .put("app", BuildConfig.VERSION_NAME)
             .put("createdAt", System.currentTimeMillis())
+        if (cloudKeys != null) data.optJSONArray("ringtone")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                cloudKeys[o.optLong("id")]?.let { o.put("remoteKey", it) }
+            }
+        }
         ZipOutputStream(out.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry("data.json"))
             zip.write(data.toString().toByteArray(Charsets.UTF_8))
             zip.closeEntry()
-            ownMusic(ctx).forEach { f ->
+            if (cloudKeys == null) ownMusic(ctx).forEach { f ->
                 zip.putNextEntry(ZipEntry("nhac/" + f.name))
                 f.inputStream().use { it.copyTo(zip) }
                 zip.closeEntry()
@@ -167,10 +177,17 @@ object Backup {
         return out
     }
 
-    /** Thay toàn bộ dữ liệu hiện có bằng nội dung file. */
-    fun importFrom(ctx: Context, uri: Uri) {
+    /** Cài đặt riêng của từng máy: cài bản sao lưu cloud không thay (Q5). Mật khẩu quản trị và thư mục tự sao lưu không nằm trong file. */
+    val DEVICE_PREFS = setOf("externalOnly", "externalAlarm", "btWakeMs", "volumePct", "themeMode", "lang", "textSize")
+
+    /**
+     * Thay toàn bộ dữ liệu hiện có bằng nội dung file. [cloud]: cài bản sao lưu từ cloud (Q5, Q11): giữ cài đặt riêng
+     * của máy; file nhạc tự thêm nào trên máy trùng bài trên cloud thì giữ lại (khỏi tải lại).
+     */
+    fun importFrom(ctx: Context, uri: Uri, cloud: Boolean = false) {
         val l = ctx.contentResolver.openInputStream(uri)?.use { load(ctx, it) } ?: throw IllegalStateException(tr("Không mở được file", "Could not open the file"))
         try {
+            if (cloud) keepMatchingOwn(ctx, l.data)
             val db = AppDb.get(ctx).openHelper.writableDatabase
             db.beginTransaction()
             try {
@@ -210,15 +227,42 @@ object Backup {
             // Bài đã tải từ kho giữ lại (sao lưu không chứa chúng): dòng bài kho trong file khớp lại với file trên máy.
             dir.listFiles()?.filter { !Library.isLibraryFile(it.name) }?.forEach { it.delete() }
             l.music.listFiles()?.forEach { f -> f.copyTo(File(dir, f.name), overwrite = true) }
+            relinkLibrary(ctx)
             l.data.optJSONObject("prefs")?.let { o ->
                 val m = HashMap<String, Any?>()
-                o.keys().forEach { k -> m[k] = o.get(k).let { v -> if (v is JSONArray) List(v.length()) { i -> v.get(i) } else v } }
+                o.keys().forEach { k -> if (!cloud || k !in DEVICE_PREFS) m[k] = o.get(k).let { v -> if (v is JSONArray) List(v.length()) { i -> v.get(i) } else v } }
                 Prefs(ctx).importMap(m)
                 vn.chuongthien.app.ui.TextSize.load(ctx)
             }
         } finally {
             l.music.deleteRecursively()
         }
+    }
+
+    /** Trước khi xóa nhạc của máy: file nhạc tự thêm nào trùng mã băm bài cloud trong file thì đổi tên thành file bài kho để giữ lại. */
+    private fun keepMatchingOwn(ctx: Context, data: JSONObject) {
+        val arr = data.optJSONArray("ringtone") ?: return
+        val keys = (0 until arr.length()).mapNotNull { arr.getJSONObject(it).optString("remoteKey").takeIf { k -> k.startsWith(Library.OWN_PREFIX) } }
+            .associateBy { it.removePrefix(Library.OWN_PREFIX).substringBefore('.') }
+        if (keys.isEmpty()) return
+        ownMusic(ctx).forEach { f ->
+            val k = runCatching { keys[Library.sha256(f)] }.getOrNull() ?: return@forEach
+            val dest = Library.file(ctx, k)
+            if (!dest.exists()) f.renameTo(dest)
+        }
+    }
+
+    /** Dòng nhạc có đường dẫn kho/cloud mà file bài đã có trên máy: trỏ dòng về file đó. */
+    private fun relinkLibrary(ctx: Context) {
+        val db = AppDb.get(ctx).openHelper.writableDatabase
+        val fix = ArrayList<Pair<Long, String>>()
+        db.query("SELECT id, remoteKey FROM ringtone WHERE remoteKey IS NOT NULL").use { c ->
+            while (c.moveToNext()) {
+                val key = c.getString(1)
+                if (Library.file(ctx, key).exists()) fix += c.getLong(0) to "file:" + Library.fileName(key)
+            }
+        }
+        fix.forEach { (id, u) -> db.execSQL("UPDATE ringtone SET uri = ? WHERE id = ?", arrayOf<Any>(u, id)) }
     }
 
     /** Tự sao lưu vào thư mục đã chọn. Chỉ lưu bản mới khi dữ liệu khác bản gần nhất, không giới hạn số bản (bản 1.2). Trả về lỗi (lời thường) hoặc null. */

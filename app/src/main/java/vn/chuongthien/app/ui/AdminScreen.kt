@@ -33,6 +33,7 @@ import kotlinx.coroutines.withContext
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Admin
 import vn.chuongthien.app.data.Backup
+import vn.chuongthien.app.data.Cloud
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.tr
 
@@ -42,13 +43,13 @@ import vn.chuongthien.app.tr
  * Mục "Danh sách thao tác cần mật khẩu" chọn thao tác nào phải hỏi; mặc định thu gọn thành một dòng, chạm để mở ra.
  */
 @Composable
-fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}, onGuide: ((Int) -> Unit)? = null) {
+fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}, onGuide: ((Int) -> Unit)? = null, onOpenCloud: () -> Unit = {}) {
     // Bước 10: link trong hộp ? của Quản trị mở Hướng dẫn quản trị (không mở Hướng dẫn sử dụng).
-    CompositionLocalProvider(LocalOpenGuide provides onGuide) { AdminContent(onBack, onOpenBackups, onGuide) }
+    CompositionLocalProvider(LocalOpenGuide provides onGuide) { AdminContent(onBack, onOpenBackups, onGuide, onOpenCloud) }
 }
 
 @Composable
-private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide: ((Int) -> Unit)?) {
+private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide: ((Int) -> Unit)?, onOpenCloud: () -> Unit) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val scope = rememberCoroutineScope()
@@ -67,6 +68,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     val wakeSteps = listOf(0, 500, 1000, 2000)
     var wake by remember { mutableIntStateOf(prefs.btWakeMs) }
     var backups by remember { mutableStateOf<String?>(null) }
+    var askPush by remember { mutableStateOf<Cloud.Summary?>(null) }
     LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
     LaunchedEffect(Unit) {
         backups = withContext(Dispatchers.IO) {
@@ -187,14 +189,50 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
             }
         }
 
+        // Bản 1.3 (Q5, Q11, mockup M4): khối Sao lưu dùng để đẩy bản sao lưu lên cloud và lấy bản từ cloud về.
         AdminBlock(Ico.Save, tr("Sao lưu", "Backup")) {
-            SettingRow(Ico.ListI, tr("Các bản tự sao lưu", "Auto backups"),
+            val ps by Cloud.pushState.collectAsState()
+            val lastPush = remember(ps) { prefs.cloudLastPush }
+            SettingRow(Ico.Upload, tr("Đẩy bản sao lưu lên cloud", "Upload a backup to the cloud"),
+                sub = if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) + prefs.cloudLastDevice.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+                else tr("Máy này chưa đẩy bản nào", "Not uploaded from this phone yet"),
+                onClick = { if (ps !is Cloud.PushState.Running) scope.launch { askPush = withContext(Dispatchers.IO) { Cloud.summary(ctx) } } })
+            when (val st = ps) {
+                is Cloud.PushState.Running -> SoftCard {
+                    Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (st.p.index > 0) tr("Đang đẩy bài %d/%d: %s", "Uploading sound %d/%d: %s").format(st.p.index, st.p.count, st.p.name)
+                            else tr("Đang đẩy bản sao lưu", "Uploading the backup"), Modifier.weight(1f), color = pal.ink, fontSize = 14.sp)
+                        Text("${st.p.percent}%", color = pal.accent, fontWeight = FontWeight.Medium, fontSize = 13.5.sp)
+                        IconBtn(Ico.X, tr("Hủy đẩy lên cloud", "Cancel the upload"), { Cloud.cancelPush() }, tint = pal.ink2, size = 18.dp)
+                    }
+                    LinearProgressIndicator(progress = { st.p.percent / 100f }, modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 8.dp),
+                        color = pal.gold, trackColor = pal.line)
+                }
+                is Cloud.PushState.Done -> InfoCard(tr("Đã đẩy lên cloud lúc %s. Máy khác vào Quản trị › Lấy bản sao lưu từ cloud về để cài.",
+                    "Uploaded at %s. Other phones: Admin › Get a backup from the cloud to install it.").format(adminFmt.format(java.util.Date(st.v.at))), icon = Ico.Check,
+                    button = tr("Đóng", "Close"), onClick = { Cloud.clearPush() })
+                is Cloud.PushState.Error -> Text(st.message, color = pal.danger, fontSize = 13.sp)
+                null -> {}
+            }
+            SettingRow(Ico.Download, tr("Lấy bản sao lưu từ cloud về", "Get a backup from the cloud"),
+                sub = tr("Chọn 1 trong 7 bản mới nhất để cài", "Pick one of the 7 latest copies to install"), onClick = onOpenCloud)
+            SettingRow(Ico.ListI, tr("Các bản tự sao lưu trên máy này", "Auto backups on this phone"),
                 backups ?: tr("Chưa chọn thư mục sao lưu", "No backup folder chosen"), onOpenBackups)
-            Muted(tr("Không giới hạn số bản vì chỉ lưu khi dữ liệu thay đổi. Mở để xóa bớt bản cũ khi cần.",
-                "No limit on copies, since one is saved only when data changes. Open to delete old copies when needed."), size = 12)
+            Muted(tr("Máy tự lưu một bản trước mỗi lần cài từ cloud. Cài nhầm thì mở đây để quay lại.",
+                "The phone saves a copy before each cloud install. If you installed the wrong one, open this to go back."), size = 12)
+        }
+    }
+    askPush?.let { sm ->
+        AppDialog(tr("Đẩy bản sao lưu lên cloud?", "Upload a backup to the cloud?"), { askPush = null }, confirm = tr("Đẩy lên", "Upload"),
+            onConfirm = { askPush = null; Cloud.startPush(ctx) }) {
+            Muted(tr("Gồm %d chương trình, %d chuông, %d lịch khóa thiền và %d bài nhạc tự thêm. Bài nào chưa có trên cloud sẽ được đẩy trước. Cloud giữ 7 bản mới nhất; bản cũ nhất sẽ bị xóa.",
+                "Includes %d programs, %d bells, %d course schedules and %d added sounds. Sounds not yet in the cloud are uploaded first. The cloud keeps the 7 latest copies; the oldest is removed.")
+                .format(sm.programs, sm.bells, sm.runs, sm.own))
         }
     }
 }
+
+private val adminFmt get() = java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault())
 
 /** Khối của trang Quản trị (mockup M1): nền be bo tròn, biểu tượng vàng và tiêu đề, nút ? nếu có. */
 @Composable

@@ -212,7 +212,7 @@ class LockUiTest {
         Prefs(ctx).askPassword = true
         val screen = androidx.compose.runtime.mutableIntStateOf(0)
         rule.setContent { ChuongTheme(1) { if (screen.intValue == 0) AdminScreen(onBack = {}) else SettingsScreen({}, 0, {}, {}) } }
-        listOf("Mật khẩu", "Hiện Tạm tắt chuông ở menu", "Sao lưu", "Danh sách thao tác cần mật khẩu", "Các bản tự sao lưu")
+        listOf("Mật khẩu", "Hiện Tạm tắt chuông ở menu", "Sao lưu", "Danh sách thao tác cần mật khẩu", "Các bản tự sao lưu trên máy này")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
         rule.runOnIdle { screen.intValue = 1 }
         rule.onAllNodesWithText("Đổi mật khẩu quản trị").assertCountEquals(0)

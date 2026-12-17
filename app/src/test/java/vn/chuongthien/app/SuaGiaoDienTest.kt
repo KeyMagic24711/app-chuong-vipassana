@@ -162,7 +162,7 @@ class SuaGiaoDienTest {
         rule.onAllNodesWithText("Màn hình chính và Ghim").assertCountEquals(0)
         rule.onAllNodesWithText("Công tắc").assertCountEquals(0)
         // Các cài đặt khác giữ nguyên.
-        listOf("Hiện Tạm tắt chuông ở menu", "Kênh phát cho tai nghe và loa Bluetooth", "Thời gian lặng đánh thức loa Bluetooth", "Các bản tự sao lưu")
+        listOf("Hiện Tạm tắt chuông ở menu", "Kênh phát cho tai nghe và loa Bluetooth", "Thời gian lặng đánh thức loa Bluetooth", "Các bản tự sao lưu trên máy này")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
         // Bật Mật khẩu tắt: Nhớ mật khẩu 10 phút và Danh sách thao tác cần mật khẩu không bấm được.
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performScrollTo().assertIsNotEnabled()
