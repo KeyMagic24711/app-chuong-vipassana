@@ -397,7 +397,7 @@ private fun DayBells(
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
     // Chuông đè giờ chuông khác trong ngày (mục 7 bổ sung, mockup M6a); bài đổi theo ngày lấy bài dài nhất.
     val warns = remember(bells, tones) {
-        Overlap.hits(bells.orEmpty(), { id -> tones[id]?.durationMs ?: 0L }, 0L, conservative = true).mapValues { Overlap.text(it.value) }
+        Overlap.marks(bells.orEmpty(), { id -> tones[id]?.durationMs ?: 0L }, 0L, conservative = true)
     }
 
     LazyColumn(

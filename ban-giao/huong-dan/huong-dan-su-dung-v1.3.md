@@ -92,10 +92,10 @@ Mở chương trình, rồi:
 
 ### Chuông đè giờ
 
-Giờ phát thật của chuông tính cả **Kết thúc lúc** và độ dài bài. Chuông đang phát mà tới giờ chuông khác cùng ngày thì chuông sau cắt chuông trước.
+Giờ phát thật của chuông tính cả **Kết thúc lúc** và độ dài bài. Hai chuông cùng ngày có giờ phát thật trùng nhau thì chuông đến sau cắt chuông trước.
 
-- Chuông sẽ bị cắt có dấu **⚠** đỏ cạnh công tắc, ở màn chương trình và màn Hôm nay. Bấm dấu để xem lời giải thích, ví dụ: *Chuông này phát 04:55–05:10, đè lên chuông 05:00 Thiền sáng. Đến 05:00 chuông này sẽ bị cắt.*
-- Bấm **Lưu** một chuông đè giờ chuông khác thì app hỏi: **Sửa giờ** để quay lại sửa, **Vẫn lưu** để lưu như vậy.
+- Cả hai chuông có dấu **⚠** đỏ cạnh công tắc, ở màn chương trình và màn Hôm nay. Bấm dấu để xem, ví dụ: *Phát 04:55–05:10, trùng với Thiền sáng (05:00) — chuông phát sau sẽ tự ngắt chuông trước.* Bài dưới 1 phút chỉ ghi giờ bắt đầu. Trùng nhiều chuông thì mỗi chuông một dòng.
+- Bấm **Lưu** một chuông trùng giờ chuông khác thì app hỏi, ví dụ: *Chuông này phát 04:55–05:10, trùng lịch với Thiền sáng (05:00). Khi hai chuông đè lên nhau, chuông đến sau sẽ cắt chuông trước.* Bấm **Sửa giờ** để quay lại sửa, **Vẫn lưu** để lưu như vậy.
 - Lịch sử chuông ghi rõ chuông bị cắt: *Bị chuông 05:00 Thiền sáng cắt lúc 05:00*.
 
 ### Khi app không cho làm

@@ -178,14 +178,12 @@ fun TodayScreen(
     LaunchedEffect(main?.program?.id, viewIndex, allBells) {
         if (main != null && main.program.id > 0) viewBells = db.bells().day(main.program.id, viewIndex)
     }
-    // Chuông đè giờ chuông khác (mục 7 bổ sung, mockup M6a): dấu ⚠ ở chuông sẽ bị cắt.
+    // Chuông trùng giờ phát với chuông khác (mục 7 bổ sung, mockup M6a): dấu ⚠ ở cả hai chuông.
     val warns = remember(bells, tones, today) {
-        bells?.let { l -> vn.chuongthien.app.data.Overlap.hits(l.map { it.first }, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay()) }
-            .orEmpty().mapValues { vn.chuongthien.app.data.Overlap.text(it.value) }
+        bells?.let { l -> vn.chuongthien.app.data.Overlap.marks(l.map { it.first }, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay()) }.orEmpty()
     }
     val viewWarns = remember(viewBells, tones) {
-        vn.chuongthien.app.data.Overlap.hits(viewBells, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay(), conservative = true)
-            .mapValues { vn.chuongthien.app.data.Overlap.text(it.value) }
+        vn.chuongthien.app.data.Overlap.marks(viewBells, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay(), conservative = true)
     }
 
     var next by remember { mutableStateOf<Scheduler.Next?>(null) }

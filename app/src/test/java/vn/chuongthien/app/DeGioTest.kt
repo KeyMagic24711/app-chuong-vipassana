@@ -64,35 +64,56 @@ class DeGioTest {
 
     private fun add(b: Bell): Bell = runBlocking { b.copy(id = db.bells().insert(b.copy(programId = pid))) }
 
-    // ───────── Cách tính ─────────
+    // ───────── Cách tính và lời ghi (câu anh chốt 17/12/2026) ─────────
 
-    /** Ví dụ của anh: "Kết thúc lúc 05:10" bài 15 phút phát 04:55–05:10, đè lên chuông 05:00. */
-    @Test fun endTimeBellOverlapsTheNextOne() {
+    private val mark = "Phát 04:55–05:10, trùng với Thiền sáng (05:00) — chuông phát sau sẽ tự ngắt chuông trước."
+    private val markOther = "Phát 05:00, trùng với Tụng kinh sáng (04:55–05:10) — chuông phát sau sẽ tự ngắt chuông trước."
+
+    /** Ví dụ của anh: "Kết thúc lúc 05:10" bài 15 phút phát 04:55–05:10, trùng chuông 05:00 (bài dưới 1 phút: chỉ ghi giờ bắt đầu). */
+    @Test fun endTimeBellOverlapsAndBothBellsAreMarked() {
         val chant = Bell(id = 2, hour = 5, minute = 10, name = "Tụng kinh sáng", ringtoneId = 951, parts = endAt)
         val sit = Bell(id = 1, hour = 5, minute = 0, name = "Thiền sáng", ringtoneId = 952)
-        val hits = Overlap.hits(listOf(sit, chant), dur, 0)
-        assertEquals(setOf(2L), hits.keys)
-        assertEquals("Chuông này phát 04:55–05:10, đè lên chuông 05:00 Thiền sáng. Đến 05:00 chuông này sẽ bị cắt.", Overlap.text(hits.getValue(2)))
+        val marks = Overlap.marks(listOf(sit, chant), dur, 0)
+        // Cùng một câu cho chuông bị cắt và chuông cắt: cả hai đều có dấu.
+        assertEquals(setOf(1L, 2L), marks.keys)
+        assertEquals(listOf(mark), marks.getValue(2))
+        assertEquals(listOf(markOther), marks.getValue(1))
         Lang.set(app, Lang.EN)
-        assertEquals("This bell plays 04:55–05:10 and runs into the 05:00 Thiền sáng bell. At 05:00 this bell will be cut off.", Overlap.text(hits.getValue(2)))
+        assertEquals(listOf("Plays 04:55–05:10, overlaps Thiền sáng (05:00) — the bell that plays later will cut off the earlier one."),
+            Overlap.marks(listOf(sit, chant), dur, 0).getValue(2))
         Lang.set(app, Lang.VI)
     }
 
-    /** Không đè: chuông sau bắt đầu đúng lúc chuông trước xong; chuông đang tắt không tính. Chuông sau bắt đầu sớm hơn 1 phút thì có. */
+    /** Không trùng: chuông sau bắt đầu đúng lúc chuông trước xong; chuông đang tắt không tính. Bắt đầu sớm hơn 1 phút thì trùng. */
     @Test fun noWarningWithoutRealOverlap() {
         val a = Bell(id = 1, hour = 5, minute = 0, name = "A", ringtoneId = 951)
-        assertTrue(Overlap.hits(listOf(a, Bell(id = 2, hour = 5, minute = 15, name = "B", ringtoneId = 952)), dur, 0).isEmpty())
-        assertTrue(Overlap.hits(listOf(a, Bell(id = 2, hour = 5, minute = 10, name = "B", ringtoneId = 952, enabled = false)), dur, 0).isEmpty())
-        assertEquals(setOf(1L), Overlap.hits(listOf(a, Bell(id = 2, hour = 5, minute = 14, name = "B", ringtoneId = 952)), dur, 0).keys)
+        assertTrue(Overlap.marks(listOf(a, Bell(id = 2, hour = 5, minute = 15, name = "B", ringtoneId = 952)), dur, 0).isEmpty())
+        assertTrue(Overlap.marks(listOf(a, Bell(id = 2, hour = 5, minute = 10, name = "B", ringtoneId = 952, enabled = false)), dur, 0).isEmpty())
+        assertEquals(setOf(1L, 2L), Overlap.marks(listOf(a, Bell(id = 2, hour = 5, minute = 14, name = "B", ringtoneId = 952)), dur, 0).keys)
     }
 
-    /** Hai chuông cùng bắt đầu một giây: chuông kêu trước (id nhỏ) bị chuông kia cắt ngay, có dấu. */
-    @Test fun sameSecondStartWarnsTheBellThatRingsFirst() {
+    /** Hai chuông cùng bắt đầu một giây cũng là trùng. */
+    @Test fun sameSecondStartIsAnOverlap() {
         val chant = Bell(id = 5, hour = 5, minute = 15, name = "Tụng", ringtoneId = 951, parts = endAt) // phát 05:00–05:15
         val sit = Bell(id = 3, hour = 5, minute = 0, name = "Thiền", ringtoneId = 952)
-        val hits = Overlap.hits(listOf(sit, chant), dur, 0)
-        assertEquals(setOf(3L), hits.keys)
-        assertEquals(5L, hits.getValue(3).by.id)
+        val marks = Overlap.marks(listOf(sit, chant), dur, 0)
+        assertEquals(setOf(3L, 5L), marks.keys)
+        assertEquals(listOf("Phát 05:00, trùng với Tụng (05:00–05:15) — chuông phát sau sẽ tự ngắt chuông trước."), marks.getValue(3))
+    }
+
+    /** Trùng nhiều chuông: mỗi chuông kia một dòng, theo giờ. */
+    @Test fun oneLinePerOtherBell() {
+        val long = Bell(id = 1, hour = 5, minute = 0, name = "Tụng dài", ringtoneId = 951) // 05:00–05:15
+        val b = Bell(id = 2, hour = 5, minute = 5, name = "Chuông B", ringtoneId = 952)
+        val c = Bell(id = 3, hour = 5, minute = 10, name = "Chuông C", ringtoneId = 952)
+        assertEquals(listOf(
+            "Phát 05:00–05:15, trùng với Chuông B (05:05) — chuông phát sau sẽ tự ngắt chuông trước.",
+            "Phát 05:00–05:15, trùng với Chuông C (05:10) — chuông phát sau sẽ tự ngắt chuông trước.",
+        ), Overlap.marks(listOf(c, b, long), dur, 0).getValue(1))
+        assertEquals(listOf(
+            "Chuông này phát 05:00–05:15, trùng lịch với Chuông B (05:05). Khi hai chuông đè lên nhau, chuông đến sau sẽ cắt chuông trước.",
+            "Chuông này phát 05:00–05:15, trùng lịch với Chuông C (05:10). Khi hai chuông đè lên nhau, chuông đến sau sẽ cắt chuông trước.",
+        ), Overlap.forDraft(long, listOf(b, c), dur, 0))
     }
 
     // ───────── Dấu ⚠ ở màn chương trình ─────────
@@ -103,26 +124,46 @@ class DeGioTest {
         add(Bell(hour = 6, minute = 30, name = "Ăn sáng", ringtoneId = 952))
         rule.setContent { ChuongTheme(1) { ProgramScreen(pid, {}, {}, {}, { _, _ -> }, {}, {}) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("overlap-warn").fetchSemanticsNodes().isNotEmpty() }
-        // Chỉ một dấu: ở chuông Tụng kinh sáng (chuông sẽ bị cắt).
-        rule.onAllNodesWithTag("overlap-warn").assertCountEquals(1)
-        rule.onNodeWithContentDescription("Chuông đè giờ").performClick()
-        rule.onNodeWithText("Chuông này phát 04:55–05:10, đè lên chuông 05:00 Thiền sáng. Đến 05:00 chuông này sẽ bị cắt.").assertExists()
+        // Hai dấu: Thiền sáng và Tụng kinh sáng; Ăn sáng không có.
+        rule.onAllNodesWithTag("overlap-warn").assertCountEquals(2)
+        // Thẻ Thiền sáng (05:00) đứng trước.
+        rule.onAllNodesWithContentDescription("Chuông đè giờ")[0].performClick()
+        rule.onNodeWithText(markOther).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onAllNodesWithText("Đã hiểu").assertCountEquals(0)
+        rule.onAllNodesWithContentDescription("Chuông đè giờ")[1].performClick()
+        rule.onNodeWithText(mark).assertExists()
+        rule.onNodeWithText("Đã hiểu").performClick()
     }
 
-    /** Thẻ chuông (dùng chung cho màn chương trình và Hôm nay): có lời giải thích thì có dấu, không thì không. */
+    /** Thẻ chuông (dùng chung cho màn chương trình và Hôm nay): có lời thì có dấu, không thì không. */
     @Test fun bellCardMarkOnlyWhenOverlapping() {
         val b = Bell(id = 7, hour = 5, minute = 10, name = "Tụng kinh sáng", ringtoneId = 951)
-        var warn by androidx.compose.runtime.mutableStateOf<String?>(null)
+        var warn by androidx.compose.runtime.mutableStateOf<List<String>?>(null)
         rule.setContent { ChuongTheme(1) { BellCard(b, "Bài tụng 15 phút", false, {}, {}, {}, {}, warn = warn) } }
         rule.onAllNodesWithTag("overlap-warn").assertCountEquals(0)
-        warn = "Chuông này phát 04:55–05:10, đè lên chuông 05:00 Thiền sáng. Đến 05:00 chuông này sẽ bị cắt."
+        warn = emptyList()
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("overlap-warn").assertCountEquals(0)
+        warn = listOf(mark)
         rule.waitForIdle()
         rule.onAllNodesWithTag("overlap-warn").assertCountEquals(1)
     }
 
     // ───────── Hộp cảnh báo khi bấm Lưu ─────────
+
+    /**
+     * Chờ việc lưu xong. Lưu chuông chạy qua luồng chính (withContext(Main)); dưới Robolectric luồng chính chỉ chạy khi test
+     * cho nó rảnh (waitForIdle), còn waitUntil với điều kiện không đọc màn hình thì không làm việc đó (lỗi Kiểm thử run 49972460593).
+     */
+    private fun waitFor(cond: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!cond()) {
+            assertTrue("Quá 10 giây vẫn chưa lưu xong", System.currentTimeMillis() < end)
+            rule.waitForIdle()
+            Thread.sleep(50)
+        }
+    }
 
     private fun edit(b: Bell, done: IntArray) {
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(bellId = b.id), { done[0]++ }, {}) } }
@@ -137,7 +178,7 @@ class DeGioTest {
         rule.onNodeWithText("Lưu").performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Vẫn lưu").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Chuông đè giờ").assertExists()
-        rule.onNodeWithText("Chuông này phát 04:55–05:10, đè lên chuông 05:00 Thiền sáng. Đến 05:00 chuông này sẽ bị cắt.").assertExists()
+        rule.onNodeWithText("Chuông này phát 04:55–05:10, trùng lịch với Thiền sáng (05:00). Khi hai chuông đè lên nhau, chuông đến sau sẽ cắt chuông trước.").assertExists()
         // Sửa giờ: đóng hộp, ở lại màn sửa, chưa lưu.
         rule.onNodeWithText("Sửa giờ").performClick()
         rule.waitForIdle()
@@ -147,11 +188,11 @@ class DeGioTest {
         rule.onNodeWithText("Lưu").performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Vẫn lưu").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Vẫn lưu").performClick()
-        rule.waitUntil(10_000) { done[0] == 1 }
+        waitFor { done[0] == 1 }
         assertNotNull(runBlocking { db.bells().get(chant.id) })
     }
 
-    /** Chuông đang sửa bắt đầu khi chuông khác còn phát: lời ghi nói rõ chuông kia bị cắt lúc nào. */
+    /** Chuông đang sửa bắt đầu khi chuông khác còn phát (chuông này cắt chuông kia): cùng một câu. */
     @Test fun saveWarnsWhenThisBellCutsAnother() {
         add(Bell(hour = 4, minute = 50, name = "Tụng kinh", ringtoneId = 951)) // phát 04:50–05:05
         val sit = add(Bell(hour = 4, minute = 55, name = "Thiền sáng", ringtoneId = 952))
@@ -159,9 +200,9 @@ class DeGioTest {
         edit(sit, done)
         rule.onNodeWithText("Lưu").performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Vẫn lưu").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Chuông 04:50 Tụng kinh phát 04:50–05:05, bị chuông này đè lên. Đến 04:55 chuông 04:50 Tụng kinh sẽ bị cắt.").assertExists()
+        rule.onNodeWithText("Chuông này phát 04:55, trùng lịch với Tụng kinh (04:50–05:05). Khi hai chuông đè lên nhau, chuông đến sau sẽ cắt chuông trước.").assertExists()
         rule.onNodeWithText("Vẫn lưu").performClick()
-        rule.waitUntil(10_000) { done[0] == 1 }
+        waitFor { done[0] == 1 }
     }
 
     /** Không đè thì bấm Lưu là lưu ngay, không có hộp. */
@@ -171,7 +212,7 @@ class DeGioTest {
         val done = IntArray(1)
         edit(later, done)
         rule.onNodeWithText("Lưu").performScrollTo().performClick()
-        rule.waitUntil(10_000) { done[0] == 1 }
+        waitFor { done[0] == 1 }
         rule.onAllNodesWithText("Chuông đè giờ").assertCountEquals(0)
     }
 }
