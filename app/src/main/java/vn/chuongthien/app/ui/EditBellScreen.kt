@@ -27,6 +27,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -191,10 +194,10 @@ fun TimeField(
         )
         // Ô nhỏ có khung: chữ đúng mockup D ("1930 hoặc 930"); ô giờ to giữ chữ cũ đã duyệt.
         val msg = if (bad && focused) (
-            if (boxed) tr("Gõ giờ dạng 1930 hoặc 930 (09:30), giờ 00–23, phút 00–59.", "Type the time like 1930 or 930 (09:30): hours 00–23, minutes 00–59.")
-            else tr("Gõ giờ dạng 0530 hoặc 530 (05:30), giờ 00–23, phút 00–59.", "Type the time like 0530 or 530 (05:30): hours 00–23, minutes 00–59.")
+            if (boxed) tr("Nhập giờ dạng 1930 hoặc 930 (09:30), giờ 00–23, phút 00–59.", "Enter the time like 1930 or 930 (09:30): hours 00–23, minutes 00–59.")
+            else tr("Nhập giờ dạng 0530 hoặc 530 (05:30), giờ 00–23, phút 00–59.", "Enter the time like 0530 or 530 (05:30): hours 00–23, minutes 00–59.")
         ) else error
-        val out = msg?.let { TimeMsg(it, true) } ?: if (focused) TimeMsg(hint ?: tr("Gõ giờ rồi bấm Xong", "Type the time, then tap Done"), false) else null
+        val out = msg?.let { TimeMsg(it, true) } ?: if (focused) TimeMsg(hint ?: tr("Nhập giờ rồi bấm Xong", "Enter the time, then tap Done"), false) else null
         if (message != null) LaunchedEffect(out) { message.value = out }
         else if (out != null) {
             if (out.error) Text(out.text, Modifier.padding(top = 4.dp), color = pal.danger, fontSize = 13.sp, textAlign = TextAlign.Center)
@@ -285,14 +288,14 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             p == null || src == null || date == null -> null
             p.runOf != null && p.forDay == null -> tr("Chỉ đổi trong khóa đang chạy, %s. Lịch gốc %s giữ nguyên.", "Changes the running course only, %s. The original program %s stays the same.")
                 .format(p.dayName(day), src.label)
-            else -> tr("Chỉ đổi cho hôm nay (%s). Lịch gốc %s giữ nguyên.", "Changes today only (%s). The original program %s stays the same.")
+            else -> tr("Chỉ đổi trong ngày %s. Lịch gốc %s giữ nguyên.", "Changes this day only (%s). The original program %s stays the same.")
                 .format(Lang.shortDate(date), src.label)
         }
     }
 
     val title = when {
         target.bellId > 0 -> tr("Sửa chuông", "Edit bell")
-        target.copyOf > 0 -> tr("Nhân bản chuông", "Duplicate bell")
+        target.copyOf > 0 -> tr("Tạo bản sao chuông", "Copy bell")
         else -> tr("Thêm chuông", "Add bell")
     }
     val durOf: (Long) -> Long = { id -> ringtones.firstOrNull { it.id == id }?.durationMs ?: 0L }
@@ -355,7 +358,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                     Box {
                         IconBtn(Ico.More, tr("Thêm thao tác", "More actions"), { showMenu = true })
                         DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                            DropdownMenuItem(text = { Text(tr("Nhân bản", "Duplicate")) }, onClick = { showMenu = false; onDuplicate(target.bellId) })
+                            DropdownMenuItem(text = { Text(tr("Tạo bản sao", "Copy")) }, onClick = { showMenu = false; onDuplicate(target.bellId) })
                         }
                     }
                 }
@@ -382,13 +385,13 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                     startMin / 60, startMin % 60,
                     { h, m -> shiftTo(h, m)?.let { r -> hour = r.hour; minute = r.minute; ext = r.ext } },
                     reject = { h, m ->
-                        if (shiftTo(h, m) == null) tr("Dời tới %02d:%02d thì chuông qua 0 giờ đêm. Chọn giờ khác.", "Moving to %02d:%02d takes the bell past midnight. Choose another time.").format(h, m)
+                        if (shiftTo(h, m) == null) tr("Dời đến %02d:%02d thì chuông kéo sang ngày hôm sau. Chọn giờ khác.", "Moving to %02d:%02d takes the bell past midnight. Choose another time.").format(h, m)
                         else null
                     },
                 )
                 // Luôn hiện khi mở Cài đặt mở rộng (anh dặn: chữ thật, ngắn, không giấu sau biểu tượng).
                 if (extOpen) Text(
-                    tr("Gõ giờ này để dời cả bộ chuông", "Type this time to move the whole bell"),
+                    tr("Nhập giờ mới để dời tất cả các phần", "Enter a new time to move all parts"),
                     Modifier.testTag("shift-note"), color = pal.ink2, fontSize = 12.5.sp, textAlign = TextAlign.Center,
                 )
                 OutlinedButton(
@@ -438,7 +441,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             )
 
             if (overlapAny != null) Text(
-                tr("Phần %d chồng giờ với phần trước. Sửa giờ của phần %d rồi mới lưu được.", "Part %d overlaps the previous part. Change the time of part %d before saving.")
+                tr("Phần %d trùng giờ với phần trước. Sửa giờ phần %d để lưu.", "Part %d overlaps the previous part. Change the time of part %d before saving.")
                     .format(overlapAny + 1, overlapAny + 1) + (ext?.let { e ->
                         val sec = Timeline.earliestSec(draft, e, durOf, today, overlapAny, e.parts[overlapAny].timing)
                         tr(" Sớm nhất: %d:%02d.", " Earliest: %d:%02d.").format(sec / 3600, sec / 60 % 60)
@@ -463,12 +466,12 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         AlertDialog(
             onDismissRequest = { homeGo = null }, containerColor = pal.surface, shape = RoundedCornerShape(24.dp),
             title = { Text(tr("Chưa lưu thay đổi", "Unsaved changes"), color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
-            text = { Muted(tr("Bạn vừa bấm nút Home. Lưu thay đổi của chuông %s trước khi về Hôm nay?", "You pressed Home. Save the changes to bell %s before going back to Today?").format(bellName)) },
+            text = { Muted(tr("Lưu thay đổi của chuông %s trước khi về màn hình \"Hôm nay\"?", "Save the changes to bell %s before going back to the \"Today\" screen?").format(bellName)) },
             confirmButton = {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { homeGo = null }) { Text(tr("Ở lại", "Stay"), color = pal.accent) }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { homeGo = null; go() }) { Text(tr("Bỏ", "Discard"), color = pal.danger) }
+                    TextButton(onClick = { homeGo = null; go() }) { Text(tr("Không lưu", "Don't save"), color = pal.danger) }
                     PrimaryButton(tr("Lưu", "Save"), { homeGo = null; afterSave = go; pendingSave = true }, enabled = canSave, fill = false)
                 }
             },
@@ -482,7 +485,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         confirm = tr("Lưu", "Save"), confirmEnabled = canSave, dismiss = tr("Hủy", "Discard"),
         onDismissButton = { askLeave = false; onDone() },
         onConfirm = { askLeave = false; pendingSave = true }) {
-        Muted(tr("Chọn Lưu hoặc Hủy, app về màn Hôm nay ngay.", "Choose Save or Discard to go straight back to Today."))
+        Muted(tr("Chọn Lưu hoặc Hủy để về màn hình \"Hôm nay\".", "Choose Save or Discard to go back to the \"Today\" screen."))
     }
 
     if (askDelete) {
@@ -522,9 +525,27 @@ fun RingtonePicker(ringtones: List<Ringtone>, selected: Long, label: String? = n
                 Icon(Ico.Down, null)
             }
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            GroupedRingtoneItems(ringtones, selected) { onPick(it); open = false }
-        }
+        ToneMenu(open, { open = false }, ringtones, selected) { onPick(it); open = false }
+    }
+}
+
+/**
+ * Danh sách sổ xuống chọn nhạc (bản 1.3-thu5, mockup M7d): khung cao tối đa nửa màn hình, kéo lên xuống để chọn,
+ * mở ra thì tự cuộn tới bài đang chọn. Trước đây danh sách bung ra chiếm hết màn hình khi có nhiều bài.
+ */
+@Composable
+internal fun ToneMenu(expanded: Boolean, onDismiss: () -> Unit, ringtones: List<Ringtone>, selected: Long?, onPick: (Long) -> Unit) {
+    val scroll = rememberScrollState()
+    val maxH = (LocalConfiguration.current.screenHeightDp / 2).dp
+    var selY by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(expanded, selY) {
+        if (expanded) selY?.let { scroll.scrollTo((it - 96).coerceAtLeast(0)) }
+    }
+    DropdownMenu(
+        expanded = expanded, onDismissRequest = onDismiss, scrollState = scroll,
+        modifier = Modifier.heightIn(max = maxH).testTag("tone-menu"),
+    ) {
+        GroupedRingtoneItems(ringtones, selected, onSelectedAt = { selY = it }, onPick = onPick)
     }
 }
 
@@ -533,7 +554,7 @@ fun RingtonePicker(ringtones: List<Ringtone>, selected: Long, label: String? = n
  * Bài kho chưa tải về máy thì không hiện (trừ bài đang chọn), tải ở Cài đặt › Nhạc chuông.
  */
 @Composable
-internal fun GroupedRingtoneItems(ringtones: List<Ringtone>, selected: Long?, onPick: (Long) -> Unit) {
+internal fun GroupedRingtoneItems(ringtones: List<Ringtone>, selected: Long?, onSelectedAt: ((Int) -> Unit)? = null, onPick: (Long) -> Unit) {
     val ctx = LocalContext.current
     val shown = ringtones.filter { it.id == selected || Library.downloaded(ctx, it) }
     (Library.ORDER + shown.map { Library.groupOf(it) }).distinct().forEach { gid ->
@@ -541,7 +562,13 @@ internal fun GroupedRingtoneItems(ringtones: List<Ringtone>, selected: Long?, on
         if (rs.isEmpty()) return@forEach
         Text(Library.groupName(gid), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp), color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         rs.forEach { r ->
-            DropdownMenuItem(text = { Text("${r.label} · ${Timeline.length(r.durationMs)}") }, onClick = { onPick(r.id) })
+            val on = r.id == selected
+            DropdownMenuItem(
+                text = { Text("${r.label} · ${Timeline.length(r.durationMs)}", fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal) },
+                onClick = { onPick(r.id) },
+                modifier = if (on) Modifier.background(pal.chip).onGloballyPositioned { c -> onSelectedAt?.invoke(c.positionInParent().y.toInt()) }
+                else Modifier,
+            )
         }
     }
 }
@@ -627,9 +654,9 @@ fun ExtEditor(
             val mode = ext?.mode ?: Ext.ONE
             val modes = listOf(
                 // Ý 3 (anh góp 16/12): Đổi theo ngày xếp trước Kết hợp.
-                Ext.ONE to tr("1 bài", "1 sound"),
-                Ext.ROTATE to tr("Nhạc chuông đổi theo ngày", "Sound changes by day"),
-                Ext.COMBO to tr("Kết hợp nhạc chuông", "Combine sounds"),
+                Ext.ONE to tr("Một bài", "One sound"),
+                Ext.ROTATE to tr("Đổi theo ngày", "By day"),
+                Ext.COMBO to tr("Kết hợp nhiều phần", "Combine several parts"),
             )
             modes.forEach { (m, head) ->
                 ExtBox(
@@ -715,12 +742,12 @@ fun ExtEditor(
             }
 
             // Lịch phát hôm nay
-            ExtSection(tr("Hôm nay sẽ phát", "Today it will play"))
+            ExtSection(tr("Thứ tự phát trong ngày", "Play order for the day"))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 timeline.segs.forEachIndexed { i, seg ->
                     if (seg.waitBefore > 0) {
                         Text(
-                            tr("${Timeline.clock(seg.startMs - seg.waitBefore)} – ${Timeline.clock(seg.startMs)} im lặng chờ", "${Timeline.clock(seg.startMs - seg.waitBefore)} – ${Timeline.clock(seg.startMs)} silent wait"),
+                            tr("${Timeline.clock(seg.startMs - seg.waitBefore)} – ${Timeline.clock(seg.startMs)} chờ (im lặng)", "${Timeline.clock(seg.startMs - seg.waitBefore)} – ${Timeline.clock(seg.startMs)} silent wait"),
                             color = pal.ink2, fontSize = 13.sp,
                         )
                     }
@@ -730,7 +757,7 @@ fun ExtEditor(
                         fontSize = 13.sp, color = if (red) pal.danger else pal.ink,
                     )
                     if (i == timeline.segs.lastIndex) Text(
-                        tr("xong đúng ${Timeline.clock(seg.startMs + seg.durMs)}", "ends exactly ${Timeline.clock(seg.startMs + seg.durMs)}"),
+                        tr("kết thúc lúc ${Timeline.clock(seg.startMs + seg.durMs)}", "ends at ${Timeline.clock(seg.startMs + seg.durMs)}"),
                         color = pal.ink2, fontSize = 13.sp,
                     )
                 }
@@ -763,7 +790,7 @@ fun ExtEditor(
     if (cf != null && cp != null && ext != null) {
         AlertDialog(
             onDismissRequest = { chooseFor = null },
-            title = { Text(tr("Đổi mục hôm nay", "Change today's item")) },
+            title = { Text(tr("Đổi mục của ngày hiện tại", "Change the current day's item")) },
             text = {
                 Column {
                     cp.items.forEachIndexed { i, item ->
@@ -778,7 +805,7 @@ fun ExtEditor(
                         }
                     }
                     Text(
-                        tr("Những ngày sau đi tiếp từ mục này.", "Following days continue from this item."),
+                        tr("Các ngày sau tiếp tục từ mục này.", "Following days continue from this item."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp,
                     )
                 }
@@ -929,11 +956,11 @@ private fun PartSounds(
         }
         TextButton(onClick = { onChange(p.copy(items = p.items + listOf(p.items.lastOrNull().orEmpty()))) }) { Text(tr("+ Thêm ngày", "+ Add day")) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("Hôm nay phát Ngày ${p.itemOn(today) + 1} / ${p.items.size}", "Today plays Day ${p.itemOn(today) + 1} / ${p.items.size}"), Modifier.weight(1f))
+            Text(tr("Đang phát: Ngày ${p.itemOn(today) + 1} / ${p.items.size}", "Now playing: Day ${p.itemOn(today) + 1} / ${p.items.size}"), Modifier.weight(1f))
             TextButton(onClick = onChooseToday) { Text(tr("Đổi", "Change")) }
         }
         Text(
-            tr("Qua 0h tự lên ngày kế tiếp, chỉ khi hôm đó chuông đã kêu. Hết danh sách thì quay lại Ngày 1.", "After midnight it moves to the next day, only if the bell rang that day. At the end of the list it goes back to Day 1."),
+            tr("Sau 0:00 tự chuyển sang mục kế tiếp (chỉ khi hôm đó chuông đã kêu). Hết danh sách thì quay lại Ngày 1.", "After midnight it moves to the next day, only if the bell rang that day. At the end of the list it goes back to Day 1."),
             color = pal.ink2, fontSize = 13.sp,
         )
     }
@@ -971,9 +998,7 @@ private fun ItemRow(
         var addOpen by remember { mutableStateOf(false) }
         Box {
             TextButton(onClick = { addOpen = true }) { Text(tr("+ Thêm bài nối tiếp", "+ Add a following sound")) }
-            DropdownMenu(expanded = addOpen, onDismissRequest = { addOpen = false }) {
-                GroupedRingtoneItems(ringtones, null) { addOpen = false; onChange(item + it) }
-            }
+            ToneMenu(addOpen, { addOpen = false }, ringtones, null) { addOpen = false; onChange(item + it) }
         }
     }
 }

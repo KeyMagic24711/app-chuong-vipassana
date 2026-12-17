@@ -2,14 +2,14 @@
 
 ## 1. Home screen
 
-When Vipassana Bell is the home screen, pressing Home anywhere goes to the **Today** screen, and pressing Back cannot leave the app. This suits a phone used only to ring bells in the meditation hall.
+When Vipassana Bell is the home screen, the Home button always opens the **"Today"** screen and the Back button does not leave the app. This suits a phone used only to ring bells in the meditation hall.
 
 ### Set as the home screen
 
 1. Open Admin (section 2), go to the **Home screen** block.
 2. Tap **Choose the home app**.
 3. When the phone asks, choose **Vipassana Bell**, then tap **Set as default** or **Always**.
-4. Press Home to test, then restart the phone once: it must go straight to the **Today** screen.
+4. Press Home to test, then restart the phone once: it must go straight to the **"Today"** screen.
 
 Image: the home app picker.
 
@@ -101,27 +101,27 @@ The phone does not ask: follow the brand card above and choose the old home scre
 
 Both keep the phone on Vipassana Bell. Choose one.
 
-- **Home screen:** Home goes back to Today, no phone lock code needed. A looser lock: the notification bar can still be pulled down and the phone's Settings opened. Suits a phone used only for bells.
-- **Screen pinning** (User guide, section 8): a tighter lock; unpinning needs the phone's lock code. Suits a phone also used for other things, pinned only while it is in the hall.
+- **Home screen:** the Home button opens the "Today" screen, no unlock code needed. A looser lock: the notification bar can still be pulled down and the phone's Settings opened. This suits a phone used only for bells.
+- **Screen pinning** (User guide, section 8): a tighter lock; unpinning needs the phone's unlock code. This suits a phone also used for other things, pinned only while it stays in the meditation hall or office.
 
 Notes:
 
 - While the app is the home screen, **Screen pinning** turns off by itself.
-- When the phone restarts, the app opens on the **Today** screen by itself.
+- When the phone restarts, the app opens on the **"Today"** screen by itself.
 
 ## 2. Open Admin and the password
 
-**Open Admin:** tap the **Version** line at the bottom of **Settings** 10 times. The app does not count the taps on screen.
+**How to open Admin:** tap the **Version** line at the bottom of **Settings** 10 times. The app does not count the taps on screen.
 
-The admin password stops other people from changing the bell schedule, stopping a course or overwriting the data by mistake.
+The password stops other people from changing the bell schedule, stopping a course or replacing the data by mistake.
 
 ### Password
 
 - **First time:** the first time you do an action that needs the password, the app asks you to set a new one (at least 4 characters, typed twice).
 - **See the password** (even if forgotten): in Admin tap the eye icon in the password box.
-- **Change the password:** type the new password in the box, tap **Save**. The old password is not needed.
-- **Turn on password:** when on (default), the actions ticked in the list below need the password. When off, no action asks for it; the **Remember password for 10 minutes** line and the list turn gray and cannot be tapped.
-- **Remember password for 10 minutes:** when on, type the password correctly once and it is not asked again for 10 minutes. When off (default), it is asked every time.
+- **Change the password:** enter the new password in the box, tap **Save**. The old password is not needed.
+- **Require password:** when on (default), the actions selected in the list below need the password. When off, no action asks for it; the **Remember password for 10 minutes** line and the list turn gray and cannot be tapped.
+- **Remember password for 10 minutes:** when on, enter the password correctly once and it is not asked again for 10 minutes. When off (default), the password is asked every time.
 
 *Example: to edit many bells in a row, turn on Remember password for 10 minutes, then turn it off when done.*
 
@@ -129,49 +129,38 @@ The backup file does not contain the password. Importing a backup on another pho
 
 ### Actions that need the password
 
-Tap **Actions that need the password** to open the list of 13 actions in groups. A ticked action needs the password; an unticked one goes ahead.
+Tap **Actions that need the password** to open the list of 13 actions in groups. A selected action needs the password; an unselected one goes ahead.
 
-Ticked by default:
+Selected by default:
 
-- **Today:** Save this day to the original program.
+- **The "Today" screen:** Save this day to the original program.
 - **Course schedule:** Schedule, edit or start a course; Stop the running course; Delete a course; Change the course's current day.
 - **Bell programs:** Set, change or remove the default mode; Delete a program.
 - **Bell sounds:** Delete a sound.
 - **Settings and data:** Import a backup (also restoring and deleting auto backups).
 
-Not ticked by default: Change today's bells; Pause and resume bells; Add or edit sounds; Volume and output.
+Not selected by default: Change bells on the "Today" screen; Pause and resume bells; Add or edit sounds; Volume and output.
 
 Tap **Reset to defaults** to put the list back as above.
 
 - To lock editing of a program (adding, editing or deleting bells and days): open the program, turn on **Password protect**. Course programs have it on already.
-- Editing bells on the **Today** screen follows the **Change today's bells** box, not the program's switch.
+- Editing bells on the **"Today"** screen depends on the **Change bells on the "Today" screen** item, not the program's switch.
+- **Headphone channel** and **Wake Bluetooth speaker** (Settings › Speakers and headphones) need no password.
 
 ## 3. Menu switches
 
-- **Show Pause bells in the menu:** when off (default), the ☰ menu has no **Pause bells** item. If the bells are paused when you turn this off, they ring again right away.
 - **Show User guide in the menu:** when off (default), the **User guide** opens only from **Settings**.
 
-## 4. Sound channel and Bluetooth speaker
+## 4. Automatic backups
 
-Used when **Mute phone speaker** is on (Settings › Speakers and headphones).
-
-- **Media** (default): the phone speaker stays silent when headphones or a Bluetooth speaker are connected.
-- **Alarm:** rings even when the phone is on Do Not Disturb, but some phones also ring on the phone speaker.
-
-Try each channel with the **Play 1 bell strike** button, then choose. The phone speaker always uses the alarm channel.
-
-**Bluetooth speaker wake-up silence:** before ringing through a Bluetooth speaker, the app plays a short silence to wake the speaker up, so the start of the bell is not lost. The default is 1 second. If a speaker still cuts off the start, choose 2 seconds.
-
-## 5. Automatic backups
-
-When **Daily auto backup** is on (Settings › Backup and restore), at midnight every day the app saves a copy to the chosen folder, only if the data has changed.
+When **Daily auto backup** is on (Settings › Backup and restore), at 0:00 every day the app saves a copy to the chosen folder, only if the data has changed.
 
 - There is no limit on the number of copies. The **Auto backups on this phone** line in Admin › Backup shows the number of copies, their size and the folder.
 - **Delete old copies:** tap that line, or go to Settings › Backup and restore › **Restore an auto backup**, and tap the trash icon on the copy to delete.
 - **Restore a copy:** Settings › Backup and restore › **Restore an auto backup**.
-- Before each cloud backup install (section 6), the phone saves a copy. If you installed the wrong one, restore that copy.
+- Before each cloud backup install (section 5), the phone saves a copy. If you installed the wrong one, restore that copy.
 
-## 6. Cloud backup
+## 5. Cloud backup
 
 Use it to prepare the bell programs on one phone and install them on other phones anywhere (a connection is needed). A cloud copy is a backup like **Export backup file**, but added sounds are uploaded one by one.
 
@@ -184,17 +173,17 @@ Use it to prepare the bell programs on one phone and install them on other phone
 
 - The cloud keeps the 7 latest copies. Uploading an 8th removes the oldest.
 - Each added sound can be up to 95 MB. If one is larger, the app says so and uploads nothing; replace it with a smaller file and upload again.
-- A cloud copy contains: bell programs, bells, course schedules, added sounds, the default mode and the list of actions that need a password. It does not contain: the admin password, the auto-backup folder, this phone's own settings (language, text size, light/dark, speaker and channel, volume). Online library sounds are listed by name only.
+- A cloud copy contains: bell programs, bells, course schedules, added sounds, the default mode and the list of actions that need a password. It does not contain: the password, the auto-backup folder, this phone's own settings (language, text size, light/dark, speaker and channel, volume). Online library sounds are listed by name only.
 
-### Get a backup from the cloud (the phone to set up)
+### Download a backup from the cloud (the phone to set up)
 
 1. First turn on **Daily auto backup** and choose a folder (Settings › Backup and restore), so the phone can save its current data before installing.
-2. Go to **Admin › Backup › Get a backup from the cloud**. Each copy shows the date and time, the phone that uploaded it, and the number of programs, bells and added sounds.
+2. Go to **Admin › Backup › Download a backup from the cloud**. Each copy shows the date and time, the phone that uploaded it, and the number of programs, bells and added sounds.
 3. Tap **Install** on the copy you want, then **Install**.
 4. The app saves the current data, installs the chosen copy, then shows **Installed the copy of …**.
-5. Sounds not on the phone: on Wi-Fi the app downloads them by itself; on mobile data it asks first. Until they are downloaded the Today screen shows **… sounds are not on this phone yet**; tap **Download now**. If a sound is still missing at bell time, the bell plays 1 bell strike instead.
+5. Sounds not on the phone: on Wi-Fi the app downloads them by itself; on mobile data it asks first. Until they are downloaded the "Today" screen shows **… sounds are not on this phone yet**; tap **Download now**. If a sound is still not downloaded at bell time, the app plays 1 bell strike instead.
 
-This phone's own settings and the admin password stay after installing.
+This phone's own settings and the password stay after installing.
 
 ### If you see
 

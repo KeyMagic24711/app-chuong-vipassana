@@ -28,18 +28,19 @@ class HelpTest {
     @Test fun helpOpensAndCloses() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        val key = "Bỏ tích để cho phép thực hiện thao tác mà không cần mật khẩu."
+        val key = "Bỏ chọn thao tác nào thì thao tác đó không cần mật khẩu."
         rule.onAllNodesWithText(key).assertCountEquals(0)
-        // Mật khẩu, Bật Mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Màn hình chính, Tạm tắt, Hiện Hướng dẫn sử dụng, Kênh phát, Thời gian lặng, Sao lưu (bản 1.3)
+        // Mật khẩu, Yêu cầu mật khẩu, Nhớ mật khẩu 10 phút, Danh sách thao tác (thu gọn), Màn hình chính, Hiện Hướng dẫn sử dụng, Sao lưu.
+        // Bản 1.3-thu5 (mockup M7): bỏ Tạm tắt; Kênh phát và Đánh thức loa Bluetooth đã ra Cài đặt › Loa và tai nghe.
         val helps = rule.onAllNodesWithContentDescription("Giải thích")
-        assertEquals(10, helps.fetchSemanticsNodes().size)
+        assertEquals(7, helps.fetchSemanticsNodes().size)
         helps[3].performScrollTo().performClick()
         rule.onNodeWithText(key).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onAllNodesWithText(key).assertCountEquals(0)
         // Mở danh sách: chỉ nhóm Chương trình chuông và 7 thao tác có điều khó thấy mới có nút ?
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
-        assertEquals(10 + 1 + 7, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
+        assertEquals(7 + 1 + 7, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
         // Không còn phần Quên mật khẩu
         rule.onAllNodesWithText("Quên mật khẩu", substring = true).assertCountEquals(0)
     }
@@ -48,10 +49,11 @@ class HelpTest {
     @Test fun helpShowsBulletLines() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onAllNodesWithContentDescription("Giải thích")[7].performScrollTo().performClick()
-        rule.onNodeWithText("Kênh nhạc (mặc định): loa điện thoại im khi có tai nghe hoặc loa Bluetooth.").assertExists()
-        rule.onNodeWithText("Kênh báo thức: kêu được cả khi bật Không làm phiền, nhưng vài máy kêu cả loa điện thoại.").assertExists()
-        rule.onAllNodesWithText("•").assertCountEquals(2)
+        // Khối Sao lưu: 3 dòng gạch đầu dòng.
+        rule.onAllNodesWithContentDescription("Giải thích")[6].performScrollTo().performClick()
+        rule.onNodeWithText("Tải bản sao lưu lên cloud: dùng ở máy đã soạn chương trình; cloud giữ 7 bản mới nhất.").assertExists()
+        rule.onNodeWithText("Các bản tự sao lưu trên máy này: khôi phục bản trước khi cài nhầm.").assertExists()
+        rule.onAllNodesWithText("•").assertCountEquals(3)
         rule.onAllNodesWithText("- ", substring = true).assertCountEquals(0)
     }
 
@@ -60,9 +62,9 @@ class HelpTest {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         rule.onAllNodesWithContentDescription("Giải thích")[2].performScrollTo().performClick()
-        rule.onNodeWithText("Bật: nhập đúng mật khẩu một lần thì trong 10 phút sau, các thao tác cần mật khẩu làm luôn, không hỏi lại.").assertExists()
-        rule.onNodeWithText("Tắt (mặc định): lần nào làm thao tác cần mật khẩu cũng phải nhập.").assertExists()
-        rule.onNodeWithText("Chỉ dùng được khi Bật Mật khẩu đang bật.").assertExists()
+        rule.onNodeWithText("Bật: nhập đúng mật khẩu một lần thì 10 phút sau đó không hỏi lại.").assertExists()
+        rule.onNodeWithText("Tắt (mặc định): hỏi mật khẩu mỗi lần.").assertExists()
+        rule.onNodeWithText("Chỉ dùng khi Yêu cầu mật khẩu đang bật.").assertExists()
         rule.onAllNodesWithText("•").assertCountEquals(2)
     }
 
@@ -81,7 +83,7 @@ class HelpTest {
         }
         listOf(
             "Chương trình chuông là bộ giờ chuông theo từng ngày.",
-            "Không giới hạn số bản. Xóa bớt bản cũ trong Quản trị › Sao lưu. File sao lưu không chứa mật khẩu.",
+            "Không giới hạn số bản; xóa bản cũ ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
             "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.",
         ).forEachIndexed { i, line ->
             rule.runOnIdle { screen.intValue = i }

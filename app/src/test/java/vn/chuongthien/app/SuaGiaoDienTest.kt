@@ -64,9 +64,10 @@ class SuaGiaoDienTest {
     /** A2, A3: đoạn giới thiệu Tắt loa ngoài nằm sau dấu ?; dòng trạng thái "Bluetooth" và "Chưa kết nối" cùng một dòng. */
     @Test fun speakerIntroBehindHelpAndStatusOnOneLine() {
         rule.setContent { ChuongTheme(1) { SpeakerScreen {} } }
-        val intro = "Khi nối tai nghe dây hoặc loa Bluetooth, chuông chỉ phát ra đó."
+        val intro = "Khi kết nối tai nghe dây hoặc loa Bluetooth, chuông chỉ phát ra đó."
         rule.onAllNodesWithText(intro, substring = true).assertCountEquals(0)
-        rule.onNodeWithContentDescription("Giải thích").performClick()
+        // Bản 1.3-thu5: thêm nút ? của Kênh phát qua tai nghe và Đánh thức loa Bluetooth; nút đầu là của Tắt loa ngoài.
+        rule.onAllNodesWithContentDescription("Giải thích")[0].performClick()
         rule.onNodeWithText(intro, substring = true).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         val label = rule.onNodeWithText("Bluetooth").getBoundsInRoot()
@@ -79,24 +80,25 @@ class SuaGiaoDienTest {
     /** A4: đoạn chữ mờ đầu màn Khôi phục bản tự sao lưu chuyển vào dấu ? trên thanh tiêu đề. */
     @Test fun restoreIntroBehindHelp() {
         rule.setContent { ChuongTheme(1) { RestoreScreen {} } }
-        rule.onAllNodesWithText("App kiểm tra lúc 0h", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("kiểm tra lúc 0:00", substring = true).assertCountEquals(0)
         rule.onNodeWithContentDescription("Giải thích").performClick()
-        rule.onNodeWithText("hoặc xóa bản không cần nữa", substring = true).assertExists()
+        rule.onNodeWithText("kiểm tra lúc 0:00", substring = true).assertExists()
+        rule.onNodeWithText("Chọn một bản để khôi phục hoặc xóa.", substring = true).assertExists()
     }
 
     /** B1: phần chọn ngày của khóa thu gọn thành dòng "Chọn ngày khác của khóa", có dấu ?, bấm mới xổ ra. */
     @Test fun startCourseDayPickerIsFolded() {
         rule.setContent { ChuongTheme(1) { StartCourseScreen {} } }
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Chọn ngày khác của khóa").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("(ngày bắt đầu khóa)", substring = true).assertExists()
+        rule.onNodeWithText("(ngày nhập khóa)", substring = true).assertExists()
         rule.onAllNodesWithText("Ngày 3").assertCountEquals(0)
         rule.onAllNodesWithText("Hôm nay là ngày nào của khóa").assertCountEquals(0)
         rule.onNodeWithContentDescription("Giải thích").performClick()
-        rule.onNodeWithText("khóa đã bắt đầu từ trước", substring = true).assertExists()
+        rule.onNodeWithText("cài app lúc khóa đã bắt đầu", substring = true).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onNodeWithTag("other-day").performClick()
         rule.onNodeWithText("Ngày 3").performScrollTo().performClick()
-        rule.onNodeWithText("Hôm nay là Ngày 3 của khóa", substring = true).assertExists()
+        rule.onNodeWithText("Ngày hiện tại là Ngày 3 của khóa", substring = true).assertExists()
         rule.onNodeWithTag("other-day").performClick()
         rule.onAllNodesWithText("Ngày 3").assertCountEquals(0)
     }
@@ -156,15 +158,15 @@ class SuaGiaoDienTest {
     @Test fun adminTextsAndPasswordSwitchGraysTheTwoRows() {
         Prefs(ctx).askPassword = false
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onNodeWithText("Lối vào: chạm 10 lần dòng Phiên bản ở cuối Cài đặt.").assertExists()
+        rule.onNodeWithText("Cách mở: chạm 10 lần vào dòng Phiên bản ở cuối Cài đặt.").assertExists()
         rule.onAllNodesWithText("Không hỏi mật khẩu", substring = true).assertCountEquals(0)
         rule.onNodeWithText("Màn hình chính").performScrollTo().assertExists()
         rule.onAllNodesWithText("Màn hình chính và Ghim").assertCountEquals(0)
         rule.onAllNodesWithText("Công tắc").assertCountEquals(0)
-        // Các cài đặt khác giữ nguyên.
-        listOf("Hiện Tạm tắt chuông ở menu", "Kênh phát cho tai nghe và loa Bluetooth", "Thời gian lặng đánh thức loa Bluetooth", "Các bản tự sao lưu trên máy này")
+        // Các cài đặt khác giữ nguyên (bản 1.3-thu5: Tạm tắt, Kênh phát, Đánh thức loa Bluetooth đã rời Quản trị).
+        listOf("Hiện Hướng dẫn sử dụng ở menu", "Các bản tự sao lưu trên máy này")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
-        // Bật Mật khẩu tắt: Nhớ mật khẩu 10 phút và Danh sách thao tác cần mật khẩu không bấm được.
+        // Yêu cầu mật khẩu tắt: Nhớ mật khẩu 10 phút và Danh sách thao tác cần mật khẩu không bấm được.
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performScrollTo().assertIsNotEnabled()
         val offSwitches = rule.onAllNodes(isToggleable() and isNotEnabled()).fetchSemanticsNodes().size
         assertTrue("$offSwitches", offSwitches >= 2)

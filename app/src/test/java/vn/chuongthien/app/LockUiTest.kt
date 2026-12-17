@@ -212,7 +212,7 @@ class LockUiTest {
         Prefs(ctx).askPassword = true
         val screen = androidx.compose.runtime.mutableIntStateOf(0)
         rule.setContent { ChuongTheme(1) { if (screen.intValue == 0) AdminScreen(onBack = {}) else SettingsScreen({}, 0, {}, {}) } }
-        listOf("Mật khẩu", "Hiện Tạm tắt chuông ở menu", "Sao lưu", "Danh sách thao tác cần mật khẩu", "Các bản tự sao lưu trên máy này")
+        listOf("Mật khẩu", "Hiện Hướng dẫn sử dụng ở menu", "Sao lưu", "Danh sách thao tác cần mật khẩu", "Các bản tự sao lưu trên máy này")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
         rule.runOnIdle { screen.intValue = 1 }
         rule.onAllNodesWithText("Đổi mật khẩu quản trị").assertCountEquals(0)
@@ -223,12 +223,12 @@ class LockUiTest {
     @Test fun actionListIsCollapsedByDefaultAndExpands() {
         Lang.set(ctx, Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onAllNodesWithText("Sửa chuông của hôm nay").assertCountEquals(0)
+        rule.onAllNodesWithText("Sửa chuông trên màn hình \"Hôm nay\"").assertCountEquals(0)
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").assertExists()
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
-        rule.onNodeWithText("Sửa chuông của hôm nay").performScrollTo().assertExists()
+        rule.onNodeWithText("Sửa chuông trên màn hình \"Hôm nay\"").performScrollTo().assertExists()
         rule.onNodeWithContentDescription("Thu gọn danh sách").performScrollTo().performClick()
-        rule.onAllNodesWithText("Sửa chuông của hôm nay").assertCountEquals(0)
+        rule.onAllNodesWithText("Sửa chuông trên màn hình \"Hôm nay\"").assertCountEquals(0)
     }
 
     @Test fun todayMenuOffersUpdateOnlyWhenDayDiffers() {
@@ -236,7 +236,7 @@ class LockUiTest {
         val main = runBlocking { Plan.of(ctx, LocalDate.now()).main }
         val same = runBlocking { TodayEdit.state(ctx, main) }
         rule.setContent { ChuongTheme(1) { TodayMenu(main, same, rememberGate(), {}) } }
-        rule.onNodeWithContentDescription("Tùy chọn hôm nay").performClick()
+        rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
         rule.onNodeWithText("Cập nhật ngày này vào lịch gốc").assertIsNotEnabled()
         rule.onNodeWithText("Khôi phục ngày này theo lịch gốc").assertIsNotEnabled()
     }
@@ -251,8 +251,34 @@ class LockUiTest {
             m to TodayEdit.state(ctx, m)
         }
         rule.setContent { ChuongTheme(1) { TodayMenu(main, st, rememberGate(), {}) } }
-        rule.onNodeWithContentDescription("Tùy chọn hôm nay").performClick()
+        rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
         rule.onNodeWithText("Cập nhật ngày này vào lịch gốc").assertIsEnabled().performClick()
         rule.onNodeWithText("Cập nhật ngày này vào lịch gốc?").assertExists()
+    }
+
+    /** Bản 1.3-thu5 (mockup M7a): Tạm tắt chuông nằm đầu menu ⋮ của màn hình "Hôm nay", Tìm hiểu ở cuối; bấm Tạm tắt thì mở hộp chọn thời gian. */
+    @Test fun todayMenuHasPauseAndAbout() {
+        Lang.set(ctx, Lang.VI)
+        val main = runBlocking { Plan.of(ctx, LocalDate.now()).main }
+        val same = runBlocking { TodayEdit.state(ctx, main) }
+        rule.setContent { ChuongTheme(1) { TodayMenu(main, same, rememberGate(), {}) } }
+        rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
+        rule.onNodeWithText("Tìm hiểu về sửa chuông trong ngày").assertIsEnabled()
+        rule.onNodeWithText("Tạm tắt chuông").assertIsEnabled().performClick()
+        for (i in 0 until 100) {
+            rule.waitForIdle()
+            if (rule.onAllNodesWithText("Đến hết ngày").fetchSemanticsNodes().isNotEmpty()) break
+            Thread.sleep(50)
+        }
+        rule.onNodeWithText("Đến hết ngày").assertExists()
+    }
+
+    /** Bản 1.3-thu5 (mockup M7): Quản trị không còn công tắc Tạm tắt, Kênh phát và Đánh thức loa Bluetooth. */
+    @Test fun adminNoLongerHasPauseChannelOrWake() {
+        Lang.set(ctx, Lang.VI)
+        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+        rule.onNodeWithText("Hiện Hướng dẫn sử dụng ở menu").performScrollTo().assertExists()
+        for (gone in listOf("Hiện Tạm tắt chuông ở menu", "Kênh phát", "Đánh thức loa Bluetooth", "Thời gian lặng"))
+            rule.onAllNodesWithText(gone, substring = true).assertCountEquals(0)
     }
 }

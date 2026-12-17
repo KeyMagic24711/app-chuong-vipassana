@@ -285,7 +285,7 @@ object Scheduler {
             val target = Output.pick(ctx, p.externalOnly)
             val out = when {
                 target.external -> tr("Sẽ phát qua ${target.label}", "Will play through ${target.label}")
-                p.externalOnly -> tr("Chưa nối được loa Bluetooth. Chuông sẽ kêu ở loa điện thoại.", "Bluetooth speaker not connected. The bell will ring on the phone speaker.")
+                p.externalOnly -> tr("Chưa kết nối được loa Bluetooth. Chuông sẽ kêu ở loa điện thoại.", "Bluetooth speaker not connected. The bell will ring on the phone speaker.")
                 else -> tr("Sẽ phát ở loa điện thoại", "Will play on the phone speaker")
             }
             val pause = Prefs(ctx).pauseUntil.takeIf { it > System.currentTimeMillis() }

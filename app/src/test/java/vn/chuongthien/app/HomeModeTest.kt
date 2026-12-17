@@ -51,12 +51,14 @@ class HomeModeTest {
     /** F2 (anh duyệt 16/12): 5 mục; Cài, Thôi dùng, Màn hình chính hay Ghim gộp vào mục 1; Vào Quản trị và mật khẩu gộp vào mục 2. */
     @Test fun adminGuideHasFiveSectionsHomeFirst() {
         val s = Guide.load(ctx, Guide.ADMIN)
-        assertEquals((1..6).toList(), s.map { it.num })
+        assertEquals((1..5).toList(), s.map { it.num })
         assertEquals("Màn hình chính", s[0].title)
         assertTrue(s[0].lines.contains("### Thôi dùng"))
         assertEquals("Vào Quản trị và mật khẩu", s[1].title)
-        assertEquals("Các bản tự sao lưu", s[4].title)
-        assertEquals("Sao lưu trên cloud", s[5].title)
+        // Bản 1.3-thu5: bỏ mục Kênh phát và loa Bluetooth (đã ra Cài đặt › Loa và tai nghe).
+        assertEquals("Các công tắc ở menu", s[2].title)
+        assertEquals("Các bản tự sao lưu", s[3].title)
+        assertEquals("Sao lưu trên cloud", s[4].title)
         assertEquals(listOf(1), Guide.search(s, "xiaomi").map { it.first.num })
     }
 
@@ -100,7 +102,7 @@ class HomeModeTest {
         HomeMode.setAlias(ctx, true)
         HomeMode.refresh(ctx)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onNodeWithText("Đang dùng · bấm nút Home là về Hôm nay").performScrollTo().assertExists()
+        rule.onNodeWithText("Đang dùng · nút Home mở màn hình \"Hôm nay\"").performScrollTo().assertExists()
         rule.onNodeWithText("Đang dùng làm màn hình chính nên Ghim màn hình tắt.").assertExists()
         rule.onNodeWithText("Thôi dùng").performClick()
         rule.runOnIdle { assertFalse(HomeMode.aliasOn(ctx)); assertFalse(HomeMode.on.value) }
@@ -139,12 +141,12 @@ class HomeModeTest {
         rule.onAllNodes(hasSetTextAction()).onLast().performTextInput("Thử")
         rule.waitUntil(5_000) { HomeMode.guard.value != null }
         rule.runOnIdle { HomeMode.guard.value!!.invoke { wentHome = true } }
-        rule.onNodeWithText("Bạn vừa bấm nút Home", substring = true).assertExists()
+        rule.onNodeWithText("trước khi về màn hình \"Hôm nay\"?", substring = true).assertExists()
         rule.onNodeWithText("Ở lại").performClick()
-        rule.onAllNodesWithText("Bạn vừa bấm nút Home", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("trước khi về màn hình \"Hôm nay\"?", substring = true).assertCountEquals(0)
         assertFalse(wentHome)
         rule.runOnIdle { HomeMode.guard.value!!.invoke { wentHome = true } }
-        rule.onNodeWithText("Bỏ").performClick()
+        rule.onNodeWithText("Không lưu").performClick()
         rule.runOnIdle { assertTrue(wentHome) }
     }
 }

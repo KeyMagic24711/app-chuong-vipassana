@@ -88,18 +88,18 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
         onDismissRequest = onDismiss,
         containerColor = pal.surface,
         shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-        title = { Text(if (needSet) tr("Đặt mật khẩu quản trị", "Set the admin password") else tr("Nhập mật khẩu quản trị", "Admin password"), color = pal.title) },
+        title = { Text(if (needSet) tr("Đặt mật khẩu", "Set a password") else tr("Nhập mật khẩu", "Enter the password"), color = pal.title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(reason)
                 if (needSet) Text(
-                    tr("Máy này chưa có mật khẩu quản trị. Đặt mật khẩu để dùng cho các việc như dừng khóa, đổi ngày, sửa chương trình khóa thiền, nhập file sao lưu.",
-                        "This phone has no admin password yet. Set one for stopping a course, changing the day, editing course programs and importing backups."),
+                    tr("Máy chưa có mật khẩu. Hãy đặt mật khẩu để bảo vệ các thao tác như dừng khóa, đổi ngày, sửa chương trình, nhập file sao lưu.",
+                        "This phone has no password yet. Set one to protect actions such as stopping a course, changing the day, editing programs and importing backups."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                 )
                 PwField(pw, { pw = it; error = null }, if (needSet) tr("Mật khẩu mới", "New password") else tr("Mật khẩu", "Password"))
                 if (needSet) PwField(pw2, { pw2 = it; error = null }, tr("Nhập lại mật khẩu", "Repeat password"))
-                if (!needSet) Muted(tr("Mở khóa sửa trong 10 phút, không phải nhập lại.", "Unlocks editing for 10 minutes."), size = 12)
+                if (!needSet) Muted(tr("Không hỏi lại mật khẩu trong 10 phút.", "The password is not asked again for 10 minutes."), size = 12)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -176,10 +176,10 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
         }
     }
 
-    private fun programReason() = tr("Chương trình này bật Bảo vệ bằng mật khẩu, sửa chuông cần mật khẩu quản trị.",
-        "This program is password protected; editing its bells needs the admin password.")
+    private fun programReason() = tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa chuông.",
+        "This program is password protected. Enter the password to edit its bells.")
 
-    private fun todayReason() = tr("Sửa chuông của hôm nay cần mật khẩu quản trị.", "Changing today's bells needs the admin password.")
+    private fun todayReason() = tr("Sửa chuông trên màn hình \"Hôm nay\" cần mật khẩu.", "Changing bells on the \"Today\" screen needs the password.")
 
     /** Chạy [op] (trả về dòng chuông vừa xóa, nếu là xóa), hẹn lại chuông, rồi báo [deleted] (để hiện Hoàn tác) và [done]. */
     private fun run(done: () -> Unit, deleted: (Bell) -> Unit, op: suspend () -> Bell?) {

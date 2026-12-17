@@ -80,7 +80,7 @@ data class Program(
     val label: String
         get() = when (name) {
             Seed.NO_COURSE_NAME -> vn.chuongthien.app.tr(name, "Between courses")
-            Seed.K10_NAME -> vn.chuongthien.app.tr(name, "10-day course")
+            Seed.K10_NAME, Seed.OLD_K10_NAME -> vn.chuongthien.app.tr(name, "10-day course")
             else -> name
         }
 

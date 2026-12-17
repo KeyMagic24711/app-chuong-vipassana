@@ -42,17 +42,17 @@ class ScheduleListTest {
         val past = dateOf(Courses.DONE)
         val upcoming = dateOf(Courses.UPCOMING)
         open()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Khóa đã qua (1)").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Khóa đã kết thúc (1)").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText(upcoming, substring = true).assertExists()
         rule.onAllNodesWithText(past, substring = true).assertCountEquals(0)
         rule.onAllNodesWithText("Sắp tới").assertCountEquals(0)
         rule.onAllNodesWithText("Đã qua").assertCountEquals(0)
 
-        rule.onNodeWithText("Khóa đã qua (1)").performScrollTo().performClick()
+        rule.onNodeWithText("Khóa đã kết thúc (1)").performScrollTo().performClick()
         rule.onNodeWithText(past, substring = true).assertExists()
-        rule.onNodeWithText("Khóa đã qua quá 6 tháng tự xóa khỏi lịch.").assertExists()
+        rule.onNodeWithText("Khóa kết thúc hơn 6 tháng sẽ tự xóa khỏi lịch.").assertExists()
 
-        rule.onNodeWithText("Khóa đã qua (1)").performScrollTo().performClick()
+        rule.onNodeWithText("Khóa đã kết thúc (1)").performScrollTo().performClick()
         rule.onAllNodesWithText(past, substring = true).assertCountEquals(0)
     }
 
@@ -61,15 +61,15 @@ class ScheduleListTest {
         val upcoming = dateOf(Courses.UPCOMING)
         open()
         rule.waitUntil(5_000) { rule.onAllNodesWithText(upcoming, substring = true).fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithText("Khóa đã qua", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Khóa đã kết thúc", substring = true).assertCountEquals(0)
     }
 
     @Test fun pastCourseCanBeDeleted() {
         runBlocking { Courses.add(ctx, 2, Courses.today() - 60, false) }
         val past = dateOf(Courses.DONE)
         open()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Khóa đã qua (1)").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Khóa đã qua (1)").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Khóa đã kết thúc (1)").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Khóa đã kết thúc (1)").performClick()
         rule.onNodeWithContentDescription("Xóa lịch").performClick()
         rule.onNodeWithText("Khóa đã qua này sẽ bị xóa khỏi lịch.").assertExists()
         rule.onAllNodesWithText(past, substring = true).assertCountEquals(1)

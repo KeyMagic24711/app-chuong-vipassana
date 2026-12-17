@@ -1,13 +1,13 @@
 # Câu lệnh tiếp quản bản 1.3
 
-Khi AI đang làm hết lượt giữa chừng, anh Việt chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 17/12/2026, sau bản thử `v1.3-thu3`; sửa 17/12 khi anh ủy quyền đến thu4; ủy quyền đó đã hết khi ra thu4. (Câu lệnh cũ đến thu2 và của bản 1.2 xem lịch sử git của file này.)
+Khi AI đang làm hết lượt giữa chừng, anh Việt chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 17/12/2026, sau bản thử `v1.3-thu3`; sửa 17/12 khi anh ủy quyền đến thu4 (đã hết) và khi anh ủy quyền đến thu5. (Câu lệnh cũ đến thu2 và của bản 1.2 xem lịch sử git của file này.)
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, package vn.chuongthien.app).
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.3
 
-Hiện KHÔNG có ủy quyền nào (ủy quyền đến thu4 đã hết khi ra v1.3-thu4): hỏi tôi trước khi đẩy mã, dựng bản thử, triển khai Worker trên Cloudflare hay đổi giao diện.
+Đang có ỦY QUYỀN ĐẾN THU5 (nguyên văn trong BAN-GIAO-v1.3.md, mục "Đang ở đâu"): tự làm hết các ô [ ] trong "Kế hoạch đến thu5" (mockup M7 tự duyệt, sửa chữ theo ban-giao/de-xuat-ngon-ngu-v1.3.md, 3 việc giao diện theo ban-giao/tong-hop-chinh-sua-ban-tiep-theo.md, sửa hướng dẫn, đẩy, Kiểm thử xanh, dựng v1.3-thu5, kiểm APK, gửi tôi, đẩy bàn giao). Ra thu5 và đẩy bàn giao xong thì hết quyền; sau đó hỏi tôi trước khi đẩy mã, dựng bản thử, triển khai Worker hay đổi giao diện.
 
 Các bước:
 1. Đọc ban-giao/BAN-GIAO-v1.3.md trên nhánh ban-1.3, trước hết mục "Đang ở đâu" (việc tiếp theo đang chờ tôi). Sau đó đọc ban-giao/KE-HOACH-v1.3.md (quy tắc, Q1–Q11 tôi đã chốt, mục 5 tiến độ các bước, mã băm 2 khóa ở mục 7) và mockup trong ban-giao/mockup-v1.3/.

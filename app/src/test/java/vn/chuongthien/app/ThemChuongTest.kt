@@ -60,8 +60,8 @@ class ThemChuongTest {
     @Test fun rotateComesBeforeCombo() {
         editor()
         val top = { t: String -> rule.onNodeWithText(t).fetchSemanticsNode().boundsInRoot.top }
-        assertTrue(top("1 bài") < top("Nhạc chuông đổi theo ngày"))
-        assertTrue(top("Nhạc chuông đổi theo ngày") < top("Kết hợp nhạc chuông"))
+        assertTrue(top("Một bài") < top("Đổi theo ngày"))
+        assertTrue(top("Đổi theo ngày") < top("Kết hợp nhiều phần"))
     }
 
     /** Ý 1 (mockup A, B): kiểu 1 bài có ô chọn Phát lúc ▼ và ô giờ, không còn 2 nút. */
@@ -84,7 +84,7 @@ class ThemChuongTest {
         val f = rule.onNodeWithTag("bell-time-small")
         f.performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Gõ giờ rồi bấm Xong").assertExists()
+        rule.onNodeWithText("Nhập giờ rồi bấm Xong").assertExists()
         // Cả giờ đã bôi đen: gõ là thay luôn (không thành "19201905").
         f.performTextInput("1905")
         f.performImeAction()
@@ -132,7 +132,7 @@ class ThemChuongTest {
         val f = rule.onNodeWithTag("part-time-1")
         f.performClick()
         f.performTextInput("2570")
-        rule.onNodeWithText("Gõ giờ dạng 1930 hoặc 930 (09:30), giờ 00–23, phút 00–59.").assertExists()
+        rule.onNodeWithText("Nhập giờ dạng 1930 hoặc 930 (09:30), giờ 00–23, phút 00–59.").assertExists()
         f.performImeAction()
         rule.waitForIdle()
         assertEquals(19 * 3600 + 30 * 60, ext!!.parts[1].sec)

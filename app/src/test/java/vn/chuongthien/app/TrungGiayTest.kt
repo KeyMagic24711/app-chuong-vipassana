@@ -126,8 +126,8 @@ class TrungGiayTest {
         assertNotNull(cut)
         assertEquals("replaced", cut!!.status)
         val detail = shown(cut.detail)
-        // Giờ chuông là giờ ghi trên chuông (06:10), "cắt lúc" là giờ thật lúc bị cắt.
-        assertTrue(detail, Regex("Bị chuông 06:10 Tụng kinh cắt lúc \\d\\d:\\d\\d, đã kêu \\d+:\\d\\d").containsMatchIn(detail))
+        // Giờ chuông là giờ ghi trên chuông (06:10), "ngắt lúc" là giờ thật lúc bị cắt.
+        assertTrue(detail, Regex("Bị chuông 06:10 Tụng kinh ngắt lúc \\d\\d:\\d\\d \\(đã phát \\d+:\\d\\d\\)").containsMatchIn(detail))
         Lang.set(ctx, Lang.EN)
         assertTrue(shown(cut.detail), shown(cut.detail).contains("Cut off by the 06:10 Tụng kinh bell at "))
         Lang.set(ctx, Lang.VI)

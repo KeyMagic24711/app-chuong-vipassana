@@ -63,7 +63,7 @@ fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)
             )
             if (help != null) HelpButton(title, help, guide)
         }
-        if (home != null) IconBtn(Ico.Home, tr("Về Hôm nay", "Back to Today"), home)
+        if (home != null) IconBtn(Ico.Home, tr("Về màn hình \"Hôm nay\"", "Back to the \"Today\" screen"), home)
         actions()
     }
 }

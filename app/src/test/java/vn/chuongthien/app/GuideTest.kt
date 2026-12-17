@@ -28,7 +28,7 @@ import java.io.File
 class GuideTest {
     @get:Rule val rule = createComposeRule()
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
-    private val unpin = "Bỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim."
+    private val unpin = "Bỏ ghim: giữ nút Quay lại (máy có 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã mở máy. Khi ghim, máy cũng hướng dẫn cách bỏ ghim."
 
     /** Lời trong app phải đúng nguyên văn bản ở ban-giao/huong-dan (bản 1.3: AI soạn thêm theo ủy quyền 17/12, anh soát trên bản thử). */
     @Test fun assetIsTheApprovedTextVerbatim() {
@@ -51,7 +51,8 @@ class GuideTest {
         assertEquals("Ghim màn hình", s[7].title)
         assertEquals("Khi chuông không kêu", s[8].title)
         // Các mục của Hướng dẫn quản trị không có ở đây (anh chốt 15/12)
-        for (admin in listOf("Vào Quản trị", "màn hình chính", "Việc cần mật khẩu", "Kênh phát"))
+        // Bản 1.3-thu5: Kênh phát qua tai nghe đã ra Cài đặt nên có ở mục 6; trang này không bao giờ nhắc Quản trị (anh chốt 17/12).
+        for (admin in listOf("Vào Quản trị", "màn hình chính", "Việc cần mật khẩu", "Quản trị", "mật khẩu quản trị"))
             assertTrue(admin, s.none { Guide.fold(admin) in it.plain })
     }
 
@@ -63,11 +64,11 @@ class GuideTest {
         val user = Guide.load(ctx, Guide.USER, en = false).associate { it.num to it.title }
         val admin = Guide.load(ctx, Guide.ADMIN, en = false).associate { it.num to it.title }
         val expected = mapOf(
-            "AdminScreen.kt" to (admin to setOf("Màn hình chính", "Vào Quản trị và mật khẩu", "Các công tắc ở menu", "Kênh phát và loa Bluetooth", "Sao lưu trên cloud")),
+            "AdminScreen.kt" to (admin to setOf("Màn hình chính", "Vào Quản trị và mật khẩu", "Các công tắc ở menu", "Sao lưu trên cloud")),
             "UpdateScreen.kt" to (user to setOf("Cập nhật ứng dụng")),
             "ProgramScreens.kt" to (user to setOf("Chương trình chuông")),
             "ScheduleScreens.kt" to (user to setOf("Lịch khóa thiền")),
-            "SettingsScreens.kt" to (user to setOf("Sao lưu và khôi phục", "Ghim màn hình")),
+            "SettingsScreens.kt" to (user to setOf("Sao lưu và khôi phục", "Ghim màn hình", "Loa và tai nghe")),
         )
         for ((file, pair) in expected) {
             val (titles, want) = pair
@@ -111,7 +112,7 @@ class GuideTest {
     @Test fun sectionShowsNoMarkdownSymbols() {
         Lang.set(ctx, Lang.VI)
         rule.setContent { ChuongTheme(1) { GuideScreen(Guide.USER, "Hướng dẫn sử dụng", 2, onBack = {}, onOpen = {}) } }
-        rule.onNodeWithText("Mọi thay đổi ở màn này chỉ áp dụng cho hôm nay. Lịch gốc giữ nguyên.").assertExists()
+        rule.onNodeWithText("Thay đổi trên màn hình \"Hôm nay\" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo lịch gốc.").assertExists()
         rule.onAllNodesWithText("**", substring = true).assertCountEquals(0)
         rule.onAllNodesWithText("> ", substring = true).assertCountEquals(0)
         // Dòng "Ảnh: ..." không hiện chữ: có ảnh thì hiện ảnh (Bước 11), không có thì ẩn.
