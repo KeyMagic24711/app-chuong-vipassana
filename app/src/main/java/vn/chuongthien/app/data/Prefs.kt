@@ -145,6 +145,15 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("defaultAnchor", 0L)
         set(v) = sp.edit().putLong("defaultAnchor", v).apply()
 
+    /** Lần cuối máy này đẩy bản sao lưu lên cloud (bản 1.3): giờ và tên máy Worker ghi nhận. Riêng từng máy, không sao lưu. */
+    var cloudLastPush: Long
+        get() = sp.getLong("cloudLastPush", 0L)
+        set(v) = sp.edit().putLong("cloudLastPush", v).apply()
+
+    var cloudLastDevice: String
+        get() = sp.getString("cloudLastDevice", "").orEmpty()
+        set(v) = sp.edit().putString("cloudLastDevice", v).apply()
+
     /** Dấu nội dung của bản tự sao lưu gần nhất: không đổi thì không lưu bản mới. */
     var lastBackupHash: String
         get() = sp.getString("lastBackupHash", "").orEmpty()

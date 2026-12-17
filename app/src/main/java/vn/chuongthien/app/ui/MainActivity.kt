@@ -46,6 +46,8 @@ sealed interface Sub {
     data object Speaker : Sub
     data object Backup : Sub
     data object Restore : Sub
+    /** Bản 1.3: Quản trị › Lấy bản sao lưu từ cloud về. */
+    data object Cloud : Sub
     data object Pin : Sub
     /** Hướng dẫn sử dụng ([admin] false) hoặc Hướng dẫn quản trị ([admin] true, chỉ mở từ Quản trị);
      *  [section] 0 là mục lục, khác 0 là mở thẳng mục đó (từ link trong hộp ?). */
@@ -174,13 +176,14 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
                 is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
                 Sub.StartNow -> StartCourseScreen(onBack = pop)
-                Sub.Admin -> AdminScreen(onBack = pop, onOpenBackups = { push(Sub.Restore) }, onGuide = { push(Sub.Guide(it, admin = true)) })
+                Sub.Admin -> AdminScreen(onBack = pop, onOpenBackups = { push(Sub.Restore) }, onGuide = { push(Sub.Guide(it, admin = true)) }, onOpenCloud = { push(Sub.Cloud) })
                 is Sub.Check -> CheckScreen(onBack = pop, firstRun = top.firstRun)
                 Sub.Ringtones -> RingtonesScreen(onBack = pop)
                 Sub.History -> HistoryScreen(onBack = pop)
                 Sub.Speaker -> SpeakerScreen(onBack = pop)
                 Sub.Backup -> BackupScreen(onBack = pop, onOpenRestore = { push(Sub.Restore) })
                 Sub.Restore -> RestoreScreen(onBack = pop)
+                Sub.Cloud -> CloudScreen(onBack = pop)
                 Sub.Pin -> PinScreen(onBack = pop)
                 is Sub.Guide -> GuideScreen(
                     if (top.admin) Guide.ADMIN else Guide.USER,

@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 5)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 6)
 
 **ỦY QUYỀN ĐANG CÓ HIỆU LỰC (anh nói 17/12/2026):** "Ủy quyền toàn quyền tự quyết mọi việc để ra được file APK 1.3 thu 2" và "Ủy quyền toàn bộ những công việc ưu tiên đó… phương án lên GitHub để hết token giữa chừng thì có AI khác làm tiếp được. Ghi nhớ ủy quyền này."
 - Nghĩa là: AI (kể cả AI khác tiếp quản) tự quyết, tự vẽ mockup (ghi lại để anh soát trên bản thử), tự đẩy mã, tự triển khai Worker trên Cloudflare, tự dựng bản thử, **cho đến khi có release `v1.3-thu2` kèm APK** và gửi APK cho anh.
@@ -13,8 +13,8 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 
 **Kế hoạch đẩy đến thu2** (mỗi lần một lần đẩy, chờ Kiểm thử xanh cả 2 job rồi mới làm lần sau; lỗi thì gom sửa trong một lần đẩy):
 - [x] **Lần 4:** tài liệu ủy quyền và kế hoạch này, mockup M4, M5 (`ban-giao/mockup-v1.3/sao-luu-cloud-cap-nhat.html`), bước "Kiểm 2 khóa cloud" trong `kiem-thu.yml`, câu lệnh tiếp quản `ban-giao/LENH-TIEP-TUC.md` cho 1.3.
-- [x] **Lần 5 (Bước 5)** (đã triển khai Worker; chờ Kiểm thử xác nhận gọi thật được): mã Worker trong `cloudflare/worker/` + test (Node, R2 giả) + job chạy test Worker trong Kiểm thử. Sau khi xanh: triển khai Worker `vipassana-bell-api` bằng connector Cloudflare, gắn R2 `vipassana-bell-data`, tên miền riêng `api.nguyenanhviet.ap.vn` (tài khoản chưa có workers.dev; zone `nguyenanhviet.ap.vn` đang active). Mã băm khóa để ở biến thường của Worker (không phải bí mật).
-- [ ] **Lần 6 (Bước 6):** app: sao lưu trên cloud trong Quản trị theo Q5, Q11, M4; workflow đưa `DEFAULT_PROGRAM_UPLOAD_KEY` vào BuildConfig; bước Kiểm thử gọi thử Worker thật bằng khóa (chỉ đường kiểm khóa, không ghi gì).
+- [x] **Lần 5 (Bước 5)** (Worker đã chạy thật, Kiểm thử gọi được bằng cả 2 khóa): mã Worker trong `cloudflare/worker/` + test (Node, R2 giả) + job chạy test Worker trong Kiểm thử. Sau khi xanh: triển khai Worker `vipassana-bell-api` bằng connector Cloudflare, gắn R2 `vipassana-bell-data`, tên miền riêng `api.nguyenanhviet.ap.vn` (tài khoản chưa có workers.dev; zone `nguyenanhviet.ap.vn` đang active). Mã băm khóa để ở biến thường của Worker (không phải bí mật).
+- [x] **Lần 6 (Bước 6)** (đã đẩy, xem mục Lần 6): app: sao lưu trên cloud trong Quản trị theo Q5, Q11, M4; workflow đưa `DEFAULT_PROGRAM_UPLOAD_KEY` vào BuildConfig; bước Kiểm thử gọi thử Worker thật bằng khóa (chỉ đường kiểm khóa, không ghi gì).
 - [ ] **Lần 7 (Bước 7):** tự cập nhật theo Q7, Q8, M5; `build.yml` đưa APK + `latest.json` lên R2 qua Worker (bản thử vào `apk/test/`).
 - [ ] **Dựng `v1.3-thu2`** (phien_ban=1.3-thu2, ban_thu=true), tải APK về kiểm (versionCode tăng, cùng chứng chỉ ký với 1.2), gửi anh. Ghi mục "Bản thử v1.3-thu2". **Quyền hết.**
 
@@ -66,3 +66,14 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - Các đường (`/v1/…`): `GET ping`; `GET auth` (Bearer khóa → vai trò); `GET own/<sha256>.<đuôi>` (có chưa), `PUT own/…` (khóa chương trình, ≤95 MB vì Cloudflare miễn phí nhận tối đa 100 MB mỗi lần gửi, R2 tự kiểm SHA-256 khớp tên); `GET backups` (danh sách, mới nhất trước, lấy từ customMetadata nên không cần file mục lục), `GET backups/<id>` (tải .zip), `PUT backups` (khóa chương trình, ≤5 MB, mở .zip kiểm `data.json` schema ≥7, không có `nhac/`, mọi bài `audio/own/` phải có sẵn; header `X-Device` là tên máy; giữ 7 bản); `PUT apk/<release|test>/<VipassanaBell-x.apk|latest.json>` (khóa APK; latest.json phải trỏ tới APK đã có).
 - Giới hạn mỗi bài nhạc tự thêm là **95 MB** (Q11 ghi 100 MB; hạ một chút vì giới hạn 100 MB của Cloudflare tính cả phần đầu thư).
 - Kiểm thử thêm job "Test Worker Cloudflare": chạy test Worker và gọi Worker thật bằng 2 khóa (`/v1/auth`, chỉ đọc).
+- Kiểm thử Lần 5 (run 49940559084): job "Test Worker Cloudflare" **xanh** (test R2 giả qua; gọi Worker thật `/v1/auth` bằng 2 khóa đều đúng vai trò); job dựng **xanh**; job máy ảo **đỏ** ở `UiFlowTest.typeTimeWithPhoneKeyboardThenSave` (chờ quá 10 giây), cùng mã app đã xanh ở Lần 4 nên coi là chập chờn; đã chạy lại job lỗi: lần chạy 2 **xanh cả 3 job**.
+
+## Lần 6, 17/12/2026: sao lưu trên cloud trong app (Bước 6; Q5, Q11, mockup M4)
+
+- `data/Cloud.kt`: gọi Worker `https://api.nguyenanhviet.ap.vn/v1/`. Đẩy lên: nhạc tự thêm (kể cả bài đã lấy từ cloud) băm SHA-256, bài chưa có thì `PUT own/<sha256>.<đuôi>` (có phần trăm, hủy được, mất mạng thì lần sau chỉ đẩy bài còn thiếu), cuối cùng `PUT backups` file .zip (chỉ `data.json`; dòng nhạc tự thêm ghi `remoteKey` = đường dẫn cloud), header `X-Device` = tên máy. Bài quá 95 MB báo trước, không đẩy gì. Đẩy chạy nền (rời màn Quản trị vẫn chạy khi app còn mở).
+- Lấy về (`CloudScreen`, Quản trị › Lấy bản sao lưu từ cloud về): danh sách 7 bản (ngày giờ, tên máy, số chương trình, chuông, bài tự thêm, dung lượng); Cài: tự sao lưu máy trước (nếu đã chọn thư mục tự sao lưu; chưa chọn thì hộp hỏi báo đỏ), `Backup.importFrom(cloud = true)` giữ cài đặt riêng của máy (`Backup.DEVICE_PREFS`: externalOnly, externalAlarm, btWakeMs, volumePct, themeMode, lang, textSize); file nhạc tự thêm trên máy trùng mã băm bài cloud thì giữ lại (đổi tên thành `kho_own_…`). Bài còn thiếu: Wi-Fi tự tải, dữ liệu di động thì hỏi.
+- Bài thiếu file: màn Hôm nay báo "Còn n bài nhạc chưa tải về máy…" + Tải ngay (chỉ bài đang có chuông dùng). Đến giờ chuông mà thiếu file thì RingService đã sẵn đánh "1 tiếng chuông" thay (có từ bản 1.2). Màn Nhạc chuông: nhạc tự thêm chưa có file hiện nút Tải về trong nhóm Tự thêm. Tải bài cloud kiểm mã băm đúng tên.
+- Quản trị › Sao lưu: 3 dòng như M4a (Đẩy lên / Lấy về / Các bản tự sao lưu trên máy này + chữ mờ anh chốt). Test cũ `SuaGiaoDienTest`, `LockUiTest` đổi chữ dòng này theo tên mới (anh chốt 16/12), không bỏ kiểm tra nào.
+- Khóa: `app/build.gradle.kts` đọc `DEFAULT_PROGRAM_UPLOAD_KEY` (chỉ workflow Dựng APK có), che XOR vào `BuildConfig.CLOUD_UPLOAD_MASKED`. Kiểm thử không đưa khóa vào APK debug (kho công khai, ai cũng tải được artifact).
+- Lưu ý: file nhạc lấy từ cloud tên `kho_own_…` nên sao lưu ở Cài đặt không chép (như bài kho, Q1); khôi phục thì tải lại từ cloud.
+- Test mới: `CloudTest` (Worker giả: đẩy lên đúng thứ tự và không kèm nhạc, đẩy lần 2 không đẩy lại bài, bài quá 95 MB, khóa sai, cài giữ cài đặt riêng và giữ file trùng, máy mới tải bài sau, file cloud hỏng bị bỏ, khối Quản trị đẩy qua giao diện, màn cloud cài qua giao diện). Máy chủ giả tách thành `FakeServer.kt` dùng chung với `KhoAmThanhTest`.
