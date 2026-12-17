@@ -35,3 +35,7 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q10 an
 - Đã kiểm file: gói `vn.chuongthien.app`, versionName 1.3-thu1, versionCode 133 (1.2 là 132), cùng chứng chỉ ký với bản 1.2 (cài đè được, không mất dữ liệu), thêm đúng 2 quyền INTERNET và ACCESS_NETWORK_STATE.
 - **Quyền ủy thác "đến bản thử v1.3-thu1" đã hết.** Mọi việc tiếp theo phải hỏi anh. Ghi chú này chỉ commit trên máy, đẩy cùng lần mã sau.
 - Còn chờ anh: (1) giữ dòng "Các bản tự sao lưu" trong khối Sao lưu của Quản trị không (AI đề xuất giữ, đặt dưới 2 dòng cloud); (2) Bước 5: anh tạo khóa DEFAULT_PROGRAM_UPLOAD_KEY và APK_UPLOAD_KEY (AI hướng dẫn, anh tự dán vào GitHub Secrets và Cloudflare).
+
+## 17/12/2026: khóa
+
+- Anh báo đã dán 2 secret `DEFAULT_PROGRAM_UPLOAD_KEY`, `APK_UPLOAD_KEY` vào GitHub Secrets. AI chưa kiểm được trực tiếp (proxy chặn API secrets); sẽ kiểm qua một bước trong workflow (chỉ báo có hay không, không in khóa) ở lần đẩy Bước 5.
