@@ -195,7 +195,7 @@ object Library {
         if (lastError != null) throw Failure(tr("Không tải được. Kiểm tra mạng rồi thử lại.", "Could not download. Check the connection and try again."))
         if (item.size > 0 && part.length() != item.size) {
             part.delete()
-            throw Failure(tr("File tải về không đủ, đã bỏ. Thử tải lại.", "The downloaded file was incomplete and was discarded. Try again."))
+            throw Failure(tr("File tải về bị thiếu, đã xóa. Hãy tải lại.", "The downloaded file was incomplete and was discarded. Try again."))
         }
         if (item.key.startsWith(OWN_PREFIX) && sha256(part) != item.key.removePrefix(OWN_PREFIX).substringBefore('.')) {
             part.delete()

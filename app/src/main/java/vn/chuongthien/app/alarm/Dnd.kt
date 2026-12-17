@@ -31,7 +31,7 @@ object Dnd {
     /** Gọi khi bắt đầu phát. Trả về câu ghi vào Lịch sử nếu máy đang chặn mà app chưa có quyền mở. */
     fun open(ctx: Context, external: Boolean): String? {
         if (!blocking(ctx, external)) return null
-        if (!accessOk(ctx)) return vn.chuongthien.app.both { tr("Máy đang Không làm phiền, chưa cấp quyền nên có thể không kêu", "Do Not Disturb is on and the app has no access, so the bell may be silent") }
+        if (!accessOk(ctx)) return vn.chuongthien.app.both { tr("Máy đang bật Không làm phiền và chưa cho phép, chuông có thể không kêu", "Do Not Disturb is on and the app has no access, so the bell may be silent") }
         val p = Prefs(ctx)
         if (p.dndRestore < 0) p.dndRestore = nm(ctx).currentInterruptionFilter
         nm(ctx).setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)

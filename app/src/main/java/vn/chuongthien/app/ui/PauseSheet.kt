@@ -49,7 +49,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
     val opts = buildList {
         add(Opt(tr("1 giờ", "1 hour"), now + 3600_000L))
         if (third > now + 3600_000L) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(third), third))
-        add(Opt(tr("Hết hôm nay", "Rest of today"), endOfDay,
+        add(Opt(tr("Đến hết ngày", "Until the end of the day"), endOfDay,
             if (tomorrowFirst > 0) tr("Bật lại ${Scheduler.hhmm(tomorrowFirst)} sáng mai", "Back on at ${Scheduler.hhmm(tomorrowFirst)} tomorrow") else null))
         if (custom > 0) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(custom), custom))
     }
@@ -59,15 +59,15 @@ fun PauseSheet(onDismiss: () -> Unit) {
             val list = Scheduler.between(ctx, now, o.until).filter { it.bell != null }
             skipped[o.until] = when {
                 list.isEmpty() -> tr("Không có chuông nào trong lúc này", "No bells in this time")
-                list.size <= 2 -> tr("Bỏ ", "Skips ") + list.joinToString(tr(" và ", " and ")) { "${Scheduler.hhmm(it.at)} ${it.bell!!.name}" }
-                else -> tr("Bỏ ${list.size} chuông, từ ${Scheduler.hhmm(list.first().at)} đến ${Scheduler.hhmm(list.last().at)}",
+                list.size <= 2 -> tr("Bỏ qua ", "Skips ") + list.joinToString(tr(" và ", " and ")) { "${Scheduler.hhmm(it.at)} ${it.bell!!.name}" }
+                else -> tr("Bỏ qua ${list.size} chuông, từ ${Scheduler.hhmm(list.first().at)} đến ${Scheduler.hhmm(list.last().at)}",
                     "Skips ${list.size} bells, ${Scheduler.hhmm(list.first().at)} to ${Scheduler.hhmm(list.last().at)}")
             }
         }
     }
     val chosen = opts.getOrNull(sel.coerceAtMost(opts.lastIndex))
 
-    fun apply(until: Long) = gate.require(Act.PAUSE, tr("Tạm tắt chuông cần mật khẩu quản trị.", "Pausing bells needs the admin password.")) {
+    fun apply(until: Long) = gate.require(Act.PAUSE, tr("Tạm tắt chuông cần mật khẩu.", "Pausing bells needs the password.")) {
         val p = Prefs(ctx)
         p.pauseFrom = System.currentTimeMillis()
         p.pauseUntil = until
@@ -88,7 +88,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
                 RadioCard(sel == i, o.label, o.fixedSub?.let { f -> f + (skipped[o.until]?.let { " · $it" } ?: "") } ?: skipped[o.until]) { sel = i }
             }
             RadioCard(false, tr("Chọn giờ…", "Pick a time…"), null) { pickTime = true }
-            if (running) Muted(tr("Khóa đang chạy nên cần xác nhận lần 2.", "A course is running, so this needs a second confirmation."), size = 12)
+            if (running) Muted(tr("Đang có khóa thiền nên cần xác nhận thêm một lần.", "A course is running, so this needs a second confirmation."), size = 12)
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) { Text(tr("Hủy", "Cancel"), color = pal.accent) }
                 Spacer(Modifier.width(8.dp))
@@ -137,7 +137,7 @@ fun PauseUntilDialog(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
     ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = androidx.compose.ui.Alignment.Center) {
             TimeField(h, m, { nh, nm -> h = nh; m = nm }, text = text, autoFocus = true, tag = "pause-time",
-                hint = tr("Gõ giờ rồi bấm Chọn", "Type the time, then tap Choose"))
+                hint = tr("Nhập giờ rồi bấm Chọn", "Enter the time, then tap Choose"))
         }
     }
 }

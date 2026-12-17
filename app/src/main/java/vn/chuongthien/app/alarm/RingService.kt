@@ -419,7 +419,7 @@ class RingService : Service() {
             whole = load.whole
             val late = System.currentTimeMillis() - at
             if (late > 2 * 60_000L) details += both { tr("Kêu trễ ${late / 60_000} phút", "Rang ${late / 60_000} min late") }
-            if (load.missing) details += both { tr("Nhạc chuông đã bị xóa, đã phát 1 tiếng chuông thay vào", "The sound was deleted; 1 bell strike played instead") }
+            if (load.missing) details += both { tr("Nhạc chuông đã bị xóa, đã phát 1 tiếng chuông thay thế", "The sound was deleted; 1 bell strike played instead") }
             queue = load.items
             pos = 0
             playCurrent()
@@ -565,7 +565,7 @@ class RingService : Service() {
         Prefs(this).volumeCapPct = capped
         if (capped > 0) {
             val set = Prefs(this).volumePct
-            val note = both { tr("Máy chỉ cho kêu $capped% (app đặt $set%), cần bấm đồng ý cảnh báo âm lượng cao", "The phone allowed only $capped% (app set $set%); accept the high-volume warning") }
+            val note = both { tr("Máy giới hạn âm lượng ở $capped% (app đặt $set%). Cần đồng ý cảnh báo âm lượng cao.", "The phone allowed only $capped% (app set $set%); accept the high-volume warning") }
             if (note !in details) details += note
         }
     }
@@ -595,7 +595,7 @@ class RingService : Service() {
         device = target.device
         if (outputLabel.isEmpty() || !forceSpeaker) outputLabel = both { target.device?.let { Output.label(it) } ?: Output.SPEAKER }
         if (!forceSpeaker && Prefs(this).externalOnly && !target.external) {
-            details += both { tr("Chưa nối được loa Bluetooth hoặc dây cắm, đã kêu ở loa điện thoại", "Bluetooth or wired audio not connected; rang on the phone speaker") }
+            details += both { tr("Chưa kết nối được loa Bluetooth hoặc dây cắm, đã kêu ở loa điện thoại", "Bluetooth or wired audio not connected; rang on the phone speaker") }
         }
         val stream = streamFor(target.external, Prefs(this).externalAlarm)
         val alarm = stream == AudioManager.STREAM_ALARM
@@ -617,7 +617,7 @@ class RingService : Service() {
         if (!ok) {
             mp.release()
             if (fallbackAllowed && uri != FALLBACK_URI) {
-                details += both { tr("File nhạc lỗi hoặc đã bị xóa, đã phát 1 tiếng chuông thay vào", "Sound file broken or deleted; 1 bell strike played instead") }
+                details += both { tr("File nhạc lỗi hoặc đã bị xóa, đã phát 1 tiếng chuông thay thế", "Sound file broken or deleted; 1 bell strike played instead") }
                 play(FALLBACK_URI, fallbackAllowed = false, forceSpeaker = forceSpeaker)
             } else {
                 details += both { tr("Không phát được nhạc chuông", "Could not play the bell sound") }
@@ -633,7 +633,7 @@ class RingService : Service() {
                 player = null
                 p.release()
                 if (uri != FALLBACK_URI) {
-                    details += both { tr("File nhạc lỗi khi đang phát, đã phát 1 tiếng chuông thay vào", "Sound file failed while playing; 1 bell strike played instead") }
+                    details += both { tr("File nhạc lỗi khi đang phát, đã phát 1 tiếng chuông thay thế", "Sound file failed while playing; 1 bell strike played instead") }
                     play(FALLBACK_URI, fallbackAllowed = false, forceSpeaker = forceSpeaker)
                 } else {
                     details += both { tr("Không phát được nhạc chuông", "Could not play the bell sound") }
@@ -727,7 +727,7 @@ class RingService : Service() {
         val back = Output.pick(this, true).device
         reroute(false, both {
             val label = back?.let { Output.label(it) } ?: Output.SPEAKER
-            tr("Cắm lại $label lúc $now, chuyển về $label", "$label reconnected at $now, switched back to it")
+            tr("Kết nối lại $label lúc $now, chuyển về $label", "$label reconnected at $now, switched back to it")
         })
     }
 
@@ -738,7 +738,7 @@ class RingService : Service() {
             output = shown(outputLabel),
             preview = preview,
             // Khớp đúng đầu câu tiếng Anh ("Lost …", "Bluetooth or wired …"); trước đây so với chữ khác nên bản tiếng Anh không hiện cảnh báo.
-            warning = details.map { shown(it) }.lastOrNull { it.startsWith(tr("Mất kết nối", "Lost ")) || it.startsWith(tr("Chưa nối", "Bluetooth or wired audio not")) },
+            warning = details.map { shown(it) }.lastOrNull { it.startsWith(tr("Mất kết nối", "Lost ")) || it.startsWith(tr("Chưa kết nối", "Bluetooth or wired audio not")) || it.startsWith("Chưa nối") },
             plan = planTitle,
             // Chuông kết hợp: dòng nhỏ là tên chuông, không đổi theo phần (mockup M8).
             track = if (whole != null) shown(bellName) else queue.getOrNull(pos)?.name.orEmpty(),
@@ -779,7 +779,7 @@ class RingService : Service() {
         if (!preview) {
             val el = Timeline.length(System.currentTimeMillis() - startedAt)
             when (status) {
-                "played" -> details += both { tr("Phát hết, dài $el", "Played to the end, $el long") }
+                "played" -> details += both { tr("Phát hết ($el)", "Played to the end ($el)") }
                 "stopped" -> details += both { tr("Dừng sau $el", "Stopped after $el") }
             }
             val entry = HistoryEntry(
@@ -806,12 +806,12 @@ class RingService : Service() {
         if (stopService) stopSelfNow()
     }
 
-    /** "Bị chuông 05:00 Ngồi thiền cắt lúc 05:00, đã kêu 0:12". Giờ chuông là giờ ghi trên chuông (chuông "Kết thúc lúc" bắt đầu sớm hơn). */
+    /** "Bị chuông 05:00 Ngồi thiền ngắt lúc 05:00 (đã phát 0:12)". Giờ chuông là giờ ghi trên chuông (chuông "Kết thúc lúc" bắt đầu sớm hơn). */
     private suspend fun cutNote(db: AppDb, id: Long, at: Long, cutAt: Long, el: String): String {
         val bell = if (id > 0) db.bells().get(id) else null
         val name = bell?.name ?: if (id == Scheduler.TEST_BELL_ID) both { Scheduler.TEST_NAME } else both { tr("Chuông", "Bell") }
         val time = bell?.let { "%02d:%02d".format(it.hour, it.minute) } ?: Scheduler.hhmm(at)
-        return both { tr("Bị chuông %s %s cắt lúc %s, đã kêu %s", "Cut off by the %s %s bell at %s, after %s").format(time, shown(name), Scheduler.hhmm(cutAt), el) }
+        return both { tr("Bị chuông %s %s ngắt lúc %s (đã phát %s)", "Cut off by the %s %s bell at %s, after %s").format(time, shown(name), Scheduler.hhmm(cutAt), el) }
     }
 
     private fun stopSelfNow() {

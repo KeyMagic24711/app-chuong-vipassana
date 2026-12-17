@@ -279,7 +279,7 @@ private fun ProgramMenu(
         scope.launch {
             val i = Courses.inSchedule(ctx, p.id)
             if (i != null) info = tr(
-                "Chương trình này đang có trong Lịch khóa thiền (khóa %s → %s) nên không đổi hay xóa được. Xóa khóa đó khỏi Lịch khóa thiền trước.",
+                "Chương trình đang được xếp trong Lịch khóa thiền (%s → %s) nên không sửa hay xóa được. Hãy xóa khóa đó khỏi lịch trước.",
                 "This program is in the course schedule (%s → %s), so it cannot be changed or deleted. Remove that course first.",
             ).format(Courses.dm(i.first), Courses.dm(i.last))
             else action()
@@ -300,10 +300,10 @@ private fun ProgramMenu(
             }
         })
         add(MenuItem(Ico.Edit, tr("Đổi tên chương trình", "Rename program")) { pick { guarded { rename = true } } })
-        add(MenuItem(Ico.Copy, tr("Nhân bản chương trình", "Duplicate program"),
-            sub = tr("Tạo bản sao để sửa thành chương trình khác", "Make a copy to edit into another program")) { pick { dup = true } })
+        add(MenuItem(Ico.Copy, tr("Tạo bản sao chương trình", "Copy program"),
+            sub = tr("Dùng làm mẫu cho chương trình khác", "Use it as a template for another program")) { pick { dup = true } })
         add(MenuItem(Ico.Trash, tr("Xóa chương trình", "Delete program"), danger = true) {
-            pick { unlessScheduled { gate.require(Act.PROGRAM_DELETE, tr("Xóa chương trình cần mật khẩu quản trị.", "Deleting a program needs the admin password.")) { askDelete = true } } }
+            pick { unlessScheduled { gate.require(Act.PROGRAM_DELETE, tr("Xóa chương trình cần mật khẩu.", "Deleting a program needs the password.")) { askDelete = true } } }
         })
     }
     val lead = if (p.isCourse) 0 else 1
@@ -320,7 +320,7 @@ private fun ProgramMenu(
                 })
             })
         SettingRow(Ico.ListI, tr("Đánh số ngày tự động", "Number days automatically"),
-            sub = tr("Bỏ thì tự đặt tên từng ngày; tên cũ giữ lại thành nhãn khi bật lại", "Off: name each day yourself; names stay as labels when turned back on"),
+            sub = tr("Tắt để tự đặt tên từng ngày. Bật lại thì tên đã đặt giữ làm nhãn.", "Off: name each day yourself. Turned back on, those names stay as labels."),
             trailing = { AppSwitch(p.numbered, { on -> guarded { scope.launch { ProgramOps.update(ctx, p.copy(numbered = on)) } } }) })
         SettingRow(Ico.Lock, tr("Bảo vệ bằng mật khẩu", "Password protect"),
             trailing = { AppSwitch(p.protect, { on -> guarded { scope.launch { ProgramOps.update(ctx, p.copy(protect = on)) } } }) })
@@ -337,7 +337,7 @@ private fun ProgramMenu(
     }
     if (dup) {
         var name by remember { mutableStateOf(p.label + tr(" (bản sao)", " (copy)")) }
-        AppDialog(tr("Nhân bản chương trình", "Duplicate program"), { dup = false; onDismiss() }, confirm = tr("Tạo bản sao", "Make copy"), confirmEnabled = name.isNotBlank(), onConfirm = {
+        AppDialog(tr("Tạo bản sao chương trình", "Copy program"), { dup = false; onDismiss() }, confirm = tr("Tạo bản sao", "Make copy"), confirmEnabled = name.isNotBlank(), onConfirm = {
             dup = false
             scope.launch { val id = ProgramOps.duplicate(ctx, p, name.trim()); onDismiss(); onDuplicated(id) }
         }) {
@@ -370,9 +370,9 @@ private fun ProgramMenu(
                     onDismiss(); onDeleted()
                 }
             }) {
-            Muted(tr("Xóa luôn %d ngày và toàn bộ chuông trong chương trình. Không lấy lại được, trừ khi nhập lại file sao lưu.",
+            Muted(tr("Toàn bộ %d ngày và chuông của chương trình sẽ bị xóa. Chỉ lấy lại được bằng file sao lưu.",
                 "Deletes its %d days and all bells. It cannot be undone except by importing a backup.").format(p.dayCount) +
-                if (isDefault) tr(" Đây là Chế độ mặc định: xóa xong, khi không có khóa sẽ không có chuông.", " It is the default mode: with no course on, no bells will ring.") else "")
+                if (isDefault) tr(" Đây là Chế độ mặc định: sau khi xóa, những ngày không có khóa thiền sẽ không có chuông.", " It is the default mode: after deleting it, days without a course have no bells.") else "")
         }
     }
 }
@@ -481,7 +481,7 @@ fun ProgramScreen(
                         when {
                             p.dayCount > 1 && p.isCourse && p.numbered && p.firstNum != 0 ->
                                 tr("%d ngày, từ %s đến %s", "%d days, %s to %s").format(p.dayCount, p.dayName(0), p.dayName(p.dayCount - 1))
-                            isDefault && p.dayCount > 1 -> tr("%d ngày, chạy vòng · Chế độ mặc định", "%d days, cycling · Default mode").format(p.dayCount)
+                            isDefault && p.dayCount > 1 -> tr("%d ngày, lặp lại · Chế độ mặc định", "%d days, repeating · Default mode").format(p.dayCount)
                             else -> programSub(p, bells)
                         }, Modifier.weight(1f), size = 13,
                     )
@@ -494,7 +494,7 @@ fun ProgramScreen(
                         Column {
                             Text(tr("Ngày bắt đầu khóa: %s", "Opening day: %s").format(p.fullDayName(p.startIndex)),
                                 color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.5.sp)
-                            Muted(tr("Là ngày khai giảng khi xếp lịch. Bấm ⋮ ở một ngày để chọn ngày khác.", "It is the opening day when scheduling. Tap ⋮ on a day to choose another."), size = 13)
+                            Muted(tr("Ngày này là Ngày 0 (ngày nhập khóa) khi xếp lịch. Bấm ⋮ ở ngày khác để đổi.", "This is Day 0 (the arrival day) when scheduling. Tap ⋮ on another day to change it."), size = 13)
                         }
                     }
                 }
@@ -526,8 +526,8 @@ fun ProgramScreen(
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(tr("Chương trình chưa có chuông", "This program has no bells yet"), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
                         Muted(
-                            if (p.isCourse) tr("Bước 1: thêm đủ các ngày của khóa. Ngày 0 là ngày khai giảng; bấm ⋮ ở một ngày để chèn ngày trước hoặc sau. Bước 2: chạm vào từng ngày để thêm chuông.",
-                                "Step 1: add all the days of the course. Day 0 is the opening day; tap ⋮ on a day to insert one before or after. Step 2: tap each day to add its bells.")
+                            if (p.isCourse) tr("Bước 1: thêm đủ các ngày của khóa. Ngày 0 là ngày nhập khóa; bấm ⋮ ở một ngày để chèn ngày trước hoặc sau. Bước 2: chạm vào từng ngày để thêm chuông.",
+                                "Step 1: add all the days of the course. Day 0 is the arrival day; tap ⋮ on a day to insert one before or after. Step 2: tap each day to add its bells.")
                             else tr("Bước 1: thêm đủ các ngày. Bước 2: chạm vào từng ngày để thêm chuông.", "Step 1: add the days. Step 2: tap each day to add its bells."),
                             size = 13,
                         )
@@ -546,7 +546,7 @@ fun ProgramScreen(
                         }
                         when {
                             p.isCourse && d == p.startIndex -> Badge(tr("Bắt đầu khóa", "Opening day"), dark = true)
-                            d == todayIdx -> Badge(tr("Hôm nay", "Today"), dark = true)
+                            d == todayIdx -> Badge(tr("Hiện tại", "Current"), dark = true)
                         }
                         IconBtn(Ico.More, tr("Tùy chọn của ngày", "Day options"), { dayMenu = d to ++opens }, tint = pal.ink2, size = 18.dp)
                     }
@@ -629,7 +629,7 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
             add(MenuItem(Ico.Edit, tr("Đổi nhãn", "Change label")) { open = false; guarded { rename = true } })
             add(MenuItem(Ico.X, tr("Xóa nhãn", "Remove label")) { act { ProgramOps.renameDay(ctx, p, day, "") } })
         }
-        if (isDefault && !isToday) add(MenuItem(Ico.Flag, tr("Hôm nay là ngày này", "Today is this day")) {
+        if (isDefault && !isToday) add(MenuItem(Ico.Flag, tr("Đặt làm ngày hiện tại", "Set as current day")) {
             open = false; gate.require(Act.DEFAULT_MODE, defaultReason()) { scope.launch { ProgramOps.runToday(ctx, p, day); onChanged(); onDismiss() } }
         })
         add(MenuItem(Ico.Plus, tr("Chèn ngày trước", "Insert day before")) { act { ProgramOps.insertDay(ctx, p, day) } })
@@ -669,7 +669,7 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
     if (askDelete) {
         AppDialog(tr("Xóa %s?", "Delete %s?").format(name), { askDelete = false; onDismiss() }, confirm = tr("Xóa ngày", "Delete day"), danger = true,
             onConfirm = { askDelete = false; scope.launch { ProgramOps.deleteDay(ctx, p, day); onChanged(); onDismiss(); onDeleted() } }) {
-            Muted(tr("Các chuông của ngày này sẽ bị xóa; các ngày sau lùi lên một số.", "Bells of this day are deleted; later days move up by one."))
+            Muted(tr("Các chuông của ngày này sẽ bị xóa; các ngày sau được đánh số lại.", "Bells of this day are deleted; later days are renumbered."))
         }
     }
     GateDialog(gate)
@@ -690,9 +690,9 @@ fun TextDialog(title: String, label: String, initial: String, allowEmpty: Boolea
 
 /** Lý do hỏi mật khẩu khi sửa chương trình [p] đang bật Bảo vệ bằng mật khẩu. */
 private fun programReason(@Suppress("UNUSED_PARAMETER") p: Program?) =
-    tr("Chương trình này bật Bảo vệ bằng mật khẩu, sửa cần mật khẩu quản trị.", "This program is password protected; editing it needs the admin password.")
+    tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa.", "This program is password protected. Enter the password to edit it.")
 
-private fun defaultReason() = tr("Đổi Chế độ mặc định cần mật khẩu quản trị.", "Changing the default mode needs the admin password.")
+private fun defaultReason() = tr("Đổi Chế độ mặc định cần mật khẩu.", "Changing the default mode needs the password.")
 
 /**
  * Màn "Tạo chương trình" (mockup M5): tên và 4 công tắc, mỗi công tắc có nút ? (không có dòng giải thích nhỏ).
@@ -737,22 +737,22 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
 
 /* Lời nút ? của 4 công tắc (bản 1.2, Bước 6; anh duyệt 15/12, xuống dòng và gạch đầu dòng cho dễ đọc). */
 fun courseHelp() = tr(
-    "Bật khi chương trình là lịch của một khóa thiền.\n- Chỉ chạy khi được xếp vào Lịch khóa thiền, hoặc khi bấm Bắt đầu khóa thiền ở Hôm nay.\n- Không đặt làm Chế độ mặc định được.\n- Hết khóa, từ sáng hôm sau app tự về Chế độ mặc định.",
-    "Turn on when the program is the timetable of a course.\n- It runs only when put in the course schedule, or when you tap Start a course now on Today.\n- It cannot be the default mode.\n- After the course, the app returns to the default mode the next morning.",
+    "Bật khi chương trình là lịch của một khóa thiền.\n- Chỉ chạy khi được xếp vào Lịch khóa thiền, hoặc khi bấm Bắt đầu khóa thiền trên màn hình \"Hôm nay\".\n- Không đặt làm Chế độ mặc định được.\n- Hết khóa, từ sáng hôm sau app tự về Chế độ mặc định.",
+    "Turn on when the program is the timetable of a course.\n- It runs only when put in the course schedule, or when you tap Start a course now on the \"Today\" screen.\n- It cannot be the default mode.\n- After the course, the app returns to the default mode the next morning.",
 )
 
 fun numberedHelp() = tr(
-    "Bật: các ngày tự có tên Ngày 1, Ngày 2, Ngày 3…\n- Khóa thiền: Ngày 0 là ngày khai giảng.\n- Muốn ghi thêm: bấm ⋮ ở ngày đó, chọn Thêm nhãn, ví dụ Ngày 2 · Vipassana.\nTắt: tự đặt tên từng ngày.\n- Bấm ⋮ ở ngày đó, chọn Đổi tên ngày.\nĐổi qua lại lúc nào cũng được, chữ đã đặt không mất.",
-    "On: days are named Day 1, Day 2, Day 3…\n- For a course, Day 0 is the opening day.\n- To add a note: tap ⋮ on that day and choose Add label, e.g. Day 2 · Vipassana.\nOff: name each day yourself.\n- Tap ⋮ on that day and choose Rename day.\nYou can switch at any time; names you typed are kept.",
+    "Bật: các ngày tự có tên Ngày 1, Ngày 2… (khóa thiền bắt đầu từ Ngày 0, là ngày nhập khóa).\n- Muốn ghi thêm: ⋮ › Thêm nhãn, ví dụ \"Ngày 2 · Vipassana\".\nTắt: tự đặt tên từng ngày (⋮ › Đổi tên ngày).\nĐổi qua lại không mất tên đã đặt.",
+    "On: days are named Day 1, Day 2… (a course starts at Day 0, the arrival day).\n- To add a note: ⋮ › Add label, e.g. \"Day 2 · Vipassana\".\nOff: name each day yourself (⋮ › Rename day).\nSwitching back and forth keeps the names you typed.",
 )
 
 fun protectHelp() = tr(
-    "Bật thì mọi thay đổi chương trình này phải nhập mật khẩu quản trị:\n- Đổi tên.\n- Thêm, sửa, xóa chuông.\n- Thêm, sửa, xóa ngày.\nLưu ý:\n- Khóa thiền tự bật sẵn, tắt được.\n- Sửa chuông ở màn Hôm nay đi theo ô \"Sửa chuông của hôm nay\" trong Quản trị, không theo công tắc này.\n- Trong Quản trị tắt \"Bật Mật khẩu\" thì không hỏi gì.",
-    "When on, every change to this program needs the admin password:\n- Renaming.\n- Adding, editing or deleting bells.\n- Adding, editing or deleting days.\nNote:\n- Courses have it on by default; you can turn it off.\n- Editing bells on Today follows the \"Change today's bells\" tick in Admin, not this switch.\n- If \"Turn on password\" is off in Admin, nothing is asked.",
+    "Bật thì mọi thay đổi chương trình này phải nhập mật khẩu:\n- Đổi tên.\n- Thêm, sửa, xóa chuông.\n- Thêm, sửa, xóa ngày.\nKhóa thiền tự bật sẵn, tắt được.",
+    "When on, every change to this program needs the password:\n- Renaming.\n- Adding, editing or deleting bells.\n- Adding, editing or deleting days.\nCourses have it on by default; you can turn it off.",
 )
 
 fun seekHelp() = tr(
-    "Bật: khi chuông của chương trình này kêu, màn chuông có thanh thời gian.\n- Kéo để tua tới hoặc lùi, như nghe nhạc.\n- Hợp với buổi thiền chung có bài tụng dài.\nTắt: màn chuông chỉ hiện số đếm ngược.",
+    "Bật: khi chuông của chương trình này kêu, màn hình chuông có thanh thời gian.\n- Kéo để tua tới hoặc lùi, như nghe nhạc.\n- Phù hợp với buổi thiền chung có bài tụng dài.\nTắt: màn hình chuông chỉ hiện số đếm ngược.",
     "On: when this program's bells ring, the ringing screen has a time bar.\n- Drag it to skip forward or back, like a music player.\n- Good for group sittings with long chanting.\nOff: the ringing screen shows only a countdown.",
 )
 

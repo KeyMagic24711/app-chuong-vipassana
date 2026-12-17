@@ -76,7 +76,7 @@ class CourseFlowTest {
                     p != null && p.isCourse && p.dayCount == 3 && AppDb.get(ctx).bells().program(p.id).any { it.day == 1 && it.hour == 5 && it.minute == 0 }
                 }
             }
-            rule.onNodeWithContentDescription("Về Hôm nay").performClick()
+            rule.onNodeWithContentDescription("Về màn hình \"Hôm nay\"").performClick()
             rule.onNodeWithContentDescription("Mở menu").performClick()
             rule.onNodeWithText("Lịch khóa thiền").performClick()
             waitText("Thêm lịch mới")

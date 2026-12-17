@@ -67,9 +67,9 @@ object Checks {
             Item(Kind.NOTIF, tr("Cho app hiện thông báo", "Allow notifications"), tr("Để luôn thấy chuông kế tiếp trên thanh thông báo", "To always see the next bell in the notification bar"), notificationsOk(ctx), tr("Cho phép", "Allow")),
             Item(Kind.EXACT, tr("Quyền hẹn giờ chuông", "Exact alarm permission"), tr("Để chuông kêu đúng giờ, kể cả khi máy đang khóa", "So bells ring on time, even when the phone is locked"), exactOk(ctx), tr("Cho phép", "Allow")),
             Item(Kind.FULLSCREEN, tr("Hiện chuông lên màn hình khóa", "Show bells on the lock screen"), tr("Màn hình tự sáng và có nút Dừng chuông", "The screen turns on with a Stop bell button"), fullScreenOk(ctx), tr("Cho phép", "Allow")),
-            Item(Kind.OVERLAY, tr("Hiện chuông đè lên ứng dụng khác", "Show bells over other apps"), tr("Để màn hình chuông tự bật lên cả khi đang dùng máy, không chỉ hiện một dòng thông báo", "So the bell screen pops up even while the phone is in use, not just a notification line"), overlayOk(ctx), tr("Cho phép", "Allow")),
-            Item(Kind.DND, tr("Cho phép kêu khi Không làm phiền", "Ring during Do Not Disturb"), tr("Máy bật Không làm phiền thì app tạm cho chuông kêu như báo thức, kêu xong trả lại như cũ", "When Do Not Disturb is on, the app briefly lets the bell ring like an alarm, then restores it"), Dnd.accessOk(ctx), tr("Cho phép", "Allow")),
-            Item(Kind.BATTERY, tr("Không cho máy tắt app để tiết kiệm pin", "Don't let the phone stop the app to save battery"), tr("Nếu máy tắt app, chuông có thể kêu trễ hoặc không kêu", "If the phone stops the app, bells may ring late or not at all"), batteryOk(ctx), tr("Cho phép", "Allow")),
+            Item(Kind.OVERLAY, tr("Hiển thị trên ứng dụng khác", "Display over other apps"), tr("Để màn hình chuông tự bật lên cả khi đang dùng máy, không chỉ hiện một dòng thông báo", "So the bell screen pops up even while the phone is in use, not just a notification line"), overlayOk(ctx), tr("Cho phép", "Allow")),
+            Item(Kind.DND, tr("Cho phép kêu khi Không làm phiền", "Ring during Do Not Disturb"), tr("Khi máy bật Không làm phiền, app tạm cho chuông kêu, kêu xong trả lại cài đặt cũ", "When Do Not Disturb is on, the app briefly lets the bell ring like an alarm, then restores it"), Dnd.accessOk(ctx), tr("Cho phép", "Allow")),
+            Item(Kind.BATTERY, tr("Bỏ tối ưu hóa pin cho app", "Turn off battery optimization for the app"), tr("Nếu máy tắt app, chuông có thể kêu trễ hoặc không kêu", "If the phone stops the app, bells may ring late or not at all"), batteryOk(ctx), tr("Cho phép", "Allow")),
         )
         if (brand() == Brand.XIAOMI) list += Item(
             Kind.POPUP, tr("Cho hiện cửa sổ khi chạy nền (Xiaomi)", "Allow pop-up windows in background (Xiaomi)"),
@@ -98,13 +98,13 @@ object Checks {
                 p.autostartDone, tr("Mở cài đặt", "Open settings"), manual = true
             )
             Brand.SAMSUNG -> list += Item(
-                Kind.AUTOSTART, tr("Không cho máy cho app ngủ (Samsung)", "Keep the app out of sleeping apps (Samsung)"),
+                Kind.AUTOSTART, tr("Tắt chế độ ngủ cho app (Samsung)", "Keep the app out of sleeping apps (Samsung)"),
                 tr("Samsung có thể tự cho app vào danh sách ngủ. Bấm Mở cài đặt, gỡ app khỏi Ứng dụng ngủ và Ứng dụng ngủ sâu", "Samsung may put the app to sleep. Tap Open settings and remove it from Sleeping apps and Deep sleeping apps"),
                 p.autostartDone, tr("Mở cài đặt", "Open settings"), manual = true
             )
             Brand.OTHER -> {}
         }
-        list += Item(Kind.AUTOTIME, tr("Giờ của máy tự lấy theo mạng", "Phone time set automatically from the network"), tr("Giờ máy đúng thì chuông mới đúng giờ", "Bells are only on time if the phone clock is right"), autoTimeOk(ctx), tr("Mở cài đặt", "Open settings"))
+        list += Item(Kind.AUTOTIME, tr("Bật giờ tự động", "Turn on automatic time"), tr("Giờ của máy có đúng thì chuông mới kêu đúng giờ", "Bells are only on time if the phone clock is right"), autoTimeOk(ctx), tr("Mở cài đặt", "Open settings"))
         return list
     }
 

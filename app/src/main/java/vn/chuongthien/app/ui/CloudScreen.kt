@@ -62,7 +62,7 @@ fun CloudScreen(onBack: () -> Unit) {
         error?.let { InfoCard(it, icon = Ico.Warn, button = tr("Thử lại", "Try again"), onClick = { reload++ }) }
         val l = list
         if (l == null && error == null) Muted(tr("Đang tải danh sách…", "Loading the list…"))
-        if (l != null && l.isEmpty()) Muted(tr("Cloud chưa có bản nào. Vào Quản trị › Đẩy bản sao lưu lên cloud ở máy đã soạn chương trình.", "No copies in the cloud yet. Use Admin › Upload a backup to the cloud on the phone with the programs."))
+        if (l != null && l.isEmpty()) Muted(tr("Cloud chưa có bản nào. Vào Quản trị › Tải bản sao lưu lên cloud ở máy đã soạn chương trình.", "No copies in the cloud yet. Use Admin › Upload a backup to the cloud on the phone with the programs."))
         if (!l.isNullOrEmpty()) SettingGroup(null) {
             l.forEach { v ->
                 SettingRow(Ico.Save, cloudFmt.format(Date(v.at)) + v.device.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
@@ -80,7 +80,7 @@ fun CloudScreen(onBack: () -> Unit) {
         if (waiting.isNotEmpty()) {
             val running = waiting.count { r -> r.remoteKey?.let { k -> active[k]?.error == null && k in active } == true }
             if (running > 0) Muted(tr("Đang tải %d bài nhạc…", "Downloading %d sounds…").format(running))
-            else InfoCard(tr("Còn %d bài nhạc chưa tải về máy. Đến giờ mà bài chưa có, app đánh \"1 tiếng chuông\" thay.",
+            else InfoCard(tr("Còn %d bài nhạc chưa tải về máy. Nếu đến giờ mà bài chưa tải xong, app phát \"1 tiếng chuông\" thay thế.",
                 "%d sounds are not on this phone yet. If a sound is missing at bell time, the app plays \"1 bell strike\" instead.").format(waiting.size),
                 icon = Ico.Music, button = tr("Tải ngay", "Download now"),
                 onClick = { if (Library.metered(ctx)) askMetered = true else startMissing(ctx) })
@@ -119,7 +119,7 @@ fun CloudScreen(onBack: () -> Unit) {
         val rows = missing.filter { !Library.downloaded(ctx, it) }
         AppDialog(tr("Đang dùng dữ liệu di động", "Using mobile data"), { askMetered = false }, confirm = tr("Vẫn tải", "Download anyway"),
             dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = false; startMissing(ctx) }) {
-            Muted(tr("Còn %d bài nhạc cần tải. Tải bằng dữ liệu di động có thể tốn tiền. Có Wi-Fi thì tải sẽ không hỏi lại.",
+            Muted(tr("Còn %d bài nhạc cần tải. Tải bằng dữ liệu di động có thể tốn phí. Có Wi-Fi thì tải sẽ không hỏi lại.",
                 "%d sounds need downloading. Downloading over mobile data may cost money. On Wi-Fi the app will not ask.").format(rows.size))
         }
     }

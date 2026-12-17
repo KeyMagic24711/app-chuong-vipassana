@@ -40,6 +40,14 @@ class UiFlowTest {
         return ActivityScenario.launch(MainActivity::class.java)
     }
 
+    /** Bản 1.3-thu5 (mockup M7a): Tạm tắt chuông nằm trong menu ⋮ của màn hình "Hôm nay", không còn ở menu ☰. */
+    private fun pauseFromTodayMenu() {
+        rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
+        rule.onNodeWithText("Tạm tắt chuông").performClick()
+        rule.waitForIdle()
+    }
+
     private fun waitText(t: String) = rule.waitUntil(10_000) { rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
     /** Dòng trong màn Cài đặt (chữ giống nhãn trong menu bên nên lọc theo vùng cuộn). */
@@ -64,19 +72,19 @@ class UiFlowTest {
     }
 
     @Test fun walkEveryMainScreen() {
-        launch(showPause = true).use {
+        launch().use {
             waitText("Ngày không có khóa thiền")
             menu("Lịch khóa thiền"); waitText("Thêm lịch mới")
-            menu("Chương trình chuông"); waitText("Khoá 10 ngày")
-            rule.onNodeWithText("Khoá 10 ngày").performClick(); waitText("Bắt đầu khóa")
+            menu("Chương trình chuông"); waitText("Khóa 10 ngày")
+            rule.onNodeWithText("Khóa 10 ngày").performClick(); waitText("Bắt đầu khóa")
             rule.onNodeWithContentDescription("Quay lại").performClick()
             menu("Cài đặt"); waitText("Âm lượng chuông")
             rule.onNodeWithText("Khắc phục sự cố").performScrollTo().performClick(); waitText("Cho phép")
             rule.onNodeWithContentDescription("Quay lại").performClick()
             rule.onNodeWithText("Sao lưu và khôi phục").performScrollTo().performClick(); waitText("Xuất file sao lưu")
-            rule.onNodeWithContentDescription("Về Hôm nay").performClick()
+            rule.onNodeWithContentDescription("Về màn hình \"Hôm nay\"").performClick()
             waitText("Bắt đầu khóa thiền")
-            menu("Tạm tắt chuông"); waitText("Hết hôm nay")
+            pauseFromTodayMenu(); waitText("Đến hết ngày")
             rule.onNodeWithText("Hủy").performClick()
         }
     }
@@ -85,8 +93,8 @@ class UiFlowTest {
     @Test fun longPressDayShowsDayOptions() {
         launch().use {
             waitText("Ngày không có khóa thiền")
-            menu("Chương trình chuông"); waitText("Khoá 10 ngày")
-            rule.onNodeWithText("Khoá 10 ngày").performClick(); waitText("Ngày bắt đầu khóa")
+            menu("Chương trình chuông"); waitText("Khóa 10 ngày")
+            rule.onNodeWithText("Khóa 10 ngày").performClick(); waitText("Ngày bắt đầu khóa")
             rule.onAllNodesWithText("Ngày 3", substring = true)[0].performScrollTo().performTouchInput { longClick() }
             waitText("Đặt làm ngày bắt đầu khóa")
             rule.onNodeWithText("Chèn ngày trước").assertIsDisplayed()
@@ -135,7 +143,7 @@ class UiFlowTest {
                 rule.onNodeWithText("Lưu").performScrollTo().performClick()
                 rule.waitUntil(10_000) { runBlocking { Plan.allBellsOn(ctx, today).size == todayBefore + 1 } }
                 assertEquals(srcBefore, runBlocking { db.bells().program(Seed.DEFAULT_ID).size })
-                waitText("Đã sửa riêng hôm nay")
+                waitText("Đã sửa riêng trong ngày")
             }
         } finally {
             runBlocking { db.programs().overrides().forEach { Courses.dropProgram(db, it.id) } }
@@ -163,11 +171,11 @@ class UiFlowTest {
 
     /** Lỗi cũ (v0.1.19): chạm Hôm nay hoặc tiêu đề ngày lại tự mở bảng Tạm tắt chuông. */
     @Test fun tappingTodayNeverOpensPause() {
-        launch(showPause = true).use { sc ->
+        launch().use { sc ->
             waitText("Ngày không có khóa thiền")
-            menu("Tạm tắt chuông"); waitText("Hết hôm nay")
+            pauseFromTodayMenu(); waitText("Đến hết ngày")
             rule.onNodeWithText("Hủy").performClick()
-            rule.waitUntil(5_000) { rule.onAllNodesWithText("Hết hôm nay").fetchSemanticsNodes().isEmpty() }
+            rule.waitUntil(5_000) { rule.onAllNodesWithText("Đến hết ngày").fetchSemanticsNodes().isEmpty() }
             rule.onAllNodesWithText("Ngày không có khóa thiền")[0].performClick()
             menu("Hôm nay")
             menu("Cài đặt"); waitText("Âm lượng chuông")
@@ -178,13 +186,13 @@ class UiFlowTest {
             sc.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
             waitText("Ngày không có khóa thiền")
             rule.waitForIdle()
-            rule.onAllNodesWithText("Hết hôm nay").assertCountEquals(0)
+            rule.onAllNodesWithText("Đến hết ngày").assertCountEquals(0)
         }
     }
 
     /** Tạo khóa thiền đúng thứ tự: tạo chương trình → thêm ngày → chạm một ngày để thêm chuông → xếp lịch. */
     @Test fun createCourseAddDaysThenBellsThenSchedule() {
-        // Không hỏi mật khẩu: bỏ tích mọi thao tác và tắt "Bật Mật khẩu" (khóa thiền mới tự bật Bảo vệ bằng mật khẩu).
+        // Không hỏi mật khẩu: bỏ tích mọi thao tác và tắt "Yêu cầu mật khẩu" (khóa thiền mới tự bật Bảo vệ bằng mật khẩu).
         InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).locked = emptySet(); Prefs(ctx).askPassword = false }
         try {
             launch().use {
@@ -219,7 +227,7 @@ class UiFlowTest {
                         p != null && p.isCourse && p.dayCount == 3 && AppDb.get(ctx).bells().program(p.id).any { it.day == 1 && it.hour == 5 && it.minute == 0 }
                     }
                 }
-                rule.onNodeWithContentDescription("Về Hôm nay").performClick()
+                rule.onNodeWithContentDescription("Về màn hình \"Hôm nay\"").performClick()
                 menu("Lịch khóa thiền"); waitText("Thêm lịch mới")
                 rule.onNodeWithText("Thêm lịch mới").performClick()
                 // Màn thêm lịch chọn sẵn một khóa; chạm ô chương trình để đổi sang khóa vừa tạo.
@@ -256,8 +264,9 @@ class UiFlowTest {
         }
     }
 
-    @Test fun pauseHiddenByDefault() {
-        launch().use {
+    /** Bản 1.3-thu5 (mockup M7a): menu ☰ không bao giờ có Tạm tắt chuông, kể cả máy cũ còn cờ showPause bật. */
+    @Test fun pauseNeverInDrawer() {
+        launch(showPause = true).use {
             waitText("Ngày không có khóa thiền")
             rule.onNodeWithContentDescription("Mở menu").performClick()
             waitText("Lịch khóa thiền")

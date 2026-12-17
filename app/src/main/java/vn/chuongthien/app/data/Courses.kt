@@ -104,7 +104,7 @@ object Courses {
             saved = r.copy(copyId = 0, dayCount = 0)
         }
         db.runs().update(saved)
-        if (wasRunning && info(saved, programOf(db, saved)).state != RUNNING) logEnd(ctx, saved.name) { tr("Đổi ngày khóa, hôm nay không còn trong khóa", "Course dates changed, today is outside the course") }
+        if (wasRunning && info(saved, programOf(db, saved)).state != RUNNING) logEnd(ctx, saved.name) { tr("Đổi ngày khóa, ngày hiện tại không còn trong khóa", "Course dates changed, today is outside the course") }
         ensureCopies(ctx)
     }
 

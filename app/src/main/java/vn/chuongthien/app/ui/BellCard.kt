@@ -55,7 +55,7 @@ fun BellCard(
                 }
                 // Nhãn test đặt trên chính nút (nút là một khối riêng), không bị gộp vào thẻ chuông bấm được.
                 if (!warn.isNullOrEmpty()) IconButton(onClick = { why = true }, modifier = Modifier.testTag("overlap-warn")) {
-                    Icon(Ico.Warn, tr("Chuông đè giờ", "Overlapping bell"), tint = pal.danger, modifier = Modifier.size(20.dp))
+                    Icon(Ico.Warn, tr("Chuông trùng giờ", "Overlapping bell"), tint = pal.danger, modifier = Modifier.size(20.dp))
                 }
                 AppSwitch(b.enabled, onToggle)
             }
@@ -63,7 +63,7 @@ fun BellCard(
         if (why && !warn.isNullOrEmpty()) OverlapDialog(warn, onDismiss = { why = false })
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = pal.surface) {
             DropdownMenuItem(text = { Text(tr("Sửa", "Edit")) }, onClick = { menu = false; onEdit() })
-            DropdownMenuItem(text = { Text(tr("Nhân bản", "Duplicate")) }, onClick = { menu = false; onDuplicate() })
+            DropdownMenuItem(text = { Text(tr("Tạo bản sao", "Copy")) }, onClick = { menu = false; onDuplicate() })
             DropdownMenuItem(text = { Text(tr("Xóa", "Delete"), color = pal.danger) }, onClick = { menu = false; onDelete() })
         }
     }
@@ -74,7 +74,7 @@ fun BellCard(
 fun DeleteBellDialog(b: Bell, onDismiss: () -> Unit, where: String? = null, second: Boolean = false, onConfirm: () -> Unit) {
     AppDialog(
         title = tr("Xóa chuông ${b.hhmm()} ${b.name}?", "Delete bell ${b.hhmm()} ${b.name}?"),
-        kicker = if (second) tr("XÁC NHẬN LẦN 2", "CONFIRM AGAIN") else null,
+        kicker = if (second) tr("Xác nhận lần 2", "Confirm again") else null,
         onDismiss = onDismiss, dismiss = tr("Quay lại", "Back"),
         confirm = tr("Xóa chuông", "Delete bell"), danger = true, onConfirm = onConfirm,
     ) { Muted(where ?: tr("Chuông này sẽ không kêu nữa.", "This bell will no longer ring.")) }
@@ -87,7 +87,7 @@ fun DeleteBellDialog(b: Bell, onDismiss: () -> Unit, where: String? = null, seco
 @Composable
 fun OverlapDialog(lines: List<String>, onDismiss: () -> Unit, onSave: (() -> Unit)? = null) {
     AppDialog(
-        title = tr("Chuông đè giờ", "Overlapping bell"), onDismiss = onDismiss,
+        title = tr("Chuông trùng giờ", "Overlapping bell"), onDismiss = onDismiss,
         confirm = if (onSave == null) tr("Đã hiểu", "OK") else tr("Vẫn lưu", "Save anyway"),
         onConfirm = onSave ?: onDismiss,
         dismiss = if (onSave == null) null else tr("Sửa giờ", "Change time"),

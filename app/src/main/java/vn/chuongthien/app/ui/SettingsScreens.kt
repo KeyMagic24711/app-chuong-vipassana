@@ -5,7 +5,10 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -101,7 +104,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
                     colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
                     thumb = { Box(Modifier.size(22.dp).clip(CircleShape).background(pal.primary)) },
                 )
-                Muted(tr("Kêu cả khi máy để im lặng · kéo để chỉnh", "Rings even in silent mode · drag to adjust"), size = 12)
+                Muted(tr("Vẫn kêu khi máy để chế độ im lặng", "Rings even in silent mode"), size = 12)
             }
         }
         SettingGroup(tr("Chuông", "Bells")) {
@@ -118,11 +121,11 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         }
         SettingGroup(tr("Dữ liệu", "Data")) {
             SettingRow(Ico.Save, tr("Sao lưu và khôi phục", "Backup and restore"),
-                if (prefs.autoBackup) tr("Tự động 0h", "Daily at 0:00") else tr("Đang tắt", "Off"), { open(Sub.Backup) })
+                if (prefs.autoBackup) tr("Tự động lúc 0:00", "Daily at 0:00") else tr("Đang tắt", "Off"), { open(Sub.Backup) })
             SettingRow(Ico.Pin, tr("Ghim màn hình", "Screen pinning"),
                 if (remember(resume) { pinningOn(ctx) }) tr("Đã bật", "On") else tr("Chưa bật", "Off"), { open(Sub.Pin) }, help = tr(
-                    "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.\n- Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).\n- Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.\nBỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim.",
-                    "Screen pinning keeps Vipassana Bell on the screen, so others cannot switch to another app.\n- Turn on screen pinning in the phone settings (the button on the next screen opens it).\n- Open Vipassana Bell, go to recent apps, hold the app icon and choose Pin.\nTo unpin: hold Back (on phones with 3 buttons, hold Back and Recents together), then enter the phone's lock code. The phone also shows how to unpin when you pin."), guide = 8)
+                    "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.\n- Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).\n- Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.\nBỏ ghim: giữ nút Quay lại (máy có 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã mở máy. Khi ghim, máy cũng hướng dẫn cách bỏ ghim.",
+                    "Screen pinning keeps Vipassana Bell on the screen, so others cannot switch to another app.\n- Turn on screen pinning in the phone settings (the button on the next screen opens it).\n- Open Vipassana Bell, go to recent apps, hold the app icon and choose Pin.\nTo unpin: hold Back (on phones with 3 buttons, hold Back and Recents together), then enter the phone's unlock code. The phone also shows how to unpin when you pin."), guide = 8)
         }
         // Mockup M2: nhóm Trợ giúp luôn có Hướng dẫn sử dụng, dù công tắc ở Quản trị tắt.
         SettingGroup(tr("Trợ giúp", "Help")) {
@@ -188,7 +191,7 @@ fun ChoiceDialog(title: String, options: List<String>, selected: Int, onDismiss:
     }
 }
 
-private fun soundSettingReason() = tr("Đổi âm lượng hoặc loa phát cần mật khẩu quản trị.", "Changing the volume or output needs the admin password.")
+private fun soundSettingReason() = tr("Đổi âm lượng hoặc loa phát cần mật khẩu.", "Changing the volume or output needs the password.")
 
 /** Loa và tai nghe: Tắt loa ngoài, loa đang nối, phát thử 1 tiếng chuông. */
 @Composable
@@ -197,6 +200,8 @@ fun SpeakerScreen(onBack: () -> Unit) {
     val gate = rememberGate()
     val prefs = remember { Prefs(ctx) }
     var externalOnly by remember { mutableStateOf(prefs.externalOnly) }
+    var extAlarm by remember { mutableStateOf(prefs.externalAlarm) }
+    var wake by remember { mutableIntStateOf(prefs.btWakeMs) }
     val ringing by RingService.state.collectAsState(UiMain)
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
@@ -206,7 +211,7 @@ fun SpeakerScreen(onBack: () -> Unit) {
             // Mockup A2 (anh duyệt 16/12): đoạn giới thiệu chuyển vào dấu ?.
             SettingRow(
                 Ico.Hp, tr("Tắt loa ngoài", "Mute phone speaker"),
-                help = tr("Khi nối tai nghe dây hoặc loa Bluetooth, chuông chỉ phát ra đó.\nMất kết nối thì chuông phát lại ra loa điện thoại.",
+                help = tr("Khi kết nối tai nghe dây hoặc loa Bluetooth, chuông chỉ phát ra đó.\nMất kết nối thì chuông chuyển về loa điện thoại.",
                     "With wired headphones or a Bluetooth speaker connected, bells play only there.\nIf it disconnects, bells play on the phone speaker again."),
                 trailing = {
                     AppSwitch(externalOnly, { on ->
@@ -217,6 +222,18 @@ fun SpeakerScreen(onBack: () -> Unit) {
                     })
                 },
             )
+            // Bản 1.3-thu5 (mockup M7b, M7c): hai mục chuyển từ Quản trị ra đây, ngay dưới Tắt loa ngoài.
+            // Chỉ có tác dụng khi bật Tắt loa ngoài nên lúc tắt thì mờ, không chọn được. Không cần mật khẩu (anh chốt 17/12/2026).
+            SubDropRow(
+                tr("Kênh phát qua tai nghe", "Headphone channel"), channelHelp(), 6,
+                listOf(tr("Kênh nhạc", "Media channel"), tr("Kênh báo thức", "Alarm channel")), if (extAlarm) 1 else 0,
+                enabled = externalOnly, tag = "drop-channel",
+            ) { extAlarm = it == 1; prefs.externalAlarm = extAlarm }
+            SubDropRow(
+                tr("Đánh thức loa Bluetooth", "Wake Bluetooth speaker"), wakeHelp(), 6,
+                WAKE_STEPS.map { wakeLabel(it) }, WAKE_STEPS.indexOf(wake).coerceAtLeast(0),
+                enabled = externalOnly, tag = "drop-wake",
+            ) { wake = WAKE_STEPS[it]; prefs.btWakeMs = wake }
             // Mockup A2, A2b, A3 (anh duyệt 16/12): chữ Bluetooth (hoặc Tai nghe dây) bên trái, tên thiết bị bên phải cùng một dòng, dài thì tự chạy chữ.
             val conn = rememberConnected()
             SettingRow(
@@ -241,6 +258,69 @@ fun SpeakerScreen(onBack: () -> Unit) {
             else tr("Chuông phát ra loa điện thoại; có tai nghe thì phát cả hai.", "Bells play on the phone speaker; with headphones they play on both."),
             Modifier.padding(horizontal = 6.dp), size = 13,
         )
+    }
+}
+
+/** Các mức Đánh thức loa Bluetooth (mili giây). */
+internal val WAKE_STEPS = listOf(0, 500, 1000, 2000)
+
+internal fun wakeLabel(ms: Int) = when (ms) {
+    0 -> tr("Tắt", "Off")
+    500 -> tr("0,5 giây", "0.5 s")
+    1000 -> tr("1 giây", "1 s")
+    else -> tr("2 giây", "2 s")
+}
+
+/** Lời nút ? của Kênh phát qua tai nghe (bản chữ mới, mục Q18, anh duyệt 17/12/2026). */
+internal fun channelHelp() = tr(
+    "Chỉ có tác dụng khi bật Tắt loa ngoài và điện thoại đang kết nối tai nghe hoặc loa Bluetooth. Chọn cách phát chuông ra tai nghe hoặc loa đó.\n- Kênh nhạc (mặc định): chuông phát giống như khi nghe nhạc. Âm thanh chỉ ra tai nghe hoặc loa Bluetooth, loa điện thoại im hoàn toàn.\n- Kênh báo thức: chuông phát giống như đồng hồ báo thức. Chuông vẫn kêu khi máy bật Không làm phiền. Tuy vậy, một số máy sẽ kêu cùng lúc cả ở loa điện thoại.\nNên bấm Phát thử với từng kênh, nghe xem loa nào kêu rồi chọn kênh phù hợp.\nKhi tắt Tắt loa ngoài, hoặc khi không có tai nghe hay loa Bluetooth, chuông luôn phát ra loa điện thoại theo kênh báo thức.",
+    "Works only when Mute phone speaker is on and headphones or a Bluetooth speaker are connected. Chooses how the bell plays through them.\n- Media channel (default): the bell plays like music. Sound comes only from the headphones or Bluetooth speaker; the phone speaker stays completely silent.\n- Alarm channel: the bell plays like an alarm clock. It still rings with Do Not Disturb on. However, some phones also ring on the phone speaker at the same time.\nTap Play test with each channel, listen to which speaker rings, then choose.\nWhen Mute phone speaker is off, or no headphones or Bluetooth speaker are connected, the bell always plays on the phone speaker using the alarm channel.",
+)
+
+/** Lời nút ? của Đánh thức loa Bluetooth (bản chữ mới, mục Q6). */
+internal fun wakeHelp() = tr(
+    "Phát một khoảng lặng ngắn trước chuông để loa Bluetooth sẵn sàng, không mất tiếng đầu. Mặc định 1 giây; loa nào vẫn mất tiếng đầu thì chọn 2 giây.\nChỉ có tác dụng khi bật Tắt loa ngoài và đang phát ra loa Bluetooth.",
+    "Plays a short silence before the bell so the Bluetooth speaker is ready and the start is not lost. Default 1 second; if a speaker still loses the start, choose 2 seconds.\nWorks only when Mute phone speaker is on and the bell plays on a Bluetooth speaker.",
+)
+
+/** Dòng phụ thụt vào dưới Tắt loa ngoài (mockup M7b, M7c): tên ngắn, nút ?, ô sổ xuống bên phải; mờ và không bấm được khi [enabled] = false. */
+@Composable
+internal fun SubDropRow(
+    title: String, help: String, guide: Int?, options: List<String>, selected: Int,
+    enabled: Boolean, tag: String, onPick: (Int) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).alpha(if (enabled) 1f else 0.4f)
+            .padding(start = 60.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.sp)
+                HelpButton(title, help, guide)
+            }
+            if (!enabled) Muted(tr("Chỉ dùng khi bật Tắt loa ngoài.", "Only used when Mute phone speaker is on."), size = 12)
+        }
+        Box {
+            Row(
+                Modifier.clip(RoundedCornerShape(10.dp)).border(1.dp, pal.line2, RoundedCornerShape(10.dp))
+                    .clickable(enabled = enabled, role = Role.Button) { open = true }
+                    .testTag(tag).padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(options[selected.coerceIn(0, options.lastIndex)], color = pal.accent, fontSize = 13.5.sp)
+                Icon(Ico.Down, null, Modifier.padding(start = 4.dp).size(16.dp), tint = pal.accent)
+            }
+            DropdownMenu(open, { open = false }, containerColor = pal.card) {
+                options.forEachIndexed { i, o ->
+                    DropdownMenuItem(
+                        text = { Text(o, fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Normal) },
+                        onClick = { open = false; onPick(i) },
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -303,8 +383,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
                 Ico.Save, tr("Tự sao lưu mỗi ngày", "Daily auto backup"),
                 sub = if (lastAt > 0) tr("Bản mới nhất ", "Latest ") + backupFmt.format(Date(lastAt)) else null,
                 help = tr(
-                    "Bật thì 0 giờ mỗi ngày app kiểm tra dữ liệu. Có thay đổi mới lưu một bản vào thư mục đã chọn, không đổi thì không lưu.\nKhông giới hạn số bản. Xóa bớt bản cũ trong Quản trị › Sao lưu. File sao lưu không chứa mật khẩu.",
-                    "When on, the app checks the data at midnight every day. It saves a copy to the chosen folder only if something changed.\nThere is no limit on copies. Delete old ones in Admin › Backup. Backups do not contain the password."),
+                    "Lúc 0:00 mỗi ngày, nếu dữ liệu có thay đổi, app lưu một bản vào thư mục đã chọn.\nKhông giới hạn số bản; xóa bản cũ ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
+                    "When on, the app checks the data at midnight every day. It saves a copy to the chosen folder only if something changed.\nThere is no limit on copies; delete old ones in Settings › Backup and restore › Restore an auto backup. Backups do not contain the password."),
                 guide = 7,
                 trailing = {
                     AppSwitch(auto, {
@@ -322,7 +402,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
         if (prefs.lastBackupError.isNotEmpty()) Text(prefs.lastBackupError, color = pal.danger, fontSize = 13.sp)
         msg?.let { Text(it, color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium) }
         Muted(
-            tr("File sao lưu gồm mọi chương trình chuông, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Đổi máy thì cài app rồi Nhập từ file.",
+            tr("File sao lưu gồm mọi chương trình chuông, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Khi đổi máy: cài app rồi chọn Nhập từ file.",
                 "The backup holds every bell program, course schedule, added sound and setting. On a new phone install the app and import the file."),
             Modifier.padding(horizontal = 6.dp), size = 12,
         )
@@ -331,7 +411,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
     importAsk?.let { (uri, s) ->
         ImportDialog(s, onDismiss = { importAsk = null }) {
             importAsk = null
-            gate.require(Act.BACKUP_RESTORE, tr("Nhập file sao lưu cần mật khẩu quản trị.", "Importing a backup needs the admin password.")) {
+            gate.require(Act.BACKUP_RESTORE, tr("Nhập file sao lưu cần mật khẩu.", "Importing a backup needs the password.")) {
                 scope.launch {
                     msg = try {
                         withContext(Dispatchers.IO) { Backup.importFrom(ctx, uri) }
@@ -375,7 +455,7 @@ fun RestoreScreen(onBack: () -> Unit) {
     LaunchedEffect(reload) { list = withContext(Dispatchers.IO) { Backup.autoList(ctx) } }
     // Mockup A4 (anh duyệt 16/12): đoạn chữ mờ đầu màn chuyển vào dấu ? trên thanh tiêu đề; mỗi bản có nút Xóa.
     PageScaffold(tr("Khôi phục bản tự sao lưu", "Restore an auto backup"), onBack, help = tr(
-        "App kiểm tra lúc 0h mỗi ngày, chỉ lưu bản mới khi dữ liệu có thay đổi.\nChọn một bản để khôi phục, hoặc xóa bản không cần nữa.",
+        "App chỉ lưu bản mới khi dữ liệu có thay đổi (kiểm tra lúc 0:00).\nChọn một bản để khôi phục hoặc xóa.",
         "Checked daily at 0:00; a new copy is saved only when data changed.\nPick a copy to restore, or delete copies you no longer need.")) {
         val l = list
         if (l != null && l.isEmpty()) Muted(tr("Chưa có bản tự sao lưu nào. Bật Tự sao lưu và chọn thư mục trước.", "No auto backups yet. Turn on auto backup and choose a folder first."))
@@ -398,7 +478,7 @@ fun RestoreScreen(onBack: () -> Unit) {
     delAsk?.let { item ->
         AppDialog(tr("Xóa bản sao lưu?", "Delete this backup?"), { delAsk = null }, confirm = tr("Xóa", "Delete"), danger = true, onConfirm = {
             delAsk = null
-            gate.require(Act.BACKUP_RESTORE, tr("Xóa bản sao lưu cần mật khẩu quản trị.", "Deleting a backup needs the admin password.")) {
+            gate.require(Act.BACKUP_RESTORE, tr("Xóa bản sao lưu cần mật khẩu.", "Deleting a backup needs the password.")) {
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { Backup.deleteAuto(ctx, item) }
                     msg = if (ok) tr("Đã xóa bản %s.", "Deleted the copy of %s.").format(backupFmt.format(Date(item.at)))
@@ -414,7 +494,7 @@ fun RestoreScreen(onBack: () -> Unit) {
     ask?.let { (item, s) ->
         ImportDialog(s, onDismiss = { ask = null }) {
             ask = null
-            gate.require(Act.BACKUP_RESTORE, tr("Khôi phục bản sao lưu cần mật khẩu quản trị.", "Restoring needs the admin password.")) {
+            gate.require(Act.BACKUP_RESTORE, tr("Khôi phục bản sao lưu cần mật khẩu.", "Restoring needs the password.")) {
                 scope.launch {
                     msg = try {
                         withContext(Dispatchers.IO) { Backup.importFrom(ctx, item.uri) }
@@ -438,7 +518,7 @@ fun PinScreen(onBack: () -> Unit) {
         // Bước 10: đang dùng làm màn hình chính thì Ghim màn hình tắt (Hướng dẫn quản trị mục 1).
         LaunchedEffect(resume) { HomeMode.refresh(ctx) }
         if (HomeMode.on.value) InfoCard(tr("Đang dùng làm màn hình chính nên Ghim màn hình tắt.", "Used as the home screen, so screen pinning is off."), icon = Ico.Home)
-        Muted(tr("Dùng khi để điện thoại ở hội trường: ghim app lên màn hình để không ai mở app khác hay vô tình tắt chuông. Chuông vẫn kêu bình thường.",
+        Muted(tr("Dùng khi đặt điện thoại cố định ở thiền đường hoặc văn phòng: ghim app để không ai mở app khác hay vô tình tắt chuông. Chuông vẫn kêu bình thường.",
             "For a phone left in the hall: pin the app so nobody opens other apps or turns the bells off by accident. Bells ring as usual."))
         SectionLabel(tr("Cách ghim", "How to pin"))
         SoftCard {
@@ -446,7 +526,7 @@ fun PinScreen(onBack: () -> Unit) {
                 listOf(
                     tr("Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).", "Turn on screen pinning in the phone settings (the button below opens it)."),
                     tr("Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.", "Open Vipassana Bell, go to recent apps, hold the app icon and choose Pin."),
-                    tr("Bỏ ghim: giữ nút Quay lại (máy dùng 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã khóa của máy. Lúc ghim, máy cũng hiện cách bỏ ghim.", "To unpin: hold Back (on phones with 3 buttons, hold Back and Recents together), then enter the phone's lock code. The phone also shows how to unpin when you pin."),
+                    tr("Bỏ ghim: giữ nút Quay lại (máy có 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã mở máy. Khi ghim, máy cũng hướng dẫn cách bỏ ghim.", "To unpin: hold Back (on phones with 3 buttons, hold Back and Recents together), then enter the phone's unlock code. The phone also shows how to unpin when you pin."),
                 ).forEach { Text("•  $it", color = pal.ink, fontSize = 14.sp) }
             }
         }

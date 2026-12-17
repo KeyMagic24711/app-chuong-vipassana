@@ -88,12 +88,12 @@ object Cloud {
     private fun HttpURLConnection.fail(): Failure {
         val msg = runCatching { JSONObject(text()).optString("error") }.getOrNull().orEmpty()
         return Failure(when (responseCode) {
-            401 -> tr("Khóa cloud của bản app này không đúng. Cài bản app mới nhất rồi thử lại.", "This app build has a wrong cloud key. Install the latest app and try again.")
+            401 -> tr("Mã truy cập cloud của bản app này không đúng. Cài bản app mới nhất rồi thử lại.", "This app build has a wrong cloud key. Install the latest app and try again.")
             else -> msg.ifBlank { tr("Cloud báo lỗi %d.", "Cloud error %d.").format(responseCode) }
         })
     }
 
-    private fun net(e: IOException) = Failure(tr("Không nối được cloud. Kiểm tra mạng rồi thử lại.", "Could not reach the cloud. Check the connection and try again."))
+    private fun net(e: IOException) = Failure(tr("Không kết nối được cloud. Kiểm tra mạng rồi thử lại.", "Could not reach the cloud. Check the connection and try again."))
 
     /** Danh sách bản trên cloud, mới nhất trước. */
     suspend fun list(): List<Version> = withContext(Dispatchers.IO) {
@@ -130,7 +130,7 @@ object Cloud {
     suspend fun ownFiles(ctx: Context): List<OwnFile> = withContext(Dispatchers.IO) {
         AppDb.get(ctx).ringtones().all().filter { Library.isOwn(it) }.mapNotNull { r ->
             val f = BellOps.musicFile(ctx, r)?.takeIf { it.isFile } ?: return@mapNotNull null
-            if (f.length() > MAX_OWN) throw Failure(tr("Bài \"%s\" nặng %s, quá 95 MB nên không đẩy được. Thay bằng file nhỏ hơn rồi thử lại.",
+            if (f.length() > MAX_OWN) throw Failure(tr("Bài \"%s\" có dung lượng %s, quá 95 MB nên không tải lên được. Thay bằng file nhỏ hơn rồi thử lại.",
                 "\"%s\" is %s, over 95 MB, so it cannot be uploaded. Replace it with a smaller file and try again.").format(r.label, Library.size(f.length())))
             val ext = f.name.substringAfterLast('.', "").lowercase().takeIf { it in EXT } ?: "mp3"
             OwnFile(r, f, Library.OWN_PREFIX + Library.sha256(f) + "." + ext)
@@ -139,7 +139,7 @@ object Cloud {
 
     /** Đẩy bản sao lưu lên cloud. Bài đã có trên cloud thì bỏ qua (mất mạng giữa chừng thì lần sau đẩy tiếp). */
     suspend fun push(ctx: Context, progress: (Push) -> Unit = {}): Version = withContext(Dispatchers.IO) {
-        if (!hasKey()) throw Failure(tr("Bản app này chưa có khóa cloud nên không đẩy được.", "This app build has no cloud key, so it cannot upload."))
+        if (!hasKey()) throw Failure(tr("Bản app này chưa có mã truy cập cloud nên không tải lên được.", "This app build has no cloud key, so it cannot upload."))
         try {
             val own = ownFiles(ctx)
             val missing = own.distinctBy { it.key }.filter { !exists(it.key) }
@@ -235,7 +235,7 @@ object Cloud {
                 _pushState.value = null
                 throw e
             } catch (e: Exception) {
-                _pushState.value = PushState.Error((e as? Failure)?.message ?: tr("Không đẩy được: %s", "Upload failed: %s").format(e.message ?: e.javaClass.simpleName))
+                _pushState.value = PushState.Error((e as? Failure)?.message ?: tr("Không tải lên được: %s", "Upload failed: %s").format(e.message ?: e.javaClass.simpleName))
             }
         }
     }

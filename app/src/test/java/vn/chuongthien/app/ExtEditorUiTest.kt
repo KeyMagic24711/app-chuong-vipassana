@@ -41,13 +41,13 @@ class ExtEditorUiTest {
             }
         }
         listOf(
-            "Cài đặt mở rộng", "Thu gọn ▴", "Kiểu nhạc chuông", "1 bài", "Kết hợp nhạc chuông", "Nhạc chuông đổi theo ngày",
+            "Cài đặt mở rộng", "Thu gọn ▴", "Kiểu nhạc chuông", "Một bài", "Kết hợp nhiều phần", "Đổi theo ngày",
             "Các phần, phát theo thứ tự", "Phần 1", "Phần 2", "Bài tụng mở đầu · 12:30", "Đổi theo ngày: Bài thiền 1–22",
             "Phát lúc", "Kết thúc lúc", "18:00", "19:00", "+ Thêm phần",
         ).forEach { rule.onAllNodesWithText(it)[0].assertExists() }
         rule.onAllNodesWithText("Một bài").assertCountEquals(2)
         // Nhãn thứ hai của mỗi phần là số bài mỗi lần phát (như mẫu: cả hai phần đều "Một bài"); đổi theo ngày ghi ở dòng bài.
-        rule.onNode(hasText("Kết hợp nhạc chuông") and isSelectable()).assertIsSelected()
+        rule.onNode(hasText("Kết hợp nhiều phần") and isSelectable()).assertIsSelected()
         rule.onAllNodesWithContentDescription("Xóa phần", substring = true).assertCountEquals(2)
     }
 }

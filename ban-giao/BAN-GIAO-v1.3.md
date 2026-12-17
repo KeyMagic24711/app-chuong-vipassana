@@ -2,9 +2,46 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, bản thử v1.3-thu4 đã ra; ỦY QUYỀN ĐÃ HẾT)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, đang làm Lần 11 theo ỦY QUYỀN ĐẾN THU5)
 
-**KHÔNG CÒN ỦY QUYỀN NÀO.** Ủy quyền đến thu4 (nguyên văn ở dưới) đã hết khi ra `v1.3-thu4` và gửi APK cho anh (17/12/2026). Mọi việc tiếp theo (đẩy mã, dựng bản thử, triển khai Worker, đổi giao diện, phát hành 1.3 chính thức) phải hỏi anh trước. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+**ĐANG CÓ ỦY QUYỀN ĐẾN THU5** (nguyên văn ngay dưới). Hết quyền khi đã ra `v1.3-thu5`, gửi APK cho anh và đẩy xong bàn giao lên GitHub. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+
+**Nguyên văn ủy quyền thu5 (anh gửi 17/12/2026, sau khi duyệt bản chữ mới và tổng hợp chỉnh sửa):**
+
+```
+OK tôi toàn quyền phê duyệt tát cả tác vụ để bạn tạo đưojc file APK thưt iếp theo và bàn giao tiếp độ lên githun xong
+```
+
+Hiểu là: AI tự duyệt mọi việc (kể cả mockup M7 cho các thay đổi giao diện, đẩy mã, dựng bản thử) để ra bản thử tiếp theo `1.3-thu5`, gửi APK cho anh và đẩy bàn giao tiến độ lên GitHub. Các quy tắc cũ vẫn giữ (danh sách "VẪN GIỮ NGUYÊN CÁC QUY TẮC" ở ủy quyền thu4 bên dưới).
+
+**Nội dung Lần 11** (anh đã duyệt từng ý trong chat):
+- Bản chữ mới: `ban-giao/de-xuat-ngon-ngu-v1.3.md` (mục A–G, ★ là chỗ đổi theo góp ý).
+- Tổng hợp chỉnh sửa: `ban-giao/tong-hop-chinh-sua-ban-tiep-theo.md` (3 việc giao diện, quy tắc không nhắc Quản trị, danh sách hướng dẫn cần sửa). Ghi góp ý theo thứ tự: `ban-giao/gop-y-ngon-ngu-v1.3.md`.
+
+**Kế hoạch đến thu5 (ô [ ] đầu tiên là việc tiếp theo):**
+- [x] Ghi ủy quyền thu5.
+- [x] Mockup M7 `ban-giao/mockup-v1.3/menu-loa-chon-nhac.html` (menu ⋮ Hôm nay, Cài đặt › Loa và tai nghe, ô chọn nhạc), AI tự duyệt theo ủy quyền.
+- [x] Sửa chữ theo bản chữ mới (VI + EN), sửa test theo câu mới.
+- [x] 3 việc giao diện + test.
+- [x] Sửa Hướng dẫn sử dụng và quản trị (VI + EN), chép sang `ban-giao/huong-dan/`.
+- [ ] Đẩy Lần 11, Kiểm thử xanh cả 3 job.
+- [ ] Dựng `v1.3-thu5` (phien_ban=1.3-thu5, ban_thu=true), kiểm APK (versionCode tăng, cùng chứng chỉ, SHA-256 khớp latest.json, kênh thử ra bản mới), gửi APK cho anh.
+- [ ] Ghi kết quả, đẩy bàn giao. Hết ủy quyền.
+
+## Lần 11, 17/12/2026: bản chữ mới và 3 việc giao diện (theo ủy quyền đến thu5)
+
+Mã và tài liệu (chưa dựng bản thử khi đẩy):
+- **Bản chữ mới** (`ban-giao/de-xuat-ngon-ngu-v1.3.md`, mục A–G) áp vào toàn app, VI và EN: "ngày khai giảng" thành "Ngày 0"/"ngày nhập khóa" (EN "arrival day"); "Hôm nay" chỉ dùng cho tên màn hình (viết `màn hình "Hôm nay"`), nghĩa ngày thì "trong ngày", "ngày hiện tại", "ngày mai"; kiểu nhạc "Một bài / Đổi theo ngày / Kết hợp nhiều phần"; "Chuông trùng giờ" thay "Chuông đè giờ"; "Tạo bản sao" thay "Nhân bản"; "Tải lên / Tải … từ cloud" thay "Đẩy / Lấy về"; "Yêu cầu mật khẩu" thay "Bật Mật khẩu"; "Khắc phục" thay "Sửa ngay"; "Đã dừng" thay "Dừng tay"; "Khóa 10 ngày" (dữ liệu cũ "Khoá 10 ngày" vẫn hiện "10-day course" khi chọn tiếng Anh).
+- **Không nhắc Quản trị** ngoài màn Quản trị và Hướng dẫn quản trị: "mật khẩu quản trị" thành "mật khẩu"; bỏ câu chỉ sang Hướng dẫn quản trị trong Hướng dẫn sử dụng.
+- **Việc giao diện 1 (mockup M7a):** Tạm tắt chuông nằm đầu menu ⋮ của màn hình "Hôm nay"; cuối menu có "ⓘ Tìm hiểu về sửa chuông trong ngày". Bỏ mục Tạm tắt ở menu ☰ và công tắc "Hiện Tạm tắt chuông ở menu" ở Quản trị. Thao tác "Tạm tắt chuông và bật lại" vẫn có trong danh sách cần mật khẩu. Cờ `showPause` vẫn giữ trong cài đặt và file sao lưu (bản cũ đọc được), chỉ không dùng nữa.
+- **Việc giao diện 2 (mockup M7b, M7c):** "Kênh phát qua tai nghe" (Kênh nhạc / Kênh báo thức) và "Đánh thức loa Bluetooth" (Tắt / 0,5 / 1 / 2 giây) chuyển từ Quản trị ra Cài đặt › Loa và tai nghe, ngay dưới Tắt loa ngoài, thụt vào, có nút ? và ô sổ xuống. Tắt loa ngoài đang tắt thì hai dòng mờ, không bấm được, có dòng "Chỉ dùng khi bật Tắt loa ngoài.". Không hỏi mật khẩu (anh chốt: cài đặt chỉ của app, không ảnh hưởng lịch chuông thì không đặt mật khẩu).
+- **Việc giao diện 3 (mockup M7d):** ô chọn nhạc (chọn nhạc chuông và "+ Thêm bài nối tiếp") cao tối đa nửa màn hình, kéo để chọn, mở ra tự cuộn tới bài đang chọn; bài đang chọn tô nền và chữ đậm.
+- **Hướng dẫn:** sửa cả 4 file (VI, EN) theo bản chữ mới; Hướng dẫn quản trị bỏ mục 4 "Kênh phát và loa Bluetooth" (nay 5 mục: 1 Màn hình chính, 2 Vào Quản trị và mật khẩu, 3 Các công tắc ở menu, 4 Các bản tự sao lưu, 5 Sao lưu trên cloud); Hướng dẫn sử dụng mục 6 thêm 2 dòng mới, mục 2 thêm Tạm tắt và Tìm hiểu ở menu ⋮, mục 5 thêm ô chọn nhạc nửa màn hình. Chép nguyên văn sang `ban-giao/huong-dan/*-v1.3*.md`.
+- **Test:** sửa các test theo câu mới (HelpTest, GuideTest, HomeModeTest, CloudTest, LockUiTest, SuaGiaoDienTest, RememberPasswordTest, ScheduleListTest, ThemChuongTest, EditTimeTest, GioBatDauTest, DeGioTest, ExtEditorUiTest, TrungGiayTest, CourseFlowTest, SoSanhTest, UiFlowTest); test mới: `LockUiTest.todayMenuHasPauseAndAbout`, `LockUiTest.adminNoLongerHasPauseChannelOrWake`, `LoaTaiNgheTest` (2 dòng mờ khi tắt Tắt loa ngoài, chọn được và không hỏi mật khẩu khi bật, ô chọn nhạc nửa màn hình và tự cuộn tới bài đang chọn), `UiFlowTest.pauseNeverInDrawer` (máy ảo: menu ☰ không có Tạm tắt kể cả khi cờ cũ bật; luồng Tạm tắt đi qua menu ⋮).
+
+## Lịch sử thu4 (ủy quyền thu4 đã hết)
+
+Ủy quyền đến thu4 (nguyên văn ở dưới) đã hết khi ra `v1.3-thu4` và gửi APK cho anh (17/12/2026).
 
 **Kế hoạch đến thu4 (Lần 10; ô [ ] đầu tiên là việc tiếp theo):**
 - [x] Lần 9: mã + test các mục rà soát; đẩy `5dc5823` (Kiểm thử run 49969629366 **đỏ**: lỗi biên dịch `Backup.kt`, máy ảo đỏ theo, Worker xanh); đẩy bản sửa `0475c1e` (run 49970158119 **xanh cả 3 job**).

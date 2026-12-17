@@ -164,7 +164,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     val soundCard: @Composable (Ringtone) -> Unit = { r ->
         val playing = ringing?.preview == true && ringing?.track == r.label
         val own = Library.isOwn(r)
-        val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu quản trị.", "Deleting a sound needs the admin password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
+        val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu.", "Deleting a sound needs the password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
         Box {
             SoftCard(
                 onClick = if (own) ({ gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }) else null,
@@ -296,7 +296,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     askMetered?.let { item ->
         AppDialog(tr("Đang dùng dữ liệu di động", "Using mobile data"), { askMetered = null }, confirm = tr("Vẫn tải", "Download anyway"),
             dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = null; Library.start(ctx, item) }) {
-            Muted(tr("Bài %s nặng khoảng %s. Tải bằng dữ liệu di động có thể tốn tiền. Có Wi-Fi thì tải sẽ không hỏi lại.", "%s is about %s. Downloading over mobile data may cost money. On Wi-Fi the app will not ask.")
+            Muted(tr("Bài %s có dung lượng khoảng %s. Tải bằng dữ liệu di động có thể tốn phí. Có Wi-Fi thì tải sẽ không hỏi lại.", "%s is about %s. Downloading over mobile data may cost money. On Wi-Fi the app will not ask.")
                 .format(item.title, Library.size(item.size)))
         }
     }
@@ -314,7 +314,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
             Text(file, color = pal.ink, fontWeight = FontWeight.Medium)
             Muted(Timeline.length(r.durationMs) + " · " + "%.0f MB".format(size / 1_048_576.0).let { if (size < 1_048_576) "%.0f KB".format(size / 1024.0) else it }, size = 13)
             SelectAllField(text, { text = it }, tr("Tên hiển thị", "Display name"))
-            Muted(tr("App chép file vào bộ nhớ riêng, xóa file gốc chuông vẫn kêu.", "The app keeps its own copy, so the bell still rings if the original file is deleted."), size = 13)
+            Muted(tr("App lưu một bản sao của file, nên xóa file gốc chuông vẫn kêu.", "The app keeps its own copy, so the bell still rings if the original file is deleted."), size = 13)
         }
     }
 
@@ -365,7 +365,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     }
 }
 
-private fun soundReason() = tr("Thêm hoặc sửa nhạc chuông cần mật khẩu quản trị.", "Adding or editing a sound needs the admin password.")
+private fun soundReason() = tr("Thêm hoặc sửa nhạc chuông cần mật khẩu.", "Adding or editing a sound needs the password.")
 
 // ───────────────────────── Kiểm tra độ tin cậy ─────────────────────────
 
@@ -394,15 +394,15 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
         ) {
             if (firstRun || todo == 0) Muted(
                 if (todo > 0)
-                    if (firstRun) tr("Cho phép các mục dưới đây để chuông kêu đúng giờ, kể cả khi máy khóa màn hình hoặc để yên lâu. Còn $todo việc.", "Allow the items below so bells ring on time, even when the phone is locked or idle for long. $todo left.") else tr("Còn $todo việc cần làm để chuông kêu đúng giờ. Nếu để vậy, chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu.", "$todo things left to do so bells ring on time. Otherwise bells may ring late or not at all when the phone sits idle.")
+                    if (firstRun) tr("Cho phép các mục dưới đây để chuông kêu đúng giờ, kể cả khi máy khóa màn hình hoặc để yên lâu. Còn $todo mục.", "Allow the items below so bells ring on time, even when the phone is locked or idle for long. $todo left.") else tr("Còn $todo mục chưa cho phép. Chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu.", "$todo things left to do so bells ring on time. Otherwise bells may ring late or not at all when the phone sits idle.")
                 else
-                    tr("Đã xong mọi việc. Mỗi ngày app tự kiểm tra lại, việc nào bị máy tắt đi sẽ có cảnh báo ở đầu Hôm nay.", "All done. The app checks again every day; anything the phone turns off shows a warning at the top of Today."),
+                    tr("Đã cho phép đủ. App kiểm tra lại mỗi ngày; mục nào bị máy tắt sẽ báo ở đầu màn hình \"Hôm nay\".", "All done. The app checks again every day; anything the phone turns off shows a warning at the top of the \"Today\" screen."),
             ) else Row(
                 Modifier.fillMaxWidth().background(pal.dangerBg, RoundedCornerShape(14.dp)).border(1.dp, pal.dangerLine, RoundedCornerShape(14.dp)).padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(Ico.Warn, null, tint = pal.dangerInk, modifier = Modifier.size(20.dp))
-                Text(tr("Còn %d việc cần làm để chuông kêu đúng giờ. Nếu để vậy, chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu. Mỗi ngày app tự kiểm tra lại.", "%d things left so bells ring on time. Otherwise bells may ring late or not at all when the phone sits idle. The app checks again every day.").format(todo), color = pal.dangerInk, fontSize = 14.sp)
+                Text(tr("Còn %d mục chưa cho phép. Chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu. App kiểm tra lại mỗi ngày.", "%d things left so bells ring on time. Otherwise bells may ring late or not at all when the phone sits idle. The app checks again every day.").format(todo), color = pal.dangerInk, fontSize = 14.sp)
             }
             // Như mockup: mọi việc gom trong một khung trắng viền nhạt, mỗi dòng có dấu ✓ hoặc !, nút Cho phép nằm bên phải.
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(pal.surface).border(1.dp, pal.line, RoundedCornerShape(14.dp))) {
@@ -440,7 +440,7 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
             }
 
             if (prefs.volumeCapPct > 0) InfoCard(
-                tr("Lần kêu gần nhất máy chỉ cho kêu ${prefs.volumeCapPct}% (app đặt ${prefs.volumePct}%). Nối tai nghe/loa như lúc kêu, bấm phím tăng âm lượng trên máy và bấm đồng ý cảnh báo âm lượng cao một lần; nếu đang Không làm phiền thì cấp quyền ở mục trên.",
+                tr("Lần kêu gần nhất, máy giới hạn âm lượng ở ${prefs.volumeCapPct}% (app đặt ${prefs.volumePct}%). Cách sửa: kết nối tai nghe/loa như lúc kêu, bấm phím tăng âm lượng và chọn Đồng ý ở cảnh báo âm lượng cao. Nếu máy đang bật Không làm phiền, cho phép ở mục phía trên.",
                     "Last time the phone allowed only ${prefs.volumeCapPct}% (app set ${prefs.volumePct}%). Connect the same headphones/speaker, press volume up and accept the high-volume warning once; if Do Not Disturb was on, grant the access above."),
                 icon = Ico.Warn,
             )
@@ -448,7 +448,7 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
 
             // Như mockup: Thử thật và Chạy thử nhanh là hai thẻ be, tiêu đề đậm bên trong.
             SoftCard { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(tr("Thử thật trên máy", "Real test on this phone"), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+            Text(tr("Kiểm tra thực tế", "Real test on this phone"), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
             if (testAt > System.currentTimeMillis()) {
                 Muted(tr("Chuông thử sẽ kêu lúc ${Scheduler.hhmm(testAt)}. Tắt màn hình và đặt máy xuống, chờ chuông kêu.", "The test bell will ring at ${Scheduler.hhmm(testAt)}. Turn the screen off, put the phone down and wait."))
                 OutlineButton(tr("Hủy chuông thử", "Cancel test bell"), {
@@ -457,7 +457,7 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                 })
             } else {
                 Muted(
-                    tr("Bấm nút, tắt màn hình và đặt máy xuống. Sau 2 phút chuông phải kêu và màn hình phải sáng.", "Tap the button, turn the screen off and put the phone down. After 2 minutes the bell must ring and the screen must light up."),
+                    tr("Bấm nút, tắt màn hình và đặt máy xuống. Sau 2 phút chuông sẽ kêu và màn hình sáng lên.", "Tap the button, turn the screen off and put the phone down. After 2 minutes the bell rings and the screen lights up."),
                     size = 13,
                 )
                 PrimaryButton(tr("Thử chuông sau 2 phút", "Test a bell in 2 minutes"), {
@@ -502,8 +502,8 @@ private fun BatteryCard(resume: Int) {
                 )
                 val n = next
                 Muted(
-                    if (low && n != null) tr("Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(n.at)} không bị lỡ. 20:00 app sẽ nhắc lại.", "Charge overnight so the ${Scheduler.hhmm(n.at)} bell is not missed. The app reminds again at 20:00.")
-                    else tr("Máy nên cắm sạc suốt khóa thiền. Pin dưới 30% mà chưa sạc thì 20:00 app nhắc.", "Keep the phone charging during the course. Below 30% and not charging, the app reminds at 20:00."),
+                    if (low && n != null) tr("Hãy cắm sạc qua đêm để không lỡ chuông ${Scheduler.hhmm(n.at)}. App sẽ nhắc lại lúc 20:00.", "Charge overnight so the ${Scheduler.hhmm(n.at)} bell is not missed. The app reminds again at 20:00.")
+                    else tr("Nên cắm sạc suốt khóa thiền. Pin dưới 30% mà chưa sạc, app sẽ nhắc lúc 20:00.", "Keep the phone charging during the course. Below 30% and not charging, the app reminds at 20:00."),
                     size = 13,
                 )
             }
@@ -525,7 +525,7 @@ private fun QuickTestCard() {
         val out = mutableListOf<Opt>()
         val today = java.time.LocalDate.now()
         val plan = Plan.on(ctx, today)
-        out += Opt(tr("Hôm nay · ${plan.title}", "Today · ${plan.title}"), 0, today.toEpochDay(), Plan.bellsOn(ctx, today).size)
+        out += Opt(Lang.shortDate(today) + " · " + plan.title, 0, today.toEpochDay(), Plan.bellsOn(ctx, today).size)
         db.programs().all().forEach { p ->
             for (d in 0 until p.dayCount) {
                 val n = db.bells().day(p.id, d).count { it.enabled }
@@ -537,7 +537,7 @@ private fun QuickTestCard() {
     }
     Text(tr("Chạy thử nhanh một ngày", "Quick test of one day"), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
     Muted(
-        tr("Phát lần lượt mọi chuông của một ngày, mỗi chuông 5 giây, đúng thứ tự và đúng loa. Dùng để soát file trước khi khai giảng.", "Plays every bell of one day in order, 5 seconds each, through the right speaker. Use it to check the files before a course."),
+        tr("Phát lần lượt mọi chuông của một ngày, mỗi chuông 5 giây, đúng thứ tự và đúng loa. Dùng để kiểm tra nhạc trước ngày nhập khóa.", "Plays every bell of one day in order, 5 seconds each, through the right speaker. Use it to check the files before a course."),
         size = 13,
     )
     val o = opts.getOrNull(sel)
@@ -574,7 +574,7 @@ private enum class Tone { GOOD, BAD, PLAIN }
 
 private fun statusBadge(h: HistoryEntry): Pair<String, Tone> = when (h.status) {
     "played", "replaced" -> tr("Đã kêu", "Rang") to Tone.GOOD
-    "stopped" -> tr("Dừng tay", "Stopped") to Tone.PLAIN
+    "stopped" -> tr("Đã dừng", "Stopped") to Tone.PLAIN
     "missed" -> tr("Bị lỡ", "Missed") to Tone.BAD
     "failed" -> tr("Không kêu", "Failed") to Tone.BAD
     "off" -> tr("Đã tắt", "Off") to Tone.PLAIN
@@ -603,7 +603,7 @@ fun HistoryScreen(onBack: () -> Unit) {
             if (list != null && sorted.isEmpty()) item(key = "empty") { Muted(tr("Chưa có chuông nào kêu.", "No bells have rung yet."), Modifier.padding(vertical = 24.dp)) }
             groups.forEach { (day, entries) ->
                 item(key = "d$day") {
-                    SectionLabel((if (day == today) tr("Hôm nay · ", "Today · ") else "") + Lang.shortDate(day))
+                    SectionLabel(Lang.shortDate(day))
                 }
                 // Như mockup: các dòng kẻ ngang trên nền trắng, giờ bên trái, nhãn màu bên phải.
                 items(entries, key = { it.id }) { h ->

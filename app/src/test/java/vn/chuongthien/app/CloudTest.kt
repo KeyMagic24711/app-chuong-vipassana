@@ -172,7 +172,7 @@ class CloudTest {
         Cloud.key = "sai"
         val e = runCatching { Cloud.push(ctx) }.exceptionOrNull()
         assertTrue(e is Cloud.Failure)
-        assertTrue(e!!.message!!.contains("Khóa cloud"))
+        assertTrue(e!!.message!!.contains("Mã truy cập cloud"))
         assertTrue(r2.keys.none { it.startsWith("default-program/") })
     }
 
@@ -230,14 +230,14 @@ class CloudTest {
     @Test fun adminBlockUploads() {
         addOwn()
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        listOf("Đẩy bản sao lưu lên cloud", "Lấy bản sao lưu từ cloud về", "Các bản tự sao lưu trên máy này")
+        listOf("Tải bản sao lưu lên cloud", "Tải bản sao lưu từ cloud", "Các bản tự sao lưu trên máy này")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
-        rule.onNodeWithText("Máy tự lưu một bản trước mỗi lần cài từ cloud. Cài nhầm thì mở đây để quay lại.").assertExists()
-        rule.onNodeWithText("Đẩy bản sao lưu lên cloud").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Đẩy lên").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Máy tự lưu một bản trước mỗi lần cài từ cloud. Nếu cài nhầm, khôi phục bản cũ ở đây.").assertExists()
+        rule.onNodeWithText("Tải bản sao lưu lên cloud").performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Tải lên").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("1 bài nhạc tự thêm", substring = true).assertExists()
-        rule.onNodeWithText("Đẩy lên").performClick()
-        rule.waitUntil(15_000) { rule.onAllNodesWithText("Đã đẩy lên cloud", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Tải lên").performClick()
+        rule.waitUntil(15_000) { rule.onAllNodesWithText("Đã tải lên cloud", substring = true).fetchSemanticsNodes().isNotEmpty() }
         assertTrue(r2.keys.any { it.startsWith("default-program/") })
         rule.onNodeWithText("Đóng").performClick()
         rule.waitForIdle()

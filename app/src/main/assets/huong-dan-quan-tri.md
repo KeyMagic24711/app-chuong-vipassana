@@ -2,14 +2,14 @@
 
 ## 1. Màn hình chính
 
-Khi Vipassana Bell là màn hình chính, bấm Home ở đâu cũng về màn **Hôm nay**, bấm Quay lại không thoát được app. Hợp với máy chỉ dùng để báo chuông ở thiền đường.
+Khi Vipassana Bell là màn hình chính, nút Home luôn mở màn hình **"Hôm nay"** và nút Quay lại không thoát app. Phù hợp với máy chỉ dùng để báo chuông ở thiền đường.
 
 ### Cài làm màn hình chính
 
 1. Vào Quản trị (mục 2), xuống khối **Màn hình chính**.
 2. Bấm **Chọn ứng dụng màn hình chính**.
 3. Máy hỏi: chọn **Vipassana Bell**, rồi bấm **Đặt làm mặc định** hoặc **Luôn luôn**.
-4. Bấm Home để thử, rồi khởi động lại máy một lần: phải vào thẳng màn **Hôm nay**.
+4. Bấm Home để thử, rồi khởi động lại máy một lần: phải vào thẳng màn hình **"Hôm nay"**.
 
 Ảnh: hộp chọn ứng dụng màn hình chính.
 
@@ -84,7 +84,7 @@ Thôi dùng: chọn màn hình chính của hãng (HiOS hoặc XOS).
 <details data-brand="other">
 <summary><b>Hãng khác</b></summary>
 
-Gõ "màn hình chính" hoặc "mặc định" vào ô tìm ở đầu Cài đặt, rồi chọn **Vipassana Bell**.
+Nhập "màn hình chính" hoặc "mặc định" vào ô tìm ở đầu Cài đặt, rồi chọn **Vipassana Bell**.
 
 Thôi dùng: màn hình chính cũ thường có tên chứa chữ Launcher, Home hoặc Hệ thống.
 </details>
@@ -103,27 +103,27 @@ Không thấy máy hỏi: làm theo thẻ hãng máy phía trên, chọn màn h�
 
 Cả hai cách đều giữ máy ở Vipassana Bell. Chọn một trong hai.
 
-- **Màn hình chính:** bấm Home là về Hôm nay, không cần mã khóa máy. Khóa lỏng hơn: vẫn kéo được thanh thông báo và vào được Cài đặt điện thoại. Hợp với máy chỉ dùng để báo chuông.
-- **Ghim màn hình** (Hướng dẫn sử dụng, mục 8): khóa chặt hơn, phải nhập mã khóa máy mới bỏ ghim được. Hợp khi máy còn dùng việc khác, chỉ ghim lúc để ở hội trường.
+- **Màn hình chính:** nút Home mở màn hình "Hôm nay", không cần mã mở máy. Khóa lỏng hơn: vẫn kéo được thanh thông báo và vào được Cài đặt điện thoại. Phù hợp với máy chỉ dùng để báo chuông.
+- **Ghim màn hình** (Hướng dẫn sử dụng, mục 8): khóa chặt hơn, phải nhập mã mở máy mới bỏ ghim được. Phù hợp khi máy còn dùng việc khác, chỉ ghim lúc đặt ở thiền đường hoặc văn phòng.
 
 Ghi chú:
 
 - Đang là màn hình chính thì **Ghim màn hình** tự tắt.
-- Máy khởi động lại thì app tự mở lên màn **Hôm nay**.
+- Máy khởi động lại thì app tự mở lên màn hình **"Hôm nay"**.
 
 ## 2. Vào Quản trị và mật khẩu
 
-**Vào Quản trị:** chạm 10 lần dòng **Phiên bản** ở cuối **Cài đặt**. App không báo đếm số lần chạm.
+**Cách mở Quản trị:** chạm 10 lần vào dòng **Phiên bản** ở cuối **Cài đặt**. App không báo đếm số lần chạm.
 
-Mật khẩu quản trị ngăn người khác vô tình đổi lịch chuông, dừng khóa thiền hoặc nhập đè dữ liệu.
+Mật khẩu quản trị ngăn người khác vô tình đổi lịch chuông, dừng khóa thiền hoặc nhập thay dữ liệu.
 
 ### Mật khẩu
 
 - **Đặt lần đầu:** lần đầu làm một việc cần mật khẩu, app hỏi đặt mật khẩu mới (ít nhất 4 ký tự, nhập 2 lần).
 - **Xem mật khẩu** (cả khi quên): trong Quản trị bấm hình con mắt ở ô mật khẩu.
-- **Đổi mật khẩu:** gõ mật khẩu mới vào ô, bấm **Lưu**. Không cần nhập mật khẩu cũ.
-- **Bật Mật khẩu:** bật (mặc định) thì các việc đang tích trong danh sách bên dưới phải nhập mật khẩu. Tắt thì không việc nào hỏi; dòng **Nhớ mật khẩu 10 phút** và danh sách chuyển xám, không bấm được.
-- **Nhớ mật khẩu 10 phút:** bật thì nhập đúng một lần, 10 phút sau mới hỏi lại. Tắt (mặc định) thì lần nào cũng hỏi.
+- **Đổi mật khẩu:** nhập mật khẩu mới vào ô, bấm **Lưu**. Không cần nhập mật khẩu cũ.
+- **Yêu cầu mật khẩu:** bật (mặc định) thì các việc đang được chọn trong danh sách bên dưới phải nhập mật khẩu. Tắt thì không việc nào hỏi; dòng **Nhớ mật khẩu 10 phút** và danh sách chuyển xám, không bấm được.
+- **Nhớ mật khẩu 10 phút:** bật thì nhập đúng một lần, 10 phút sau đó không hỏi lại. Tắt (mặc định) thì hỏi mật khẩu mỗi lần.
 
 *Ví dụ: cần sửa nhiều chuông liền một lúc thì bật Nhớ mật khẩu 10 phút, sửa xong tắt lại.*
 
@@ -131,76 +131,65 @@ File sao lưu không chứa mật khẩu. Nhập file sao lưu sang máy khác k
 
 ### Việc cần mật khẩu
 
-Bấm **Danh sách thao tác cần mật khẩu** để mở 13 việc, chia theo nhóm. Việc được tích thì phải nhập mật khẩu, bỏ tích thì làm luôn.
+Bấm **Danh sách thao tác cần mật khẩu** để mở 13 việc, chia theo nhóm. Việc được chọn thì phải nhập mật khẩu, bỏ chọn thì làm luôn.
 
-Mặc định đã tích:
+Mặc định đã chọn:
 
-- **Hôm nay:** Cập nhật ngày này vào lịch gốc.
-- **Lịch khóa thiền:** Xếp lịch, sửa lịch, bắt đầu khóa; Dừng khóa đang chạy; Xóa lịch khóa thiền; Đổi ngày đang ở của khóa.
+- **Màn hình "Hôm nay":** Cập nhật ngày này vào lịch gốc.
+- **Lịch khóa thiền:** Xếp lịch, sửa lịch, bắt đầu khóa; Dừng khóa đang chạy; Xóa lịch khóa thiền; Đổi ngày hiện tại của khóa.
 - **Chương trình chuông:** Đặt, đổi, bỏ Chế độ mặc định; Xóa chương trình.
 - **Nhạc chuông:** Xóa nhạc chuông.
 - **Cài đặt và dữ liệu:** Nhập file sao lưu (cả khôi phục và xóa bản tự sao lưu).
 
-Mặc định chưa tích: Sửa chuông của hôm nay; Tạm tắt chuông và bật lại; Thêm, sửa nhạc chuông; Âm lượng và loa phát.
+Mặc định chưa chọn: Sửa chuông trên màn hình "Hôm nay"; Tạm tắt chuông và bật lại; Thêm, sửa nhạc chuông; Âm lượng và loa phát.
 
 Bấm **Về mặc định** để trả danh sách về như trên.
 
 - Khóa việc sửa một chương trình (thêm, sửa, xóa chuông và ngày): mở chương trình, bật **Bảo vệ bằng mật khẩu**. Chương trình khóa thiền bật sẵn.
-- Sửa chuông ở màn **Hôm nay** đi theo ô **Sửa chuông của hôm nay**, không theo công tắc của chương trình.
+- Sửa chuông trên màn hình **"Hôm nay"** do mục **Sửa chuông trên màn hình "Hôm nay"** quyết định, không theo công tắc của chương trình.
+- **Kênh phát qua tai nghe** và **Đánh thức loa Bluetooth** (Cài đặt › Loa và tai nghe) không cần mật khẩu.
 
 ## 3. Các công tắc ở menu
 
-- **Hiện Tạm tắt chuông ở menu:** tắt (mặc định) thì menu ☰ không có mục **Tạm tắt chuông**. Đang tạm tắt mà tắt công tắc này thì chuông kêu lại ngay.
 - **Hiện Hướng dẫn sử dụng ở menu:** tắt (mặc định) thì **Hướng dẫn sử dụng** chỉ mở được từ **Cài đặt**.
 
-## 4. Kênh phát và loa Bluetooth
+## 4. Các bản tự sao lưu
 
-Dùng khi bật **Tắt loa ngoài** (Cài đặt › Loa và tai nghe).
-
-- **Kênh nhạc** (mặc định): loa điện thoại im khi có tai nghe hoặc loa Bluetooth.
-- **Kênh báo thức:** kêu được cả khi máy bật Không làm phiền, nhưng vài máy kêu cả loa điện thoại.
-
-Thử từng kênh bằng nút **Phát thử 1 tiếng chuông** rồi chọn. Loa điện thoại luôn dùng kênh báo thức.
-
-**Thời gian lặng đánh thức loa Bluetooth:** trước khi kêu qua loa Bluetooth, app phát một đoạn im lặng để loa thức dậy, nhờ vậy không mất tiếng đầu chuông. Mặc định 1 giây. Loa nào vẫn mất tiếng đầu thì chọn 2 giây.
-
-## 5. Các bản tự sao lưu
-
-Khi bật **Tự sao lưu mỗi ngày** (Cài đặt › Sao lưu và khôi phục), 0 giờ mỗi ngày app lưu một bản vào thư mục đã chọn, chỉ khi dữ liệu có thay đổi.
+Khi bật **Tự sao lưu mỗi ngày** (Cài đặt › Sao lưu và khôi phục), lúc 0:00 mỗi ngày app lưu một bản vào thư mục đã chọn, chỉ khi dữ liệu có thay đổi.
 
 - Không giới hạn số bản. Dòng **Các bản tự sao lưu trên máy này** trong Quản trị › Sao lưu ghi số bản, dung lượng và thư mục.
 - **Xóa bớt bản cũ:** bấm vào dòng đó, hoặc vào Cài đặt › Sao lưu và khôi phục › **Khôi phục bản tự sao lưu**, bấm thùng rác ở bản cần xóa.
 - **Khôi phục một bản:** Cài đặt › Sao lưu và khôi phục › **Khôi phục bản tự sao lưu**.
-- Trước mỗi lần cài bản sao lưu từ cloud (mục 6), máy tự lưu một bản. Cài nhầm thì khôi phục bản đó.
+- Trước mỗi lần cài bản sao lưu từ cloud (mục 5), máy tự lưu một bản. Nếu cài nhầm, khôi phục bản đó.
 
-## 6. Sao lưu trên cloud
+## 5. Sao lưu trên cloud
 
-Dùng khi soạn chương trình chuông trên một máy rồi cài sang các máy khác, ở đâu cũng được (cần mạng). Bản trên cloud là một bản sao lưu như **Xuất file sao lưu**, nhưng nhạc tự thêm đẩy lên riêng từng bài.
+Dùng khi soạn chương trình chuông trên một máy rồi cài sang các máy khác, ở đâu cũng được (cần mạng). Bản trên cloud là một bản sao lưu như **Xuất file sao lưu**, nhưng nhạc tự thêm được tải lên riêng từng bài.
 
-### Đẩy bản sao lưu lên cloud (máy đã soạn chương trình)
+### Tải bản sao lưu lên cloud (máy đã soạn chương trình)
 
-1. Vào **Quản trị › Sao lưu › Đẩy bản sao lưu lên cloud**.
-2. Soát số chương trình, chuông, lịch khóa thiền và bài nhạc tự thêm, bấm **Đẩy lên**.
-3. Bài nhạc tự thêm nào chưa có trên cloud được đẩy trước, có phần trăm; bấm **✕** để hủy. Mất mạng giữa chừng thì đẩy lại: bài đã lên không phải đẩy lại.
-4. Xong, app ghi **Đã đẩy lên cloud lúc …**. Dòng **Đẩy bản sao lưu lên cloud** ghi lần đẩy cuối của máy này.
+1. Vào **Quản trị › Sao lưu › Tải bản sao lưu lên cloud**.
+2. Kiểm tra số chương trình, chuông, lịch khóa thiền và bài nhạc tự thêm, bấm **Tải lên**.
+3. Bài nhạc tự thêm nào chưa có trên cloud được tải lên trước, có phần trăm; bấm **✕** để hủy. Mất mạng giữa chừng thì tải lên lại: bài đã lên không phải tải lại.
+4. Xong, app ghi **Đã tải lên cloud lúc …**. Dòng **Tải bản sao lưu lên cloud** ghi lần tải lên cuối của máy này.
 
-- Cloud giữ 7 bản mới nhất. Đẩy bản thứ 8 thì bản cũ nhất bị xóa.
-- Mỗi bài nhạc tự thêm tối đa 95 MB. Bài nặng hơn thì app báo, không đẩy gì; thay bằng file nhỏ hơn rồi đẩy lại.
-- Bản đẩy lên gồm: chương trình chuông, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và danh sách việc cần mật khẩu. Không gồm: mật khẩu quản trị, thư mục tự sao lưu, cài đặt riêng của máy (ngôn ngữ, cỡ chữ, sáng/tối, loa và kênh phát, âm lượng). Bài trong kho âm thanh chỉ ghi tên.
+- Cloud giữ 7 bản mới nhất. Tải lên bản thứ 8 thì bản cũ nhất bị xóa.
+- Mỗi bài nhạc tự thêm tối đa 95 MB. Bài có dung lượng lớn hơn thì app báo, không tải lên gì; thay bằng file nhỏ hơn rồi tải lên lại.
+- Bản tải lên gồm: chương trình chuông, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và danh sách việc cần mật khẩu. Không gồm: mật khẩu quản trị, thư mục tự sao lưu, cài đặt riêng của máy (ngôn ngữ, cỡ chữ, sáng/tối, loa và kênh phát, âm lượng). Bài trong kho âm thanh chỉ ghi tên.
 
-### Lấy bản sao lưu từ cloud về (máy cần cài)
+### Tải bản sao lưu từ cloud (máy cần cài)
 
 1. Nên bật **Tự sao lưu mỗi ngày** và chọn thư mục trước (Cài đặt › Sao lưu và khôi phục), để máy lưu được bản đang có trước khi cài.
-2. Vào **Quản trị › Sao lưu › Lấy bản sao lưu từ cloud về**. Mỗi bản ghi ngày giờ, tên máy đã đẩy, số chương trình, chuông, bài tự thêm.
+2. Vào **Quản trị › Sao lưu › Tải bản sao lưu từ cloud**. Mỗi bản ghi ngày giờ, tên máy đã tải lên, số chương trình, chuông, bài tự thêm.
 3. Bấm **Cài** ở bản cần dùng, rồi **Cài bản này**.
 4. App tự lưu bản đang có, cài bản đã chọn, rồi báo **Đã cài bản …**.
-5. Bài nhạc chưa có trên máy: đang dùng Wi-Fi thì app tự tải; dữ liệu di động thì app hỏi trước. Chưa tải xong thì màn Hôm nay ghi **Còn … bài nhạc chưa tải về máy**, bấm **Tải ngay**. Đến giờ mà bài chưa có, chuông đánh 1 tiếng chuông thay.
+5. Bài nhạc chưa có trên máy: đang dùng Wi-Fi thì app tự tải; dữ liệu di động thì app hỏi trước. Chưa tải xong thì màn hình "Hôm nay" ghi **Còn … bài nhạc chưa tải về máy**, bấm **Tải ngay**. Nếu đến giờ mà bài chưa tải xong, app phát 1 tiếng chuông thay thế.
 
 Cài đặt riêng của máy và mật khẩu quản trị giữ nguyên sau khi cài.
 
 ### Nếu gặp
 
 - **Cài nhầm bản:** Quản trị › **Các bản tự sao lưu trên máy này**, khôi phục bản lưu trước giờ cài.
-- **"Không nối được cloud"**, **"Không tải được danh sách"**: kiểm tra mạng rồi thử lại.
-- **"Khóa cloud của bản app này không đúng"**: cài bản app mới nhất (Cài đặt › Cập nhật ứng dụng) rồi đẩy lại.
+- **"Không kết nối được cloud"**, **"Không tải được danh sách"**: kiểm tra mạng rồi thử lại.
+- **"Mã truy cập cloud của bản app này không đúng"**: cài bản app mới nhất (Cài đặt › Cập nhật ứng dụng) rồi tải lên lại.
 - **"Máy chưa chọn thư mục tự sao lưu…"**: vẫn cài được nhưng không có bản để quay lại. Nên chọn thư mục trước.

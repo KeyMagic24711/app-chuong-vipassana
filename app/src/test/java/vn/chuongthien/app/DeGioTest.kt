@@ -111,8 +111,8 @@ class DeGioTest {
             "Phát 05:00–05:15, trùng với Chuông C (05:10) — chuông phát sau sẽ tự ngắt chuông trước.",
         ), Overlap.marks(listOf(c, b, long), dur, 0).getValue(1))
         assertEquals(listOf(
-            "Chuông này phát 05:00–05:15, trùng lịch với Chuông B (05:05). Khi hai chuông đè lên nhau, chuông phát sau sẽ tự ngắt chuông trước.",
-            "Chuông này phát 05:00–05:15, trùng lịch với Chuông C (05:10). Khi hai chuông đè lên nhau, chuông phát sau sẽ tự ngắt chuông trước.",
+            "Chuông này phát 05:00–05:15, trùng giờ với Chuông B (05:05). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước.",
+            "Chuông này phát 05:00–05:15, trùng giờ với Chuông C (05:10). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước.",
         ), Overlap.forDraft(long, listOf(b, c), dur, 0))
     }
 
@@ -127,11 +127,11 @@ class DeGioTest {
         // Hai dấu: Thiền sáng và Tụng kinh sáng; Ăn sáng không có.
         rule.onAllNodesWithTag("overlap-warn").assertCountEquals(2)
         // Thẻ Thiền sáng (05:00) đứng trước.
-        rule.onAllNodesWithContentDescription("Chuông đè giờ")[0].performClick()
+        rule.onAllNodesWithContentDescription("Chuông trùng giờ")[0].performClick()
         rule.onNodeWithText(markOther).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onAllNodesWithText("Đã hiểu").assertCountEquals(0)
-        rule.onAllNodesWithContentDescription("Chuông đè giờ")[1].performClick()
+        rule.onAllNodesWithContentDescription("Chuông trùng giờ")[1].performClick()
         rule.onNodeWithText(mark).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
     }
@@ -177,8 +177,8 @@ class DeGioTest {
         edit(chant, done)
         rule.onNodeWithText("Lưu").performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Vẫn lưu").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Chuông đè giờ").assertExists()
-        rule.onNodeWithText("Chuông này phát 04:55–05:10, trùng lịch với Thiền sáng (05:00). Khi hai chuông đè lên nhau, chuông phát sau sẽ tự ngắt chuông trước.").assertExists()
+        rule.onNodeWithText("Chuông trùng giờ").assertExists()
+        rule.onNodeWithText("Chuông này phát 04:55–05:10, trùng giờ với Thiền sáng (05:00). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước.").assertExists()
         // Sửa giờ: đóng hộp, ở lại màn sửa, chưa lưu.
         rule.onNodeWithText("Sửa giờ").performClick()
         rule.waitForIdle()
@@ -200,7 +200,7 @@ class DeGioTest {
         edit(sit, done)
         rule.onNodeWithText("Lưu").performScrollTo().performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Vẫn lưu").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Chuông này phát 04:55, trùng lịch với Tụng kinh (04:50–05:05). Khi hai chuông đè lên nhau, chuông phát sau sẽ tự ngắt chuông trước.").assertExists()
+        rule.onNodeWithText("Chuông này phát 04:55, trùng giờ với Tụng kinh (04:50–05:05). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước.").assertExists()
         rule.onNodeWithText("Vẫn lưu").performClick()
         waitFor { done[0] == 1 }
     }
@@ -213,6 +213,6 @@ class DeGioTest {
         edit(later, done)
         rule.onNodeWithText("Lưu").performScrollTo().performClick()
         waitFor { done[0] == 1 }
-        rule.onAllNodesWithText("Chuông đè giờ").assertCountEquals(0)
+        rule.onAllNodesWithText("Chuông trùng giờ").assertCountEquals(0)
     }
 }

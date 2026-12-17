@@ -120,7 +120,7 @@ class GioBatDauTest {
             parts = Ext(Ext.ONE, listOf(Part(listOf(listOf(901L)), timing = Part.END))).toJson()), forty)
         waitTime("bell-time", "13:20")
         rule.onNodeWithTag("bell-time-small").assert(hasText("14:00"))
-        rule.onNodeWithTag("shift-note").assert(hasText("Gõ giờ này để dời cả bộ chuông"))
+        rule.onNodeWithTag("shift-note").assert(hasText("Nhập giờ mới để dời tất cả các phần"))
         val big = rule.onNodeWithTag("bell-time")
         big.performClick()
         big.performTextInput("1300")
@@ -168,7 +168,7 @@ class GioBatDauTest {
             parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.START, sec = sec(17, 50)))).toJson()),
             nine, five)
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Sớm nhất: 17:52.", substring = true).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Phần 2 chồng giờ với phần trước", substring = true).assertExists()
+        rule.onNodeWithText("Phần 2 trùng giờ với phần trước", substring = true).assertExists()
     }
 
     private var ext by mutableStateOf<Ext?>(null)

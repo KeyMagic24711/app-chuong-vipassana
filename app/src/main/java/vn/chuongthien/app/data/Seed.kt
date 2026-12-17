@@ -2,7 +2,7 @@ package vn.chuongthien.app.data
 
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-/** Chương trình có sẵn "Khoá 10 ngày", lấy từ lịch Smart Alarm cũ (Lucas chốt 12/12/2026). */
+/** Chương trình có sẵn "Khóa 10 ngày", lấy từ lịch Smart Alarm cũ (Lucas chốt 12/12/2026). */
 object Seed {
     const val DEFAULT_ID = 1L
     /** Tên chương trình mặc định (anh đổi 16/12/2026; trước là [OLD_DEFAULT_NAME]). */
@@ -12,7 +12,10 @@ object Seed {
 
     private class B(val time: String, val name: String, val bells: Int)
 
-    const val K10_NAME = "Khoá 10 ngày"
+    const val K10_NAME = "Khóa 10 ngày"
+
+    /** Tên cũ (dấu kiểu cũ) của chương trình có sẵn ở máy cài trước bản 1.3-thu5; vẫn dịch theo ngôn ngữ. */
+    const val OLD_K10_NAME = "Khoá 10 ngày"
     private val K10_LABELS = listOf("Ngày đến", "", "", "", "Ngày Vipassana", "", "", "", "", "", "", "Ngày về")
     private val K10: List<List<B>> = listOf(
         listOf(B("05:00", "Dậy 5:00", 9), B("05:20", "Thiền chung 5:30", 9), B("07:00", "Ăn sáng 7:00", 3), B("11:30", "Ăn trưa 11:30", 3), B("17:30", "Ăn tối 17:30", 3), B("18:45", "Họp định hướng 19:00", 3), B("19:45", "Lên thiền đường 20:00", 3)),
@@ -32,9 +35,9 @@ object Seed {
     /** Chế độ mặc định khi mới cài app (Lucas chốt 13/12/2026): 7 chuông ngày không có khóa thiền. */
     const val NO_COURSE_NAME = DEFAULT_NAME
     private val NO_COURSE = listOf(
-        B("05:00", "Thức dậy 5.00", 9), B("05:20", "Thiền chung 5.30", 9), B("07:00", "Ăn sáng 7.00", 3),
-        B("11:30", "Ăn trưa 11.30", 3), B("13:20", "Thiền chung 13.30", 3), B("17:30", "Ăn tối 17.30", 3),
-        B("18:50", "Thiền chung 19.00", 3),
+        B("05:00", "Dậy 5:00", 9), B("05:20", "Thiền chung 5:30", 9), B("07:00", "Ăn sáng 7:00", 3),
+        B("11:30", "Ăn trưa 11:30", 3), B("13:20", "Thiền chung 13:30", 3), B("17:30", "Ăn tối 17:30", 3),
+        B("18:50", "Thiền chung 19:00", 3),
     )
 
     fun noCourseDay(db: SupportSQLiteDatabase, now: Long) {
@@ -59,7 +62,7 @@ object Seed {
         )
     }
 
-    /** Thêm "Khoá 10 ngày"; nhạc lấy theo bốn nhạc có sẵn (1, 3, 6, 9 tiếng chuông). */
+    /** Thêm "Khóa 10 ngày"; nhạc lấy theo bốn nhạc có sẵn (1, 3, 6, 9 tiếng chuông). */
     fun course10(db: SupportSQLiteDatabase, now: Long) {
         db.execSQL(
             "INSERT INTO program(name, isCourse, dayCount, dayLabels, createdAt) VALUES(?, 1, ?, ?, ?)",

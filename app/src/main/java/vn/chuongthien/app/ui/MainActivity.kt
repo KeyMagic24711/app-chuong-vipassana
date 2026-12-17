@@ -134,12 +134,8 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     var screen by rememberSaveable { mutableStateOf(Screen.TODAY) }
     val stack = remember { mutableStateListOf<Sub>().apply { if (firstRun) add(Sub.Check(firstRun = true)) } }
     LaunchedEffect(screen, stack.lastOrNull(), stack.size) { onNavigate() }
-    // Chỉ mở bảng Tạm tắt khi vừa chọn mục đó trong menu (như bản v0.1.16): không lưu qua lần dựng lại màn,
-    // và tự hạ cờ khi chuyển màn, để chạm Hôm nay hay tiêu đề ngày không bật lại bảng này.
-    var pauseOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(screen, stack.size) { if (screen != Screen.TODAY || stack.isNotEmpty()) pauseOpen = false }
     val ctx = LocalContext.current
-    LaunchedEffect(Unit) { Prefs.pauseShown.value = Prefs(ctx).showPause; Prefs.guideShown.value = Prefs(ctx).showGuide }
+    LaunchedEffect(Unit) { Prefs.guideShown.value = Prefs(ctx).showGuide }
     // Bản 1.3 (Q7): mỗi ngày kiểm một lần có bản mới không (không tự tải); dọn file cập nhật cũ.
     LaunchedEffect(Unit) {
         vn.chuongthien.app.data.Updater.checkDaily(ctx)
@@ -163,7 +159,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     val duplicate: (Long) -> Unit = { push(Sub.Edit(EditTarget(copyOf = it))) }
     val openGuide: (Int) -> Unit = { push(Sub.Guide(it)) }
     // Bước 10: app là màn hình chính, bấm Home thì về Hôm nay; màn đang sửa dở thì hỏi trước (mockup M11).
-    val homeAll: () -> Unit = { stack.clear(); screen = Screen.TODAY; pauseOpen = false; scope.launch { drawer.close() } }
+    val homeAll: () -> Unit = { stack.clear(); screen = Screen.TODAY; scope.launch { drawer.close() } }
     LaunchedEffect(homePress) {
         if (homePress > 0) HomeMode.guard.value?.invoke(homeAll) ?: homeAll()
     }
@@ -215,9 +211,8 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
         drawerContent = {
             AppDrawer(
                 screen = screen, themeMode = themeMode, onThemeChange = onThemeChange,
-                onPick = { s, pause ->
+                onPick = { s ->
                     screen = s
-                    pauseOpen = pause
                     scope.launch { drawer.close() }
                 },
                 onGuide = { scope.launch { drawer.close() }; push(Sub.Guide()) },
@@ -242,11 +237,10 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
             }
         }
     }
-    if (pauseOpen && Prefs.pauseShown.value) PauseSheet(onDismiss = { pauseOpen = false })
 }
 
 @Composable
-private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, onPick: (Screen, Boolean) -> Unit, onGuide: () -> Unit = {}) {
+private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Unit, onPick: (Screen) -> Unit, onGuide: () -> Unit = {}) {
     val ctx = LocalContext.current
     ModalDrawerSheet(drawerContainerColor = pal.surface, drawerShape = RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp)) {
         Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp)) {
@@ -254,12 +248,12 @@ private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Un
                 DharmaWheel(Modifier.size(30.dp), pal.gold)
                 Text("Vipassana Bell", Modifier.padding(start = 12.dp), color = pal.title, fontSize = 19.sp, fontWeight = FontWeight.Medium)
             }
-            DrawerItem(Ico.Bell, tr("Hôm nay", "Today"), screen == Screen.TODAY) { onPick(Screen.TODAY, false) }
-            if (Prefs.pauseShown.value) DrawerItem(Ico.Pause, tr("Tạm tắt chuông", "Pause bells"), false) { onPick(Screen.TODAY, true) }
-            DrawerItem(Ico.Cal, tr("Lịch khóa thiền", "Course schedule"), screen == Screen.SCHEDULE) { onPick(Screen.SCHEDULE, false) }
-            DrawerItem(Ico.ListI, tr("Chương trình chuông", "Bell programs"), screen == Screen.PROGRAMS) { onPick(Screen.PROGRAMS, false) }
+            // Bản 1.3-thu5 (mockup M7a): Tạm tắt chuông chuyển vào menu ⋮ của màn hình "Hôm nay", không còn ở menu này.
+            DrawerItem(Ico.Bell, tr("Hôm nay", "Today"), screen == Screen.TODAY) { onPick(Screen.TODAY) }
+            DrawerItem(Ico.Cal, tr("Lịch khóa thiền", "Course schedule"), screen == Screen.SCHEDULE) { onPick(Screen.SCHEDULE) }
+            DrawerItem(Ico.ListI, tr("Chương trình chuông", "Bell programs"), screen == Screen.PROGRAMS) { onPick(Screen.PROGRAMS) }
             HorizontalDivider(Modifier.padding(vertical = 8.dp, horizontal = 10.dp), color = pal.line)
-            DrawerItem(Ico.Gear, tr("Cài đặt", "Settings"), screen == Screen.SETTINGS) { onPick(Screen.SETTINGS, false) }
+            DrawerItem(Ico.Gear, tr("Cài đặt", "Settings"), screen == Screen.SETTINGS) { onPick(Screen.SETTINGS) }
             if (Prefs.guideShown.value) DrawerItem(Ico.Info, tr("Hướng dẫn sử dụng", "User guide"), false) { onGuide() }
             Spacer(Modifier.weight(1f))
             HorizontalDivider(color = pal.line)

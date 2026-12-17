@@ -46,11 +46,11 @@ class SoSanhTest {
         shot("sua-chuong-co-san") { EditBellScreen(EditTarget(bellId = id), n, {}) }
     }
     @Test fun scheduleRunning() { course(); runBlocking { Courses.add(ctx, 2, Courses.today() + 30, false); Courses.add(ctx, 2, Courses.today() + 60, false) }; shot("lich-khoa-dang-chay") { ScheduleScreen(n, n, {}) } }
-    @Test fun changeDay() { course(); shot("doi-ngay-dang-o", { rule.onNodeWithText("Đổi ngày đang ở").performScrollTo().performClick() }) { ScheduleScreen(n, n, {}) } }
+    @Test fun changeDay() { course(); shot("doi-ngay-dang-o", { rule.onNodeWithText("Đổi ngày hiện tại").performScrollTo().performClick() }) { ScheduleScreen(n, n, {}) } }
     @Test fun holdDay() = shot("giu-lau-ngay", { rule.onAllNodes(hasText("Ngày 1", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {
         ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {})
     }
-    @Test fun holdProgram() = shot("giu-lau-chuong-trinh", { rule.onAllNodes(hasText("Khoá 10 ngày", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {
+    @Test fun holdProgram() = shot("giu-lau-chuong-trinh", { rule.onAllNodes(hasText("Khóa 10 ngày", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {
         ProgramsScreen(n, {}, n)
     }
     @Test fun programOptions() = shot("tuy-chon-chuong-trinh", { rule.onNodeWithContentDescription("Tùy chọn chương trình").performClick() }) {
@@ -81,7 +81,7 @@ class SoSanhTest {
     @Test fun add() = shot("them-chuong") { EditBellScreen(EditTarget(programId = 1), n, {}) }
     private fun ring(groupSit: Boolean) = vn.chuongthien.app.alarm.RingService.RingState(
         title = "Thiền nhóm buổi sáng", at = System.currentTimeMillis(), output = "Loa Bluetooth: Loa hội trường", preview = true,
-        warning = "Mức âm lượng đang thấp, có thể nghe không rõ", plan = "Ngày 3 · Khoá 10 ngày", track = "Chuông chùa buổi sáng rất dài để thử xuống dòng cho chữ căn giữa",
+        warning = "Mức âm lượng đang thấp, có thể nghe không rõ", plan = "Ngày 3 · Khóa 10 ngày", track = "Chuông chùa buổi sáng rất dài để thử xuống dòng cho chữ căn giữa",
         autoOffAt = System.currentTimeMillis() + 95_000, audio = "Báo thức · 12/15", groupSit = groupSit,
     )
     @Test fun ringGroupSit() = shot("man-chuong-thien-chung") { RingContent(ring(true), {}, { 30_000 to 120_000 }) }

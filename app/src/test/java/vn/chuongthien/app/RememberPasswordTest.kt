@@ -93,8 +93,8 @@ class RememberPasswordTest {
     @Test fun adminSwitchUnderTurnOnPasswordAndGreyWhenPasswordOff() {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         rule.onNodeWithText("Nhớ mật khẩu 10 phút").performScrollTo().assertExists()
-        rule.onNodeWithText("Tắt: lần nào cũng hỏi mật khẩu").assertExists()
-        // Công tắc thứ 1 là Bật Mật khẩu, thứ 2 là Nhớ mật khẩu 10 phút.
+        rule.onNodeWithText("Tắt: hỏi mật khẩu mỗi lần").assertExists()
+        // Công tắc thứ 1 là Yêu cầu mật khẩu, thứ 2 là Nhớ mật khẩu 10 phút.
         switches[1].performScrollTo().assertIsOff().assertIsEnabled().performClick()
         rule.runOnIdle { assertTrue(Prefs(ctx).rememberPw) }
         switches[0].performScrollTo().performClick()
