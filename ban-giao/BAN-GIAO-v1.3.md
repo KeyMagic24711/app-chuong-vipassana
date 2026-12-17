@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 9 sửa lỗi rà soát đã đẩy (anh cho phép), đang chờ Kiểm thử; ỦY QUYỀN ĐÃ HẾT)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 9 sửa lỗi rà soát đã đẩy, Kiểm thử xanh cả 3 job; ỦY QUYỀN ĐÃ HẾT)
 
 **KHÔNG CÒN ỦY QUYỀN NÀO.** Mọi việc (đẩy mã, dựng bản thử, triển khai Worker, đổi giao diện) phải hỏi anh trước. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
@@ -10,7 +10,7 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - [x] Viết mã + test các mục 1, 2, 3, 4, 7, 8 và mức 3 (phần trăm tải, màn cài tự bật lại, nâng công cụ dựng, Bước 9 T1).
 - [x] Ghi lựa chọn mục 5, 6, sao lưu cloud không cần khóa vào `KE-HOACH-v1.3.md` (mục 4, "Quyết định sau rà soát").
 - [x] Anh cho phép đẩy (17/12). Đẩy `5dc5823`: Kiểm thử run 49969629366 **đỏ**: lỗi biên dịch `Backup.kt` (`return` trong hàm thân biểu thức); máy ảo đỏ theo vì cùng lỗi; Worker xanh.
-- [ ] Đẩy bản sửa lỗi biên dịch; chờ Kiểm thử xanh cả 3 job (lỗi hay gặp: chạy lại job lỗi).
+- [x] Đẩy bản sửa lỗi biên dịch `0475c1e`: Kiểm thử run 49970158119 **xanh cả 3 job** ngay lần đầu.
 - [ ] **Chờ anh cho phép** triển khai Worker mới (trần 2 GB, giới hạn mỗi giờ) lên Cloudflare, sau khi Kiểm thử xanh. Worker đang chạy vẫn là bản Lần 5.
 - [ ] Anh tự đặt secret `ADMIN_DEFAULT_PASSWORD` (AI đã gửi các bước; không hỏi mật khẩu qua chat).
 - [ ] **Chờ anh cho phép** dựng `v1.3-thu4` (phien_ban=1.3-thu4, ban_thu=true).
@@ -165,3 +165,4 @@ Anh quyết định 17/12 (sau bản rà soát toàn bộ mã). Mỗi lỗi sử
 - **Không sửa (anh chọn):** mục 5, mục 6 (a), sao lưu cloud tải được không cần khóa. Ghi ở `KE-HOACH-v1.3.md` mục 4.
 - Kiểm tra: chỉ chạy được test Worker trên máy (11/11 đạt). Mã Kotlin chưa biên dịch ở đây (không có Android SDK); Kiểm thử trên GitHub sẽ biên dịch và chạy test khi anh cho đẩy.
 - Kiểm thử lần đẩy đầu (run 49969629366, `5dc5823`): **đỏ** do lỗi biên dịch ở `Backup.deleteAuto`. Sửa trong lần đẩy tiếp theo; AI đã soát lại toàn bộ mã và test mới của Lần 9 trước khi đẩy.
+- Kiểm thử lần đẩy sửa (run 49970158119, `0475c1e`): **xanh cả 3 job** ngay lần đầu.
