@@ -90,6 +90,14 @@ Image: a list of 3 days.
 - Deleting a day deletes its bells, and the following days move up one number.
 - Adding or deleting days does not make today jump to another day.
 
+### Overlapping bells
+
+A bell's real playing time includes **Ends at** and the length of the sound. If a bell is still playing when another bell on the same day starts, the later bell cuts off the earlier one.
+
+- A bell that will be cut off has a red **⚠** next to its switch, on the program screen and on Today. Tap it for an explanation, for example: *This bell plays 04:55–05:10 and runs into the 05:00 Morning sitting bell. At 05:00 this bell will be cut off.*
+- When you tap **Save** on a bell that overlaps another, the app asks: **Change time** to go back and edit, **Save anyway** to keep it.
+- Bell history says which bell cut it off: *Cut off by the 05:00 Morning sitting bell at 05:00*.
+
 ### When the app does not allow it
 
 - **Use for courses cannot be turned on:** the program is the default mode. Remove the default mode first.

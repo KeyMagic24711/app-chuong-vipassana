@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -25,8 +26,11 @@ fun BellCard(
     onDelete: () -> Unit,
     onToggle: (Boolean) -> Unit,
     next: Boolean = false,
+    /** Chuông này đè giờ chuông khác (mục 7 bổ sung, mockup M6): lời giải thích; null là không đè. */
+    warn: String? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
+    var why by remember { mutableStateOf(false) }
     Box {
         SoftCard(highlight = next, onClick = onEdit, onLongClick = { menu = true }) {
             Row(Modifier.padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -49,9 +53,13 @@ fun BellCard(
                         size = 12,
                     )
                 }
+                if (warn != null) Box(Modifier.testTag("overlap-warn")) {
+                    IconBtn(Ico.Warn, tr("Chuông đè giờ", "Overlapping bell"), { why = true }, tint = pal.danger, size = 20.dp)
+                }
                 AppSwitch(b.enabled, onToggle)
             }
         }
+        if (why && warn != null) OverlapDialog(listOf(warn), onDismiss = { why = false })
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = pal.surface) {
             DropdownMenuItem(text = { Text(tr("Sửa", "Edit")) }, onClick = { menu = false; onEdit() })
             DropdownMenuItem(text = { Text(tr("Nhân bản", "Duplicate")) }, onClick = { menu = false; onDuplicate() })
@@ -69,4 +77,21 @@ fun DeleteBellDialog(b: Bell, onDismiss: () -> Unit, where: String? = null, seco
         onDismiss = onDismiss, dismiss = tr("Quay lại", "Back"),
         confirm = tr("Xóa chuông", "Delete bell"), danger = true, onConfirm = onConfirm,
     ) { Muted(where ?: tr("Chuông này sẽ không kêu nữa.", "This bell will no longer ring.")) }
+}
+
+/**
+ * Hộp giải thích chuông đè giờ (mockup M6b, M6c). Không có [onSave]: chỉ nút Đã hiểu. Có [onSave] (bấm Lưu ở màn sửa chuông):
+ * hai nút "Sửa giờ" (ở lại màn sửa) và "Vẫn lưu" (không cấm lưu).
+ */
+@Composable
+fun OverlapDialog(lines: List<String>, onDismiss: () -> Unit, onSave: (() -> Unit)? = null) {
+    AppDialog(
+        title = tr("Chuông đè giờ", "Overlapping bell"), onDismiss = onDismiss,
+        confirm = if (onSave == null) tr("Đã hiểu", "OK") else tr("Vẫn lưu", "Save anyway"),
+        onConfirm = onSave ?: onDismiss,
+        dismiss = if (onSave == null) null else tr("Sửa giờ", "Change time"),
+    ) {
+        lines.forEach { Text(it, color = pal.ink, fontSize = 14.5.sp) }
+        if (onSave != null) Muted(tr("Chuông sau cắt chuông trước. Vẫn lưu được.", "The later bell cuts off the earlier one. You can still save."), size = 13)
+    }
 }

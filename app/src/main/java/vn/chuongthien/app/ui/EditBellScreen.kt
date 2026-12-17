@@ -57,6 +57,7 @@ import vn.chuongthien.app.data.Part
 import vn.chuongthien.app.data.Ringtone
 import vn.chuongthien.app.data.Library
 import vn.chuongthien.app.data.Timeline
+import vn.chuongthien.app.data.Overlap
 import java.time.LocalDate
 
 /**
@@ -326,13 +327,23 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
 
     // Bấm Lưu: rời ô giờ trước để giờ đang gõ dở được nhận, rồi mới lưu ở lượt sau.
     var pendingSave by remember { mutableStateOf(false) }
+    // Mục 7 bổ sung (mockup M6c): giờ phát thật đè lên chuông khác cùng ngày thì hỏi "Sửa giờ" / "Vẫn lưu"; không cấm lưu.
+    var overlapAsk by remember { mutableStateOf<List<String>?>(null) }
+    var overlapOk by remember { mutableStateOf(false) }
     LaunchedEffect(pendingSave, hour, minute) {
         if (pendingSave) {
             pendingSave = false
             val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
-            val then = afterSave ?: onDone
-            afterSave = null
-            saver.launch(original, draft.copy(ringtoneId = first ?: ringtoneId), date, then)
+            val toSave = draft.copy(ringtoneId = first ?: ringtoneId)
+            val lines = if (overlapOk) emptyList() else Overlap.forDraft(toSave, sameDay, durOf, today, conservative = date == null)
+            if (lines.isNotEmpty()) {
+                overlapAsk = lines
+            } else {
+                overlapOk = false
+                val then = afterSave ?: onDone
+                afterSave = null
+                saver.launch(original, toSave, date, then)
+            }
         }
     }
 
@@ -464,6 +475,9 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         )
     }
 
+    overlapAsk?.let { lines ->
+        OverlapDialog(lines, onDismiss = { overlapAsk = null; afterSave = null }, onSave = { overlapAsk = null; overlapOk = true; pendingSave = true })
+    }
     if (askLeave) AppDialog(tr("Chưa lưu thay đổi", "Unsaved changes"), { askLeave = false },
         confirm = tr("Lưu", "Save"), confirmEnabled = canSave, dismiss = tr("Hủy", "Discard"),
         onDismissButton = { askLeave = false; onDone() },

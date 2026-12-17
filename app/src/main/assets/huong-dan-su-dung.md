@@ -90,6 +90,14 @@ Mở chương trình, rồi:
 - Xóa một ngày thì chuông của ngày đó mất theo, các ngày sau lùi lên một số.
 - Thêm hoặc xóa ngày không làm hôm nay nhảy sang ngày khác.
 
+### Chuông đè giờ
+
+Giờ phát thật của chuông tính cả **Kết thúc lúc** và độ dài bài. Chuông đang phát mà tới giờ chuông khác cùng ngày thì chuông sau cắt chuông trước.
+
+- Chuông sẽ bị cắt có dấu **⚠** đỏ cạnh công tắc, ở màn chương trình và màn Hôm nay. Bấm dấu để xem lời giải thích, ví dụ: *Chuông này phát 04:55–05:10, đè lên chuông 05:00 Thiền sáng. Đến 05:00 chuông này sẽ bị cắt.*
+- Bấm **Lưu** một chuông đè giờ chuông khác thì app hỏi: **Sửa giờ** để quay lại sửa, **Vẫn lưu** để lưu như vậy.
+- Lịch sử chuông ghi rõ chuông bị cắt: *Bị chuông 05:00 Thiền sáng cắt lúc 05:00*.
+
 ### Khi app không cho làm
 
 - **Không bật được Dùng cho khóa thiền:** chương trình đang là Chế độ mặc định. Bỏ Chế độ mặc định trước.
