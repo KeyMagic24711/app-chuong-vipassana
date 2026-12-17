@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, Lần 7)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, bản thử v1.3-thu2 đã ra; ỦY QUYỀN ĐÃ HẾT)
 
 **ỦY QUYỀN ĐANG CÓ HIỆU LỰC (anh nói 17/12/2026):** "Ủy quyền toàn quyền tự quyết mọi việc để ra được file APK 1.3 thu 2" và "Ủy quyền toàn bộ những công việc ưu tiên đó… phương án lên GitHub để hết token giữa chừng thì có AI khác làm tiếp được. Ghi nhớ ủy quyền này."
 - Nghĩa là: AI (kể cả AI khác tiếp quản) tự quyết, tự vẽ mockup (ghi lại để anh soát trên bản thử), tự đẩy mã, tự triển khai Worker trên Cloudflare, tự dựng bản thử, **cho đến khi có release `v1.3-thu2` kèm APK** và gửi APK cho anh.
@@ -16,7 +16,7 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - [x] **Lần 5 (Bước 5)** (Worker đã chạy thật, Kiểm thử gọi được bằng cả 2 khóa): mã Worker trong `cloudflare/worker/` + test (Node, R2 giả) + job chạy test Worker trong Kiểm thử. Sau khi xanh: triển khai Worker `vipassana-bell-api` bằng connector Cloudflare, gắn R2 `vipassana-bell-data`, tên miền riêng `api.nguyenanhviet.ap.vn` (tài khoản chưa có workers.dev; zone `nguyenanhviet.ap.vn` đang active). Mã băm khóa để ở biến thường của Worker (không phải bí mật).
 - [x] **Lần 6 (Bước 6)** (đã đẩy, xem mục Lần 6): app: sao lưu trên cloud trong Quản trị theo Q5, Q11, M4; workflow đưa `DEFAULT_PROGRAM_UPLOAD_KEY` vào BuildConfig; bước Kiểm thử gọi thử Worker thật bằng khóa (chỉ đường kiểm khóa, không ghi gì).
 - [x] **Lần 7 (Bước 7)** (đã đẩy, xem mục Lần 7): tự cập nhật theo Q7, Q8, M5; `build.yml` đưa APK + `latest.json` lên R2 qua Worker (bản thử vào `apk/test/`).
-- [ ] **Dựng `v1.3-thu2`** (phien_ban=1.3-thu2, ban_thu=true), tải APK về kiểm (versionCode tăng, cùng chứng chỉ ký với 1.2), gửi anh. Ghi mục "Bản thử v1.3-thu2". **Quyền hết.**
+- [x] **Dựng `v1.3-thu2`** (phien_ban=1.3-thu2, ban_thu=true), tải APK về kiểm (versionCode tăng, cùng chứng chỉ ký với 1.2), gửi anh. Ghi mục "Bản thử v1.3-thu2". **Quyền hết.**
 
 **Nếu AI khác tiếp quản giữa chừng:** đọc câu lệnh `ban-giao/LENH-TIEP-TUC.md`; tìm ô [ ] đầu tiên ở danh sách trên; đối chiếu `git log` nhánh `ban-1.3` và run Kiểm thử mới nhất (tin mã và CI hơn ghi chép). Việc triển khai Worker cần connector Cloudflare của anh; nếu AI mới không có connector, nhờ anh kết nối lại (Claude › Connectors › Cloudflare), không hỏi khóa Cloudflare qua chat.
 
@@ -86,3 +86,13 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 an
 - Workflow Dựng APK: bước "Đưa APK lên kênh cập nhật": tạo `latest.json` (versionCode = 100 + số lần dựng, versionName, file, sha256, size, notes = ghi chú) bằng jq, `PUT` APK rồi `latest.json` qua Worker bằng `APK_UPLOAD_KEY`, rồi đọc lại qua 2 link công khai. Bản thử vào `apk/test/`, bản chính thức vào `apk/`. Chưa có secret thì chỉ cảnh báo.
 - Q10: máy đang chạy 1.2 hoặc thu1 chưa có tính năng này, phải cài tay thu2; từ thu2 trở đi app tự báo.
 - Test mới `UpdaterTest` (kênh, đọc latest.json, chỉ báo bản mới hơn, mất mạng báo lỗi, tải đúng/sai mã băm, dòng Cài đặt và màn cập nhật).
+- Kiểm thử Lần 7 (run 49944028835): **xanh cả 3 job** ngay lần đầu.
+
+## Bản thử v1.3-thu2, 17/12/2026
+
+- Dựng APK run 49945306626 (từ `7f44306`, ban_thu=true): thành công. Release `v1.3-thu2` là pre-release; Latest vẫn là `v1.2`. File `VipassanaBell-1.3-thu2.apk` (11,3 MB).
+- Bước "Đưa APK lên kênh cập nhật": APK và `latest.json` (versionCode 134) lên `apk/test/` qua Worker; đọc lại qua `audio.nguyenanhviet.ap.vn` và r2.dev đều ra versionCode 134.
+- Đã kiểm file: versionName 1.3-thu2, versionCode 134 (thu1 là 133), cùng chứng chỉ ký với 1.2 (cài đè được), SHA-256 `4332fc97…bf0c` khớp `latest.json`; quyền mới REQUEST_INSTALL_PACKAGES, có FileProvider. Khóa sao lưu cloud đã đóng vào bản này ("Khóa sao lưu cloud: có").
+- Cảnh báo "Chưa có secret ADMIN_DEFAULT_PASSWORD" có từ trước (thu1 cũng vậy): app hỏi đặt mật khẩu quản trị lần đầu.
+- **Ủy quyền 17/12 đã hết** (anh: "Đến khi xong thu 2 sẽ hết các ủy quyền"). Mọi việc tiếp theo phải hỏi anh. Ghi chú này chỉ commit trên máy, đẩy cùng lần mã sau.
+- Việc tiếp theo (chờ anh): anh cài tay thu2 và soát; nếu anh đồng ý thì dựng `v1.3-thu3` để thử tự cập nhật thu2 → thu3 (Bước 7); Bước 8 (lời hướng dẫn và ảnh cho kho âm thanh, sao lưu cloud, cập nhật: phải gửi anh duyệt lời trước), Bước 9 (T1), Bước 10 (phát hành 1.3).
