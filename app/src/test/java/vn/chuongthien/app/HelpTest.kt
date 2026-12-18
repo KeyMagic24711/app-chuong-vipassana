@@ -38,9 +38,10 @@ class HelpTest {
         rule.onNodeWithText(key).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onAllNodesWithText(key).assertCountEquals(0)
-        // Mở danh sách: chỉ nhóm Chương trình chuông và 7 thao tác có điều khó thấy mới có nút ?
+        // Mở danh sách: chỉ nhóm Chương trình chuông và 8 thao tác có điều khó thấy mới có nút ?
+        // (rà soát thu5, C6: thêm nút ? cho Thêm, sửa nhạc chuông, ghi rõ tải từ kho âm thanh không cần mật khẩu).
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
-        assertEquals(7 + 1 + 7, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
+        assertEquals(7 + 1 + 8, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
         // Không còn phần Quên mật khẩu
         rule.onAllNodesWithText("Quên mật khẩu", substring = true).assertCountEquals(0)
     }

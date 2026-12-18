@@ -49,17 +49,19 @@ fun UpdateScreen(onBack: () -> Unit) {
     }
     // Rà soát thu5, C3: lúc Android cài bản mới, app tắt vài giây; sắp có chuông (trong 10 phút) thì hỏi lại trước khi cài.
     var soon by remember { mutableStateOf<Pair<java.io.File, Scheduler.Next>?>(null) }
+    // Chưa được phép cài thì hiện hộp xin quyền ngay (chưa cài gì); đã được phép thì mới xem chuông kế tiếp rồi mở màn cài.
     val install = { f: java.io.File ->
-        scope.launch {
+        if (!Updater.canInstall(ctx)) askPermission = true
+        else scope.launch {
             val n = Scheduler.computeNext(ctx)
             if (n != null && bellSoon(n, System.currentTimeMillis())) soon = f to n else openInstaller(f)
         }
         Unit
     }
-    // Quay lại từ chỗ bật "Cho phép từ nguồn này": file đã tải thì mở màn cài luôn.
+    // Quay lại từ chỗ bật "Cho phép từ nguồn này": file đã tải thì cài luôn (vẫn hỏi lại nếu sắp có chuông).
     LaunchedEffect(resume) {
         val s = Updater.state.value
-        if (askPermission && s is Updater.State.Ready && Updater.canInstall(ctx)) { askPermission = false; openInstaller(s.file) }
+        if (askPermission && s is Updater.State.Ready && Updater.canInstall(ctx)) { askPermission = false; install(s.file) }
     }
 
     PageScaffold(tr("Cập nhật ứng dụng", "App updates"), onBack, guide = 10, help = tr(
