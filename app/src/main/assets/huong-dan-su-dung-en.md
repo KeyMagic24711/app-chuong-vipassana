@@ -19,11 +19,11 @@ Image: the First setup screen.
 
 ## 2. The "Today" screen
 
-The main screen. It shows the bells for the day: the course bells if a course is running, otherwise the bells of the default mode. The next bell has a highlighted border and a **Next** line.
+The main screen. It shows the bells for the day: the course bells if a course is running, otherwise the bells of the default mode. The next bell has a highlighted border and a **Next** line. When the day's bells are over, the **Next** line shows the first bell of tomorrow.
 
 > **Changes on the "Today" screen apply to the current day only. From tomorrow the bells follow the original program again.**
 
-- **Change a bell's time, name or sound:** tap the bell.
+- **Change a bell's time, name or sound:** tap the bell. With the name left empty the app names the bell by its time (Bell 05:30), and the name follows when the time changes. Tapping Back before saving asks **Stay**, **Don't save** or **Save**.
   *Example: the evening sitting moves from 18:50 to 19:15 for the day. Tap the 18:50 bell, enter 1915, tap Save. Tomorrow the bell still rings at 18:50.*
 - **Turn a bell off or on:** use the switch on the bell.
 - **Copy or delete:** long-press the bell, choose **Copy** or **Delete**.
@@ -31,8 +31,9 @@ The main screen. It shows the bells for the day: the course bells if a course is
 - **Keep the changes for the following days:** ⋮ › **Save this day to the original program**.
 - **Undo the changes for the day:** ⋮ › **Restore this day from the original program**.
 - **Learn how changing bells works:** ⋮ › **ⓘ About changing bells for the day**.
-- **See the previous or next day** (multi-day programs): tap the arrows on each side of the title, tap **Back to the current day** to return. The bells still ring for the current day.
+- **See the previous or next day** (multi-day programs): tap the arrows on each side of the title, tap **Back to the current day** to return. The bells still ring for the current day. Changing bells while viewing another day: in the default mode this changes the original program; in a running course it changes the running course only.
 - **Pause the bells:** ⋮ › **Pause bells**, choose 1 hour, **Until the end of the day**, or **Pick a time…** and enter the time. When the time is over, the bells turn back on by themselves.
+- **Resume the bells earlier:** tap **Resume** on the **Bells paused until …** line, or ⋮ › **Resume bells**, or the **Resume bells** button on the notification.
 - **Run a course starting on the current day:** tap **Start a course** (section 4).
 
 Image: the Today screen with the next bell.
@@ -69,7 +70,7 @@ One-day program: tap **+ Add bell** to add more bells to that day. The program b
 
 *Example for a holiday schedule: copy Between courses, name the copy Holiday, change the times in the copy. On the holiday set Holiday as the default mode; afterwards set Between courses back.*
 
-> **Note:** deleting a program deletes all its days and bells. They can only be recovered from a backup file (section 7).
+> **Note:** deleting a program deletes all its days and bells. If it was a mistake, tap **Undo** right after deleting; later they can only be recovered from a backup file (section 7).
 
 ### Multi-day programs
 
@@ -88,7 +89,7 @@ Open the program, then:
 
 Image: a list of 3 days.
 
-- Deleting a day deletes its bells, and the following days are renumbered.
+- Deleting a day deletes its bells, and the following days are renumbered. If it was a mistake, tap **Undo** right away.
 - Adding or deleting days does not make the current day jump to another day.
 
 ### Overlapping bells
@@ -102,7 +103,7 @@ A bell's real playing time includes **Ends at** and the length of the sound. If 
 ### When the app does not allow it
 
 - **Use for courses cannot be turned on:** the program is the default mode. Remove the default mode first.
-- **The program cannot be edited or deleted:** it is scheduled in the Course schedule. Remove that course from the schedule first.
+- **The program cannot be deleted or stop being used for courses:** it is in the Course schedule. Remove that course from the schedule first.
 - **The bell cannot be saved:** same minute as another bell on the same day.
 - **No course, yet no bell rings:** no program is set as the default mode.
 
@@ -130,7 +131,8 @@ If the app is installed after the course has started (for example on Day 3): tap
 ### While a course is running
 
 - **Change current day:** the app runs the wrong day, for example the course is on Day 5 but the bells follow Day 4. Tap it and choose the right day.
-- **Stop course:** ends the course early. The app goes back to the default mode from the next bell.
+- **Stop course:** ends the course early. The app goes back to the default mode from the next bell. Tapped by mistake: tap **Undo** right away.
+- **Change the bells of the running course:** edit them on the "Today" screen (tap the arrows to go to later days). The running course uses its own copy: changes in **Bell programs** apply to later courses only. To bring them into the running course, tap **Apply to the running course** at the top of the program screen (copies the days from tomorrow on).
 
 ### Notes
 
@@ -218,7 +220,7 @@ Notes:
 
 A backup file contains the bell programs, course schedule, added sounds and settings. It does not contain the password or the phone's permissions. Sounds from the online library are listed by name only, not copied into the file: after a restore, download the missing ones again (the "Today" screen has a **Download now** button).
 
-> **Note:** importing a file or restoring replaces all the data on the phone.
+> **Note:** importing a file or restoring replaces all the data on the phone. Before that, the app keeps a copy of the current data in **Restore an auto backup** (marked **Before a restore**); if it was a mistake, restore that copy.
 
 Go to **Settings › Backup and restore**:
 
@@ -286,7 +288,7 @@ The app checks for a new version once a day. It never downloads by itself: when 
 
 1. Tap **App updates**. The screen shows the current version, the new version, its size and notes.
 2. Tap **Download and install**. While downloading it shows a percentage; tap **✕** to cancel.
-3. When the download finishes, Android opens its installer: tap **Update** (or **Install**).
+3. When the download finishes, Android opens its installer: tap **Update** (or **Install**). If a bell is coming up (within 10 minutes) the app asks first, because the app stops for a few seconds while installing: better install after the bell.
 
 Your data in the app (programs, bells, schedule, sounds, settings) stays when you update.
 

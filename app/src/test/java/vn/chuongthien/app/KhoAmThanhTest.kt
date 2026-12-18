@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import vn.chuongthien.app.alarm.RingService
+import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Library
@@ -194,5 +195,25 @@ class KhoAmThanhTest {
         rule.waitUntil(15_000) { runBlocking { AppDb.get(ctx).ringtones().byKey(key) != null } }
         rule.waitUntil(10_000) { rule.onAllNodesWithText("đã tải 1/2", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("Tải về").assertCountEquals(1)
+    }
+
+    /** Anh chốt 18/12/2026 (rà soát thu5, C6): tải bài từ kho không hỏi mật khẩu, kể cả khi mọi thao tác đều cần mật khẩu. */
+    @Test fun downloadNeedsNoPassword() {
+        Prefs(ctx).askPassword = true
+        Prefs(ctx).locked = Act.entries.toSet()
+        try {
+            rule.setContent { ChuongTheme(1) { RingtonesScreen {} } }
+            rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Mở Dohas").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithContentDescription("Mở Dohas").performClick()
+            rule.waitForIdle()
+            rule.onAllNodesWithText("Tải về")[0].performClick()
+            rule.waitForIdle()
+            rule.onAllNodesWithText("mật khẩu", substring = true).assertCountEquals(0)
+            if (rule.onAllNodesWithText("Vẫn tải").fetchSemanticsNodes().isNotEmpty()) rule.onNodeWithText("Vẫn tải").performClick()
+            rule.waitUntil(15_000) { runBlocking { AppDb.get(ctx).ringtones().byKey(key) != null } }
+        } finally {
+            Prefs(ctx).askPassword = false
+            Prefs(ctx).locked = Act.DEFAULTS
+        }
     }
 }

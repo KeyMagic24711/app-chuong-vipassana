@@ -285,7 +285,8 @@ object Scheduler {
             val target = Output.pick(ctx, p.externalOnly)
             val out = when {
                 target.external -> tr("Sẽ phát qua ${target.label}", "Will play through ${target.label}")
-                p.externalOnly -> tr("Chưa kết nối được loa Bluetooth. Chuông sẽ kêu ở loa điện thoại.", "Bluetooth speaker not connected. The bell will ring on the phone speaker.")
+                // Rà soát thu5, B7: có thể là tai nghe dây chứ không chỉ loa Bluetooth.
+                p.externalOnly -> tr("Chưa có tai nghe hay loa Bluetooth. Chuông sẽ kêu ở loa điện thoại.", "No headphones or Bluetooth speaker. The bell will ring on the phone speaker.")
                 else -> tr("Sẽ phát ở loa điện thoại", "Will play on the phone speaker")
             }
             val pause = Prefs(ctx).pauseUntil.takeIf { it > System.currentTimeMillis() }
@@ -296,7 +297,7 @@ object Scheduler {
             ctx, 102, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val n: Notification = NotificationCompat.Builder(ctx, App.CH_STATUS)
+        val b = NotificationCompat.Builder(ctx, App.CH_STATUS)
             .setSmallIcon(R.drawable.ic_bell)
             .setContentTitle(title)
             .setContentText(text)
@@ -306,7 +307,17 @@ object Scheduler {
             .setShowWhen(false)
             .setContentIntent(open)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
+        // Đang tạm tắt: nút "Bật lại chuông" mở màn Hôm nay để hỏi lại (mockup M8b; mật khẩu hỏi trong app như nút Bật lại).
+        if (Prefs(ctx).pauseUntil > System.currentTimeMillis()) {
+            val resume = PendingIntent.getActivity(
+                ctx, 103,
+                Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    .putExtra(Maint.EXTRA_SCREEN, Maint.SCREEN_RESUME),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            b.addAction(0, tr("Bật lại chuông", "Resume bells"), resume)
+        }
+        val n: Notification = b.build()
         nm.notify(App.NOTIF_STATUS, n)
     }
 }

@@ -14,6 +14,8 @@ import vn.chuongthien.app.data.Library
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Updater
 import vn.chuongthien.app.tr
+import vn.chuongthien.app.Lang
+import vn.chuongthien.app.alarm.Scheduler
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -41,14 +43,23 @@ fun UpdateScreen(onBack: () -> Unit) {
     var note by remember { mutableStateOf<String?>(null) }
     var checkedAt by remember { mutableLongStateOf(Prefs(ctx).updateCheckedAt) }
     var askPermission by remember { mutableStateOf(false) }
-    val install = { f: java.io.File ->
+    val openInstaller = { f: java.io.File ->
         if (!Updater.canInstall(ctx)) askPermission = true
         else runCatching { ctx.startActivity(Updater.installIntent(ctx, f)) }.onFailure { note = tr("Không mở được màn cài.", "Could not open the installer.") }
+    }
+    // Rà soát thu5, C3: lúc Android cài bản mới, app tắt vài giây; sắp có chuông (trong 10 phút) thì hỏi lại trước khi cài.
+    var soon by remember { mutableStateOf<Pair<java.io.File, Scheduler.Next>?>(null) }
+    val install = { f: java.io.File ->
+        scope.launch {
+            val n = Scheduler.computeNext(ctx)
+            if (n != null && bellSoon(n, System.currentTimeMillis())) soon = f to n else openInstaller(f)
+        }
+        Unit
     }
     // Quay lại từ chỗ bật "Cho phép từ nguồn này": file đã tải thì mở màn cài luôn.
     LaunchedEffect(resume) {
         val s = Updater.state.value
-        if (askPermission && s is Updater.State.Ready && Updater.canInstall(ctx)) { askPermission = false; install(s.file) }
+        if (askPermission && s is Updater.State.Ready && Updater.canInstall(ctx)) { askPermission = false; openInstaller(s.file) }
     }
 
     PageScaffold(tr("Cập nhật ứng dụng", "App updates"), onBack, guide = 10, help = tr(
@@ -104,9 +115,24 @@ fun UpdateScreen(onBack: () -> Unit) {
     // Tải xong: mở màn cài (hoặc xin quyền cài lần đầu), chỉ một lần. Mở lại màn này sau đó thì bấm nút Cài bản … (rà soát 17/12/2026).
     LaunchedEffect(st) { (st as? Updater.State.Ready)?.takeIf { it.autoOpen }?.let { Updater.autoOpened(); install(it.file) } }
 
+    soon?.let { (f, n) ->
+        val mins = ((n.at - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
+        AppDialog(tr("Sắp có chuông", "A bell is coming up"), { soon = null }, confirm = tr("Vẫn cài", "Install anyway"), dismiss = tr("Để sau", "Later"),
+            onConfirm = { soon = null; openInstaller(f) }) {
+            Muted(tr("Chuông %s %s kêu sau %s. Lúc cài bản mới, app tắt vài giây nên có thể lỡ chuông. Nên cài sau khi chuông kêu xong.",
+                "The %s %s bell rings in %s. While the update installs, the app stops for a few seconds and may miss the bell. Better install after the bell.")
+                .format(Scheduler.hhmm(n.at), n.bell?.name ?: Scheduler.TEST_NAME, Lang.duration(mins)))
+        }
+    }
     if (askPermission) AppDialog(tr("Cho phép cài bản cập nhật", "Allow installing updates"), { askPermission = false }, confirm = tr("Mở cài đặt", "Open settings"),
         dismiss = tr("Để sau", "Later"), onConfirm = { runCatching { ctx.startActivity(Updater.permissionIntent(ctx)) } }) {
         Muted(tr("Android cần được cho phép để Vipassana Bell cài bản cập nhật. Bấm Mở cài đặt, bật \"Cho phép từ nguồn này\", rồi quay lại app. Nếu Play Protect hỏi, chọn \"Vẫn cài\". Dữ liệu trong app giữ nguyên.",
             "Android needs your permission for Vipassana Bell to install updates. Tap Open settings, turn on \"Allow from this source\", then come back. If Play Protect asks, choose \"Install anyway\". Your data stays."))
     }
 }
+
+/** Có chuông trong khoảng này thì hỏi lại trước khi cài bản cập nhật (rà soát thu5, C3). */
+const val UPDATE_WARN_MS = 10 * 60_000L
+
+/** Chuông [n] có kêu trong [UPDATE_WARN_MS] tới không. */
+fun bellSoon(n: Scheduler.Next?, now: Long): Boolean = n != null && n.at - now in 0..UPDATE_WARN_MS

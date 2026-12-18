@@ -6,6 +6,13 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import vn.chuongthien.app.alarm.Maint
 import vn.chuongthien.app.alarm.Scheduler
 
@@ -20,6 +27,29 @@ class App : Application() {
             try { Maint.run(app) } catch (_: Exception) {}
             Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
         }
+        watchDevices(this)
+    }
+
+    /**
+     * Cắm, rút tai nghe hoặc nối, ngắt Bluetooth: viết lại dòng "Sẽ phát qua …" của thông báo chuông kế tiếp
+     * (rà soát thu5, B7; trước đây dòng này chỉ tính lúc hẹn chuông nên có thể ghi sai thiết bị).
+     * Chỉ chạy khi app còn trong bộ nhớ; mở app hay hẹn lại chuông cũng viết lại dòng này.
+     */
+    private fun watchDevices(app: Context) {
+        var job: Job? = null
+        try {
+            app.getSystemService(AudioManager::class.java).registerAudioDeviceCallback(object : AudioDeviceCallback() {
+                private fun changed() {
+                    job?.cancel()
+                    job = Scheduler.scope.launch {
+                        delay(1500)
+                        Scheduler.postStatus(app, Scheduler.computeNext(app))
+                    }
+                }
+                override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = changed()
+                override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = changed()
+            }, Handler(Looper.getMainLooper()))
+        } catch (_: Exception) {}
     }
 
     companion object {

@@ -414,7 +414,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
             gate.require(Act.BACKUP_RESTORE, tr("Nhập file sao lưu cần mật khẩu.", "Importing a backup needs the password.")) {
                 scope.launch {
                     msg = try {
-                        withContext(Dispatchers.IO) { Backup.importFrom(ctx, uri) }
+                        withContext(Dispatchers.IO) { Backup.restore(ctx, uri) }
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                         tr("Đã nhập file sao lưu.", "Backup imported.")
                     } catch (e: Exception) { tr("Không nhập được: ", "Import failed: ") + (e.message ?: "") }
@@ -438,6 +438,9 @@ private fun ImportDialog(s: Backup.Summary, onDismiss: () -> Unit, onOk: () -> U
                 "All programs, courses, added sounds and settings on this phone will be replaced by the file."),
             color = pal.danger, fontSize = 13.sp,
         )
+        // Rà soát thu5, A3 (mockup M8f): như khi cài từ cloud, máy giữ một bản dữ liệu đang có trước khi thay.
+        Muted(tr("Máy tự lưu dữ liệu đang có trước khi thay; không lưu được thì không nhập. Bản này nằm trong Khôi phục bản tự sao lưu.",
+            "The phone saves its current data before replacing it; if it cannot, nothing is imported. That copy is in Restore an auto backup."), size = 13)
     }
 }
 
@@ -455,14 +458,18 @@ fun RestoreScreen(onBack: () -> Unit) {
     LaunchedEffect(reload) { list = withContext(Dispatchers.IO) { Backup.autoList(ctx) } }
     // Mockup A4 (anh duyệt 16/12): đoạn chữ mờ đầu màn chuyển vào dấu ? trên thanh tiêu đề; mỗi bản có nút Xóa.
     PageScaffold(tr("Khôi phục bản tự sao lưu", "Restore an auto backup"), onBack, help = tr(
-        "App chỉ lưu bản mới khi dữ liệu có thay đổi (kiểm tra lúc 0:00).\nChọn một bản để khôi phục hoặc xóa.",
-        "Checked daily at 0:00; a new copy is saved only when data changed.\nPick a copy to restore, or delete copies you no longer need.")) {
+        "App chỉ lưu bản mới khi dữ liệu có thay đổi (kiểm tra lúc 0:00).\nTrước khi khôi phục, nhập file hay cài từ cloud, app tự giữ một bản dữ liệu đang có (giữ 3 bản mới nhất).\nChọn một bản để khôi phục hoặc xóa.",
+        "Checked daily at 0:00; a new copy is saved only when data changed.\nBefore a restore, an import or a cloud install, the app keeps a copy of the current data (the 3 latest).\nPick a copy to restore, or delete copies you no longer need.")) {
         val l = list
         if (l != null && l.isEmpty()) Muted(tr("Chưa có bản tự sao lưu nào. Bật Tự sao lưu và chọn thư mục trước.", "No auto backups yet. Turn on auto backup and choose a folder first."))
         SettingGroup(null) {
             l.orEmpty().forEach { item ->
                 SettingRow(Ico.Save, backupFmt.format(Date(item.at)), sub = "%.1f MB".format(item.size / 1_048_576.0) +
-                    (if (item.local) tr(" · Trước khi cài từ cloud", " · Before a cloud install") else ""), trailing = {
+                    (when {
+                        item.beforeRestore -> tr(" · Trước khi khôi phục", " · Before a restore")
+                        item.local -> tr(" · Trước khi cài từ cloud", " · Before a cloud install")
+                        else -> ""
+                    }), trailing = {
                     SmallPill(tr("Khôi phục", "Restore"), {
                         scope.launch {
                             try { ask = item to withContext(Dispatchers.IO) { Backup.summary(ctx, item.uri) } }
@@ -487,7 +494,8 @@ fun RestoreScreen(onBack: () -> Unit) {
                 }
             }
         }) {
-            Muted((if (item.local) tr("Xóa bản %s app giữ trước khi cài từ cloud. Không lấy lại được.", "Deletes the copy of %s kept before a cloud install. It cannot be undone.")
+            Muted((if (item.beforeRestore) tr("Xóa bản %s app giữ trước khi khôi phục. Không lấy lại được.", "Deletes the copy of %s kept before a restore. It cannot be undone.")
+                else if (item.local) tr("Xóa bản %s app giữ trước khi cài từ cloud. Không lấy lại được.", "Deletes the copy of %s kept before a cloud install. It cannot be undone.")
                 else tr("Xóa bản %s khỏi thư mục sao lưu. Không lấy lại được.", "Deletes the copy of %s from the backup folder. It cannot be undone.")).format(backupFmt.format(Date(item.at))))
         }
     }
@@ -497,7 +505,7 @@ fun RestoreScreen(onBack: () -> Unit) {
             gate.require(Act.BACKUP_RESTORE, tr("Khôi phục bản sao lưu cần mật khẩu.", "Restoring needs the password.")) {
                 scope.launch {
                     msg = try {
-                        withContext(Dispatchers.IO) { Backup.importFrom(ctx, item.uri) }
+                        withContext(Dispatchers.IO) { Backup.restore(ctx, item.uri) }
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                         tr("Đã khôi phục.", "Restored.")
                     } catch (e: Exception) { tr("Không khôi phục được: ", "Restore failed: ") + (e.message ?: "") }

@@ -255,6 +255,7 @@ fun StopRunDialog(i: Courses.Info, defName: String, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val gate = rememberGate()
+    val undo = LocalUndo.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("Dừng ${i.run.name}?", "Stop ${i.run.name}?")) },
@@ -270,8 +271,11 @@ fun StopRunDialog(i: Courses.Info, defName: String, onDismiss: () -> Unit) {
                 onClick = {
                     gate.require(Act.COURSE_STOP, tr("Dừng khóa cần mật khẩu.", "Stopping a course needs the password.")) {
                         scope.launch {
+                            // Rà soát thu5, B5: dừng nhầm thì Hoàn tác, khóa chạy tiếp đúng như trước.
+                            val snap = Undo.snapRun(ctx, i.run)
                             Courses.stop(ctx, i.run)
                             Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                            undo?.offer(UndoState.Item(tr("Đã dừng khóa %s", "Course %s stopped").format(Courses.runLabel(i.run.name)), undo = { Undo.restoreStoppedRun(ctx, snap) }))
                             onDismiss()
                         }
                     }

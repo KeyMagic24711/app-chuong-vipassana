@@ -174,9 +174,15 @@ fun TodayScreen(
         main.run != null -> main.program.dayName(i)
         else -> main.origin.dayName(i)
     }
+    /**
+     * Chương trình mà các thao tác khi đang xem ngày khác ghi vào (rà soát thu5, A1 và B1): khóa thiền đang chạy thì là bản chạy
+     * riêng của khóa; Chế độ mặc định thì luôn là chương trình gốc, kể cả khi hôm nay đã có bản sửa riêng (bản riêng của hôm nay
+     * bị bỏ khi hết ngày, ghi vào đó là mất).
+     */
+    val viewProgram = main?.let(::viewTarget)
     var viewBells by remember { mutableStateOf<List<Bell>>(emptyList()) }
-    LaunchedEffect(main?.program?.id, viewIndex, allBells) {
-        if (main != null && main.program.id > 0) viewBells = db.bells().day(main.program.id, viewIndex)
+    LaunchedEffect(viewProgram?.id, viewIndex, allBells) {
+        if (viewProgram != null && viewProgram.id > 0) viewBells = db.bells().day(viewProgram.id, viewIndex)
     }
     // Chuông trùng giờ phát với chuông khác (mục 7 bổ sung, mockup M6a): dấu ⚠ ở cả hai chuông.
     val warns = remember(bells, tones, today) {
@@ -189,6 +195,8 @@ fun TodayScreen(
     var next by remember { mutableStateOf<Scheduler.Next?>(null) }
     LaunchedEffect(bells, now, pauseTick) { next = Scheduler.computeNext(ctx) }
     val nextToday = next?.takeIf { Plan.dateOf(it.at) == today }
+    // Chuông đã qua tính theo giờ bắt đầu kêu thật (chuông "Kết thúc lúc" bắt đầu sớm hơn giờ chuông; rà soát thu5, B6).
+    val nowMs = remember(now, today) { System.currentTimeMillis() }
 
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
     // Hôm nay khác lịch gốc không (xem TodayEdit); xem ngày khác của Chế độ mặc định thì sửa thẳng lịch gốc.
@@ -237,13 +245,13 @@ fun TodayScreen(
                     }
                     if (canArrows) IconBtn(Ico.Next, tr("Xem ngày sau", "Next day"), { offset++ }, tint = pal.ink2, size = 18.dp)
                 }
-                if (main != null && !main.none && !viewing) TodayMenu(main, todayState, saver.gate, onOpenProgram)
+                if (main != null && !main.none && !viewing) TodayMenu(main, todayState, saver.gate, onOpenProgram, pauseUntil = pauseUntil, onResumed = { pauseTick++ })
                 else Spacer(Modifier.width(48.dp))
             }
         },
         floatingActionButton = {
             if (main != null && !main.none) GoldFab("", {
-                onEdit(EditTarget(programId = main.program.id, day = viewIndex, date = editDay?.toEpochDay()))
+                onEdit(EditTarget(programId = (if (viewing) viewProgram ?: main.program else main.program).id, day = viewIndex, date = editDay?.toEpochDay()))
             }, tr("Thêm chuông", "Add bell"))
         },
     ) { pad ->
@@ -256,7 +264,8 @@ fun TodayScreen(
                 item(key = "viewing") {
                     InfoCard(
                         tr("Đang xem ${dayNameAt(viewIndex)}. Chuông vẫn kêu theo ${dayNameAt(main.day)} (ngày hiện tại).",
-                            "Viewing ${dayNameAt(viewIndex)}. Bells still ring by ${dayNameAt(main.day)} (the current day)."),
+                            "Viewing ${dayNameAt(viewIndex)}. Bells still ring by ${dayNameAt(main.day)} (the current day).") +
+                            (if (main.run == null) tr(" Sửa ở đây đổi luôn chương trình gốc.", " Changes here change the original program.") else ""),
                         button = tr("Về ngày hiện tại", "Back to the current day"), onClick = { offset = 0 },
                     )
                 }
@@ -281,12 +290,7 @@ fun TodayScreen(
                     tr("Đang tạm tắt chuông đến ${Scheduler.hhmm(pauseUntil)}", "Bells paused until ${Scheduler.hhmm(pauseUntil)}") +
                         (if (Plan.dateOf(pauseUntil) != today) " · " + Lang.dm(Plan.dateOf(pauseUntil)) else ""),
                     icon = Ico.Pause, button = tr("Bật lại", "Resume"),
-                ) {
-                    saver.gate.require(Act.PAUSE, tr("Bật lại chuông cần mật khẩu.", "Resuming bells needs the password.")) {
-                        prefs.pauseUntil = 0; prefs.pauseFrom = 0; pauseTick++
-                        Scheduler.rescheduleAsync(ctx, Scheduler.Mode.EDITED)
-                    }
-                }
+                ) { resumePaused(ctx, saver.gate) { pauseTick++ } }
             }
             if (!viewing && main != null && main.run == null) item(key = "start") {
                 PrimaryButton("▸  " + tr("Bắt đầu khóa thiền", "Start a course now"), onStartCourse)
@@ -315,15 +319,17 @@ fun TodayScreen(
                     )
                 }
             }
-            if (!viewing && nextToday != null && main?.none == false) item(key = "next") {
+            // Hết chuông hôm nay thì thẻ ghi chuông kế tiếp của ngày mai hoặc ngày gần nhất có chuông (rà soát thu5, C1, mockup M8e).
+            val shownNext = next
+            if (!viewing && shownNext != null) item(key = "next") {
                 SoftCard {
                     Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                tr("Kế tiếp ", "Next ") + Scheduler.hhmm(nextToday.at) + " · " + (nextToday.bell?.name ?: Scheduler.TEST_NAME),
+                                tr("Kế tiếp ", "Next ") + nextWhen(shownNext.at, today) + " · " + (shownNext.bell?.name ?: Scheduler.TEST_NAME),
                                 Modifier.weight(1f), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
-                            val mins = ((nextToday.at - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
+                            val mins = ((shownNext.at - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
                             Muted(tr("còn ", "in ") + Lang.duration(mins), size = 13)
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -375,7 +381,7 @@ fun TodayScreen(
                             Modifier.fillMaxWidth().padding(vertical = 6.dp), size = 13) }
                     }
                     item(key = b.id) {
-                        val past = LocalTime.of(b.hour, b.minute) < now
+                        val past = bellPast(today, b, { id -> tones[id]?.durationMs ?: 0L }, nowMs)
                         BellCard(
                             b = b,
                             ringtoneName = soundLabel(b, tones),
@@ -401,6 +407,7 @@ fun TodayScreen(
         DeleteBellDialog(
             b, onDismiss = { deleteAsk = null },
             where = when {
+                editDay == null && viewing && main?.run == null -> tr("Xóa khỏi chương trình gốc, các vòng sau cũng không còn chuông này.", "Removed from the original program, so later rounds no longer have this bell.")
                 editDay == null -> null
                 main?.run != null -> tr("Chỉ xóa trong khóa đang chạy. Lịch gốc giữ nguyên.", "Only removed from the running course. The original program is unchanged.")
                 else -> tr("Chỉ xóa trong ngày. Lịch gốc giữ nguyên.", "Only removed for this day. The original program is unchanged.")
@@ -415,12 +422,27 @@ fun TodayScreen(
         Muted(tr("Còn %d bài nhạc cần tải. Tải bằng dữ liệu di động có thể tốn phí. Có Wi-Fi thì tải sẽ không hỏi lại.",
             "%d sounds need downloading. Downloading over mobile data may cost money. On Wi-Fi the app will not ask.").format(missingTones.size))
     }
+    // Bấm "Bật lại chuông" trên thông báo: mở màn Hôm nay và hỏi lại (mockup M8b).
+    if (PauseUi.ask.value) {
+        if (pauseUntil <= 0) LaunchedEffect(Unit) { PauseUi.ask.value = false }
+        else AppDialog(tr("Bật lại chuông?", "Resume bells?"), { PauseUi.ask.value = false }, confirm = tr("Bật lại", "Resume"), onConfirm = {
+            PauseUi.ask.value = false
+            resumePaused(ctx, saver.gate) { pauseTick++ }
+        }) {
+            Muted(tr("Đang tạm tắt đến %s. Bật lại thì các chuông kế tiếp kêu như bình thường.", "Paused until %s. Resume and the next bells ring as usual.").format(Scheduler.hhmm(pauseUntil)))
+        }
+    }
     BellSaverDialogs(saver)
+}
+
+/** Yêu cầu từ nút "Bật lại chuông" trên thông báo (MainActivity đặt, màn Hôm nay hỏi lại rồi bật). */
+object PauseUi {
+    val ask = mutableStateOf(false)
 }
 
 /** Nút ⋮ góc phải màn Hôm nay (mockup M7a): Tạm tắt chuông, đưa ngày này vào lịch gốc, khôi phục theo lịch gốc, mở lịch gốc, ⓘ giải thích. */
 @Composable
-internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOpenProgram: (Long) -> Unit) {
+internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOpenProgram: (Long) -> Unit, pauseUntil: Long = 0L, onResumed: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
@@ -432,7 +454,17 @@ internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOp
     Box {
         IconBtn(Ico.More, tr("Tùy chọn màn hình \"Hôm nay\"", "\"Today\" screen options"), { open = true })
         DropdownMenu(open, { open = false }, containerColor = pal.card) {
-            DropdownMenuItem(
+            // Đang tạm tắt thì dòng đầu là Bật lại chuông (mockup M8a, anh dặn 18/12/2026: có nút để hủy tạm tắt).
+            if (pauseUntil > 0) DropdownMenuItem(
+                text = {
+                    Column {
+                        Text(tr("Bật lại chuông", "Resume bells"))
+                        Muted(tr("Đang tạm tắt đến %s", "Paused until %s").format(Scheduler.hhmm(pauseUntil)), size = 12)
+                    }
+                },
+                leadingIcon = { Icon(Ico.Play, null, tint = pal.ink2) },
+                onClick = { open = false; resumePaused(ctx, gate, onResumed) },
+            ) else DropdownMenuItem(
                 text = { Text(tr("Tạm tắt chuông", "Pause bells")) },
                 leadingIcon = { Icon(Ico.Pause, null, tint = pal.ink2) },
                 onClick = { open = false; pause = true },
@@ -498,6 +530,38 @@ internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOp
 
 /** Giải thích cách sửa chuông ở Hôm nay (menu ⋮). Dòng "- " là gạch đầu dòng, xem [HelpText]. */
 fun todayHelp() = tr(
-    "Thay đổi trên màn hình \"Hôm nay\" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo lịch gốc.\n- Muốn giữ lâu dài: ⋮ › Cập nhật ngày này vào lịch gốc.\n- Muốn bỏ thay đổi: ⋮ › Khôi phục ngày này theo lịch gốc.",
-    "Changes on the \"Today\" screen apply to the current day only. From tomorrow, bells follow the original program again.\n- To keep them: ⋮ › Save this day to the original program.\n- To drop them: ⋮ › Restore this day from the original program.",
+    "Thay đổi trên màn hình \"Hôm nay\" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo lịch gốc.\n- Muốn giữ lâu dài: ⋮ › Cập nhật ngày này vào lịch gốc.\n- Muốn bỏ thay đổi: ⋮ › Khôi phục ngày này theo lịch gốc.\n- Bấm mũi tên xem ngày khác rồi sửa: Chế độ mặc định thì đổi luôn chương trình gốc; khóa thiền đang chạy thì chỉ đổi khóa đang chạy.",
+    "Changes on the \"Today\" screen apply to the current day only. From tomorrow, bells follow the original program again.\n- To keep them: ⋮ › Save this day to the original program.\n- To drop them: ⋮ › Restore this day from the original program.\n- Changing bells after tapping the arrows to view another day: in the default mode this changes the original program; in a running course it changes the running course only.",
 )
+
+/** Giờ chuông kế tiếp trên thẻ Kế tiếp: hôm nay chỉ ghi giờ; ngày mai "ngày mai 04:00"; xa hơn "20/12 04:00" (mockup M8e). */
+fun nextWhen(at: Long, today: LocalDate): String {
+    val d = Plan.dateOf(at)
+    return when (d) {
+        today -> Scheduler.hhmm(at)
+        today.plusDays(1) -> tr("ngày mai ", "tomorrow ") + Scheduler.hhmm(at)
+        else -> Lang.dm(d) + " " + Scheduler.hhmm(at)
+    }
+}
+
+/**
+ * Bật lại chuông đang tạm tắt (thẻ "Đang tạm tắt", menu ⋮, nút trên thông báo; mockup M8a, M8b). Hỏi mật khẩu như Tạm tắt
+ * nếu thao tác này được chọn trong Quản trị.
+ */
+fun resumePaused(ctx: android.content.Context, gate: Gate, done: () -> Unit = {}) {
+    gate.require(Act.PAUSE, tr("Bật lại chuông cần mật khẩu.", "Resuming bells needs the password.")) {
+        val p = Prefs(ctx)
+        p.pauseUntil = 0; p.pauseFrom = 0
+        Scheduler.rescheduleAsync(ctx, Scheduler.Mode.EDITED)
+        done()
+    }
+}
+
+/** Chuông đã qua chưa: theo giờ bắt đầu kêu thật (chuông "Kết thúc lúc" bắt đầu sớm hơn giờ chuông; rà soát thu5, B6). */
+fun bellPast(date: LocalDate, b: Bell, dur: (Long) -> Long, nowMs: Long): Boolean = Scheduler.startOf(date, b, dur) < nowMs
+
+/**
+ * Chương trình nhận thao tác khi đang xem ngày khác trên màn Hôm nay (rà soát thu5, A1, B1): Chế độ mặc định là chương trình
+ * gốc (không phải bản sửa riêng của hôm nay, bản đó bị bỏ khi hết ngày); khóa thiền đang chạy là bản chạy riêng của khóa.
+ */
+fun viewTarget(main: Plan.Day): vn.chuongthien.app.data.Program = if (main.run == null) main.origin else main.program

@@ -193,7 +193,8 @@ fun RingtonesScreen(onBack: () -> Unit) {
         val p = active[item.key]
         val download = {
             Library.clearError(item.key)
-            gate.require(Act.RINGTONE_EDIT, soundReason()) { if (Library.metered(ctx)) askMetered = item else Library.start(ctx, item) }
+            // Anh chốt 18/12/2026 (rà soát thu5, C6): tải bài từ kho chỉ thêm nhạc vào máy, không đổi chuông nào, nên không cần mật khẩu.
+            if (Library.metered(ctx)) askMetered = item else Library.start(ctx, item)
         }
         SoftCard {
             Row(Modifier.padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {

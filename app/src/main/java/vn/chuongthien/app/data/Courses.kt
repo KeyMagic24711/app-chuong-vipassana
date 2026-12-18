@@ -156,6 +156,46 @@ object Courses {
         return id
     }
 
+    /** Khóa đang chạy bằng chương trình [programId] (đã có bản chạy riêng), hoặc null. */
+    suspend fun runningOf(ctx: Context, programId: Long): Info? =
+        running(ctx)?.takeIf { it.run.programId == programId && it.run.copyId > 0 }
+
+    /**
+     * Các ngày (vị trí từ 0) của chương trình gốc [src] mà "Áp dụng cho khóa đang chạy" sẽ chép vào bản chạy riêng [copy]:
+     * từ ngày mai của khóa đến hết những ngày có ở cả hai (rà soát thu5, B2, mockup M8d). Hôm nay không đổi.
+     */
+    fun applyRange(i: Info, src: Program, copy: Program, today: Long = today()): IntRange =
+        ((today - i.first).toInt() + 1) until minOf(src.dayCount, copy.dayCount)
+
+    /**
+     * Áp dụng chương trình gốc cho khóa đang chạy: chuông (và nhãn ngày) của các ngày từ ngày mai trở đi thay cho chuông
+     * cùng ngày trong bản chạy riêng của khóa. Ghi Lịch sử. Trả về số ngày đã chép.
+     */
+    suspend fun applyToRunning(ctx: Context, programId: Long): Int {
+        val db = AppDb.get(ctx)
+        val i = runningOf(ctx, programId) ?: return 0
+        val src = db.programs().get(programId) ?: return 0
+        val runCopy = db.programs().get(i.run.copyId) ?: return 0
+        val days = applyRange(i, src, runCopy)
+        if (days.isEmpty()) return 0
+        db.withTransaction {
+            days.forEach { d ->
+                db.bells().deleteDay(runCopy.id, d)
+                db.bells().insertAll(db.bells().day(src.id, d).map { it.copy(id = 0, programId = runCopy.id) })
+            }
+            val l = runCopy.labels().toMutableList()
+            val sl = src.labels()
+            days.forEach { d -> if (d in l.indices && d in sl.indices) l[d] = sl[d] }
+            db.programs().update(runCopy.withLabels(l))
+        }
+        val now = System.currentTimeMillis()
+        db.history().insert(HistoryEntry(
+            bellName = vn.chuongthien.app.both { runLabel(i.run.name) }, scheduledAt = now, status = "program", at = now,
+            detail = vn.chuongthien.app.both { tr("Đã áp dụng chương trình gốc cho khóa đang chạy, từ %s", "Original program applied to the running course from %s").format(src.dayName(days.first)) },
+        ))
+        return days.count()
+    }
+
     /** Chép chương trình cùng mọi chuông. Trả về id mới và bảng đổi id chuông. */
     suspend fun copyProgram(db: AppDb, src: Program, runOf: Long? = null, forDay: Long? = null, name: String = src.name): Pair<Long, Map<Long, Long>> {
         val id = db.programs().insert(

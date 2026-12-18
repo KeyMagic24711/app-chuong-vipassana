@@ -37,6 +37,28 @@ object Undo {
         }
     }
 
+    /** Xóa ngày rồi hoàn tác: đưa chương trình (số ngày, nhãn, ngày bắt đầu khóa) và mọi chuông về như lúc chụp. */
+    suspend fun restoreProgramState(ctx: Context, s: ProgramSnap) {
+        val db = AppDb.get(ctx)
+        db.withTransaction {
+            if (db.programs().get(s.program.id) == null) return@withTransaction
+            db.bells().deleteProgram(s.program.id)
+            db.programs().update(s.program)
+            db.bells().insertAll(s.bells)
+        }
+        if (s.wasDefault) Prefs(ctx).defaultAnchor = s.anchor
+    }
+
+    /** Dừng khóa rồi hoàn tác: khóa chạy tiếp như trước (bản chạy riêng đã bị dọn thì chèn lại), bỏ dòng Lịch sử "đã dừng". */
+    suspend fun restoreStoppedRun(ctx: Context, s: RunSnap) {
+        val db = AppDb.get(ctx)
+        db.withTransaction {
+            s.copy?.let { c -> if (db.programs().get(c.id) == null) { db.programs().insert(c); db.bells().insertAll(s.copyBells) } }
+            if (db.runs().get(s.run.id) != null) db.runs().update(s.run) else db.runs().insert(s.run)
+            db.history().deleteCourseLogsAfter(s.lastLog)
+        }
+    }
+
     data class RunSnap(val run: CourseRun, val copy: Program?, val copyBells: List<Bell>, val lastLog: Long)
 
     suspend fun snapRun(ctx: Context, r: CourseRun): RunSnap {

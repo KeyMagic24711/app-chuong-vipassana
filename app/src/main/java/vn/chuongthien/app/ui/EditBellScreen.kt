@@ -252,7 +252,8 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 val t = (h * 60 + m + 30) % (24 * 60)
                 h = t / 60; m = t % 60
             }
-            hour = h; minute = m; name = src.name; ringtoneId = src.ringtoneId; enabled = src.enabled
+            // Tên tự đặt "Chuông 05:30" (để trống lúc lưu) thì ô Tên để trống, tên đi theo giờ mới (rà soát thu5, C2).
+            hour = h; minute = m; name = if (isAutoBellName(src.name)) "" else src.name; ringtoneId = src.ringtoneId; enabled = src.enabled
             programId = src.programId; day = src.day
             ext = Ext.parse(src.parts)
             if (target.bellId > 0) original = src
@@ -317,14 +318,15 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var initial by remember(target) { mutableStateOf<String?>(null) }
     LaunchedEffect(loaded) { if (loaded) initial = snapshot }
     val dirty = initial != null && initial != snapshot
-    var askLeave by remember { mutableStateOf(false) }
-    val leave = { if (dirty) { focus.clearFocus(); askLeave = true } else onDone() }
-    BackHandler(enabled = dirty) { leave() }
-    // Bước 10 (mockup M11): app là màn hình chính, đang sửa dở mà bấm Home thì hỏi Ở lại / Bỏ / Lưu.
+    // Bước 10 (mockup M11): app là màn hình chính, đang sửa dở mà bấm Home thì hỏi Ở lại / Không lưu / Lưu.
+    // Rà soát thu5, A2 (mockup M8f): bấm Quay lại cũng hỏi đúng 3 nút đó; trước đây có nút "Hủy" mà thật ra là bỏ thay đổi.
     var homeGo by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var toToday by remember { mutableStateOf(false) }
     var afterSave by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val leave = { if (dirty) { focus.clearFocus(); toToday = false; homeGo = onDone } else onDone() }
+    BackHandler(enabled = dirty) { leave() }
     if (dirty) DisposableEffect(Unit) {
-        HomeMode.guard.value = { go -> focus.clearFocus(); homeGo = go }
+        HomeMode.guard.value = { go -> focus.clearFocus(); toToday = true; homeGo = go }
         onDispose { HomeMode.guard.value = null }
     }
 
@@ -466,7 +468,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         AlertDialog(
             onDismissRequest = { homeGo = null }, containerColor = pal.surface, shape = RoundedCornerShape(24.dp),
             title = { Text(tr("Chưa lưu thay đổi", "Unsaved changes"), color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
-            text = { Muted(tr("Lưu thay đổi của chuông %s trước khi về màn hình \"Hôm nay\"?", "Save the changes to bell %s before going back to the \"Today\" screen?").format(bellName)) },
+            text = {
+                Muted((if (toToday) tr("Lưu thay đổi của chuông %s trước khi về màn hình \"Hôm nay\"?", "Save the changes to bell %s before going back to the \"Today\" screen?")
+                    else tr("Lưu thay đổi của chuông %s trước khi thoát?", "Save the changes to bell %s before leaving?")).format(bellName))
+            },
             confirmButton = {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { homeGo = null }) { Text(tr("Ở lại", "Stay"), color = pal.accent) }
@@ -480,12 +485,6 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
 
     overlapAsk?.let { lines ->
         OverlapDialog(lines, onDismiss = { overlapAsk = null; afterSave = null }, onSave = { overlapAsk = null; overlapOk = true; pendingSave = true })
-    }
-    if (askLeave) AppDialog(tr("Chưa lưu thay đổi", "Unsaved changes"), { askLeave = false },
-        confirm = tr("Lưu", "Save"), confirmEnabled = canSave, dismiss = tr("Hủy", "Discard"),
-        onDismissButton = { askLeave = false; onDone() },
-        onConfirm = { askLeave = false; pendingSave = true }) {
-        Muted(tr("Chọn Lưu hoặc Hủy để về màn hình \"Hôm nay\".", "Choose Save or Discard to go back to the \"Today\" screen."))
     }
 
     if (askDelete) {
@@ -1014,3 +1013,6 @@ internal fun dayRange(first: String, last: String): String {
     if (a != null && b != null && a.groupValues[1] == b.groupValues[1]) return first + "–" + b.groupValues[2]
     return "$first – $last"
 }
+
+/** Tên chuông tự đặt khi để trống ô Tên: "Chuông 05:30" (hoặc "Bell 05:30" khi app chạy tiếng Anh). */
+fun isAutoBellName(name: String): Boolean = vn.chuongthien.app.data.BellOps.isAutoName(name)

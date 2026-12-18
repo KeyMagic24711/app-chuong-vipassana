@@ -50,7 +50,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
         add(Opt(tr("1 giờ", "1 hour"), now + 3600_000L))
         if (third > now + 3600_000L) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(third), third))
         add(Opt(tr("Đến hết ngày", "Until the end of the day"), endOfDay,
-            if (tomorrowFirst > 0) tr("Bật lại ${Scheduler.hhmm(tomorrowFirst)} sáng mai", "Back on at ${Scheduler.hhmm(tomorrowFirst)} tomorrow") else null))
+            if (tomorrowFirst > 0) tr("Bật lại lúc ${Scheduler.hhmm(tomorrowFirst)} ngày mai", "Back on at ${Scheduler.hhmm(tomorrowFirst)} tomorrow") else null))
         if (custom > 0) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(custom), custom))
     }
     val skipped = remember { mutableStateMapOf<Long, String>() }

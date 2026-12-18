@@ -181,6 +181,10 @@ Mỗi bước có điều kiện "xong khi". AI đánh dấu [x] ngay khi xong �
 
 Toàn quyền duyệt mọi việc để ra bản thử `v1.3-thu5`, gửi APK và đẩy bàn giao lên GitHub; xong thì hết quyền. Nguyên văn và tiến độ: `BAN-GIAO-v1.3.md` mục "Đang ở đâu". Gồm (Lần 11): sửa chữ theo `de-xuat-ngon-ngu-v1.3.md` (A–G); 3 việc giao diện theo `tong-hop-chinh-sua-ban-tiep-theo.md` (Tạm tắt chuông và ⓘ Tìm hiểu vào menu ⋮ của màn hình "Hôm nay"; Kênh phát qua tai nghe và Đánh thức loa Bluetooth ra Cài đặt › Loa và tai nghe, ô sổ xuống, mờ khi tắt Tắt loa ngoài, không cần mật khẩu; ô chọn nhạc giới hạn chiều cao, cuộn tới bài đang chọn); không nhắc Quản trị ngoài màn Quản trị; sửa hướng dẫn; mockup M7 AI tự duyệt.
 
+### Ủy quyền đến bản 1.3 chính thức (anh gửi 18/12/2026, sau bản rà soát thu5; ĐANG CHẠY)
+
+Toàn quyền duyệt mọi việc để sửa hết các mục trong `ra-soat-v1.3-thu5.md` (A1–A3, B1–B8, C1–C6, D1–D2; C7 để sau), thêm nút hủy khi đang tạm tắt chuông, bỏ mật khẩu khi tải nhạc từ kho, rồi dựng **bản 1.3 chính thức** (phien_ban=1.3), gửi APK và đẩy bàn giao; xong thì hết quyền. Nguyên văn và tiến độ: `BAN-GIAO-v1.3.md` mục "Đang ở đâu". Mockup M8 AI tự duyệt.
+
 ## 6. Rủi ro và cách xử lý
 
 1. **Sao lưu phình 2 GB:** xử lý theo Q1.

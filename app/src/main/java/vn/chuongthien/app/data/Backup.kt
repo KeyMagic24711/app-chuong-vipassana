@@ -292,8 +292,13 @@ object Backup {
     private fun autoFiles(dir: DocumentFile) =
         dir.listFiles().filter { it.name?.startsWith(PREFIX) == true && it.name?.endsWith(".zip") == true }.sortedByDescending { it.name }
 
-    /** [local]: bản app tự giữ trong bộ nhớ riêng trước khi cài từ cloud (không nằm trong thư mục tự sao lưu). */
-    data class AutoItem(val uri: Uri, val name: String, val at: Long, val size: Long, val local: Boolean = false)
+    /**
+     * [local]: bản app tự giữ trong bộ nhớ riêng trước khi cài từ cloud hoặc trước khi khôi phục (không nằm trong thư mục
+     * tự sao lưu). [beforeRestore]: bản giữ trước khi nhập file hoặc khôi phục (rà soát thu5, A3).
+     */
+    data class AutoItem(val uri: Uri, val name: String, val at: Long, val size: Long, val local: Boolean = false) {
+        val beforeRestore get() = local && name.endsWith(Backup.RESTORE_SUFFIX)
+    }
 
     /** Các bản tự sao lưu: trong thư mục đã chọn và bản giữ trong app trước khi cài từ cloud, mới nhất trước. */
     fun autoList(ctx: Context): List<AutoItem> {
@@ -321,10 +326,32 @@ object Backup {
      * Trước khi cài bản từ cloud: lưu toàn bộ dữ liệu đang có (như Xuất sao lưu, kèm nhạc tự thêm) vào bộ nhớ riêng của app,
      * không cần thư mục tự sao lưu. Đọc lại file vừa ghi để chắc dùng được. Lỗi (đầy bộ nhớ...) thì ném lỗi để không cài.
      */
-    fun keepBeforeCloud(ctx: Context, now: Long = System.currentTimeMillis()): File {
+    fun keepBeforeCloud(ctx: Context, now: Long = System.currentTimeMillis()): File = keepLocal(ctx, now, restore = false, prune = true)
+
+    /** Đuôi tên bản giữ trước khi nhập file hoặc khôi phục. */
+    const val RESTORE_SUFFIX = "-khoiphuc.zip"
+
+    /**
+     * Nhập file sao lưu hoặc khôi phục một bản (rà soát thu5, A3): trước khi thay, giữ dữ liệu đang có trong bộ nhớ riêng
+     * của app như khi cài từ cloud; không giữ được thì không nhập. Bản đang khôi phục không bị dọn mất giữa chừng.
+     */
+    fun restore(ctx: Context, uri: Uri, now: Long = System.currentTimeMillis()) {
+        try {
+            keepLocal(ctx, now, restore = true, prune = false)
+        } catch (e: Exception) {
+            throw java.io.IOException(tr("Không lưu được bản dữ liệu đang có nên chưa nhập. ", "Could not save the current data, so nothing was imported. ") + (e.message ?: ""))
+        }
+        try {
+            importFrom(ctx, uri)
+        } finally {
+            localFiles(ctx).drop(LOCAL_KEEP).forEach { it.delete() }
+        }
+    }
+
+    private fun keepLocal(ctx: Context, now: Long, restore: Boolean, prune: Boolean): File {
         val dir = localDir(ctx).apply { mkdirs() }
         // Tên có cả giây: hai lần cài trong cùng một phút không ghi đè bản trước.
-        val dest = File(dir, PREFIX + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(now)) + ".zip")
+        val dest = File(dir, PREFIX + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date(now)) + if (restore) RESTORE_SUFFIX else ".zip")
         val tmp = File(dir, dest.name + ".tmp")
         try {
             tmp.outputStream().use { write(ctx, it) }
@@ -335,7 +362,7 @@ object Backup {
             tmp.delete()
             throw e
         }
-        localFiles(ctx).drop(LOCAL_KEEP).forEach { it.delete() }
+        if (prune) localFiles(ctx).drop(LOCAL_KEEP).forEach { it.delete() }
         return dest
     }
 

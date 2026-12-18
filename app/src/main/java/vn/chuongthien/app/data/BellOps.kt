@@ -19,6 +19,28 @@ object BellOps {
         }
     }
 
+    private val AUTO_NAME = Regex("(Chuông|Bell) (\\d{2}):(\\d{2})")
+
+    /** Tên tự đặt khi để trống ô Tên: "Chuông 05:30" (hoặc "Bell 05:30" khi app chạy tiếng Anh). */
+    fun isAutoName(name: String): Boolean = AUTO_NAME.matches(name.trim())
+
+    /**
+     * Chuông có tên tự đặt mà giờ đã đổi (vd. tên "Chuông 05:30" nhưng giờ 06:00): đổi tên theo giờ (rà soát thu5, C2).
+     * Không đổi cấu trúc dữ liệu; chạy cùng việc dọn dẹp hằng ngày và lúc mở app. Trả về số chuông đã sửa.
+     */
+    suspend fun fixAutoNames(ctx: Context): Int {
+        val db = AppDb.get(ctx)
+        var n = 0
+        db.withTransaction {
+            db.bells().all().forEach { b ->
+                val m = AUTO_NAME.matchEntire(b.name.trim()) ?: return@forEach
+                val want = "%s %02d:%02d".format(m.groupValues[1], b.hour, b.minute)
+                if (want != b.name) { db.bells().update(b.copy(name = want)); n++ }
+            }
+        }
+        return n
+    }
+
     /** Xóa nhạc chuông [id]: chuông nào dùng thì đổi sang [replacement]. */
     suspend fun replaceRingtone(ctx: Context, id: Long, replacement: Long) {
         val db = AppDb.get(ctx)

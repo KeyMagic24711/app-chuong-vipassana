@@ -145,6 +145,8 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
         when (openRequest) {
             "CHECK" -> { stack.clear(); screen = Screen.SETTINGS; stack.add(Sub.Check()) }
             "SCHEDULE" -> { stack.clear(); screen = Screen.SCHEDULE }
+            // Nút "Bật lại chuông" trên thông báo (mockup M8b): về Hôm nay, hỏi lại rồi bật.
+            Maint.SCREEN_RESUME -> { stack.clear(); screen = Screen.TODAY; PauseUi.ask.value = true }
         }
         if (openRequest != null) onOpenHandled()
     }
