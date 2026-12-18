@@ -235,9 +235,9 @@ class RaSoatThu5Test {
         runBlocking { Courses.add(ctx, 2, Courses.today() + 20, remind = false) }
         rule.setContent { ChuongTheme(1) { ProgramScreen(2, {}, {}, {}, { _, _ -> }, {}, {}) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Tùy chọn chương trình").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("Tùy chọn chương trình").performClick()
-        rule.onNodeWithText("Xóa chương trình").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("không xóa hay tắt Dùng cho khóa thiền được", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        pickDeleteProgram()
+        settle("không xóa hay tắt Dùng cho khóa thiền được")
+        rule.onNodeWithText("không xóa hay tắt Dùng cho khóa thiền được", substring = true).assertExists()
         rule.onAllNodesWithText("không sửa hay xóa được", substring = true).assertCountEquals(0)
     }
 
@@ -379,8 +379,26 @@ class RaSoatThu5Test {
         val id = runBlocking { ProgramOps.create(ctx, "Chương trình thử xóa", isCourse = false).also { made += it } }
         rule.setContent { ChuongTheme(1) { ProgramScreen(id, {}, {}, {}, { _, _ -> }, {}, {}) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Tùy chọn chương trình").fetchSemanticsNodes().isNotEmpty() }
+        pickDeleteProgram()
+        settle("bấm Hoàn tác ngay sau khi xóa")
+        rule.onNodeWithText("bấm Hoàn tác ngay sau khi xóa", substring = true).assertExists()
+    }
+
+    /**
+     * Mở menu ⋮ rồi chọn Xóa chương trình. Việc kiểm lịch chạy qua cơ sở dữ liệu rồi về luồng chính; dưới Robolectric luồng
+     * chính chỉ chạy khi test cho nó rảnh (waitForIdle), nên chờ bằng [settle] (lỗi Kiểm thử run 50219841407).
+     */
+    private fun pickDeleteProgram() {
         rule.onNodeWithContentDescription("Tùy chọn chương trình").performClick()
-        rule.onNodeWithText("Xóa chương trình").performClick()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("bấm Hoàn tác ngay sau khi xóa", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        settle("Xóa chương trình")
+        rule.onNodeWithText("Xóa chương trình").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    }
+
+    private fun settle(text: String) {
+        for (i in 0 until 200) {
+            rule.waitForIdle()
+            if (rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()) return
+            Thread.sleep(50)
+        }
     }
 }
