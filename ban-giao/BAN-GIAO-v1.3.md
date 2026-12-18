@@ -55,6 +55,7 @@ Bản rà soát: `ban-giao/ra-soat-v1.3-thu5.md`. Mockup M8: `ban-giao/mockup-v1
   - `RaSoatThu5Test` không chạy được: 2 test viết `= runBlocking { … }` kết thúc bằng giá trị khác Unit (JUnit đòi hàm trả về void). Sửa: `runBlocking<Unit>`.
   - `HelpTest.helpOpensAndCloses` đếm 15 nút ? ở Quản trị, nay là 16 vì mục "Thêm, sửa nhạc chuông" có thêm nút ? theo C6 (đúng ý). Sửa số trong test, ghi lý do.
   - `UpdaterTest.installerOpensOnlyOnceAndDoesNotSayAnh`: C3 làm hộp xin quyền cài hiện chậm (xem chuông kế tiếp trước). Sửa mã: chưa được phép cài thì hiện hộp xin quyền ngay (chưa cài gì); đã được phép thì xem chuông rồi mới mở màn cài; quay lại từ chỗ cho phép cũng xem chuông. Thêm test `UpdaterTest.warnsWhenABellIsComingUp` (hộp "Sắp có chuông", Vẫn cài mới mở màn cài).
+- Kiểm thử `db01aaa` (Lần 12b, run 50219132799): **đỏ** job unit do lỗi biên dịch test: lệnh thay `runBlocking` → `runBlocking<Unit>` lỡ đổi cả 5 chỗ `val x = runBlocking { … }` cần giá trị. Máy ảo và Worker xanh. Sửa ở Lần 12c: chỉ giữ `<Unit>` ở dòng khai báo test.
 
 ## Lịch sử thu5 (ủy quyền thu5 đã hết)
 
