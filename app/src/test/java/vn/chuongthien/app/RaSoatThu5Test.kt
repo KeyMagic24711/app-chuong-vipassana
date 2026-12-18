@@ -60,7 +60,7 @@ class RaSoatThu5Test {
     private val d get() = today.toEpochDay()
     private val made = mutableListOf<Long>()
 
-    @After fun clean() = runBlocking {
+    @After fun clean() = runBlocking<Unit> {
         db.runs().all().forEach { Courses.delete(ctx, it) }
         db.programs().overrides().forEach { Courses.dropProgram(db, it.id) }
         made.forEach { id -> db.programs().get(id)?.let { ProgramOps.delete(ctx, it) } }
@@ -92,7 +92,7 @@ class RaSoatThu5Test {
     // ───────── A1, B1: xem ngày khác ở Hôm nay ─────────
 
     /** A1: hôm nay đã sửa riêng, xem ngày khác thì thao tác ghi vào chương trình gốc, không vào bản riêng sẽ bị bỏ. */
-    @Test fun viewingAnotherDayTargetsTheOriginalEvenAfterTodayWasEdited() = runBlocking {
+    @Test fun viewingAnotherDayTargetsTheOriginalEvenAfterTodayWasEdited() = runBlocking<Unit> {
         val p = threeDayDefault()
         editToday()
         val main = Plan.of(ctx, today).main
@@ -107,7 +107,7 @@ class RaSoatThu5Test {
     }
 
     /** Khóa đang chạy: xem ngày khác thì ghi vào bản chạy riêng của khóa (chương trình gốc không đổi). */
-    @Test fun viewingAnotherDayOfARunningCourseTargetsItsCopy() = runBlocking {
+    @Test fun viewingAnotherDayOfARunningCourseTargetsItsCopy() = runBlocking<Unit> {
         Courses.startNow(ctx, 2, 3)
         val main = Plan.of(ctx, today).main
         assertEquals(Courses.running(ctx)!!.run.copyId, viewTarget(main).id)
@@ -116,7 +116,7 @@ class RaSoatThu5Test {
     /** A1, B1 (mockup M8c): màn Hôm nay khi xem ngày khác ghi rõ sửa là đổi chương trình gốc, nút + thêm vào chương trình gốc. */
     @Test fun todayViewingShowsNoteAndAddsToTheOriginal() {
         Lang.set(ctx, Lang.VI)
-        val p = runBlocking { threeDayDefault().also { editToday() } }
+        val p = runBlocking<Unit> { threeDayDefault().also { editToday() } }
         var target: EditTarget? = null
         val n: () -> Unit = {}
         rule.setContent { ChuongTheme(1) { TodayScreen(n, { target = it }, n, n, n, n, {}) } }
@@ -134,7 +134,7 @@ class RaSoatThu5Test {
     /** A2 (mockup M8f): bấm Quay lại khi chưa lưu thì hỏi Ở lại / Không lưu / Lưu, không còn nút "Hủy" dễ nhầm. */
     @Test fun unsavedBellAsksStayDontSaveOrSave() {
         Lang.set(ctx, Lang.VI)
-        val b = runBlocking { db.bells().program(Seed.DEFAULT_ID).first() }
+        val b = runBlocking<Unit> { db.bells().program(Seed.DEFAULT_ID).first() }
         var done = 0
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(bellId = b.id), onDone = { done++ }, onDuplicate = {}) } }
         val nameField = hasSetTextAction() and hasText(b.name)
@@ -154,7 +154,7 @@ class RaSoatThu5Test {
 
     // ───────── A3: giữ bản trước khi nhập, khôi phục ─────────
 
-    @Test fun restoreKeepsTheCurrentDataFirst() = runBlocking {
+    @Test fun restoreKeepsTheCurrentDataFirst() = runBlocking<Unit> {
         val zip = File(ctx.cacheDir, "rasoat-thu5.zip")
         zip.outputStream().use { Backup.write(ctx, it) }
         val added = db.bells().insert(Bell(hour = 23, minute = 7, name = "Chỉ có sau khi sao lưu", ringtoneId = 1, programId = Seed.DEFAULT_ID, day = 0))
@@ -170,7 +170,7 @@ class RaSoatThu5Test {
     }
 
     /** Đã đủ 3 bản giữ, khôi phục bản cũ nhất: bản đó không bị dọn mất trước khi nhập. */
-    @Test fun restoringTheOldestKeptCopyStillWorks() = runBlocking {
+    @Test fun restoringTheOldestKeptCopyStillWorks() = runBlocking<Unit> {
         val t0 = 1_797_500_000_000L
         repeat(3) { Backup.keepBeforeCloud(ctx, t0 + it * 1000L) }
         val oldest = Backup.autoList(ctx).filter { it.local }.minBy { it.name }
@@ -180,7 +180,7 @@ class RaSoatThu5Test {
     }
 
     /** Không giữ được bản dữ liệu (chỗ lưu bị chiếm): báo lỗi, không nhập, dữ liệu để nguyên. */
-    @Test fun restoreStopsWhenCopyCannotBeSaved() = runBlocking {
+    @Test fun restoreStopsWhenCopyCannotBeSaved() = runBlocking<Unit> {
         Lang.set(ctx, Lang.VI)
         val zip = File(ctx.cacheDir, "rasoat-thu5-b.zip")
         zip.outputStream().use { Backup.write(ctx, it) }
@@ -197,7 +197,7 @@ class RaSoatThu5Test {
 
     // ───────── B2: chương trình của khóa đang chạy ─────────
 
-    @Test fun applyToRunningCopiesFromTomorrowOnly() = runBlocking {
+    @Test fun applyToRunningCopiesFromTomorrowOnly() = runBlocking<Unit> {
         Courses.startNow(ctx, 2, 3)
         val i = Courses.running(ctx)!!
         val idx = (Courses.today() - i.first).toInt()
@@ -250,7 +250,7 @@ class RaSoatThu5Test {
 
     // ───────── B5, C4: Hoàn tác dừng khóa, xóa ngày ─────────
 
-    @Test fun stoppedCourseComesBackRunning() = runBlocking {
+    @Test fun stoppedCourseComesBackRunning() = runBlocking<Unit> {
         Courses.startNow(ctx, 2, 3)
         val i = Courses.running(ctx)!!
         val snap = Undo.snapRun(ctx, i.run)
@@ -263,7 +263,7 @@ class RaSoatThu5Test {
         assertTrue(db.history().observeRecent().first().none { it.status == "course" && it.id > snap.lastLog })
     }
 
-    @Test fun deletedDayComesBack() = runBlocking {
+    @Test fun deletedDayComesBack() = runBlocking<Unit> {
         val p = threeDayDefault()
         val anchor = Prefs(ctx).defaultAnchor
         val bells = db.bells().program(p.id).sortedBy { it.id }
@@ -306,7 +306,7 @@ class RaSoatThu5Test {
 
     // ───────── C2: tên chuông tự đặt ─────────
 
-    @Test fun autoNamesFollowTheTime() = runBlocking {
+    @Test fun autoNamesFollowTheTime() = runBlocking<Unit> {
         assertTrue(BellOps.isAutoName("Chuông 05:30"))
         assertTrue(BellOps.isAutoName("Bell 05:30"))
         assertFalse(BellOps.isAutoName("Thiền sáng 05:30"))
@@ -323,7 +323,7 @@ class RaSoatThu5Test {
     /** C2: mở chuông có tên tự đặt thì ô Tên để trống, đổi giờ rồi lưu thì tên theo giờ mới. */
     @Test fun editorLeavesAutoNameEmpty() {
         Lang.set(ctx, Lang.VI)
-        val id = runBlocking { db.bells().insert(Bell(hour = 22, minute = 41, name = "Chuông 22:41", ringtoneId = 1, programId = Seed.DEFAULT_ID, day = 0)) }
+        val id = runBlocking<Unit> { db.bells().insert(Bell(hour = 22, minute = 41, name = "Chuông 22:41", ringtoneId = 1, programId = Seed.DEFAULT_ID, day = 0)) }
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(bellId = id), onDone = {}, onDuplicate = {}) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Để trống: Chuông 22:41").fetchSemanticsNodes().isNotEmpty() }
         runBlocking { db.bells().get(id)?.let { db.bells().delete(it) } }
@@ -336,7 +336,7 @@ class RaSoatThu5Test {
         Lang.set(ctx, Lang.VI)
         val until = System.currentTimeMillis() + 3_600_000L
         Prefs(ctx).pauseFrom = System.currentTimeMillis(); Prefs(ctx).pauseUntil = until
-        val main = runBlocking { Plan.of(ctx, today).main }
+        val main = runBlocking<Unit> { Plan.of(ctx, today).main }
         var resumed = 0
         rule.setContent { ChuongTheme(1) { TodayMenu(main, null, rememberGate(), {}, pauseUntil = until, onResumed = { resumed++ }) } }
         rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
@@ -347,7 +347,7 @@ class RaSoatThu5Test {
     }
 
     /** Thông báo khi đang tạm tắt có nút Bật lại chuông (mockup M8b); thiếu thiết bị thì không chỉ nói Bluetooth (B7). */
-    @Test fun statusNotificationHasResumeAndNeutralDeviceText() = runBlocking {
+    @Test fun statusNotificationHasResumeAndNeutralDeviceText() = runBlocking<Unit> {
         Lang.set(ctx, Lang.VI)
         shadowOf(ApplicationProvider.getApplicationContext<android.app.Application>()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
         val p = Prefs(ctx)
@@ -376,7 +376,7 @@ class RaSoatThu5Test {
     @Test fun deleteProgramMentionsUndo() {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).locked = emptySet()
-        val id = runBlocking { ProgramOps.create(ctx, "Chương trình thử xóa", isCourse = false).also { made += it } }
+        val id = runBlocking<Unit> { ProgramOps.create(ctx, "Chương trình thử xóa", isCourse = false).also { made += it } }
         rule.setContent { ChuongTheme(1) { ProgramScreen(id, {}, {}, {}, { _, _ -> }, {}, {}) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Tùy chọn chương trình").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Tùy chọn chương trình").performClick()

@@ -145,4 +145,46 @@ class UpdaterTest {
         Updater.setState(null)
         f.delete()
     }
+
+    /**
+     * Rà soát thu5, C3: đã được phép cài mà chuông kế tiếp còn dưới 10 phút thì hỏi "Sắp có chuông" trước, chưa mở màn cài;
+     * bấm Vẫn cài mới mở. Chưa được phép cài thì hộp xin quyền hiện ngay (test trên), vì lúc đó chưa cài gì.
+     */
+    @Test fun warnsWhenABellIsComingUp() {
+        val db = vn.chuongthien.app.data.AppDb.get(ctx)
+        val soon = java.time.LocalTime.now().plusMinutes(5)
+        val pid = runBlocking {
+            Prefs(ctx).pauseUntil = 0
+            val id = db.programs().insert(vn.chuongthien.app.data.Program(name = "Thử sắp có chuông", isCourse = false, dayCount = 1))
+            val tone = db.ringtones().all().first { it.uri == vn.chuongthien.app.alarm.RingService.FALLBACK_URI }
+            db.bells().insert(vn.chuongthien.app.data.Bell(hour = soon.hour, minute = soon.minute, name = "Chuông thử cài", ringtoneId = tone.id, programId = id))
+            vn.chuongthien.app.data.Plan.setDefault(ctx, id)
+            id
+        }
+        org.robolectric.Shadows.shadowOf(ctx.packageManager).setCanRequestPackageInstalls(true)
+        val app = org.robolectric.Shadows.shadowOf(ctx)
+        while (app.nextStartedActivity != null) Unit
+        val f = java.io.File(java.io.File(ctx.filesDir, "update").apply { mkdirs() }, "thu-sap.apk").apply { writeBytes(apk) }
+        try {
+            Updater.setState(Updater.State.Ready(f))
+            rule.setContent { ChuongTheme(1) { UpdateScreen(onBack = {}) } }
+            rule.waitUntil(5_000) { rule.onAllNodesWithText("Sắp có chuông").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("Chuông thử cài", substring = true).assertExists()
+            rule.onAllNodesWithText("Cho phép cài bản cập nhật").assertCountEquals(0)
+            assertNull(app.nextStartedActivity)
+            rule.onNodeWithText("Vẫn cài").performClick()
+            rule.waitForIdle()
+            rule.onAllNodesWithText("Sắp có chuông").assertCountEquals(0)
+            assertEquals(android.content.Intent.ACTION_VIEW, app.nextStartedActivity?.action)
+        } finally {
+            Updater.setState(null)
+            f.delete()
+            org.robolectric.Shadows.shadowOf(ctx.packageManager).setCanRequestPackageInstalls(false)
+            runBlocking {
+                vn.chuongthien.app.data.Plan.setDefault(ctx, vn.chuongthien.app.data.Seed.DEFAULT_ID)
+                db.bells().deleteProgram(pid)
+                db.programs().get(pid)?.let { db.programs().delete(it) }
+            }
+        }
+    }
 }

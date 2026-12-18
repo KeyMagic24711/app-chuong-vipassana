@@ -51,6 +51,10 @@ Bản rà soát: `ban-giao/ra-soat-v1.3-thu5.md`. Mockup M8: `ban-giao/mockup-v1
 - **C6 (anh chốt):** tải bài từ kho âm thanh không cần mật khẩu; Quản trị ghi rõ ở mục "Thêm, sửa nhạc chuông".
 - **D1:** EN "Opening day" đổi thành "Course start day" (sát nghĩa "Ngày bắt đầu khóa" của bản VI; bản rà soát đề xuất "Arrival day" nhưng "arrival day" đã dùng cho "ngày nhập khóa"). **C7** để sau như đề xuất.
 - Hướng dẫn sử dụng và quản trị (VI + EN) sửa theo các mục trên, chép sang `ban-giao/huong-dan/`.
+- Kiểm thử `13196d1` (run 50217427857): **đỏ** job "Dựng, lint, unit test", 3 test lỗi (416 test khác đạt; máy ảo và Worker xanh):
+  - `RaSoatThu5Test` không chạy được: 2 test viết `= runBlocking { … }` kết thúc bằng giá trị khác Unit (JUnit đòi hàm trả về void). Sửa: `runBlocking<Unit>`.
+  - `HelpTest.helpOpensAndCloses` đếm 15 nút ? ở Quản trị, nay là 16 vì mục "Thêm, sửa nhạc chuông" có thêm nút ? theo C6 (đúng ý). Sửa số trong test, ghi lý do.
+  - `UpdaterTest.installerOpensOnlyOnceAndDoesNotSayAnh`: C3 làm hộp xin quyền cài hiện chậm (xem chuông kế tiếp trước). Sửa mã: chưa được phép cài thì hiện hộp xin quyền ngay (chưa cài gì); đã được phép thì xem chuông rồi mới mở màn cài; quay lại từ chỗ cho phép cũng xem chuông. Thêm test `UpdaterTest.warnsWhenABellIsComingUp` (hộp "Sắp có chuông", Vẫn cài mới mở màn cài).
 
 ## Lịch sử thu5 (ủy quyền thu5 đã hết)
 
