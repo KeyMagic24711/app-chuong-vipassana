@@ -116,7 +116,7 @@ class RaSoatThu5Test {
     /** A1, B1 (mockup M8c): màn Hôm nay khi xem ngày khác ghi rõ sửa là đổi chương trình gốc, nút + thêm vào chương trình gốc. */
     @Test fun todayViewingShowsNoteAndAddsToTheOriginal() {
         Lang.set(ctx, Lang.VI)
-        val p = runBlocking<Unit> { threeDayDefault().also { editToday() } }
+        val p = runBlocking { threeDayDefault().also { editToday() } }
         var target: EditTarget? = null
         val n: () -> Unit = {}
         rule.setContent { ChuongTheme(1) { TodayScreen(n, { target = it }, n, n, n, n, {}) } }
@@ -134,7 +134,7 @@ class RaSoatThu5Test {
     /** A2 (mockup M8f): bấm Quay lại khi chưa lưu thì hỏi Ở lại / Không lưu / Lưu, không còn nút "Hủy" dễ nhầm. */
     @Test fun unsavedBellAsksStayDontSaveOrSave() {
         Lang.set(ctx, Lang.VI)
-        val b = runBlocking<Unit> { db.bells().program(Seed.DEFAULT_ID).first() }
+        val b = runBlocking { db.bells().program(Seed.DEFAULT_ID).first() }
         var done = 0
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(bellId = b.id), onDone = { done++ }, onDuplicate = {}) } }
         val nameField = hasSetTextAction() and hasText(b.name)
@@ -323,7 +323,7 @@ class RaSoatThu5Test {
     /** C2: mở chuông có tên tự đặt thì ô Tên để trống, đổi giờ rồi lưu thì tên theo giờ mới. */
     @Test fun editorLeavesAutoNameEmpty() {
         Lang.set(ctx, Lang.VI)
-        val id = runBlocking<Unit> { db.bells().insert(Bell(hour = 22, minute = 41, name = "Chuông 22:41", ringtoneId = 1, programId = Seed.DEFAULT_ID, day = 0)) }
+        val id = runBlocking { db.bells().insert(Bell(hour = 22, minute = 41, name = "Chuông 22:41", ringtoneId = 1, programId = Seed.DEFAULT_ID, day = 0)) }
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(bellId = id), onDone = {}, onDuplicate = {}) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Để trống: Chuông 22:41").fetchSemanticsNodes().isNotEmpty() }
         runBlocking { db.bells().get(id)?.let { db.bells().delete(it) } }
@@ -336,7 +336,7 @@ class RaSoatThu5Test {
         Lang.set(ctx, Lang.VI)
         val until = System.currentTimeMillis() + 3_600_000L
         Prefs(ctx).pauseFrom = System.currentTimeMillis(); Prefs(ctx).pauseUntil = until
-        val main = runBlocking<Unit> { Plan.of(ctx, today).main }
+        val main = runBlocking { Plan.of(ctx, today).main }
         var resumed = 0
         rule.setContent { ChuongTheme(1) { TodayMenu(main, null, rememberGate(), {}, pauseUntil = until, onResumed = { resumed++ }) } }
         rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
@@ -376,7 +376,7 @@ class RaSoatThu5Test {
     @Test fun deleteProgramMentionsUndo() {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).locked = emptySet()
-        val id = runBlocking<Unit> { ProgramOps.create(ctx, "Chương trình thử xóa", isCourse = false).also { made += it } }
+        val id = runBlocking { ProgramOps.create(ctx, "Chương trình thử xóa", isCourse = false).also { made += it } }
         rule.setContent { ChuongTheme(1) { ProgramScreen(id, {}, {}, {}, { _, _ -> }, {}, {}) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Tùy chọn chương trình").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Tùy chọn chương trình").performClick()
