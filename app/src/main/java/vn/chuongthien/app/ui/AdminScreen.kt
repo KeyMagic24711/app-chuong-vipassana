@@ -289,7 +289,9 @@ private fun actText(a: Act): Pair<String, String?> = when (a) {
     Act.PROGRAM_DELETE -> tr("Xóa chương trình", "Delete a program") to tr(
         "Không xóa được chương trình đang chạy hoặc đã xếp trong Lịch khóa thiền.",
         "A program that is running or already in the course schedule cannot be deleted.")
-    Act.RINGTONE_EDIT -> tr("Thêm, sửa nhạc chuông", "Add or edit sounds") to null
+    Act.RINGTONE_EDIT -> tr("Thêm, sửa nhạc chuông", "Add or edit sounds") to tr(
+        "Thêm nhạc từ máy, đổi tên hoặc thay file nhạc đã thêm. Tải bài từ kho âm thanh trên mạng không cần mật khẩu.",
+        "Adding a sound from the phone, renaming it or replacing its file. Downloading from the online sound library needs no password.")
     Act.RINGTONE_DELETE -> tr("Xóa nhạc chuông", "Delete a sound") to tr(
         "Các chuông đang dùng bản nhạc bị xóa sẽ chuyển sang 1 tiếng chuông.",
         "Bells using the deleted sound switch to 1 bell strike.")

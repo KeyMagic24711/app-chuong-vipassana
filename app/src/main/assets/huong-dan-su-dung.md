@@ -19,11 +19,11 @@ Trước giờ chuông đầu tiên: cắm sạc, kết nối sẵn loa.
 
 ## 2. Màn "Hôm nay"
 
-Màn chính, hiện các chuông trong ngày: của khóa thiền nếu đang có khóa, không thì của Chế độ mặc định. Chuông sắp kêu có viền nổi bật và dòng **Kế tiếp**.
+Màn chính, hiện các chuông trong ngày: của khóa thiền nếu đang có khóa, không thì của Chế độ mặc định. Chuông sắp kêu có viền nổi bật và dòng **Kế tiếp**. Hết chuông trong ngày thì dòng **Kế tiếp** ghi chuông đầu tiên của ngày mai.
 
 > **Thay đổi trên màn hình "Hôm nay" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo lịch gốc.**
 
-- **Sửa giờ, tên, nhạc:** bấm vào chuông.
+- **Sửa giờ, tên, nhạc:** bấm vào chuông. Để trống tên thì app tự đặt tên theo giờ (Chuông 05:30), đổi giờ thì tên đổi theo. Chưa lưu mà bấm Quay lại, app hỏi **Ở lại**, **Không lưu** hoặc **Lưu**.
   *Ví dụ: thiền tối dời từ 18:50 sang 19:15 trong ngày. Bấm chuông 18:50, nhập 1915, bấm Lưu. Ngày mai chuông vẫn kêu 18:50.*
 - **Tắt, bật một chuông:** gạt công tắc ở chuông.
 - **Tạo bản sao, xóa:** giữ lâu chuông, chọn **Tạo bản sao** hoặc **Xóa**.
@@ -31,8 +31,9 @@ Màn chính, hiện các chuông trong ngày: của khóa thiền nếu đang c�
 - **Giữ thay đổi cho các ngày sau:** ⋮ › **Cập nhật ngày này vào lịch gốc**.
 - **Bỏ thay đổi trong ngày:** ⋮ › **Khôi phục ngày này theo lịch gốc**.
 - **Tìm hiểu cách sửa chuông:** ⋮ › **ⓘ Tìm hiểu về sửa chuông trong ngày**.
-- **Xem ngày trước, ngày sau** (chương trình nhiều ngày): bấm mũi tên hai bên tiêu đề, bấm **Về ngày hiện tại** để quay lại. Chuông vẫn kêu theo ngày hiện tại.
+- **Xem ngày trước, ngày sau** (chương trình nhiều ngày): bấm mũi tên hai bên tiêu đề, bấm **Về ngày hiện tại** để quay lại. Chuông vẫn kêu theo ngày hiện tại. Sửa chuông khi đang xem ngày khác: Chế độ mặc định thì đổi luôn chương trình gốc; khóa thiền đang chạy thì chỉ đổi khóa đang chạy.
 - **Tạm tắt chuông:** ⋮ › **Tạm tắt chuông**, chọn 1 giờ, **Đến hết ngày**, hoặc **Chọn giờ…** rồi nhập giờ. Hết thời gian chuông tự bật lại.
+- **Bật lại chuông sớm hơn:** bấm **Bật lại** ở dòng **Đang tạm tắt chuông đến …**, hoặc ⋮ › **Bật lại chuông**, hoặc nút **Bật lại chuông** trên thông báo.
 - **Chạy một khóa thiền từ ngày hiện tại:** bấm **Bắt đầu khóa thiền** (mục 4).
 
 Ảnh: màn Hôm nay có chuông kế tiếp.
@@ -69,7 +70,7 @@ Chương trình một ngày: bấm **+ Thêm chuông** để thêm tiếp vào n
 
 *Ví dụ lịch ngày lễ: tạo bản sao Ngày không có khóa thiền, đặt tên Ngày lễ, sửa giờ trong bản sao. Đến lễ đặt Ngày lễ làm Chế độ mặc định, qua lễ đặt lại Ngày không có khóa thiền.*
 
-> **Chú ý:** xóa chương trình là mất mọi ngày và chuông của nó. Chỉ lấy lại được từ file sao lưu (mục 7).
+> **Chú ý:** xóa chương trình là mất mọi ngày và chuông của nó. Nếu nhầm, bấm **Hoàn tác** ngay sau khi xóa; sau đó chỉ lấy lại được từ file sao lưu (mục 7).
 
 ### Chương trình nhiều ngày
 
@@ -88,7 +89,7 @@ Mở chương trình, rồi:
 
 Ảnh: danh sách 3 ngày.
 
-- Xóa một ngày thì chuông của ngày đó mất theo, các ngày sau được đánh số lại.
+- Xóa một ngày thì chuông của ngày đó mất theo, các ngày sau được đánh số lại. Nếu nhầm, bấm **Hoàn tác** ngay.
 - Thêm hoặc xóa ngày không làm ngày hiện tại nhảy sang ngày khác.
 
 ### Chuông trùng giờ
@@ -102,7 +103,7 @@ Giờ phát thật của chuông tính cả **Kết thúc lúc** và độ dài 
 ### Khi app không cho làm
 
 - **Không bật được Dùng cho khóa thiền:** chương trình đang là Chế độ mặc định. Bỏ Chế độ mặc định trước.
-- **Không sửa, không xóa được chương trình:** chương trình đang được xếp trong Lịch khóa thiền. Hãy xóa khóa đó khỏi lịch trước.
+- **Không xóa được chương trình, không tắt được Dùng cho khóa thiền:** chương trình đang có trong Lịch khóa thiền. Hãy xóa khóa đó khỏi lịch trước.
 - **Không lưu được chuông:** trùng phút với một chuông khác cùng ngày.
 - **Không có khóa thiền mà không chuông nào kêu:** chưa đặt chương trình nào làm Chế độ mặc định.
 
@@ -130,7 +131,8 @@ Cài app lúc khóa đã bắt đầu (ví dụ đang ở Ngày 3): bấm **Ch�
 ### Khi khóa đang chạy
 
 - **Đổi ngày hiện tại:** app chạy sai ngày, ví dụ khóa đang ở Ngày 5 mà chuông theo Ngày 4. Bấm rồi chọn ngày đúng.
-- **Dừng khóa:** kết thúc khóa sớm. App về Chế độ mặc định từ chuông kế tiếp.
+- **Dừng khóa:** kết thúc khóa sớm. App về Chế độ mặc định từ chuông kế tiếp. Bấm nhầm thì bấm **Hoàn tác** ngay.
+- **Sửa chuông của khóa đang chạy:** sửa trên màn hình "Hôm nay" (bấm mũi tên để sang các ngày sau). Khóa đang chạy dùng bản riêng của khóa: sửa trong **Chương trình chuông** chỉ áp dụng cho các khóa sau. Muốn đưa vào khóa đang chạy, bấm **Áp dụng cho khóa đang chạy** ở đầu màn chương trình (chép các ngày từ ngày mai trở đi).
 
 ### Ghi chú
 
@@ -218,7 +220,7 @@ Ghi chú:
 
 File sao lưu gồm chương trình chuông, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Không gồm mật khẩu và quyền của máy. Bài tải từ kho âm thanh trên mạng chỉ ghi tên, không chép vào file: khôi phục xong, bài nào chưa có thì tải lại (màn hình "Hôm nay" có nút **Tải ngay**).
 
-> **Chú ý:** nhập file hoặc khôi phục sẽ thay toàn bộ dữ liệu đang có trên máy.
+> **Chú ý:** nhập file hoặc khôi phục sẽ thay toàn bộ dữ liệu đang có trên máy. Trước khi thay, app tự giữ một bản dữ liệu đang có trong **Khôi phục bản tự sao lưu** (ghi **Trước khi khôi phục**); nhầm thì khôi phục bản đó.
 
 Vào **Cài đặt › Sao lưu và khôi phục**:
 
@@ -286,7 +288,7 @@ Mỗi ngày app tự kiểm tra một lần có bản mới không. App không t
 
 1. Bấm **Cập nhật ứng dụng**. Màn này ghi bản đang dùng, bản mới, dung lượng và ghi chú.
 2. Bấm **Tải và cài**. Đang tải có phần trăm; bấm **✕** để hủy.
-3. Tải xong, Android mở màn cài: bấm **Cập nhật** (hoặc **Cài đặt**).
+3. Tải xong, Android mở màn cài: bấm **Cập nhật** (hoặc **Cài đặt**). Sắp có chuông (trong 10 phút) thì app hỏi lại trước, vì lúc cài app tắt vài giây: nên cài sau khi chuông kêu xong.
 
 Dữ liệu trong app (chương trình, chuông, lịch, nhạc, cài đặt) giữ nguyên khi cập nhật.
 

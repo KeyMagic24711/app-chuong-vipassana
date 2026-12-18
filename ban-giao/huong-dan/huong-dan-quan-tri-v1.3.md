@@ -143,6 +143,8 @@ Mặc định đã chọn:
 
 Mặc định chưa chọn: Sửa chuông trên màn hình "Hôm nay"; Tạm tắt chuông và bật lại; Thêm, sửa nhạc chuông; Âm lượng và loa phát.
 
+Tải bài từ kho âm thanh trên mạng không cần mật khẩu (chỉ thêm nhạc vào máy, không đổi chuông nào).
+
 Bấm **Về mặc định** để trả danh sách về như trên.
 
 - Khóa việc sửa một chương trình (thêm, sửa, xóa chuông và ngày): mở chương trình, bật **Bảo vệ bằng mật khẩu**. Chương trình khóa thiền bật sẵn.
@@ -160,7 +162,7 @@ Khi bật **Tự sao lưu mỗi ngày** (Cài đặt › Sao lưu và khôi ph�
 - Không giới hạn số bản. Dòng **Các bản tự sao lưu trên máy này** trong Quản trị › Sao lưu ghi số bản, dung lượng và thư mục.
 - **Xóa bớt bản cũ:** bấm vào dòng đó, hoặc vào Cài đặt › Sao lưu và khôi phục › **Khôi phục bản tự sao lưu**, bấm thùng rác ở bản cần xóa.
 - **Khôi phục một bản:** Cài đặt › Sao lưu và khôi phục › **Khôi phục bản tự sao lưu**.
-- Trước mỗi lần cài bản sao lưu từ cloud (mục 5), máy tự lưu một bản. Nếu cài nhầm, khôi phục bản đó.
+- Trước mỗi lần cài bản sao lưu từ cloud (mục 5), nhập file hay khôi phục, máy tự lưu một bản trong bộ nhớ riêng của app (giữ 3 bản mới nhất). Nếu làm nhầm, khôi phục bản đó.
 
 ## 5. Sao lưu trên cloud
 

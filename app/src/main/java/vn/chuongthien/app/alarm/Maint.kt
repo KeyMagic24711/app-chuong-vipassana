@@ -36,6 +36,8 @@ import java.time.ZoneId
 object Maint {
     const val ACTION = "vn.chuongthien.app.action.MAINT"
     const val EXTRA_SCREEN = "screen"
+    /** Mở màn Hôm nay và hỏi Bật lại chuông (nút trên thông báo khi đang tạm tắt, mockup M8b). */
+    const val SCREEN_RESUME = "RESUME"
     private val lock = Mutex()
 
     private fun pending(ctx: Context): PendingIntent =
@@ -66,6 +68,7 @@ object Maint {
     suspend fun run(ctx: Context) = lock.withLock {
         Courses.ensureCopies(ctx)
         Courses.housekeeping(ctx)
+        try { vn.chuongthien.app.data.BellOps.fixAutoNames(ctx) } catch (_: Exception) {}
         fillDurations(ctx)
         val p = Prefs(ctx)
         val today = LocalDate.now().toEpochDay()

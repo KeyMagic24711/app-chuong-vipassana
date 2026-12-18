@@ -2,11 +2,57 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 17/12/2026, đã ra `v1.3-thu5`, ỦY QUYỀN ĐẾN THU5 ĐÃ HẾT)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 18/12/2026, ĐANG THEO ỦY QUYỀN ĐẾN BẢN 1.3 CHÍNH THỨC)
 
-**ỦY QUYỀN ĐẾN THU5 ĐÃ HẾT** (đã ra `v1.3-thu5`, gửi APK cho anh, đẩy bàn giao). Từ giờ hỏi anh trước khi đẩy mã, dựng bản thử, triển khai Worker hay đổi giao diện. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+**ĐANG THEO ỦY QUYỀN ĐẾN BẢN 1.3 CHÍNH THỨC** (anh gửi 18/12/2026, sau bản rà soát `ban-giao/ra-soat-v1.3-thu5.md`). AI tự duyệt mọi việc (mockup, câu chữ, đẩy mã, dựng bản) để sửa hết các mục rà soát, dựng **bản 1.3 chính thức** (phien_ban=1.3, không ban_thu), gửi APK cho anh và đẩy bàn giao. Xong thì hết quyền. Các quy tắc cũ vẫn giữ (danh sách "VẪN GIỮ NGUYÊN CÁC QUY TẮC" ở ủy quyền thu4 bên dưới). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-**Việc tiếp theo (chờ anh):** anh cài `v1.3-thu5` (hoặc để app tự báo cập nhật ở kênh thử), soát chữ mới và 3 việc giao diện; góp ý thì ghi vào lần tiếp theo. Bản 1.3 chính thức chỉ dựng khi anh đồng ý.
+**Nguyên văn ủy quyền 1.3 chính thức (anh gửi 18/12/2026):**
+
+```
+đang tạm ắt chung sẽ có nít hay gì đó để hủy nhé.
+
+bỏ MK ải nahcj từ kho.
+
+OK toàn quyeent=f duteej hết để cho ra bản cuối cùng sau khi sảu những cái này thì nó là bản cuối cùng chính thức.
+
+ỦY quỳn đén khi ra fiel apk và bàn giao thong tin lên github xongnhes
+```
+
+Hiểu là: (1) khi đang tạm tắt chuông phải có nút hủy tạm tắt dễ thấy; (2) bỏ mật khẩu khi tải nhạc từ kho âm thanh (mục C6); (3) anh duyệt hết các mục trong bản rà soát (A1–A3, B1–B8, C1–C6, D1–D2), sửa xong thì dựng bản 1.3 chính thức; (4) ủy quyền đến khi ra file APK và đẩy bàn giao lên GitHub. C7 (máy yếu tắt app ngầm khi chọn file) bản rà soát đề xuất để sau nên không làm.
+
+**Kế hoạch đến 1.3 chính thức (ô [ ] đầu tiên là việc tiếp theo):**
+- [x] Ghi ủy quyền.
+- [x] Mockup M8 `ban-giao/mockup-v1.3/ra-soat-thu5.html` (+ ảnh `.png`): M8a menu ⋮ khi đang tạm tắt, M8b nút trên thông báo, M8c dòng Đang xem, M8d thẻ khóa đang chạy, M8e Kế tiếp ngày mai, M8f hộp Chưa lưu và hộp Nhập file. AI tự duyệt theo ủy quyền.
+- [x] Sửa A1–A3 + test (Lần 12).
+- [x] Sửa B1–B8, C1–C6, D1–D2, nút hủy tạm tắt + test (Lần 12).
+- [x] Sửa Hướng dẫn sử dụng và quản trị (VI + EN) theo câu mới, chép sang `ban-giao/huong-dan/`.
+- [ ] Đẩy Lần 12, Kiểm thử xanh cả 3 job.
+- [ ] Dựng `v1.3` (phien_ban=1.3, ban_thu=false), kiểm APK (versionCode tăng, cùng chứng chỉ, SHA-256 khớp `apk/latest.json`, kênh chính thức ra bản mới, release Latest), gửi APK cho anh.
+- [ ] Ghi kết quả, đẩy bàn giao. Hết ủy quyền.
+
+## Lần 12, 18/12/2026: sửa theo bản rà soát thu5 (theo ủy quyền đến bản 1.3 chính thức)
+
+Bản rà soát: `ban-giao/ra-soat-v1.3-thu5.md`. Mockup M8: `ban-giao/mockup-v1.3/ra-soat-thu5.html`. Test mới: `RaSoatThu5Test.kt` (và một test trong `KhoAmThanhTest.kt`). Không đổi cấu trúc dữ liệu (không cần migration Room).
+
+- **Nút hủy tạm tắt (anh dặn):** đang tạm tắt thì dòng đầu menu ⋮ ở Hôm nay là **Bật lại chuông** (kèm "Đang tạm tắt đến …"); thông báo chuông kế tiếp có nút **Bật lại chuông** (mở Hôm nay, hỏi lại rồi bật); thẻ "Đang tạm tắt … · Bật lại" giữ như cũ. Mật khẩu như Tạm tắt.
+- **A1, B1:** xem ngày khác ở Hôm nay (Chế độ mặc định) thì sửa, thêm, xóa, bật/tắt ghi vào chương trình gốc, kể cả khi hôm nay đã sửa riêng (trước đây ghi vào bản riêng của hôm nay rồi mất qua đêm). Dòng Đang xem thêm "Sửa ở đây đổi luôn chương trình gốc."; hộp xóa ghi rõ. Khóa đang chạy: như cũ, chỉ đổi khóa đang chạy. Lời ⓘ của menu ⋮ thêm một dòng.
+- **A2:** hộp "Chưa lưu thay đổi" khi bấm Quay lại ở màn sửa chuông: 3 nút **Ở lại · Không lưu · Lưu**, câu "… trước khi thoát?" (bỏ nút "Hủy" dễ nhầm).
+- **A3:** **Nhập từ file** và **Khôi phục bản tự sao lưu** giữ một bản dữ liệu đang có trong bộ nhớ riêng của app trước khi thay (như cài từ cloud; chung giới hạn 3 bản; tên đuôi `-khoiphuc.zip`, danh sách ghi "Trước khi khôi phục"); không giữ được thì không nhập. Khôi phục bản cũ nhất không bị dọn mất giữa chừng.
+- **B2, C5:** màn chương trình của khóa đang chạy có thẻ "Khóa đang chạy (Ngày N) dùng bản riêng của khóa…" và nút **Áp dụng cho khóa đang chạy** (chép các ngày từ ngày mai, hỏi lại; mật khẩu như Sửa chuông trên màn hình "Hôm nay"; ghi Lịch sử). Màn một ngày của chương trình đó có thẻ (không nút). Nhãn **Đang chạy** ở danh sách Chương trình chuông và ở ngày đang chạy.
+- **B3, B4:** câu "không sửa hay xóa được" đổi thành "không xóa hay tắt Dùng cho khóa thiền được"; hộp xóa chương trình nói tới Hoàn tác.
+- **B5:** Dừng khóa có thanh Hoàn tác (khóa chạy tiếp như trước, bỏ dòng Lịch sử "đã dừng").
+- **B6:** chuông đã qua trên Hôm nay tính theo giờ bắt đầu kêu thật (chuông "Kết thúc lúc").
+- **B7:** thông báo khi chưa có thiết bị: "Chưa có tai nghe hay loa Bluetooth. Chuông sẽ kêu ở loa điện thoại."; dòng loa tự viết lại khi cắm, rút, nối, ngắt (lúc app còn trong bộ nhớ).
+- **B8:** Tạm tắt "Đến hết ngày" ghi "Bật lại lúc … ngày mai".
+- **C1:** hết chuông hôm nay thì thẻ Kế tiếp ghi "Kế tiếp ngày mai 04:00 · …" (xa hơn thì ghi ngày/tháng).
+- **C2:** tên tự đặt "Chuông 05:30" đi theo giờ: mở chuông thì ô Tên để trống; việc dọn hằng ngày sửa tên tự đặt đã lệch giờ.
+- **C3:** sắp có chuông trong 10 phút thì hỏi lại trước khi mở màn cài bản cập nhật.
+- **C4:** xóa ngày có Hoàn tác; xóa chuông ở màn chương trình cũng có Hoàn tác (đồng bộ).
+- **C6 (anh chốt):** tải bài từ kho âm thanh không cần mật khẩu; Quản trị ghi rõ ở mục "Thêm, sửa nhạc chuông".
+- **D1:** EN "Opening day" đổi thành "Course start day" (sát nghĩa "Ngày bắt đầu khóa" của bản VI; bản rà soát đề xuất "Arrival day" nhưng "arrival day" đã dùng cho "ngày nhập khóa"). **C7** để sau như đề xuất.
+- Hướng dẫn sử dụng và quản trị (VI + EN) sửa theo các mục trên, chép sang `ban-giao/huong-dan/`.
+
+## Lịch sử thu5 (ủy quyền thu5 đã hết)
 
 **Nguyên văn ủy quyền thu5 (anh gửi 17/12/2026, sau khi duyệt bản chữ mới và tổng hợp chỉnh sửa):**
 

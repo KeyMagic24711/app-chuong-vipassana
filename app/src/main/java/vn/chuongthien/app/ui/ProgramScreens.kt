@@ -31,6 +31,7 @@ import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Program
 import vn.chuongthien.app.tr
+import vn.chuongthien.app.Lang
 
 /** Các thao tác trên chương trình; mỗi thao tác xong đều hẹn lại chuông. */
 object ProgramOps {
@@ -172,11 +173,13 @@ fun programSub(p: Program, bells: List<Bell>): String {
 
 /** Nhãn loại chương trình. [short]: trong màn chương trình (mockup M6) Chế độ mặc định ghi gọn "Mặc định". */
 @Composable
-private fun KindBadges(p: Program, isDefault: Boolean, short: Boolean = false) {
+private fun KindBadges(p: Program, isDefault: Boolean, short: Boolean = false, running: Boolean = false) {
     if (!isDefault && !p.isCourse) return
     // Xếp dọc để hai nhãn vẫn vừa khi chữ to.
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (isDefault) Badge(if (short) tr("Mặc định", "Default") else tr("Chế độ mặc định", "Default mode"), dark = true)
+        // Rà soát thu5, C5 (mockup M8d): chương trình của khóa đang chạy.
+        if (running) Badge(tr("Đang chạy", "Running"), dark = true)
         if (p.isCourse) Badge(tr("Khóa thiền", "Course"))
     }
 }
@@ -191,6 +194,9 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
     var defaultId by remember { mutableLongStateOf(Prefs(ctx).defaultProgramId) }
     val resume = rememberResumeTick()
     LaunchedEffect(resume, programs) { defaultId = Plan.defaultProgram(ctx)?.id ?: 0L }
+    var runningId by remember { mutableLongStateOf(0L) }
+    val runs by db.runs().observeAll().collectAsState(emptyList(), UiMain)
+    LaunchedEffect(resume, programs, runs) { runningId = Courses.running(ctx)?.run?.programId ?: 0L }
     /** Chương trình đang mở menu giữ lâu, kèm số lần mở (mỗi lần mở là một phiên mới). */
     var menu by remember { mutableStateOf<Pair<Long, Int>?>(null) }
     var opens by remember { mutableIntStateOf(0) }
@@ -216,7 +222,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
                                 Text(p.label, color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Muted(programSub(p, bells.filter { it.programId == p.id }), size = 13)
                             }
-                            KindBadges(p, isDefault)
+                            KindBadges(p, isDefault, running = p.id == runningId)
                             Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.padding(start = 4.dp).size(18.dp))
                         }
                     }
@@ -279,8 +285,8 @@ private fun ProgramMenu(
         scope.launch {
             val i = Courses.inSchedule(ctx, p.id)
             if (i != null) info = tr(
-                "Chương trình đang được xếp trong Lịch khóa thiền (%s → %s) nên không sửa hay xóa được. Hãy xóa khóa đó khỏi lịch trước.",
-                "This program is in the course schedule (%s → %s), so it cannot be changed or deleted. Remove that course first.",
+                "Chương trình đang có trong Lịch khóa thiền (%s → %s) nên không xóa hay tắt Dùng cho khóa thiền được. Hãy xóa khóa đó khỏi lịch trước.",
+                "This program is in the course schedule (%s → %s), so it cannot be deleted or stop being used for courses. Remove that course first.",
             ).format(Courses.dm(i.first), Courses.dm(i.last))
             else action()
         }
@@ -370,8 +376,8 @@ private fun ProgramMenu(
                     onDismiss(); onDeleted()
                 }
             }) {
-            Muted(tr("Toàn bộ %d ngày và chuông của chương trình sẽ bị xóa. Chỉ lấy lại được bằng file sao lưu.",
-                "Deletes its %d days and all bells. It cannot be undone except by importing a backup.").format(p.dayCount) +
+            Muted(tr("Toàn bộ %d ngày và chuông của chương trình sẽ bị xóa. Nếu nhầm, bấm Hoàn tác ngay sau khi xóa; sau đó chỉ lấy lại được bằng file sao lưu.",
+                "Deletes its %d days and all bells. If it was a mistake, tap Undo right after deleting; later only a backup can bring it back.").format(p.dayCount) +
                 if (isDefault) tr(" Đây là Chế độ mặc định: sau khi xóa, những ngày không có khóa thiền sẽ không có chuông.", " It is the default mode: after deleting it, days without a course have no bells.") else "")
         }
     }
@@ -395,6 +401,7 @@ private fun DayBells(
     val ringtones by db.ringtones().observeAll().collectAsState(emptyList(), UiMain)
     val tones = remember(ringtones) { ringtones.associateBy { it.id } }
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
+    val undo = LocalUndo.current
     // Chuông đè giờ chuông khác trong ngày (mục 7 bổ sung, mockup M6a); bài đổi theo ngày lấy bài dài nhất.
     val warns = remember(bells, tones) {
         Overlap.marks(bells.orEmpty(), { id -> tones[id]?.durationMs ?: 0L }, 0L, conservative = true)
@@ -426,7 +433,8 @@ private fun DayBells(
     deleteAsk?.let { b ->
         DeleteBellDialog(b, onDismiss = { deleteAsk = null }, where = p.label + if (p.dayCount > 1) " · " + p.fullDayName(day) else "") {
             deleteAsk = null
-            guarded { scope.launch { db.bells().delete(b); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED) } }
+            // Như xóa chuông ở các màn khác: có Hoàn tác (rà soát thu5, đồng bộ với C4).
+            guarded { scope.launch { db.bells().delete(b); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); undo.bellDeleted(ctx, b) } }
         }
     }
     GateDialog(gate)
@@ -456,9 +464,20 @@ fun ProgramScreen(
     val scope = rememberCoroutineScope()
     val gate = rememberGate()
     val p = program
-    LaunchedEffect(p, defaultId, tick) {
-        todayIdx = if (p != null && p.id == defaultId && !p.isCourse) Plan.defaultDay(ctx, LocalDate.now()).day else -1
+    /** Khóa đang chạy bằng chương trình này (rà soát thu5, B2 và C5, mockup M8d). */
+    var running by remember { mutableStateOf<Courses.Info?>(null) }
+    var runCopy by remember { mutableStateOf<Program?>(null) }
+    val runs by db.runs().observeAll().collectAsState(emptyList(), UiMain)
+    LaunchedEffect(p, defaultId, tick, runs) {
+        running = p?.takeIf { it.isCourse }?.let { Courses.runningOf(ctx, it.id) }
+        runCopy = running?.let { db.programs().get(it.run.copyId) }
+        todayIdx = when {
+            p != null && p.id == defaultId && !p.isCourse -> Plan.defaultDay(ctx, LocalDate.now()).day
+            running != null -> (Courses.today() - running!!.first).toInt()
+            else -> -1
+        }
     }
+    var askApply by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = pal.bg,
@@ -485,14 +504,15 @@ fun ProgramScreen(
                             else -> programSub(p, bells)
                         }, Modifier.weight(1f), size = 13,
                     )
-                    KindBadges(p, isDefault, short = true)
+                    KindBadges(p, isDefault, short = true, running = running != null)
                 }
+                running?.let { i -> RunningCourseCard(p, i, runCopy) { askApply = true } }
                 // Như mockup: dòng Ngày bắt đầu khóa trong khung be, có cờ vàng.
                 if (p.isCourse && p.dayCount > 1) SoftCard {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                         Icon(Ico.Flag, null, tint = pal.gold, modifier = Modifier.padding(top = 2.dp, end = 8.dp).size(16.dp))
                         Column {
-                            Text(tr("Ngày bắt đầu khóa: %s", "Opening day: %s").format(p.fullDayName(p.startIndex)),
+                            Text(tr("Ngày bắt đầu khóa: %s", "Course start day: %s").format(p.fullDayName(p.startIndex)),
                                 color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.5.sp)
                             Muted(tr("Ngày này là Ngày 0 (ngày nhập khóa) khi xếp lịch. Bấm ⋮ ở ngày khác để đổi.", "This is Day 0 (the arrival day) when scheduling. Tap ⋮ on another day to change it."), size = 13)
                         }
@@ -544,9 +564,9 @@ fun ProgramScreen(
                             Text(p.fullDayName(d), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Muted(dayLine(bells.filter { it.day == d }), size = 13)
                         }
-                        when {
-                            p.isCourse && d == p.startIndex -> Badge(tr("Bắt đầu khóa", "Opening day"), dark = true)
-                            d == todayIdx -> Badge(tr("Hiện tại", "Current"), dark = true)
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (p.isCourse && d == p.startIndex) Badge(tr("Bắt đầu khóa", "Course start"), dark = d != todayIdx)
+                            if (d == todayIdx) Badge(if (running != null) tr("Đang chạy", "Running") else tr("Hiện tại", "Current"), dark = true)
                         }
                         IconBtn(Ico.More, tr("Tùy chọn của ngày", "Day options"), { dayMenu = d to ++opens }, tint = pal.ink2, size = 18.dp)
                     }
@@ -564,7 +584,43 @@ fun ProgramScreen(
         }
     }
 
+    val i = running
+    val rc = runCopy
+    if (askApply && p != null && i != null && rc != null) {
+        val days = Courses.applyRange(i, p, rc)
+        AppDialog(tr("Áp dụng cho khóa đang chạy?", "Apply to the running course?"), { askApply = false },
+            confirm = tr("Áp dụng", "Apply"), confirmEnabled = !days.isEmpty(), onConfirm = {
+                askApply = false
+                gate.require(Act.TODAY_BELLS, tr("Sửa chuông của khóa đang chạy cần mật khẩu.", "Changing the bells of the running course needs the password.")) {
+                    scope.launch { Courses.applyToRunning(ctx, p.id); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED) }
+                }
+            }) {
+            Muted(
+                if (days.isEmpty()) tr("Khóa đang ở ngày cuối nên không còn ngày nào để chép.", "The course is on its last day, so there is no day left to copy.")
+                else tr("Chép các ngày từ %s đến %s của chương trình này vào khóa đang chạy, thay chuông cũ của các ngày đó. Hôm nay (%s) không đổi.",
+                    "Copies %s to %s of this program into the running course, replacing the bells of those days. The current day (%s) does not change.")
+                    .format(p.dayName(days.first), p.dayName(days.last), rc.dayName(days.first - 1)) +
+                    (if (p.dayCount != rc.dayCount) tr(" Chương trình này có %d ngày, khóa đang chạy có %d ngày: chỉ chép những ngày có ở cả hai.",
+                        " This program has %d days and the running course %d: only days in both are copied.").format(p.dayCount, rc.dayCount) else ""),
+            )
+        }
+    }
     GateDialog(gate)
+}
+
+/**
+ * Thẻ đầu màn chương trình khi một khóa đang chạy bằng chương trình này (rà soát thu5, B2, mockup M8d): khóa đang chạy dùng
+ * bản riêng của khóa, sửa ở đây chỉ áp dụng cho các khóa sau; có nút Áp dụng cho khóa đang chạy.
+ */
+@Composable
+private fun RunningCourseCard(p: Program, i: Courses.Info, copy: Program?, onApply: (() -> Unit)?) {
+    val day = copy?.let { c -> if (c.numbered) Lang.dayName(i.dayNow) else c.dayName((Courses.today() - i.first).toInt()) } ?: Lang.dayName(i.dayNow)
+    InfoCard(
+        tr("Khóa đang chạy (%s) dùng bản riêng của khóa. Sửa ở đây áp dụng cho các khóa sau.", "The running course (%s) uses its own copy. Changes here apply to later courses.").format(day) +
+            if (onApply != null) tr(" Muốn đổi khóa đang chạy: sửa trên màn hình \"Hôm nay\", hoặc bấm nút dưới.", " To change the running course: edit on the \"Today\" screen, or tap the button below.")
+            else tr(" Muốn đổi khóa đang chạy: sửa trên màn hình \"Hôm nay\".", " To change the running course: edit on the \"Today\" screen."),
+        button = onApply?.let { tr("Áp dụng cho khóa đang chạy", "Apply to the running course") }, onClick = onApply ?: {},
+    )
 }
 
 /** Một ngày của chương trình nhiều ngày. */
@@ -578,6 +634,12 @@ fun ProgramDayScreen(
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     var menu by remember { mutableIntStateOf(0) }
     val p = program
+    var running by remember { mutableStateOf<Courses.Info?>(null) }
+    var runCopy by remember { mutableStateOf<Program?>(null) }
+    LaunchedEffect(p) {
+        running = p?.takeIf { it.isCourse }?.let { Courses.runningOf(ctx, it.id) }
+        runCopy = running?.let { db.programs().get(it.run.copyId) }
+    }
     Scaffold(
         containerColor = pal.surface2,
         topBar = {
@@ -593,8 +655,11 @@ fun ProgramDayScreen(
         if (p == null) return@Scaffold
         if (day >= p.dayCount) { LaunchedEffect(Unit) { onBack() }; return@Scaffold }
         DayBells(p, day, header = {
-            val label = if (p.numbered) p.shownLabel(day) else ""
-            if (label.isNotEmpty()) Text(label, color = pal.gold, fontWeight = FontWeight.Medium)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val label = if (p.numbered) p.shownLabel(day) else ""
+                if (label.isNotEmpty()) Text(label, color = pal.gold, fontWeight = FontWeight.Medium)
+                running?.let { RunningCourseCard(p, it, runCopy, null) }
+            }
         }, pad = pad, onEdit = onEdit, onDuplicate = onDuplicate, onAdd = { onAdd(programId, day) })
     }
 }
@@ -618,11 +683,12 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
     var rename by remember { mutableStateOf(false) }
     var copy by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
+    val undo = LocalUndo.current
     val isDefault = !p.isCourse && Prefs(ctx).defaultProgramId == p.id
     val name = p.dayName(day)
     val label = p.label(day)
     val items = buildList {
-        if (p.isCourse && day != p.startIndex) add(MenuItem(Ico.Flag, tr("Đặt làm ngày bắt đầu khóa", "Set as opening day")) { act { ProgramOps.setStart(ctx, p, day) } })
+        if (p.isCourse && day != p.startIndex) add(MenuItem(Ico.Flag, tr("Đặt làm ngày bắt đầu khóa", "Set as course start day")) { act { ProgramOps.setStart(ctx, p, day) } })
         if (!p.numbered) add(MenuItem(Ico.Edit, tr("Đổi tên ngày", "Rename day")) { open = false; guarded { rename = true } })
         else if (label.isEmpty()) add(MenuItem(Ico.Edit, tr("Thêm nhãn", "Add label")) { open = false; guarded { rename = true } })
         else {
@@ -668,7 +734,16 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
     }
     if (askDelete) {
         AppDialog(tr("Xóa %s?", "Delete %s?").format(name), { askDelete = false; onDismiss() }, confirm = tr("Xóa ngày", "Delete day"), danger = true,
-            onConfirm = { askDelete = false; scope.launch { ProgramOps.deleteDay(ctx, p, day); onChanged(); onDismiss(); onDeleted() } }) {
+            onConfirm = {
+                askDelete = false
+                scope.launch {
+                    // Rà soát thu5, C4: xóa ngày cũng có Hoàn tác như xóa chuông, chương trình.
+                    val snap = Undo.snapProgram(ctx, p)
+                    ProgramOps.deleteDay(ctx, p, day)
+                    undo?.offer(UndoState.Item(tr("Đã xóa %s", "%s deleted").format(name), undo = { Undo.restoreProgramState(ctx, snap) }))
+                    onChanged(); onDismiss(); onDeleted()
+                }
+            }) {
             Muted(tr("Các chuông của ngày này sẽ bị xóa; các ngày sau được đánh số lại.", "Bells of this day are deleted; later days are renumbered."))
         }
     }

@@ -141,6 +141,8 @@ Selected by default:
 
 Not selected by default: Change bells on the "Today" screen; Pause and resume bells; Add or edit sounds; Volume and output.
 
+Downloading from the online sound library needs no password (it only adds sounds to the phone and changes no bell).
+
 Tap **Reset to defaults** to put the list back as above.
 
 - To lock editing of a program (adding, editing or deleting bells and days): open the program, turn on **Password protect**. Course programs have it on already.
@@ -158,7 +160,7 @@ When **Daily auto backup** is on (Settings › Backup and restore), at 0:00 ever
 - There is no limit on the number of copies. The **Auto backups on this phone** line in Admin › Backup shows the number of copies, their size and the folder.
 - **Delete old copies:** tap that line, or go to Settings › Backup and restore › **Restore an auto backup**, and tap the trash icon on the copy to delete.
 - **Restore a copy:** Settings › Backup and restore › **Restore an auto backup**.
-- Before each cloud backup install (section 5), the phone saves a copy. If you installed the wrong one, restore that copy.
+- Before each cloud backup install (section 5), import or restore, the phone saves a copy in the app's own storage (the 3 latest are kept). If it was a mistake, restore that copy.
 
 ## 5. Cloud backup
 
