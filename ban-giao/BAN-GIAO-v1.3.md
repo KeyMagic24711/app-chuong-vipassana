@@ -56,6 +56,7 @@ Bản rà soát: `ban-giao/ra-soat-v1.3-thu5.md`. Mockup M8: `ban-giao/mockup-v1
   - `HelpTest.helpOpensAndCloses` đếm 15 nút ? ở Quản trị, nay là 16 vì mục "Thêm, sửa nhạc chuông" có thêm nút ? theo C6 (đúng ý). Sửa số trong test, ghi lý do.
   - `UpdaterTest.installerOpensOnlyOnceAndDoesNotSayAnh`: C3 làm hộp xin quyền cài hiện chậm (xem chuông kế tiếp trước). Sửa mã: chưa được phép cài thì hiện hộp xin quyền ngay (chưa cài gì); đã được phép thì xem chuông rồi mới mở màn cài; quay lại từ chỗ cho phép cũng xem chuông. Thêm test `UpdaterTest.warnsWhenABellIsComingUp` (hộp "Sắp có chuông", Vẫn cài mới mở màn cài).
 - Kiểm thử `db01aaa` (Lần 12b, run 50219132799): **đỏ** job unit do lỗi biên dịch test: lệnh thay `runBlocking` → `runBlocking<Unit>` lỡ đổi cả 5 chỗ `val x = runBlocking { … }` cần giá trị. Máy ảo và Worker xanh. Sửa ở Lần 12c: chỉ giữ `<Unit>` ở dòng khai báo test.
+- Kiểm thử `7557937` (Lần 12c, run 50219841407): **đỏ** job unit, 2 test mới lỗi (439 test khác đạt, kể cả các test sửa ở 12b; máy ảo và Worker xanh): `RaSoatThu5Test.scheduledProgramSaysOnlyDeleteIsBlocked` và `deleteProgramMentionsUndo` chờ hộp sau khi chọn Xóa chương trình bằng `waitUntil`, mà việc kiểm lịch chạy qua cơ sở dữ liệu rồi về luồng chính, Robolectric chỉ chạy luồng chính khi test gọi `waitForIdle`. Sửa ở Lần 12d: chờ bằng vòng `waitForIdle` (như `DeGioTest`, `LoaTaiNgheTest`), bấm mục menu bằng thao tác ngữ nghĩa.
 
 ## Lịch sử thu5 (ủy quyền thu5 đã hết)
 
