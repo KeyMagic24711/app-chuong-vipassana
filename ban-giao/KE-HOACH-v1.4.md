@@ -107,7 +107,7 @@ Nguồn: trao đổi với chủ dự án ngày 19/12/2026, nguyên văn trong `
 - [x] Bước 1a: gộp `ban-1.3.1` cuối vào `ban-1.4`, ghi ủy quyền, viết lại kế hoạch chi tiết (Lần 1).
 - [x] Bước 1b: mockup R1–R8, biểu tượng Bell Remote, câu chữ VI/EN (Lần 2, chỉ tài liệu, AI tự duyệt). `ban-giao/mockup-v1.4/`.
 - [x] Bước 3: Worker điều khiển từ xa + D1 + test; triển khai (19/12/2026); kiểm API FCM bằng bước mới trong Kiểm thử (Lần 3).
-- [ ] Bước 4: 2 flavor Gradle, workflow ra 2 APK, Bell Remote mới có khung (Lần 4).
+- [x] Bước 4: 2 flavor Gradle, workflow ra 2 APK, Bell Remote mới có khung (Lần 4; chờ Kiểm thử xanh, xem BAN-GIAO).
 - [ ] Bước 5: dữ liệu theo máy + lớp tác động, không đổi hành vi app chuông (Lần 5).
 - [ ] Bước 6: app chuông nhận điều khiển: công tắc (mặc định bật), đăng ký, FCM, áp dụng gói, lệnh trực tiếp, ghép máy phụ, Lịch sử (Lần 6).
 - [ ] Bước 7: Bell Remote đầy đủ: danh sách máy, máy chủ, ghép, sửa toàn quyền, trạng thái gửi, lệnh trực tiếp (Lần 7–8) → bản thử `1.4-thu1`.
@@ -130,8 +130,8 @@ Mockup ở `ban-giao/mockup-v1.4/` (HTML + ảnh PNG), câu chữ ở `ban-giao/
 1. `build.gradle.kts`: flavor `chuong` / `remote`, `BuildConfig.REMOTE`, đọc cấu hình Firebase (4.2), lọc unit test cho Remote (4.1), thêm thư viện `firebase-messaging` (chỉ cần cho cả hai vì cả hai nhận tin).
 2. `src/remote/AndroidManifest.xml`: xóa quyền báo thức, khởi động, màn khóa, Không làm phiền, overlay, pin; xóa `RingActivity`, `RingService`, các receiver, `HomeAlias`. Tên app và biểu tượng riêng.
 3. `src/remote/.../RemoteActivity`: màn tạm "Bell Remote" + dòng Phiên bản (mở được Cập nhật).
-4. Workflow Kiểm thử: `assembleChuongDebug assembleRemoteDebug lintChuongDebug lintRemoteDebug testChuongDebugUnitTest testRemoteDebugUnitTest`; máy ảo `connectedChuongDebugAndroidTest`; tải lên cả 2 APK debug. Workflow Dựng APK: `assembleChuongRelease assembleRemoteRelease`, đổi tên 2 file, kiểm chữ ký cả hai, tải lên 2 kênh, release kèm 2 file; ghi `google-services.json` từ secret và kiểm có đủ 2 mã gói.
-5. Test: `remote/ManifestRemoteTest` (Remote không có quyền báo thức), `UpdaterKenhTest` (kênh theo app).
+4. Workflow Kiểm thử: `assembleChuongDebug assembleRemoteDebug lintChuongDebug testChuongDebugUnitTest testRemoteDebugUnitTest` (Lần 4: chưa chạy `lintRemoteDebug` vì mã chuông dùng chung bị gỡ quyền ở manifest remote, lint sẽ báo nhầm MissingPermission; xem lại ở Bước 7 khi mã Remote tách xong); máy ảo `connectedChuongDebugAndroidTest`; tải lên cả 2 APK debug. Workflow Dựng APK: `assembleChuongRelease assembleRemoteRelease`, đổi tên 2 file, kiểm chữ ký cả hai, tải lên 2 kênh, release kèm 2 file; ghi `google-services.json` từ secret và kiểm có đủ 2 mã gói.
+5. Test: `app/src/testRemote/.../remote/RemoteAppTest.kt` (mã gói, không quyền và thành phần chuông, chỉ một màn mở app, không hẹn báo thức, kênh cập nhật riêng, màn chính), `UpdaterTest.bellAppIgnoresRemoteChannel`, `WorkflowTest.buildMakesTwoApksWithSeparateRemoteChannels` và `kiemThuCoversBothFlavors`.
 6. Xong khi: Kiểm thử xanh cả 3 job, có 2 APK debug; toàn bộ test cũ xanh nguyên.
 
 ### Bước 5: dữ liệu theo máy + lớp tác động (Lần 5)

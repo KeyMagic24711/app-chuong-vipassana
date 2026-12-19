@@ -71,6 +71,17 @@ class UpdaterTest {
         assertNull(Updater.parse("không phải json"))
     }
 
+    /** Bản 1.4: app chuông không bao giờ đọc kênh Bell Remote, không nhận file BellRemote-*.apk. */
+    @Test fun bellAppIgnoresRemoteChannel() {
+        assertFalse(BuildConfig.REMOTE)
+        assertEquals("apk/remote/test/", Updater.channel("1.4-thu1", remote = true))
+        assertEquals("apk/remote/", Updater.channel("1.4", remote = true))
+        assertEquals("apk/test/", Updater.channel("1.4-thu1"))
+        val remoteFile = JSONObject(latest(150, "1.4-thu1")).put("file", "BellRemote-1.4-thu1.apk").toString()
+        assertNull(Updater.parse(remoteFile))
+        assertEquals("vn.chuongthien.app", ctx.packageName)
+    }
+
     /** Có bản mới hơn thì báo và nhớ; cùng bản hoặc chưa có latest.json thì không báo; mất mạng thì báo lỗi. */
     @Test fun checkFindsNewerVersionOnly() = runBlocking {
         assertNull(Updater.check(ctx))

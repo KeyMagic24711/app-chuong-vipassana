@@ -99,13 +99,30 @@ jobs:
             echo "::warning::Chưa đủ 4 secret khóa ký, APK ký bằng khóa tạm"
           fi
 
+      - name: Cấu hình Firebase (bản 1.4)
+        if: ${{ !inputs.chi_kiem_tra_khoa }}
+        # File google-services.json chỉ ghi ra thư mục tạm của máy dựng, không vào kho. Phải có cả 2 mã gói
+        # (app chuông và Bell Remote), thiếu thì dừng: không ra APK thiếu Firebase (kế hoạch 1.4, mục 4.2).
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          [ -n "$GOOGLE_SERVICES_JSON" ] || { echo "::error::Chưa có secret GOOGLE_SERVICES_JSON"; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON" > "$RUNNER_TEMP/google-services.json"
+          for pkg in vn.chuongthien.app vn.vipassanabell.remote; do
+            jq -e --arg p "$pkg" '[.client[].client_info.android_client_info.package_name] | index($p) != null' "$RUNNER_TEMP/google-services.json" > /dev/null \
+              || { echo "::error::google-services.json thiếu mã gói $pkg"; exit 1; }
+            echo "Firebase có mã gói $pkg"
+          done
+          echo "GOOGLE_SERVICES_JSON_PATH=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
+
       - name: Chụp ảnh cho trang hướng dẫn
         if: ${{ !inputs.chi_kiem_tra_khoa }}
         # Bước 11 bản 1.2: ảnh không nằm trong kho; chụp từ giao diện của chính mã này rồi đóng vào APK.
         env:
           GUIDE_DIR: ${{ github.workspace }}/app/src/main/assets/guide
         run: |
-          gradle --no-daemon testDebugUnitTest --tests 'vn.chuongthien.app.GuideShotsTest'
+          gradle --no-daemon testChuongDebugUnitTest --tests 'vn.chuongthien.app.GuideShotsTest'
           ls -lR app/src/main/assets/guide
 
       - name: Dựng APK
@@ -121,22 +138,49 @@ jobs:
         run: |
           if [ -n "$ADMIN_DEFAULT_PASSWORD" ]; then echo "Mật khẩu Quản trị mặc định: có"; else echo "::warning::Chưa có secret ADMIN_DEFAULT_PASSWORD, app sẽ hỏi đặt mật khẩu lần đầu"; fi
           if [ -n "$DEFAULT_PROGRAM_UPLOAD_KEY" ]; then echo "Khóa sao lưu cloud: có"; else echo "::warning::Chưa có secret DEFAULT_PROGRAM_UPLOAD_KEY, Quản trị không đẩy được sao lưu lên cloud"; fi
-          gradle --no-daemon assembleRelease
+          # Bản 1.4: hai app từ một mã, ký cùng một khóa.
+          gradle --no-daemon assembleChuongRelease assembleRemoteRelease
 
       - name: Đặt tên file
         if: ${{ !inputs.chi_kiem_tra_khoa }}
         id: name
         run: |
           V="${{ inputs.phien_ban || format('1.0.{0}', github.run_number) }}"
-          cp app/build/outputs/apk/release/app-release.apk "VipassanaBell-$V.apk"
+          cp app/build/outputs/apk/chuong/release/app-chuong-release.apk "VipassanaBell-$V.apk"
+          cp app/build/outputs/apk/remote/release/app-remote-release.apk "BellRemote-$V.apk"
           echo "file=VipassanaBell-$V.apk" >> "$GITHUB_OUTPUT"
+          echo "rfile=BellRemote-$V.apk" >> "$GITHUB_OUTPUT"
           echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Kiểm hai APK ký cùng khóa, đúng mã gói
+        if: ${{ !inputs.chi_kiem_tra_khoa }}
+        env:
+          FILE: ${{ steps.name.outputs.file }}
+          RFILE: ${{ steps.name.outputs.rfile }}
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          c1=$("$BT/apksigner" verify --print-certs "$FILE" | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          c2=$("$BT/apksigner" verify --print-certs "$RFILE" | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          echo "Chứng chỉ app chuông: $c1"
+          echo "Chứng chỉ Bell Remote: $c2"
+          [ -n "$c1" ] && [ "$c1" = "$c2" ] || { echo "::error::Hai APK không ký cùng khóa"; exit 1; }
+          p1=$("$BT/aapt2" dump packagename "$FILE")
+          p2=$("$BT/aapt2" dump packagename "$RFILE")
+          echo "Mã gói: $p1 · $p2"
+          [ "$p1" = "vn.chuongthien.app" ] && [ "$p2" = "vn.vipassanabell.remote" ] || { echo "::error::Sai mã gói"; exit 1; }
 
       - uses: actions/upload-artifact@v6
         if: ${{ !inputs.chi_kiem_tra_khoa }}
         with:
           name: ${{ steps.name.outputs.file }}
           path: ${{ steps.name.outputs.file }}
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !inputs.chi_kiem_tra_khoa }}
+        with:
+          name: ${{ steps.name.outputs.rfile }}
+          path: ${{ steps.name.outputs.rfile }}
 
       - name: Tạo bản phát hành
         if: ${{ !inputs.chi_kiem_tra_khoa && !inputs.khong_phat_hanh }}
@@ -152,7 +196,7 @@ jobs:
             echo "Bản dựng tự động từ commit ${GITHUB_SHA::7}." > "$RUNNER_TEMP/ghi-chu.md"
           fi
           if [ "$BAN_THU" = "true" ]; then LOAI="--prerelease --latest=false"; else LOAI="--latest"; fi
-          gh release create "v${{ steps.name.outputs.version }}" "${{ steps.name.outputs.file }}" \
+          gh release create "v${{ steps.name.outputs.version }}" "${{ steps.name.outputs.file }}" "${{ steps.name.outputs.rfile }}" \
             --target "$GITHUB_SHA" \
             --title "Vipassana Bell ${{ steps.name.outputs.version }}" \
             --notes-file "$RUNNER_TEMP/ghi-chu.md" $LOAI
@@ -187,6 +231,40 @@ jobs:
               --data-binary @latest.json "$api/latest.json"; echo
             # Đọc lại qua link công khai (link chính, rồi dự phòng) để chắc app đọc được.
             if [ "$CH" = "test" ]; then P=apk/test; else P=apk; fi
+            for b in https://audio.nguyenanhviet.ap.vn https://pub-3f4b7a95332d47479bf5b7b673909172.r2.dev; do
+              got=$(curl -fsS --retry 3 "$b/$P/latest.json" | jq -r .versionCode || true)
+              echo "$b/$P/latest.json → versionCode $got"
+            done
+          done
+
+      - name: Đưa Bell Remote lên kênh cập nhật riêng (R2 qua Worker)
+        # Bản 1.4: Bell Remote hỏi apk/remote/latest.json (chính thức) hoặc apk/remote/test/latest.json (bản thử),
+        # không bao giờ đọc kênh của app chuông và ngược lại. Cùng quy tắc: bản chính thức vào cả hai kênh của nó.
+        if: ${{ !inputs.chi_kiem_tra_khoa && !inputs.khong_phat_hanh }}
+        env:
+          APK_UPLOAD_KEY: ${{ secrets.APK_UPLOAD_KEY }}
+          GHI_CHU: ${{ inputs.ghi_chu }}
+          BAN_THU: ${{ inputs.ban_thu }}
+          RFILE: ${{ steps.name.outputs.rfile }}
+          VERSION: ${{ steps.name.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APK_UPLOAD_KEY" ]; then echo "::warning::Chưa có secret APK_UPLOAD_KEY, không đưa Bell Remote lên kênh cập nhật"; exit 0; fi
+          if [ "$BAN_THU" = "true" ]; then RCHS="remote-test"; else RCHS="remote remote-test"; fi
+          CODE=$((100 + GITHUB_RUN_NUMBER))
+          SHA=$(sha256sum "$RFILE" | cut -d' ' -f1)
+          SIZE=$(stat -c %s "$RFILE")
+          NOTES=$(printf '%s' "$GHI_CHU" | sed 's/\\n/\n/g')
+          jq -n --argjson code "$CODE" --arg name "$VERSION" --arg file "$RFILE" --arg sha "$SHA" --argjson size "$SIZE" --arg notes "$NOTES" \
+            '{versionCode: $code, versionName: $name, file: $file, sha256: $sha, size: $size, notes: $notes}' > remote-latest.json
+          cat remote-latest.json
+          for RCH in $RCHS; do
+            api=https://api.nguyenanhviet.ap.vn/v1/apk/$RCH
+            curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $APK_UPLOAD_KEY" -H "Content-Type: application/vnd.android.package-archive" \
+              --data-binary @"$RFILE" "$api/$RFILE"; echo
+            curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $APK_UPLOAD_KEY" -H "Content-Type: application/json" \
+              --data-binary @remote-latest.json "$api/latest.json"; echo
+            if [ "$RCH" = "remote-test" ]; then P=apk/remote/test; else P=apk/remote; fi
             for b in https://audio.nguyenanhviet.ap.vn https://pub-3f4b7a95332d47479bf5b7b673909172.r2.dev; do
               got=$(curl -fsS --retry 3 "$b/$P/latest.json" | jq -r .versionCode || true)
               echo "$b/$P/latest.json → versionCode $got"

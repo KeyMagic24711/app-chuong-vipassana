@@ -53,10 +53,13 @@ jobs:
         env:
           GUIDE_DIR: ${{ github.workspace }}/app/src/main/assets/guide
         run: |
-          gradle --no-daemon testDebugUnitTest --tests 'vn.chuongthien.app.GuideShotsTest'
+          gradle --no-daemon testChuongDebugUnitTest --tests 'vn.chuongthien.app.GuideShotsTest'
           ls -lR app/src/main/assets/guide
       - name: Dựng APK debug, lint, unit test
-        run: gradle --no-daemon assembleDebug lintDebug testDebugUnitTest
+        # Bản 1.4: hai app từ một mã. chuong = app chuông (lint đủ), remote = Bell Remote
+        # (test riêng gói vn.chuongthien.app.remote; lint Bell Remote chưa bật vì mã chuông
+        # dùng chung bị gỡ quyền ở manifest remote, lint sẽ báo nhầm MissingPermission).
+        run: gradle --no-daemon assembleChuongDebug assembleRemoteDebug lintChuongDebug testChuongDebugUnitTest testRemoteDebugUnitTest
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -68,7 +71,11 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: VipassanaBell-debug-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/chuong/debug/app-chuong-debug.apk
+      - uses: actions/upload-artifact@v6
+        with:
+          name: BellRemote-debug-${{ github.run_number }}
+          path: app/build/outputs/apk/remote/debug/app-remote-debug.apk
 
   emulator:
     name: Test giao diện trên máy ảo
@@ -89,7 +96,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Dựng trước APK test
-        run: gradle --no-daemon assembleDebug assembleDebugAndroidTest
+        run: gradle --no-daemon assembleChuongDebug assembleChuongDebugAndroidTest
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -98,7 +105,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # Chạy test, rồi kéo ảnh chụp màn máy ảo (Phát thử mở màn chuông đang kêu) về, giữ mã lỗi của test.
-          script: bash -c 'gradle --no-daemon connectedDebugAndroidTest; s=$?; mkdir -p app/build/emulator-shots; adb pull /sdcard/Download/vip-shots/. app/build/emulator-shots/ || true; exit $s'
+          script: bash -c 'gradle --no-daemon connectedChuongDebugAndroidTest; s=$?; mkdir -p app/build/emulator-shots; adb pull /sdcard/Download/vip-shots/. app/build/emulator-shots/ || true; exit $s'
       - uses: actions/upload-artifact@v6
         if: always()
         with:

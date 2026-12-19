@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 3)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 4)
 
 **ĐANG LÀM.** Sau Lần 2 chủ dự án tạm dừng và hỏi: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". AI nêu 3 cách (A: máy chủ điều khiển mọi máy, không chặn được; B: như A nhưng Quản trị máy chuông có công tắc "Cho phép điều khiển từ xa" mặc định BẬT, tắt được từng máy; C: công tắc mặc định TẮT). Chủ dự án trả lời (nguyên văn): "Phương án B nhé". Đã ghi vào quyết định 4 (Lần 3).
 
@@ -27,11 +27,11 @@ Ghi nhận lại nhé. Máy chủ có thể điều khiển mọi máy, kể c�
 
 AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông cài bản 1.4 có mạng, máy chuông không chặn được; bỏ công tắc "Cho phép điều khiển từ xa". (Sau đó chủ dự án chọn phương án B: có công tắc, mặc định bật; xem trên.) Máy phụ vẫn phải ghép bằng mã/QR và được máy chuông bấm "Cho phép"; máy chuông gỡ được máy phụ.
 
-**Việc chủ dự án cần làm:** chưa có gì. Khi có bản thử `1.4-thu1`: cài app chuông thử lên một máy chuông (có mạng); cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ. Nếu API FCM chưa bật, AI sẽ báo để bật.
+**Việc chủ dự án cần làm:** chưa có gì (API FCM đã bật, kiểm ở Lần 3). Khi có bản thử `1.4-thu1`: cài app chuông thử lên một máy chuông (có mạng); cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ.
 
-**Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ.
+**Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ, API FCM bật; Lần 4 hai flavor (`chuong`, `remote`) và 2 workflow ra 2 APK, Bell Remote có khung.
 
-**Việc tiếp theo:** xem kết quả Kiểm thử Lần 3 (bước mới "Điều khiển từ xa… kiểm API FCM" in `fcm-check: on/off`; `off` thì báo chủ dự án bật API FCM). Rồi Bước 4: 2 flavor Gradle, workflow ra 2 APK.
+**Việc tiếp theo:** xem Kiểm thử Lần 4 (lỗi biên dịch hay test thì sửa, đẩy lại). Xanh thì Bước 5 (kế hoạch mục 5): dữ liệu theo máy + lớp tác động, không đổi hành vi app chuông.
 
 **Kiểm thử:** xem mục "Lần" mới nhất.
 
@@ -177,4 +177,14 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - **Triển khai** (19/12/2026) bằng API Cloudflare (connector): trước khi tải lên, kiểm mã đang chạy trùng đúng `index.js` của commit trước (SHA-256 4ed13508…); bản tải lên được kiểm SHA-256 khớp file trong kho (`index.js` 1e69efd8…, `remote.js` 532ac2e8…), không khớp thì không tải. Metadata: `main_module` index.js, `compatibility_date` 2025-11-01, binding mới `d1:DB` (uuid ff728a69-…), `keep_bindings` plain_text, secret_text, r2_bucket. Đọc lại binding sau khi triển khai: APK_KEY_SHA256, BUCKET, DB, FCM_SERVICE_ACCOUNT, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256 (đủ).
 - Cách triển khai lần sau: dán mã vào `String.raw` trong lệnh gọi API, nên mã Worker **không được có dấu ` và chuỗi ${** (có test giữ). Máy AI không gọi thẳng được `api.nguyenanhviet.ap.vn` (mạng chặn); kiểm Worker thật qua job "Test Worker Cloudflare" của Kiểm thử.
 - Kiểm thử: thêm bước gọi `/v1/remote/ping` và `/v1/remote/fcm-check` (khóa APK) trên Worker thật; FCM chưa bật thì chỉ cảnh báo. `.gitignore` thêm `google-services.json`.
-- Kiểm thử Lần 1 (run 50515602945): xanh cả 3 job. Kết quả Lần 3 ghi ở lần sau.
+- Kiểm thử Lần 1 (run 50515602945): xanh cả 3 job. Kiểm thử Lần 3 (run 50517527360): job Worker xanh, log in `remote/ping {"ok":true,"proto":1}` và `fcm-check {"fcm":"on","code":400}` (API FCM đã bật, khóa tài khoản dịch vụ đúng); job máy ảo xanh; job dựng, lint, unit test xanh. Cả 3 job xanh.
+
+## Lần 4, 19/12/2026: hai flavor, workflow ra 2 APK, khung Bell Remote
+
+- `app/build.gradle.kts`: flavor `chuong` (mã gói `vn.chuongthien.app`, như cũ) và `remote` (`vn.vipassanabell.remote`), `BuildConfig.REMOTE`; đọc `google-services.json` (đường dẫn ở biến `GOOGLE_SERVICES_JSON_PATH`, mặc định `app/google-services.json`, không có file thì để trống) ra `FB_APP_ID`, `FB_API_KEY`, `FB_PROJECT_ID`, `FB_SENDER_ID` theo mã gói; thêm `firebase-messaging` (BoM 33.7.0); lọc unit test: `testRemote…` chỉ chạy gói `vn.chuongthien.app.remote`, `testChuong…` chạy mọi test khác như cũ.
+- Manifest chính: gỡ `FirebaseInitProvider` (app tự khởi tạo Firebase ở Bước 6), tắt tự lấy token và thống kê. `app/src/remote/AndroidManifest.xml`: gỡ mọi quyền và thành phần chuông, `RemoteActivity` là màn mở app duy nhất. Tên "Bell Remote", biểu tượng nền kem, chuông xanh đậm, sóng vàng.
+- `App.kt`: Bell Remote dừng sau `Lang.load` (không tạo kênh thông báo, không hẹn chuông). `Updater`: Bell Remote đọc `apk/remote/` hoặc `apk/remote/test/`, chỉ nhận file `BellRemote-*.apk`; app chuông không đổi.
+- Kiểm thử: `assembleChuongDebug assembleRemoteDebug lintChuongDebug testChuongDebugUnitTest testRemoteDebugUnitTest`, máy ảo chạy `connectedChuongDebugAndroidTest`, tải lên 2 APK debug. Chưa chạy lint Bell Remote (lý do ở kế hoạch, Bước 4 mục 4).
+- Dựng APK: bước "Cấu hình Firebase" ghi secret `GOOGLE_SERVICES_JSON` ra thư mục tạm, kiểm đủ 2 mã gói (thiếu thì dừng); `assembleChuongRelease assembleRemoteRelease`; đổi tên `VipassanaBell-<v>.apk` và `BellRemote-<v>.apk`; kiểm hai APK cùng chứng chỉ và đúng mã gói; release kèm 2 file; Bell Remote lên kênh riêng `remote-test` (bản thử) hoặc `remote remote-test` (chính thức) với `latest.json` riêng.
+- Test mới: `RemoteAppTest` (5 test, chạy trong `testRemoteDebugUnitTest`), `UpdaterTest.bellAppIgnoresRemoteChannel`, `WorkflowTest` thêm 2 test. Không tắt, không sửa test cũ.
+- Kiểm thử Lần 4: ghi ở lần sau.
