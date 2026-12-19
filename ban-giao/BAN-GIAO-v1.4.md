@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 9c)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 9d)
 
 **ĐANG LÀM.** Sau Lần 2 chủ dự án tạm dừng và hỏi: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". AI nêu 3 cách (A: máy chủ điều khiển mọi máy, không chặn được; B: như A nhưng Quản trị máy chuông có công tắc "Cho phép điều khiển từ xa" mặc định BẬT, tắt được từng máy; C: công tắc mặc định TẮT). Chủ dự án trả lời (nguyên văn): "Phương án B nhé". Đã ghi vào quyết định 4 (Lần 3).
 
@@ -27,11 +27,11 @@ Ghi nhận lại nhé. Máy chủ có thể điều khiển mọi máy, kể c�
 
 AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông cài bản 1.4 có mạng, máy chuông không chặn được; bỏ công tắc "Cho phép điều khiển từ xa". (Sau đó chủ dự án chọn phương án B: có công tắc, mặc định bật; xem trên.) Máy phụ vẫn phải ghép bằng mã/QR và được máy chuông bấm "Cho phép"; máy chuông gỡ được máy phụ.
 
-**Việc chủ dự án cần làm:** thử bản `1.4-thu1` (đã gửi link, Lần 8b): cài app chuông thử lên một máy chuông (có mạng); cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ; báo lại kết quả. AI vẫn làm tiếp Bước 8, không chờ.
+**Việc chủ dự án cần làm:** thử bản `1.4-thu2` (đã gửi link, Lần 9d; thay cho `1.4-thu1`): cài app chuông thử lên một máy chuông (có mạng); cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ; báo lại kết quả. AI vẫn làm tiếp Bước 9, không chờ.
 
-**Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ, API FCM bật; Lần 4 hai flavor (`chuong`, `remote`) và 2 workflow ra 2 APK, Bell Remote có khung; Lần 5 dữ liệu riêng theo từng máy trong Bell Remote (`Store`) và lớp tác động (`Effects`); Lần 6a máy chuông nhận điều khiển (đăng ký, báo trạng thái, gửi gói, nhận lệnh, áp dụng gói, FCM, hỏi 15 phút); Lần 6b màn Quản trị › Điều khiển từ xa (R7, R7b); Lần 7 Bell Remote dùng được: danh sách máy (R1), kích hoạt máy chủ (R4), thêm máy bằng mã (R3), một máy với lệnh nhanh (R2), sửa toàn quyền qua các màn app chuông rồi gửi cả gói, Cài đặt (R5); Lần 8 quét QR, Quản trị từ xa, cập nhật từ xa, nút Phát thử trên Bell Remote cho máy chuông phát.
+**Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ, API FCM bật; Lần 4 hai flavor (`chuong`, `remote`) và 2 workflow ra 2 APK, Bell Remote có khung; Lần 5 dữ liệu riêng theo từng máy trong Bell Remote (`Store`) và lớp tác động (`Effects`); Lần 6a máy chuông nhận điều khiển (đăng ký, báo trạng thái, gửi gói, nhận lệnh, áp dụng gói, FCM, hỏi 15 phút); Lần 6b màn Quản trị › Điều khiển từ xa (R7, R7b); Lần 7 Bell Remote dùng được: danh sách máy (R1), kích hoạt máy chủ (R4), thêm máy bằng mã (R3), một máy với lệnh nhanh (R2), sửa toàn quyền qua các màn app chuông rồi gửi cả gói, Cài đặt (R5); Lần 8 quét QR, Quản trị từ xa, cập nhật từ xa, nút Phát thử trên Bell Remote cho máy chuông phát; Lần 9a gửi chương trình sang máy khác (R6), nhạc tự thêm gửi từ xa, khóa Bell Remote bằng mật khẩu; Lần 9b, 9c hướng dẫn mục 6 Điều khiển từ xa và sửa test; Lần 9d bản thử `1.4-thu2`.
 
-**Việc tiếp theo:** xem Kiểm thử Lần 9c (lỗi thì sửa, đẩy lại). Xanh thì dựng bản thử `1.4-thu2` và kiểm như `1.4-thu1` (Lần 8b); rồi Bước 9 phát hành 1.4.
+**Việc tiếp theo:** Bước 9: dựng `phien_ban=1.4`, `ban_thu=false` trên `ban-1.4`, kiểm như Lần 9d (gói, versionCode, chứng chỉ, quyền, SHA-256 với `apk/latest.json` và `apk/remote/latest.json` qua log bước dựng), kiểm `v1.4` là Latest; ghi bàn giao, gửi 2 link rồi DỪNG.
 
 **Kiểm thử:** xem mục "Lần" mới nhất.
 
@@ -265,4 +265,15 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 ## Lần 9c, 19/12/2026: sửa test gửi chương trình
 
 - `RemoteCoreTest.sendProgramToAnotherDevice` tìm bản "Khóa 10 ngày (2)" và kiểm bản "Khóa 10 ngày" của máy nhận còn đúng một (không ghi đè).
-- Kiểm thử Lần 9c: ghi ở lần sau.
+- Kiểm thử Lần 9c: run 50529816392 xanh cả 3 job. Log có đủ test mới: `ProgramCopyTest` (4), `RemoteLockTest` (2), `sendProgramToAnotherDevice`, `remoteControlSection`, `adminGuideHasFiveSectionsHomeFirst`, `programScreenOfRunningCourseShowsCard`; không test nào FAILED.
+
+## Lần 9d, 19/12/2026: bản thử 1.4-thu2 (chỉ tài liệu)
+
+- Dựng bằng "Dựng APK" trên `ban-1.4` (run 50530771114, số lần dựng 43, mã `4c5102a`), `phien_ban=1.4-thu2`, `ban_thu=true`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.4-thu2 (bản thử, Latest vẫn là v1.3.1).
+- Đã tải 2 APK về kiểm (đọc AndroidManifest nhị phân và khối ký v2 bằng script Python nhỏ, không cần Android SDK):
+  - `VipassanaBell-1.4-thu2.apk`: gói `vn.chuongthien.app`, versionCode 143, versionName `1.4-thu2`, SHA-256 `25832033a24153a8c1d2b88f6f5aee430b960e3a9b71a1bf860b5a94420b6ff3`. Không có quyền camera.
+  - `BellRemote-1.4-thu2.apk`: gói `vn.vipassanabell.remote`, versionCode 143, SHA-256 `1af5f58a9d30d677a8ea22c920ad061d29b169abde3c9aa4b6c46054a463e867`. Có camera (quét QR), không có quyền báo thức, dịch vụ chuông hay khởi động cùng máy.
+  - Chứng chỉ ký (v2) của cả hai trùng bản 1.3.1: `5b541fdcb0d280a3c69b2a8a451dcb46c574e6302fb4485c123903ec9e796bbd`.
+  - Kênh cập nhật: log bước dựng in `latest.json` đã đẩy (SHA-256 trùng 2 file trên) và đọc lại từ link chính lẫn dự phòng: `apk/test/latest.json` và `apk/remote/test/latest.json` đều báo versionCode 143. (Máy ảo của AI không mở được 2 link đó; log CI là đủ.)
+- Hướng dẫn Bell Remote: không làm file riêng; nút Hướng dẫn trong Bell Remote mở mục 6 Điều khiển từ xa của hướng dẫn quản trị (có phần "Dùng Bell Remote").
+- Chủ dự án chưa báo lỗi từ `1.4-thu1`. Đã gửi chủ dự án 2 link `1.4-thu2`.
