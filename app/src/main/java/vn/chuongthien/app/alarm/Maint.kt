@@ -238,6 +238,15 @@ object Maint {
         val db = AppDb.get(ctx)
         val date = Plan.dateOf(at)
         val plan = Plan.of(ctx, date)
+        if (plan.shared) {
+            // Mục 6 (bản 1.3.1): ngày chung hai khóa. Chuông cuối của khóa trước kêu xong thì khóa sau kêu tiếp ngay trong
+            // ngày, không báo "khóa đã kết thúc" (không về Chế độ mặc định); chỉ đánh dấu để không báo lại.
+            val s = plan.slots[0]
+            val last = db.bells().day(s.day.program.id, s.day.day).filter { it.enabled && s.has(it) }
+                .maxWithOrNull(compareBy({ it.hour }, { it.minute }, { it.id }))
+            if (last?.id == bellId) s.day.run?.let { r -> db.runs().get(r.id)?.let { db.runs().update(it.copy(endNotified = true)) } }
+            return
+        }
         val run = plan.main.run ?: return
         val lastDay = date.toEpochDay() == Courses.lastDay(run, plan.main.program)
         if (run.endNotified || (!lastDay && plan.slots.size < 2)) return

@@ -232,6 +232,8 @@ fun TodayScreen(
         viewing && main.run != null -> tr("Đang xem · ngày hiện tại là ${dayNameAt(main.day)}", "Viewing · the current day is ${dayNameAt(main.day)}")
         viewing -> tr("Đang xem ${main.origin.fullDayName(viewIndex)} · ngày hiện tại là ${dayNameAt(main.day)}",
             "Viewing ${main.origin.fullDayName(viewIndex)} · the current day is ${dayNameAt(main.day)}")
+        // Mục 6 (bản 1.3.1, mockup M1): ngày chung hai khóa.
+        plan?.shared == true -> Lang.shortDate(today) + " · " + tr("Hai khóa chung ngày này", "Two courses share this day")
         main.run != null && main.day == count - 1 -> Lang.shortDate(today) + " · " + tr("Ngày cuối", "Last day")
         main.run == null && count > 1 -> Lang.shortDate(today) + " · " + main.origin.fullDayName(main.day)
         else -> Lang.shortDate(today)
@@ -381,7 +383,25 @@ fun TodayScreen(
                         Modifier.fillMaxWidth().padding(vertical = 32.dp))
                 }
                 var restShown = false
+                // Mục 6 (bản 1.3.1, mockup M1): ngày chung hai khóa thì mỗi nhóm chuông có một dòng tên khóa, ngày của khóa,
+                // giờ khóa trước kêu đến (hết bài) và giờ khóa sau kêu từ.
+                val shared = plan?.shared == true
+                val durOf: (Long) -> Long = { id -> tones[id]?.durationMs ?: 0L }
                 list.forEachIndexed { idx, (b, d) ->
+                    if (shared && d.run != null && (idx == 0 || list[idx - 1].second.run?.id != d.run.id)) {
+                        val group = list.filter { it.second.run?.id == d.run.id }.map { it.first }
+                        val earlier = plan?.slots?.firstOrNull()?.day?.run?.id == d.run.id
+                        val tail = if (earlier) {
+                            val end = group.maxOf { vn.chuongthien.app.data.Overlap.span(it, durOf, today.toEpochDay(), conservative = true).end }
+                            tr(" · đến %s", " · until %s").format(Courses.hhmm(((end + 59_999) / 60_000).toInt()))
+                        } else tr(" · từ %s", " · from %s").format(group.minOf { it.hour * 60 + it.minute }.let(Courses::hhmm))
+                        item(key = "group-" + d.run.id) {
+                            Text(
+                                tr("%s (%s) · Ngày %d", "%s (%s) · Day %d").format(d.courseName, Courses.dm(d.run.startDay), d.num) + tail,
+                                Modifier.fillMaxWidth().padding(top = 6.dp), color = pal.ink2, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    }
                     if (d.run == null && idx > 0 && list[idx - 1].second.run != null && !restShown) {
                         restShown = true
                         item(key = "rest") { Muted(tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + d.label,

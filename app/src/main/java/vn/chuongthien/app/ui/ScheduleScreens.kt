@@ -204,7 +204,7 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
     val total = i.days.coerceAtLeast((Courses.lastDay(i.run, i.program) - i.first + 1).toInt())
     var sel by remember { mutableIntStateOf(i.dayNow) }
     val newLast = Courses.today() - sel + i.firstNum + total - 1
-    var conflict by remember { mutableStateOf<Courses.Info?>(null) }
+    var conflict by remember { mutableStateOf<Courses.Clash?>(null) }
     MainEffect(sel) { conflict = if (sel == i.dayNow) null else Courses.changeDayConflict(ctx, i, sel) }
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = pal.card,
@@ -226,9 +226,7 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
                             (if (diff > 0) tr("sớm hơn $diff ngày", "$diff days earlier") else tr("muộn hơn ${-diff} ngày", "${-diff} days later")) + " (${Courses.dm(newLast)}).",
                     )
                 }
-                conflict?.let { o ->
-                    ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
-                }
+                conflict?.let { ClashCard(it) }
             }
         },
         confirmButton = {
@@ -312,8 +310,10 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     val first = range.first
     val last = range.last
     val today = Courses.today()
-    var overlap by remember { mutableStateOf<Courses.Info?>(null) }
-    MainEffect(programId, start) { overlap = Courses.overlap(ctx, first, last, exceptId = runId) }
+    // Mục 6 (bản 1.3.1): chung một ngày ở chỗ nối với khóa khác thì được nếu chuông không trùng.
+    var clash by remember { mutableStateOf<Courses.Clash?>(null) }
+    MainEffect(programId, start, prog) { clash = Courses.clash(ctx, prog, first, last, exceptId = runId) }
+    val overlap = clash?.takeIf { it.kind != Courses.SHARE }
     var pickDate by remember { mutableStateOf(false) }
     var pickProg by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
@@ -357,9 +357,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
         if (prog != null && first < start) Muted(
             tr("Bắt đầu chuông: %s (%s)", "Bells start: %s (%s)").format(Lang.shortWeekDate(java.time.LocalDate.ofEpochDay(first)), prog.dayName(0)), size = 13,
         )
-        overlap?.let { o ->
-            ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
-        }
+        clash?.let { ClashCard(it) }
         if (last < today) ErrorCard(tr("Khóa này đã kết thúc. Chọn ngày khác.", "This course has ended. Choose another date."))
         SettingGroup(null, bg = pal.card) {
             SettingRow(
@@ -445,6 +443,42 @@ private fun rangeText(first: Long, last: Long): String {
     return (if (sameYear) Lang.dmNum(a) else Lang.dmyNum(a)) + " - " + (if (sameYear && b.year == java.time.LocalDate.now().year) Lang.dmNum(b) else Lang.dmyNum(b))
 }
 
+/**
+ * Mục 6 (bản 1.3.1, mockup M2): chung ngày với khóa khác. Chung một ngày ở chỗ nối, chuông không trùng: dòng báo, vẫn lưu được.
+ * Trùng chuông, hoặc chung từ 2 ngày: thẻ đỏ, không lưu được.
+ */
+@Composable
+internal fun ClashCard(c: Courses.Clash) {
+    val o = c.other
+    val range = rangeText(o.first, o.last)
+    when (c.kind) {
+        Courses.SHARE -> InfoCard(
+            if (c.otherEarlier) tr("Ngày %s chung với %s (%s): khóa đó kêu đến %s, khóa này kêu từ %s.", "Shares %s with %s (%s): that course rings until %s, this one from %s.")
+                .format(Courses.dm(c.day), o.name, range, Courses.hhmm(c.until), Courses.hhmm(c.from))
+            else tr("Ngày %s chung với %s (%s): khóa này kêu đến %s, khóa đó kêu từ %s.", "Shares %s with %s (%s): this course rings until %s, that one from %s.")
+                .format(Courses.dm(c.day), o.name, range, Courses.hhmm(c.until), Courses.hhmm(c.from)),
+        )
+        Courses.BELLS -> {
+            val e = c.earlierBell!!
+            val l = c.laterBell!!
+            val (eOwner, lOwner) = if (c.otherEarlier) tr("khóa đó", "its") to tr("khóa này", "this course's") else tr("khóa này", "this course's") to tr("khóa đó", "its")
+            ErrorCard(
+                tr("Trùng chuông với %s (%s) ở ngày %s: chuông %s %s của %s chưa xong thì chuông %s %s của %s đã kêu. Hai khóa chỉ được chung một ngày khi chuông của khóa trước xong trước chuông đầu tiên của khóa sau.",
+                    "Overlaps the bells of %s (%s) on %s: %s %s %s bell is not over when %s %s %s bell rings. Two courses can share a day only if the earlier course's bells end before the later course's first bell.")
+                    .let { f ->
+                        if (vn.chuongthien.app.Lang.en) f.format(o.name, range, Courses.dm(c.day), eOwner, e.hhmm(), e.name, lOwner, l.hhmm(), l.name)
+                        else f.format(o.name, range, Courses.dm(c.day), e.hhmm(), e.name, eOwner, l.hhmm(), l.name, lOwner)
+                    },
+            )
+        }
+        else -> ErrorCard(
+            tr("Trùng lịch %s (%s). Hai khóa chỉ được chung một ngày, ở ngày cuối của khóa trước. Vui lòng chọn ngày khác hoặc sửa lịch cũ.",
+                "Overlaps %s (%s). Two courses can share only one day, the last day of the earlier course. Choose another date or edit the existing course.")
+                .format(o.name, range),
+        )
+    }
+}
+
 /** Thẻ lỗi đỏ, luôn hiện thẳng (không giấu sau nút ?). */
 @Composable
 private fun ErrorCard(text: String) {
@@ -495,8 +529,9 @@ fun StartCourseScreen(onBack: () -> Unit) {
     val first = today - idx
     val last = first + (p?.dayCount ?: 1) - 1
     val zero = first + (p?.startIndex ?: 0)
-    var overlap by remember { mutableStateOf<Courses.Info?>(null) }
-    MainEffect(programId, idx) { overlap = if (p == null) null else Courses.overlap(ctx, first, last) }
+    var clash by remember { mutableStateOf<Courses.Clash?>(null) }
+    MainEffect(programId, idx, p) { clash = if (p == null) null else Courses.clash(ctx, p, first, last) }
+    val overlap = clash?.takeIf { it.kind != Courses.SHARE }
     var pickProg by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     var otherDay by rememberSaveable { mutableStateOf(false) }
@@ -536,9 +571,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = pal.primary, selectedLabelColor = pal.onPrimary))
                 }
             }
-            overlap?.let { o ->
-                ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
-            }
+            clash?.let { ClashCard(it) }
             PrimaryButton(tr("Bắt đầu khóa", "Start course"), { confirm = true }, enabled = overlap == null)
         }
     }

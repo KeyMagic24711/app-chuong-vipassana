@@ -76,11 +76,158 @@ object Courses {
         return db.runs().all().map { info(it, programOf(db, it), t) }
     }
 
-    suspend fun running(ctx: Context): Info? = list(ctx).firstOrNull { it.state == RUNNING }
+    /**
+     * Khóa đang chạy lúc này. Mục 6 (bản 1.3.1): ngày chung hai khóa thì theo giờ: trước giờ chuông đầu của khóa sau là
+     * khóa trước, từ đó là khóa sau (như [Plan.of] chia ngày).
+     */
+    suspend fun running(ctx: Context): Info? {
+        val l = list(ctx).filter { it.state == RUNNING }
+        if (l.size <= 1) return l.firstOrNull()
+        val now = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+        val id = Plan.of(ctx, LocalDate.now()).slots.firstOrNull { now >= it.fromMin && now < it.toMin }?.day?.run?.id
+        return l.firstOrNull { it.run.id == id } ?: l.maxByOrNull { it.first }
+    }
+
+    /** Mọi khóa đang chạy hôm nay (ngày chung có hai khóa). */
+    suspend fun runningAll(ctx: Context): List<Info> = list(ctx).filter { it.state == RUNNING }
 
     /** Khóa đã có (chưa xong) trùng ngày với [first]..[last]. */
     suspend fun overlap(ctx: Context, first: Long, last: Long, exceptId: Long = 0): Info? =
         list(ctx).firstOrNull { it.run.id != exceptId && it.state != DONE && it.first <= last && first <= it.last }
+
+    /* ---------- Mục 6 (bản 1.3.1): hai khóa chung một ngày ở chỗ nối ---------- */
+
+    /** Chung một ngày hợp lệ (chuông khóa trước xong trước chuông đầu của khóa sau). */
+    const val SHARE = 0
+    /** Chung một ngày ở chỗ nối nhưng chuông trùng. */
+    const val BELLS = 1
+    /** Chung từ 2 ngày, hoặc nằm giữa khóa khác. */
+    const val DAYS = 2
+
+    /**
+     * Kết quả so một khóa (đang xếp, hay khóa [mine]) với khóa [other]. [day]: ngày chung (epochDay). [otherEarlier]: khóa
+     * kia là khóa trước. [until], [from]: phút trong ngày khóa trước kêu đến (hết bài), khóa sau kêu từ. Trùng chuông thì
+     * [earlierBell] (chuông chưa xong của khóa trước) và [laterBell] (chuông đầu của khóa sau).
+     */
+    data class Clash(
+        val other: Info, val kind: Int, val day: Long = 0, val otherEarlier: Boolean = false,
+        val until: Int = 0, val from: Int = 24 * 60, val earlierBell: Bell? = null, val laterBell: Bell? = null,
+        val mine: Info? = null,
+    )
+
+    /** Giờ dạng HH:MM của phút [m] trong ngày. */
+    fun hhmm(m: Int): String = "%02d:%02d".format((m / 60) % 24, m % 60)
+
+    /**
+     * Chuông ngày chung: khóa trước ([earlier], ngày cuối) phải xong trước chuông đầu của khóa sau ([later], ngày đầu).
+     * Tính cả chuông đang tắt để màn Hôm nay chia nhóm đúng. Trả về (kêu đến, kêu từ, chuông trước, chuông sau);
+     * hai chuông khác null là trùng.
+     */
+    fun fit(earlier: List<Bell>, later: List<Bell>, dur: (Long) -> Long, day: Long): Fit {
+        val e = earlier.map { Overlap.span(it, dur, day, conservative = true) }
+        val l = later.map { Overlap.span(it, dur, day, conservative = true) }
+        val until = e.maxOfOrNull { ((it.end + 59_999) / 60_000).toInt() } ?: 0
+        val first = later.minByOrNull { it.hour * 60 + it.minute }
+        val from = first?.let { it.hour * 60 + it.minute } ?: 24 * 60
+        val lStart = l.minOfOrNull { it.start } ?: Long.MAX_VALUE
+        val laterBell = l.minByOrNull { it.start }?.bell
+        // Chuông khóa trước kêu chưa xong khi chuông đầu khóa sau bắt đầu, hoặc giờ chuông không đứng trước giờ chuông đầu khóa sau.
+        val bad = e.filter { it.end > lStart || it.bell.hour * 60 + it.bell.minute >= from }.maxByOrNull { it.end }?.bell
+        return Fit(until, from, bad, if (bad != null) laterBell else null)
+    }
+
+    data class Fit(val until: Int, val from: Int, val earlierBell: Bell?, val laterBell: Bell?) {
+        val ok get() = earlierBell == null
+    }
+
+    /** Chuông của khóa [i] (chương trình [p]) vào ngày [d]. */
+    private suspend fun bellsOf(db: AppDb, p: Program?, first: Long, d: Long): List<Bell> {
+        if (p == null || p.id <= 0) return emptyList()
+        val idx = (d - first).toInt()
+        if (idx !in 0 until p.dayCount.coerceAtLeast(1)) return emptyList()
+        return PlayPos.withPos(db, db.bells().day(p.id, idx))
+    }
+
+    /** So khoảng ngày [first]..[last] của chương trình [p] với khóa [o]; null là không chung ngày nào. */
+    private suspend fun compare(db: AppDb, dur: (Long) -> Long, p: Program?, first: Long, last: Long, o: Info, mine: Info? = null): Clash? {
+        if (!(o.first <= last && first <= o.last)) return null
+        val otherEarlier = o.last == first && o.first < first
+        val mineEarlier = last == o.first && first < o.first
+        if (!otherEarlier && !mineEarlier) return Clash(o, DAYS, mine = mine)
+        val day = if (otherEarlier) first else last
+        val mineBells = bellsOf(db, p, first, day)
+        val otherBells = bellsOf(db, o.program, o.first, day)
+        val f = if (otherEarlier) fit(otherBells, mineBells, dur, day) else fit(mineBells, otherBells, dur, day)
+        return Clash(o, if (f.ok) SHARE else BELLS, day, otherEarlier, f.until, f.from, f.earlierBell, f.laterBell, mine)
+    }
+
+    /**
+     * Mục 6: xếp chương trình [p] vào [first]..[last] thì chung ngày với khóa nào. Trả về trường hợp nặng nhất (chung từ
+     * 2 ngày, rồi trùng chuông, rồi chung một ngày hợp lệ); null là không chung ngày nào.
+     */
+    suspend fun clash(ctx: Context, p: Program?, first: Long, last: Long, exceptId: Long = 0): Clash? {
+        val db = AppDb.get(ctx)
+        val dur = vn.chuongthien.app.alarm.Scheduler.durations(ctx)
+        return list(ctx).filter { it.run.id != exceptId && it.state != DONE }
+            .mapNotNull { compare(db, dur, p, first, last, it) }.maxByOrNull { it.kind }
+    }
+
+    /** Mọi cặp khóa (chưa xong) đang trùng (chung từ 2 ngày hoặc trùng chuông). */
+    suspend fun clashes(ctx: Context): List<Clash> {
+        val db = AppDb.get(ctx)
+        val dur = vn.chuongthien.app.alarm.Scheduler.durations(ctx)
+        val l = list(ctx).filter { it.state != DONE }.sortedBy { it.first }
+        val out = mutableListOf<Clash>()
+        for (a in l.indices) for (b in a + 1 until l.size) {
+            val x = l[a]
+            compare(db, dur, x.program, x.first, x.last, l[b], mine = x)?.takeIf { it.kind != SHARE }?.let { out += it }
+        }
+        return out
+    }
+
+    /** Sửa chương trình hay chuông làm hai khóa trùng nhau (mục 6, điểm 4): không lưu gì, báo [message]. */
+    class ClashException(val clash: Clash) : Exception("course clash")
+
+    /**
+     * Chạy [block] trong một giao dịch; xong mà có cặp khóa mới trùng nhau thì hoàn lại mọi thay đổi và ném [ClashException].
+     * Dùng cho thêm, xóa ngày, đổi ngày bắt đầu khóa của chương trình, sửa chuông (mục 6, điểm 4).
+     */
+    suspend fun <T> checked(ctx: Context, block: suspend () -> T): T {
+        val db = AppDb.get(ctx)
+        return db.withTransaction {
+            val key = { c: Clash -> setOf(c.mine?.run?.id, c.other.run.id) }
+            val before = clashes(ctx).map(key).toSet()
+            val r = block()
+            clashes(ctx).firstOrNull { key(it) !in before }?.let { throw ClashException(it) }
+            r
+        }
+    }
+
+    /** Câu báo khi sửa chương trình làm hai khóa trùng nhau (Bước 1, câu chữ mục 6). */
+    fun changeMessage(c: Clash): String {
+        val a = c.mine
+        return tr("Không đổi được: khóa %s (%s) sẽ trùng chuông với khóa %s (%s) ở ngày %s.",
+            "Can't change this: the %s course (%s) would overlap the bells of the %s course (%s) on %s.")
+            .format(a?.name.orEmpty(), a?.let { dm(it.zero) }.orEmpty(), c.other.name, dm(c.other.zero), dm(if (c.kind == DAYS) maxOf(a?.first ?: c.other.first, c.other.first) else c.day))
+    }
+
+    /**
+     * Câu báo khi sửa chuông ở ngày chung làm trùng (Bước 1, câu chữ mục 6): nêu chuông của khóa còn lại. [programId]:
+     * chương trình có chuông vừa sửa. Không phải trùng chuông ở ngày chung thì dùng [changeMessage].
+     */
+    fun bellMessage(c: Clash, programId: Long): String {
+        val e = c.earlierBell
+        val l = c.laterBell
+        if (c.kind != BELLS || e == null || l == null) return changeMessage(c)
+        val earlier = if (c.otherEarlier) c.other else c.mine
+        val later = if (c.otherEarlier) c.mine else c.other
+        // Chuông vừa sửa thuộc khóa trước thì nêu chuông đầu của khóa sau, và ngược lại.
+        val editedEarlier = earlier?.program?.id == programId
+        val bell = if (editedEarlier) l else e
+        val course = (if (editedEarlier) later else earlier)?.name.orEmpty()
+        return tr("Giờ này trùng chuông %s %s của khóa %s ở ngày chung %s.", "This time overlaps the %s %s bell of the %s course on the shared day %s.")
+            .format(hhmm(bell.hour * 60 + bell.minute), bell.name, course, dm(c.day))
+    }
 
     /** Chương trình có đang nằm trong Lịch khai giảng (sắp tới hoặc đang chạy bằng chính nó) không. */
     suspend fun inSchedule(ctx: Context, programId: Long): Info? =
@@ -155,9 +302,10 @@ object Courses {
      * Đổi sang Ngày [newNum] làm khóa dài ra mà đè lên khóa đã xếp sau nó thì trả về khóa bị đè (không cho đổi):
      * một lúc chỉ chạy được một khóa, khóa sau sẽ mất ngày mà không ai biết.
      */
-    suspend fun changeDayConflict(ctx: Context, i: Info, newNum: Int): Info? {
+    suspend fun changeDayConflict(ctx: Context, i: Info, newNum: Int): Clash? {
         val first = firstDay(i.run.copy(startDay = today() - newNum), i.program)
-        return overlap(ctx, first, first + count(i.run, i.program) - 1, exceptId = i.run.id)
+        // Mục 6: chung một ngày ở chỗ nối mà chuông không trùng thì được.
+        return clash(ctx, i.program, first, first + count(i.run, i.program) - 1, exceptId = i.run.id)?.takeIf { it.kind != SHARE }
     }
 
     /** Bắt đầu khóa ngay, không qua Lịch khóa thiền: hôm nay là Ngày [todayNum] của khóa. */
@@ -168,7 +316,7 @@ object Courses {
 
     /** Khóa đang chạy bằng chương trình [programId] (đã có bản chạy riêng), hoặc null. */
     suspend fun runningOf(ctx: Context, programId: Long): Info? =
-        running(ctx)?.takeIf { it.run.programId == programId && it.run.copyId > 0 }
+        runningAll(ctx).firstOrNull { it.run.programId == programId && it.run.copyId > 0 }
 
     /**
      * Các ngày (vị trí từ 0) của chương trình gốc [src] mà "Áp dụng cho khóa đang chạy" sẽ chép vào bản chạy riêng [copy]:

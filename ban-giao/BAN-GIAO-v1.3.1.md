@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 7b; xanh thì đánh dấu Bước 7 rồi làm Bước 8.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự, xanh (xong Bước 7). Lần 8 làm Bước 8. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 8; xanh thì đánh dấu Bước 8 rồi làm Bước 9 (lời hướng dẫn, bản thử thu2).
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -256,6 +256,18 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 ## Lần 7b, 19/12/2026: HomeModeTest bấm đúng nút ? của khối Màn hình chính (chỉ test)
 
 - Nút ? của khối Màn hình chính giờ là nút thứ 4 (trước là thứ 5). Điều kiện kiểm giữ nguyên.
+
+- Kết quả Lần 7b (run 50498035668): xanh cả 3 phần. Xong Bước 7.
+
+## Lần 8, 19/12/2026: Bước 8 (mục 6): hai khóa chung một ngày ở chỗ nối
+
+- `Courses.clash(ctx, chương trình, ngày đầu, ngày cuối)`: so với từng khóa chưa xong, trả về trường hợp nặng nhất: `DAYS` (chung từ 2 ngày, hoặc không phải chỗ nối: ngày cuối khóa trước là ngày đầu khóa sau), `BELLS` (chung đúng một ngày ở chỗ nối nhưng có chuông khóa trước, tính cả độ dài bài kiểu dài nhất, chưa xong lúc chuông đầu khóa sau bắt đầu, hoặc giờ chuông không đứng trước giờ chuông đầu khóa sau), `SHARE` (chung hợp lệ). Tính cả chuông đang tắt để Hôm nay chia nhóm đúng.
+- `Plan.of`: hai khóa cùng đang chạy (ngày chung) thì chia ngày: khóa trước từ 0:00 tới giờ chuông đầu của khóa sau, khóa sau từ đó tới hết ngày. Ngày chính (`main`) là khóa sau. `DayPlan.shared`; `rest` của ngày chung là null.
+- Xếp lịch, Bắt đầu khóa ngay, Đổi ngày hiện tại: thẻ theo mockup M2 (`ClashCard`): chung hợp lệ thì dòng báo "khóa đó kêu đến…, khóa này kêu từ…", vẫn lưu được; trùng chuông hoặc chung từ 2 ngày thì thẻ đỏ, nút Lưu xám. `Courses.changeDayConflict` trả về `Clash`.
+- Sửa chương trình (thêm, xóa, chép ngày, đặt ngày bắt đầu khóa) và lưu chuông (mọi đường qua `BellSaver`): chạy trong `Courses.checked`, làm phát sinh cặp khóa trùng mới thì hoàn lại cả giao dịch, báo bằng câu đã duyệt ("Không đổi được: khóa … sẽ trùng chuông với khóa … ở ngày …" / "Giờ này trùng chuông … của khóa … ở ngày chung …"); màn sửa chuông vẫn mở.
+- Hôm nay ngày chung (mockup M1): dòng dưới tiêu đề "<ngày> · Hai khóa chung ngày này"; mỗi nhóm chuông có dòng "<khóa> (<ngày khai giảng>) · Ngày <n> · đến <giờ hết bài cuối>" / "… · từ <giờ chuông đầu>".
+- `Courses.running` theo giờ ở ngày chung (trước giờ chuông đầu khóa sau là khóa trước); `runningOf` xét mọi khóa đang chạy (thẻ khóa đang chạy, Áp dụng cho khóa đang chạy). Báo "khóa đã kết thúc" (`Maint.afterBell`): ngày chung thì chuông cuối của khóa trước không báo về Chế độ mặc định, chỉ đánh dấu đã báo. Khóa sau chỉ một ngày (cũng kết thúc ngày đó) thì không có thông báo kết thúc: ghi lại, chưa sửa.
+- Test mới `HaiKhoaTest` (6 test): ngày chung đúng hai phần; chuông trùng không cho xếp; chung 2 ngày hay nằm giữa không cho; thêm ngày làm trùng không lưu; dời giờ chuông ở ngày chung làm trùng không lưu (dời sang giờ không trùng thì lưu được); Dừng khóa trước ở ngày chung, Chế độ mặc định sau khóa sau. `CourseStartTest.changeDayCannotOverlapNextCourse` giữ nguyên điều kiện (khóa sau cách 1 ngày).
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
