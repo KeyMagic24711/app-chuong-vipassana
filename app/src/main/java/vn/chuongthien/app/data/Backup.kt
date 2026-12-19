@@ -10,6 +10,7 @@ import org.json.JSONObject
 import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.tr
+import vn.chuongthien.app.dps
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -31,9 +32,14 @@ object Backup {
      * 6 (bản 1.2): chương trình mặc định tên "Ngày không có khóa thiền"; nhập file cũ hơn thì đổi tên "Ngày thường".
      * 7 (bản 1.3): nhạc có cột remoteKey (bài tải từ kho âm thanh). File bài kho (tên "kho_…") không chép vào sao lưu
      *   (Q1 anh chốt: sao lưu khỏi phình tới 2 GB); khôi phục xong, bài nào chưa có file thì tải lại ở màn Nhạc chuông.
+     * 8 (bản 1.3.1, mục 7): bảng play_pos (vị trí phát "Đổi theo ngày"), cột bell.originId; JSON bell.parts không còn vị
+     *   trí. Nhập file cũ hơn thì chuyển vị trí trong JSON sang bảng như khi cài đè ([PlayPos.convert]).
      */
-    private const val SCHEMA = 7
-    private val TABLES = listOf("ringtone", "program", "bell", "course_run")
+    private const val SCHEMA = 8
+    private val TABLES = listOf("ringtone", "program", "bell", "course_run", "play_pos")
+
+    /** Tự sao lưu giữ chừng này bản mới nhất trong thư mục đã chọn (mục 13). */
+    const val AUTO_KEEP = 30
     const val PREFIX = "VipassanaBell-"
 
     fun fileName(now: Long = System.currentTimeMillis()): String =
@@ -58,21 +64,24 @@ object Backup {
         return arr
     }
 
-    /** Dữ liệu cần sao lưu (bảng và cài đặt), chưa kèm giờ xuất. */
-    private fun content(ctx: Context): JSONObject {
+    /** Dữ liệu cần sao lưu (bảng và cài đặt), chưa kèm giờ xuất. [positions] false: bỏ bảng vị trí phát (để so dữ liệu). */
+    private fun content(ctx: Context, positions: Boolean = true): JSONObject {
         val db = AppDb.get(ctx).openHelper.readableDatabase
         val data = JSONObject()
-        TABLES.forEach { t -> data.put(t, rows(db.query("SELECT * FROM `$t`"))) }
+        TABLES.forEach { t -> if (positions || t != "play_pos") data.put(t, rows(db.query("SELECT * FROM `$t`"))) }
         data.put("prefs", JSONObject(Prefs(ctx).exportMap()))
         return data
     }
 
-    /** Dấu nội dung (bảng, cài đặt, tên và cỡ file nhạc): giống bản trước thì không cần lưu bản mới. */
+    /**
+     * Dấu nội dung (bảng, cài đặt, tên và cỡ file nhạc): giống bản trước thì không cần lưu bản mới. Không tính vị trí phát
+     * "Đổi theo ngày" (mục 13): chuông kêu mỗi ngày không làm sinh bản sao lưu mới.
+     */
     fun fingerprint(ctx: Context): String {
         val music = ownMusic(ctx).sortedBy { it.name }
             ?.joinToString("|") { "${it.name}:${it.length()}" }.orEmpty()
         val md = java.security.MessageDigest.getInstance("SHA-256")
-        md.update(content(ctx).toString().toByteArray(Charsets.UTF_8))
+        md.update(content(ctx, positions = false).toString().toByteArray(Charsets.UTF_8))
         md.update(music.toByteArray(Charsets.UTF_8))
         return md.digest().joinToString("") { "%02x".format(it) }
     }
@@ -124,20 +133,39 @@ object Backup {
     private fun safeName(n: String): Boolean =
         n.isNotEmpty() && !n.contains('/') && !n.contains('\\') && n != "." && n != ".." && !n.startsWith(".")
 
+    /**
+     * Chỗ giải nén nhạc của file sao lưu: cùng vùng lưu trữ với thư mục nhạc, để sau khi ghi dữ liệu chỉ cần đổi chỗ file
+     * (không chép lại, không tốn thêm chỗ). Máy hết chỗ thì lỗi ngay lúc giải nén, dữ liệu cũ còn nguyên (mục 15).
+     */
+    private fun stagingDir(ctx: Context): File = File(ctx.dps().filesDir, "nhap-" + System.currentTimeMillis())
+
+    /** Dọn chỗ giải nén còn sót (app bị tắt giữa lúc nhập); gọi lúc mở app. */
+    fun cleanStaging(ctx: Context) {
+        ctx.dps().filesDir.listFiles()?.filter { it.isDirectory && it.name.startsWith("nhap-") }?.forEach { it.deleteRecursively() }
+        try { ctx.cacheDir.listFiles()?.filter { it.isDirectory && it.name.startsWith("nhap-") }?.forEach { it.deleteRecursively() } } catch (_: Exception) {}
+    }
+
     private fun load(ctx: Context, input: InputStream): Loaded {
-        val tmp = File(ctx.cacheDir, "nhap-" + System.currentTimeMillis()).apply { mkdirs() }
+        val tmp = stagingDir(ctx).apply { mkdirs() }
         var data: JSONObject? = null
-        ZipInputStream(input.buffered()).use { zip ->
-            while (true) {
-                val e = zip.nextEntry ?: break
-                when {
-                    e.isDirectory -> {}
-                    e.name == "data.json" -> data = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
-                    e.name.startsWith("nhac/") && safeName(e.name.removePrefix("nhac/")) -> {
-                        File(tmp, e.name.removePrefix("nhac/")).outputStream().use { zip.copyTo(it) }
+        try {
+            ZipInputStream(input.buffered()).use { zip ->
+                while (true) {
+                    val e = zip.nextEntry ?: break
+                    when {
+                        e.isDirectory -> {}
+                        e.name == "data.json" -> data = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
+                        e.name.startsWith("nhac/") && safeName(e.name.removePrefix("nhac/")) -> {
+                            File(tmp, e.name.removePrefix("nhac/")).outputStream().use { zip.copyTo(it) }
+                        }
                     }
                 }
             }
+        } catch (e: java.io.IOException) {
+            // Hết chỗ hoặc file hỏng giữa chừng: chưa đụng tới dữ liệu đang có.
+            tmp.deleteRecursively()
+            throw IllegalStateException(tr("Không chép được nhạc trong file sao lưu (máy hết chỗ hoặc file hỏng). Dữ liệu đang có giữ nguyên.",
+                "Could not copy the sounds in the backup (the phone is full or the file is damaged). Your current data is unchanged."), e)
         }
         val d = data ?: run { tmp.deleteRecursively(); throw IllegalArgumentException(tr("File này không phải file sao lưu của Vipassana Bell", "This is not a Vipassana Bell backup file")) }
         if (d.optInt("schema", 0) > SCHEMA) {
@@ -177,8 +205,11 @@ object Backup {
         return out
     }
 
-    /** Cài đặt riêng của từng máy: cài bản sao lưu cloud không thay (Q5). Mật khẩu quản trị và thư mục tự sao lưu không nằm trong file. */
-    val DEVICE_PREFS = setOf("externalOnly", "externalAlarm", "btWakeMs", "volumePct", "themeMode", "lang", "textSize")
+    /**
+     * Cài đặt riêng của từng máy: cài bản sao lưu cloud không thay (Q5). Mật khẩu quản trị và thư mục tự sao lưu không nằm trong file.
+     * Bản 1.3.1 (mục 4): danh sách việc cần mật khẩu ("locked") cũng giữ của máy nhận.
+     */
+    val DEVICE_PREFS = setOf("externalOnly", "externalAlarm", "btWakeMs", "volumePct", "themeMode", "lang", "textSize", "locked")
 
     /**
      * Thay toàn bộ dữ liệu hiện có bằng nội dung file. [cloud]: cài bản sao lưu từ cloud (Q5, Q11): giữ cài đặt riêng
@@ -191,7 +222,7 @@ object Backup {
             val db = AppDb.get(ctx).openHelper.writableDatabase
             db.beginTransaction()
             try {
-                listOf("bell", "course_run", "program", "ringtone").forEach { db.execSQL("DELETE FROM `$it`") }
+                listOf("bell", "course_run", "program", "ringtone", "play_pos").forEach { db.execSQL("DELETE FROM `$it`") }
                 TABLES.forEach { t ->
                     val cols = columns(db, t)
                     val arr = l.data.optJSONArray(t) ?: JSONArray()
@@ -219,14 +250,19 @@ object Backup {
                 }
                 // File từ trước CSDL 6: tên "Ngày thường" đổi như khi cài đè.
                 if (l.data.optInt("schema", 0) < 6) AppDb.renameOldDefault(db)
+                // File từ trước CSDL 8: vị trí phát trong JSON chuyển sang bảng riêng như khi cài đè (mục 7).
+                if (l.data.optInt("schema", 0) < 8) PlayPos.convert(db)
                 db.setTransactionSuccessful()
             } finally {
                 db.endTransaction()
             }
             val dir = RingService.musicDir(ctx)
             // Bài đã tải từ kho giữ lại (sao lưu không chứa chúng): dòng bài kho trong file khớp lại với file trên máy.
-            dir.listFiles()?.filter { !Library.isLibraryFile(it.name) }?.forEach { it.delete() }
-            l.music.listFiles()?.forEach { f -> f.copyTo(File(dir, f.name), overwrite = true) }
+            // Nhạc trong file đã giải nén sẵn cùng vùng lưu trữ: chỉ đổi chỗ, không chép lại (mục 15).
+            val incoming = l.music.listFiles().orEmpty()
+            val names = incoming.map { it.name }.toSet()
+            dir.listFiles()?.filter { !Library.isLibraryFile(it.name) && it.name !in names }?.forEach { it.delete() }
+            incoming.forEach { f -> BellOps.moveFile(f, File(dir, f.name)) }
             relinkLibrary(ctx)
             l.data.optJSONObject("prefs")?.let { o ->
                 val m = HashMap<String, Any?>()
@@ -265,14 +301,22 @@ object Backup {
         fix.forEach { (id, u) -> db.execSQL("UPDATE ringtone SET uri = ? WHERE id = ?", arrayOf<Any>(u, id)) }
     }
 
-    /** Tự sao lưu vào thư mục đã chọn. Chỉ lưu bản mới khi dữ liệu khác bản gần nhất, không giới hạn số bản (bản 1.2). Trả về lỗi (lời thường) hoặc null. */
+    /**
+     * Tự sao lưu vào thư mục đã chọn. Chỉ lưu bản mới khi dữ liệu khác bản gần nhất; giữ [AUTO_KEEP] bản mới nhất (bản 1.3.1,
+     * mục 13; bản 1.2 không giới hạn). Trả về lỗi (lời thường) hoặc null.
+     */
     fun auto(ctx: Context): String? {
         val p = Prefs(ctx)
         val tree = p.backupTreeUri
-        if (tree.isEmpty()) return tr("Chưa chọn thư mục sao lưu", "No backup folder chosen")
+        // Lần 4f: mọi lỗi (kể cả chưa chọn thư mục, không mở được thư mục) đều ghi vào lastBackupError để Quản trị hiện ra;
+        // trước đây hai lỗi này trả về sớm nên không được ghi.
         return try {
-            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return tr("Không mở được thư mục sao lưu", "Cannot open the backup folder")
-            autoInto(ctx, dir)
+            val dir = if (tree.isEmpty()) null else DocumentFile.fromTreeUri(ctx, Uri.parse(tree))
+            when {
+                tree.isEmpty() -> tr("Chưa chọn thư mục sao lưu", "No backup folder chosen")
+                dir == null -> tr("Không mở được thư mục sao lưu", "Cannot open the backup folder")
+                else -> autoInto(ctx, dir)
+            }
         } catch (e: Exception) {
             tr("Sao lưu lỗi: ", "Backup failed: ") + (e.message ?: e.javaClass.simpleName)
         }.also { p.lastBackupError = it.orEmpty() }
@@ -286,6 +330,8 @@ object Backup {
         val f = dir.createFile("application/zip", fileName(now)) ?: return tr("Không tạo được file trong thư mục sao lưu", "Cannot create a file in the backup folder")
         exportTo(ctx, f.uri)
         p.lastBackupHash = hash
+        // Bản cũ quá [AUTO_KEEP] thì xóa (chỉ bản tự sao lưu trong thư mục này; bản giữ trong app nằm chỗ khác).
+        autoFiles(dir).drop(AUTO_KEEP).forEach { runCatching { it.delete() } }
         return null
     }
 

@@ -2,9 +2,17 @@ name: Kiểm thử
 
 # Chạy ở mọi nhánh trừ main (main đã có "Dựng APK"): dựng APK debug, lint, test Robolectric và ảnh chụp,
 # rồi chạy test giao diện thật trên máy ảo Android.
+# Lần đẩy chỉ đổi tài liệu trong ban-giao/ (ghi chép, kế hoạch, mockup) hay README.md thì không chạy (chủ dự án yêu cầu 19/12/2026).
+# Riêng ban-giao/huong-dan/ vẫn chạy vì GuideTest, GuideEnTest, HomeModeTest so lời trong app với các file ở đó.
+# Mẫu sau ghi đè mẫu trước: có ít nhất một file thay đổi khớp danh sách cuối cùng thì mới chạy.
 on:
   push:
     branches-ignore: [main]
+    paths:
+      - '**'
+      - '!ban-giao/**'
+      - 'ban-giao/huong-dan/**'
+      - '!README.md'
   workflow_dispatch:
 
 concurrency:

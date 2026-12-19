@@ -77,6 +77,42 @@ class RingService : Service() {
         const val ACTION_PREVIEW = "vn.chuongthien.app.action.PREVIEW"
         const val ACTION_STOP = "vn.chuongthien.app.action.STOP"
         const val ACTION_QUICK = "vn.chuongthien.app.action.QUICK"
+
+        /** Lịch sử: chuông bị máy tắt giữa chừng (mục 21). */
+        const val INTERRUPTED = "interrupted"
+
+        fun interruptedNote(): String = both { tr("Máy tự tắt app khi chuông đang kêu, âm lượng đã trả lại như cũ", "The phone closed the app while the bell was ringing; the volume was set back") }
+
+        /** Chuông [bellId] còn và đang bật (mục 11). */
+        suspend fun ringable(ctx: Context, bellId: Long): Boolean = AppDb.get(ctx).bells().get(bellId)?.enabled == true
+
+        /**
+         * Mục 21 (bản 1.3.1): lần chạy trước app bị máy tắt hẳn khi chuông đang kêu (không kịp chạy [finish]): trả lại âm lượng
+         * và Không làm phiền, ghi Lịch sử "Bị ngắt". Gọi lúc mở app và khi dịch vụ chuông chạy lại (lúc đó không có chuông nào đang kêu).
+         */
+        fun recover(ctx: Context) {
+            if (current?.active == true) return
+            val p = Prefs(ctx)
+            val vols = p.volRestore
+            if (vols.isNotEmpty()) {
+                val am = ctx.getSystemService(AudioManager::class.java)
+                vols.split(",").forEach { e ->
+                    val (stream, v) = e.split(":").mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 } ?: return@forEach
+                    try { am.setStreamVolume(stream, v, 0) } catch (_: Exception) {}
+                }
+                p.volRestore = ""
+            }
+            Dnd.restore(ctx)
+            val name = p.ringingName
+            val at = p.ringingAt
+            if (name.isNotEmpty() || at != 0L) {
+                p.ringingName = ""; p.ringingAt = 0
+                val app = ctx.applicationContext
+                Scheduler.scope.launch {
+                    AppDb.get(app).history().insert(HistoryEntry(bellName = name, scheduledAt = at, status = INTERRUPTED, detail = interruptedNote()))
+                }
+            }
+        }
         const val EXTRA_RINGTONE_ID = "ringtoneId"
         const val EXTRA_RINGTONE_IDS = "ringtoneIds"
         const val QUICK_MS = 5000L
@@ -286,8 +322,8 @@ class RingService : Service() {
         super.onCreate()
         am = getSystemService(AudioManager::class.java)
         am.registerAudioDeviceCallback(deviceCallback, handler)
-        // Lần trước bị tắt giữa lúc kêu thì Không làm phiền chưa được trả lại.
-        Dnd.restore(this)
+        // Lần trước bị tắt giữa lúc kêu thì Không làm phiền, âm lượng chưa được trả lại, Lịch sử chưa ghi (mục 21).
+        recover(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -300,11 +336,20 @@ class RingService : Service() {
                 val at = intent.getLongExtra(Scheduler.EXTRA_AT, System.currentTimeMillis())
                 val day = intent.getLongExtra(Scheduler.EXTRA_DAY, java.time.LocalDate.now().toEpochDay())
                 val title = intent.getStringExtra(Scheduler.EXTRA_TITLE).orEmpty()
-                goForeground(tr("Chuông", "Bell"), at, fullScreen = true)
-                showRingScreen()
-                // Chuông sau cắt chuông trước đang kêu (anh chốt 17/12/2026, mục 7): Lịch sử của chuông trước ghi rõ bị chuông nào cắt, lúc nào.
-                if (active) finish(if (preview) "preview" else "replaced", stopService = false, cutBy = bellId to at)
-                startRing(bellId, at, day, title)
+                val go = {
+                    goForeground(tr("Chuông", "Bell"), at, fullScreen = true)
+                    showRingScreen()
+                    // Chuông sau cắt chuông trước đang kêu (anh chốt 17/12/2026, mục 7): Lịch sử của chuông trước ghi rõ bị chuông nào cắt, lúc nào.
+                    if (active) finish(if (preview) "preview" else "replaced", stopService = false, cutBy = bellId to at)
+                    startRing(bellId, at, day, title)
+                }
+                if (active && !preview && bellId != Scheduler.TEST_BELL_ID) {
+                    // Mục 11 (bản 1.3.1): chuông tới giờ mà đã bị tắt hoặc xóa sau khi hẹn thì không cắt chuông đang kêu.
+                    scope.launch {
+                        val ok = withContext(Dispatchers.IO) { ringable(this@RingService, bellId) }
+                        if (ok) go()
+                    }
+                } else go()
             }
             ACTION_PREVIEW -> {
                 // Chuông thật đang kêu thì bỏ qua nút nghe/phát thử, không để nó cắt ngang chuông thật.
@@ -387,7 +432,7 @@ class RingService : Service() {
                     val r = ringtones.values.firstOrNull { it.uri == FALLBACK_URI }
                     return@withContext Load(both { Scheduler.TEST_NAME }, listOf(Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"))), false, 0)
                 }
-                val bell = db.bells().get(bellId)
+                val bell = db.bells().get(bellId)?.let { vn.chuongthien.app.data.PlayPos.withPos(db, it) }
                 if (bell == null || !bell.enabled) return@withContext Load(null, emptyList(), false, 0)
                 val sit = db.programs().get(bell.programId)?.showSeek == true
                 val ext = Ext.parse(bell.parts)
@@ -396,8 +441,8 @@ class RingService : Service() {
                     return@withContext Load(bell.name, listOf(Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), fallback = r != null)), r == null, 0, sit)
                 }
                 val tl = Timeline.of(bell, ext, dur, day)
-                // Bài đổi theo ngày: chuông đã thật sự kêu hôm nay
-                if (ext.parts.any { it.rotate }) db.bells().update(bell.copy(parts = ext.played(day).toJson()))
+                // Bài đổi theo ngày: chuông đã thật sự kêu hôm nay. Mục 7 (bản 1.3.1): chỉ ghi vị trí phát, không đổi chuông.
+                vn.chuongthien.app.data.PlayPos.markPlayed(db, bell, day)
                 val dayStart = java.time.LocalDate.ofEpochDay(day).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
                 var missing = false
                 val items = tl.segs.map { seg ->
@@ -460,7 +505,7 @@ class RingService : Service() {
                 val ringtones = AppDb.get(ctx).ringtones().all().associateBy { it.id }
                 val dur: (Long) -> Long = { ringtones[it]?.durationMs ?: 0L }
                 val today = java.time.LocalDate.now().toEpochDay()
-                val bells = if (programId > 0) AppDb.get(ctx).bells().day(programId, day.toInt()).filter { it.enabled }
+                val bells = if (programId > 0) vn.chuongthien.app.data.PlayPos.withPos(AppDb.get(ctx), AppDb.get(ctx).bells().day(programId, day.toInt()).filter { it.enabled })
                 else vn.chuongthien.app.data.Plan.bellsOn(ctx, java.time.LocalDate.ofEpochDay(day)).map { it.first }
                 bells.map { b ->
                     val first = Timeline.of(b, Ext.parse(b.parts), dur, if (programId > 0) today else day).segs.firstOrNull()?.ringtoneId ?: b.ringtoneId
@@ -531,6 +576,7 @@ class RingService : Service() {
         quickTotal = 0
         details.clear()
         holdAwake(holdMs)
+        if (!preview) Prefs(this).let { it.ringingName = name; it.ringingAt = at }
     }
 
     /** Giữ máy thức thêm [holdMs] (cộng 15 phút dự phòng, từ 1 đến 6 giờ), thay cho lần giữ trước. */
@@ -550,7 +596,11 @@ class RingService : Service() {
             .build()
 
     private fun setVolume(stream: Int) {
-        if (!savedVolumes.containsKey(stream)) savedVolumes[stream] = am.getStreamVolume(stream)
+        if (!savedVolumes.containsKey(stream)) {
+            savedVolumes[stream] = am.getStreamVolume(stream)
+            // Mục 21: ghi ra máy ngay, app bị tắt hẳn giữa lúc kêu thì lần chạy sau vẫn trả lại ([recover]).
+            Prefs(this).volRestore = savedVolumes.entries.joinToString(",") { "${it.key}:${it.value}" }
+        }
         val max = am.getStreamMaxVolume(stream)
         val v = (max * Prefs(this).volumePct / 100.0).toInt().coerceIn(1, max)
         try {
@@ -577,6 +627,7 @@ class RingService : Service() {
             try { am.setStreamVolume(stream, v, 0) } catch (_: Exception) {}
         }
         savedVolumes.clear()
+        Prefs(this).volRestore = ""
     }
 
     private fun requestFocus(attrs: AudioAttributes) {
@@ -776,11 +827,13 @@ class RingService : Service() {
         focusRequest?.let { am.abandonAudioFocusRequest(it) }
         focusRequest = null
         restoreVolumes()
+        Prefs(this).let { if (it.ringingName.isNotEmpty() || it.ringingAt != 0L) { it.ringingName = ""; it.ringingAt = 0 } }
         if (!preview) {
             val el = Timeline.length(System.currentTimeMillis() - startedAt)
             when (status) {
                 "played" -> details += both { tr("Phát hết ($el)", "Played to the end ($el)") }
                 "stopped" -> details += both { tr("Dừng sau $el", "Stopped after $el") }
+                INTERRUPTED -> details += interruptedNote()
             }
             val entry = HistoryEntry(
                 bellName = bellName,
@@ -824,7 +877,8 @@ class RingService : Service() {
 
     override fun onDestroy() {
         if (current === this) current = null
-        if (active) finish(if (preview) "preview" else "stopped", stopService = false)
+        // Mục 21: dịch vụ bị hủy khi chuông còn kêu (không phải người dùng bấm Dừng) thì Lịch sử ghi "Bị ngắt".
+        if (active) finish(if (preview) "preview" else INTERRUPTED, stopService = false)
         am.unregisterAudioDeviceCallback(deviceCallback)
         wakeLock?.let { if (it.isHeld) it.release() }
         scope.cancel()

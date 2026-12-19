@@ -32,7 +32,7 @@ class GuideTest {
 
     /** Lời trong app phải đúng nguyên văn bản ở ban-giao/huong-dan (bản 1.3: AI soạn thêm theo ủy quyền 17/12, anh soát trên bản thử). */
     @Test fun assetIsTheApprovedTextVerbatim() {
-        val approved = File("../ban-giao/huong-dan/huong-dan-su-dung-v1.3.md")
+        val approved = File("../ban-giao/huong-dan/huong-dan-su-dung-v1.3.1.md")
         val inApp = File("src/main/assets/huong-dan-su-dung.md")
         assertTrue(approved.absolutePath, approved.exists())
         assertEquals(approved.readText(), inApp.readText())

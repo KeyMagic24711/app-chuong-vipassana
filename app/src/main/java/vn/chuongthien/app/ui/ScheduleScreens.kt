@@ -52,7 +52,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     var defName by remember { mutableStateOf("") }
     val gate = rememberGate()
     val undo = LocalUndo.current
-    LaunchedEffect(runs, progIds, resume) {
+    MainEffect(runs, progIds, resume) {
         infos = Courses.list(ctx)
         defName = Plan.defaultProgram(ctx)?.label.orEmpty()
     }
@@ -155,7 +155,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
             onConfirm = {
                 delete = null
                 gate.require(Act.COURSE_DELETE, tr("Xóa lịch khóa thiền cần mật khẩu.", "Deleting a course needs the password.")) {
-                    scope.launch { deleteRun(ctx, undo, i.run) }
+                    scope.launch(UiMain) { deleteRun(ctx, undo, i.run) }
                 }
             },
         ) {
@@ -204,8 +204,8 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
     val total = i.days.coerceAtLeast((Courses.lastDay(i.run, i.program) - i.first + 1).toInt())
     var sel by remember { mutableIntStateOf(i.dayNow) }
     val newLast = Courses.today() - sel + i.firstNum + total - 1
-    var conflict by remember { mutableStateOf<Courses.Info?>(null) }
-    LaunchedEffect(sel) { conflict = if (sel == i.dayNow) null else Courses.changeDayConflict(ctx, i, sel) }
+    var conflict by remember { mutableStateOf<Courses.Clash?>(null) }
+    MainEffect(sel) { conflict = if (sel == i.dayNow) null else Courses.changeDayConflict(ctx, i, sel) }
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = pal.card,
         title = { Text(tr("Đổi ngày hiện tại", "Change current day")) },
@@ -226,15 +226,13 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
                             (if (diff > 0) tr("sớm hơn $diff ngày", "$diff days earlier") else tr("muộn hơn ${-diff} ngày", "${-diff} days later")) + " (${Courses.dm(newLast)}).",
                     )
                 }
-                conflict?.let { o ->
-                    ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
-                }
+                conflict?.let { ClashCard(it) }
             }
         },
         confirmButton = {
             Button(enabled = sel != i.dayNow && conflict == null, onClick = {
                 gate.require(Act.COURSE_DAY, tr("Đổi ngày hiện tại của khóa cần mật khẩu.", "Changing the current day of a course needs the password.")) {
-                    scope.launch {
+                    scope.launch(UiMain) {
                         conflict = Courses.changeDayConflict(ctx, i, sel)
                         if (conflict != null) return@launch
                         Courses.changeDay(ctx, i.run, sel)
@@ -270,7 +268,7 @@ fun StopRunDialog(i: Courses.Info, defName: String, onDismiss: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 onClick = {
                     gate.require(Act.COURSE_STOP, tr("Dừng khóa cần mật khẩu.", "Stopping a course needs the password.")) {
-                        scope.launch {
+                        scope.launch(UiMain) {
                             // Rà soát thu5, B5: dừng nhầm thì Hoàn tác, khóa chạy tiếp đúng như trước.
                             val snap = Undo.snapRun(ctx, i.run)
                             Courses.stop(ctx, i.run)
@@ -302,18 +300,20 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     var start by remember { mutableLongStateOf(Courses.today() + 1) }
     var remind by remember { mutableStateOf(true) }
     var loaded by remember { mutableStateOf(runId == 0L) }
-    LaunchedEffect(runId) {
+    MainEffect(runId) {
         if (runId > 0) db.runs().get(runId)?.let { r -> run = r; programId = r.programId; start = r.startDay; remind = r.remind }
         loaded = true
     }
-    LaunchedEffect(courses) { if (programId == 0L) courses.firstOrNull()?.let { programId = it.id } }
+    MainEffect(courses) { if (programId == 0L) courses.firstOrNull()?.let { programId = it.id } }
     val prog: Program? = courses.firstOrNull { it.id == programId }
     val range = prog?.let { Courses.range(it, start) } ?: (start..start)
     val first = range.first
     val last = range.last
     val today = Courses.today()
-    var overlap by remember { mutableStateOf<Courses.Info?>(null) }
-    LaunchedEffect(programId, start) { overlap = Courses.overlap(ctx, first, last, exceptId = runId) }
+    // Mục 6 (bản 1.3.1): chung một ngày ở chỗ nối với khóa khác thì được nếu chuông không trùng.
+    var clash by remember { mutableStateOf<Courses.Clash?>(null) }
+    MainEffect(programId, start, prog) { clash = Courses.clash(ctx, prog, first, last, exceptId = runId) }
+    val overlap = clash?.takeIf { it.kind != Courses.SHARE }
     var pickDate by remember { mutableStateOf(false) }
     var pickProg by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
@@ -332,7 +332,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
 
     val gate = rememberGate()
     val undo = LocalUndo.current
-    fun saveNow() = scope.launch {
+    fun saveNow() = scope.launch(UiMain) {
         val r = run
         if (r == null) Courses.add(ctx, programId, start, remind)
         else Courses.update(ctx, r.copy(programId = programId, name = prog!!.name, startDay = start, remind = remind, remindSent = false))
@@ -357,9 +357,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
         if (prog != null && first < start) Muted(
             tr("Bắt đầu chuông: %s (%s)", "Bells start: %s (%s)").format(Lang.shortWeekDate(java.time.LocalDate.ofEpochDay(first)), prog.dayName(0)), size = 13,
         )
-        overlap?.let { o ->
-            ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
-        }
+        clash?.let { ClashCard(it) }
         if (last < today) ErrorCard(tr("Khóa này đã kết thúc. Chọn ngày khác.", "This course has ended. Choose another date."))
         SettingGroup(null, bg = pal.card) {
             SettingRow(
@@ -422,7 +420,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             onConfirm = {
                 askDelete = false
                 if (r != null) gate.require(Act.COURSE_DELETE, tr("Xóa lịch khóa thiền cần mật khẩu.", "Deleting a course needs the password.")) {
-                    scope.launch {
+                    scope.launch(UiMain) {
                         deleteRun(ctx, undo, r)
                         onBack()
                     }
@@ -443,6 +441,42 @@ private fun rangeText(first: Long, last: Long): String {
     val b = java.time.LocalDate.ofEpochDay(last)
     val sameYear = a.year == b.year
     return (if (sameYear) Lang.dmNum(a) else Lang.dmyNum(a)) + " - " + (if (sameYear && b.year == java.time.LocalDate.now().year) Lang.dmNum(b) else Lang.dmyNum(b))
+}
+
+/**
+ * Mục 6 (bản 1.3.1, mockup M2): chung ngày với khóa khác. Chung một ngày ở chỗ nối, chuông không trùng: dòng báo, vẫn lưu được.
+ * Trùng chuông, hoặc chung từ 2 ngày: thẻ đỏ, không lưu được.
+ */
+@Composable
+internal fun ClashCard(c: Courses.Clash) {
+    val o = c.other
+    val range = rangeText(o.first, o.last)
+    when (c.kind) {
+        Courses.SHARE -> InfoCard(
+            if (c.otherEarlier) tr("Ngày %s chung với %s (%s): khóa đó kêu đến %s, khóa này kêu từ %s.", "Shares %s with %s (%s): that course rings until %s, this one from %s.")
+                .format(Courses.dm(c.day), o.name, range, Courses.hhmm(c.until), Courses.hhmm(c.from))
+            else tr("Ngày %s chung với %s (%s): khóa này kêu đến %s, khóa đó kêu từ %s.", "Shares %s with %s (%s): this course rings until %s, that one from %s.")
+                .format(Courses.dm(c.day), o.name, range, Courses.hhmm(c.until), Courses.hhmm(c.from)),
+        )
+        Courses.BELLS -> {
+            val e = c.earlierBell!!
+            val l = c.laterBell!!
+            val (eOwner, lOwner) = if (c.otherEarlier) tr("khóa đó", "its") to tr("khóa này", "this course's") else tr("khóa này", "this course's") to tr("khóa đó", "its")
+            ErrorCard(
+                tr("Trùng chuông với %s (%s) ở ngày %s: chuông %s %s của %s chưa xong thì chuông %s %s của %s đã kêu. Hai khóa chỉ được chung một ngày khi chuông của khóa trước xong trước chuông đầu tiên của khóa sau.",
+                    "Overlaps the bells of %s (%s) on %s: %s %s %s bell is not over when %s %s %s bell rings. Two courses can share a day only if the earlier course's bells end before the later course's first bell.")
+                    .let { f ->
+                        if (vn.chuongthien.app.Lang.en) f.format(o.name, range, Courses.dm(c.day), eOwner, e.hhmm(), e.name, lOwner, l.hhmm(), l.name)
+                        else f.format(o.name, range, Courses.dm(c.day), e.hhmm(), e.name, eOwner, l.hhmm(), l.name, lOwner)
+                    },
+            )
+        }
+        else -> ErrorCard(
+            tr("Trùng lịch %s (%s). Hai khóa chỉ được chung một ngày, ở ngày cuối của khóa trước. Vui lòng chọn ngày khác hoặc sửa lịch cũ.",
+                "Overlaps %s (%s). Two courses can share only one day, the last day of the earlier course. Choose another date or edit the existing course.")
+                .format(o.name, range),
+        )
+    }
 }
 
 /** Thẻ lỗi đỏ, luôn hiện thẳng (không giấu sau nút ?). */
@@ -488,15 +522,16 @@ fun StartCourseScreen(onBack: () -> Unit) {
     val courses = programs.filter { it.isCourse }
     var programId by rememberSaveable { mutableLongStateOf(0L) }
     var index by rememberSaveable { mutableIntStateOf(-1) }
-    LaunchedEffect(courses) { if (courses.none { it.id == programId }) courses.firstOrNull()?.let { programId = it.id; index = -1 } }
+    MainEffect(courses) { if (courses.none { it.id == programId }) courses.firstOrNull()?.let { programId = it.id; index = -1 } }
     val p = courses.firstOrNull { it.id == programId }
     val idx = if (p == null) 0 else (if (index < 0) p.startIndex else index).coerceIn(0, p.dayCount - 1)
     val today = Courses.today()
     val first = today - idx
     val last = first + (p?.dayCount ?: 1) - 1
     val zero = first + (p?.startIndex ?: 0)
-    var overlap by remember { mutableStateOf<Courses.Info?>(null) }
-    LaunchedEffect(programId, idx) { overlap = if (p == null) null else Courses.overlap(ctx, first, last) }
+    var clash by remember { mutableStateOf<Courses.Clash?>(null) }
+    MainEffect(programId, idx, p) { clash = if (p == null) null else Courses.clash(ctx, p, first, last) }
+    val overlap = clash?.takeIf { it.kind != Courses.SHARE }
     var pickProg by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     var otherDay by rememberSaveable { mutableStateOf(false) }
@@ -536,9 +571,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = pal.primary, selectedLabelColor = pal.onPrimary))
                 }
             }
-            overlap?.let { o ->
-                ErrorCard(tr("Trùng lịch %s (%s). Vui lòng chọn ngày khác hoặc sửa lịch cũ.", "Overlaps %s (%s). Choose another date or edit the existing course.").format(o.name, rangeText(o.first, o.last)))
-            }
+            clash?.let { ClashCard(it) }
             PrimaryButton(tr("Bắt đầu khóa", "Start course"), { confirm = true }, enabled = overlap == null)
         }
     }
@@ -555,7 +588,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
         AppDialog(tr("Bắt đầu %s?", "Start %s?").format(p.label), { confirm = false }, confirm = tr("Bắt đầu", "Start"), onConfirm = {
             confirm = false
             gate.require(Act.COURSE_SCHEDULE, tr("Bắt đầu khóa cần mật khẩu.", "Starting a course needs the password.")) {
-                scope.launch {
+                scope.launch(UiMain) {
                     Courses.startNow(ctx, p.id, p.num(idx))
                     Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                     onBack()

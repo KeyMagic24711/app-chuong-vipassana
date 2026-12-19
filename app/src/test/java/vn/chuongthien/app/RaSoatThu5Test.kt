@@ -306,7 +306,8 @@ class RaSoatThu5Test {
 
     // ───────── C2: tên chuông tự đặt ─────────
 
-    @Test fun autoNamesFollowTheTime() = runBlocking<Unit> {
+    /** Bản 1.3.1 mục 5 thay cách cũ (tên đổi theo giờ): tên dạng "Chuông HH:MM" thành "Chuông", không theo giờ nữa. */
+    @Test fun autoNamesBecomePlainBell() = runBlocking<Unit> {
         assertTrue(BellOps.isAutoName("Chuông 05:30"))
         assertTrue(BellOps.isAutoName("Bell 05:30"))
         assertFalse(BellOps.isAutoName("Thiền sáng 05:30"))
@@ -314,18 +315,18 @@ class RaSoatThu5Test {
         val e = db.bells().insert(Bell(hour = 7, minute = 15, name = "Bell 05:30", ringtoneId = 1, programId = Seed.DEFAULT_ID, day = 0))
         val k = db.bells().insert(Bell(hour = 7, minute = 20, name = "Thiền sáng", ringtoneId = 1, programId = Seed.DEFAULT_ID, day = 0))
         assertTrue(BellOps.fixAutoNames(ctx) >= 2)
-        assertEquals("Chuông 06:00", db.bells().get(a)!!.name)
-        assertEquals("Bell 07:15", db.bells().get(e)!!.name)
+        assertEquals("Chuông", db.bells().get(a)!!.name)
+        assertEquals("Bell", db.bells().get(e)!!.name)
         assertEquals("Thiền sáng", db.bells().get(k)!!.name)
         listOf(a, e, k).forEach { id -> db.bells().get(id)?.let { db.bells().delete(it) } }
     }
 
-    /** C2: mở chuông có tên tự đặt thì ô Tên để trống, đổi giờ rồi lưu thì tên theo giờ mới. */
+    /** C2: mở chuông có tên tự đặt thì ô Tên để trống. Bản 1.3.1 mục 5: gợi ý là "Để trống: Chuông" (không kèm giờ). */
     @Test fun editorLeavesAutoNameEmpty() {
         Lang.set(ctx, Lang.VI)
         val id = runBlocking { db.bells().insert(Bell(hour = 22, minute = 41, name = "Chuông 22:41", ringtoneId = 1, programId = Seed.DEFAULT_ID, day = 0)) }
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(bellId = id), onDone = {}, onDuplicate = {}) } }
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Để trống: Chuông 22:41").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Để trống: Chuông").fetchSemanticsNodes().isNotEmpty() }
         runBlocking { db.bells().get(id)?.let { db.bells().delete(it) } }
     }
 

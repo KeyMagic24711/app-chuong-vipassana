@@ -45,7 +45,10 @@ object Plan {
 
     /** [main]: chương trình chính của ngày. Ngày dừng khóa giữa chừng có thêm phần Chế độ mặc định. */
     data class DayPlan(val main: Day, val slots: List<Slot>) {
-        val rest: Day? get() = slots.getOrNull(1)?.day
+        /** Mục 6 (bản 1.3.1): ngày chung hai khóa (khóa trước kêu đến hết chuông cuối, khóa sau kêu từ chuông đầu). */
+        val shared: Boolean get() = slots.size == 2 && slots.all { it.day.run != null }
+        /** Phần Chế độ mặc định sau khi dừng khóa giữa chừng (ngày chung hai khóa thì không có). */
+        val rest: Day? get() = if (shared) null else slots.getOrNull(1)?.day
     }
 
     /** Chương trình ảo, không có chuông: dùng khi không chọn Chế độ mặc định. */
@@ -120,13 +123,22 @@ object Plan {
         val d = date.toEpochDay()
         val rest = defaultDay(ctx, date)
         var stopped: Day? = null
+        val running = mutableListOf<Pair<Day, Courses.Info>>()
         for (r in db.runs().all()) {
             val prog = Courses.programOf(db, r) ?: continue
             val i = Courses.info(r, prog, d)
             val course = Day(prog, (d - i.first).toInt(), date, run = r)
             // Khóa đang chạy phủ trọn ngày; ngày cuối khóa (hết tự nhiên) cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau.
-            if (i.state == Courses.RUNNING) return DayPlan(course, listOf(Slot(course, 0, 24 * 60)))
+            if (i.state == Courses.RUNNING) running += course to i
             if (stopped == null && r.endedAt > 0 && dateOf(r.endedAt).toEpochDay() == d && d in i.first..Courses.lastDay(r, prog)) stopped = course
+        }
+        if (running.size == 1) return running[0].first.let { DayPlan(it, listOf(Slot(it, 0, 24 * 60))) }
+        if (running.size >= 2) {
+            // Mục 6 (bản 1.3.1): ngày chung hai khóa ở chỗ nối. Khóa trước kêu các chuông trước giờ chuông đầu của khóa sau,
+            // khóa sau kêu từ đó. Ngày chính là khóa sau (khóa còn chạy tiếp từ mai).
+            val (e, l) = running.sortedBy { it.second.first }.let { it[0].first to it[1].first }
+            val cut = db.bells().day(l.program.id, l.day).minOfOrNull { it.hour * 60 + it.minute } ?: 24 * 60
+            return DayPlan(l, listOf(Slot(e, 0, cut), Slot(l, cut, 24 * 60)))
         }
         // Ngày bấm Dừng khóa (kể cả ngày cuối): chuông trước lúc dừng vẫn thuộc khóa, từ phút kế tiếp là Chế độ mặc định
         // (hoặc không có chuông nếu chưa đặt), và hôm nay hiện ngay như Chế độ mặc định.
@@ -146,8 +158,11 @@ object Plan {
     suspend fun allBellsOn(ctx: Context, date: LocalDate): List<Pair<Bell, Day>> {
         val db = AppDb.get(ctx)
         val plan = of(ctx, date)
-        return plan.slots.flatMap { s -> if (s.day.program.id <= 0) emptyList() else db.bells().day(s.day.program.id, s.day.day).filter { s.has(it) }.map { it to s.day } }
+        val l = plan.slots.flatMap { s -> if (s.day.program.id <= 0) emptyList() else db.bells().day(s.day.program.id, s.day.day).filter { s.has(it) }.map { it to s.day } }
             .sortedWith(compareBy({ it.first.hour }, { it.first.minute }, { it.first.id }))
+        // Mục 7 (bản 1.3.1): vị trí phát "Đổi theo ngày" đọc từ bảng riêng.
+        val pos = PlayPos.rows(db, l.map { it.first })
+        return if (pos.isEmpty()) l else l.map { PlayPos.apply(it.first, pos) to it.second }
     }
 
     /** Các chuông đang bật sẽ kêu vào [date]. */

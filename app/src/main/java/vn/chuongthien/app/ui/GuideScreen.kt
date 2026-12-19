@@ -202,7 +202,7 @@ fun GuideScreen(file: String, title: String, section: Int, onBack: () -> Unit, o
     var open by remember(file, section) { mutableStateOf(if (section > 0) setOf(section) else emptySet()) }
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    LaunchedEffect(file, section) {
+    MainEffect(file, section) {
         val i = sections.indexOfFirst { it.num == section }
         if (i >= 0) list.scrollToItem(i + 1)
     }
@@ -228,7 +228,7 @@ fun GuideScreen(file: String, title: String, section: Int, onBack: () -> Unit, o
                         if (sec.num in open) open = open - sec.num
                         else {
                             open = open + sec.num
-                            scope.launch { list.animateScrollToItem(i + 1) }
+                            scope.launch(UiMain) { list.animateScrollToItem(i + 1) }
                         }
                     }
                 }

@@ -7,25 +7,34 @@ import androidx.room.withTransaction
 
 /** Ghi thay đổi một chuông theo phạm vi đã chọn. [old] null là thêm mới, [new] null là xóa. */
 object BellOps {
-    /** Ghi thẳng vào chương trình của chuông. */
+    /**
+     * Ghi thẳng vào chương trình của chuông. Mục 7 (bản 1.3.1): JSON lưu không có vị trí phát; vị trí người dùng chọn tay
+     * ở màn sửa (khác lúc mở màn, [old]) ghi vào [PlayPos].
+     */
     suspend fun direct(ctx: Context, old: Bell?, new: Bell?) {
         val db = AppDb.get(ctx)
         db.withTransaction {
             when {
                 new == null -> old?.let { db.bells().delete(it) }
-                old == null || new.id == 0L -> db.bells().insert(new.copy(id = 0))
-                else -> db.bells().update(new)
+                else -> {
+                    val clean = new.copy(parts = PlayPos.strip(new.parts))
+                    val id = if (old == null || new.id == 0L) db.bells().insert(clean.copy(id = 0)) else { db.bells().update(clean); new.id }
+                    PlayPos.keepChosen(db, old, new.copy(id = id))
+                }
             }
         }
     }
 
     private val AUTO_NAME = Regex("(Chuông|Bell) (\\d{2}):(\\d{2})")
 
-    /** Tên tự đặt khi để trống ô Tên: "Chuông 05:30" (hoặc "Bell 05:30" khi app chạy tiếng Anh). */
-    fun isAutoName(name: String): Boolean = AUTO_NAME.matches(name.trim())
+    /**
+     * Tên tự đặt khi để trống ô Tên. Bản 1.3.1 (mục 5): "Chuông" (hoặc "Bell" khi app chạy tiếng Anh), không kèm giờ;
+     * tên dạng cũ "Chuông 05:30" / "Bell 05:30" cũng tính là tên tự đặt (gõ tay đúng dạng này cũng vậy).
+     */
+    fun isAutoName(name: String): Boolean = name.trim().let { it == "Chuông" || it == "Bell" || AUTO_NAME.matches(it) }
 
     /**
-     * Chuông có tên tự đặt mà giờ đã đổi (vd. tên "Chuông 05:30" nhưng giờ 06:00): đổi tên theo giờ (rà soát thu5, C2).
+     * Mục 5 (bản 1.3.1): tên dạng cũ "Chuông HH:MM" / "Bell HH:MM" đổi thành "Chuông" / "Bell"; đổi giờ không còn đổi tên.
      * Không đổi cấu trúc dữ liệu; chạy cùng việc dọn dẹp hằng ngày và lúc mở app. Trả về số chuông đã sửa.
      */
     suspend fun fixAutoNames(ctx: Context): Int {
@@ -34,8 +43,7 @@ object BellOps {
         db.withTransaction {
             db.bells().all().forEach { b ->
                 val m = AUTO_NAME.matchEntire(b.name.trim()) ?: return@forEach
-                val want = "%s %02d:%02d".format(m.groupValues[1], b.hour, b.minute)
-                if (want != b.name) { db.bells().update(b.copy(name = want)); n++ }
+                db.bells().update(b.copy(name = m.groupValues[1])); n++
             }
         }
         return n
@@ -59,14 +67,33 @@ object BellOps {
     }
 
     /** Xóa nhạc chuông người dùng đã thêm: chuông đang dùng nó chuyển sang 1 tiếng chuông, rồi xóa file. Nhạc có sẵn thì không xóa. */
-    suspend fun deleteRingtone(ctx: Context, r: Ringtone): Boolean {
+    /** Xóa nhạc đã thêm; [deleteFile] = false thì để file lại (Hoàn tác chưa chuyển được file đi, mục 14). */
+    suspend fun deleteRingtone(ctx: Context, r: Ringtone, deleteFile: Boolean = true): Boolean {
         if (r.builtIn) return false
         val db = AppDb.get(ctx)
         val fallback = db.ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }?.id ?: 0
         replaceRingtone(ctx, r.id, fallback)
         db.ringtones().delete(r)
-        musicFile(ctx, r)?.delete()
+        if (deleteFile) musicFile(ctx, r)?.delete()
         return true
+    }
+
+    /**
+     * Chuyển file [from] sang [to]. Không đổi chỗ được (khác vùng lưu trữ) thì chép rồi mới xóa bản gốc; chép lỗi thì bản
+     * gốc còn nguyên. Trả về true nếu file đã ở [to] (mục 14).
+     */
+    fun moveFile(from: File, to: File): Boolean {
+        if (!from.exists()) return false
+        to.parentFile?.mkdirs()
+        if (from.renameTo(to)) return true
+        return try {
+            from.copyTo(to, overwrite = true)
+            from.delete()
+            true
+        } catch (e: Exception) {
+            to.delete()
+            false
+        }
     }
 
     /** Sửa nhạc chuông đã thêm: đổi tên, và nếu có [file] mới thì thay file (giữ id nên các chuông đang dùng tự đổi theo), xóa file cũ. */
@@ -76,6 +103,45 @@ object BellOps {
         val key = if (file != null && r.remoteKey?.startsWith(Library.OWN_PREFIX) == true) null else r.remoteKey
         AppDb.get(ctx).ringtones().update(if (file == null) r.copy(name = name) else r.copy(name = name, uri = file.uri, durationMs = file.durationMs, remoteKey = key))
         if (file != null && file.uri != r.uri) musicFile(ctx, r)?.delete()
+    }
+
+    /** Mã băm SHA-256 của file. */
+    fun sha256(f: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { ins ->
+            val buf = ByteArray(64 * 1024)
+            while (true) { val n = ins.read(buf); if (n < 0) break; md.update(buf, 0, n) }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /**
+     * Nhạc trong app có file giống hệt [f] (so dung lượng trước, trùng dung lượng mới so mã băm), hoặc null. Dùng để cảnh
+     * báo khi thêm nhạc trùng (mục 16, hộp M6); không so tên.
+     */
+    suspend fun sameSound(ctx: Context, f: File): Ringtone? {
+        val len = f.length()
+        val cands = AppDb.get(ctx).ringtones().all().mapNotNull { r ->
+            musicFile(ctx, r)?.takeIf { it.exists() && it.absolutePath != f.absolutePath && it.length() == len }?.let { r to it }
+        }
+        if (cands.isEmpty()) return null
+        val h = sha256(f)
+        return cands.firstOrNull { sha256(it.second) == h }?.first
+    }
+
+    /**
+     * Dọn file trong thư mục nhạc không thuộc nhạc chuông nào (bỏ dở khi thêm, chọn lại file rồi thoát app…), mục 16.
+     * Bỏ qua file đang tải (`.part`), bài kho và file mới trong [keepMs] gần đây (có thể đang chờ đặt tên). Trả về số file đã xóa.
+     */
+    suspend fun cleanOrphanMusic(ctx: Context, now: Long = System.currentTimeMillis(), keepMs: Long = 24 * 3600_000L): Int {
+        val used = AppDb.get(ctx).ringtones().all().mapNotNull { r -> r.uri.takeIf { it.startsWith("file:") }?.removePrefix("file:") }.toSet()
+        var n = 0
+        RingService.musicDir(ctx).listFiles()?.forEach { f ->
+            if (!f.isFile || f.name in used || f.name.endsWith(".part") || Library.isLibraryFile(f.name)) return@forEach
+            if (now - f.lastModified() < keepMs) return@forEach
+            if (f.delete()) n++
+        }
+        return n
     }
 
     /** File riêng trong app của nhạc đã thêm (null nếu là nhạc có sẵn). */

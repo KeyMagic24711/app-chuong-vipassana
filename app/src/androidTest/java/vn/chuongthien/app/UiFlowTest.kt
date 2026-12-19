@@ -50,6 +50,20 @@ class UiFlowTest {
 
     private fun waitText(t: String) = rule.waitUntil(10_000) { rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty() }
 
+    /** Chờ [cond] (thường là dữ liệu đã lưu); quá 10 giây thì ghi rõ màn đang hiện gì (Kiểm thử run 50476390971 chỉ báo "quá 10 giây"). */
+    private fun waitSaved(what: String, cond: () -> Boolean) {
+        val end = System.currentTimeMillis() + 10_000
+        while (!cond()) {
+            if (System.currentTimeMillis() > end) {
+                val shown = listOf("Vẫn lưu", "Sửa giờ", "Chưa lưu thay đổi", "Nhập mật khẩu", "Tên chuông", "Lưu")
+                    .filter { rule.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+                throw AssertionError("Quá 10 giây chưa lưu $what; màn đang hiện: $shown")
+            }
+            rule.waitForIdle()
+            Thread.sleep(100)
+        }
+    }
+
     /** Dòng trong màn Cài đặt (chữ giống nhãn trong menu bên nên lọc theo vùng cuộn). */
     private fun settingsRow(t: String) = rule.onNode(hasText(t) and hasAnyAncestor(hasScrollAction())).performScrollTo().performClick()
 
@@ -286,8 +300,9 @@ class UiFlowTest {
             t.performTextInput("347")
             t.performImeAction()
             waitText("03:47")
-            rule.onNodeWithText("Lưu").performScrollTo().performClick()
-            rule.waitUntil(10_000) { runBlocking { AppDb.get(ctx).bells().all().any { it.hour == 3 && it.minute == 47 } } }
+            // Bấm qua thao tác ngữ nghĩa: bàn phím đang đóng lại có thể che nút Lưu ở cuối màn, chạm theo tọa độ thì trượt.
+            rule.onNodeWithText("Lưu").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+            waitSaved("chuông 03:47") { runBlocking { AppDb.get(ctx).bells().all().any { it.hour == 3 && it.minute == 47 } } }
             runBlocking { AppDb.get(ctx).let { db -> db.programs().overrides().forEach { Courses.dropProgram(db, it.id) } } }
         }
     }

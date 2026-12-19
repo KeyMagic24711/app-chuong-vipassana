@@ -46,7 +46,14 @@ class SoSanhTest {
         shot("sua-chuong-co-san") { EditBellScreen(EditTarget(bellId = id), n, {}) }
     }
     @Test fun scheduleRunning() { course(); runBlocking { Courses.add(ctx, 2, Courses.today() + 30, false); Courses.add(ctx, 2, Courses.today() + 60, false) }; shot("lich-khoa-dang-chay") { ScheduleScreen(n, n, {}) } }
-    @Test fun changeDay() { course(); shot("doi-ngay-dang-o", { rule.onNodeWithText("Đổi ngày hiện tại").performScrollTo().performClick() }) { ScheduleScreen(n, n, {}) } }
+    @Test fun changeDay() {
+        course()
+        shot("doi-ngay-dang-o", {
+            // Danh sách khóa đọc từ cơ sở dữ liệu rồi mới hiện; chờ có nút trước khi bấm (Kiểm thử run 50475349398).
+            rule.waitMain { rule.onAllNodesWithText("Đổi ngày hiện tại").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("Đổi ngày hiện tại").performScrollTo().performClick()
+        }) { ScheduleScreen(n, n, {}) }
+    }
     @Test fun holdDay() = shot("giu-lau-ngay", { rule.onAllNodes(hasText("Ngày 1", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {
         ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {})
     }

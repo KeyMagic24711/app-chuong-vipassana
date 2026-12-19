@@ -44,6 +44,8 @@ object Scheduler {
     const val EXTRA_DAY = "day"
     const val EXTRA_TITLE = "title"
     const val TEST_BELL_ID = -1L
+    /** Mã PendingIntent của nút "Bật lại chuông" trên thông báo (riêng, không trùng [Checks.REQ_WARN]). */
+    const val REQ_RESUME = 103
     val TEST_NAME get() = tr("Thử chuông sau 2 phút", "Test a bell in 2 minutes")
 
     /** Việc nền (hẹn lại chuông…): lỗi bất ngờ chỉ ghi log, không làm sập app; lần hẹn sau (mở app, khởi động máy, đổi giờ, chuông kêu) sẽ thử lại. */
@@ -160,7 +162,12 @@ object Scheduler {
         val p = Prefs(ctx)
         val now = System.currentTimeMillis()
         when (mode) {
-            Mode.EDITED -> p.lastCheckedAt = now
+            Mode.EDITED -> {
+                // Mục 10 (bản 1.3.1): chuông đã hẹn tới giờ mà chưa kêu (máy cho chạy trễ) thì ghi là lỡ trước khi bỏ qua
+                // các chuông trước giờ này; hẹn lại sẽ thay báo thức của nó nên nó không còn kêu nữa.
+                recordArmedMissed(ctx, now)
+                p.lastCheckedAt = now
+            }
             Mode.SYSTEM -> recordMissedUpTo(ctx, now)
             Mode.PLAIN -> if (p.lastCheckedAt == 0L) p.lastCheckedAt = now
         }
@@ -217,6 +224,18 @@ object Scheduler {
         db.history().deleteBefore(now - 30L * 24 * 3600_000L)
     }
 
+    /** Chuông đang hẹn ([Prefs.armedAt]) đã qua giờ mà chưa kêu (chưa tới [Prefs.lastCheckedAt]): ghi Lịch sử "Bị lỡ". */
+    private suspend fun recordArmedMissed(ctx: Context, now: Long) {
+        val p = Prefs(ctx)
+        val at = p.armedAt
+        if (at <= 0 || at >= now || at <= p.lastCheckedAt || p.paused(at)) return
+        val name = p.armedName
+        p.armedAt = 0
+        if (name.isEmpty()) return
+        val bootAt = now - SystemClock.elapsedRealtime()
+        AppDb.get(ctx).history().insert(HistoryEntry(bellName = name, scheduledAt = at, status = "missed", detail = vn.chuongthien.app.both { missedReason(at, bootAt) }))
+    }
+
     private fun missedReason(t: Long, bootAt: Long): String =
         if (t < bootAt) tr("Máy tắt nguồn hoặc khởi động lại, mở lại lúc ${hhmm(bootAt)}", "Phone was off or restarted, back on at ${hhmm(bootAt)}")
         else tr("Máy không cho app chạy đúng giờ", "The phone does not let the app run on time")
@@ -240,6 +259,7 @@ object Scheduler {
     private fun schedule(ctx: Context, next: Next?) {
         val am = ctx.getSystemService(AlarmManager::class.java)
         val pi = ringIntent(ctx, next)
+        Prefs(ctx).let { it.armedAt = next?.takeIf { n -> n.bell != null }?.at ?: 0L; it.armedName = next?.bell?.name.orEmpty() }
         if (next == null) {
             am.cancel(pi)
         } else {
@@ -256,6 +276,7 @@ object Scheduler {
         }
         postStatus(ctx, next)
         Maint.schedule(ctx)
+        Maint.schedulePauseEnd(ctx)
     }
 
     fun canNotify(ctx: Context): Boolean =
@@ -310,7 +331,7 @@ object Scheduler {
         // Đang tạm tắt: nút "Bật lại chuông" mở màn Hôm nay để hỏi lại (mockup M8b; mật khẩu hỏi trong app như nút Bật lại).
         if (Prefs(ctx).pauseUntil > System.currentTimeMillis()) {
             val resume = PendingIntent.getActivity(
-                ctx, 103,
+                ctx, REQ_RESUME,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     .putExtra(Maint.EXTRA_SCREEN, Maint.SCREEN_RESUME),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

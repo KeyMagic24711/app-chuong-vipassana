@@ -122,10 +122,10 @@ Mật khẩu quản trị ngăn người khác vô tình đổi lịch chuông, 
 - **Đặt lần đầu:** lần đầu làm một việc cần mật khẩu, app hỏi đặt mật khẩu mới (ít nhất 4 ký tự, nhập 2 lần).
 - **Xem mật khẩu** (cả khi quên): trong Quản trị bấm hình con mắt ở ô mật khẩu.
 - **Đổi mật khẩu:** nhập mật khẩu mới vào ô, bấm **Lưu**. Không cần nhập mật khẩu cũ.
-- **Yêu cầu mật khẩu:** bật (mặc định) thì các việc đang được chọn trong danh sách bên dưới phải nhập mật khẩu. Tắt thì không việc nào hỏi; dòng **Nhớ mật khẩu 10 phút** và danh sách chuyển xám, không bấm được.
-- **Nhớ mật khẩu 10 phút:** bật thì nhập đúng một lần, 10 phút sau đó không hỏi lại. Tắt (mặc định) thì hỏi mật khẩu mỗi lần.
+- **Yêu cầu mật khẩu:** bật (mặc định) thì các việc đang được chọn trong danh sách bên dưới phải nhập mật khẩu. Tắt thì không việc nào hỏi; danh sách chuyển xám, không bấm được.
+- **Nhập một lần cho mỗi chỗ:** nhập đúng mật khẩu khi đang ở trong một chương trình thì sửa tiếp trong chương trình đó không hỏi lại, cho tới khi rời chương trình hoặc tắt màn hình. Ở màn hình **"Hôm nay"**, sửa chuông hôm nay cũng chỉ hỏi một lần, cho tới khi rời màn Hôm nay hoặc tắt màn hình. Các việc khác (xóa chương trình, việc với khóa thiền, Chế độ mặc định, sao lưu, Tạm tắt, nhạc, loa…) hỏi mỗi lần.
 
-*Ví dụ: cần sửa nhiều chuông liền một lúc thì bật Nhớ mật khẩu 10 phút, sửa xong tắt lại.*
+*Ví dụ: sửa 5 chuông trong một chương trình chỉ nhập mật khẩu một lần. Sang chương trình khác thì app hỏi lại.*
 
 File sao lưu không chứa mật khẩu. Nhập file sao lưu sang máy khác không đổi mật khẩu của máy đó.
 
@@ -143,6 +143,8 @@ Mặc định đã chọn:
 
 Mặc định chưa chọn: Sửa chuông trên màn hình "Hôm nay"; Tạm tắt chuông và bật lại; Thêm, sửa nhạc chuông; Âm lượng và loa phát.
 
+Máy cài app lần đầu chọn sẵn thêm **Tạm tắt chuông và bật lại** và **Âm lượng và loa phát**. Máy cập nhật từ bản cũ giữ danh sách đã có.
+
 Tải bài từ kho âm thanh trên mạng không cần mật khẩu (chỉ thêm nhạc vào máy, không đổi chuông nào).
 
 Bấm **Về mặc định** để trả danh sách về như trên.
@@ -157,9 +159,9 @@ Bấm **Về mặc định** để trả danh sách về như trên.
 
 ## 4. Các bản tự sao lưu
 
-Khi bật **Tự sao lưu mỗi ngày** (Cài đặt › Sao lưu và khôi phục), lúc 0:00 mỗi ngày app lưu một bản vào thư mục đã chọn, chỉ khi dữ liệu có thay đổi.
+Khi bật **Tự sao lưu mỗi ngày** (Cài đặt › Sao lưu và khôi phục), mỗi ngày sau 0:00 app lưu một bản vào thư mục đã chọn, chỉ khi dữ liệu có thay đổi. App lưu bằng việc chạy nền của Android nên có thể trễ vài phút.
 
-- Không giới hạn số bản. Dòng **Các bản tự sao lưu trên máy này** trong Quản trị › Sao lưu ghi số bản, dung lượng và thư mục.
+- Giữ 30 bản mới nhất; có bản thứ 31 thì bản cũ nhất bị xóa. Lưu không được (chưa chọn thư mục, app mất quyền ghi vào thư mục) thì Cài đặt › Sao lưu và khôi phục ghi lỗi màu đỏ. Dòng **Các bản tự sao lưu trên máy này** trong Quản trị › Sao lưu ghi số bản, dung lượng và thư mục.
 - **Xóa bớt bản cũ:** bấm vào dòng đó, hoặc vào Cài đặt › Sao lưu và khôi phục › **Khôi phục bản tự sao lưu**, bấm thùng rác ở bản cần xóa.
 - **Khôi phục một bản:** Cài đặt › Sao lưu và khôi phục › **Khôi phục bản tự sao lưu**.
 - Trước mỗi lần cài bản sao lưu từ cloud (mục 5), nhập file hay khôi phục, máy tự lưu một bản trong bộ nhớ riêng của app (giữ 3 bản mới nhất). Nếu làm nhầm, khôi phục bản đó.
@@ -187,7 +189,7 @@ Dùng khi soạn chương trình chuông trên một máy rồi cài sang các m
 4. App tự lưu bản đang có, cài bản đã chọn, rồi báo **Đã cài bản …**.
 5. Bài nhạc chưa có trên máy: đang dùng Wi-Fi thì app tự tải; dữ liệu di động thì app hỏi trước. Chưa tải xong thì màn hình "Hôm nay" ghi **Còn … bài nhạc chưa tải về máy**, bấm **Tải ngay**. Nếu đến giờ mà bài chưa tải xong, app phát 1 tiếng chuông thay thế.
 
-Cài đặt riêng của máy và mật khẩu quản trị giữ nguyên sau khi cài.
+Cài đặt riêng của máy, mật khẩu quản trị và danh sách việc cần mật khẩu giữ nguyên sau khi cài.
 
 ### Nếu gặp
 
