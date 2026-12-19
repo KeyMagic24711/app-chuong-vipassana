@@ -185,7 +185,9 @@ class RemoteCoreTest {
         assertEquals(3L, sent.getLong("baseRev"))
         val data = Backup.unpack(sent.getJSONObject("body").getString("data"))
         val progs = data.getJSONArray("program").let { a -> List(a.length()) { a.getJSONObject(it) } }
-        val copy = progs.single { it.getString("name") == "Khóa 10 ngày" }
+        // Máy nhận đã có "Khóa 10 ngày" (chương trình mẫu): bản gửi sang thành "Khóa 10 ngày (2)", bản cũ giữ nguyên.
+        assertEquals(1, progs.count { it.getString("name") == "Khóa 10 ngày" })
+        val copy = progs.single { it.getString("name") == "Khóa 10 ngày (2)" }
         val bells = data.getJSONArray("bell").let { a -> List(a.length()) { a.getJSONObject(it) } }.filter { it.getLong("programId") == copy.getLong("id") }
         assertEquals(listOf("Thức chúng"), bells.map { it.getString("name") })
         val songs = data.getJSONArray("ringtone").let { a -> List(a.length()) { a.getJSONObject(it).getString("name") } }
