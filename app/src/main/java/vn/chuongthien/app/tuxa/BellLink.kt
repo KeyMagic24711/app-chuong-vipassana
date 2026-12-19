@@ -1,0 +1,291 @@
+package vn.chuongthien.app.tuxa
+
+import android.content.Context
+import android.content.SharedPreferences
+import android.os.BatteryManager
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.json.JSONArray
+import org.json.JSONObject
+import vn.chuongthien.app.BuildConfig
+import vn.chuongthien.app.alarm.RingService
+import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.both
+import vn.chuongthien.app.data.Act
+import vn.chuongthien.app.data.Admin
+import vn.chuongthien.app.data.AppDb
+import vn.chuongthien.app.data.Backup
+import vn.chuongthien.app.data.Cloud
+import vn.chuongthien.app.data.HistoryEntry
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.dps
+import vn.chuongthien.app.tr
+
+/**
+ * Bản 1.4, Bước 6 (KE-HOACH-v1.4.md mục 4.3, 4.7): máy chuông nhận điều khiển từ xa.
+ *
+ * Chỉ chạy trên app chuông. Mỗi lần [sync]: đăng ký nếu chưa có, báo tên/phiên bản/token/trạng thái, gửi gói dữ liệu mới nếu
+ * dữ liệu đã đổi, lấy hàng lệnh và làm lần lượt. Mạng hay Worker lỗi thì thôi, lần sau làm lại; không bao giờ đụng tới việc
+ * hẹn chuông (chuông kêu theo dữ liệu trên máy như mọi bản trước).
+ */
+object BellLink {
+    /** Cài đặt điều khiển từ xa của máy chuông (riêng, không đi theo sao lưu hay gói dữ liệu). */
+    class Conf(ctx: Context) {
+        private val sp: SharedPreferences = ctx.dps().getSharedPreferences("tuxa", Context.MODE_PRIVATE)
+        var id: String
+            get() = sp.getString("id", "").orEmpty()
+            set(v) = sp.edit().putString("id", v).apply()
+        var key: String
+            get() = sp.getString("key", "").orEmpty()
+            set(v) = sp.edit().putString("key", v).apply()
+        /** Công tắc "Cho phép điều khiển từ xa" (Quản trị); mặc định bật, cả máy nâng cấp từ 1.3.1 (phương án B). */
+        var enabled: Boolean
+            get() = sp.getBoolean("enabled", true)
+            set(v) = sp.edit().putBoolean("enabled", v).apply()
+        /** Đã báo Worker công tắc tắt (để không báo lại mỗi lần). */
+        var offSent: Boolean
+            get() = sp.getBoolean("offSent", false)
+            set(v) = sp.edit().putBoolean("offSent", v).apply()
+        /** Số hiệu và dấu của gói dữ liệu đã gửi gần nhất. */
+        var rev: Long
+            get() = sp.getLong("rev", 0L)
+            set(v) = sp.edit().putLong("rev", v).apply()
+        var hash: String
+            get() = sp.getString("hash", "").orEmpty()
+            set(v) = sp.edit().putString("hash", v).apply()
+        /** Tên máy trên Worker (máy chủ đặt được). */
+        var name: String
+            get() = sp.getString("name", "").orEmpty()
+            set(v) = sp.edit().putString("name", v).apply()
+        val auth get() = Link.auth(id, key)
+        fun forgetId() = sp.edit().remove("id").remove("key").remove("rev").remove("hash").apply()
+    }
+
+    private val lock = Mutex()
+
+    /** Token FCM của máy (lấy ở [Wake]); null nếu không có Firebase. Test đặt giá trị giả. */
+    @Volatile var tokenSource: suspend (Context) -> String? = { Wake.token(it) }
+
+    /** Kết quả một lần [sync], để test và để hẹn làm lại. */
+    data class Run(val reached: Boolean, val done: List<String> = emptyList(), val waiting: Boolean = false)
+
+    suspend fun sync(ctx: Context): Run = lock.withLock {
+        if (BuildConfig.REMOTE) return@withLock Run(false)
+        val app = ctx.applicationContext
+        val c = Conf(app)
+        if (!c.enabled) {
+            if (c.id.isNotEmpty() && !c.offSent) {
+                val r = Link.call("POST", "me", JSONObject().put("enabled", false), c.auth)
+                if (r.ok) c.offSent = true
+                return@withLock Run(r.ok)
+            }
+            return@withLock Run(false)
+        }
+        if (!register(app, c)) return@withLock Run(false)
+        val me = JSONObject().put("app", BuildConfig.VERSION_NAME).put("proto", Link.PROTO).put("enabled", true)
+            .put("name", Cloud.deviceName(app)).put("status", status(app, c))
+        runCatching { tokenSource(app) }.getOrNull()?.let { me.put("token", it) }
+        val r = Link.call("POST", "me", me, c.auth)
+        if (r.code == 401) { c.forgetId(); return@withLock Run(true) } // máy chủ đã xóa máy này: lần sau đăng ký lại
+        if (!r.ok) return@withLock Run(false)
+        c.offSent = false
+        c.name = r.json.optString("name", c.name)
+        pushSnapshot(app, c, force = false)
+        val cmds = Link.call("GET", "bell/commands", auth = c.auth)
+        if (!cmds.ok) return@withLock Run(true)
+        val items = cmds.json.optJSONArray("items") ?: JSONArray()
+        val done = ArrayList<String>()
+        var waiting = false
+        for (i in 0 until items.length()) {
+            val cmd = items.getJSONObject(i)
+            val type = cmd.optString("type")
+            val out = try { handle(app, c, cmd) } catch (e: Exception) { Out(false, JSONObject().put("error", e.message ?: e.javaClass.simpleName)) }
+            if (out == null) { waiting = true; continue } // đang reo: để lệnh chờ, làm sau
+            Link.call("POST", "bell/commands/" + cmd.optString("id"), JSONObject().put("ok", out.ok).put("result", out.result), c.auth)
+            done += type
+        }
+        if (done.isNotEmpty()) Link.call("POST", "me", JSONObject().put("status", status(app, c)), c.auth)
+        Run(true, done, waiting)
+    }
+
+    private suspend fun register(ctx: Context, c: Conf): Boolean {
+        if (c.id.isNotEmpty() && c.key.isNotEmpty()) return true
+        val r = Link.call("POST", "register", JSONObject().put("kind", "bell").put("name", Cloud.deviceName(ctx))
+            .put("app", BuildConfig.VERSION_NAME).put("proto", Link.PROTO))
+        if (!r.ok) return false
+        val id = r.json.optString("id"); val key = r.json.optString("key")
+        if (id.isEmpty() || key.isEmpty()) return false
+        c.id = id; c.key = key; c.rev = 0; c.hash = ""
+        return true
+    }
+
+    /** Gửi gói dữ liệu khi dữ liệu khác gói đã gửi (hoặc [force]). Đổi dữ liệu thì tăng số hiệu. */
+    private suspend fun pushSnapshot(ctx: Context, c: Conf, force: Boolean): Boolean {
+        val data = Backup.snapshot(ctx)
+        val h = Backup.snapshotHash(data)
+        if (h == c.hash && !force) return true
+        val rev = if (h == c.hash) c.rev else c.rev + 1
+        val r = Link.call("PUT", "bell/snapshot", JSONObject().put("rev", rev).put("data", Backup.pack(data)), c.auth)
+        if (r.ok) { c.rev = rev; c.hash = h }
+        return r.ok
+    }
+
+    /** Có chuông thật đang kêu (phát thử không tính). */
+    private fun ringing(): Boolean = RingService.state.value?.let { !it.preview } == true
+
+    class Out(val ok: Boolean, val result: JSONObject = JSONObject())
+
+    /** Làm một lệnh; null = chưa làm được lúc này (đang reo), để lại. */
+    private suspend fun handle(ctx: Context, c: Conf, cmd: JSONObject): Out? {
+        val body = cmd.optJSONObject("body") ?: JSONObject()
+        val p = Prefs(ctx)
+        return when (cmd.optString("type")) {
+            "apply" -> {
+                if (ringing()) return null
+                apply(ctx, c, body, if (cmd.isNull("baseRev")) -1L else cmd.optLong("baseRev", -1L))
+            }
+            "stop" -> { if (RingService.state.value != null) RingService.stop(ctx); Out(true) }
+            "pause" -> {
+                val now = System.currentTimeMillis()
+                val until = body.optLong("until", 0L)
+                if (until <= now) return Out(false, JSONObject().put("error", "until"))
+                p.pauseFrom = now; p.pauseUntil = until
+                Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                Out(true, JSONObject().put("until", until))
+            }
+            "resume" -> {
+                p.pauseUntil = 0; p.pauseFrom = 0
+                Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                Out(true)
+            }
+            "volume" -> {
+                val v = body.optInt("pct", -1)
+                if (v !in 5..100) return Out(false, JSONObject().put("error", "pct"))
+                p.volumePct = v
+                Out(true, JSONObject().put("pct", p.volumePct))
+            }
+            "test_bell" -> {
+                if (ringing()) return Out(false, JSONObject().put("error", "ringing"))
+                val all = AppDb.get(ctx).ringtones().all()
+                val id = body.optLong("ringtoneId", 0L).takeIf { want -> all.any { it.id == want } }
+                    ?: all.firstOrNull { it.uri == RingService.FALLBACK_URI }?.id ?: all.firstOrNull()?.id
+                    ?: return Out(false, JSONObject().put("error", "no sound"))
+                RingService.preview(ctx, listOf(id))
+                Out(true)
+            }
+            "admin" -> {
+                if (body.has("password")) {
+                    val pw = body.optString("password")
+                    if (pw.length < 4) return Out(false, JSONObject().put("error", "password"))
+                    Admin.set(ctx, pw)
+                }
+                if (body.has("askPassword")) p.askPassword = body.optBoolean("askPassword")
+                body.optJSONArray("locked")?.let { a -> p.locked = Act.parse(List(a.length()) { a.optString(it) }) }
+                Out(true)
+            }
+            "backup_now" -> {
+                val e = Backup.auto(ctx)
+                if (e == null) Out(true) else Out(false, JSONObject().put("error", e))
+            }
+            "status" -> Out(true, status(ctx, c))
+            else -> Out(false, JSONObject().put("error", "unsupported"))
+        }
+    }
+
+    /**
+     * Áp dụng gói từ Bell Remote (mục 4.7). Máy vừa bị sửa tại chỗ (dữ liệu khác gói đã gửi) hoặc Bell Remote sửa trên gói cũ
+     * thì từ chối và gửi gói mới để Bell Remote tải lại. Áp dụng xong: hẹn lại chuông, ghi Lịch sử "Đã đổi từ xa", gửi gói mới.
+     */
+    private suspend fun apply(ctx: Context, c: Conf, body: JSONObject, baseRev: Long): Out {
+        val packed = body.optString("data")
+        if (packed.isEmpty()) return Out(false, JSONObject().put("error", "data"))
+        val nowHash = Backup.snapshotHash(Backup.snapshot(ctx))
+        if (nowHash != c.hash || baseRev != c.rev) {
+            pushSnapshot(ctx, c, force = true)
+            return Out(false, JSONObject().put("conflict", true).put("rev", c.rev))
+        }
+        val data = try { Backup.unpack(packed) } catch (e: Exception) { return Out(false, JSONObject().put("error", "data")) }
+        try {
+            Backup.applySnapshot(ctx, data)
+        } catch (e: IllegalArgumentException) {
+            return Out(false, JSONObject().put("error", "schema").put("update", true))
+        }
+        Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+        val now = System.currentTimeMillis()
+        AppDb.get(ctx).history().insert(HistoryEntry(
+            bellName = "Bell Remote", scheduledAt = now, status = REMOTE_STATUS,
+            detail = both { tr("Đổi chương trình, chuông từ xa", "Programs and bells changed remotely") }, at = now,
+        ))
+        pushSnapshot(ctx, c, force = false)
+        return Out(true, JSONObject().put("rev", c.rev))
+    }
+
+    /** Lịch sử: "Đã đổi từ xa" (R8). */
+    const val REMOTE_STATUS = "remote"
+
+    /** Trạng thái gửi Bell Remote (R1, R2): chuông kế tiếp, tạm tắt, đang kêu, âm lượng, pin, phiên bản, số hiệu gói. */
+    suspend fun status(ctx: Context, c: Conf = Conf(ctx)): JSONObject {
+        val p = Prefs(ctx)
+        val o = JSONObject().put("at", System.currentTimeMillis()).put("app", BuildConfig.VERSION_NAME).put("rev", c.rev)
+            .put("volume", p.volumePct)
+        runCatching { Scheduler.computeNext(ctx) }.getOrNull()?.let { n ->
+            o.put("next", JSONObject().put("at", n.at).put("name", n.bell?.name.orEmpty()))
+        }
+        val until = p.pauseUntil
+        if (until > System.currentTimeMillis()) o.put("pauseUntil", until)
+        RingService.state.value?.let { s -> if (!s.preview) o.put("ringing", s.title) }
+        runCatching { ctx.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) }
+            .getOrNull()?.takeIf { it in 0..100 }?.let { o.put("battery", it) }
+        return o
+    }
+
+    // ───────── Ghép máy phụ, danh sách máy phụ (R7) ─────────
+
+    class Pending(val code: String, val remoteId: String, val remoteName: String)
+    class Remote(val id: String, val name: String, val at: Long)
+
+    /** Tạo mã ghép (8 ký tự, 10 phút). Trả (mã, hạn) hoặc null. */
+    suspend fun newPairCode(ctx: Context): Pair<String, Long>? {
+        val c = Conf(ctx.applicationContext)
+        if (!c.enabled || !register(ctx, c)) return null
+        val r = Link.call("POST", "pair/new", auth = c.auth)
+        if (!r.ok) return null
+        return r.json.optString("code") to r.json.optLong("expires")
+    }
+
+    suspend fun pending(ctx: Context): Pending? {
+        val c = Conf(ctx.applicationContext)
+        if (c.id.isEmpty() || !c.enabled) return null
+        val r = Link.call("GET", "pair/pending", auth = c.auth)
+        val o = r.json.optJSONObject("pending") ?: return null
+        val rm = o.optJSONObject("remote") ?: JSONObject()
+        return Pending(o.optString("code"), rm.optString("id"), rm.optString("name"))
+    }
+
+    suspend fun confirm(ctx: Context, code: String, ok: Boolean): Boolean {
+        val c = Conf(ctx.applicationContext)
+        return Link.call("POST", "pair/confirm", JSONObject().put("code", code).put("ok", ok), c.auth).ok
+    }
+
+    suspend fun remotes(ctx: Context): List<Remote>? {
+        val c = Conf(ctx.applicationContext)
+        if (c.id.isEmpty()) return emptyList()
+        val r = Link.call("GET", "bell/remotes", auth = c.auth)
+        if (!r.ok) return null
+        val a = r.json.optJSONArray("items") ?: JSONArray()
+        return List(a.length()) { a.getJSONObject(it).let { o -> Remote(o.optString("id"), o.optString("name"), o.optLong("at")) } }
+    }
+
+    suspend fun removeRemote(ctx: Context, id: String): Boolean {
+        val c = Conf(ctx.applicationContext)
+        return Link.call("DELETE", "bell/remotes/$id", auth = c.auth).ok
+    }
+
+    /** Bật/tắt công tắc (Quản trị). Tắt: báo Worker ngay để hủy lệnh chờ và giấu máy; mạng lỗi thì lần [sync] sau báo. */
+    suspend fun setEnabled(ctx: Context, on: Boolean) {
+        val c = Conf(ctx.applicationContext)
+        c.enabled = on
+        c.offSent = false
+        sync(ctx)
+    }
+}

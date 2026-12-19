@@ -104,6 +104,14 @@
             android:name="com.google.firebase.provider.FirebaseInitProvider"
             android:authorities="${applicationId}.firebaseinitprovider"
             tools:node="remove" />
+        <!-- Bản 1.4: nhận tin "gõ cửa" của Worker (Firebase Cloud Messaging). -->
+        <service
+            android:name=".tuxa.WakeService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
         <meta-data android:name="firebase_analytics_collection_deactivated" android:value="true" />
         <!-- Bản 1.3: chia file APK bản mới (thư mục update/ trong bộ nhớ riêng) cho màn cài của Android. -->
