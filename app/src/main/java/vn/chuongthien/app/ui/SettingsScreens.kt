@@ -383,8 +383,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
                 Ico.Save, tr("Tự sao lưu mỗi ngày", "Daily auto backup"),
                 sub = if (lastAt > 0) tr("Bản mới nhất ", "Latest ") + backupFmt.format(Date(lastAt)) else null,
                 help = tr(
-                    "Lúc 0:00 mỗi ngày, nếu dữ liệu có thay đổi, app lưu một bản vào thư mục đã chọn.\nKhông giới hạn số bản; xóa bản cũ ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
-                    "When on, the app checks the data at midnight every day. It saves a copy to the chosen folder only if something changed.\nThere is no limit on copies; delete old ones in Settings › Backup and restore › Restore an auto backup. Backups do not contain the password."),
+                    "Mỗi ngày sau 0:00, nếu dữ liệu có thay đổi, app lưu một bản vào thư mục đã chọn.\nGiữ 30 bản mới nhất; xóa bớt ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
+                    "Every day after midnight, if something changed, the app saves a copy to the chosen folder.\nThe 30 newest copies are kept; delete some in Settings › Backup and restore › Restore an auto backup. Backups do not contain the password."),
                 guide = 7,
                 trailing = {
                     AppSwitch(auto, {

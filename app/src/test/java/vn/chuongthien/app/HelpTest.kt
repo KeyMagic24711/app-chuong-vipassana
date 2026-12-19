@@ -74,7 +74,8 @@ class HelpTest {
         }
         listOf(
             "Chương trình chuông là bộ giờ chuông theo từng ngày.",
-            "Không giới hạn số bản; xóa bản cũ ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
+            // Bản 1.3.1 (mục 13): tự sao lưu giữ 30 bản mới nhất (bản 1.3 không giới hạn).
+            "Giữ 30 bản mới nhất; xóa bớt ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
             "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.",
         ).forEachIndexed { i, line ->
             rule.runOnIdle { screen.intValue = i }
