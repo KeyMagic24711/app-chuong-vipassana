@@ -23,7 +23,7 @@ The main screen. It shows the bells for the day: the course bells if a course is
 
 > **Changes on the "Today" screen apply to the current day only. From tomorrow the bells follow the original program again.**
 
-- **Change a bell's time, name or sound:** tap the bell. With the name left empty the app names the bell by its time (Bell 05:30), and the name follows when the time changes. Tapping Back before saving asks **Stay**, **Don't save** or **Save**.
+- **Change a bell's time, name or sound:** tap the bell. With the name left empty the bell is named **Bell**. Tapping Back (or a notification) before saving asks **Stay**, **Don't save** or **Save**. If you opened the bell before 0:00 and tap Save after 0:00, the app asks: Save applies the change to today; the day before has passed, so it stays as it was.
   *Example: the evening sitting moves from 18:50 to 19:15 for the day. Tap the 18:50 bell, enter 1915, tap Save. Tomorrow the bell still rings at 18:50.*
 - **Turn a bell off or on:** use the switch on the bell.
 - **Copy or delete:** long-press the bell, choose **Copy** or **Delete**.
@@ -99,6 +99,8 @@ A bell's real playing time includes **Ends at** and the length of the sound. If 
 - Both bells have a red **⚠** next to their switch, on the program screen and on the "Today" screen. Tap it to read, for example: *Plays 04:55–05:10, overlaps Morning sitting (05:00) — the bell that plays later will cut off the earlier one.* A sound shorter than 1 minute shows only its start time. If a bell overlaps several bells, each one gets its own line.
 - When you tap **Save** on a bell that overlaps another, the app asks, for example: *This bell plays 04:55–05:10 and overlaps Morning sitting (05:00). When two bells overlap, the bell that plays later will cut off the earlier one.* Tap **Change time** to go back and edit, **Save anyway** to keep it.
 - Bell history says which bell cut it off: *Cut off by the 05:00 Morning sitting bell at 05:00*.
+- The app also compares with the bells of the day before and the day after: a last sound that runs past 0:00 into the next morning's bell also gets the **⚠** mark, with *(day before)* or *(next day)* after the other bell's name.
+- A bell that was turned off or deleted does not cut off the bell that is ringing.
 
 ### When the app does not allow it
 
@@ -137,7 +139,7 @@ If the app is installed after the course has started (for example on Day 3): tap
 ### Notes
 
 - Tap a course to edit or delete it.
-- Two courses cannot overlap. If they do, the app says so, so you can choose another date or edit the old course.
+- Two courses can share only one day: the last day of the earlier course is the first day of the later course, and every bell of the earlier course (including the sound's length) must be over before the later course's first bell. On that day the "Today" screen shows two groups of bells, each with its course name: the earlier course rings until its last bell, the later course from its first bell. If they share 2 days or more, or the bells overlap, the app says so, so you can choose another date or edit the old course. If adding or deleting a day or changing a bell's time would make two courses overlap, the app does not save and says which course it overlaps.
 - Arrival day in the past: the app shows which day of the course the current day is, then runs from the next bell. Bells already passed will not ring again.
 - Finished courses go to **Past courses** and are removed after 6 months.
 - Keep the phone on the charger for the whole course.
@@ -224,7 +226,7 @@ A backup file contains the bell programs, course schedule, added sounds and sett
 
 Go to **Settings › Backup and restore**:
 
-- **Daily backup:** turn on **Daily auto backup**, choose a folder. At 0:00 the app saves a new copy only when the data has changed.
+- **Daily backup:** turn on **Daily auto backup**, choose a folder. Every day after 0:00 the app saves a new copy only when the data has changed, keeping the 30 newest.
 - **Save a file now:** **Export backup file**, choose where to save it.
 - **Recover from an auto backup:** **Restore an auto backup**, tap **Restore** on a copy. To delete a copy you no longer need: tap the trash icon.
 - **Recover from a file:** **Import from file**, choose the file, check the number of programs, bells and courses in it, tap **Import**.
@@ -288,7 +290,7 @@ The app checks for a new version once a day. It never downloads by itself: when 
 
 1. Tap **App updates**. The screen shows the current version, the new version, its size and notes.
 2. Tap **Download and install**. While downloading it shows a percentage; tap **✕** to cancel.
-3. When the download finishes, Android opens its installer: tap **Update** (or **Install**). If a bell is coming up (within 10 minutes) the app asks first, because the app stops for a few seconds while installing: better install after the bell.
+3. When the download finishes, Android opens its installer: tap **Update** (or **Install**). If a bell is coming up (within 10 minutes) or is ringing, the app asks first, because the app stops for a few seconds while installing: better install after the bell.
 
 Your data in the app (programs, bells, schedule, sounds, settings) stays when you update.
 

@@ -23,7 +23,7 @@ Màn chính, hiện các chuông trong ngày: của khóa thiền nếu đang c�
 
 > **Thay đổi trên màn hình "Hôm nay" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo lịch gốc.**
 
-- **Sửa giờ, tên, nhạc:** bấm vào chuông. Để trống tên thì app tự đặt tên theo giờ (Chuông 05:30), đổi giờ thì tên đổi theo. Chưa lưu mà bấm Quay lại, app hỏi **Ở lại**, **Không lưu** hoặc **Lưu**.
+- **Sửa giờ, tên, nhạc:** bấm vào chuông. Để trống tên thì chuông có tên **Chuông**. Chưa lưu mà bấm Quay lại (hay bấm vào một thông báo), app hỏi **Ở lại**, **Không lưu** hoặc **Lưu**. Mở sửa trước 0:00 mà bấm Lưu sau 0:00 thì app hỏi: Lưu là áp dụng cho hôm nay, ngày hôm trước đã qua nên giữ nguyên.
   *Ví dụ: thiền tối dời từ 18:50 sang 19:15 trong ngày. Bấm chuông 18:50, nhập 1915, bấm Lưu. Ngày mai chuông vẫn kêu 18:50.*
 - **Tắt, bật một chuông:** gạt công tắc ở chuông.
 - **Tạo bản sao, xóa:** giữ lâu chuông, chọn **Tạo bản sao** hoặc **Xóa**.
@@ -99,6 +99,8 @@ Giờ phát thật của chuông tính cả **Kết thúc lúc** và độ dài 
 - Cả hai chuông có dấu **⚠** đỏ cạnh công tắc, ở màn chương trình và màn hình "Hôm nay". Bấm dấu để xem, ví dụ: *Phát 04:55–05:10, trùng với Thiền sáng (05:00) — chuông phát sau sẽ tự ngắt chuông trước.* Bài dưới 1 phút chỉ ghi giờ bắt đầu. Trùng nhiều chuông thì mỗi chuông một dòng.
 - Bấm **Lưu** một chuông trùng giờ chuông khác thì app hỏi, ví dụ: *Chuông này phát 04:55–05:10, trùng giờ với Thiền sáng (05:00). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước.* Bấm **Sửa giờ** để quay lại sửa, **Vẫn lưu** để lưu như vậy.
 - Lịch sử chuông ghi rõ chuông bị ngắt: *Bị chuông 05:00 Thiền sáng ngắt lúc 05:00*.
+- App so cả với chuông ngày trước và ngày sau: bài cuối ngày chạy qua 0:00 trùng chuông sáng hôm sau thì cũng có dấu **⚠**, tên chuông kia ghi thêm *(hôm trước)* hoặc *(hôm sau)*.
+- Chuông đã tắt hoặc đã xóa thì không ngắt chuông đang kêu.
 
 ### Khi app không cho làm
 
@@ -137,7 +139,7 @@ Cài app lúc khóa đã bắt đầu (ví dụ đang ở Ngày 3): bấm **Ch�
 ### Ghi chú
 
 - Chạm vào một khóa để sửa hoặc xóa lịch.
-- Hai khóa không được trùng ngày. Trùng thì app báo để chọn ngày khác hoặc sửa lịch cũ.
+- Hai khóa chỉ được chung một ngày: ngày cuối của khóa trước là ngày đầu của khóa sau, và mọi chuông của khóa trước (tính cả độ dài bài) phải xong trước chuông đầu tiên của khóa sau. Ngày đó màn hình "Hôm nay" hiện hai nhóm chuông, mỗi nhóm ghi tên khóa: khóa trước kêu đến hết chuông cuối, khóa sau kêu từ chuông đầu. Chung từ 2 ngày, hoặc chuông trùng, thì app báo để chọn ngày khác hoặc sửa lịch cũ. Thêm, xóa ngày hay sửa giờ chuông làm hai khóa trùng nhau thì app không lưu và báo trùng với khóa nào.
 - Chọn ngày nhập khóa đã qua: app báo ngày hiện tại là Ngày mấy của khóa rồi chạy từ chuông kế tiếp. Chuông đã qua sẽ không kêu lại.
 - Khóa đã xong nằm trong **Khóa đã kết thúc**, sau 6 tháng tự xóa.
 - Cắm sạc cho máy suốt khóa thiền.
@@ -224,7 +226,7 @@ File sao lưu gồm chương trình chuông, lịch khóa thiền, nhạc chuôn
 
 Vào **Cài đặt › Sao lưu và khôi phục**:
 
-- **Tự sao lưu hằng ngày:** bật **Tự sao lưu mỗi ngày**, chọn thư mục. Lúc 0:00 app chỉ lưu bản mới khi dữ liệu thay đổi.
+- **Tự sao lưu hằng ngày:** bật **Tự sao lưu mỗi ngày**, chọn thư mục. Mỗi ngày sau 0:00 app chỉ lưu bản mới khi dữ liệu thay đổi, giữ 30 bản mới nhất.
 - **Lưu một file ngay:** **Xuất file sao lưu**, chọn nơi lưu.
 - **Lấy lại từ bản tự sao lưu:** **Khôi phục bản tự sao lưu**, bấm **Khôi phục** ở một bản. Bản không cần nữa: bấm thùng rác để xóa.
 - **Lấy lại từ file:** **Nhập từ file**, chọn file, kiểm tra số chương trình, chuông, lịch trong file, bấm **Nhập file**.
@@ -288,7 +290,7 @@ Mỗi ngày app tự kiểm tra một lần có bản mới không. App không t
 
 1. Bấm **Cập nhật ứng dụng**. Màn này ghi bản đang dùng, bản mới, dung lượng và ghi chú.
 2. Bấm **Tải và cài**. Đang tải có phần trăm; bấm **✕** để hủy.
-3. Tải xong, Android mở màn cài: bấm **Cập nhật** (hoặc **Cài đặt**). Sắp có chuông (trong 10 phút) thì app hỏi lại trước, vì lúc cài app tắt vài giây: nên cài sau khi chuông kêu xong.
+3. Tải xong, Android mở màn cài: bấm **Cập nhật** (hoặc **Cài đặt**). Sắp có chuông (trong 10 phút) hoặc chuông đang kêu thì app hỏi lại trước, vì lúc cài app tắt vài giây: nên cài sau khi chuông kêu xong.
 
 Dữ liệu trong app (chương trình, chuông, lịch, nhạc, cài đặt) giữ nguyên khi cập nhật.
 

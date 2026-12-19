@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự, xanh (xong Bước 7). Lần 8 làm Bước 8; Lần 8b chưa hết treo; Lần 8c đổi câu báo trùng khóa sang StateFlow (hết treo); Lần 8d đọc nó ở luồng chính. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 8d; xanh thì đánh dấu Bước 8 rồi làm Bước 9 (lời hướng dẫn, bản thử thu2).
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự, xanh (xong Bước 7). Lần 8 làm Bước 8; Lần 8b chưa hết treo; Lần 8c đổi câu báo trùng khóa sang StateFlow (hết treo); Lần 8d đọc nó ở luồng chính, xanh (xong Bước 8). Lần 9 làm Bước 9 (lời hướng dẫn v1.3.1). Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 9; xanh thì dựng bản thử `1.3.1-thu2`, kiểm APK, gửi link; rồi Bước 10.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -287,6 +287,15 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 ## Lần 8d, 19/12/2026: đọc câu báo trùng khóa ở luồng chính
 
 - 3 chỗ `collectAsState()` của Lần 8c thêm `UiMain` như mọi màn khác.
+
+- Kết quả Lần 8d (run 50503915348): xanh cả 3 phần. Xong Bước 8.
+
+## Lần 9, 19/12/2026: Bước 9: lời hướng dẫn bản 1.3.1 (VI, EN)
+
+- AI soạn và tự duyệt theo ủy quyền. File đã duyệt: `ban-giao/huong-dan/huong-dan-su-dung-v1.3.1.md`, `huong-dan-su-dung-v1.3.1-en.md`, `huong-dan-quan-tri-v1.3.1.md`, `huong-dan-quan-tri-v1.3.1-en.md`; app dùng nguyên văn (`app/src/main/assets/`). `GuideTest`, `GuideEnTest`, `HomeModeTest` so với bản v1.3.1. Bản v1.3 giữ nguyên để đối chiếu.
+- Hướng dẫn quản trị: phần Mật khẩu bỏ Nhớ mật khẩu 10 phút, thêm "Nhập một lần cho mỗi chỗ" (mục 1); máy cài mới chọn sẵn Tạm tắt, Âm lượng và loa (mục 3); cài từ cloud giữ danh sách việc cần mật khẩu (mục 4); tự sao lưu chạy nền, giữ 30 bản, báo lỗi đỏ (mục 13, 23).
+- Hướng dẫn sử dụng: tên trống là "Chuông" (mục 5); lưu sau 0:00 thì hỏi, bấm thông báo khi đang sửa thì hỏi (mục 8, 19); chồng giờ với ngày trước, ngày sau và chuông đã tắt không ngắt chuông đang kêu (mục 9, 11); hai khóa chung một ngày (mục 6); tự sao lưu giữ 30 bản (mục 13); hỏi khi cài bản mới lúc chuông đang kêu (mục 20).
+- Lời nút ? của Tự sao lưu mỗi ngày (Cài đặt) sửa theo: "Mỗi ngày sau 0:00…", "Giữ 30 bản mới nhất…"; `HelpTest` chờ câu mới.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
