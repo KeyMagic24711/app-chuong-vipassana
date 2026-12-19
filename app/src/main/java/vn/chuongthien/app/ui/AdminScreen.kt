@@ -58,7 +58,6 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     var typed by remember { mutableStateOf<String?>(null) }
     var msg by remember { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf(prefs.askPassword) }
-    var rememberPw by remember { mutableStateOf(prefs.rememberPw) }
     var actsOpen by rememberSaveable { mutableStateOf(false) }
     var locked by remember { mutableStateOf(prefs.locked) }
     var showGuide by remember { mutableStateOf(prefs.showGuide) }
@@ -115,13 +114,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
                     "When on, the actions in the list below need the password."),
                 checked = ask, guide = 2, onChange = { ask = it; prefs.askPassword = it },
             )
-            SwitchLine(
-                tr("Nhớ mật khẩu 10 phút", "Remember password for 10 minutes"),
-                sub = tr("Tắt: hỏi mật khẩu mỗi lần", "Off: the password is asked every time"),
-                help = rememberHelp(),
-                checked = rememberPw, enabled = ask, guide = 2,
-                onChange = { rememberPw = it; prefs.rememberPw = it; if (!it) Admin.lock() },
-            )
+            // Bản 1.3.1 (mục 1, mockup M3): bỏ công tắc "Nhớ mật khẩu 10 phút"; mật khẩu mở khóa theo chương trình, theo màn Hôm nay.
             // Mockup E1, E1a (anh duyệt 16/12): Bật Mật khẩu tắt thì hai mục này xám, không bấm được (nút ? vẫn xem được).
             ActsHeader(actsOpen && ask, locked.size, { actsOpen = !actsOpen }, enabled = ask, guide = 2, help = tr(
                 "Bỏ chọn thao tác nào thì thao tác đó không cần mật khẩu.",
@@ -322,11 +315,6 @@ private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: St
             modifier = Modifier.padding(start = 6.dp, end = 4.dp).size(20.dp).rotate(if (open) 180f else 0f))
     }
 }
-
-/** Lời nút ? của Nhớ mật khẩu 10 phút (mockup M1b, anh duyệt 15/12/2026). */
-internal fun rememberHelp() = tr(
-    "Bật: nhập đúng mật khẩu một lần thì 10 phút sau đó không hỏi lại.\n- Tắt (mặc định): hỏi mật khẩu mỗi lần.\n- Chỉ dùng khi Yêu cầu mật khẩu đang bật.",
-    "On: after the password is entered correctly once, actions that need it go ahead for the next 10 minutes without asking again.\n- Off (default): the password is asked every time such an action is done.\n- Works only while Require password is on.")
 
 /**
  * Khối Màn hình chính và Ghim (mockup M1; lời trong Hướng dẫn quản trị mục 1). Không hỏi mật khẩu:

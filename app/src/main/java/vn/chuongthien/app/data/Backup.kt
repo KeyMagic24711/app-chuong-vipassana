@@ -205,8 +205,11 @@ object Backup {
         return out
     }
 
-    /** Cài đặt riêng của từng máy: cài bản sao lưu cloud không thay (Q5). Mật khẩu quản trị và thư mục tự sao lưu không nằm trong file. */
-    val DEVICE_PREFS = setOf("externalOnly", "externalAlarm", "btWakeMs", "volumePct", "themeMode", "lang", "textSize")
+    /**
+     * Cài đặt riêng của từng máy: cài bản sao lưu cloud không thay (Q5). Mật khẩu quản trị và thư mục tự sao lưu không nằm trong file.
+     * Bản 1.3.1 (mục 4): danh sách việc cần mật khẩu ("locked") cũng giữ của máy nhận.
+     */
+    val DEVICE_PREFS = setOf("externalOnly", "externalAlarm", "btWakeMs", "volumePct", "themeMode", "lang", "textSize", "locked")
 
     /**
      * Thay toàn bộ dữ liệu hiện có bằng nội dung file. [cloud]: cài bản sao lưu từ cloud (Q5, Q11): giữ cài đặt riêng

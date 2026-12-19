@@ -96,6 +96,12 @@ class MainActivity : ComponentActivity() {
         HomeMode.refresh(this)
     }
 
+    /** Mục 1 (bản 1.3.1): app ra nền (tắt màn hình, bấm Home, chuyển app, màn chuông kêu che app) thì khóa lại phiên mật khẩu. */
+    override fun onStop() {
+        super.onStop()
+        vn.chuongthien.app.data.Session.lock()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Lang.load(this)
@@ -138,7 +144,11 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
 private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String?, onOpenHandled: () -> Unit, homePress: Int, onNavigate: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf(Screen.TODAY) }
     val stack = remember { mutableStateListOf<Sub>().apply { if (firstRun) add(Sub.Check(firstRun = true)) } }
-    MainEffect(screen, stack.lastOrNull(), stack.size) { onNavigate() }
+    MainEffect(screen, stack.lastOrNull(), stack.size) {
+        onNavigate()
+        // Mục 1 (bản 1.3.1): chỗ đang ở (chương trình nào, hay màn Hôm nay) cho mật khẩu theo phiên; rời chỗ thì khóa lại.
+        vn.chuongthien.app.data.Session.at(sessionScope(screen, stack))
+    }
     val ctx = LocalContext.current
     MainEffect(Unit) { Prefs.guideShown.value = Prefs(ctx).showGuide }
     // Bản 1.3 (Q7): mỗi ngày kiểm một lần có bản mới không (không tự tải); dọn file cập nhật cũ.
@@ -294,4 +304,18 @@ private fun DrawerItem(icon: ImageVector, label: String, selected: Boolean, onCl
         Text(label, Modifier.padding(start = 14.dp), color = if (selected) pal.title else pal.ink, fontSize = 15.5.sp,
             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal)
     }
+}
+
+/**
+ * Chỗ đang ở cho mật khẩu theo phiên (mục 1): màn trên cùng là chương trình (hay một ngày của nó) thì là chương trình đó;
+ * màn sửa chuông mở từ Hôm nay là Hôm nay của ngày đó; màn sửa chuông mở từ chương trình theo màn bên dưới; màn khác là ngoài.
+ */
+internal fun sessionScope(screen: Screen, stack: List<Sub>): vn.chuongthien.app.data.Session.Scope? {
+    for (s in stack.asReversed()) when (s) {
+        is Sub.Prog -> return vn.chuongthien.app.data.Session.Scope.program(s.id)
+        is Sub.Day -> return vn.chuongthien.app.data.Session.Scope.program(s.programId)
+        is Sub.Edit -> s.t.date?.let { return vn.chuongthien.app.data.Session.Scope.today(it) }
+        else -> return null
+    }
+    return if (screen == Screen.TODAY) vn.chuongthien.app.data.Session.Scope.today(java.time.LocalDate.now().toEpochDay()) else null
 }

@@ -523,7 +523,7 @@ internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOp
         confirm = tr("Khôi phục", "Restore"), danger = true,
         onConfirm = {
             askRestore = false
-            gate.require(Act.TODAY_BELLS, tr("Sửa chuông trên màn hình \"Hôm nay\" cần mật khẩu.", "Changing bells on the \"Today\" screen needs the password.")) {
+            gate.requireToday(main.date, tr("Sửa chuông trên màn hình \"Hôm nay\" cần mật khẩu.", "Changing bells on the \"Today\" screen needs the password.")) {
                 scope.launch(UiMain) {
                     TodayEdit.restore(ctx, main)
                     Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)

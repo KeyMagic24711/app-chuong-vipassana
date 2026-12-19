@@ -24,15 +24,9 @@ import javax.crypto.spec.PBEKeySpec
  */
 object Admin {
     private const val ITER = 20000
-    private const val UNLOCK_MS = 10 * 60_000L
     private const val KEY_ALIAS = "vipassana_admin"
 
-    @Volatile private var unlockedUntil = 0L
-
-    /** Nhập đúng mật khẩu thì 10 phút sau không phải nhập lại, chỉ khi bật Nhớ mật khẩu 10 phút ([Prefs.rememberPw], xem Gate). */
-    fun unlocked(): Boolean = System.currentTimeMillis() < unlockedUntil
-    fun lock() { unlockedUntil = 0 }
-    private fun unlock() { unlockedUntil = System.currentTimeMillis() + UNLOCK_MS }
+    // Bản 1.3.1 (mục 1): bỏ "Nhớ mật khẩu 10 phút"; mở khóa theo phiên nằm ở [Session].
 
     private fun stored(ctx: Context): String = Prefs(ctx).adminHash.ifEmpty { BuildConfig.ADMIN_DEFAULT_HASH }
 
@@ -40,9 +34,7 @@ object Admin {
 
     /** Chạy ngoài luồng giao diện (băm mất khoảng nửa giây). */
     fun verify(ctx: Context, pw: String): Boolean {
-        val ok = check(pw, stored(ctx))
-        if (ok) unlock()
-        return ok
+        return check(pw, stored(ctx))
     }
 
     /** Đặt mật khẩu mới trên máy này. Chạy ngoài luồng giao diện. */
@@ -50,7 +42,6 @@ object Admin {
         val p = Prefs(ctx)
         p.adminHash = hash(pw)
         p.adminEnc = runCatching { encrypt(pw) }.getOrDefault("")
-        unlock()
     }
 
     /**
