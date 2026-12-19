@@ -1,3 +1,4 @@
+import java.time.Duration as TestTimeout
 import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.SecretKeyFactory
@@ -110,7 +111,7 @@ android {
                 // Lỗi thì in đủ nguyên nhân ra log của GitHub Actions (không tải được báo cáo test về).
                 // Bản 1.3.1 (Lần 4c): in cả lúc bắt đầu từng test để biết test nào treo; quá 25 phút thì dừng hẳn task (job còn kịp in log).
                 it.testLogging { events("started", "failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL; showCauses = true; showStackTraces = true }
-                it.timeout.set(java.time.Duration.ofMinutes(25))
+                it.timeout.set(TestTimeout.ofMinutes(25))
                 it.systemProperty("roborazzi.test.record", "true")
                 it.systemProperty("shots.dir", System.getenv("SHOTS_DIR") ?: layout.buildDirectory.dir("shots").get().asFile.path)
                 it.maxHeapSize = "2g"
