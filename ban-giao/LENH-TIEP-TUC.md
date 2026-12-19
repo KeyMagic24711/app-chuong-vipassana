@@ -7,10 +7,10 @@ Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, package vn
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.3.1
 
-CHƯA CÓ QUYỀN VIẾT MÃ (19/12/2026): kế hoạch 1.3.1 đã duyệt nhưng tôi sẽ nói kế hoạch bản 1.4 trước, rồi mới ra lệnh "tiến hành". Trước lệnh đó chỉ được ghi nhận và sửa tài liệu trong ban-giao/, không sửa mã, không dựng bản.
+CHƯA CÓ QUYỀN VIẾT MÃ (19/12/2026): kế hoạch 1.3.1 đã duyệt; kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã ghi ở nhánh ban-1.4, làm sau khi 1.3.1 phát hành. Chờ tôi ra lệnh "tiến hành". Trước lệnh đó chỉ được ghi nhận và sửa tài liệu trong ban-giao/, không sửa mã, không dựng bản.
 
 Các bước:
-1. Đọc ban-giao/BAN-GIAO-v1.3.1.md trên nhánh ban-1.3.1, trước hết mục "Đang ở đâu" (việc tiếp theo và đang chờ tôi điều gì). Sau đó đọc ban-giao/KE-HOACH-v1.3.1.md (quy tắc, 25 mục đã chốt, thứ tự các bước có ô tiến độ) và ban-giao/ra-soat-v1.3-claude.md (bản rà soát gốc, mỗi mục có dòng quyết định).
+1. Đọc ban-giao/BAN-GIAO-v1.3.1.md trên nhánh ban-1.3.1, trước hết mục "Đang ở đâu" (việc tiếp theo và đang chờ tôi điều gì). Sau đó đọc ban-giao/KE-HOACH-v1.3.1.md (quy tắc, 25 mục đã chốt, thứ tự các bước có ô tiến độ) và ban-giao/ra-soat-v1.3-claude.md (bản rà soát gốc, mỗi mục có dòng quyết định). Kế hoạch 1.4 đọc ở nhánh ban-1.4: ban-giao/BAN-GIAO-v1.4.md và ban-giao/KE-HOACH-v1.4.md.
 2. Kiểm tra thực tế trước khi làm: git log nhánh ban-1.3.1, kết quả workflow "Kiểm thử" mới nhất, release mới nhất (Latest là v1.3). Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
 3. Làm theo đúng thứ tự trong kế hoạch, ô [ ] đầu tiên là việc tiếp theo. Mỗi tính năng hoặc lỗi thêm test; test chạy trên GitHub Actions ("Kiểm thử"), không chạy trên máy.
 4. Mỗi lần đẩy: chỉ đẩy khi run Kiểm thử trước đã chạy xong hẳn; gom sửa vào một lần đẩy; cập nhật "Đang ở đâu", đánh dấu ô tiến độ trong kế hoạch và thêm mục "Lần N" trong BAN-GIAO-v1.3.1.md, đẩy kèm mã. Ghi đúng kết quả từng run (xanh, đỏ, bị hủy). Lỗi mạng Maven 429 hay test máy ảo quá giờ không do mã thì chạy lại job lỗi.
