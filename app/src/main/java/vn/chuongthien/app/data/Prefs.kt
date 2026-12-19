@@ -2,11 +2,17 @@ package vn.chuongthien.app.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.dps
 
 class Prefs(ctx: Context) {
     private val appCtx: Context = ctx.applicationContext ?: ctx
     private val sp: SharedPreferences = ctx.dps().getSharedPreferences(Store.prefsName(), Context.MODE_PRIVATE)
+    /**
+     * Bản 1.4: cài đặt giao diện của chính app (ngôn ngữ, sáng/tối, cỡ chữ, kiểm cập nhật). App chuông: cùng tệp như cũ.
+     * Bell Remote: một tệp chung `remote-ui`, không đổi theo máy chuông đang chọn.
+     */
+    private val ui: SharedPreferences = if (BuildConfig.REMOTE) ctx.dps().getSharedPreferences("remote-ui", Context.MODE_PRIVATE) else sp
 
     /**
      * "Tắt loa ngoài". Bật: có tai nghe dây hoặc Bluetooth thì chỉ phát ở đó, mất kết nối thì ra loa ngoài.
@@ -30,6 +36,17 @@ class Prefs(ctx: Context) {
     var remoteDirtyAt: Long
         get() = sp.getLong("remoteDirtyAt", 0L)
         set(v) = sp.edit().putLong("remoteDirtyAt", v).apply()
+
+    /** Bản 1.4, chỉ Bell Remote (bản dữ liệu của một máy): số hiệu và dấu của gói đã tải về, lệnh "apply" đang chờ máy nhận. */
+    var remoteBaseRev: Long
+        get() = sp.getLong("remoteBaseRev", -1L)
+        set(v) = sp.edit().putLong("remoteBaseRev", v).apply()
+    var remoteBaseHash: String
+        get() = sp.getString("remoteBaseHash", "").orEmpty()
+        set(v) = sp.edit().putString("remoteBaseHash", v).apply()
+    var remotePendingCmd: String
+        get() = sp.getString("remotePendingCmd", "").orEmpty()
+        set(v) = sp.edit().putString("remotePendingCmd", v).apply()
 
     var volumePct: Int
         get() = sp.getInt("volumePct", 80)
@@ -107,18 +124,18 @@ class Prefs(ctx: Context) {
 
     /** 0: theo máy, 1: sáng, 2: tối */
     var themeMode: Int
-        get() = sp.getInt("themeMode", 0)
-        set(v) = sp.edit().putInt("themeMode", v).apply()
+        get() = ui.getInt("themeMode", 0)
+        set(v) = ui.edit().putInt("themeMode", v).apply()
 
     /** "vi" hoặc "en" */
     var lang: String
-        get() = sp.getString("lang", "vi") ?: "vi"
-        set(v) = sp.edit().putString("lang", v).apply()
+        get() = ui.getString("lang", "vi") ?: "vi"
+        set(v) = ui.edit().putString("lang", v).apply()
 
     /** Đã ghi ngôn ngữ vào cài đặt ngôn ngữ ứng dụng của Android 13+ chưa. */
     var langSynced: Boolean
-        get() = sp.getBoolean("langSynced", false)
-        set(v) = sp.edit().putBoolean("langSynced", v).apply()
+        get() = ui.getBoolean("langSynced", false)
+        set(v) = ui.edit().putBoolean("langSynced", v).apply()
 
     /** Bật Mật khẩu: hỏi mật khẩu quản trị cho thao tác cần bảo vệ; tắt thì việc nào cũng làm luôn, không hỏi. */
     var askPassword: Boolean
@@ -147,8 +164,8 @@ class Prefs(ctx: Context) {
     fun oldProgramLocks(): Pair<Boolean, Boolean> = Lock.oldProgramLocks(sp.getStringSet("locked", null), oldQuickEdit)
 
     var textSize: Int
-        get() = sp.getInt("textSize", 1).coerceIn(0, 3)
-        set(v) = sp.edit().putInt("textSize", v.coerceIn(0, 3)).apply()
+        get() = ui.getInt("textSize", 1).coerceIn(0, 3)
+        set(v) = ui.edit().putInt("textSize", v.coerceIn(0, 3)).apply()
 
     /** Hiện tính năng Tạm tắt chuông (mục menu). Mặc định ẩn, bật trong Quản trị. */
     /** Quản trị › Hiện Hướng dẫn sử dụng ở menu (bản 1.2, mặc định tắt). */
@@ -192,12 +209,12 @@ class Prefs(ctx: Context) {
 
     /** Tự cập nhật (bản 1.3, Q7): lần kiểm gần nhất và latest.json của bản mới (trống là đang dùng bản mới nhất). Riêng từng máy. */
     var updateCheckedAt: Long
-        get() = sp.getLong("updateCheckedAt", 0L)
-        set(v) = sp.edit().putLong("updateCheckedAt", v).apply()
+        get() = ui.getLong("updateCheckedAt", 0L)
+        set(v) = ui.edit().putLong("updateCheckedAt", v).apply()
 
     var updateJson: String
-        get() = sp.getString("updateJson", "").orEmpty()
-        set(v) = sp.edit().putString("updateJson", v).apply()
+        get() = ui.getString("updateJson", "").orEmpty()
+        set(v) = ui.edit().putString("updateJson", v).apply()
 
     /** Lần cuối máy này đẩy bản sao lưu lên cloud (bản 1.3): giờ và tên máy Worker ghi nhận. Riêng từng máy, không sao lưu. */
     var cloudLastPush: Long

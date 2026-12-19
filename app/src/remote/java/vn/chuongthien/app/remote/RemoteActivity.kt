@@ -2,38 +2,448 @@ package vn.chuongthien.app.remote
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.json.JSONObject
 import vn.chuongthien.app.BuildConfig
+import vn.chuongthien.app.Lang
+import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.data.Effects
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.data.Store
 import vn.chuongthien.app.tr
-import vn.chuongthien.app.ui.ChuongTheme
-import vn.chuongthien.app.ui.LocalPal
+import vn.chuongthien.app.ui.*
 
-/**
- * Bản 1.4, Bước 4: màn mở đầu của Bell Remote (khung). Danh sách máy, máy chủ, ghép máy làm ở Bước 7
- * theo mockup R1–R6 (`ban-giao/mockup-v1.4/`).
- */
+/** Bản 1.4: app Bell Remote (flavor remote). Màn đầu là danh sách máy chuông (mockup R1). */
 class RemoteActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ChuongTheme { RemoteHome() } }
+        Lang.load(this)
+        TextSize.load(this)
+        val prefs = Prefs(this)
+        setContent {
+            var themeMode by remember { mutableIntStateOf(prefs.themeMode) }
+            ChuongTheme(themeMode) { RemoteApp(themeMode, onThemeChange = { prefs.themeMode = it; themeMode = it }) }
+        }
     }
 }
 
+/** Các màn của Bell Remote. */
+sealed interface Scr {
+    data object Add : Scr
+    data object Master : Scr
+    data object Settings : Scr
+    data object Update : Scr
+    data class Device(val dev: RemoteCore.Dev) : Scr
+    data class Edit(val dev: RemoteCore.Dev) : Scr
+}
+
 @Composable
-fun RemoteHome() {
-    val p = LocalPal.current
-    Column(Modifier.fillMaxSize().background(p.bg).padding(20.dp)) {
-        Text("Bell Remote", color = p.title, fontSize = 24.sp)
-        Text(tr("Chưa có máy nào.", "No devices yet."), color = p.ink2, modifier = Modifier.padding(top = 12.dp))
-        Text(tr("Phiên bản ", "Version ") + BuildConfig.VERSION_NAME, color = p.ink3, modifier = Modifier.padding(top = 24.dp))
+fun RemoteApp(themeMode: Int = 0, onThemeChange: (Int) -> Unit = {}) {
+    val stack = remember { mutableStateListOf<Scr>() }
+    val push: (Scr) -> Unit = { stack.add(it) }
+    val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
+    BackHandler(enabled = stack.isNotEmpty()) { pop() }
+    when (val top = stack.lastOrNull()) {
+        null -> RemoteHome(onOpen = { push(Scr.Device(it)) }, onAdd = { push(Scr.Add) }, onSettings = { push(Scr.Settings) }, onMaster = { push(Scr.Master) })
+        Scr.Add -> AddDeviceScreen(onBack = pop, onPaired = { stack.clear() })
+        Scr.Master -> MasterScreen(onBack = pop)
+        Scr.Settings -> RemoteSettingsScreen(themeMode, onThemeChange, onBack = pop, onMaster = { push(Scr.Master) }, onUpdate = { push(Scr.Update) })
+        Scr.Update -> UpdateScreen(onBack = pop)
+        is Scr.Device -> DeviceScreen(top.dev, onBack = pop, onEdit = { push(Scr.Edit(top.dev)) })
+        is Scr.Edit -> EditDeviceScreen(top.dev, themeMode, onThemeChange, onBack = pop)
     }
 }
+
+/** Dòng phiên bản: chạm 10 lần mở màn ẩn Kích hoạt máy chủ (R4), như Quản trị của app chuông. */
+@Composable
+private fun VersionLine(onMaster: () -> Unit) {
+    val ctx = LocalContext.current
+    var taps by remember { mutableIntStateOf(0) }
+    val master = remember { RemoteCore.Conf(ctx).master }
+    Text(
+        tr("Phiên bản %s (%s)", "Version %s (%s)").format(BuildConfig.VERSION_NAME, if (master) tr("máy chủ", "main") else tr("máy phụ", "secondary")),
+        Modifier.fillMaxWidth().clickable { taps++; if (taps >= 10) { taps = 0; onMaster() } }.padding(vertical = 14.dp),
+        color = pal.ink3, fontSize = 12.sp,
+    )
+}
+
+private fun ago(ms: Long): String {
+    val d = (System.currentTimeMillis() - ms).coerceAtLeast(0)
+    return when {
+        d < 2 * 60_000 -> tr("Liên lạc vừa xong", "Seen just now")
+        d < 60 * 60_000 -> tr("Liên lạc %d phút trước", "Last seen %d min ago").format(d / 60_000)
+        d < 24 * 3600_000 -> tr("Liên lạc %d giờ trước", "Last seen %d h ago").format(d / 3600_000)
+        else -> tr("Mất liên lạc từ %s", "No contact since %s").format(java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(ms)))
+    }
+}
+
+/** Các dòng trạng thái của một máy (R1, R2). */
+fun statusLines(d: RemoteCore.Dev): List<String> {
+    val s = d.status
+    val out = ArrayList<String>()
+    if (d.needsUpdate) out += tr("Máy cần cập nhật", "Device needs update")
+    s.optString("ringing").takeIf { it.isNotEmpty() }?.let { out += tr("Đang kêu: %s", "Ringing: %s").format(it) }
+    if (s.optLong("pauseUntil", 0L) > System.currentTimeMillis()) out += tr("Đang tạm tắt đến %s", "Paused until %s").format(Scheduler.hhmm(s.optLong("pauseUntil")))
+    val next = s.optJSONObject("next")
+    if (next != null) out += tr("Chuông kế tiếp %s %s", "Next bell %s %s").format(Scheduler.hhmm(next.optLong("at")), next.optString("name")).trim()
+    else if (s.has("at")) out += tr("Hôm nay hết chuông", "No more bells today")
+    if (s.has("battery")) out += tr("Pin %d%%", "Battery %d%%").format(s.optInt("battery"))
+    return out
+}
+
+// ───────────────────────── R1: danh sách máy ─────────────────────────
+
+@Composable
+fun RemoteHome(onOpen: (RemoteCore.Dev) -> Unit, onAdd: () -> Unit, onSettings: () -> Unit, onMaster: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var list by remember { mutableStateOf(RemoteCore.cached(ctx)) }
+    var loading by remember { mutableStateOf(true) }
+    var menu by remember { mutableStateOf<RemoteCore.Dev?>(null) }
+    var renaming by remember { mutableStateOf<RemoteCore.Dev?>(null) }
+    var removing by remember { mutableStateOf<RemoteCore.Dev?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    val resume = rememberResumeTick()
+    MainEffect(reload, resume) { loading = true; list = RemoteCore.devices(ctx); loading = false }
+
+    PageScaffold("Bell Remote") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (list.master) tr("Máy chủ", "Main controller") else tr("Máy phụ", "Secondary"), Modifier.weight(1f), color = pal.ink2, fontSize = 13.sp)
+            IconBtn(Ico.Gear, tr("Cài đặt", "Settings"), onSettings)
+        }
+        if (list.offline && !loading) Muted(tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later."), size = 13, color = pal.danger)
+        if (list.items.isEmpty() && !loading) InfoCard(tr("Chưa có máy nào. Trên máy chuông: Quản trị › Điều khiển từ xa › Tạo mã ghép.",
+            "No devices yet. On the bell device: Admin › Remote control › Create pairing code."), icon = Ico.Info)
+        list.items.forEach { d ->
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface).clickable { onOpen(d) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(d.name.ifBlank { tr("Máy chuông", "Bell device") }, Modifier.weight(1f), color = pal.title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    IconBtn(Ico.More, tr("Tùy chọn máy", "Device options"), { menu = d }, tint = pal.ink2, size = 20.dp)
+                }
+                if (d.seen > 0) Muted(ago(d.seen), size = 12)
+                statusLines(d).forEach { Muted(it, size = 13, color = if (it == tr("Máy cần cập nhật", "Device needs update")) pal.danger else pal.ink2) }
+            }
+        }
+        OutlineButton(tr("Thêm máy bằng mã hoặc QR", "Add device by code or QR"), onAdd, icon = Ico.Plus)
+        VersionLine(onMaster)
+    }
+
+    menu?.let { d ->
+        AppDialog(d.name.ifBlank { tr("Máy chuông", "Bell device") }, { menu = null }, dismiss = tr("Đóng", "Close")) {
+            TextButton(onClick = { menu = null; renaming = d }) { Text(tr("Đổi tên máy", "Rename device"), color = pal.accent) }
+            TextButton(onClick = { menu = null; removing = d }) { Text(tr("Xóa máy khỏi danh sách", "Remove from the list"), color = pal.danger) }
+        }
+    }
+    renaming?.let { d ->
+        var name by remember(d.id) { mutableStateOf(d.name) }
+        AppDialog(tr("Đổi tên máy", "Rename device"), { renaming = null }, confirm = tr("Lưu", "Save"), confirmEnabled = name.isNotBlank(),
+            onConfirm = { renaming = null; scope.launch(UiMain) { RemoteCore.rename(ctx, d.id, name); reload++ } }) {
+            OutlinedTextField(name, { name = it.take(60) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        }
+    }
+    removing?.let { d ->
+        AppDialog(tr("Xóa máy khỏi danh sách?", "Remove device from the list?"), { removing = null }, confirm = tr("Xóa", "Remove"), danger = true,
+            onConfirm = { removing = null; scope.launch(UiMain) { RemoteCore.remove(ctx, d.id); reload++ } }) {
+            Muted(tr("Máy vẫn chạy bình thường. Muốn điều khiển lại thì ghép lại.", "The device keeps working. Pair it again to control it."))
+        }
+    }
+}
+
+// ───────────────────────── R2: một máy ─────────────────────────
+
+/** Dải "Đang điều khiển: <tên>" ở đầu mọi màn của một máy (R2). */
+@Composable
+fun ControlBanner(name: String, action: String, onAction: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().background(pal.primary).statusBarsPadding().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(tr("Đang điều khiển: %s", "Controlling: %s").format(name), Modifier.weight(1f), color = pal.onPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        TextButton(onClick = onAction) { Text(action, color = pal.onPrimary) }
+    }
+}
+
+/** Chữ báo kết quả một lệnh hay một lần gửi gói (R2). */
+fun stateText(s: RemoteCore.State): String = when (s) {
+    is RemoteCore.State.Done -> tr("Máy đã nhận ✓", "Received ✓")
+    is RemoteCore.State.Pending, RemoteCore.State.Net -> tr("Máy chưa nhận. Máy sẽ nhận khi có mạng.", "Not received yet. The device will get it when online.")
+    is RemoteCore.State.Failed -> if (s.result.optBoolean("conflict")) tr("Máy vừa bị sửa tại chỗ. Đã tải lại bản mới, bạn sửa lại giúp.", "The device was just changed locally. The new data is loaded; please redo your change.")
+        else if (s.result.optBoolean("update")) tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
+        else tr("Máy báo lỗi: %s", "The device reported an error: %s").format(s.result.optString("error"))
+    RemoteCore.State.Expired, RemoteCore.State.Gone -> tr("Máy không nhận kịp, lệnh đã hủy.", "The device did not respond in time; the command was cancelled.")
+}
+
+@Composable
+fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var load by remember { mutableStateOf<RemoteCore.Load?>(null) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var dirty by remember { mutableStateOf(false) }
+    var pauseAsk by remember { mutableStateOf(false) }
+    var volAsk by remember { mutableStateOf(false) }
+    var reload by remember { mutableIntStateOf(0) }
+    MainEffect(dev.id, reload) {
+        msg = null
+        // Có thay đổi chưa gửi thì giữ bản đang sửa, không tải đè.
+        Store.select(ctx, dev.id)
+        dirty = RemoteCore.dirty(ctx)
+        load = if (dirty) RemoteCore.Load.Ok else RemoteCore.load(ctx, dev.id)
+        val pending = Prefs(ctx).remotePendingCmd
+        if (pending.isNotEmpty()) msg = stateText(RemoteCore.settle(ctx, RemoteCore.state(ctx, dev.id, pending)))
+    }
+
+    fun run(type: String, body: JSONObject? = null) {
+        if (dev.needsUpdate) { msg = tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled."); return }
+        busy = true; msg = tr("Đang gửi…", "Sending…")
+        scope.launch(UiMain) {
+            msg = when (val s = RemoteCore.command(ctx, dev.id, type, body)) {
+                is RemoteCore.Send.Sent -> stateText(RemoteCore.await(ctx, dev.id, s.cid))
+                RemoteCore.Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
+                RemoteCore.Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+            }
+            busy = false
+        }
+    }
+
+    Column(Modifier.fillMaxSize().background(pal.surface2)) {
+        ControlBanner(dev.name.ifBlank { tr("Máy chuông", "Bell device") }, tr("Đổi máy", "Switch"), onBack)
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (dev.seen > 0) Muted(ago(dev.seen), size = 12)
+                statusLines(dev).forEach { Muted(it, size = 13) }
+                if (dev.app.isNotEmpty()) Muted(tr("App chuông %s", "Bell app %s").format(dev.app), size = 12)
+            }
+            Text(tr("Lệnh nhanh", "Quick commands"), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlineButton(tr("Dừng chuông", "Stop bell"), { run("stop") }, Modifier.weight(1f), enabled = !busy)
+                OutlineButton(tr("Thử chuông", "Test bell"), { run("test_bell") }, Modifier.weight(1f), enabled = !busy)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val paused = dev.status.optLong("pauseUntil", 0L) > System.currentTimeMillis()
+                if (paused) OutlineButton(tr("Bật lại chuông", "Resume bells"), { run("resume") }, Modifier.weight(1f), enabled = !busy)
+                else OutlineButton(tr("Tạm tắt", "Pause"), { pauseAsk = true }, Modifier.weight(1f), enabled = !busy)
+                OutlineButton(tr("Âm lượng", "Volume"), { volAsk = true }, Modifier.weight(1f), enabled = !busy)
+            }
+            msg?.let { Text(it, color = pal.accent, fontSize = 13.5.sp) }
+            when (load) {
+                null -> Muted(tr("Đang tải dữ liệu của máy…", "Loading device data…"), size = 13)
+                RemoteCore.Load.NoData -> InfoCard(tr("Máy chưa gửi dữ liệu. Mở app chuông trên máy đó khi có mạng.", "The device has not sent its data yet. Open the bell app on it while online."), icon = Ico.Info)
+                RemoteCore.Load.Net -> InfoCard(tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later."), icon = Ico.Warn,
+                    button = tr("Thử lại", "Try again"), onClick = { reload++ })
+                RemoteCore.Load.Ok -> {
+                    PrimaryButton(tr("Sửa chương trình, chuông, lịch khóa", "Edit programs, bells, courses"), onEdit)
+                    if (dirty) InfoCard(tr("Có thay đổi chưa gửi.", "There are unsent changes."), icon = Ico.Upload, button = tr("Gửi cho máy", "Send to device"), onClick = onEdit)
+                }
+            }
+        }
+    }
+
+    if (pauseAsk) {
+        val opts = listOf(30, 60, 120, 240)
+        AppDialog(tr("Tạm tắt chuông", "Pause bells"), { pauseAsk = false }) {
+            Muted(tr("Không chuông nào kêu trong lúc tạm tắt. Hết giờ thì tự bật lại.", "No bell rings while paused. They come back on by themselves."), size = 13)
+            opts.forEach { m ->
+                TextButton(onClick = { pauseAsk = false; run("pause", JSONObject().put("until", System.currentTimeMillis() + m * 60_000L)) }) {
+                    Text(if (m < 60) tr("%d phút", "%d minutes").format(m) else tr("%d giờ", "%d hours").format(m / 60), color = pal.accent)
+                }
+            }
+        }
+    }
+    if (volAsk) {
+        var v by remember { mutableFloatStateOf(dev.status.optInt("volume", 80).toFloat()) }
+        AppDialog(tr("Âm lượng", "Volume"), { volAsk = false }, confirm = tr("Gửi", "Send"),
+            onConfirm = { volAsk = false; run("volume", JSONObject().put("pct", v.toInt())) }) {
+            Text("${v.toInt()}%", color = pal.title, fontSize = 18.sp)
+            Slider(v, { v = it }, valueRange = 5f..100f)
+        }
+    }
+}
+
+// ───────────────────────── Sửa dữ liệu của một máy ─────────────────────────
+
+/**
+ * Sửa chương trình, chuông, lịch khóa của máy đang chọn bằng chính các màn của app chuông (kế hoạch 4.5), trên bản dữ liệu
+ * riêng của máy đó. Thanh dưới: có thay đổi chưa gửi thì "Gửi cho máy" (gửi cả gói, 4.7), rồi báo máy đã nhận hay chưa.
+ */
+@Composable
+fun EditDeviceScreen(dev: RemoteCore.Dev, themeMode: Int, onThemeChange: (Int) -> Unit, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var dirty by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    var gen by remember { mutableIntStateOf(0) }
+    val changed by Effects.changed.collectAsState(UiMain)
+    val resume = rememberResumeTick()
+    MainEffect(changed, resume, gen) { dirty = RemoteCore.dirty(ctx) }
+
+    // Đăng ký trước màn app chuông: chỉ chạy khi màn đó không còn gì để quay lại (đang ở màn đầu).
+    BackHandler { onBack() }
+    Column(Modifier.fillMaxSize().background(pal.bg)) {
+        ControlBanner(dev.name.ifBlank { tr("Máy chuông", "Bell device") }, tr("Xong", "Done"), onBack)
+        val bar = dirty || sending || msg != null
+        // Dải trên đã chừa thanh trạng thái, thanh dưới đã chừa thanh điều hướng: màn app chuông bên trong không chừa lại lần nữa.
+        Box(Modifier.fillMaxWidth().weight(1f).consumeWindowInsets(if (bar) WindowInsets.systemBars else WindowInsets.statusBars)) {
+            key(gen) { AppRoot(firstRun = false, themeMode = themeMode, onThemeChange = onThemeChange) }
+        }
+        if (bar) Row(
+            Modifier.fillMaxWidth().background(pal.surface).navigationBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                when {
+                    sending -> tr("Đang gửi…", "Sending…")
+                    msg != null -> msg!!
+                    else -> tr("Có thay đổi chưa gửi.", "There are unsent changes.")
+                },
+                Modifier.weight(1f).padding(end = 8.dp), color = pal.ink, fontSize = 13.5.sp,
+            )
+            if (dirty && !sending) SmallPill(if (msg == null) tr("Gửi cho máy", "Send to device") else tr("Gửi lại", "Resend"), {
+                if (dev.needsUpdate) { msg = tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled."); return@SmallPill }
+                sending = true; msg = null
+                scope.launch(UiMain) {
+                    msg = when (val s = RemoteCore.sendAll(ctx)) {
+                        is RemoteCore.Send.Sent -> {
+                            val st = RemoteCore.settle(ctx, RemoteCore.await(ctx, dev.id, s.cid))
+                            // Xung đột: đã tải lại bản mới, vẽ lại các màn trên bản mới.
+                            if (st is RemoteCore.State.Failed && st.result.optBoolean("conflict")) gen++
+                            stateText(st)
+                        }
+                        RemoteCore.Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
+                        RemoteCore.Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                    }
+                    sending = false
+                    dirty = RemoteCore.dirty(ctx)
+                }
+            })
+            else if (msg != null && !sending) IconBtn(Ico.X, tr("Đóng", "Close"), { msg = null }, tint = pal.ink2, size = 18.dp)
+        }
+    }
+}
+
+// ───────────────────────── R3: thêm máy ─────────────────────────
+
+@Composable
+fun AddDeviceScreen(onBack: () -> Unit, onPaired: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var code by remember { mutableStateOf("") }
+    var state by remember { mutableStateOf<RemoteCore.Pairing?>(null) }
+    var sentCode by remember { mutableStateOf("") }
+    // Đang chờ máy chuông bấm Cho phép: hỏi Worker mỗi 2 giây (tối đa 10 phút, chỉ khi đang ở màn này).
+    if (state is RemoteCore.Pairing.Waiting) LaunchedEffect(sentCode) {
+        repeat(300) {
+            delay(2000)
+            val s = RemoteCore.pairStatus(ctx, sentCode)
+            if (s !is RemoteCore.Pairing.Waiting && s !is RemoteCore.Pairing.Net) { state = s; return@LaunchedEffect }
+        }
+        state = RemoteCore.Pairing.Wrong
+    }
+    PageScaffold(tr("Thêm máy", "Add device"), onBack) {
+        Muted(tr("Trên máy chuông: Quản trị › Điều khiển từ xa › Tạo mã ghép.", "On the bell device: Admin › Remote control › Create pairing code."))
+        OutlinedTextField(code, { code = it.take(12) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mã ghép", "Pairing code")) },
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters))
+        val waiting = state is RemoteCore.Pairing.Waiting
+        PrimaryButton(tr("Ghép máy", "Pair"), {
+            val c = RemoteCore.normCode(code)
+            sentCode = c; state = null
+            scope.launch(UiMain) { state = RemoteCore.claim(ctx, c) }
+        }, enabled = RemoteCore.normCode(code).length == 8 && !waiting)
+        when (val s = state) {
+            is RemoteCore.Pairing.Waiting -> Muted(tr("Đang chờ máy chuông xác nhận…", "Waiting for the bell device to confirm…"))
+            is RemoteCore.Pairing.Done -> {
+                InfoCard(tr("Đã ghép với %s ✓", "Paired with %s ✓").format(s.bellName.ifBlank { tr("máy chuông", "the bell device") }), icon = Ico.Check,
+                    button = tr("Xong", "Done"), onClick = onPaired)
+            }
+            RemoteCore.Pairing.Denied -> Text(tr("Máy chuông không cho phép.", "The bell device declined."), color = pal.danger)
+            RemoteCore.Pairing.Wrong -> Text(tr("Mã không đúng hoặc đã hết hạn.", "Wrong or expired code."), color = pal.danger)
+            RemoteCore.Pairing.Net -> Text(tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later."), color = pal.danger)
+            null -> {}
+        }
+    }
+}
+
+// ───────────────────────── R4: máy chủ ─────────────────────────
+
+@Composable
+fun MasterScreen(onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var master by remember { mutableStateOf(RemoteCore.Conf(ctx).master) }
+    var code by remember { mutableStateOf("") }
+    var msg by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var askRelease by remember { mutableStateOf(false) }
+    PageScaffold(tr("Kích hoạt máy chủ", "Activate main controller"), onBack) {
+        Muted(tr("Máy chủ điều khiển được mọi máy chuông. Kích hoạt ở máy này thì máy chủ cũ mất quyền ngay.",
+            "The main controller can control every bell device. Activating here removes the old main controller at once."))
+        if (master) {
+            InfoCard(tr("Máy này là máy chủ ✓", "This phone is the main controller ✓"), icon = Ico.Check)
+            OutlineButton(tr("Bỏ quyền chủ", "Give up main control"), { askRelease = true }, danger = true)
+        } else {
+            OutlinedTextField(code, { code = it.take(200) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mã chủ", "Main code")) },
+                visualTransformation = PasswordVisualTransformation())
+            PrimaryButton(tr("Kích hoạt", "Activate"), {
+                busy = true; msg = null
+                scope.launch(UiMain) {
+                    when (val r = RemoteCore.activate(ctx, code)) {
+                        RemoteCore.Activate.Ok -> { master = true; code = "" }
+                        is RemoteCore.Activate.Wrong -> msg = tr("Mã chủ không đúng. Còn %d lần thử.", "Wrong main code. %d tries left.").format(r.left)
+                        is RemoteCore.Activate.Blocked -> msg = tr("Nhập sai nhiều lần. Thử lại sau %d phút.", "Too many wrong tries. Try again in %d minutes.").format(r.minutes)
+                        RemoteCore.Activate.Net -> msg = tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                    }
+                    busy = false
+                }
+            }, enabled = code.isNotBlank() && !busy)
+        }
+        msg?.let { Text(it, color = pal.danger, fontSize = 13.sp) }
+    }
+    if (askRelease) AppDialog(tr("Bỏ quyền chủ trên máy này?", "Give up main control on this phone?"), { askRelease = false },
+        confirm = tr("Bỏ quyền chủ", "Give up main control"), danger = true,
+        onConfirm = { askRelease = false; scope.launch(UiMain) { if (RemoteCore.release(ctx)) master = false else msg = tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.") } })
+}
+
+// ───────────────────────── R5: cài đặt ─────────────────────────
+
+@Composable
+fun RemoteSettingsScreen(themeMode: Int, onThemeChange: (Int) -> Unit, onBack: () -> Unit, onMaster: () -> Unit, onUpdate: () -> Unit) {
+    val ctx = LocalContext.current
+    PageScaffold(tr("Cài đặt", "Settings"), onBack) {
+        Muted(tr("Ngôn ngữ", "Language"), size = 12)
+        Segmented(Lang.modes.map { Lang.modeName(it) }, Lang.modes.indexOf(Lang.mode)) { Lang.set(ctx, Lang.modes[it]) }
+        Muted(tr("Giao diện", "Theme"), size = 12)
+        Segmented(listOf(tr("Theo máy", "Auto"), tr("Sáng", "Light"), tr("Tối", "Dark")), themeMode, onThemeChange)
+        SettingRow(Ico.Download, tr("Cập nhật ứng dụng", "App update"), onClick = onUpdate)
+        VersionLine(onMaster)
+    }
+}
+
+/** Giữ tên cũ cho test khung (Lần 4): màn đầu của Bell Remote. */
+@Composable
+fun RemoteHome() = RemoteHome(onOpen = {}, onAdd = {}, onSettings = {}, onMaster = {})

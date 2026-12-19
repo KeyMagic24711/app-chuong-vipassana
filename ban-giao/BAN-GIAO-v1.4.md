@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 6b)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 7)
 
 **ĐANG LÀM.** Sau Lần 2 chủ dự án tạm dừng và hỏi: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". AI nêu 3 cách (A: máy chủ điều khiển mọi máy, không chặn được; B: như A nhưng Quản trị máy chuông có công tắc "Cho phép điều khiển từ xa" mặc định BẬT, tắt được từng máy; C: công tắc mặc định TẮT). Chủ dự án trả lời (nguyên văn): "Phương án B nhé". Đã ghi vào quyết định 4 (Lần 3).
 
@@ -29,9 +29,9 @@ AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông 
 
 **Việc chủ dự án cần làm:** chưa có gì (API FCM đã bật, kiểm ở Lần 3). Khi có bản thử `1.4-thu1`: cài app chuông thử lên một máy chuông (có mạng); cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ.
 
-**Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ, API FCM bật; Lần 4 hai flavor (`chuong`, `remote`) và 2 workflow ra 2 APK, Bell Remote có khung; Lần 5 dữ liệu riêng theo từng máy trong Bell Remote (`Store`) và lớp tác động (`Effects`); Lần 6a máy chuông nhận điều khiển (đăng ký, báo trạng thái, gửi gói, nhận lệnh, áp dụng gói, FCM, hỏi 15 phút); Lần 6b màn Quản trị › Điều khiển từ xa (R7, R7b).
+**Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ, API FCM bật; Lần 4 hai flavor (`chuong`, `remote`) và 2 workflow ra 2 APK, Bell Remote có khung; Lần 5 dữ liệu riêng theo từng máy trong Bell Remote (`Store`) và lớp tác động (`Effects`); Lần 6a máy chuông nhận điều khiển (đăng ký, báo trạng thái, gửi gói, nhận lệnh, áp dụng gói, FCM, hỏi 15 phút); Lần 6b màn Quản trị › Điều khiển từ xa (R7, R7b); Lần 7 Bell Remote dùng được: danh sách máy (R1), kích hoạt máy chủ (R4), thêm máy bằng mã (R3), một máy với lệnh nhanh (R2), sửa toàn quyền qua các màn app chuông rồi gửi cả gói, Cài đặt (R5).
 
-**Việc tiếp theo:** xem Kiểm thử Lần 6b (lỗi thì sửa, đẩy lại). Xanh thì Bước 7 Lần 7: Bell Remote (R1 danh sách máy, R4 kích hoạt máy chủ, R3 thêm máy bằng mã, mở một máy tải gói, R2 lệnh nhanh, R5 Cài đặt).
+**Việc tiếp theo:** xem Kiểm thử Lần 7 (lỗi thì sửa, đẩy lại). Xanh thì Lần 8: quét QR trên Bell Remote, Quản trị từ xa (mật khẩu, hỏi mật khẩu, khóa), lệnh cập nhật từ xa, nút phát thử trên Bell Remote gửi lệnh `test_bell`; rồi dựng bản thử `1.4-thu1`.
 
 **Kiểm thử:** xem mục "Lần" mới nhất.
 
@@ -215,4 +215,14 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Màn: công tắc "Cho phép điều khiển từ xa" (mặc định bật; đổi thì báo Worker ngay), tên máy, nút "Tạo mã ghép" (tắt công tắc thì báo "Bật … trước."), mã 2 nhóm 4 ký tự + QR (`VBPAIR:<mã>`, thư viện `com.google.zxing:core` chỉ để vẽ), đếm ngược 10 phút; đang hiện mã thì hỏi Worker mỗi 3 giây, có máy phụ nhận mã thì hiện hộp R7b (Không · Cho phép). Danh sách máy điều khiển phụ (ngày ghép, Gỡ có hỏi lại). Máy chủ không hiện. Lỗi mạng: "Không có mạng." hoặc "Không liên lạc được máy chủ. Thử lại sau."
 - Mở màn khi máy chưa đăng ký không gọi mạng (test kiểm), nên các test giao diện cũ không chạm Worker thật.
 - Test `TuXaUiTest` (6 test): công tắc mặc định bật và không gọi mạng; tắt thì không tạo mã; Quản trị có dòng mới; danh sách máy phụ và hộp R7b, bấm Không gửi `ok:false`; các lệnh ghép; định dạng mã và QR.
-- Kiểm thử Lần 6b: ghi ở lần sau.
+- Kiểm thử Lần 6b: run 50521722959 xanh cả 3 job; log có TuXaUiTest chạy.
+
+## Lần 7, 19/12/2026: Bell Remote dùng được (R1–R5)
+
+- `app/src/remote/.../remote/RemoteCore.kt`: lõi nói chuyện với Worker (đăng ký `kind=remote` một lần, khóa bị xóa thì đăng ký lại; danh sách máy, giữ bản lần trước để mất mạng vẫn thấy; kích hoạt / bỏ máy chủ; nhận mã ghép, hỏi trạng thái ghép; đổi tên, xóa máy; tải gói vào bản dữ liệu riêng của máy; so dấu để biết "có thay đổi chưa gửi"; gửi lệnh, gửi cả gói `apply` kèm số hiệu gốc; chờ kết quả 20 giây; xung đột thì tải lại gói mới).
+- `RemoteActivity.kt` thay khung Lần 4: R1 danh sách máy (liên lạc, đang kêu, tạm tắt, chuông kế tiếp, pin, "Máy cần cập nhật"; ⋮ đổi tên, xóa khỏi danh sách), R3 thêm máy bằng mã (nhận cả nội dung QR `VBPAIR:`; chờ máy chuông cho phép, hỏi mỗi 2 giây chỉ khi đang chờ), R4 màn ẩn kích hoạt máy chủ (chạm 10 lần dòng Phiên bản; báo còn mấy lần thử, bị chặn mấy phút; bỏ quyền chủ có hỏi lại), R2 một máy (dải "Đang điều khiển: <tên>", lệnh nhanh Dừng chuông / Thử chuông / Tạm tắt hoặc Bật lại / Âm lượng, kết quả "Máy đã nhận ✓ / Máy chưa nhận… / Máy không nhận kịp…"), màn sửa (chính các màn Hôm nay, Lịch khóa, Chương trình của app chuông trên bản dữ liệu của máy đó; thanh dưới "Có thay đổi chưa gửi" · "Gửi cho máy", xung đột thì báo "Máy vừa bị sửa tại chỗ…" và vẽ lại trên bản mới), R5 Cài đặt (ngôn ngữ, giao diện, cập nhật ứng dụng, phiên bản).
+- Mã dùng chung, chỉ đổi khi `BuildConfig.REMOTE`: `Prefs` để ngôn ngữ, giao diện, cỡ chữ, kiểm cập nhật của Bell Remote ở tệp `remote-ui` (app chuông vẫn tệp cũ, không đổi gì); thêm `remoteBaseRev`, `remoteBaseHash`, `remotePendingCmd` (theo máy). `Gate` không hỏi mật khẩu máy chuông trên Bell Remote. Màn Hôm nay không cảnh báo quyền điện thoại và không có Tạm tắt / Bật lại (đi bằng lệnh ở R2). Menu bên không có Cài đặt và Hướng dẫn, tên "Bell Remote".
+- Đổi tên máy dùng `PATCH` như Worker; Android cho `PATCH`, JVM khi test thì không (trả lỗi mạng, không treo), nên test không gọi đổi tên.
+- Test mới (chạy trong `testRemoteDebugUnitTest`): `RemoteCoreTest` (7 test, Worker giả: đăng ký một lần, danh sách và mất mạng, máy chủ, ghép bằng mã/QR, tải – sửa – gửi – xác nhận, xung đột tải lại, máy cũ cần cập nhật, lệnh chưa nhận), `RemoteUiTest` (4 test: danh sách và "Máy cần cập nhật", mở máy thấy dải điều khiển, chạm 10 lần mở kích hoạt máy chủ và báo sai mã, câu chữ kết quả). `RemoteAppTest` trỏ Worker về cổng đóng để không gọi Worker thật.
+- Chưa làm (Lần 8): quét QR bằng camera, Quản trị từ xa, lệnh cập nhật từ xa, nút phát thử trên Bell Remote (hiện bấm không kêu gì vì Bell Remote không có dịch vụ chuông).
+- Kiểm thử Lần 7: ghi ở lần sau.

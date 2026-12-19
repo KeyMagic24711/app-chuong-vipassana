@@ -115,7 +115,8 @@ fun TodayScreen(
     val progIds by db.programs().observeIds().collectAsState(emptyList(), UiMain)
     val runs by db.runs().observeAll().collectAsState(emptyList(), UiMain)
     val resume = rememberResumeTick()
-    val restricted = remember(resume) { Checks.restricted(ctx) }
+    // Bản 1.4: Bell Remote không reo chuông nên không cảnh báo quyền của chính điện thoại.
+    val restricted = remember(resume) { !vn.chuongthien.app.BuildConfig.REMOTE && Checks.restricted(ctx) }
     val (outputText, _) = rememberOutputLine()
     val prefs = remember { Prefs(ctx) }
     val saver = rememberBellSaver()
@@ -482,7 +483,8 @@ internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOp
         IconBtn(Ico.More, tr("Tùy chọn màn hình \"Hôm nay\"", "\"Today\" screen options"), { open = true })
         DropdownMenu(open, { open = false }, containerColor = pal.card) {
             // Đang tạm tắt thì dòng đầu là Bật lại chuông (mockup M8a, anh dặn 18/12/2026: có nút để hủy tạm tắt).
-            if (pauseUntil > 0) DropdownMenuItem(
+            // Bản 1.4: trên Bell Remote, Tạm tắt / Bật lại đi bằng lệnh trực tiếp ở màn một máy (R2), không ở đây.
+            if (vn.chuongthien.app.BuildConfig.REMOTE) {} else if (pauseUntil > 0) DropdownMenuItem(
                 text = {
                     Column {
                         Text(tr("Bật lại chuông", "Resume bells"))
