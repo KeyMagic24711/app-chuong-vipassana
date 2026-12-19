@@ -6,7 +6,7 @@ import vn.chuongthien.app.dps
 
 class Prefs(ctx: Context) {
     private val appCtx: Context = ctx.applicationContext ?: ctx
-    private val sp: SharedPreferences = ctx.dps().getSharedPreferences("chuong", Context.MODE_PRIVATE)
+    private val sp: SharedPreferences = ctx.dps().getSharedPreferences(Store.prefsName(), Context.MODE_PRIVATE)
 
     /**
      * "Tắt loa ngoài". Bật: có tai nghe dây hoặc Bluetooth thì chỉ phát ở đó, mất kết nối thì ra loa ngoài.
@@ -25,6 +25,11 @@ class Prefs(ctx: Context) {
     var externalOnly: Boolean
         get() = sp.getBoolean("externalOnly", sp.contains("lastCheckedAt"))
         set(v) = sp.edit().putBoolean("externalOnly", v).apply()
+
+    /** Bản 1.4, chỉ Bell Remote: lần sửa gần nhất chưa gửi cho máy chuông này (0 = đã gửi hết). */
+    var remoteDirtyAt: Long
+        get() = sp.getLong("remoteDirtyAt", 0L)
+        set(v) = sp.edit().putLong("remoteDirtyAt", v).apply()
 
     var volumePct: Int
         get() = sp.getInt("volumePct", 80)

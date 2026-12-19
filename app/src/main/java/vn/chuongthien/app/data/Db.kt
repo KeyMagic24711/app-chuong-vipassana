@@ -425,10 +425,17 @@ abstract class AppDb : RoomDatabase() {
             }
         }
 
+        /** Bản 1.4: Bell Remote đổi máy đang chọn thì đóng bản đang mở; lần gọi [get] sau mở bản của máy mới. */
+        @Synchronized fun closeCurrent() {
+            inst?.close()
+            inst = null
+        }
+
         fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
 
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
-            inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")
+            // Bản 1.4: app chuông luôn "chuong.db"; Bell Remote mở bản của máy đang chọn (Store).
+            inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, Store.dbName())
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         val now = System.currentTimeMillis()
