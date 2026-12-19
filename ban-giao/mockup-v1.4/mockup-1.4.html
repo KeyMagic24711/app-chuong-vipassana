@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup bản 1.4 (R1–R8, Bell Remote)</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f3efe6;color:#1c2541;margin:0;padding:20px}
+h1{font-size:20px}h2{font-size:16px;margin:26px 0 8px}p.n{max-width:900px;color:#555;font-size:14px}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.ph{width:340px;background:#fff;border:1px solid #ddd4c4;border-radius:28px;padding:14px;box-sizing:border-box;position:relative;min-height:560px}
+.cap{font-weight:600;margin:0 0 8px;font-size:13.5px;color:#a8813a}
+.top{font-size:20px;color:#1f2d5c;margin:4px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.top small{font-size:13px;color:#6a6f7e}
+.strip{background:#1f2d5c;color:#fff;border-radius:12px;padding:8px 12px;font-size:13.5px;display:flex;justify-content:space-between;margin-bottom:10px}
+.dev{background:#faf7f0;border:1px solid #e7e2d7;border-radius:14px;padding:10px 12px;margin:8px 0}
+.dev .nm{font-size:16px;font-weight:600;display:flex;justify-content:space-between}
+.dev .l{font-size:13px;color:#6a6f7e;margin-top:3px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1e6b3a;margin-right:6px}
+.dot.off{background:#b3261e}.dot.w{background:#c9a55c}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:#f1ece0;color:#6a6f7e;margin:4px 4px 0 0}
+.tag.r{background:#fbe7e5;color:#7a1c15}.tag.g{background:#e3f1e7;color:#1e6b3a}
+.btn{background:#1f2d5c;color:#fff;border-radius:99px;padding:10px 16px;text-align:center;font-size:14.5px;margin:10px 0}
+.btn.o{background:#fff;color:#1f2d5c;border:1px solid #1f2d5c}.btn.d{background:#b3261e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.q{background:#f6f1e6;border:1px solid #e7e2d7;border-radius:12px;padding:10px;font-size:13.5px;text-align:center}
+.q b{display:block;font-size:18px;margin-bottom:2px}
+.grp{background:#fff;border:1px solid #e7e2d7;border-radius:14px;overflow:hidden;margin:8px 0}
+.sr{display:flex;align-items:center;padding:10px 12px;gap:10px;font-size:14.5px}.sr+.sr{border-top:1px solid #f0ebe1}
+.sr .t{flex:1}.sr small{display:block;color:#6a6f7e;font-size:12px}
+.sw{width:40px;height:22px;border-radius:99px;background:#1f2d5c;position:relative;flex:none}.sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.off{background:#c9c9cf}.sw.off:after{left:3px;right:auto}
+.toast{border-radius:12px;padding:9px 12px;font-size:13.5px;margin:8px 0}
+.toast.ok{background:#e3f1e7;color:#1e6b3a}.toast.w{background:#fff6dc;color:#7a5a12}.toast.e{background:#fbe7e5;color:#7a1c15}
+.field{border:1px solid #d6cfbf;border-radius:12px;padding:12px 14px;font-size:15px;background:#fff;margin:6px 0;letter-spacing:.5px}
+.code{font-size:30px;letter-spacing:6px;text-align:center;font-weight:700;color:#1f2d5c;margin:6px 0}
+.qr{width:150px;height:150px;margin:8px auto;background:repeating-conic-gradient(#1c2541 0 25%,#fff 0 50%) 0 0/18px 18px;border:8px solid #fff;outline:1px solid #ddd}
+.dlg{position:absolute;left:18px;right:18px;top:170px;background:#fff;border-radius:20px;box-shadow:0 10px 30px #0004;padding:16px}
+.dlg h3{margin:0 0 8px;font-size:17px}.shade{position:absolute;inset:0;background:#0005;border-radius:28px}
+.acts{display:flex;justify-content:flex-end;gap:18px;color:#1f2d5c;font-weight:600;margin-top:12px}
+.mut{color:#6a6f7e;font-size:13px}.chk{display:inline-block;width:16px;height:16px;border:1.5px solid #1f2d5c;border-radius:4px;vertical-align:-3px;margin-right:8px}
+.chk.on{background:#1f2d5c}
+.hist{font-size:14px;padding:8px 0;border-bottom:1px solid #f0ebe1;display:flex;gap:10px}.hist .h{width:48px;color:#1f2d5c}
+.new{outline:2px dashed #c9a55c;outline-offset:2px;border-radius:10px}
+.ico{display:flex;gap:30px;align-items:center}
+.ico div{text-align:center;font-size:12.5px}
+</style></head><body>
+<h1>Mockup bản 1.4: app Bell Remote (R1–R6) và phần điều khiển từ xa trong app chuông (R7–R8)</h1>
+<p class="n">Ngày 19/12/2026. AI tự duyệt theo ủy quyền của chủ dự án. Bell Remote dùng cùng giao diện, màu và cỡ chữ với app chuông. Khi mở một máy, các màn sửa (Hôm nay, Chương trình, Lịch khóa, Nhạc chuông, Cài đặt, Quản trị) là đúng các màn của app chuông, chỉ thêm dải xanh "Đang điều khiển" ở đầu. Viền vàng đứt nét: phần mới.</p>
+
+<h2>Biểu tượng</h2>
+<div class="ico">
+ <div><svg width="72" height="72" viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#F6F1E6"/><path d="M54 28c-11 0-19 8-19 19v13l-6 8h50l-6-8V47c0-11-8-19-19-19z" fill="#1F2D5C"/><circle cx="54" cy="74" r="5" fill="#1F2D5C"/></svg><br>App chuông (giữ nguyên)</div>
+ <div><svg width="72" height="72" viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#1F2D5C"/><path d="M50 34c-10 0-17 7-17 17v11l-5 7h44l-5-7V51c0-10-7-17-17-17z" fill="#C9A55C"/><circle cx="50" cy="75" r="4.5" fill="#C9A55C"/><path d="M70 30a14 14 0 0 1 10 10M70 22a22 22 0 0 1 18 18" stroke="#F6F1E6" stroke-width="4" fill="none" stroke-linecap="round"/></svg><br>Bell Remote (mới): nền xanh đậm,<br>chuông vàng + sóng tín hiệu</div>
+</div>
+
+<h2>Bell Remote</h2>
+<div class="row">
+<div class="ph"><p class="cap">R1. Danh sách máy</p>
+ <div class="top">Bell Remote <small>⋮</small></div>
+ <div class="dev new"><div class="nm"><span><span class="dot"></span>Thiền đường Nam</span><span class="mut">✎</span></div>
+  <div class="l">Liên lạc 1 phút trước · Pin 100% · 1.4</div>
+  <div class="l">Chuông kế tiếp 14:30 Hành thiền</div>
+  <span class="tag g">Khóa 10 ngày · Ngày 3</span></div>
+ <div class="dev new"><div class="nm"><span><span class="dot w"></span>Thiền đường Nữ</span><span class="mut">✎</span></div>
+  <div class="l">Liên lạc 2 giờ trước · Pin 23% · 1.4</div>
+  <div class="l">Chuông kế tiếp 14:30 Hành thiền</div>
+  <span class="tag r">Đang tạm tắt đến 16:00</span></div>
+ <div class="dev new"><div class="nm"><span><span class="dot off"></span>Máy cũ phòng ăn</span><span class="mut">🗑</span></div>
+  <div class="l">Mất liên lạc từ 12/12/2026 · 1.3.1</div>
+  <span class="tag r">Máy cần cập nhật</span></div>
+ <div class="btn o">＋ Thêm máy bằng mã hoặc QR</div>
+ <p class="mut">Máy chủ thấy mọi máy chuông đã cài bản 1.4, máy chuông không chặn được. Máy phụ chỉ thấy máy đã ghép. Chấm: xanh = liên lạc trong 30 phút, vàng = quá 30 phút, đỏ = quá 1 ngày.</p>
+</div>
+
+<div class="ph"><p class="cap">R2. Một máy (Hôm nay) và trạng thái gửi</p>
+ <div class="strip new"><span>Đang điều khiển: Thiền đường Nam</span><span>Đổi máy ▾</span></div>
+ <div class="grid new">
+  <div class="q"><b>■</b>Dừng chuông</div><div class="q"><b>⏸</b>Tạm tắt</div>
+  <div class="q"><b>🔊 80%</b>Âm lượng</div><div class="q"><b>▶</b>Thử chuông</div>
+ </div>
+ <div class="top" style="font-size:17px">Hôm nay · Thứ Sáu 19/12</div>
+ <div class="dev"><div class="nm"><span>14:30 Hành thiền</span></div><div class="l">Chuông đồng · 3 tiếng</div></div>
+ <div class="dev"><div class="nm"><span>16:00 Thiền nhóm</span></div><div class="l">Chuông lớn · 1 tiếng</div></div>
+ <div class="toast w new">Đang gửi…</div>
+ <div class="toast ok new">Máy đã nhận ✓</div>
+ <div class="toast e new">Máy chưa nhận. Máy sẽ nhận khi có mạng. <u>Gửi lại</u></div>
+ <div class="toast e new">Máy vừa bị sửa tại chỗ. Đã tải lại bản mới, bạn sửa lại giúp. </div>
+</div>
+
+<div class="ph"><p class="cap">R3. Thêm máy bằng mã hoặc QR</p>
+ <div class="top">‹ Thêm máy</div>
+ <p class="mut">Trên máy chuông: Quản trị › Điều khiển từ xa › Tạo mã ghép.</p>
+ <div class="field">K7Q2 · M9XD</div>
+ <div class="btn">Ghép máy</div>
+ <div class="btn o">Quét QR</div>
+ <div class="toast w">Đang chờ máy chuông xác nhận…</div>
+ <div class="toast ok">Đã ghép với Thiền đường Nam ✓</div>
+ <div class="toast e">Mã không đúng hoặc đã hết hạn.</div>
+</div>
+</div>
+
+<div class="row" style="margin-top:22px">
+<div class="ph"><p class="cap">R4. Màn ẩn Kích hoạt máy chủ (chạm 10 lần dòng Phiên bản)</p>
+ <div class="top">‹ Kích hoạt máy chủ</div>
+ <p class="mut">Máy chủ điều khiển được mọi máy chuông. Kích hoạt ở máy này thì máy chủ cũ mất quyền ngay.</p>
+ <div class="field">••••••••••••</div>
+ <div class="btn">Kích hoạt</div>
+ <div class="toast e">Mã chủ không đúng. Còn 3 lần thử.</div>
+ <div class="toast e">Nhập sai nhiều lần. Thử lại sau 15 phút.</div>
+ <div class="toast ok">Máy này là máy chủ ✓</div>
+ <div class="btn d">Bỏ quyền chủ</div>
+</div>
+
+<div class="ph"><p class="cap">R5. Cài đặt Bell Remote</p>
+ <div class="top">‹ Cài đặt</div>
+ <div class="grp">
+  <div class="sr new"><div class="t">Khóa bằng mật khẩu<small>Mở Bell Remote phải nhập mật khẩu</small></div><div class="sw off"></div></div>
+  <div class="sr"><div class="t">Ngôn ngữ<small>Tiếng Việt</small></div></div>
+  <div class="sr"><div class="t">Giao diện<small>Sáng</small></div></div>
+ </div>
+ <div class="grp">
+  <div class="sr"><div class="t">Cập nhật<small>Kiểm bản mới của Bell Remote</small></div></div>
+  <div class="sr"><div class="t">Hướng dẫn sử dụng</div></div>
+  <div class="sr"><div class="t">Phiên bản<small>1.4 (máy phụ)</small></div></div>
+ </div>
+</div>
+
+<div class="ph"><p class="cap">R6. Chép chương trình / gửi cho nhiều máy</p>
+ <div class="top">‹ Gửi chương trình</div>
+ <p class="mut">Chương trình: <b>Khóa 10 ngày</b> (từ Thiền đường Nam)</p>
+ <div class="grp">
+  <div class="sr"><span class="chk on"></span><div class="t">Thiền đường Nữ</div></div>
+  <div class="sr"><span class="chk on"></span><div class="t">Thiền đường Tăng</div></div>
+  <div class="sr"><span class="chk"></span><div class="t">Máy cũ phòng ăn<small>Máy cần cập nhật</small></div></div>
+ </div>
+ <p class="mut">Máy nhận đã có chương trình cùng tên thì thêm bản mới tên "Khóa 10 ngày (2)", không ghi đè.</p>
+ <div class="btn">Gửi cho 2 máy</div>
+ <div class="toast ok">Thiền đường Nữ: đã nhận ✓<br>Thiền đường Tăng: đang gửi…</div>
+</div>
+</div>
+
+<h2>App chuông</h2>
+<div class="row">
+<div class="ph"><p class="cap">R7. Quản trị › Điều khiển từ xa (không có công tắc tắt: máy chủ luôn điều khiển được)</p>
+ <div class="top">‹ Điều khiển từ xa</div>
+ <div class="grp new">
+  <div class="sr"><div class="t">Tên máy<small>Thiền đường Nam</small></div><span class="mut">✎</span></div>
+ </div>
+ <div class="btn new">Tạo mã ghép</div>
+ <div class="code new">K7Q2 M9XD</div>
+ <div class="qr new"></div>
+ <p class="mut" style="text-align:center">Dùng một lần, hết hạn sau 10 phút (còn 9:41)</p>
+ <div class="grp new">
+  <div class="sr"><div class="t">Máy điều khiển phụ</div></div>
+  <div class="sr"><div class="t">Điện thoại Samsung A54<small>Ghép 18/12/2026</small></div><span style="color:#b3261e">Gỡ</span></div>
+ </div>
+</div>
+
+<div class="ph"><p class="cap">R7b. Hộp xác nhận ghép (hiện trên máy chuông)</p>
+ <div class="top">‹ Điều khiển từ xa</div>
+ <div class="shade"></div>
+ <div class="dlg new"><h3>Cho phép điều khiển máy này?</h3>
+  <p class="mut">"Điện thoại Samsung A54" muốn điều khiển máy chuông này. Máy đó sẽ sửa được mọi thứ như đang cầm máy.</p>
+  <div class="acts"><span>Không</span><span>Cho phép</span></div></div>
+</div>
+
+<div class="ph"><p class="cap">R8. Lịch sử: dòng "Đã đổi từ xa"</p>
+ <div class="top">‹ Lịch sử</div>
+ <div class="hist"><span class="h">14:02</span><span>Đã kêu: Thiền nhóm</span></div>
+ <div class="hist new"><span class="h">13:47</span><span>Đã đổi từ xa</span></div>
+ <div class="hist"><span class="h">13:00</span><span>Đã kêu: Nghỉ trưa</span></div>
+ <div class="hist new"><span class="h">11:20</span><span>Đã đổi từ xa</span></div>
+ <p class="mut">Không nêu tên máy nào đã đổi. Không hiện thông báo khi có thay đổi từ xa.</p>
+</div>
+</div>
+</body></html>
