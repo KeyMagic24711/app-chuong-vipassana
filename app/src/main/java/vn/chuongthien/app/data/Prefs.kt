@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import vn.chuongthien.app.dps
 
 class Prefs(ctx: Context) {
+    private val appCtx: Context = ctx.applicationContext ?: ctx
     private val sp: SharedPreferences = ctx.dps().getSharedPreferences("chuong", Context.MODE_PRIVATE)
 
     /**
@@ -119,11 +120,6 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("askPassword", true)
         set(v) = sp.edit().putBoolean("askPassword", v).apply()
 
-    /** Quản trị › Nhớ mật khẩu 10 phút (anh chốt 15/12/2026): mặc định tắt, lần nào cũng hỏi; bật thì nhập đúng một lần, 10 phút sau không hỏi lại. */
-    var rememberPw: Boolean
-        get() = sp.getBoolean("rememberPw", false)
-        set(v) = sp.edit().putBoolean("rememberPw", v).apply()
-
     /** Công tắc "Sửa nhanh" của bản cũ (bỏ qua mọi mật khẩu); chỉ còn đọc để chuyển sang [locked]. */
     private val oldQuickEdit: Boolean get() = sp.getBoolean("quickEdit", false)
 
@@ -132,9 +128,15 @@ class Prefs(ctx: Context) {
     var locked: Set<Act>
         get() {
             sp.getStringSet("locked", null)?.let { return Act.parse(it) }
-            return Lock.initial(oldQuickEdit).also { locked = it }
+            return Lock.initial(oldQuickEdit, freshInstall()).also { locked = it }
         }
         set(v) = sp.edit().putStringSet("locked", v.map { it.name }.toSet()).apply()
+
+    /** Mục 3 (bản 1.3.1): máy vừa cài app lần đầu (chưa cập nhật lần nào), không phải máy lên từ bản cũ. */
+    private fun freshInstall(): Boolean = runCatching {
+        val i = appCtx.packageManager.getPackageInfo(appCtx.packageName, 0)
+        i.firstInstallTime > 0 && i.firstInstallTime == i.lastUpdateTime
+    }.getOrDefault(false)
 
     /** Hai quyền "Sửa chương trình" của bản cũ, để chuyển sang công tắc Bảo vệ bằng mật khẩu (xem [Lock.oldProgramLocks]). */
     fun oldProgramLocks(): Pair<Boolean, Boolean> = Lock.oldProgramLocks(sp.getStringSet("locked", null), oldQuickEdit)
@@ -259,7 +261,7 @@ class Prefs(ctx: Context) {
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
         "externalOnly" to externalOnly, "externalAlarm" to externalAlarm, "btWakeMs" to btWakeMs, "volumePct" to volumePct, "themeMode" to themeMode,
-        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "rememberPw" to rememberPw, "showPause" to showPause, "showGuide" to showGuide, "textSize" to textSize,
+        "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "showPause" to showPause, "showGuide" to showGuide, "textSize" to textSize,
         "locked" to locked.map { it.name }.sorted(),
     )
 
@@ -273,7 +275,6 @@ class Prefs(ctx: Context) {
         (m["defaultAnchor"] as? Number)?.let { defaultAnchor = it.toLong() }
         (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" || it == "system" }?.let { lang = it }
         (m["askPassword"] as? Boolean)?.let { askPassword = it }
-        (m["rememberPw"] as? Boolean)?.let { rememberPw = it }
         (m["showPause"] as? Boolean)?.let { showPause = it }
         (m["showGuide"] as? Boolean)?.let { showGuide = it }
         (m["locked"] as? List<*>)?.let { locked = Act.parse(it.filterIsInstance<String>()) }

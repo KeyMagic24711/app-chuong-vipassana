@@ -166,10 +166,10 @@ class SuaGiaoDienTest {
         // Các cài đặt khác giữ nguyên (bản 1.3-thu5: Tạm tắt, Kênh phát, Đánh thức loa Bluetooth đã rời Quản trị).
         listOf("Hiện Hướng dẫn sử dụng ở menu", "Các bản tự sao lưu trên máy này")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
-        // Yêu cầu mật khẩu tắt: Nhớ mật khẩu 10 phút và Danh sách thao tác cần mật khẩu không bấm được.
+        // Yêu cầu mật khẩu tắt: Danh sách thao tác cần mật khẩu không bấm được. (Bản 1.3.1, mục 1: bỏ công tắc Nhớ mật khẩu
+        // 10 phút nên không còn đếm công tắc xám của nó.)
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performScrollTo().assertIsNotEnabled()
-        val offSwitches = rule.onAllNodes(isToggleable() and isNotEnabled()).fetchSemanticsNodes().size
-        assertTrue("$offSwitches", offSwitches >= 2)
+        rule.onAllNodesWithText("Nhớ mật khẩu 10 phút").assertCountEquals(0)
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performClick()
         rule.onAllNodesWithText("Về mặc định").assertCountEquals(0)
         // Bật lên thì dùng được.

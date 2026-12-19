@@ -17,6 +17,9 @@ enum class Act(val group: Int, val onByDefault: Boolean) {
     companion object {
         val DEFAULTS: Set<Act> = entries.filter { it.onByDefault }.toSet()
 
+        /** Mục 3 (bản 1.3.1): máy cài mới tích sẵn thêm Tạm tắt chuông và Âm lượng, loa. Máy đang dùng giữ danh sách đã có. */
+        val NEW_DEVICE: Set<Act> = DEFAULTS + PAUSE + SOUND
+
         fun parse(keys: Collection<String>): Set<Act> = keys.mapNotNull { k -> entries.firstOrNull { it.name == k } }.toSet()
     }
 }
@@ -29,11 +32,15 @@ object Lock {
      * Bản cũ không có danh sách; lần đầu lên bản mới thì chọn sẵn như sau.
      * Máy đã bật "Sửa nhanh" ở bản cũ (bỏ qua mọi lần hỏi mật khẩu) thì giữ đúng như thế: không việc nào cần mật khẩu.
      */
-    fun initial(oldQuickEdit: Boolean): Set<Act> = if (oldQuickEdit) emptySet() else Act.DEFAULTS
+    fun initial(oldQuickEdit: Boolean, fresh: Boolean = false): Set<Act> = when {
+        oldQuickEdit -> emptySet()
+        fresh -> Act.NEW_DEVICE
+        else -> Act.DEFAULTS
+    }
 
     /**
      * Việc nào trong [acts] được tích thì phải hỏi. Tắt "Bật Mật khẩu" thì việc nào cũng làm luôn, không hỏi gì.
-     * Vừa nhập đúng mật khẩu (trong 10 phút, [unlocked]) thì không hỏi lại.
+     * [unlocked]: đang trong phiên đã mở khóa ([Session]) của đúng chỗ làm việc này thì không hỏi lại.
      */
     fun ask(locked: Set<Act>, acts: Collection<Act>, askPassword: Boolean, unlocked: Boolean): Ask = when {
         acts.none { it in locked } -> Ask.NONE
@@ -42,7 +49,7 @@ object Lock {
         else -> Ask.PASSWORD
     }
 
-    /** Sửa chương trình: hỏi khi chương trình bật Bảo vệ bằng mật khẩu, trừ khi tắt "Bật Mật khẩu" hoặc vừa mở khóa. */
+    /** Sửa chương trình: hỏi khi chương trình bật Bảo vệ bằng mật khẩu, trừ khi tắt "Bật Mật khẩu" hoặc đang trong phiên đã mở khóa. */
     fun askProgram(protect: Boolean, askPassword: Boolean, unlocked: Boolean): Ask =
         if (protect && askPassword && !unlocked) Ask.PASSWORD else Ask.NONE
 
@@ -52,4 +59,53 @@ object Lock {
      */
     fun oldProgramLocks(names: Collection<String>?, oldQuickEdit: Boolean): Pair<Boolean, Boolean> =
         if (names == null) !oldQuickEdit to false else ("COURSE_PROGRAM" in names) to ("PROGRAM_EDIT" in names)
+}
+
+/**
+ * Mật khẩu theo phiên (bản 1.3.1, mục 1; thay "Nhớ mật khẩu 10 phút"). Nhập đúng mật khẩu khi đang ở trong một chương trình
+ * (hoặc ở màn Hôm nay) thì các lần sửa sau trong chương trình đó (hoặc sửa chuông hôm nay) không hỏi lại, cho tới khi rời
+ * chỗ đó, qua ngày mới (Hôm nay) hoặc app ra nền. Chỉ giữ trong bộ nhớ khi app đang chạy.
+ * Việc hỏi mỗi lần (xóa chương trình, việc với khóa thiền, Chế độ mặc định, sao lưu, Cập nhật vào lịch gốc, Tạm tắt, nhạc,
+ * loa…) không dùng phiên.
+ */
+object Session {
+    /** Chỗ làm việc: trong chương trình [id], hoặc màn Hôm nay của ngày [id] (epochDay). */
+    data class Scope(val today: Boolean, val id: Long) {
+        companion object {
+            fun program(id: Long) = Scope(false, id)
+            fun today(epochDay: Long) = Scope(true, epochDay)
+        }
+    }
+
+    /** Chỗ người dùng đang ở (MainActivity đặt theo màn đang mở); null là ngoài mọi chương trình và ngoài Hôm nay. */
+    @Volatile var current: Scope? = null
+        private set
+
+    /** Phiên đã mở khóa; null là chưa. */
+    @Volatile var unlocked: Scope? = null
+        private set
+
+    /** Đổi chỗ đang ở: rời chỗ của phiên thì khóa lại. */
+    fun at(s: Scope?) {
+        current = s
+        if (unlocked != null && unlocked != s) unlocked = null
+    }
+
+    /** Việc ở chỗ [s] không cần hỏi lại (đang ở đó và đã mở khóa). */
+    fun open(s: Scope?): Boolean = s != null && unlocked == s && current == s
+
+    /** Vừa nhập đúng mật khẩu cho việc ở chỗ [s]: mở phiên nếu đang ở đúng chỗ đó (menu từ danh sách thì không). */
+    fun unlockedAt(s: Scope?) { if (s != null && current == s) unlocked = s }
+
+    /** Dòng chữ trong hộp mật khẩu cho việc ở chỗ [s]; null khi việc này hỏi mỗi lần. */
+    fun note(s: Scope?): String? = when {
+        s == null || current != s -> null
+        s.today -> vn.chuongthien.app.tr("Không hỏi lại khi sửa chuông hôm nay, cho tới khi rời màn Hôm nay hoặc tắt màn hình.",
+            "Not asked again for today's bells until you leave Today or the screen turns off.")
+        else -> vn.chuongthien.app.tr("Không hỏi lại cho tới khi rời chương trình này hoặc tắt màn hình.",
+            "Not asked again until you leave this program or the screen turns off.")
+    }
+
+    /** App ra nền (tắt màn hình, bấm Home, chuyển app, màn chuông kêu che app): khóa lại. */
+    fun lock() { unlocked = null }
 }
