@@ -141,7 +141,8 @@ class CloudTest {
         assertArrayEquals(song, r2[ownKey])
         val (data, names) = dataOf(r2["default-program/${v.id}.zip"]!!)
         assertEquals(listOf("data.json"), names)
-        assertEquals(7, data.getInt("schema"))
+        // Bản 1.3.1 (Lần 4): sao lưu schema 8 (bảng vị trí phát "Đổi theo ngày").
+        assertEquals(8, data.getInt("schema"))
         val rows = data.getJSONArray("ringtone")
         val row = (0 until rows.length()).map { rows.getJSONObject(it) }.first { it.getLong("id") == r.id }
         assertEquals(ownKey, row.getString("remoteKey"))
