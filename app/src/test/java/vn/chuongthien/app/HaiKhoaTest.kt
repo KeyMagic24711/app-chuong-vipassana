@@ -1,5 +1,6 @@
 package vn.chuongthien.app
 
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -47,6 +48,7 @@ class HaiKhoaTest {
         a = course("Khóa A", mapOf(0 to listOf(5 to 0), 1 to listOf(4 to 0, 11 to 0)))
         b = course("Khóa B", mapOf(0 to listOf(14 to 0, 20 to 0), 1 to listOf(5 to 0)))
         ProgramOps.clashMsg.value = null
+        Snapshot.sendApplyNotifications()
     }
 
     @After fun clean() = runBlocking {
@@ -56,6 +58,9 @@ class HaiKhoaTest {
         Courses.dropProgram(db, b.id)
         db.ringtones().all().filter { it.id == tone }.forEach { db.ringtones().delete(it) }
         ProgramOps.clashMsg.value = null
+        // Lần 8b: [ProgramOps.clashMsg] là trạng thái Compose; ghi ngoài màn hình mà không gửi thông báo thì các test giao
+        // diện chạy sau trong cùng JVM chờ Compose rảnh mãi (Kiểm thử Lần 8 treo từ HelpTest).
+        Snapshot.sendApplyNotifications()
     }
 
     private fun day(d: Long) = LocalDate.ofEpochDay(d)
