@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 6; xanh thì dựng bản thử `1.3.1-thu1` (workflow "Dựng APK", ban_thu=true), kiểm APK, gửi link; rồi làm Bước 7.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** làm Bước 7 (mật khẩu theo phiên).
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -235,6 +235,13 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 - Mục 19: bấm thông báo (mở Kiểm tra, Lịch khóa thiền, Bật lại chuông) khi đang sửa dở thì đi qua `HomeMode.guard`, hỏi như nút Home, không bỏ thay đổi.
 - Test mới: `SuaChuongTest` (tên trống, đổi tên cũ, đổi giờ không đổi tên, lưu sau 0:00 cả phần chọn chuông và hộp hỏi) và `ThongBaoKhiSuaTest` (bấm thông báo khi đang sửa dở chuông; lịch khóa dùng chung `HomeMode.guard` nên không viết test riêng).
 - Thay test theo quyết định: `RaSoatThu5Test.autoNamesFollowTheTime` (tên đổi theo giờ, cách của bản 1.3) đổi thành `autoNamesBecomePlainBell`; `editorLeavesAutoNameEmpty` chờ gợi ý mới "Để trống: Chuông". Lý do: mục 5 của bản 1.3.1 bỏ cách tên đổi theo giờ.
+
+- Kết quả Lần 6 (run 50494545808): Worker xanh, máy ảo xanh; unit đỏ vì máy chủ Maven không trả thư viện (`junit:4.13.2`, `robolectric:4.14.1`…), không do mã. Chờ 5 phút rồi chạy lại: xanh cả 3 phần. Xong Bước 6.
+
+## Lần 6b, 19/12/2026: bản thử 1.3.1-thu1 (chỉ tài liệu)
+
+- Dựng bằng workflow "Dựng APK" trên nhánh `ban-1.3.1` (run 50496516534, số lần dựng 39), `phien_ban=1.3.1-thu1`, `ban_thu=true`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.3.1-thu1 (bản thử, Latest vẫn là v1.3).
+- Đã tải APK về kiểm: gói `vn.chuongthien.app`, versionCode 139 (bản 1.3 là 138), versionName `1.3.1-thu1`; chứng chỉ ký trùng bản 1.3; SHA-256 `318e91ff33773b1ef577807c55e6583cb075447588beabb066ad15f69e898dae` trùng `latest.json` của kênh thử (cả link chính và link dự phòng đều báo versionCode 139).
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
