@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự, xanh (xong Bước 7). Lần 8 làm Bước 8; Lần 8b chưa hết treo; Lần 8c đổi câu báo trùng khóa sang StateFlow (hết treo); Lần 8d đọc nó ở luồng chính, xanh (xong Bước 8). Lần 9 làm Bước 9 (lời hướng dẫn v1.3.1). Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 9; xanh thì dựng bản thử `1.3.1-thu2`, kiểm APK, gửi link; rồi Bước 10.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự, xanh (xong Bước 7). Lần 8 làm Bước 8; Lần 8b chưa hết treo; Lần 8c đổi câu báo trùng khóa sang StateFlow (hết treo); Lần 8d đọc nó ở luồng chính, xanh (xong Bước 8). Lần 9 làm Bước 9 (lời hướng dẫn v1.3.1), xanh; bản thử 1.3.1-thu2 đã dựng và kiểm (Lần 9b). Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** Bước 10: dựng bản 1.3.1 chính thức, kiểm APK, đóng bàn giao.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -296,6 +296,14 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 - Hướng dẫn quản trị: phần Mật khẩu bỏ Nhớ mật khẩu 10 phút, thêm "Nhập một lần cho mỗi chỗ" (mục 1); máy cài mới chọn sẵn Tạm tắt, Âm lượng và loa (mục 3); cài từ cloud giữ danh sách việc cần mật khẩu (mục 4); tự sao lưu chạy nền, giữ 30 bản, báo lỗi đỏ (mục 13, 23).
 - Hướng dẫn sử dụng: tên trống là "Chuông" (mục 5); lưu sau 0:00 thì hỏi, bấm thông báo khi đang sửa thì hỏi (mục 8, 19); chồng giờ với ngày trước, ngày sau và chuông đã tắt không ngắt chuông đang kêu (mục 9, 11); hai khóa chung một ngày (mục 6); tự sao lưu giữ 30 bản (mục 13); hỏi khi cài bản mới lúc chuông đang kêu (mục 20).
 - Lời nút ? của Tự sao lưu mỗi ngày (Cài đặt) sửa theo: "Mỗi ngày sau 0:00…", "Giữ 30 bản mới nhất…"; `HelpTest` chờ câu mới.
+
+- Kết quả Lần 9 (run 50505078053): xanh cả 3 phần. Xong Bước 9.
+
+## Lần 9b, 19/12/2026: bản thử 1.3.1-thu2 (chỉ tài liệu)
+
+- Dựng bằng "Dựng APK" trên `ban-1.3.1` (run 50505945153, số lần dựng 40), `phien_ban=1.3.1-thu2`, `ban_thu=true`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.3.1-thu2.
+- Đã tải APK về kiểm: versionCode 140, versionName `1.3.1-thu2`, chứng chỉ ký trùng bản 1.3; SHA-256 `cc85f0d198cce6527e0f3693d4474e7ea735a3053257e60213cbb4f16e6d4e9e` trùng `latest.json` kênh thử (link chính và dự phòng đều versionCode 140).
+- Theo ủy quyền, AI tự duyệt ghi chú phát hành và dựng bản 1.3.1 chính thức ngay sau (Bước 10). AI không dùng thử được trên máy thật; chủ dự án dùng thử bản chính thức.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
