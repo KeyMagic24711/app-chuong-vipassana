@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import org.json.JSONObject
 import org.junit.Assert.*
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +30,10 @@ import vn.chuongthien.app.ui.ChuongTheme
 class RemoteAppTest {
     @get:Rule val rule = createComposeRule()
     private val ctx get() = ApplicationProvider.getApplicationContext<Application>()
+
+    // Không gọi Worker thật: cổng 9 trên máy test luôn từ chối kết nối.
+    @Before fun noRealWorker() { vn.chuongthien.app.tuxa.Link.api = "http://127.0.0.1:9/v1/remote/" }
+    @After fun restore() { vn.chuongthien.app.tuxa.Link.api = vn.chuongthien.app.data.Cloud.API + "remote/" }
 
     @Test fun packageAndFlag() {
         assertTrue(BuildConfig.REMOTE)

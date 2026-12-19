@@ -269,15 +269,16 @@ private fun AppDrawer(screen: Screen, themeMode: Int, onThemeChange: (Int) -> Un
         Column(Modifier.fillMaxHeight().padding(horizontal = 12.dp)) {
             Row(Modifier.padding(start = 10.dp, top = 24.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 DharmaWheel(Modifier.size(30.dp), pal.gold)
-                Text("Vipassana Bell", Modifier.padding(start = 12.dp), color = pal.title, fontSize = 19.sp, fontWeight = FontWeight.Medium)
+                Text(if (vn.chuongthien.app.BuildConfig.REMOTE) "Bell Remote" else "Vipassana Bell", Modifier.padding(start = 12.dp), color = pal.title, fontSize = 19.sp, fontWeight = FontWeight.Medium)
             }
             // Bản 1.3-thu5 (mockup M7a): Tạm tắt chuông chuyển vào menu ⋮ của màn hình "Hôm nay", không còn ở menu này.
             DrawerItem(Ico.Bell, tr("Hôm nay", "Today"), screen == Screen.TODAY) { onPick(Screen.TODAY) }
             DrawerItem(Ico.Cal, tr("Lịch khóa thiền", "Course schedule"), screen == Screen.SCHEDULE) { onPick(Screen.SCHEDULE) }
             DrawerItem(Ico.ListI, tr("Chương trình chuông", "Bell programs"), screen == Screen.PROGRAMS) { onPick(Screen.PROGRAMS) }
             HorizontalDivider(Modifier.padding(vertical = 8.dp, horizontal = 10.dp), color = pal.line)
-            DrawerItem(Ico.Gear, tr("Cài đặt", "Settings"), screen == Screen.SETTINGS) { onPick(Screen.SETTINGS) }
-            if (Prefs.guideShown.value) DrawerItem(Ico.Info, tr("Hướng dẫn sử dụng", "User guide"), false) { onGuide() }
+            // Bản 1.4: Bell Remote sửa chương trình, chuông, lịch khóa của máy chuông; cài đặt riêng của máy đổi bằng lệnh ở màn một máy.
+            if (!vn.chuongthien.app.BuildConfig.REMOTE) DrawerItem(Ico.Gear, tr("Cài đặt", "Settings"), screen == Screen.SETTINGS) { onPick(Screen.SETTINGS) }
+            if (Prefs.guideShown.value && !vn.chuongthien.app.BuildConfig.REMOTE) DrawerItem(Ico.Info, tr("Hướng dẫn sử dụng", "User guide"), false) { onGuide() }
             Spacer(Modifier.weight(1f))
             HorizontalDivider(color = pal.line)
             Column(Modifier.padding(10.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(6.dp)) {

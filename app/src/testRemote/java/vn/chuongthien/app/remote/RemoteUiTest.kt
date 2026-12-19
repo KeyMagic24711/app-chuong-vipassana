@@ -1,0 +1,105 @@
+package vn.chuongthien.app.remote
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.core.app.ApplicationProvider
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import vn.chuongthien.app.FakeServer
+import vn.chuongthien.app.Lang
+import vn.chuongthien.app.data.Cloud
+import vn.chuongthien.app.data.Store
+import vn.chuongthien.app.tuxa.Link
+import vn.chuongthien.app.ui.ChuongTheme
+
+/**
+ * Bản 1.4, mockup R1, R2, R4: các màn của Bell Remote với Worker giả. Không màn nào hỏi mạng lặp lại khi chỉ mở ra
+ * (vòng hỏi duy nhất là lúc chờ máy chuông xác nhận ghép), nên test không treo.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = android.app.Application::class)
+class RemoteUiTest {
+    @get:Rule val rule = createComposeRule()
+    private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
+    private lateinit var server: FakeServer
+    private val bell = "00000000000000aa"
+
+    @Before fun up() {
+        Lang.set(ctx, Lang.VI)
+        server = FakeServer { req ->
+            val p = req.path.removePrefix("/v1/remote/")
+            fun j(code: Int, o: JSONObject) = FakeServer.Resp(code, o.toString())
+            when {
+                p == "register" -> j(200, JSONObject().put("id", "0123456789abcdef").put("key", "r".repeat(43)))
+                p == "devices" -> j(200, JSONObject().put("master", false).put("items", JSONArray()
+                    .put(JSONObject().put("id", bell).put("name", "Thiền đường").put("seen", System.currentTimeMillis()).put("proto", 1)
+                        .put("status", JSONObject().put("battery", 76).put("at", 1)))
+                    .put(JSONObject().put("id", "00000000000000bb").put("name", "Máy cũ").put("proto", 0).put("status", JSONObject()))))
+                p == "master/activate" -> j(403, JSONObject().put("error", "sai").put("left", 2))
+                p == "devices/$bell/snapshot" -> j(404, JSONObject().put("error", "chưa có"))
+                else -> j(404, JSONObject())
+            }
+        }
+        Link.api = server.base + "/v1/remote/"
+    }
+
+    @After fun down() {
+        server.stop()
+        Link.api = Cloud.API + "remote/"
+        Store.select(ctx, null)
+    }
+
+    private fun waitText(t: String) = rule.waitUntil(10_000) { rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+    @Test fun listShowsDevicesAndWhichNeedUpdate() {
+        rule.setContent { ChuongTheme(1) { RemoteApp() } }
+        waitText("Thiền đường")
+        rule.onNodeWithText("Liên lạc vừa xong", substring = true).assertExists()
+        rule.onNodeWithText("Pin 76%").assertExists()
+        rule.onNodeWithText("Máy cũ").assertExists()
+        rule.onNodeWithText("Máy cần cập nhật").assertExists()
+        rule.onNodeWithText("Máy phụ").assertExists()
+        rule.onNodeWithText("Thêm máy bằng mã hoặc QR").assertExists()
+    }
+
+    @Test fun openingDeviceShowsBannerAndNoDataNote() {
+        rule.setContent { ChuongTheme(1) { RemoteApp() } }
+        waitText("Thiền đường")
+        rule.onNodeWithText("Thiền đường").performClick()
+        rule.onNodeWithText("Đang điều khiển: Thiền đường").assertExists()
+        waitText("Máy chưa gửi dữ liệu")
+        rule.onNodeWithText("Dừng chuông").assertExists()
+        rule.onNodeWithText("Thử chuông").assertExists()
+        assertEquals(bell, Store.deviceId)
+    }
+
+    @Test fun tenTapsOnVersionOpenMasterScreen() {
+        rule.setContent { ChuongTheme(1) { RemoteApp() } }
+        waitText("Thiền đường")
+        val v = rule.onNodeWithText("Phiên bản", substring = true)
+        v.performScrollTo()
+        repeat(9) { v.performClick() }
+        rule.onNodeWithText("Kích hoạt máy chủ").assertDoesNotExist()
+        v.performClick()
+        rule.onNodeWithText("Kích hoạt máy chủ").assertExists()
+        rule.onNode(hasSetTextAction()).performTextInput("sai-ma")
+        rule.onNodeWithText("Kích hoạt").performClick()
+        waitText("Mã chủ không đúng. Còn 2 lần thử.")
+    }
+
+    @Test fun resultWording() {
+        assertEquals("Máy đã nhận ✓", stateText(RemoteCore.State.Done(JSONObject())))
+        assertEquals("Máy chưa nhận. Máy sẽ nhận khi có mạng.", stateText(RemoteCore.State.Pending))
+        assertEquals("Máy không nhận kịp, lệnh đã hủy.", stateText(RemoteCore.State.Expired))
+        assertEquals("Máy vừa bị sửa tại chỗ. Đã tải lại bản mới, bạn sửa lại giúp.", stateText(RemoteCore.State.Failed(JSONObject().put("conflict", true))))
+        assertEquals("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", stateText(RemoteCore.State.Failed(JSONObject().put("update", true))))
+    }
+}

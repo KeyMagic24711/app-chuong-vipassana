@@ -1,0 +1,290 @@
+package vn.chuongthien.app.remote
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import vn.chuongthien.app.BuildConfig
+import vn.chuongthien.app.data.Backup
+import vn.chuongthien.app.data.Cloud
+import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.data.Store
+import vn.chuongthien.app.dps
+import vn.chuongthien.app.tuxa.Link
+
+/**
+ * Bản 1.4, Bước 7 (KE-HOACH-v1.4.md mục 4.4, 4.5, 4.7): lõi của Bell Remote. Danh tính riêng của app (id/khóa), máy chủ,
+ * ghép máy phụ, danh sách máy chuông, tải gói dữ liệu của một máy vào bản riêng của máy đó ([Store]), gửi gói và lệnh.
+ */
+object RemoteCore {
+    class Conf(ctx: Context) {
+        private val sp: SharedPreferences = ctx.dps().getSharedPreferences("remote", Context.MODE_PRIVATE)
+        var id: String
+            get() = sp.getString("id", "").orEmpty()
+            set(v) = sp.edit().putString("id", v).apply()
+        var key: String
+            get() = sp.getString("key", "").orEmpty()
+            set(v) = sp.edit().putString("key", v).apply()
+        /** Máy này là máy chủ (theo lần hỏi Worker gần nhất). */
+        var master: Boolean
+            get() = sp.getBoolean("master", false)
+            set(v) = sp.edit().putBoolean("master", v).apply()
+        /** Danh sách máy lần gần nhất (để mở app khi mất mạng vẫn thấy). */
+        var devicesJson: String
+            get() = sp.getString("devices", "").orEmpty()
+            set(v) = sp.edit().putString("devices", v).apply()
+        val auth get() = Link.auth(id, key)
+        fun forgetId() = sp.edit().remove("id").remove("key").putBoolean("master", false).apply()
+    }
+
+    /** Một máy chuông trong danh sách (R1). */
+    data class Dev(
+        val id: String, val name: String, val seen: Long, val app: String, val proto: Int, val status: JSONObject, val rev: Long?,
+        val remotes: List<String> = emptyList(),
+    ) {
+        val needsUpdate get() = proto < Link.PROTO
+    }
+
+    data class Devices(val master: Boolean, val items: List<Dev>, val offline: Boolean = false)
+
+    private fun dev(o: JSONObject) = Dev(
+        o.optString("id"), o.optString("name"), o.optLong("seen", 0L), o.optString("app"), o.optInt("proto", 0),
+        o.optJSONObject("status") ?: JSONObject(), if (o.isNull("rev") || !o.has("rev")) null else o.optLong("rev"),
+        (o.optJSONArray("remotes") ?: JSONArray()).let { a -> List(a.length()) { a.getJSONObject(it).optString("name") } },
+    )
+
+    /** Đăng ký Bell Remote với Worker nếu chưa có. */
+    suspend fun ensure(ctx: Context): Conf? {
+        val c = Conf(ctx.applicationContext)
+        if (c.id.isNotEmpty() && c.key.isNotEmpty()) return c
+        val r = Link.call("POST", "register", JSONObject().put("kind", "remote").put("name", Cloud.deviceName(ctx))
+            .put("app", BuildConfig.VERSION_NAME).put("proto", Link.PROTO))
+        if (!r.ok) return null
+        val id = r.json.optString("id"); val key = r.json.optString("key")
+        if (id.isEmpty() || key.isEmpty()) return null
+        c.id = id; c.key = key
+        return c
+    }
+
+    /** Gọi Worker bằng khóa của Bell Remote; Worker không nhận khóa (đã bị xóa) thì đăng ký lại một lần. */
+    suspend fun call(ctx: Context, method: String, path: String, body: JSONObject? = null): Link.Reply {
+        val c = ensure(ctx) ?: return Link.Reply(0, JSONObject())
+        val r = Link.call(method, path, body, c.auth)
+        if (r.code != 401) return r
+        c.forgetId()
+        val c2 = ensure(ctx) ?: return r
+        return Link.call(method, path, body, c2.auth)
+    }
+
+    fun cached(ctx: Context): Devices {
+        val c = Conf(ctx.applicationContext)
+        val a = runCatching { JSONArray(c.devicesJson) }.getOrDefault(JSONArray())
+        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) }, offline = true)
+    }
+
+    /** Danh sách máy chuông điều khiển được: máy chủ thấy mọi máy đang bật công tắc, máy phụ chỉ máy đã ghép. */
+    suspend fun devices(ctx: Context): Devices {
+        val r = call(ctx, "GET", "devices")
+        if (!r.ok) return cached(ctx)
+        val c = Conf(ctx.applicationContext)
+        c.master = r.json.optBoolean("master")
+        val a = r.json.optJSONArray("items") ?: JSONArray()
+        c.devicesJson = a.toString()
+        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) })
+    }
+
+    // ───────── Máy chủ (R4) ─────────
+
+    sealed interface Activate {
+        data object Ok : Activate
+        data class Wrong(val left: Int) : Activate
+        data class Blocked(val minutes: Int) : Activate
+        data object Net : Activate
+    }
+
+    suspend fun activate(ctx: Context, code: String): Activate {
+        val r = call(ctx, "POST", "master/activate", JSONObject().put("code", code.trim()))
+        return when {
+            r.ok -> { Conf(ctx.applicationContext).master = true; Activate.Ok }
+            r.code == 403 -> Activate.Wrong(r.json.optInt("left", 0))
+            r.code == 429 -> Activate.Blocked(r.json.optInt("minutes", 15))
+            else -> Activate.Net
+        }
+    }
+
+    suspend fun release(ctx: Context): Boolean {
+        val r = call(ctx, "POST", "master/release")
+        if (r.ok) Conf(ctx.applicationContext).master = false
+        return r.ok
+    }
+
+    // ───────── Ghép máy phụ (R3) ─────────
+
+    sealed interface Pairing {
+        data class Waiting(val bellName: String) : Pairing
+        data class Done(val bellId: String, val bellName: String) : Pairing
+        data object Denied : Pairing
+        data object Wrong : Pairing
+        data object Net : Pairing
+    }
+
+    /** Mã 8 ký tự gõ tay (bỏ dấu cách, gạch) hoặc nội dung QR "VBPAIR:<mã>". */
+    fun normCode(s: String): String = s.trim().removePrefix("VBPAIR:").uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
+
+    suspend fun claim(ctx: Context, code: String): Pairing {
+        val r = call(ctx, "POST", "pair/claim", JSONObject().put("code", normCode(code)))
+        return when {
+            r.ok -> Pairing.Waiting(r.json.optJSONObject("bell")?.optString("name").orEmpty())
+            r.code == 404 || r.code == 429 -> Pairing.Wrong
+            else -> Pairing.Net
+        }
+    }
+
+    suspend fun pairStatus(ctx: Context, code: String): Pairing {
+        val r = call(ctx, "GET", "pair/status?code=" + normCode(code))
+        if (!r.ok) return if (r.code == 404) Pairing.Wrong else Pairing.Net
+        val bell = r.json.optJSONObject("bell") ?: JSONObject()
+        return when (r.json.optString("state")) {
+            "done" -> Pairing.Done(bell.optString("id"), bell.optString("name"))
+            "denied" -> Pairing.Denied
+            "claimed" -> Pairing.Waiting(bell.optString("name"))
+            else -> Pairing.Wrong
+        }
+    }
+
+    suspend fun rename(ctx: Context, id: String, name: String): Boolean =
+        call(ctx, "PATCH", "devices/$id", JSONObject().put("name", name.trim())).ok
+
+    /** Xóa máy khỏi danh sách: máy chủ xóa hẳn máy trên Worker, máy phụ chỉ bỏ ghép. Xóa luôn bản dữ liệu trên Bell Remote. */
+    suspend fun remove(ctx: Context, id: String): Boolean {
+        val ok = call(ctx, "DELETE", "devices/$id").ok
+        if (ok) withContext(Dispatchers.IO) { runCatching { Store.forget(ctx, id) } }
+        return ok
+    }
+
+    // ───────── Dữ liệu của một máy (R2) ─────────
+
+    sealed interface Load {
+        data object Ok : Load
+        data object NoData : Load
+        data object Net : Load
+    }
+
+    /** Chọn máy [id] và tải gói mới nhất vào bản dữ liệu riêng của máy đó (bỏ thay đổi chưa gửi). */
+    suspend fun load(ctx: Context, id: String): Load {
+        Store.select(ctx, id)
+        val r = call(ctx, "GET", "devices/$id/snapshot")
+        if (r.code == 404) return Load.NoData
+        if (!r.ok) return Load.Net
+        val packed = r.json.optString("data")
+        if (packed.isEmpty()) return Load.NoData
+        return withContext(Dispatchers.IO) {
+            try {
+                Backup.applySnapshot(ctx, Backup.unpack(packed))
+                val p = Prefs(ctx)
+                p.remoteBaseRev = r.json.optLong("rev", -1L)
+                p.remoteBaseHash = Backup.snapshotHash(Backup.snapshot(ctx))
+                p.remoteDirtyAt = 0
+                Load.Ok
+            } catch (e: Exception) {
+                Load.NoData
+            }
+        }
+    }
+
+    /** Có thay đổi chưa gửi ở máy đang chọn (so dấu dữ liệu với gói đã tải). */
+    suspend fun dirty(ctx: Context): Boolean = withContext(Dispatchers.IO) {
+        if (Store.deviceId.isEmpty()) return@withContext false
+        val p = Prefs(ctx)
+        p.remoteBaseRev >= 0 && Backup.snapshotHash(Backup.snapshot(ctx)) != p.remoteBaseHash
+    }
+
+    sealed interface Send {
+        data class Sent(val cid: String) : Send
+        data object NeedsUpdate : Send
+        data object Net : Send
+    }
+
+    /** Gửi lệnh tới máy đang chọn. */
+    suspend fun command(ctx: Context, id: String, type: String, body: JSONObject? = null, baseRev: Long? = null): Send {
+        val o = JSONObject().put("type", type).put("proto", Link.PROTO)
+        if (body != null) o.put("body", body)
+        if (baseRev != null) o.put("baseRev", baseRev)
+        val r = call(ctx, "POST", "devices/$id/commands", o)
+        return when {
+            r.ok -> Send.Sent(r.json.optString("id"))
+            r.code == 409 -> Send.NeedsUpdate
+            else -> Send.Net
+        }
+    }
+
+    /** Gửi cả gói dữ liệu đã sửa (Lưu). */
+    suspend fun sendAll(ctx: Context): Send {
+        val id = Store.deviceId
+        if (id.isEmpty()) return Send.Net
+        val p = Prefs(ctx)
+        val data = withContext(Dispatchers.IO) { Backup.pack(Backup.snapshot(ctx)) }
+        val s = command(ctx, id, "apply", JSONObject().put("data", data), p.remoteBaseRev)
+        if (s is Send.Sent) p.remotePendingCmd = s.cid
+        return s
+    }
+
+    sealed interface State {
+        data object Pending : State
+        data class Done(val result: JSONObject) : State
+        data class Failed(val result: JSONObject) : State
+        data object Expired : State
+        data object Gone : State
+        data object Net : State
+    }
+
+    suspend fun state(ctx: Context, id: String, cid: String): State {
+        val r = call(ctx, "GET", "devices/$id/commands/$cid")
+        if (r.code == 404) return State.Gone
+        if (!r.ok) return State.Net
+        val res = r.json.optJSONObject("result") ?: JSONObject()
+        return when (r.json.optString("state")) {
+            "pending" -> State.Pending
+            "done" -> State.Done(res)
+            "failed" -> State.Failed(res)
+            "expired", "cancelled" -> State.Expired
+            else -> State.Gone
+        }
+    }
+
+    /** Chờ máy làm lệnh tối đa [waitMs] (hỏi mỗi 2 giây). */
+    suspend fun await(ctx: Context, id: String, cid: String, waitMs: Long = 20_000, step: Long = 2_000): State {
+        var waited = 0L
+        while (true) {
+            val s = state(ctx, id, cid)
+            if (s !is State.Pending && s !is State.Net) return s
+            if (waited >= waitMs) return s
+            delay(step); waited += step
+        }
+    }
+
+    /**
+     * Kết quả của gói đã gửi: máy nhận xong thì lấy số hiệu mới làm gốc; xung đột (máy vừa bị sửa tại chỗ) thì tải lại gói mới.
+     * Trả về trạng thái để màn hiện chữ.
+     */
+    suspend fun settle(ctx: Context, s: State): State {
+        val p = Prefs(ctx)
+        when (s) {
+            is State.Done -> {
+                p.remotePendingCmd = ""
+                p.remoteBaseRev = s.result.optLong("rev", p.remoteBaseRev)
+                p.remoteBaseHash = withContext(Dispatchers.IO) { Backup.snapshotHash(Backup.snapshot(ctx)) }
+            }
+            is State.Failed -> {
+                p.remotePendingCmd = ""
+                if (s.result.optBoolean("conflict")) load(ctx, Store.deviceId)
+            }
+            is State.Expired, is State.Gone -> p.remotePendingCmd = ""
+            else -> {}
+        }
+        return s
+    }
+}

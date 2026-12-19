@@ -51,6 +51,8 @@ class Gate(private val ctx: Context) {
      * (bản 1.3.1, mục 1: sửa chuông hôm nay); null là hỏi mỗi lần.
      */
     fun require(acts: Collection<Act>, reason: String, scope: Session.Scope? = null, action: () -> Unit) {
+        // Bản 1.4 (lớp tác động): Bell Remote không hỏi mật khẩu của máy chuông (người cầm Bell Remote đã được máy chủ hay máy chuông cho phép).
+        if (vn.chuongthien.app.BuildConfig.REMOTE) { action(); return }
         val p = Prefs(ctx)
         if (Lock.ask(p.locked, acts, p.askPassword, Session.open(scope)) == Lock.Ask.NONE) action() else pending = Pending(reason, Session.note(scope), scope, action)
     }
@@ -64,6 +66,7 @@ class Gate(private val ctx: Context) {
      * Bản 1.3.1 (mục 1): đang ở trong chương trình đó thì hỏi một lần cho tới khi rời chương trình; menu từ danh sách hỏi mỗi lần.
      */
     fun requireProgram(p: Program, reason: String, action: () -> Unit) {
+        if (vn.chuongthien.app.BuildConfig.REMOTE) { action(); return }
         val s = Prefs(ctx)
         val scope = Session.Scope.program(p.id)
         if (Lock.askProgram(p.protect, s.askPassword, Session.open(scope)) == Lock.Ask.NONE) action() else pending = Pending(reason, Session.note(scope), scope, action)
