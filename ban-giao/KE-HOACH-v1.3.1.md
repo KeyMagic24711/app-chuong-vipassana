@@ -99,8 +99,8 @@ Bước 2 không đổi giao diện nên làm được ngay sau lệnh tiến h�
 - [x] Bước 2: lỗi nhỏ độc lập (Lần 2; test mới của bước này sửa lại ở Lần 3, xanh).
 - [x] Bước 3: nhạc và nhập sao lưu (Lần 3, Kiểm thử run 50477365823 xanh).
 - [x] Bước 4: Đổi theo ngày và tự sao lưu (Lần 4 đến 4f; Lần 4f xanh, 2 lần chạy lại bằng tay xanh). Xem `BAN-GIAO-v1.3.1.md` mục "Lần 4".
-- [ ] Bước 5: chuông kêu và Lịch sử (Lần 5, đã đẩy; chờ Kiểm thử).
-- [ ] Bước 6: sửa chuông và điều hướng (Lần 6) → bản thử `1.3.1-thu1`.
+- [x] Bước 5: chuông kêu và Lịch sử (Lần 5, 5b; Lần 5b xanh).
+- [ ] Bước 6: sửa chuông và điều hướng (Lần 6, đã đẩy; chờ Kiểm thử) → bản thử `1.3.1-thu1`.
 - [ ] Bước 7: mật khẩu theo phiên (Lần 7).
 - [ ] Bước 8: hai khóa chung một ngày (Lần 8).
 - [ ] Bước 9: lời hướng dẫn và rà soát cuối (Lần 9) → bản thử `1.3.1-thu2`.

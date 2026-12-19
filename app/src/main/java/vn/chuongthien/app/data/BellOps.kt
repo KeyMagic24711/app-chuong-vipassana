@@ -27,11 +27,14 @@ object BellOps {
 
     private val AUTO_NAME = Regex("(Chuông|Bell) (\\d{2}):(\\d{2})")
 
-    /** Tên tự đặt khi để trống ô Tên: "Chuông 05:30" (hoặc "Bell 05:30" khi app chạy tiếng Anh). */
-    fun isAutoName(name: String): Boolean = AUTO_NAME.matches(name.trim())
+    /**
+     * Tên tự đặt khi để trống ô Tên. Bản 1.3.1 (mục 5): "Chuông" (hoặc "Bell" khi app chạy tiếng Anh), không kèm giờ;
+     * tên dạng cũ "Chuông 05:30" / "Bell 05:30" cũng tính là tên tự đặt (gõ tay đúng dạng này cũng vậy).
+     */
+    fun isAutoName(name: String): Boolean = name.trim().let { it == "Chuông" || it == "Bell" || AUTO_NAME.matches(it) }
 
     /**
-     * Chuông có tên tự đặt mà giờ đã đổi (vd. tên "Chuông 05:30" nhưng giờ 06:00): đổi tên theo giờ (rà soát thu5, C2).
+     * Mục 5 (bản 1.3.1): tên dạng cũ "Chuông HH:MM" / "Bell HH:MM" đổi thành "Chuông" / "Bell"; đổi giờ không còn đổi tên.
      * Không đổi cấu trúc dữ liệu; chạy cùng việc dọn dẹp hằng ngày và lúc mở app. Trả về số chuông đã sửa.
      */
     suspend fun fixAutoNames(ctx: Context): Int {
@@ -40,8 +43,7 @@ object BellOps {
         db.withTransaction {
             db.bells().all().forEach { b ->
                 val m = AUTO_NAME.matchEntire(b.name.trim()) ?: return@forEach
-                val want = "%s %02d:%02d".format(m.groupValues[1], b.hour, b.minute)
-                if (want != b.name) { db.bells().update(b.copy(name = want)); n++ }
+                db.bells().update(b.copy(name = m.groupValues[1])); n++
             }
         }
         return n

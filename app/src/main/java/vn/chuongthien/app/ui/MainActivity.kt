@@ -74,6 +74,11 @@ class MainActivity : ComponentActivity() {
         openRequest.value = i?.getStringExtra(Maint.EXTRA_SCREEN)
     }
 
+    /** Như bấm vào thông báo mở màn [screen] (dùng trong test mục 19). */
+    internal fun openFromNotification(screen: String) {
+        openRequest.value = screen
+    }
+
     /** Xoay màn hình, đổi ngôn ngữ, đổi sáng/tối: Compose tự vẽ lại, giữ nguyên màn đang mở. */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -142,12 +147,15 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
         withContext(Dispatchers.IO) { vn.chuongthien.app.data.Updater.cleanup(ctx) }
     }
     MainEffect(openRequest) {
-        when (openRequest) {
-            "CHECK" -> { stack.clear(); screen = Screen.SETTINGS; stack.add(Sub.Check()) }
-            "SCHEDULE" -> { stack.clear(); screen = Screen.SCHEDULE }
+        val go: (() -> Unit)? = when (openRequest) {
+            "CHECK" -> { { stack.clear(); screen = Screen.SETTINGS; stack.add(Sub.Check()) } }
+            "SCHEDULE" -> { { stack.clear(); screen = Screen.SCHEDULE } }
             // Nút "Bật lại chuông" trên thông báo (mockup M8b): về Hôm nay, hỏi lại rồi bật.
-            Maint.SCREEN_RESUME -> { stack.clear(); screen = Screen.TODAY; PauseUi.ask.value = true }
+            Maint.SCREEN_RESUME -> { { stack.clear(); screen = Screen.TODAY; PauseUi.ask.value = true } }
+            else -> null
         }
+        // Mục 19 (bản 1.3.1): đang sửa dở (chuông, lịch khóa) thì hỏi Ở lại / Không lưu / Lưu như nút Home, không bỏ luôn.
+        if (go != null) HomeMode.guard.value?.invoke(go) ?: go()
         if (openRequest != null) onOpenHandled()
     }
     val drawer = rememberDrawerState(DrawerValue.Closed)
