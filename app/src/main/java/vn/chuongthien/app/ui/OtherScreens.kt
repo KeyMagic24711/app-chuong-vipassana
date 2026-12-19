@@ -609,6 +609,8 @@ private fun statusBadge(h: HistoryEntry): Pair<String, Tone> = when (h.status) {
     "off" -> tr("Đã tắt", "Off") to Tone.PLAIN
     "course" -> tr("Khóa thiền", "Course") to Tone.PLAIN
     "program" -> tr("Lịch gốc", "Program") to Tone.PLAIN
+    // Bản 1.4 (R8): Bell Remote đổi chương trình, chuông.
+    "remote" -> tr("Đã đổi từ xa", "Changed remotely") to Tone.PLAIN
     else -> h.status to Tone.PLAIN
 }
 

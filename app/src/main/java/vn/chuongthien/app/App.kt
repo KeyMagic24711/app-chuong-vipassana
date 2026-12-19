@@ -20,6 +20,8 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Lang.load(this)
+        // Bản 1.4: Firebase khởi tạo bằng cấu hình đóng vào app (không có cấu hình thì bỏ qua), để nhận tin gõ cửa.
+        vn.chuongthien.app.tuxa.Wake.initFirebase(this)
         // Bản 1.4: Bell Remote không reo chuông, không hẹn báo thức, không có thông báo chuông.
         if (BuildConfig.REMOTE) return
         Undo.clean(this)
@@ -33,6 +35,9 @@ class App : Application() {
             Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
         }
         watchDevices(this)
+        // Bản 1.4: điều khiển từ xa: hỏi Worker mỗi 15 phút và ngay lúc mở app (chạy nền, lỗi mạng không ảnh hưởng chuông).
+        vn.chuongthien.app.tuxa.Wake.schedule(this)
+        vn.chuongthien.app.tuxa.Wake.now(this)
     }
 
     /**

@@ -223,26 +223,7 @@ object Backup {
             db.beginTransaction()
             try {
                 listOf("bell", "course_run", "program", "ringtone", "play_pos").forEach { db.execSQL("DELETE FROM `$it`") }
-                TABLES.forEach { t ->
-                    val cols = columns(db, t)
-                    val arr = l.data.optJSONArray(t) ?: JSONArray()
-                    for (i in 0 until arr.length()) {
-                        val o = arr.getJSONObject(i)
-                        val cv = ContentValues()
-                        o.keys().forEach { k ->
-                            if (k !in cols) return@forEach
-                            when (val v = o.get(k)) {
-                                JSONObject.NULL -> cv.putNull(k)
-                                is Int -> cv.put(k, v.toLong())
-                                is Long -> cv.put(k, v)
-                                is Double -> cv.put(k, v)
-                                is Boolean -> cv.put(k, if (v) 1L else 0L)
-                                else -> cv.put(k, v.toString())
-                            }
-                        }
-                        db.insert(t, android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE, cv)
-                    }
-                }
+                insertTables(db, l.data, TABLES)
                 // File từ bản trước 1.2: Bảo vệ bằng mật khẩu lấy theo 2 quyền "Sửa chương trình" trong file.
                 if (l.data.optInt("schema", 0) < 5) {
                     val names = l.data.optJSONObject("prefs")?.optJSONArray("locked")?.let { a -> List(a.length()) { a.getString(it) } }
@@ -272,6 +253,97 @@ object Backup {
             }
         } finally {
             l.music.deleteRecursively()
+        }
+    }
+
+    /** Chép các dòng của [tables] trong [data] vào CSDL (chỉ các cột CSDL có), dòng trùng id thì thay. */
+    private fun insertTables(db: androidx.sqlite.db.SupportSQLiteDatabase, data: JSONObject, tables: List<String>) {
+        tables.forEach { t ->
+            val cols = columns(db, t)
+            val arr = data.optJSONArray(t) ?: JSONArray()
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                val cv = ContentValues()
+                o.keys().forEach { k ->
+                    if (k !in cols) return@forEach
+                    when (val v = o.get(k)) {
+                        JSONObject.NULL -> cv.putNull(k)
+                        is Int -> cv.put(k, v.toLong())
+                        is Long -> cv.put(k, v)
+                        is Double -> cv.put(k, v)
+                        is Boolean -> cv.put(k, if (v) 1L else 0L)
+                        else -> cv.put(k, v.toString())
+                    }
+                }
+                db.insert(t, android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE, cv)
+            }
+        }
+    }
+
+    // ───────── Bản 1.4: gói dữ liệu điều khiển từ xa (KE-HOACH-v1.4.md mục 4.7) ─────────
+
+    /** Bảng đi theo gói điều khiển từ xa: như sao lưu nhưng không có vị trí phát "Đổi theo ngày" (phần riêng của máy). */
+    private val REMOTE_TABLES = listOf("ringtone", "program", "bell", "course_run")
+
+    /**
+     * Cài đặt máy chuông giữ của mình khi nhận gói từ xa: cài đặt riêng của máy như cài bản cloud, cộng "hỏi mật khẩu"
+     * (mật khẩu và việc cần mật khẩu chỉ đổi bằng lệnh Quản trị riêng).
+     */
+    val REMOTE_KEEP_PREFS = DEVICE_PREFS + "askPassword"
+
+    /**
+     * Gói dữ liệu gửi Bell Remote: bảng (không vị trí phát) và cài đặt chung (không có cài đặt riêng của máy, để đổi âm lượng
+     * tại chỗ không làm gói "khác"); không có nhạc, không có giờ tạo (để so dấu).
+     */
+    fun snapshot(ctx: Context): JSONObject {
+        val db = AppDb.get(ctx).openHelper.readableDatabase
+        val data = JSONObject()
+        REMOTE_TABLES.forEach { t -> data.put(t, rows(db.query("SELECT * FROM `$t`"))) }
+        data.put("prefs", JSONObject(Prefs(ctx).exportMap().filterKeys { it !in REMOTE_KEEP_PREFS }))
+        return data.put("schema", SCHEMA)
+    }
+
+    /** Dấu của gói (SHA-256): đổi khi chương trình, chuông, khóa, nhạc hay cài đặt đổi; không đổi khi chỉ vị trí phát đổi. */
+    fun snapshotHash(data: JSONObject): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        md.update(data.toString().toByteArray(Charsets.UTF_8))
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /** Nén gói để gửi (gzip rồi base64, thường 10–30 KB). */
+    fun pack(data: JSONObject): String {
+        val bo = java.io.ByteArrayOutputStream()
+        java.util.zip.GZIPOutputStream(bo).use { it.write(data.toString().toByteArray(Charsets.UTF_8)) }
+        return android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP)
+    }
+
+    fun unpack(s: String): JSONObject {
+        val raw = android.util.Base64.decode(s, android.util.Base64.NO_WRAP)
+        val text = java.util.zip.GZIPInputStream(raw.inputStream()).use { it.readBytes() }.toString(Charsets.UTF_8)
+        return JSONObject(text)
+    }
+
+    /**
+     * Áp dụng gói từ Bell Remote: thay chương trình, chuông, khóa và danh sách nhạc như khôi phục, **giữ phần riêng của máy**:
+     * vị trí phát, Lịch sử, file nhạc, cài đặt riêng ([REMOTE_KEEP_PREFS]), mật khẩu. Không sao lưu trước (quyết định 7).
+     * Gói sai dạng hoặc từ app mới hơn thì báo lỗi, dữ liệu giữ nguyên.
+     */
+    fun applySnapshot(ctx: Context, data: JSONObject) {
+        if (data.optInt("schema", 0) != SCHEMA) throw IllegalArgumentException("schema")
+        if (!data.has("program") || !data.has("bell") || !data.has("ringtone")) throw IllegalArgumentException("thiếu dữ liệu")
+        val db = AppDb.get(ctx).openHelper.writableDatabase
+        db.beginTransaction()
+        try {
+            listOf("bell", "course_run", "program", "ringtone").forEach { db.execSQL("DELETE FROM `$it`") }
+            insertTables(db, data, REMOTE_TABLES)
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        data.optJSONObject("prefs")?.let { o ->
+            val m = HashMap<String, Any?>()
+            o.keys().forEach { k -> if (k !in REMOTE_KEEP_PREFS) m[k] = o.get(k).let { v -> if (v is JSONArray) List(v.length()) { i -> v.get(i) } else v } }
+            Prefs(ctx).importMap(m)
         }
     }
 

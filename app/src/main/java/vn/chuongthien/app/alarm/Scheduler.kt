@@ -177,6 +177,8 @@ object Scheduler {
             Mode.PLAIN -> if (p.lastCheckedAt == 0L) p.lastCheckedAt = now
         }
         schedule(ctx, computeNext(ctx, now))
+        // Bản 1.4: sửa tại chỗ thì gửi gói dữ liệu mới cho Bell Remote sau ít giây (việc nền, không chờ, lỗi bỏ qua).
+        if (mode == Mode.EDITED) vn.chuongthien.app.tuxa.Wake.now(ctx, 10_000)
     }
 
     /** Gọi khi chuông lúc [at] kêu: ghi các chuông bị lỡ trước đó rồi hẹn chuông kế tiếp. */
