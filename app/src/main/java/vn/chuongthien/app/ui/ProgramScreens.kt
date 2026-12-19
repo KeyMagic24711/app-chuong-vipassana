@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.room.withTransaction
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Act
@@ -35,6 +37,12 @@ import vn.chuongthien.app.Lang
 
 /** Các thao tác trên chương trình; mỗi thao tác xong đều hẹn lại chuông. */
 object ProgramOps {
+    /**
+     * Bản 1.3.1 (Lần 3c): thêm, xóa, đổi tên ngày, chọn ngày bắt đầu chạy lần lượt. Bấm "Thêm ngày" hai lần thật nhanh
+     * thì hai lần cùng đọc số ngày cũ trước khi lần kia ghi xong, nên chỉ thêm được một ngày (Kiểm thử run 50478142810,
+     * `CourseFlowTest`). Khóa này bắt lần sau chờ lần trước ghi xong rồi mới đọc lại chương trình.
+     */
+    private val dayLock = Mutex()
     private suspend fun done(ctx: Context) = Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
 
     /** Chương trình [p] có đang là Chế độ mặc định chạy vòng không. */
@@ -90,9 +98,9 @@ object ProgramOps {
      * Chế độ mặc định đang chạy vòng: hôm nay vẫn chạy đúng ngày đang chạy.
      * Đọc lại chương trình từ CSDL để bấm "Thêm ngày" liên tiếp không bị mất ngày (bản trên màn có thể chưa kịp cập nhật).
      */
-    suspend fun insertDay(ctx: Context, old: Program, at: Int) {
+    suspend fun insertDay(ctx: Context, old: Program, at: Int): Unit = dayLock.withLock {
         val db = AppDb.get(ctx)
-        val p = db.programs().get(old.id) ?: return
+        val p = db.programs().get(old.id) ?: return@withLock
         val pos = at.coerceIn(0, p.dayCount)
         val cur = if (isRunningDefault(ctx, p)) todayIndex(ctx) else -1
         db.withTransaction {
@@ -107,10 +115,10 @@ object ProgramOps {
     }
 
     /** Chọn ngày [index] làm ngày bắt đầu khóa (ngày khai giảng khi xếp lịch). */
-    suspend fun setStart(ctx: Context, old: Program, index: Int) {
+    suspend fun setStart(ctx: Context, old: Program, index: Int): Unit = dayLock.withLock {
         val db = AppDb.get(ctx)
-        val p = db.programs().get(old.id) ?: return
-        if (index !in 0 until p.dayCount) return
+        val p = db.programs().get(old.id) ?: return@withLock
+        if (index !in 0 until p.dayCount) return@withLock
         db.programs().update(p.copy(startIndex = index, startPinned = true))
         done(ctx)
     }
@@ -121,11 +129,11 @@ object ProgramOps {
         done(ctx)
     }
 
-    suspend fun renameDay(ctx: Context, old: Program, day: Int, label: String) {
+    suspend fun renameDay(ctx: Context, old: Program, day: Int, label: String): Unit = dayLock.withLock {
         val db = AppDb.get(ctx)
-        val p = db.programs().get(old.id) ?: return
+        val p = db.programs().get(old.id) ?: return@withLock
         val l = p.labels().toMutableList()
-        if (day !in l.indices) return
+        if (day !in l.indices) return@withLock
         l[day] = label.trim()
         db.programs().update(p.withLabels(l))
     }
@@ -134,10 +142,10 @@ object ProgramOps {
      * Xóa ngày [day]. Mục 25: đọc lại chương trình từ CSDL như [insertDay]; bản trên màn có thể chưa kịp cập nhật sau lần
      * thêm, xóa ngày trước đó, dùng nó thì nhãn ngày, số ngày và ngày bắt đầu khóa bị ghi sai.
      */
-    suspend fun deleteDay(ctx: Context, old: Program, day: Int) {
+    suspend fun deleteDay(ctx: Context, old: Program, day: Int): Unit = dayLock.withLock {
         val db = AppDb.get(ctx)
-        val p = db.programs().get(old.id) ?: return
-        if (p.dayCount <= 1 || day !in 0 until p.dayCount) return
+        val p = db.programs().get(old.id) ?: return@withLock
+        if (p.dayCount <= 1 || day !in 0 until p.dayCount) return@withLock
         val cur = if (isRunningDefault(ctx, p)) todayIndex(ctx) else -1
         val count = p.dayCount - 1
         db.withTransaction {

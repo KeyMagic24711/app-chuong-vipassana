@@ -8,6 +8,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -199,5 +202,14 @@ class LoiNhoTest {
         assertEquals(listOf("L2", "L3", "L4"), p.labels())
         assertEquals(0, p.startIndex)
         assertEquals(listOf("B2", "B3", "B4"), (0 until 3).map { d -> db.bells().day(id, d).single().name })
+    }
+
+    /** Lần 3c: bấm "Thêm ngày" nhiều lần thật nhanh (các lần chạy chồng lên nhau) vẫn thêm đủ ngày, nhãn đúng số ngày. */
+    @Test fun addingDaysAtTheSameTimeAddsEveryDay() = runBlocking<Unit> {
+        val id = ProgramOps.create(ctx, "Khóa thử thêm ngày nhanh", isCourse = true).also { made += it }
+        val before = db.programs().get(id)!!
+        (1..5).map { async(Dispatchers.IO) { ProgramOps.insertDay(ctx, before, Int.MAX_VALUE) } }.awaitAll()
+        val p = db.programs().get(id)!!
+        assertEquals(before.dayCount + 5, p.dayCount)
     }
 }
