@@ -2,11 +2,17 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 11b, ĐANG LÀM BẢN 1.4.1: ĐỔI ICON)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 12, ĐÃ PHÁT HÀNH 1.4.1, HẾT ỦY QUYỀN)
 
-**BẢN 1.4.1 (đổi icon 2 app), ĐANG LÀM.** Chủ dự án gửi mẫu icon, AI làm ảnh xem trước, chủ dự án duyệt (nguyên văn): "OK duyệt mẫu này làm luôn bản 1.4.1 chính thức luôn nhé". Chỉ đổi icon, không đổi dữ liệu hay giao diện; làm tiếp trên nhánh `ban-1.4`. Không làm bản thử (chủ dự án bảo ra thẳng bản chính thức). Ra xong 1.4.1: gửi 2 link rồi DỪNG.
+**ĐÃ PHÁT HÀNH BẢN 1.4.1 (19/12/2026): icon mới cho 2 app.** Release `v1.4.1` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.4.1
+- `VipassanaBell-1.4.1.apk` (versionCode 145): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.4.1/VipassanaBell-1.4.1.apk
+- `BellRemote-1.4.1.apk` (versionCode 145): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.4.1/BellRemote-1.4.1.apk
 
-**Việc tiếp theo (1.4.1):** xem Kiểm thử Lần 11b (có `IconTest`). Xanh thì dựng `phien_ban=1.4.1`, `ban_thu=false`, kiểm như Lần 10 (versionCode 145), ghi Lần 12, gửi 2 link, DỪNG.
+**Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. Chi tiết ở mục "Lần 12".
+
+Ghi chép lúc làm 1.4.1: Chủ dự án gửi mẫu icon, AI làm ảnh xem trước, chủ dự án duyệt (nguyên văn): "OK duyệt mẫu này làm luôn bản 1.4.1 chính thức luôn nhé". Chỉ đổi icon, không đổi dữ liệu hay giao diện; làm tiếp trên nhánh `ban-1.4`. Không làm bản thử (chủ dự án bảo ra thẳng bản chính thức). Ra xong 1.4.1: gửi 2 link rồi DỪNG.
+
+**Việc tiếp theo:** KHÔNG có. Chờ chủ dự án; trước mọi việc phải hỏi.
 
 Phần dưới là tình trạng lúc ra bản 1.4, giữ để tra cứu.
 
@@ -316,4 +322,16 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 ## Lần 11b, 19/12/2026: sửa IconTest
 
 - `IconTest` đọc rộng, cao ở khối IHDR đầu file PNG thay cho `ImageIO`.
-- Kiểm thử Lần 11b: ghi ở lần sau.
+- Kiểm thử Lần 11b: run 50553136525 xanh cả 3 job; log có 3 test `IconTest`, không test nào FAILED.
+
+## Lần 12, 19/12/2026: phát hành 1.4.1 (chỉ tài liệu), HẾT ỦY QUYỀN
+
+- Trong lúc Kiểm thử Lần 11b đang chạy, chủ dự án hỏi (nguyên văn): "Không chạy mà đóng gói luôn đc không vì thấy có mỗi icon code đâu có thấy đâu". AI đồng ý: chỉ đổi ảnh icon và test, bước dựng tự dịch lại cả app nên ảnh hỏng sẽ báo lỗi; vẫn để Kiểm thử chạy song song (sau đó xanh).
+- Dựng bằng "Dựng APK" trên `ban-1.4` (run 50553171861, số lần dựng 45, mã `d5f49f2`), `phien_ban=1.4.1`, `ban_thu=false`, ghi chú 3 dòng (icon mới, không đổi dữ liệu).
+- Release `v1.4.1`: Latest, không phải bản thử, đủ 2 file. Đã tải về kiểm:
+  - `VipassanaBell-1.4.1.apk`: `vn.chuongthien.app`, versionCode 145, SHA-256 `cf2a30a11083ec65936e8d1f63f11295ef61677ce7a3317878659bef22542405`.
+  - `BellRemote-1.4.1.apk`: `vn.vipassanabell.remote`, versionCode 145, SHA-256 `68ebf265eab9a1f804f3589da318c5d15a32b9d0ca9b5ab0b07a49ef31e5815e`.
+  - Chứng chỉ ký (v2) cả hai trùng 1.3.1, 1.4: `5b541fdcb0d280a3c69b2a8a451dcb46c574e6302fb4485c123903ec9e796bbd`.
+  - Ảnh icon trong APK (bản dựng đổi tên file tài nguyên, ví dụ `res/EH.png`, nên tìm theo cỡ 432×432): mở ra xem, app chuông là chuông vàng, Bell Remote là núm phát vàng; kèm ảnh đơn sắc tương ứng.
+  - Log bước dựng: `apk/latest.json`, `apk/remote/latest.json` và 2 kênh thử đọc lại từ link chính lẫn dự phòng đều báo 145, SHA-256 trùng 2 file.
+- Đã gửi chủ dự án 2 link. **DỪNG**, chờ duyệt.
