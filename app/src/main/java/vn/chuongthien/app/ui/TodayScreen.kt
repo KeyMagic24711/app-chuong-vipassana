@@ -185,11 +185,18 @@ fun TodayScreen(
         if (viewProgram != null && viewProgram.id > 0) viewBells = db.bells().day(viewProgram.id, viewIndex)
     }
     // Chuông trùng giờ phát với chuông khác (mục 7 bổ sung, mockup M6a): dấu ⚠ ở cả hai chuông.
-    val warns = remember(bells, tones, today) {
-        bells?.let { l -> vn.chuongthien.app.data.Overlap.marks(l.map { it.first }, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay()) }.orEmpty()
+    // Mục 9 (bản 1.3.1): so cả với chuông hôm qua, ngày mai (nhạc chạy qua 0:00).
+    var around by remember { mutableStateOf(vn.chuongthien.app.data.Overlap.Around()) }
+    MainEffect(bells, today) { around = vn.chuongthien.app.data.Overlap.around(ctx, today) }
+    var viewAround by remember { mutableStateOf(vn.chuongthien.app.data.Overlap.Around()) }
+    MainEffect(viewProgram?.id, viewIndex, viewBells) {
+        viewAround = viewProgram?.takeIf { it.id > 0 }?.let { vn.chuongthien.app.data.Overlap.around(db, it, viewIndex) } ?: vn.chuongthien.app.data.Overlap.Around()
     }
-    val viewWarns = remember(viewBells, tones) {
-        vn.chuongthien.app.data.Overlap.marks(viewBells, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay(), conservative = true)
+    val warns = remember(bells, tones, today, around) {
+        bells?.let { l -> vn.chuongthien.app.data.Overlap.marks(l.map { it.first }, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay(), around = around) }.orEmpty()
+    }
+    val viewWarns = remember(viewBells, tones, viewAround) {
+        vn.chuongthien.app.data.Overlap.marks(viewBells, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay(), conservative = true, around = viewAround)
     }
 
     var next by remember { mutableStateOf<Scheduler.Next?>(null) }

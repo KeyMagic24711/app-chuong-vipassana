@@ -16,6 +16,7 @@ import vn.chuongthien.app.data.Updater
 import vn.chuongthien.app.tr
 import vn.chuongthien.app.Lang
 import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.alarm.RingService
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -49,10 +50,14 @@ fun UpdateScreen(onBack: () -> Unit) {
     }
     // Rà soát thu5, C3: lúc Android cài bản mới, app tắt vài giây; sắp có chuông (trong 10 phút) thì hỏi lại trước khi cài.
     var soon by remember { mutableStateOf<Pair<java.io.File, Scheduler.Next>?>(null) }
+    var ringingNow by remember { mutableStateOf<Pair<java.io.File, RingService.RingState>?>(null) }
     // Chưa được phép cài thì hiện hộp xin quyền ngay (chưa cài gì); đã được phép thì mới xem chuông kế tiếp rồi mở màn cài.
     val install = { f: java.io.File ->
         if (!Updater.canInstall(ctx)) askPermission = true
         else scope.launch(UiMain) {
+            // Mục 20 (bản 1.3.1, mockup M5): chuông thật đang kêu (không tính nghe thử, Chạy thử nhanh) thì hỏi lại.
+            val r = ringingForUpdate()
+            if (r != null) { ringingNow = f to r; return@launch }
             val n = Scheduler.computeNext(ctx)
             if (n != null && bellSoon(n, System.currentTimeMillis())) soon = f to n else openInstaller(f)
         }
@@ -126,6 +131,14 @@ fun UpdateScreen(onBack: () -> Unit) {
                 .format(Scheduler.hhmm(n.at), n.bell?.name ?: Scheduler.TEST_NAME, Lang.duration(mins)))
         }
     }
+    ringingNow?.let { (f, r) ->
+        AppDialog(tr("Chuông đang kêu", "A bell is ringing"), { ringingNow = null }, confirm = tr("Vẫn cài", "Install anyway"), dismiss = tr("Để sau", "Later"),
+            onConfirm = { ringingNow = null; openInstaller(f) }) {
+            Muted(tr("Chuông %s %s đang kêu. Lúc cài bản mới, app tắt vài giây nên chuông sẽ dừng giữa chừng. Nên cài sau khi chuông kêu xong.",
+                "The %s %s bell is ringing. While the update installs, the app stops for a few seconds, so the bell stops midway. Better install after the bell.")
+                .format(Scheduler.hhmm(r.at), r.title))
+        }
+    }
     if (askPermission) AppDialog(tr("Cho phép cài bản cập nhật", "Allow installing updates"), { askPermission = false }, confirm = tr("Mở cài đặt", "Open settings"),
         dismiss = tr("Để sau", "Later"), onConfirm = { runCatching { ctx.startActivity(Updater.permissionIntent(ctx)) } }) {
         Muted(tr("Android cần được cho phép để Vipassana Bell cài bản cập nhật. Bấm Mở cài đặt, bật \"Cho phép từ nguồn này\", rồi quay lại app. Nếu Play Protect hỏi, chọn \"Vẫn cài\". Dữ liệu trong app giữ nguyên.",
@@ -135,6 +148,9 @@ fun UpdateScreen(onBack: () -> Unit) {
 
 /** Có chuông trong khoảng này thì hỏi lại trước khi cài bản cập nhật (rà soát thu5, C3). */
 const val UPDATE_WARN_MS = 10 * 60_000L
+
+/** Mục 20 (bản 1.3.1): chuông thật đang kêu (không tính nghe thử, Chạy thử nhanh) thì hỏi lại trước khi cài bản cập nhật. */
+fun ringingForUpdate(): RingService.RingState? = RingService.state.value?.takeIf { !it.preview && it.quick.isEmpty() }
 
 /** Chuông [n] có kêu trong [UPDATE_WARN_MS] tới không. */
 fun bellSoon(n: Scheduler.Next?, now: Long): Boolean = n != null && n.at - now in 0..UPDATE_WARN_MS

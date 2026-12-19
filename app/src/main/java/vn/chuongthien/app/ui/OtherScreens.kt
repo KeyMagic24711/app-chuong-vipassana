@@ -604,6 +604,8 @@ private fun statusBadge(h: HistoryEntry): Pair<String, Tone> = when (h.status) {
     "stopped" -> tr("Đã dừng", "Stopped") to Tone.PLAIN
     "missed" -> tr("Bị lỡ", "Missed") to Tone.BAD
     "failed" -> tr("Không kêu", "Failed") to Tone.BAD
+    // Mục 21 (bản 1.3.1): máy tắt app khi chuông đang kêu.
+    "interrupted" -> tr("Bị ngắt", "Cut off") to Tone.BAD
     "off" -> tr("Đã tắt", "Off") to Tone.PLAIN
     "course" -> tr("Khóa thiền", "Course") to Tone.PLAIN
     "program" -> tr("Lịch gốc", "Program") to Tone.PLAIN

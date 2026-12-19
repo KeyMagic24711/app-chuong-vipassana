@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 4f; xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, lần lượt), đánh dấu Bước 0 và Bước 4; rồi làm Bước 5.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 5; xanh thì đánh dấu Bước 5 rồi làm Bước 6.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -207,6 +207,18 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 
 - Test đỏ ở Lần 4e chỉ ra lỗi thật: `Backup.auto` trả về sớm khi chưa chọn thư mục hoặc không mở được thư mục, nên không ghi `lastBackupError`; Quản trị không hiện lỗi, người dùng tưởng vẫn đang tự sao lưu.
 - Sửa `Backup.auto`: mọi kết quả (kể cả hai lỗi trên) đều ghi vào `lastBackupError`; sao lưu được thì xóa lỗi như cũ. Test giữ nguyên.
+
+- Kết quả Lần 4f (run 50489659446): xanh cả 3 phần. Chạy lại bằng tay 2 lần, lần lượt (Bước 0): run 50490539456 và 50491239244, cả hai xanh đủ 3 phần. Xong Bước 0 và Bước 4.
+
+## Lần 5, 19/12/2026: Bước 5 (mục 9, 10, 11, 20, 21): chuông kêu, Lịch sử, chồng giờ qua 0:00
+
+- Mục 11: tới giờ chuông mà đang có chuông khác kêu thì `RingService` kiểm chuông mới còn và đang bật (`ringable`) rồi mới cắt; đã tắt hoặc xóa sau khi hẹn thì chuông đang kêu kêu tiếp.
+- Mục 21: âm lượng gốc (`Prefs.volRestore`) và chuông đang kêu (`ringingName`, `ringingAt`) ghi ngay ra máy (commit). Dịch vụ bị hủy khi chuông còn kêu thì Lịch sử ghi "Bị ngắt" / "Cut off" (trạng thái `interrupted`). App bị tắt hẳn không kịp dọn thì lần mở app sau hoặc lần dịch vụ chạy lại (`RingService.recover`, gọi ở `App.onCreate` và `RingService.onCreate`) trả âm lượng, Không làm phiền và ghi Lịch sử đúng một lần. `Dnd.restore` chỉ trả khi máy còn ở "Chỉ báo thức" như app đặt.
+- Mục 10: `Scheduler` ghi chuông đang hẹn (`Prefs.armedAt`, `armedName`); sửa lịch (chế độ EDITED) mà chuông đó đã qua giờ chưa kêu thì ghi Lịch sử "Bị lỡ" trước khi dời mốc đã kiểm tra.
+- Mục 9: `Overlap.Around` gồm chuông ngày trước, ngày sau (khóa thiền dừng ở hai đầu; chương trình khác chạy vòng; Hôm nay theo ngày lịch). Dấu ⚠ và hộp khi Lưu so cả với chuông ngày kia, tên ghi thêm " (hôm trước)" / " (hôm sau)". Dùng ở màn chương trình, Hôm nay, sửa chuông.
+- Mục 20: cài bản cập nhật khi chuông thật đang kêu (không tính nghe thử, Chạy thử nhanh) thì hiện hộp "Chuông đang kêu" (mockup M5), chọn "Vẫn cài" hoặc "Để sau".
+- Test mới: `ChuongKeuTest` (6 test, mỗi mục ít nhất một test).
+- Mã Bước 5, 6, 7 viết sẵn một lần trước đó nhưng chưa đẩy; theo lời chủ dự án làm từng bước, lần này chỉ đẩy phần Bước 5.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 

@@ -420,8 +420,11 @@ private fun DayBells(
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
     val undo = LocalUndo.current
     // Chuông đè giờ chuông khác trong ngày (mục 7 bổ sung, mockup M6a); bài đổi theo ngày lấy bài dài nhất.
-    val warns = remember(bells, tones) {
-        Overlap.marks(bells.orEmpty(), { id -> tones[id]?.durationMs ?: 0L }, 0L, conservative = true)
+    // Mục 9 (bản 1.3.1): so cả với ngày trước, ngày sau của chương trình (nhạc chạy qua 0:00).
+    var around by remember(p.id, day) { mutableStateOf(Overlap.Around()) }
+    MainEffect(p.id, p.dayCount, day, bells) { around = Overlap.around(db, p, day) }
+    val warns = remember(bells, tones, around) {
+        Overlap.marks(bells.orEmpty(), { id -> tones[id]?.durationMs ?: 0L }, 0L, conservative = true, around = around)
     }
 
     LazyColumn(
