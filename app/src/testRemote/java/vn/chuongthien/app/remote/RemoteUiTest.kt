@@ -78,6 +78,9 @@ class RemoteUiTest {
         waitText("Máy chưa gửi dữ liệu")
         rule.onNodeWithText("Dừng chuông").assertExists()
         rule.onNodeWithText("Thử chuông").assertExists()
+        rule.onNodeWithText("Cập nhật app chuông").assertExists()
+        rule.onNodeWithText("Quản trị máy chuông").assertExists()
+        rule.onNodeWithText("Đổi mật khẩu quản trị").assertExists()
         assertEquals(bell, Store.deviceId)
     }
 
@@ -93,6 +96,12 @@ class RemoteUiTest {
         rule.onNode(hasSetTextAction()).performTextInput("sai-ma")
         rule.onNodeWithText("Kích hoạt").performClick()
         waitText("Mã chủ không đúng. Còn 2 lần thử.")
+    }
+
+    @Test fun updateWording() {
+        assertEquals("Máy đang dùng bản mới nhất (1.4).", updateText(RemoteCore.State.Done(JSONObject().put("latest", true).put("version", "1.4"))))
+        assertEquals("Máy đã tải bản 1.4.1. Ở máy chuông, bấm thông báo để cài.", updateText(RemoteCore.State.Done(JSONObject().put("ready", true).put("version", "1.4.1"))))
+        assertEquals("Đã gửi. Máy sẽ tự tải bản mới khi nhận lệnh.", updateText(RemoteCore.State.Pending))
     }
 
     @Test fun resultWording() {

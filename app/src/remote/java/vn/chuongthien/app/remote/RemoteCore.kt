@@ -4,9 +4,11 @@ import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import vn.chuongthien.app.tr
 import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Cloud
@@ -286,5 +288,31 @@ object RemoteCore {
             else -> {}
         }
         return s
+    }
+
+    // ───────── Phát thử từ các màn dùng chung (Lần 8) ─────────
+
+    private val bg = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** Nút Phát thử trên Bell Remote: máy chuông đang chọn phát các bài đó (lệnh `test_bell`), báo kết quả bằng Toast. */
+    fun preview(ctx: Context, ids: List<Long>) {
+        val app = ctx.applicationContext
+        val id = Store.deviceId
+        fun toast(t: String) = android.widget.Toast.makeText(app, t, android.widget.Toast.LENGTH_SHORT).show()
+        if (id.isEmpty()) return
+        toast(tr("Đang gửi lệnh phát thử tới máy chuông…", "Sending a test to the bell device…"))
+        bg.launch {
+            val t = when (val s = command(app, id, "test_bell", JSONObject().put("ringtoneIds", JSONArray(ids)))) {
+                is Send.Sent -> when (val st = await(app, id, s.cid)) {
+                    is State.Done -> tr("Máy chuông đang phát thử.", "The bell device is playing the test.")
+                    is State.Failed -> if (st.result.optString("error") == "ringing") tr("Máy đang kêu chuông thật, chưa phát thử được.", "The device is ringing a real bell; try later.")
+                        else tr("Máy báo lỗi: %s", "The device reported an error: %s").format(st.result.optString("error"))
+                    else -> tr("Máy chưa nhận. Máy sẽ nhận khi có mạng.", "Not received yet. The device will get it when online.")
+                }
+                Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
+                Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+            }
+            toast(t)
+        }
     }
 }

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import vn.chuongthien.app.App
+import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.R
 import androidx.core.content.ContextCompat
 import vn.chuongthien.app.data.AppDb
@@ -122,6 +123,8 @@ class RingService : Service() {
         val state: StateFlow<RingState?> = _state
 
         fun stop(ctx: Context) {
+            // Bản 1.4: Bell Remote không có dịch vụ chuông (đã gỡ khỏi manifest), không có gì để dừng tại chỗ.
+            if (BuildConfig.REMOTE) return
             ctx.startService(Intent(ctx, RingService::class.java).setAction(ACTION_STOP))
         }
 
@@ -130,6 +133,7 @@ class RingService : Service() {
          * Phát thử không ghi Lịch sử chuông, không đổi lịch hẹn, không đụng Tạm tắt.
          */
         fun preview(ctx: Context, ids: List<Long>, title: String = "", at: Long = 0, plan: String = "", groupSit: Boolean = false, whole: Timeline.Whole? = null) {
+            if (BuildConfig.REMOTE) { vn.chuongthien.app.data.Effects.remotePreview?.invoke(ctx, ids); return }
             val i = Intent(ctx, RingService::class.java).setAction(ACTION_PREVIEW).putExtra(EXTRA_RINGTONE_IDS, ids.toLongArray())
                 .putExtra(Scheduler.EXTRA_TITLE, plan).putExtra(EXTRA_NAME, title).putExtra(Scheduler.EXTRA_AT, at)
                 .putExtra(EXTRA_GROUP_SIT, groupSit)
@@ -143,6 +147,8 @@ class RingService : Service() {
          */
         fun previewWithScreen(ctx: Context, ids: List<Long>, title: String, at: Long, plan: String, groupSit: Boolean = false, whole: Timeline.Whole? = null) {
             preview(ctx, ids, title, at, plan, groupSit, whole)
+            // Bản 1.4: Bell Remote không có màn chuông đang kêu; mở sẽ văng app.
+            if (BuildConfig.REMOTE) return
             val i = Intent(ctx, vn.chuongthien.app.ui.RingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             if (ctx !is android.app.Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             ctx.startActivity(i)

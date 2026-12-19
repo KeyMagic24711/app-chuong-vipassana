@@ -110,7 +110,7 @@ Nguồn: trao đổi với chủ dự án ngày 19/12/2026, nguyên văn trong `
 - [x] Bước 4: 2 flavor Gradle, workflow ra 2 APK, Bell Remote mới có khung (Lần 4, Kiểm thử xanh).
 - [x] Bước 5: dữ liệu theo máy + lớp tác động, không đổi hành vi app chuông (Lần 5; phần phát thử, mật khẩu, xin quyền của lớp tác động làm cùng màn Bell Remote ở Bước 7).
 - [x] Bước 6: app chuông nhận điều khiển: công tắc (mặc định bật), đăng ký, FCM, áp dụng gói, lệnh trực tiếp, ghép máy phụ, Lịch sử (Lần 6a, 6b; lệnh `update` làm ở Bước 8).
-- [ ] Bước 7: Bell Remote đầy đủ: danh sách máy, máy chủ, ghép, sửa toàn quyền, trạng thái gửi, lệnh trực tiếp (Lần 7–8) → bản thử `1.4-thu1`. Lần 7 xong R1–R5, sửa và gửi gói, xung đột; còn QR camera, Quản trị từ xa, cập nhật từ xa, phát thử (Lần 8).
+- [ ] Bước 7: Bell Remote đầy đủ: danh sách máy, máy chủ, ghép, sửa toàn quyền, trạng thái gửi, lệnh trực tiếp (Lần 7–8) → bản thử `1.4-thu1`. Lần 7 xong R1–R5, sửa và gửi gói, xung đột; Lần 8 xong QR camera, Quản trị từ xa, cập nhật từ xa, phát thử; còn dựng `1.4-thu1`.
 - [ ] Bước 8: chép chương trình, gửi nhiều máy, nhạc từ xa, khóa Bell Remote, lời hướng dẫn (Lần 9) → bản thử `1.4-thu2`.
 - [ ] Bước 9: phát hành 1.4 (2 APK) rồi DỪNG chờ duyệt.
 

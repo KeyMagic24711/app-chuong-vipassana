@@ -3,6 +3,7 @@ package vn.chuongthien.app.remote
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.Lang
 import vn.chuongthien.app.alarm.Scheduler
@@ -40,6 +43,8 @@ class RemoteActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Lang.load(this)
         TextSize.load(this)
+        // Nút Phát thử trên các màn dùng chung: máy chuông đang chọn phát (Bell Remote không có dịch vụ chuông).
+        Effects.remotePreview = RemoteCore::preview
         val prefs = Prefs(this)
         setContent {
             var themeMode by remember { mutableIntStateOf(prefs.themeMode) }
@@ -208,6 +213,8 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
     var pauseAsk by remember { mutableStateOf(false) }
     var volAsk by remember { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
+    var ask by remember { mutableStateOf(if (dev.status.has("askPassword")) dev.status.optBoolean("askPassword") else null) }
+    var pwAsk by remember { mutableStateOf(false) }
     MainEffect(dev.id, reload) {
         msg = null
         // Có thay đổi chưa gửi thì giữ bản đang sửa, không tải đè.
@@ -218,12 +225,12 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
         if (pending.isNotEmpty()) msg = stateText(RemoteCore.settle(ctx, RemoteCore.state(ctx, dev.id, pending)))
     }
 
-    fun run(type: String, body: JSONObject? = null) {
+    fun run(type: String, body: JSONObject? = null, text: (RemoteCore.State) -> String = ::stateText, onDone: () -> Unit = {}) {
         if (dev.needsUpdate) { msg = tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled."); return }
         busy = true; msg = tr("Đang gửi…", "Sending…")
         scope.launch(UiMain) {
             msg = when (val s = RemoteCore.command(ctx, dev.id, type, body)) {
-                is RemoteCore.Send.Sent -> stateText(RemoteCore.await(ctx, dev.id, s.cid))
+                is RemoteCore.Send.Sent -> RemoteCore.await(ctx, dev.id, s.cid).also { if (it is RemoteCore.State.Done) onDone() }.let(text)
                 RemoteCore.Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
                 RemoteCore.Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
             }
@@ -251,6 +258,15 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
                 OutlineButton(tr("Âm lượng", "Volume"), { volAsk = true }, Modifier.weight(1f), enabled = !busy)
             }
             msg?.let { Text(it, color = pal.accent, fontSize = 13.5.sp) }
+            OutlineButton(tr("Cập nhật app chuông", "Update the bell app"), { run("update", text = ::updateText) }, enabled = !busy, icon = Ico.Download)
+            Text(tr("Quản trị máy chuông", "Bell device admin"), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface)) {
+                SettingRow(Ico.Lock, tr("Hỏi mật khẩu", "Ask for password"),
+                    value = when (ask) { true -> tr("Đang bật", "On"); false -> tr("Đang tắt", "Off"); null -> "" },
+                    sub = tr("Bấm để %s", "Tap to %s").format(if (ask == true) tr("tắt", "turn off") else tr("bật", "turn on")),
+                    onClick = { if (!busy) { val want = ask != true; run("admin", JSONObject().put("askPassword", want), onDone = { ask = want }) } })
+                SettingRow(Ico.Key, tr("Đổi mật khẩu quản trị", "Change admin password"), onClick = { if (!busy) pwAsk = true })
+            }
             when (load) {
                 null -> Muted(tr("Đang tải dữ liệu của máy…", "Loading device data…"), size = 13)
                 RemoteCore.Load.NoData -> InfoCard(tr("Máy chưa gửi dữ liệu. Mở app chuông trên máy đó khi có mạng.", "The device has not sent its data yet. Open the bell app on it while online."), icon = Ico.Info)
@@ -275,6 +291,20 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
             }
         }
     }
+    if (pwAsk) {
+        var a by remember { mutableStateOf("") }
+        var b by remember { mutableStateOf("") }
+        val ok = a.length >= 4 && a == b
+        AppDialog(tr("Đổi mật khẩu quản trị", "Change admin password"), { pwAsk = false }, confirm = tr("Gửi", "Send"), confirmEnabled = ok,
+            onConfirm = { pwAsk = false; run("admin", JSONObject().put("password", a)) }) {
+            Muted(tr("Mật khẩu mới của máy chuông, ít nhất 4 ký tự.", "The bell device's new password, at least 4 characters."), size = 13)
+            OutlinedTextField(a, { a = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mật khẩu mới", "New password")) },
+                visualTransformation = PasswordVisualTransformation())
+            OutlinedTextField(b, { b = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Nhập lại", "Repeat")) },
+                visualTransformation = PasswordVisualTransformation())
+            if (b.isNotEmpty() && a != b) Text(tr("Hai lần nhập không khớp.", "The two entries do not match."), color = pal.danger, fontSize = 13.sp)
+        }
+    }
     if (volAsk) {
         var v by remember { mutableFloatStateOf(dev.status.optInt("volume", 80).toFloat()) }
         AppDialog(tr("Âm lượng", "Volume"), { volAsk = false }, confirm = tr("Gửi", "Send"),
@@ -283,6 +313,15 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
             Slider(v, { v = it }, valueRange = 5f..100f)
         }
     }
+}
+
+/** Kết quả lệnh cập nhật app chuông (R2). */
+fun updateText(s: RemoteCore.State): String = when (s) {
+    is RemoteCore.State.Done -> if (s.result.optBoolean("latest")) tr("Máy đang dùng bản mới nhất (%s).", "The device already has the latest version (%s).").format(s.result.optString("version"))
+        else tr("Máy đã tải bản %s. Ở máy chuông, bấm thông báo để cài.", "The device downloaded %s. Tap the notification on the bell device to install.").format(s.result.optString("version"))
+    is RemoteCore.State.Pending, RemoteCore.State.Net -> tr("Đã gửi. Máy sẽ tự tải bản mới khi nhận lệnh.", "Sent. The device will download the update when it gets the command.")
+    is RemoteCore.State.Failed -> tr("Máy chưa tải được bản mới. Thử lại sau.", "The device could not download the update. Try again later.")
+    else -> stateText(s)
 }
 
 // ───────────────────────── Sửa dữ liệu của một máy ─────────────────────────
@@ -365,16 +404,22 @@ fun AddDeviceScreen(onBack: () -> Unit, onPaired: () -> Unit) {
         }
         state = RemoteCore.Pairing.Wrong
     }
+    fun pair(c: String) { sentCode = c; state = null; scope.launch(UiMain) { state = RemoteCore.claim(ctx, c) } }
+    val scan = rememberLauncherForActivityResult(ScanContract()) { r ->
+        val c = r.contents?.let { RemoteCore.normCode(it) }.orEmpty()
+        if (c.length == 8) { code = c; pair(c) } else if (r.contents != null) state = RemoteCore.Pairing.Wrong
+    }
     PageScaffold(tr("Thêm máy", "Add device"), onBack) {
         Muted(tr("Trên máy chuông: Quản trị › Điều khiển từ xa › Tạo mã ghép.", "On the bell device: Admin › Remote control › Create pairing code."))
+        OutlineButton(tr("Quét mã QR", "Scan QR code"), {
+            scan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setBeepEnabled(false).setOrientationLocked(false)
+                .setPrompt(tr("Đưa mã QR trên máy chuông vào khung", "Point the camera at the QR code on the bell device")))
+        }, enabled = state !is RemoteCore.Pairing.Waiting, icon = Ico.Search)
+        Muted(tr("Hoặc gõ mã:", "Or type the code:"), size = 13)
         OutlinedTextField(code, { code = it.take(12) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mã ghép", "Pairing code")) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters))
         val waiting = state is RemoteCore.Pairing.Waiting
-        PrimaryButton(tr("Ghép máy", "Pair"), {
-            val c = RemoteCore.normCode(code)
-            sentCode = c; state = null
-            scope.launch(UiMain) { state = RemoteCore.claim(ctx, c) }
-        }, enabled = RemoteCore.normCode(code).length == 8 && !waiting)
+        PrimaryButton(tr("Ghép máy", "Pair"), { pair(RemoteCore.normCode(code)) }, enabled = RemoteCore.normCode(code).length == 8 && !waiting)
         when (val s = state) {
             is RemoteCore.Pairing.Waiting -> Muted(tr("Đang chờ máy chuông xác nhận…", "Waiting for the bell device to confirm…"))
             is RemoteCore.Pairing.Done -> {
