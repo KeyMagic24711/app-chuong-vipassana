@@ -249,7 +249,7 @@ fun SpeakerScreen(onBack: () -> Unit) {
             )
             SettingRow(Ico.Play, tr("Phát thử 1 tiếng chuông", "Play 1 bell strike"), ringing?.takeIf { it.preview }?.let { "${it.output} · ${it.audio}" } ?: "", {
                 if (ringing != null) RingService.stop(ctx)
-                else scope.launch { db.ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }?.let { RingService.preview(ctx, listOf(it.id)) } }
+                else scope.launch(UiMain) { db.ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }?.let { RingService.preview(ctx, listOf(it.id)) } }
             })
         }
         Muted(
@@ -339,7 +339,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
     var msg by remember { mutableStateOf<String?>(null) }
     var importAsk by remember { mutableStateOf<Pair<android.net.Uri, Backup.Summary>?>(null) }
     var autoCount by remember { mutableIntStateOf(0) }
-    LaunchedEffect(folder, lastAt) { autoCount = withContext(Dispatchers.IO) { Backup.autoList(ctx).size } }
+    MainEffect(folder, lastAt) { autoCount = withContext(Dispatchers.IO) { Backup.autoList(ctx).size } }
 
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -350,7 +350,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
         prefs.lastBackupHash = ""
         folder = Backup.folderLabel(ctx)
         if (!auto) { auto = true; prefs.autoBackup = true }
-        scope.launch {
+        scope.launch(UiMain) {
             val err = withContext(Dispatchers.IO) { Backup.auto(ctx) }
             lastAt = prefs.lastBackupAt
             msg = err ?: tr("Đã sao lưu vào thư mục vừa chọn.", "Backed up to the chosen folder.")
@@ -358,7 +358,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
     }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
+        scope.launch(UiMain) {
             msg = try {
                 withContext(Dispatchers.IO) { Backup.exportTo(ctx, uri) }
                 lastAt = prefs.lastBackupAt
@@ -368,7 +368,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
     }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
+        scope.launch(UiMain) {
             try {
                 importAsk = uri to withContext(Dispatchers.IO) { Backup.summary(ctx, uri) }
             } catch (e: Exception) {
@@ -383,8 +383,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
                 Ico.Save, tr("Tự sao lưu mỗi ngày", "Daily auto backup"),
                 sub = if (lastAt > 0) tr("Bản mới nhất ", "Latest ") + backupFmt.format(Date(lastAt)) else null,
                 help = tr(
-                    "Lúc 0:00 mỗi ngày, nếu dữ liệu có thay đổi, app lưu một bản vào thư mục đã chọn.\nKhông giới hạn số bản; xóa bản cũ ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
-                    "When on, the app checks the data at midnight every day. It saves a copy to the chosen folder only if something changed.\nThere is no limit on copies; delete old ones in Settings › Backup and restore › Restore an auto backup. Backups do not contain the password."),
+                    "Mỗi ngày sau 0:00, nếu dữ liệu có thay đổi, app lưu một bản vào thư mục đã chọn.\nGiữ 30 bản mới nhất; xóa bớt ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
+                    "Every day after midnight, if something changed, the app saves a copy to the chosen folder.\nThe 30 newest copies are kept; delete some in Settings › Backup and restore › Restore an auto backup. Backups do not contain the password."),
                 guide = 7,
                 trailing = {
                     AppSwitch(auto, {
@@ -412,7 +412,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
         ImportDialog(s, onDismiss = { importAsk = null }) {
             importAsk = null
             gate.require(Act.BACKUP_RESTORE, tr("Nhập file sao lưu cần mật khẩu.", "Importing a backup needs the password.")) {
-                scope.launch {
+                scope.launch(UiMain) {
                     msg = try {
                         withContext(Dispatchers.IO) { Backup.restore(ctx, uri) }
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
@@ -455,7 +455,7 @@ fun RestoreScreen(onBack: () -> Unit) {
     var delAsk by remember { mutableStateOf<Backup.AutoItem?>(null) }
     var msg by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
-    LaunchedEffect(reload) { list = withContext(Dispatchers.IO) { Backup.autoList(ctx) } }
+    MainEffect(reload) { list = withContext(Dispatchers.IO) { Backup.autoList(ctx) } }
     // Mockup A4 (anh duyệt 16/12): đoạn chữ mờ đầu màn chuyển vào dấu ? trên thanh tiêu đề; mỗi bản có nút Xóa.
     PageScaffold(tr("Khôi phục bản tự sao lưu", "Restore an auto backup"), onBack, help = tr(
         "App chỉ lưu bản mới khi dữ liệu có thay đổi (kiểm tra lúc 0:00).\nTrước khi khôi phục, nhập file hay cài từ cloud, app tự giữ một bản dữ liệu đang có (giữ 3 bản mới nhất).\nChọn một bản để khôi phục hoặc xóa.",
@@ -471,7 +471,7 @@ fun RestoreScreen(onBack: () -> Unit) {
                         else -> ""
                     }), trailing = {
                     SmallPill(tr("Khôi phục", "Restore"), {
-                        scope.launch {
+                        scope.launch(UiMain) {
                             try { ask = item to withContext(Dispatchers.IO) { Backup.summary(ctx, item.uri) } }
                             catch (e: Exception) { msg = tr("Bản này đã hỏng, không đọc được.", "This copy is damaged.") }
                         }
@@ -486,7 +486,7 @@ fun RestoreScreen(onBack: () -> Unit) {
         AppDialog(tr("Xóa bản sao lưu?", "Delete this backup?"), { delAsk = null }, confirm = tr("Xóa", "Delete"), danger = true, onConfirm = {
             delAsk = null
             gate.require(Act.BACKUP_RESTORE, tr("Xóa bản sao lưu cần mật khẩu.", "Deleting a backup needs the password.")) {
-                scope.launch {
+                scope.launch(UiMain) {
                     val ok = withContext(Dispatchers.IO) { Backup.deleteAuto(ctx, item) }
                     msg = if (ok) tr("Đã xóa bản %s.", "Deleted the copy of %s.").format(backupFmt.format(Date(item.at)))
                     else tr("Không xóa được bản này.", "Could not delete this copy.")
@@ -503,7 +503,7 @@ fun RestoreScreen(onBack: () -> Unit) {
         ImportDialog(s, onDismiss = { ask = null }) {
             ask = null
             gate.require(Act.BACKUP_RESTORE, tr("Khôi phục bản sao lưu cần mật khẩu.", "Restoring needs the password.")) {
-                scope.launch {
+                scope.launch(UiMain) {
                     msg = try {
                         withContext(Dispatchers.IO) { Backup.restore(ctx, item.uri) }
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
@@ -524,7 +524,7 @@ fun PinScreen(onBack: () -> Unit) {
     val on = remember(resume) { pinningOn(ctx) }
     PageScaffold(tr("Giữ app trên màn hình", "Keep the app on screen"), onBack) {
         // Bước 10: đang dùng làm màn hình chính thì Ghim màn hình tắt (Hướng dẫn quản trị mục 1).
-        LaunchedEffect(resume) { HomeMode.refresh(ctx) }
+        MainEffect(resume) { HomeMode.refresh(ctx) }
         if (HomeMode.on.value) InfoCard(tr("Đang dùng làm màn hình chính nên Ghim màn hình tắt.", "Used as the home screen, so screen pinning is off."), icon = Ico.Home)
         Muted(tr("Dùng khi đặt điện thoại cố định ở thiền đường hoặc văn phòng: ghim app để không ai mở app khác hay vô tình tắt chuông. Chuông vẫn kêu bình thường.",
             "For a phone left in the hall: pin the app so nobody opens other apps or turns the bells off by accident. Bells ring as usual."))

@@ -42,7 +42,7 @@ class HomeModeTest {
 
     /** Lời trong app là phần trên dấu --- của bản anh đã duyệt, không có phần ghi chú cho AI lập trình. */
     @Test fun adminAssetIsTheApprovedTextAboveTheLine() {
-        val approved = File("../ban-giao/huong-dan/huong-dan-quan-tri-v1.3.md").readText()
+        val approved = File("../ban-giao/huong-dan/huong-dan-quan-tri-v1.3.1.md").readText()
         val inApp = File("src/main/assets/huong-dan-quan-tri.md").readText()
         assertEquals(approved.split("\n---\n")[0].trimEnd() + "\n", inApp)
         assertFalse(inApp.contains("GHI CHÚ CHO AI"))
@@ -91,8 +91,9 @@ class HomeModeTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}, onGuide = { opened = it }) } }
         rule.onNodeWithText("Hướng dẫn quản trị").performClick()
         assertEquals(0, opened)
-        // Nút ? thứ 5 là của khối Màn hình chính
-        rule.onAllNodesWithContentDescription("Giải thích")[4].performScrollTo().performClick()
+        // Nút ? thứ 4 là của khối Màn hình chính (bản 1.3.1, mục 1: bỏ công tắc Nhớ mật khẩu 10 phút cùng nút ? của nó,
+        // trước đây là nút thứ 5).
+        rule.onAllNodesWithContentDescription("Giải thích")[3].performScrollTo().performClick()
         rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
         assertEquals(1, opened)
     }
@@ -137,9 +138,10 @@ class HomeModeTest {
     @Test fun unsavedEditAsksBeforeGoingHome() {
         var wentHome = false
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(programId = 1), {}, {}) } }
-        rule.waitForIdle()
+        // Màn sửa chuông hiện ô nhập sau khi đọc xong dữ liệu (luồng phụ rồi về luồng chính): chờ có ô rồi mới gõ.
+        rule.waitMain { rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodes(hasSetTextAction()).onLast().performTextInput("Thử")
-        rule.waitUntil(5_000) { HomeMode.guard.value != null }
+        rule.waitMain { HomeMode.guard.value != null }
         rule.runOnIdle { HomeMode.guard.value!!.invoke { wentHome = true } }
         rule.onNodeWithText("trước khi về màn hình \"Hôm nay\"?", substring = true).assertExists()
         rule.onNodeWithText("Ở lại").performClick()

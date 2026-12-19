@@ -11,8 +11,8 @@ import vn.chuongthien.app.tr
  * Muốn đưa vào lịch gốc thì chọn "Cập nhật ngày này vào lịch gốc": chép nguyên cả ngày, thay ngày đó của lịch gốc.
  */
 object TodayEdit {
-    /** Những gì làm nên một chuông (không tính id, chương trình, ngày). */
-    private fun key(b: Bell) = listOf(b.hour, b.minute, b.name, b.ringtoneId, b.enabled, b.parts)
+    /** Những gì làm nên một chuông (không tính id, chương trình, ngày, vị trí phát "Đổi theo ngày"). */
+    private fun key(b: Bell) = listOf(b.hour, b.minute, b.name, b.ringtoneId, b.enabled, PlayPos.strip(b.parts))
 
     fun same(a: List<Bell>, b: List<Bell>): Boolean =
         a.map { key(it).toString() }.sorted() == b.map { key(it).toString() }.sorted()
@@ -26,10 +26,12 @@ object TodayEdit {
         return db.withTransaction {
             val existing = db.programs().overrideOf(src.id, date)
             val (id, map) = existing?.let { it.id to emptyMap() } ?: Courses.copyProgram(db, src, runOf = src.id, forDay = date)
+            // Mục 7: chuông trong bản riêng trỏ về chuông gốc ([PlayPos.key]); giữ vị trí phát lúc mở màn sửa ([b.parts]).
             val o = old?.let { b ->
-                map[b.id]?.let { b.copy(id = it, programId = id) } ?: db.bells().day(id, b.day).firstOrNull { key(it) == key(b) }
+                map[b.id]?.let { b.copy(id = it, programId = id, originId = PlayPos.key(b)) }
+                    ?: db.bells().day(id, b.day).firstOrNull { key(it) == key(b) }?.copy(parts = b.parts)
             }
-            val n = new?.copy(id = o?.id ?: 0, programId = id)
+            val n = new?.copy(id = o?.id ?: 0, programId = id, originId = o?.originId)
             // Chuông cũ không còn trong bản riêng (vừa bị xóa ở chỗ khác): sửa thành thêm mới, xóa thì thôi.
             (if (old != null && o == null) null else o) to n
         }
@@ -65,7 +67,8 @@ object TodayEdit {
         db.withTransaction {
             val mine = db.bells().day(p.id, day.day)
             db.bells().deleteDay(src.id, day.day)
-            db.bells().insertAll(mine.map { it.copy(id = 0, programId = src.id) })
+            // Mục 7: chuông mới của lịch gốc đi tiếp vị trí phát của chuông hôm nay (không quay về bài 1).
+            mine.forEach { b -> PlayPos.copy(db, b, db.bells().insert(b.copy(id = 0, programId = src.id, originId = null))) }
             // Chế độ mặc định: hôm nay giờ đã giống lịch gốc, bỏ bản riêng.
             if (p.forDay != null) Courses.dropProgram(db, p.id)
         }
@@ -81,8 +84,14 @@ object TodayEdit {
         db.withTransaction {
             if (p.forDay != null) Courses.dropProgram(db, p.id)
             else {
+                // Khóa đang chạy: chuông chép lại từ lịch gốc giữ vị trí phát của chuông cũ cùng giờ, cùng tên (nếu có).
+                val before = db.bells().day(p.id, day.day)
                 db.bells().deleteDay(p.id, day.day)
-                db.bells().insertAll(db.bells().day(src.id, day.day).map { it.copy(id = 0, programId = p.id) })
+                db.bells().day(src.id, day.day).forEach { b ->
+                    val n = db.bells().insert(b.copy(id = 0, programId = p.id, originId = null))
+                    val same = before.filter { it.hour == b.hour && it.minute == b.minute && it.name == b.name }
+                    if (same.size == 1) PlayPos.copy(db, same[0], n) else PlayPos.copy(db, b, n, restart = true)
+                }
             }
         }
         log(ctx, { src.dayName(day.day) + " · " + src.label }) { tr("Đã khôi phục ngày này theo lịch gốc", "Restored this day from the original program") }

@@ -113,8 +113,13 @@ data class Bell(
     @ColumnInfo(defaultValue = "1") val programId: Long = Seed.DEFAULT_ID,
     /** Ngày trong chương trình, tính từ 0 */
     @ColumnInfo(defaultValue = "0") val day: Int = 0,
-    /** Cài đặt mở rộng (JSON, xem Ext); null là phát một nhạc chuông lúc giờ chuông. */
+    /** Cài đặt mở rộng (JSON, xem Ext); null là phát một nhạc chuông lúc giờ chuông. Vị trí phát "Đổi theo ngày" nằm ở [PlayPos]. */
     val parts: String? = null,
+    /**
+     * Bản 1.3.1 (mục 7): chuông của bản riêng Hôm nay trỏ về chuông gốc để dùng chung vị trí phát ([PlayPos.key]).
+     * Chuông khác để trống.
+     */
+    val originId: Long? = null,
 )
 
 /** Một lần khai giảng: khóa thiền [programId] bắt đầu (Ngày 0) vào ngày [startDay]. */
@@ -306,13 +311,14 @@ interface HistoryDao {
     suspend fun deleteCourseLogsAfter(after: Long)
 }
 
-@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class], version = 7, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class, PlayPosRow::class], version = 8, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun programs(): ProgramDao
     abstract fun runs(): CourseRunDao
     abstract fun ringtones(): RingtoneDao
     abstract fun bells(): BellDao
     abstract fun history(): HistoryDao
+    abstract fun playPos(): PlayPosDao
 
     companion object {
         /** Bốn nhạc chuông có sẵn (file tạm cho tới khi có file thật). */
@@ -403,7 +409,23 @@ abstract class AppDb : RoomDatabase() {
             }
         }
 
-        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6, MIGRATION_6_7)
+        const val CREATE_PLAY_POS =
+            "CREATE TABLE IF NOT EXISTS `play_pos` (`bellId` INTEGER NOT NULL, `part` INTEGER NOT NULL, `idx` INTEGER NOT NULL, " +
+                "`played` INTEGER NOT NULL, PRIMARY KEY(`bellId`, `part`))"
+
+        /**
+         * Bản 1.3.1 (mục 7): bảng vị trí phát "Đổi theo ngày" và cột chuông gốc. Vị trí đang có trong JSON chuyển sang bảng,
+         * bản riêng Hôm nay nối với chuông gốc ([PlayPos.convert]). Không xóa chuông hay chương trình nào.
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(CREATE_PLAY_POS)
+                db.execSQL("ALTER TABLE `bell` ADD COLUMN `originId` INTEGER")
+                PlayPos.convert(db)
+            }
+        }
+
+        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
 
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, "chuong.db")

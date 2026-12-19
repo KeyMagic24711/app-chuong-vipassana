@@ -58,14 +58,13 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     var typed by remember { mutableStateOf<String?>(null) }
     var msg by remember { mutableStateOf<String?>(null) }
     var ask by remember { mutableStateOf(prefs.askPassword) }
-    var rememberPw by remember { mutableStateOf(prefs.rememberPw) }
     var actsOpen by rememberSaveable { mutableStateOf(false) }
     var locked by remember { mutableStateOf(prefs.locked) }
     var showGuide by remember { mutableStateOf(prefs.showGuide) }
     var backups by remember { mutableStateOf<String?>(null) }
     var askPush by remember { mutableStateOf<Cloud.Summary?>(null) }
-    LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
-    LaunchedEffect(Unit) {
+    MainEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
+    MainEffect(Unit) {
         backups = withContext(Dispatchers.IO) {
             // Gồm cả bản app tự giữ trước khi cài từ cloud (rà soát 17/12/2026, mục 2), có khi chưa chọn thư mục.
             val list = Backup.autoList(ctx)
@@ -103,7 +102,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
             if (changed && field.length < 4) Text(tr("Mật khẩu cần ít nhất 4 ký tự", "At least 4 characters"), color = pal.danger, fontSize = 13.sp)
             msg?.let { Text(it, color = pal.ok, fontSize = 14.sp) }
             if (changed && field.length >= 4) PrimaryButton(tr("Lưu", "Save"), {
-                scope.launch {
+                scope.launch(UiMain) {
                     withContext(Dispatchers.Default) { Admin.set(ctx, field) }
                     current = field; typed = null
                     msg = tr("Đã lưu mật khẩu mới.", "New password saved.")
@@ -115,13 +114,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
                     "When on, the actions in the list below need the password."),
                 checked = ask, guide = 2, onChange = { ask = it; prefs.askPassword = it },
             )
-            SwitchLine(
-                tr("Nhớ mật khẩu 10 phút", "Remember password for 10 minutes"),
-                sub = tr("Tắt: hỏi mật khẩu mỗi lần", "Off: the password is asked every time"),
-                help = rememberHelp(),
-                checked = rememberPw, enabled = ask, guide = 2,
-                onChange = { rememberPw = it; prefs.rememberPw = it; if (!it) Admin.lock() },
-            )
+            // Bản 1.3.1 (mục 1, mockup M3): bỏ công tắc "Nhớ mật khẩu 10 phút"; mật khẩu mở khóa theo chương trình, theo màn Hôm nay.
             // Mockup E1, E1a (anh duyệt 16/12): Bật Mật khẩu tắt thì hai mục này xám, không bấm được (nút ? vẫn xem được).
             ActsHeader(actsOpen && ask, locked.size, { actsOpen = !actsOpen }, enabled = ask, guide = 2, help = tr(
                 "Bỏ chọn thao tác nào thì thao tác đó không cần mật khẩu.",
@@ -170,7 +163,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
             SettingRow(Ico.Upload, tr("Tải bản sao lưu lên cloud", "Upload a backup to the cloud"),
                 sub = if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) + prefs.cloudLastDevice.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
                 else tr("Máy này chưa tải lên bản nào", "Not uploaded from this phone yet"),
-                onClick = { if (ps !is Cloud.PushState.Running) scope.launch { askPush = withContext(Dispatchers.IO) { Cloud.summary(ctx) } } })
+                onClick = { if (ps !is Cloud.PushState.Running) scope.launch(UiMain) { askPush = withContext(Dispatchers.IO) { Cloud.summary(ctx) } } })
             when (val st = ps) {
                 is Cloud.PushState.Running -> SoftCard {
                     Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -323,11 +316,6 @@ private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: St
     }
 }
 
-/** Lời nút ? của Nhớ mật khẩu 10 phút (mockup M1b, anh duyệt 15/12/2026). */
-internal fun rememberHelp() = tr(
-    "Bật: nhập đúng mật khẩu một lần thì 10 phút sau đó không hỏi lại.\n- Tắt (mặc định): hỏi mật khẩu mỗi lần.\n- Chỉ dùng khi Yêu cầu mật khẩu đang bật.",
-    "On: after the password is entered correctly once, actions that need it go ahead for the next 10 minutes without asking again.\n- Off (default): the password is asked every time such an action is done.\n- Works only while Require password is on.")
-
 /**
  * Khối Màn hình chính và Ghim (mockup M1; lời trong Hướng dẫn quản trị mục 1). Không hỏi mật khẩu:
  * vào được Quản trị là thôi dùng được.
@@ -336,7 +324,7 @@ internal fun rememberHelp() = tr(
 private fun HomeBlock() {
     val ctx = LocalContext.current
     val resume = rememberResumeTick()
-    LaunchedEffect(resume) { HomeMode.refresh(ctx) }
+    MainEffect(resume) { HomeMode.refresh(ctx) }
     val on = HomeMode.on.value
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { HomeMode.refresh(ctx) }
     // Mockup E1 (anh duyệt 16/12): tiêu đề chỉ còn "Màn hình chính" vì khối không có gì về ghim.

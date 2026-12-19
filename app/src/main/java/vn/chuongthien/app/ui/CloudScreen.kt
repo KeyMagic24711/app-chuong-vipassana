@@ -40,7 +40,7 @@ fun CloudScreen(onBack: () -> Unit) {
     var list by remember { mutableStateOf<List<Cloud.Version>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
-    LaunchedEffect(reload) {
+    MainEffect(reload) {
         error = null
         list = try {
             Cloud.list()
@@ -92,7 +92,7 @@ fun CloudScreen(onBack: () -> Unit) {
             ask = null
             busy = true
             msg = null
-            scope.launch {
+            scope.launch(UiMain) {
                 try {
                     val r = withContext(NonCancellable) {
                         val res = Cloud.install(ctx, v)

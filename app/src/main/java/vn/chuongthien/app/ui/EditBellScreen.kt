@@ -61,6 +61,8 @@ import vn.chuongthien.app.data.Ringtone
 import vn.chuongthien.app.data.Library
 import vn.chuongthien.app.data.Timeline
 import vn.chuongthien.app.data.Overlap
+import vn.chuongthien.app.data.PlayPos
+import vn.chuongthien.app.data.PlayPosRow
 import java.time.LocalDate
 
 /**
@@ -121,13 +123,13 @@ fun TimeField(
 ) {
     val focus = LocalFocusManager.current
     val requester = remember { androidx.compose.ui.focus.FocusRequester() }
-    if (autoFocus) LaunchedEffect(focusKey) { runCatching { requester.requestFocus() } }
+    if (autoFocus) MainEffect(focusKey) { runCatching { requester.requestFocus() } }
     val own = remember { mutableStateOf(TextFieldValue(TimeInput.of(hour, minute))) }
     var value by (text ?: own)
     var focused by remember { mutableStateOf(false) }
     var selectAll by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(hour, minute) { if (!focused) value = TextFieldValue(TimeInput.of(hour, minute)) }
+    MainEffect(hour, minute) { if (!focused) value = TextFieldValue(TimeInput.of(hour, minute)) }
 
     fun commit() {
         val typed = value.text
@@ -198,7 +200,7 @@ fun TimeField(
             else tr("Nhập giờ dạng 0530 hoặc 530 (05:30), giờ 00–23, phút 00–59.", "Enter the time like 0530 or 530 (05:30): hours 00–23, minutes 00–59.")
         ) else error
         val out = msg?.let { TimeMsg(it, true) } ?: if (focused) TimeMsg(hint ?: tr("Nhập giờ rồi bấm Xong", "Enter the time, then tap Done"), false) else null
-        if (message != null) LaunchedEffect(out) { message.value = out }
+        if (message != null) MainEffect(out) { message.value = out }
         else if (out != null) {
             if (out.error) Text(out.text, Modifier.padding(top = 4.dp), color = pal.danger, fontSize = 13.sp, textAlign = TextAlign.Center)
             else Muted(out.text, size = 12)
@@ -239,10 +241,11 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var day by remember(target) { mutableIntStateOf(target.day) }
     var ext by remember(target) { mutableStateOf<Ext?>(null) }
 
-    LaunchedEffect(target) {
+    MainEffect(target) {
+        // Mục 7: vị trí phát "Đổi theo ngày" đọc từ bảng riêng; bản sao chuông bắt đầu từ bài 1.
         val src = when {
-            target.bellId > 0 -> db.bells().get(target.bellId)
-            target.copyOf > 0 -> db.bells().get(target.copyOf)
+            target.bellId > 0 -> db.bells().get(target.bellId)?.let { PlayPos.withPos(db, it) }
+            target.copyOf > 0 -> db.bells().get(target.copyOf)?.let { it.copy(parts = PlayPos.strip(it.parts), originId = null) }
             else -> null
         }
         if (src != null) {
@@ -271,7 +274,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var showMenu by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
     var extOpen by remember(target) { mutableStateOf(false) }
-    LaunchedEffect(loaded) { if (loaded && ext != null) extOpen = true }
+    MainEffect(loaded) { if (loaded && ext != null) extOpen = true }
 
     DisposableEffect(Unit) {
         onDispose { if (RingService.state.value?.preview == true) RingService.stop(ctx) }
@@ -279,7 +282,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var planText by remember { mutableStateOf("") }
     var groupSit by remember { mutableStateOf(false) }
     var quickNote by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(programId, day) {
+    MainEffect(programId, day) {
         val p = db.programs().get(programId)
         groupSit = p?.showSeek == true
         planText = p?.let { if (it.dayCount > 1) it.dayName(day) + " · " + it.label else it.label }.orEmpty()
@@ -302,21 +305,28 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val durOf: (Long) -> Long = { id -> ringtones.firstOrNull { it.id == id }?.durationMs ?: 0L }
     val today = (date ?: LocalDate.now()).toEpochDay()
     val draft = Bell(
-        id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim().ifEmpty { tr("Chuông %02d:%02d", "Bell %02d:%02d").format(hour, minute) }, ringtoneId = ringtoneId,
-        enabled = enabled, programId = programId, day = day, parts = ext?.toJson(),
+        id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim().ifEmpty { tr("Chuông", "Bell") }, ringtoneId = ringtoneId,
+        enabled = enabled, programId = programId, day = day, parts = ext?.toJson(), originId = original?.originId,
     )
     val timeline = remember(draft, ringtones) { Timeline.of(draft, ext, durOf, today) }
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
     // Hai chuông cùng phút trong một ngày thì máy chỉ hẹn được một, nên không cho lưu trùng.
     val sameDay by remember(programId, day) { db.bells().observeDay(programId, day) }.collectAsState(emptyList(), UiMain)
+    var sameDayPos by remember { mutableStateOf<Map<Long, Map<Int, PlayPosRow>>>(emptyMap()) }
+    // Mục 9 (bản 1.3.1): chuông ngày trước, ngày sau để kiểm chồng giờ qua 0:00. Mở từ Hôm nay: theo ngày lịch; không thì theo chương trình.
+    var around by remember { mutableStateOf(Overlap.Around()) }
+    MainEffect(sameDay) {
+        sameDayPos = PlayPos.rows(db, sameDay)
+        around = if (date != null) Overlap.around(ctx, date) else db.programs().get(programId)?.let { Overlap.around(db, it, day) } ?: Overlap.Around()
+    }
     val clash = sameDay.firstOrNull { it.id != (original?.id ?: 0L) && it.hour == hour && it.minute == minute }
     val canSave = overlapAny == null && !emptyPart && clash == null
 
     // Rời màn khi còn thay đổi chưa lưu thì hỏi Lưu hay Hủy (mockup 45).
     val snapshot = listOf(hour, minute, name.trim(), ringtoneId, ext?.toJson()).toString()
     var initial by remember(target) { mutableStateOf<String?>(null) }
-    LaunchedEffect(loaded) { if (loaded) initial = snapshot }
+    MainEffect(loaded) { if (loaded) initial = snapshot }
     val dirty = initial != null && initial != snapshot
     // Bước 10 (mockup M11): app là màn hình chính, đang sửa dở mà bấm Home thì hỏi Ở lại / Không lưu / Lưu.
     // Rà soát thu5, A2 (mockup M8f): bấm Quay lại cũng hỏi đúng 3 nút đó; trước đây có nút "Hủy" mà thật ra là bỏ thay đổi.
@@ -335,12 +345,25 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     // Mục 7 bổ sung (mockup M6c): giờ phát thật đè lên chuông khác cùng ngày thì hỏi "Sửa giờ" / "Vẫn lưu"; không cấm lưu.
     var overlapAsk by remember { mutableStateOf<List<String>?>(null) }
     var overlapOk by remember { mutableStateOf(false) }
-    LaunchedEffect(pendingSave, hour, minute) {
+    // Mục 8 (bản 1.3.1, mockup M4): mở sửa từ Hôm nay trước 0:00, bấm Lưu sau 0:00 thì hỏi; Lưu là áp dụng cho hôm nay.
+    var newDayAsk by remember { mutableStateOf<LocalDate?>(null) }
+    var newDayOk by remember { mutableStateOf(false) }
+    MainEffect(pendingSave, hour, minute) {
         if (pendingSave) {
             pendingSave = false
             val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
             val toSave = draft.copy(ringtoneId = first ?: ringtoneId)
-            val lines = if (overlapOk) emptyList() else Overlap.forDraft(toSave, sameDay, durOf, today, conservative = date == null)
+            val nowDay = LocalDate.now()
+            if (date != null && nowDay != date) {
+                if (!newDayOk) { newDayAsk = nowDay; return@MainEffect }
+                newDayOk = false
+                val then = afterSave ?: onDone
+                afterSave = null
+                val (o, n) = TodayRetarget.of(ctx, original, toSave, nowDay) ?: return@MainEffect
+                saver.launch(o, n, nowDay, then)
+                return@MainEffect
+            }
+            val lines = if (overlapOk) emptyList() else Overlap.forDraft(toSave, sameDay.map { PlayPos.apply(it, sameDayPos) }, durOf, today, conservative = date == null, around = around)
             if (lines.isNotEmpty()) {
                 overlapAsk = lines
             } else {
@@ -422,7 +445,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(60) },
-                    placeholder = { Text(tr("Để trống: Chuông %02d:%02d", "Leave empty: Bell %02d:%02d").format(hour, minute), color = pal.ink3) },
+                    placeholder = { Text(tr("Để trống: Chuông", "Leave empty: Bell"), color = pal.ink3) },
                     singleLine = true, shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -483,6 +506,28 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         )
     }
 
+    newDayAsk?.let { nowDay ->
+        val opened = date ?: nowDay
+        val bellName = "%02d:%02d".format(original?.hour ?: hour, original?.minute ?: minute) + " " + (original?.name ?: draft.name)
+        AlertDialog(
+            onDismissRequest = { newDayAsk = null; afterSave = null }, containerColor = pal.surface, shape = RoundedCornerShape(24.dp),
+            title = { Text(tr("Đã sang ngày mới", "A new day has started"), color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
+            text = {
+                Muted(tr("Bạn mở sửa chuông %s của ngày %s. Giờ đã là ngày %s.\n\nLưu thì thay đổi áp dụng cho hôm nay (%s). Ngày %s đã qua nên không đổi.",
+                    "You opened the %s bell of %s. It is now %s.\n\nSaving applies the change to today (%s). %s has passed, so it stays as it was.")
+                    .format(bellName, Lang.shortDate(opened), Lang.shortDate(nowDay), Lang.shortDate(nowDay), Lang.shortDate(opened)))
+            },
+            confirmButton = {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { newDayAsk = null; afterSave = null }) { Text(tr("Ở lại", "Stay"), color = pal.accent) }
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = { newDayAsk = null; val go = afterSave ?: onDone; afterSave = null; go() }) { Text(tr("Không lưu", "Don't save"), color = pal.danger) }
+                    PrimaryButton(tr("Lưu", "Save"), { newDayAsk = null; newDayOk = true; pendingSave = true }, fill = false)
+                }
+            },
+        )
+    }
+
     overlapAsk?.let { lines ->
         OverlapDialog(lines, onDismiss = { overlapAsk = null; afterSave = null }, onSave = { overlapAsk = null; overlapOk = true; pendingSave = true })
     }
@@ -537,7 +582,7 @@ internal fun ToneMenu(expanded: Boolean, onDismiss: () -> Unit, ringtones: List<
     val scroll = rememberScrollState()
     val maxH = (LocalConfiguration.current.screenHeightDp / 2).dp
     var selY by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(expanded, selY) {
+    MainEffect(expanded, selY) {
         if (expanded) selY?.let { scroll.scrollTo((it - 96).coerceAtLeast(0)) }
     }
     DropdownMenu(
@@ -1014,5 +1059,30 @@ internal fun dayRange(first: String, last: String): String {
     return "$first – $last"
 }
 
-/** Tên chuông tự đặt khi để trống ô Tên: "Chuông 05:30" (hoặc "Bell 05:30" khi app chạy tiếng Anh). */
+/** Tên chuông tự đặt khi để trống ô Tên: "Chuông" (hoặc "Bell"); tên dạng cũ "Chuông 05:30" cũng tính (bản 1.3.1, mục 5). */
 fun isAutoBellName(name: String): Boolean = vn.chuongthien.app.data.BellOps.isAutoName(name)
+
+/**
+ * Mục 8 (bản 1.3.1): chuông mở sửa từ Hôm nay của ngày trước, bấm Lưu khi đã sang ngày [today]: thay đổi áp dụng cho hôm nay.
+ * Tìm chuông tương ứng trong lịch hôm nay: cùng chuông gốc (Chế độ mặc định, [PlayPos.key]) hoặc cùng giờ, cùng tên (khóa
+ * thiền, mỗi ngày một chuông riêng); thấy đúng một thì sửa chuông đó, không thấy thì thêm chuông mới vào ngày hôm nay.
+ * Trả về (cũ, mới) cho [BellSaver] với ngày [today]; null khi hôm nay không có chương trình nào chạy.
+ */
+object TodayRetarget {
+    suspend fun of(ctx: android.content.Context, original: Bell?, edited: Bell, today: LocalDate): Pair<Bell?, Bell>? {
+        val todays = vn.chuongthien.app.data.Plan.allBellsOn(ctx, today)
+        val clean = edited.copy(parts = PlayPos.strip(edited.parts))
+        if (original != null) {
+            val key = PlayPos.key(original)
+            val byKey = todays.filter { PlayPos.key(it.first) == key }
+            val m = byKey.ifEmpty { todays.filter { it.first.hour == original.hour && it.first.minute == original.minute && it.first.name == original.name } }
+            if (m.size == 1) {
+                val o = m[0].first.let { it.copy(parts = PlayPos.strip(it.parts)) }
+                return o to clean.copy(id = o.id, programId = o.programId, day = o.day, originId = o.originId)
+            }
+        }
+        val main = vn.chuongthien.app.data.Plan.of(ctx, today).main
+        if (main.program.id <= 0) return null
+        return null to clean.copy(id = 0, programId = main.program.id, day = main.day, originId = null)
+    }
+}

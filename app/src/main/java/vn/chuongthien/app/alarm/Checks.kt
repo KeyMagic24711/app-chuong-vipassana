@@ -197,6 +197,9 @@ object Checks {
         !exactOk(ctx) || !batteryOk(ctx) || !notificationsOk(ctx) || !fullScreenOk(ctx) ||
             items(ctx).any { it.kind == Kind.AUTOSTART && !it.ok }
 
+    /** Mã PendingIntent của thông báo cảnh báo hằng ngày; nút "Bật lại chuông" dùng [Scheduler.REQ_RESUME]. */
+    const val REQ_WARN = 104
+
     /** Kiểm tra mỗi ngày: có việc hỏng thì báo một lần trong ngày. */
     fun dailyCheck(ctx: Context) {
         val bad = banners(ctx)
@@ -205,8 +208,9 @@ object Checks {
         val today = LocalDate.now().toEpochDay()
         if (p.lastWarnDay == today) return
         p.lastWarnDay = today
+        // Mã riêng (104): trước đây dùng chung 103 với nút "Bật lại chuông" nên cái tạo sau đè nội dung cái trước (mục 18).
         val open = PendingIntent.getActivity(
-            ctx, 103, Intent(ctx, MainActivity::class.java),
+            ctx, REQ_WARN, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val n = NotificationCompat.Builder(ctx, App.CH_WARN)

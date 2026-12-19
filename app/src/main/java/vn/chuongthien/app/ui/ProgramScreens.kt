@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.room.withTransaction
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Act
@@ -35,7 +37,29 @@ import vn.chuongthien.app.Lang
 
 /** Các thao tác trên chương trình; mỗi thao tác xong đều hẹn lại chuông. */
 object ProgramOps {
+    /**
+     * Bản 1.3.1 (Lần 3c): thêm, xóa, đổi tên ngày, chọn ngày bắt đầu chạy lần lượt. Bấm "Thêm ngày" hai lần thật nhanh
+     * thì hai lần cùng đọc số ngày cũ trước khi lần kia ghi xong, nên chỉ thêm được một ngày (Kiểm thử run 50478142810,
+     * `CourseFlowTest`). Khóa này bắt lần sau chờ lần trước ghi xong rồi mới đọc lại chương trình.
+     */
+    private val dayLock = Mutex()
     private suspend fun done(ctx: Context) = Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+
+    /**
+     * Mục 6 (bản 1.3.1, điểm 4): lần sửa vừa rồi làm hai khóa trùng nhau nên không lưu; màn chương trình hiện câu này.
+     * Lần 8c: dùng StateFlow, không dùng trạng thái Compose (`mutableStateOf`): ghi trạng thái Compose từ ngoài màn hình
+     * (việc chạy nền, test không có màn hình) làm các test giao diện chạy sau trong cùng JVM chờ Compose rảnh mãi (Lần 8, 8b).
+     */
+    val clashMsg = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    /** Chạy [block]; làm hai khóa trùng nhau thì hoàn lại, ghi [clashMsg] và trả về false. */
+    private suspend fun checked(ctx: Context, block: suspend () -> Unit): Boolean = try {
+        Courses.checked(ctx) { block() }
+        true
+    } catch (e: Courses.ClashException) {
+        clashMsg.value = Courses.changeMessage(e.clash)
+        false
+    }
 
     /** Chương trình [p] có đang là Chế độ mặc định chạy vòng không. */
     private fun isRunningDefault(ctx: Context, p: Program) = !p.isCourse && Prefs(ctx).defaultProgramId == p.id
@@ -90,26 +114,29 @@ object ProgramOps {
      * Chế độ mặc định đang chạy vòng: hôm nay vẫn chạy đúng ngày đang chạy.
      * Đọc lại chương trình từ CSDL để bấm "Thêm ngày" liên tiếp không bị mất ngày (bản trên màn có thể chưa kịp cập nhật).
      */
-    suspend fun insertDay(ctx: Context, old: Program, at: Int) {
+    suspend fun insertDay(ctx: Context, old: Program, at: Int): Unit = dayLock.withLock {
         val db = AppDb.get(ctx)
-        val p = db.programs().get(old.id) ?: return
+        val p = db.programs().get(old.id) ?: return@withLock
         val pos = at.coerceIn(0, p.dayCount)
         val cur = if (isRunningDefault(ctx, p)) todayIndex(ctx) else -1
-        db.withTransaction {
+        val ok = checked(ctx) {
             db.bells().shiftFrom(p.id, pos)
             val l = p.labels().toMutableList()
             l.add(pos, "")
             val start = if (p.isCourse && pos <= p.startIndex) p.startIndex + 1 else p.startIndex
             db.programs().update(p.copy(dayCount = p.dayCount + 1, startIndex = start, startPinned = true).withLabels(l))
         }
+        if (!ok) return@withLock
         if (cur >= 0) Plan.changeDefaultDay(ctx, p.dayCount + 1, if (pos <= cur) cur + 1 else cur)
         done(ctx)
     }
 
     /** Chọn ngày [index] làm ngày bắt đầu khóa (ngày khai giảng khi xếp lịch). */
-    suspend fun setStart(ctx: Context, p: Program, index: Int) {
-        if (index !in 0 until p.dayCount) return
-        AppDb.get(ctx).programs().update(p.copy(startIndex = index, startPinned = true))
+    suspend fun setStart(ctx: Context, old: Program, index: Int): Unit = dayLock.withLock {
+        val db = AppDb.get(ctx)
+        val p = db.programs().get(old.id) ?: return@withLock
+        if (index !in 0 until p.dayCount) return@withLock
+        if (!checked(ctx) { db.programs().update(p.copy(startIndex = index, startPinned = true)) }) return@withLock
         done(ctx)
     }
 
@@ -119,25 +146,33 @@ object ProgramOps {
         done(ctx)
     }
 
-    suspend fun renameDay(ctx: Context, p: Program, day: Int, label: String) {
+    suspend fun renameDay(ctx: Context, old: Program, day: Int, label: String): Unit = dayLock.withLock {
+        val db = AppDb.get(ctx)
+        val p = db.programs().get(old.id) ?: return@withLock
         val l = p.labels().toMutableList()
-        if (day !in l.indices) return
+        if (day !in l.indices) return@withLock
         l[day] = label.trim()
-        AppDb.get(ctx).programs().update(p.withLabels(l))
+        db.programs().update(p.withLabels(l))
     }
 
-    suspend fun deleteDay(ctx: Context, p: Program, day: Int) {
-        if (p.dayCount <= 1) return
+    /**
+     * Xóa ngày [day]. Mục 25: đọc lại chương trình từ CSDL như [insertDay]; bản trên màn có thể chưa kịp cập nhật sau lần
+     * thêm, xóa ngày trước đó, dùng nó thì nhãn ngày, số ngày và ngày bắt đầu khóa bị ghi sai.
+     */
+    suspend fun deleteDay(ctx: Context, old: Program, day: Int): Unit = dayLock.withLock {
         val db = AppDb.get(ctx)
+        val p = db.programs().get(old.id) ?: return@withLock
+        if (p.dayCount <= 1 || day !in 0 until p.dayCount) return@withLock
         val cur = if (isRunningDefault(ctx, p)) todayIndex(ctx) else -1
         val count = p.dayCount - 1
-        db.withTransaction {
+        val ok = checked(ctx) {
             db.bells().deleteDay(p.id, day)
             db.bells().shiftAfter(p.id, day)
             val l = p.labels().toMutableList().also { if (day in it.indices) it.removeAt(day) }
             val start = (if (day < p.startIndex) p.startIndex - 1 else p.startIndex).coerceIn(0, count - 1)
             db.programs().update(p.copy(dayCount = count, startIndex = start).withLabels(l))
         }
+        if (!ok) return@withLock
         if (cur >= 0) Plan.changeDefaultDay(ctx, count, (if (day < cur) cur - 1 else cur).coerceIn(0, count - 1))
         done(ctx)
     }
@@ -145,13 +180,14 @@ object ProgramOps {
     /** Chuông cũ của các ngày đích được thay bằng chuông của ngày [from]. */
     suspend fun copyDay(ctx: Context, p: Program, from: Int, targets: Collection<Int>) {
         val db = AppDb.get(ctx)
-        db.withTransaction {
+        val ok = checked(ctx) {
             val src = db.bells().day(p.id, from)
             targets.filter { it != from }.forEach { t ->
                 db.bells().deleteDay(p.id, t)
                 db.bells().insertAll(src.map { it.copy(id = 0, day = t) })
             }
         }
+        if (!ok) return
         done(ctx)
     }
 }
@@ -193,10 +229,10 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
     val bells by db.bells().observeAll().collectAsState(emptyList(), UiMain)
     var defaultId by remember { mutableLongStateOf(Prefs(ctx).defaultProgramId) }
     val resume = rememberResumeTick()
-    LaunchedEffect(resume, programs) { defaultId = Plan.defaultProgram(ctx)?.id ?: 0L }
+    MainEffect(resume, programs) { defaultId = Plan.defaultProgram(ctx)?.id ?: 0L }
     var runningId by remember { mutableLongStateOf(0L) }
     val runs by db.runs().observeAll().collectAsState(emptyList(), UiMain)
-    LaunchedEffect(resume, programs, runs) { runningId = Courses.running(ctx)?.run?.programId ?: 0L }
+    MainEffect(resume, programs, runs) { runningId = Courses.running(ctx)?.run?.programId ?: 0L }
     /** Chương trình đang mở menu giữ lâu, kèm số lần mở (mỗi lần mở là một phiên mới). */
     var menu by remember { mutableStateOf<Pair<Long, Int>?>(null) }
     var opens by remember { mutableIntStateOf(0) }
@@ -282,7 +318,7 @@ private fun ProgramMenu(
     fun guarded(action: () -> Unit) = gate.requireProgram(p, reason, action)
     /** Chương trình đang có trong Lịch khóa thiền thì không cho xóa hay bỏ Khóa thiền. */
     fun unlessScheduled(action: () -> Unit) {
-        scope.launch {
+        scope.launch(UiMain) {
             val i = Courses.inSchedule(ctx, p.id)
             if (i != null) info = tr(
                 "Chương trình đang có trong Lịch khóa thiền (%s → %s) nên không xóa hay tắt Dùng cho khóa thiền được. Hãy xóa khóa đó khỏi lịch trước.",
@@ -298,7 +334,7 @@ private fun ProgramMenu(
             pick {
                 gate.require(Act.DEFAULT_MODE, defaultReason()) {
                     if (isDefault) askUnset = true
-                    else scope.launch {
+                    else scope.launch(UiMain) {
                         Plan.setDefault(ctx, p.id); onDefaultChanged(p.id)
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); onDismiss()
                     }
@@ -320,32 +356,32 @@ private fun ProgramMenu(
                     when {
                         on && isDefault -> info = tr("Chương trình này đang là Chế độ mặc định nên không dùng cho khóa thiền được. Bỏ Chế độ mặc định trước.",
                             "This program is the default mode, so it cannot be used for courses. Remove the default mode first.")
-                        !on -> unlessScheduled { guarded { scope.launch { ProgramOps.update(ctx, p.copy(isCourse = false)) } } }
-                        else -> guarded { scope.launch { ProgramOps.update(ctx, p.copy(isCourse = true)) } }
+                        !on -> unlessScheduled { guarded { scope.launch(UiMain) { ProgramOps.update(ctx, p.copy(isCourse = false)) } } }
+                        else -> guarded { scope.launch(UiMain) { ProgramOps.update(ctx, p.copy(isCourse = true)) } }
                     }
                 })
             })
         SettingRow(Ico.ListI, tr("Đánh số ngày tự động", "Number days automatically"),
             sub = tr("Tắt để tự đặt tên từng ngày. Bật lại thì tên đã đặt giữ làm nhãn.", "Off: name each day yourself. Turned back on, those names stay as labels."),
-            trailing = { AppSwitch(p.numbered, { on -> guarded { scope.launch { ProgramOps.update(ctx, p.copy(numbered = on)) } } }) })
+            trailing = { AppSwitch(p.numbered, { on -> guarded { scope.launch(UiMain) { ProgramOps.update(ctx, p.copy(numbered = on)) } } }) })
         SettingRow(Ico.Lock, tr("Bảo vệ bằng mật khẩu", "Password protect"),
-            trailing = { AppSwitch(p.protect, { on -> guarded { scope.launch { ProgramOps.update(ctx, p.copy(protect = on)) } } }) })
+            trailing = { AppSwitch(p.protect, { on -> guarded { scope.launch(UiMain) { ProgramOps.update(ctx, p.copy(protect = on)) } } }) })
         SettingRow(Ico.Play, tr("Hiện thanh thời gian khi phát", "Show time bar while ringing"),
-            trailing = { AppSwitch(p.showSeek, { on -> guarded { scope.launch { ProgramOps.update(ctx, p.copy(showSeek = on)) } } }) })
+            trailing = { AppSwitch(p.showSeek, { on -> guarded { scope.launch(UiMain) { ProgramOps.update(ctx, p.copy(showSeek = on)) } } }) })
     }
 
     info?.let { InfoDialog(it) { info = null; if (!open) onDismiss() } }
     GateDialog(gate)
     if (rename) {
         TextDialog(tr("Đổi tên chương trình", "Rename program"), tr("Tên chương trình", "Program name"), p.label, onDismiss = { rename = false; onDismiss() }) {
-            scope.launch { ProgramOps.rename(ctx, p, it) }; rename = false; onDismiss()
+            scope.launch(UiMain) { ProgramOps.rename(ctx, p, it) }; rename = false; onDismiss()
         }
     }
     if (dup) {
         var name by remember { mutableStateOf(p.label + tr(" (bản sao)", " (copy)")) }
         AppDialog(tr("Tạo bản sao chương trình", "Copy program"), { dup = false; onDismiss() }, confirm = tr("Tạo bản sao", "Make copy"), confirmEnabled = name.isNotBlank(), onConfirm = {
             dup = false
-            scope.launch { val id = ProgramOps.duplicate(ctx, p, name.trim()); onDismiss(); onDuplicated(id) }
+            scope.launch(UiMain) { val id = ProgramOps.duplicate(ctx, p, name.trim()); onDismiss(); onDuplicated(id) }
         }) {
             Muted(tr("Tạo bản sao của %s, gồm %d ngày và toàn bộ chuông.", "Copies %s with its %d days and all bells.").format(p.label, p.dayCount))
             OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(tr("Tên bản sao", "Copy name")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -354,18 +390,18 @@ private fun ProgramMenu(
     if (askUnset) {
         AppDialog(tr("Bỏ Chế độ mặc định?", "Remove default mode?"), { askUnset = false; onDismiss() }, confirm = tr("Bỏ mặc định", "Remove default"), danger = true, onConfirm = {
             askUnset = false
-            scope.launch { Plan.setDefault(ctx, 0); onDefaultChanged(0); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); onDismiss() }
+            scope.launch(UiMain) { Plan.setDefault(ctx, 0); onDefaultChanged(0); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); onDismiss() }
         }) {
             Muted(tr("%s sẽ không còn là Chế độ mặc định. Khi không có khóa thiền nào chạy, sẽ không có chuông nào kêu.",
                 "%s will no longer be the default mode. When no course is running, no bells will ring.").format(p.label))
         }
     }
     if (askDelete) {
-        LaunchedEffect(Unit) { delNote = "" }
+        MainEffect(Unit) { delNote = "" }
         AppDialog(tr("Xóa chương trình %s?", "Delete %s?").format(p.label), { askDelete = false; onDismiss() }, confirm = tr("Xóa chương trình", "Delete program"),
             dismiss = tr("Không xóa", "Keep"), danger = true, onConfirm = {
                 askDelete = false
-                scope.launch {
+                scope.launch(UiMain) {
                     val snap = Undo.snapProgram(ctx, p)
                     ProgramOps.delete(ctx, p)
                     if (isDefault) onDefaultChanged(0)
@@ -403,8 +439,11 @@ private fun DayBells(
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
     val undo = LocalUndo.current
     // Chuông đè giờ chuông khác trong ngày (mục 7 bổ sung, mockup M6a); bài đổi theo ngày lấy bài dài nhất.
-    val warns = remember(bells, tones) {
-        Overlap.marks(bells.orEmpty(), { id -> tones[id]?.durationMs ?: 0L }, 0L, conservative = true)
+    // Mục 9 (bản 1.3.1): so cả với ngày trước, ngày sau của chương trình (nhạc chạy qua 0:00).
+    var around by remember(p.id, day) { mutableStateOf(Overlap.Around()) }
+    MainEffect(p.id, p.dayCount, day, bells) { around = Overlap.around(db, p, day) }
+    val warns = remember(bells, tones, around) {
+        Overlap.marks(bells.orEmpty(), { id -> tones[id]?.durationMs ?: 0L }, 0L, conservative = true, around = around)
     }
 
     LazyColumn(
@@ -424,7 +463,7 @@ private fun DayBells(
             BellCard(
                 b = b, ringtoneName = soundLabel(b, tones), past = false,
                 onEdit = { onEdit(b.id) }, onDuplicate = { onDuplicate(b.id) }, onDelete = { deleteAsk = b },
-                onToggle = { on -> guarded { scope.launch { db.bells().update(b.copy(enabled = on)); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED) } } },
+                onToggle = { on -> guarded { scope.launch(UiMain) { db.bells().update(b.copy(enabled = on)); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED) } } },
                 warn = warns[b.id],
             )
         }
@@ -434,7 +473,7 @@ private fun DayBells(
         DeleteBellDialog(b, onDismiss = { deleteAsk = null }, where = p.label + if (p.dayCount > 1) " · " + p.fullDayName(day) else "") {
             deleteAsk = null
             // Như xóa chuông ở các màn khác: có Hoàn tác (rà soát thu5, đồng bộ với C4).
-            guarded { scope.launch { db.bells().delete(b); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); undo.bellDeleted(ctx, b) } }
+            guarded { scope.launch(UiMain) { db.bells().delete(b); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); undo.bellDeleted(ctx, b) } }
         }
     }
     GateDialog(gate)
@@ -452,6 +491,8 @@ fun ProgramScreen(
     onOpenProgram: (Long) -> Unit,
 ) {
     val ctx = LocalContext.current
+    // Mục 6 (bản 1.3.1): thêm, xóa ngày, đổi ngày bắt đầu làm hai khóa trùng nhau thì không lưu, báo ở đây.
+    ProgramOps.clashMsg.collectAsState(UiMain).value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
     val db = remember { AppDb.get(ctx) }
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     val bells by remember(programId) { db.bells().observeProgram(programId) }.collectAsState(emptyList(), UiMain)
@@ -468,7 +509,7 @@ fun ProgramScreen(
     var running by remember { mutableStateOf<Courses.Info?>(null) }
     var runCopy by remember { mutableStateOf<Program?>(null) }
     val runs by db.runs().observeAll().collectAsState(emptyList(), UiMain)
-    LaunchedEffect(p, defaultId, tick, runs) {
+    MainEffect(p, defaultId, tick, runs) {
         running = p?.takeIf { it.isCourse }?.let { Courses.runningOf(ctx, it.id) }
         runCopy = running?.let { db.programs().get(it.run.copyId) }
         todayIdx = when {
@@ -521,7 +562,7 @@ fun ProgramScreen(
             }
         }
         val addDay = {
-            val add = { scope.launch { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); tick++ }; Unit }
+            val add = { scope.launch(UiMain) { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); tick++ }; Unit }
             gate.requireProgram(p, programReason(p), add)
         }
         if (p.dayCount == 1 && !p.isCourse) {
@@ -592,7 +633,7 @@ fun ProgramScreen(
             confirm = tr("Áp dụng", "Apply"), confirmEnabled = !days.isEmpty(), onConfirm = {
                 askApply = false
                 gate.require(Act.TODAY_BELLS, tr("Sửa chuông của khóa đang chạy cần mật khẩu.", "Changing the bells of the running course needs the password.")) {
-                    scope.launch { Courses.applyToRunning(ctx, p.id); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED) }
+                    scope.launch(UiMain) { Courses.applyToRunning(ctx, p.id); Scheduler.reschedule(ctx, Scheduler.Mode.EDITED) }
                 }
             }) {
             Muted(
@@ -630,13 +671,15 @@ fun ProgramDayScreen(
     onEdit: (Long) -> Unit, onAdd: (programId: Long, day: Int) -> Unit, onDuplicate: (Long) -> Unit,
 ) {
     val ctx = LocalContext.current
+    // Mục 6 (bản 1.3.1): thêm, xóa ngày, đổi ngày bắt đầu làm hai khóa trùng nhau thì không lưu, báo ở đây.
+    ProgramOps.clashMsg.collectAsState(UiMain).value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
     val db = remember { AppDb.get(ctx) }
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     var menu by remember { mutableIntStateOf(0) }
     val p = program
     var running by remember { mutableStateOf<Courses.Info?>(null) }
     var runCopy by remember { mutableStateOf<Program?>(null) }
-    LaunchedEffect(p) {
+    MainEffect(p) {
         running = p?.takeIf { it.isCourse }?.let { Courses.runningOf(ctx, it.id) }
         runCopy = running?.let { db.programs().get(it.run.copyId) }
     }
@@ -653,7 +696,7 @@ fun ProgramDayScreen(
         floatingActionButton = { GoldFab("", { onAdd(programId, day) }, tr("Thêm chuông", "Add bell")) },
     ) { pad ->
         if (p == null) return@Scaffold
-        if (day >= p.dayCount) { LaunchedEffect(Unit) { onBack() }; return@Scaffold }
+        if (day >= p.dayCount) { MainEffect(Unit) { onBack() }; return@Scaffold }
         DayBells(p, day, header = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val label = if (p.numbered) p.shownLabel(day) else ""
@@ -679,7 +722,7 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
     var open by remember { mutableStateOf(true) }
     val reason = programReason(p)
     fun guarded(action: () -> Unit) = gate.requireProgram(p, reason, action)
-    fun act(op: suspend () -> Unit) { open = false; guarded { scope.launch { op(); onChanged(); onDismiss() } } }
+    fun act(op: suspend () -> Unit) { open = false; guarded { scope.launch(UiMain) { op(); onChanged(); onDismiss() } } }
     var rename by remember { mutableStateOf(false) }
     var copy by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
@@ -696,7 +739,7 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
             add(MenuItem(Ico.X, tr("Xóa nhãn", "Remove label")) { act { ProgramOps.renameDay(ctx, p, day, "") } })
         }
         if (isDefault && !isToday) add(MenuItem(Ico.Flag, tr("Đặt làm ngày hiện tại", "Set as current day")) {
-            open = false; gate.require(Act.DEFAULT_MODE, defaultReason()) { scope.launch { ProgramOps.runToday(ctx, p, day); onChanged(); onDismiss() } }
+            open = false; gate.require(Act.DEFAULT_MODE, defaultReason()) { scope.launch(UiMain) { ProgramOps.runToday(ctx, p, day); onChanged(); onDismiss() } }
         })
         add(MenuItem(Ico.Plus, tr("Chèn ngày trước", "Insert day before")) { act { ProgramOps.insertDay(ctx, p, day) } })
         add(MenuItem(Ico.Plus, tr("Chèn ngày sau", "Insert day after")) { act { ProgramOps.insertDay(ctx, p, day + 1) } })
@@ -716,7 +759,7 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
         }
         val hint = if (p.numbered) tr("Ví dụ: Vipassana", "e.g. Vipassana") else tr("Ví dụ: Sáng sớm", "e.g. Early morning")
         TextDialog(title, hint, label, allowEmpty = true, onDismiss = { rename = false; onDismiss() }) {
-            rename = false; scope.launch { ProgramOps.renameDay(ctx, p, day, it); onChanged(); onDismiss() }
+            rename = false; scope.launch(UiMain) { ProgramOps.renameDay(ctx, p, day, it); onChanged(); onDismiss() }
         }
     }
     if (copy) {
@@ -736,7 +779,7 @@ private fun DayMenu(p: Program, day: Int, isToday: Boolean, onDismiss: () -> Uni
         AppDialog(tr("Xóa %s?", "Delete %s?").format(name), { askDelete = false; onDismiss() }, confirm = tr("Xóa ngày", "Delete day"), danger = true,
             onConfirm = {
                 askDelete = false
-                scope.launch {
+                scope.launch(UiMain) {
                     // Rà soát thu5, C4: xóa ngày cũng có Hoàn tác như xóa chuông, chương trình.
                     val snap = Undo.snapProgram(ctx, p)
                     ProgramOps.deleteDay(ctx, p, day)
@@ -789,7 +832,7 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
         if (name.isBlank()) { nameError = true; return }
         if (busy) return
         busy = true
-        scope.launch { onCreated(ProgramOps.create(ctx, name.trim(), isCourse, numbered = numbered, protect = protect, showSeek = showSeek)) }
+        scope.launch(UiMain) { onCreated(ProgramOps.create(ctx, name.trim(), isCourse, numbered = numbered, protect = protect, showSeek = showSeek)) }
     }
 
     PageScaffold(tr("Tạo chương trình", "New program"), onBack, bg = pal.bg) {

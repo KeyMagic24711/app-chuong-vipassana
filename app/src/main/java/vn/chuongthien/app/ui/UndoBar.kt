@@ -47,7 +47,8 @@ class UndoState(private val ctx: Context, private val scope: CoroutineScope) {
             timer.cancel()
             if (current !== item) return@launch
             current = null
-            withContext(NonCancellable) {
+            // Khối này giữ đồng hồ giả của test cho delay ở trên; phần đọc ghi Room thì chạy tiếp ở luồng chính (xem MainEffect).
+            withContext(NonCancellable + UiMain) {
                 if (res == SnackbarResult.ActionPerformed) {
                     item.undo()
                     Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
@@ -61,7 +62,7 @@ class UndoState(private val ctx: Context, private val scope: CoroutineScope) {
         val c = current ?: return
         current = null
         host.currentSnackbarData?.dismiss()
-        scope.launch { withContext(NonCancellable) { c.commit() } }
+        scope.launch(UiMain) { withContext(NonCancellable) { c.commit() } }
     }
 
     /**

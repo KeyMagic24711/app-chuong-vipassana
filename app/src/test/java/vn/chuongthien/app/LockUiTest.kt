@@ -13,6 +13,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.Admin
+import vn.chuongthien.app.data.Session
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.BellOps
 import vn.chuongthien.app.data.Courses
@@ -56,9 +57,9 @@ class LockUiTest {
     @Test fun createProgramNeverAsksPassword() {
         Prefs(ctx).locked = Act.entries.toSet()
         Prefs(ctx).askPassword = true
-        Admin.lock()
+        Session.lock() // Bản 1.3.1: thay Admin.lock() (bỏ Nhớ mật khẩu 10 phút)
         val created = createProgram()
-        rule.waitUntil(5_000) { created() }
+        rule.waitMain(5_000) { created() }
         rule.onAllNodesWithText("mật khẩu quản trị", substring = true).assertCountEquals(0)
     }
 
@@ -66,7 +67,7 @@ class LockUiTest {
     private fun editProgram(protect: Boolean): () -> Boolean {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).askPassword = true
-        Admin.lock()
+        Session.lock() // Bản 1.3.1: thay Admin.lock() (bỏ Nhớ mật khẩu 10 phút)
         val p = Program(id = 99, name = "Thử bảo vệ", isCourse = false, dayCount = 1, protect = protect)
         var done = false
         rule.setContent {
@@ -100,7 +101,7 @@ class LockUiTest {
         Prefs(ctx).askPassword = false
         try {
             val created = createProgram()
-            rule.waitUntil(5_000) { created() }
+            rule.waitMain(5_000) { created() }
             rule.onAllNodesWithText("mật khẩu quản trị", substring = true).assertCountEquals(0)
             rule.onAllNodesWithText("XAC NHAN", substring = true).assertCountEquals(0)
         } finally {
@@ -181,7 +182,7 @@ class LockUiTest {
     @Test fun tenTapsOpenAdminWithoutPassword() {
         Prefs(ctx).askPassword = true
         Prefs(ctx).locked = Act.entries.toSet()
-        Admin.lock()
+        Session.lock() // Bản 1.3.1: thay Admin.lock() (bỏ Nhớ mật khẩu 10 phút)
         val opened = settings()
         tapVersion(10)
         assertEquals(Sub.Admin, opened())

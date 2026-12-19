@@ -19,7 +19,6 @@ import kotlinx.coroutines.sync.withLock
 import vn.chuongthien.app.App
 import vn.chuongthien.app.R
 import vn.chuongthien.app.data.AppDb
-import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
@@ -40,11 +39,41 @@ object Maint {
     const val SCREEN_RESUME = "RESUME"
     private val lock = Mutex()
 
+    /** Lúc hết tạm tắt chuông: chỉ cập nhật thông báo cố định và hẹn lại chuông (mục 18). */
+    const val ACTION_PAUSE_END = "vn.chuongthien.app.action.PAUSE_END"
+    /** Mã PendingIntent của báo thức hết tạm tắt (riêng, không trùng 110 của việc nền). */
+    const val REQ_PAUSE_END = 111
+
     private fun pending(ctx: Context): PendingIntent =
         PendingIntent.getBroadcast(
             ctx, 110, Intent(ctx, MaintReceiver::class.java).setAction(ACTION),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+
+    private fun pauseEndPending(ctx: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            ctx, REQ_PAUSE_END, Intent(ctx, MaintReceiver::class.java).setAction(ACTION_PAUSE_END),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    /**
+     * Đang tạm tắt: hẹn một lần chạy đúng lúc hết tạm tắt để thông báo cố định bỏ dòng "Đang tạm tắt chuông đến…" và nút
+     * "Bật lại chuông" (trước đây phải chờ tới chuông kế tiếp). Không còn tạm tắt thì hủy hẹn.
+     */
+    fun schedulePauseEnd(ctx: Context) {
+        val until = Prefs(ctx).pauseUntil
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        val pi = pauseEndPending(ctx)
+        if (until <= System.currentTimeMillis()) { am.cancel(pi); return }
+        // Chạy sau mốc 1 giây để lúc đó pauseUntil chắc chắn đã qua.
+        val at = until + 1000L
+        try {
+            if (Scheduler.canExact(ctx)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        } catch (e: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        }
+    }
 
     /** Hẹn lần chạy kế tiếp: 00:00:30 hoặc 20:00. */
     fun schedule(ctx: Context) {
@@ -64,17 +93,22 @@ object Maint {
         }
     }
 
+    /** Báo thức của [MaintReceiver]: hết tạm tắt thì chỉ hẹn lại chuông (cập nhật thông báo), còn lại chạy việc nền rồi hẹn lại. */
+    suspend fun onAlarm(ctx: Context, action: String?) {
+        if (action != ACTION_PAUSE_END) run(ctx)
+        Scheduler.reschedule(ctx, Scheduler.Mode.PLAIN)
+    }
+
     /** Chạy mọi việc tới hạn; gọi lúc mở app, sau khởi động máy và theo giờ hẹn. */
     suspend fun run(ctx: Context) = lock.withLock {
         Courses.ensureCopies(ctx)
         Courses.housekeeping(ctx)
         try { vn.chuongthien.app.data.BellOps.fixAutoNames(ctx) } catch (_: Exception) {}
+        try { vn.chuongthien.app.data.BellOps.cleanOrphanMusic(ctx) } catch (_: Exception) {}
         fillDurations(ctx)
-        val p = Prefs(ctx)
-        val today = LocalDate.now().toEpochDay()
-        if (p.autoBackup && p.lastBackupDay != today) {
-            if (Backup.auto(ctx) == null) p.lastBackupDay = today
-        }
+        try { vn.chuongthien.app.data.AppDb.get(ctx).playPos().deleteOrphans() } catch (_: Exception) {}
+        // Mục 23 (bản 1.3.1): tự sao lưu chạy bằng việc nền riêng (WorkManager), ở đây chỉ hẹn việc.
+        if (vn.chuongthien.app.data.AutoBackup.due(ctx)) vn.chuongthien.app.data.AutoBackup.schedule(ctx)
         if (LocalTime.now() >= LocalTime.of(20, 0)) {
             eveReminders(ctx)
             batteryReminder(ctx)
@@ -92,14 +126,33 @@ object Maint {
 
     fun durationOf(ctx: Context, uri: String): Long {
         val u = RingService.uriFor(ctx, uri) ?: return 0
+        return playableDuration(ctx, u)?.coerceAtLeast(0) ?: 0
+    }
+
+    /**
+     * Thời lượng (mili giây) của file nhạc [u]: đọc từ thông tin file; không có thì mở thử bằng MediaPlayer như lúc phát
+     * (mục 24). Trả về null khi file không phát được; 0 khi phát được nhưng không biết thời lượng.
+     */
+    fun playableDuration(ctx: Context, u: android.net.Uri): Long? {
         val mmr = MediaMetadataRetriever()
-        return try {
+        val meta = try {
             mmr.setDataSource(ctx, u)
-            mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
+            mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
         } catch (e: Exception) {
-            0
+            0L
         } finally {
             try { mmr.release() } catch (_: Exception) {}
+        }
+        if (meta > 0) return meta
+        val mp = android.media.MediaPlayer()
+        return try {
+            mp.setDataSource(ctx, u)
+            mp.prepare()
+            mp.duration.toLong().coerceAtLeast(0L)
+        } catch (e: Exception) {
+            null
+        } finally {
+            try { mp.release() } catch (_: Exception) {}
         }
     }
 
@@ -185,6 +238,15 @@ object Maint {
         val db = AppDb.get(ctx)
         val date = Plan.dateOf(at)
         val plan = Plan.of(ctx, date)
+        if (plan.shared) {
+            // Mục 6 (bản 1.3.1): ngày chung hai khóa. Chuông cuối của khóa trước kêu xong thì khóa sau kêu tiếp ngay trong
+            // ngày, không báo "khóa đã kết thúc" (không về Chế độ mặc định); chỉ đánh dấu để không báo lại.
+            val s = plan.slots[0]
+            val last = db.bells().day(s.day.program.id, s.day.day).filter { it.enabled && s.has(it) }
+                .maxWithOrNull(compareBy({ it.hour }, { it.minute }, { it.id }))
+            if (last?.id == bellId) s.day.run?.let { r -> db.runs().get(r.id)?.let { db.runs().update(it.copy(endNotified = true)) } }
+            return
+        }
         val run = plan.main.run ?: return
         val lastDay = date.toEpochDay() == Courses.lastDay(run, plan.main.program)
         if (run.endNotified || (!lastDay && plan.slots.size < 2)) return
@@ -217,10 +279,10 @@ class MaintReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         val pending = goAsync()
+        val action = intent.action
         Scheduler.scope.launch {
             try {
-                Maint.run(app)
-                Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
+                Maint.onAlarm(app, action)
             } finally {
                 pending.finish()
             }

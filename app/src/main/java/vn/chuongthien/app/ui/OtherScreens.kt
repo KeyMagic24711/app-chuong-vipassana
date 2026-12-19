@@ -3,7 +3,6 @@ package vn.chuongthien.app.ui
 import vn.chuongthien.app.data.Undo
 import android.Manifest
 import android.content.Context
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
@@ -63,6 +62,9 @@ private fun displayName(ctx: Context, uri: Uri): String {
     return uri.lastPathSegment ?: "nhac"
 }
 
+/** File vừa chọn ([sound], tên file gốc [file]) giống hệt nhạc [same] đã có (mục 16). */
+private data class Dup(val sound: Ringtone, val file: String, val same: Ringtone)
+
 /** Chép file nhạc vào bộ nhớ riêng của app để xóa file gốc vẫn kêu. */
 private fun importOne(ctx: Context, uri: Uri): Ringtone? {
     val shown = displayName(ctx, uri)
@@ -72,15 +74,9 @@ private fun importOne(ctx: Context, uri: Uri): Ringtone? {
     val fileName = "${System.currentTimeMillis()}_$safe.$ext"
     val dest = File(RingService.musicDir(ctx), fileName)
     ctx.contentResolver.openInputStream(uri)?.use { input -> dest.outputStream().use { input.copyTo(it) } } ?: return null
-    var dur = 0L
-    try {
-        val mmr = MediaMetadataRetriever()
-        mmr.setDataSource(dest.absolutePath)
-        dur = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-        mmr.release()
-    } catch (_: Exception) {
-    }
-    if (dur <= 0L) {
+    // Mục 24: không đọc được thời lượng từ thông tin file thì mở thử như lúc phát; chỉ báo lỗi khi file không phát được.
+    val dur = vn.chuongthien.app.alarm.Maint.playableDuration(ctx, Uri.fromFile(dest))
+    if (dur == null) {
         dest.delete()
         return null
     }
@@ -110,10 +106,12 @@ fun RingtonesScreen(onBack: () -> Unit) {
     var query by remember { mutableStateOf("") }
     /** File vừa chọn đã chép vào app, chờ đặt tên hiển thị rồi lưu. */
     var pending by remember { mutableStateOf<Pair<Ringtone, String>?>(null) }
+    /** File vừa chọn giống hệt nhạc đã có: hỏi trước khi thêm (mục 16, hộp M6). */
+    var askDup by remember { mutableStateOf<Dup?>(null) }
     // Kho âm thanh (bản 1.3): danh sách trên mạng, nhóm đang mở, bài đang hỏi tải bằng dữ liệu di động.
     var listing by remember { mutableStateOf<Library.Listing?>(null) }
     var reload by remember { mutableIntStateOf(0) }
-    LaunchedEffect(reload) { listing = Library.load(ctx) }
+    MainEffect(reload) { listing = Library.load(ctx) }
     val active by Library.active.collectAsState(UiMain)
     var openGroups by remember { mutableStateOf(setOf<String>()) }
     var askMetered by remember { mutableStateOf<Library.Item?>(null) }
@@ -126,20 +124,30 @@ fun RingtonesScreen(onBack: () -> Unit) {
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
-        scope.launch {
+        scope.launch(UiMain) {
             val ok = mutableListOf<Pair<Ringtone, String>>()
             val bad = mutableListOf<String>()
+            // Mục 16: file giống hệt nhạc đã có (so nội dung, không so tên).
+            val dup = mutableListOf<Dup>()
             withContext(Dispatchers.IO) {
                 uris.forEach { u ->
                     val r = try { importOne(ctx, u) } catch (_: Exception) { null }
-                    if (r != null) ok += r to displayName(ctx, u) else bad += displayName(ctx, u)
+                    val same = r?.let { BellOps.musicFile(ctx, it) }?.let { f -> try { BellOps.sameSound(ctx, f) } catch (_: Exception) { null } }
+                    when {
+                        r == null -> bad += displayName(ctx, u)
+                        same != null -> dup += Dup(r, displayName(ctx, u), same)
+                        else -> ok += r to displayName(ctx, u)
+                    }
                 }
             }
-            if (ok.size == 1 && bad.isEmpty()) pending = ok.first()
+            if (ok.size == 1 && dup.isEmpty() && bad.isEmpty()) pending = ok.first()
+            else if (ok.isEmpty() && dup.size == 1 && bad.isEmpty()) askDup = dup.first()
             else {
+                withContext(Dispatchers.IO) { dup.forEach { d -> BellOps.musicFile(ctx, d.sound)?.delete() } }
                 ok.forEach { db.ringtones().insert(it.first) }
                 message = buildString {
                     if (ok.isNotEmpty()) append(tr("Đã thêm %d nhạc chuông.", "Added %d sounds.").format(ok.size))
+                    if (dup.isNotEmpty()) append(tr(" Bỏ qua %d file đã có: ", " Skipped %d files already here: ").format(dup.size) + dup.joinToString(", ") { it.file } + ".")
                     if (bad.isNotEmpty()) append(tr(" Không đọc được: ", " Could not read: ") + bad.joinToString(", ") + tr(". File này không phải nhạc hoặc bị hỏng.", ". The file is not audio or is damaged."))
                 }.trim()
             }
@@ -149,7 +157,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     // Chọn lại file cho nhạc đang sửa: chép vào app ngay, chỉ thay khi bấm Lưu (Hủy thì xóa bản chép).
     val repick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
+        scope.launch(UiMain) {
             val got = withContext(Dispatchers.IO) { try { importOne(ctx, uri) } catch (_: Exception) { null } }
             val name = withContext(Dispatchers.IO) { displayName(ctx, uri) }
             if (got == null) message = tr("Không đọc được: ", "Could not read: ") + name + tr(". File này không phải nhạc hoặc bị hỏng.", ". The file is not audio or is damaged.")
@@ -164,7 +172,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     val soundCard: @Composable (Ringtone) -> Unit = { r ->
         val playing = ringing?.preview == true && ringing?.track == r.label
         val own = Library.isOwn(r)
-        val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu.", "Deleting a sound needs the password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
+        val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu.", "Deleting a sound needs the password.")) { scope.launch(UiMain) { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
         Box {
             SoftCard(
                 onClick = if (own) ({ gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }) else null,
@@ -302,6 +310,21 @@ fun RingtonesScreen(onBack: () -> Unit) {
         }
     }
 
+    askDup?.let { d ->
+        val size = remember(d.sound.uri) { BellOps.musicFile(ctx, d.sound)?.length() ?: 0L }
+        AppDialog(tr("Nhạc này đã có", "This sound is already here"), {
+            askDup = null
+            scope.launch(Dispatchers.IO) { BellOps.musicFile(ctx, d.sound)?.delete() }
+        }, confirm = tr("Vẫn thêm", "Add anyway"), onConfirm = {
+            askDup = null
+            pending = d.sound to d.file
+        }) {
+            Muted(tr("File \"%s\" giống hệt nhạc chuông \"%s\" đã có trong app.\n\nVẫn thêm thì máy giữ hai bản, tốn thêm %s.",
+                "The file \"%s\" is the same as the sound \"%s\" already in the app.\n\nAdding it again keeps two copies and uses %s more.")
+                .format(d.file, d.same.name, Library.size(size)))
+        }
+    }
+
     pending?.let { (r, file) ->
         var text by remember(r.uri) { mutableStateOf(r.name) }
         val size = remember(r.uri) { File(RingService.musicDir(ctx), r.uri.removePrefix("file:")).length() }
@@ -310,7 +333,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
             scope.launch(Dispatchers.IO) { File(RingService.musicDir(ctx), r.uri.removePrefix("file:")).delete() }
         }, confirm = tr("Lưu", "Save"), confirmEnabled = text.isNotBlank(), onConfirm = {
             pending = null
-            scope.launch { db.ringtones().insert(r.copy(name = text.trim())) }
+            scope.launch(UiMain) { db.ringtones().insert(r.copy(name = text.trim())) }
         }) {
             Text(file, color = pal.ink, fontWeight = FontWeight.Medium)
             Muted(Timeline.length(r.durationMs) + " · " + "%.0f MB".format(size / 1_048_576.0).let { if (size < 1_048_576) "%.0f KB".format(size / 1024.0) else it }, size = 13)
@@ -332,7 +355,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
             close()
         }, confirm = tr("Lưu", "Save"), confirmEnabled = text.isNotBlank(), onConfirm = {
             close()
-            scope.launch {
+            scope.launch(UiMain) {
                 BellOps.updateRingtone(ctx, r, text.trim(), staged?.first)
                 if (staged != null) Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
             }
@@ -350,7 +373,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     delete?.let { (r, used) ->
         AppDialog(tr("Xóa nhạc chuông %s?", "Delete sound %s?").format(r.label), { delete = null }, confirm = tr("Xóa", "Delete"), danger = true, dismiss = tr("Không xóa", "Keep"), onConfirm = {
             delete = null
-            scope.launch {
+            scope.launch(UiMain) {
                 if (ringing?.preview == true && ringing?.track == r.label) RingService.stop(ctx)
                 val snap = withContext(Dispatchers.IO) { Undo.deleteSound(ctx, r) }
                 Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
@@ -464,7 +487,7 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                 PrimaryButton(tr("Thử chuông sau 2 phút", "Test a bell in 2 minutes"), {
                     val t = System.currentTimeMillis() + 2 * 60_000L
                     prefs.testAt = t; testAt = t
-                    scope.launch { Scheduler.reschedule(ctx, Scheduler.Mode.PLAIN) }
+                    scope.launch(UiMain) { Scheduler.reschedule(ctx, Scheduler.Mode.PLAIN) }
                 }, Modifier.fillMaxWidth(), soft = true)
             }
             } }
@@ -483,7 +506,7 @@ private fun BatteryCard(resume: Int) {
     val ctx = LocalContext.current
     val b = remember(resume) { Maint.battery(ctx) }
     var next by remember { mutableStateOf<Scheduler.Next?>(null) }
-    LaunchedEffect(resume) { next = Scheduler.computeNext(ctx) }
+    MainEffect(resume) { next = Scheduler.computeNext(ctx) }
     val low = !b.charging && b.pct in 0 until 30
     SoftCard {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
@@ -512,6 +535,10 @@ private fun BatteryCard(resume: Int) {
     }
 }
 
+/** Nhãn một ngày ở Chạy thử nhanh: khóa thiền dùng tên ngày thật (Ngày -1, Ngày 0 hay tên tự đặt), không theo vị trí (mục 22). */
+internal fun quickDayLabel(p: vn.chuongthien.app.data.Program, d: Int): String =
+    if (p.isCourse) "${p.dayName(d)} · ${p.name}" else p.name
+
 /** Chạy thử nhanh một ngày: phát lần lượt mọi chuông, mỗi chuông 5 giây. */
 @Composable
 private fun QuickTestCard() {
@@ -522,7 +549,7 @@ private fun QuickTestCard() {
     var opts by remember { mutableStateOf<List<Opt>>(emptyList()) }
     var sel by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    MainEffect(Unit) {
         val out = mutableListOf<Opt>()
         val today = java.time.LocalDate.now()
         val plan = Plan.on(ctx, today)
@@ -530,8 +557,7 @@ private fun QuickTestCard() {
         db.programs().all().forEach { p ->
             for (d in 0 until p.dayCount) {
                 val n = db.bells().day(p.id, d).count { it.enabled }
-                val label = if (p.isCourse) tr("Ngày $d · ${p.name}", "Day $d · ${p.name}") else p.name
-                out += Opt(label, p.id, d.toLong(), n)
+                out += Opt(quickDayLabel(p, d), p.id, d.toLong(), n)
             }
         }
         opts = out
@@ -578,6 +604,8 @@ private fun statusBadge(h: HistoryEntry): Pair<String, Tone> = when (h.status) {
     "stopped" -> tr("Đã dừng", "Stopped") to Tone.PLAIN
     "missed" -> tr("Bị lỡ", "Missed") to Tone.BAD
     "failed" -> tr("Không kêu", "Failed") to Tone.BAD
+    // Mục 21 (bản 1.3.1): máy tắt app khi chuông đang kêu.
+    "interrupted" -> tr("Bị ngắt", "Cut off") to Tone.BAD
     "off" -> tr("Đã tắt", "Off") to Tone.PLAIN
     "course" -> tr("Khóa thiền", "Course") to Tone.PLAIN
     "program" -> tr("Lịch gốc", "Program") to Tone.PLAIN

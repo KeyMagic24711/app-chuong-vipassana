@@ -157,6 +157,9 @@ class KhoAmThanhTest {
     @Test fun usesSavedListWhenOffline() = runBlocking {
         assertFalse(Library.load(ctx).offline)
         server.stop(0)
+        // Cổng vừa đóng có thể bị chỗ khác dùng lại ngay (Kiểm thử run 50476390971 đọc được danh sách sau khi đã tắt máy chủ);
+        // trỏ sang cổng 1 trên máy (không có gì nghe) cho chắc là không có mạng.
+        Library.bases = listOf("http://127.0.0.1:1/a/", "http://127.0.0.1:1/b/")
         val l = Library.load(ctx)
         assertTrue(l.offline)
         assertEquals(2, l.groups.size)

@@ -120,10 +120,10 @@ The password stops other people from changing the bell schedule, stopping a cour
 - **First time:** the first time you do an action that needs the password, the app asks you to set a new one (at least 4 characters, typed twice).
 - **See the password** (even if forgotten): in Admin tap the eye icon in the password box.
 - **Change the password:** enter the new password in the box, tap **Save**. The old password is not needed.
-- **Require password:** when on (default), the actions selected in the list below need the password. When off, no action asks for it; the **Remember password for 10 minutes** line and the list turn gray and cannot be tapped.
-- **Remember password for 10 minutes:** when on, enter the password correctly once and it is not asked again for 10 minutes. When off (default), the password is asked every time.
+- **Require password:** when on (default), the actions selected in the list below need the password. When off, no action asks for it; the list turns gray and cannot be tapped.
+- **Once per place:** after you enter the password correctly inside a program, more changes in that program are not asked again until you leave the program or the screen turns off. On the **"Today"** screen, changing today's bells is also asked only once, until you leave Today or the screen turns off. Other actions (deleting a program, course actions, the default mode, backups, Pause, sounds, speakers…) ask every time.
 
-*Example: to edit many bells in a row, turn on Remember password for 10 minutes, then turn it off when done.*
+*Example: changing 5 bells in one program needs the password only once. Going to another program asks again.*
 
 The backup file does not contain the password. Importing a backup on another phone does not change that phone's password.
 
@@ -141,6 +141,8 @@ Selected by default:
 
 Not selected by default: Change bells on the "Today" screen; Pause and resume bells; Add or edit sounds; Volume and output.
 
+On a phone where the app is installed for the first time, **Pause and resume bells** and **Volume and output** are also selected. A phone updated from an older version keeps its list.
+
 Downloading from the online sound library needs no password (it only adds sounds to the phone and changes no bell).
 
 Tap **Reset to defaults** to put the list back as above.
@@ -155,9 +157,9 @@ Tap **Reset to defaults** to put the list back as above.
 
 ## 4. Automatic backups
 
-When **Daily auto backup** is on (Settings › Backup and restore), at 0:00 every day the app saves a copy to the chosen folder, only if the data has changed.
+When **Daily auto backup** is on (Settings › Backup and restore), every day after 0:00 the app saves a copy to the chosen folder, only if the data has changed. The app saves it as an Android background job, so it can be a few minutes late.
 
-- There is no limit on the number of copies. The **Auto backups on this phone** line in Admin › Backup shows the number of copies, their size and the folder.
+- The 30 newest copies are kept; when a 31st is saved, the oldest is deleted. If saving fails (no folder chosen, the app can no longer write to the folder), Settings › Backup and restore shows the error in red. The **Auto backups on this phone** line in Admin › Backup shows the number of copies, their size and the folder.
 - **Delete old copies:** tap that line, or go to Settings › Backup and restore › **Restore an auto backup**, and tap the trash icon on the copy to delete.
 - **Restore a copy:** Settings › Backup and restore › **Restore an auto backup**.
 - Before each cloud backup install (section 5), import or restore, the phone saves a copy in the app's own storage (the 3 latest are kept). If it was a mistake, restore that copy.
@@ -185,7 +187,7 @@ Use it to prepare the bell programs on one phone and install them on other phone
 4. The app saves the current data, installs the chosen copy, then shows **Installed the copy of …**.
 5. Sounds not on the phone: on Wi-Fi the app downloads them by itself; on mobile data it asks first. Until they are downloaded the "Today" screen shows **… sounds are not on this phone yet**; tap **Download now**. If a sound is still not downloaded at bell time, the app plays 1 bell strike instead.
 
-This phone's own settings and the password stay after installing.
+This phone's own settings, the password and the list of actions that need a password stay after installing.
 
 ### If you see
 
