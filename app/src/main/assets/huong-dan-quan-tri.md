@@ -197,3 +197,41 @@ Cài đặt riêng của máy, mật khẩu quản trị và danh sách việc c
 - **"Không kết nối được cloud"**, **"Không tải được danh sách"**: kiểm tra mạng rồi thử lại.
 - **"Mã truy cập cloud của bản app này không đúng"**: cài bản app mới nhất (Cài đặt › Cập nhật ứng dụng) rồi tải lên lại.
 - **"Máy chưa chọn thư mục tự sao lưu…"**: vẫn cài được nhưng không có bản để quay lại. Nên chọn thư mục trước.
+
+## 6. Điều khiển từ xa
+
+Từ bản 1.4, một điện thoại cài app **Bell Remote** sửa được chương trình, chuông, lịch khóa thiền của máy chuông ở xa, qua mạng. Máy chuông cần có mạng để nhận; mất mạng thì chuông vẫn kêu đúng giờ như cũ.
+
+### Trên máy chuông
+
+- Vào **Quản trị › Điều khiển từ xa**. Công tắc **Cho phép điều khiển từ xa** bật sẵn. Tắt thì không điện thoại nào điều khiển được máy này, lệnh đang chờ bị hủy.
+- **Tên máy:** tên hiện trong Bell Remote.
+- **Tạo mã ghép:** hiện mã 8 ký tự và mã QR, dùng một lần, hết hạn sau 10 phút. Điện thoại nhập mã hoặc quét QR thì máy chuông hỏi **Cho phép điều khiển máy này?**, bấm **Cho phép**.
+- **Máy điều khiển phụ:** các điện thoại đã ghép. Bấm **Gỡ** để bỏ một máy.
+- Mỗi lần được sửa từ xa, Lịch sử chuông ghi **Đã đổi từ xa**.
+
+### Máy chủ
+
+Một điện thoại là **máy chủ**: thấy và điều khiển mọi máy chuông đang bật công tắc, không cần ghép. Cách kích hoạt: trong Bell Remote chạm 10 lần dòng **Phiên bản**, nhập **mã chủ**, bấm **Kích hoạt**. Kích hoạt ở điện thoại khác thì máy chủ cũ mất quyền. Nhập sai nhiều lần thì phải chờ rồi mới thử lại được.
+
+### Dùng Bell Remote
+
+1. **Thêm máy:** bấm **Thêm máy bằng mã hoặc QR**, rồi **Quét mã QR** hoặc gõ mã và bấm **Ghép máy**. Chờ máy chuông bấm **Cho phép**. Máy chủ không cần bước này.
+2. Danh sách máy ghi lần liên lạc cuối, chuông kế tiếp, đang tạm tắt, pin. **Máy cần cập nhật** nghĩa là máy chuông chưa lên bản 1.4.
+3. Bấm một máy: dải trên cùng ghi **Đang điều khiển: …**.
+   - **Lệnh nhanh:** Dừng chuông, Thử chuông, Tạm tắt hoặc Bật lại chuông, Âm lượng.
+   - **Cập nhật app chuông:** máy chuông tải bản mới rồi hiện thông báo; người ở máy chuông bấm vào thông báo để cài.
+   - **Quản trị máy chuông:** bật, tắt Hỏi mật khẩu; đổi mật khẩu quản trị.
+4. **Sửa chương trình, chuông, lịch khóa:** bấm **Sửa chương trình, chuông, lịch khóa**, sửa như trên máy chuông. Thanh dưới ghi **Có thay đổi chưa gửi**, bấm **Gửi cho máy**. **Máy đã nhận ✓** là xong; **Máy chưa nhận** thì máy chuông nhận khi có mạng. Nút phát thử trên điện thoại cho máy chuông phát.
+5. **Gửi sang máy khác:** ở menu của một chương trình, chọn các máy nhận, bấm **Gửi cho … máy**. Máy nhận đã có chương trình cùng tên thì thêm bản "… (2)", không ghi đè.
+
+- Nhạc tự thêm trên điện thoại được tải lên cloud khi gửi. Máy chuông tự tải về; chưa tải xong mà đến giờ thì phát 1 tiếng chuông thay thế.
+- Cài đặt riêng của máy chuông (loa, kênh phát, ngôn ngữ, cỡ chữ, sáng/tối) và mật khẩu không đổi khi gửi. Âm lượng đổi bằng lệnh nhanh.
+- **Khóa bằng mật khẩu** (Cài đặt của Bell Remote): mở Bell Remote phải nhập mật khẩu. Quên mật khẩu thì xóa dữ liệu của Bell Remote rồi ghép hoặc kích hoạt máy chủ lại.
+
+### Nếu gặp
+
+- **"Máy vừa bị sửa tại chỗ…"**: máy chuông bị sửa trong lúc bạn sửa trên điện thoại. Bell Remote đã tải bản mới, bạn sửa lại rồi gửi.
+- **"Máy chưa gửi dữ liệu"**: mở app chuông trên máy đó khi có mạng.
+- **"Máy không nhận kịp, lệnh đã hủy"**: máy chuông mất mạng quá lâu; gửi lại khi máy có mạng.
+- **"Mã không đúng hoặc đã hết hạn"**: tạo mã ghép mới trên máy chuông.

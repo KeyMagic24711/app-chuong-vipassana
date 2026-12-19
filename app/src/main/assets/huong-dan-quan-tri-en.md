@@ -195,3 +195,41 @@ This phone's own settings, the password and the list of actions that need a pass
 - **"Could not reach the cloud"**, **"Could not load the list"**: check the connection and try again.
 - **"This app build has a wrong cloud key"**: install the latest app (Settings › App updates), then upload again.
 - **"No auto-backup folder is chosen…"**: you can still install, but there is no copy to go back to. Choose a folder first.
+
+## 6. Remote control
+
+From version 1.4, a phone with the **Bell Remote** app can change the programs, bells and course schedule of a bell device elsewhere, over the internet. The bell device needs internet to receive changes; without internet the bells still ring on time as before.
+
+### On the bell device
+
+- Go to **Admin › Remote control**. The **Allow remote control** switch is on by default. When off, no phone can control this device and waiting commands are cancelled.
+- **Device name:** the name shown in Bell Remote.
+- **Create pairing code:** shows an 8-character code and a QR code, single use, expiring in 10 minutes. When a phone enters the code or scans the QR code, the bell device asks **Allow control of this device?**; tap **Allow**.
+- **Secondary controllers:** the paired phones. Tap **Remove** to remove one.
+- Each remote change is recorded in the bell history as **Changed remotely**.
+
+### Main controller
+
+One phone is the **main controller**: it sees and controls every bell device whose switch is on, without pairing. To activate: in Bell Remote, tap the **Version** line 10 times, enter the **main code**, tap **Activate**. Activating on another phone removes the old main controller. After too many wrong tries you must wait before trying again.
+
+### Using Bell Remote
+
+1. **Add a device:** tap **Add device by code or QR**, then **Scan QR code**, or type the code and tap **Pair**. Wait for the bell device to tap **Allow**. The main controller does not need this step.
+2. The device list shows the last contact, the next bell, pause, battery. **Device needs update** means the bell device is not on version 1.4 yet.
+3. Tap a device: the top bar shows **Controlling: …**.
+   - **Quick commands:** Stop bell, Test bell, Pause or Resume bells, Volume.
+   - **Update the bell app:** the bell device downloads the new version and shows a notification; someone at the bell device taps it to install.
+   - **Bell device admin:** turn Ask for password on or off; change the admin password.
+4. **Edit programs, bells, courses:** tap **Edit programs, bells, courses** and edit as on the bell device. The bottom bar shows **There are unsent changes**; tap **Send to device**. **Received ✓** means done; **Not received yet** means the bell device will get it when online. Test buttons on the phone make the bell device play.
+5. **Send to other devices:** in a program's menu, pick the receiving devices and tap **Send to … devices**. If a device already has a program with the same name, a copy named "… (2)" is added; nothing is overwritten.
+
+- Sounds you added on the phone are uploaded to the cloud when sending. The bell device downloads them by itself; if a bell is due before the download finishes, it plays 1 bell stroke instead.
+- The bell device's own settings (speaker, output channel, language, text size, light/dark) and its password do not change when sending. Change the volume with the quick command.
+- **Lock with password** (Bell Remote settings): Bell Remote asks for a password when opened. If you forget it, clear Bell Remote's data, then pair or activate the main controller again.
+
+### If you see
+
+- **"The device was just changed locally…"**: the bell device was changed while you were editing on the phone. Bell Remote has loaded the new data; redo your change and send.
+- **"The device has not sent its data yet"**: open the bell app on that device while online.
+- **"The device did not respond in time; the command was cancelled"**: the bell device was offline too long; send again when it is online.
+- **"Wrong or expired code"**: create a new pairing code on the bell device.
