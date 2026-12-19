@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 1)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 2)
 
 **ĐANG LÀM, CÓ ỦY QUYỀN TOÀN BỘ.** Chủ dự án ra lệnh ngày 19/12/2026 (nguyên văn):
 
@@ -12,15 +12,26 @@ Duyệt toàn quyền để làm ra 2 file APK, bản 1.5 và APK remote.
 Xem ngay ngưoif dùng cần làm gì không thì báo ngưoif dùng làm luôn còn lại vạn thực hiện và thiết kế kê shaohcj từng bước mokyj để đảm báo ra app kiểm thứ không trồng nhau không lỗi
 ```
 
-Hiểu là (AI đã báo lại chủ dự án): "bản 1.5" ở dòng 2 là gõ nhầm, chỉ có **một bản 1.4** ra **2 APK**: app chuông 1.4 và Bell Remote 1.4. Các đề xuất ở mục 5b của kế hoạch được duyệt, trừ việc chia 2 bản; gồm cả công tắc "Cho phép điều khiển từ xa" (máy mới cài thì tắt). AI tự duyệt mọi việc (kế hoạch, mockup, câu chữ, lời hướng dẫn, mã, triển khai Worker, bản thử, bản 1.4 chính thức). Như ủy quyền bản 1.3.1: **ra xong bản 1.4 thì DỪNG**, gửi link 2 APK, từ đó hỏi chủ dự án trước mọi việc.
+Hiểu là (AI đã báo lại chủ dự án): "bản 1.5" ở dòng 2 là gõ nhầm, chỉ có **một bản 1.4** ra **2 APK**: app chuông 1.4 và Bell Remote 1.4. Các đề xuất ở mục 5b của kế hoạch được duyệt, trừ việc chia 2 bản. (Công tắc "Cho phép điều khiển từ xa" của đề xuất 5b.4 đã bỏ ở Lần 2, xem dưới.) AI tự duyệt mọi việc (kế hoạch, mockup, câu chữ, lời hướng dẫn, mã, triển khai Worker, bản thử, bản 1.4 chính thức). Như ủy quyền bản 1.3.1: **ra xong bản 1.4 thì DỪNG**, gửi link 2 APK, từ đó hỏi chủ dự án trước mọi việc.
 
-**Việc chủ dự án cần làm:** chưa có gì. Khi có bản thử `1.4-thu1`: cài app chuông thử lên một máy chuông và bật Quản trị › Điều khiển từ xa; cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ. Nếu API FCM chưa bật, AI sẽ báo để bật.
+Chốt lại cùng ngày (Lần 2, nguyên văn):
 
-**Đã xong:** Lần 1 gộp `ban-1.3.1` cuối vào `ban-1.4` và viết lại kế hoạch chi tiết (mục 4 phương án kỹ thuật, mục 5 các bước nhỏ và 7 nguyên tắc chống trùng, lỗi).
+```
+Ghi nhận lại nhé. Máy chủ có thể điều khiển mọi máy, kể cả máy kia có đồng ý hay không
+```
+```
+Đang làm theo hướng này phải không?
+```
 
-**Việc tiếp theo:** Bước 1b (mockup R1–R8, biểu tượng, câu chữ VI/EN; chỉ tài liệu), rồi Bước 3 (Worker + D1 + test, triển khai, kiểm API FCM). Xem ô [ ] đầu tiên trong mục 5 của `KE-HOACH-v1.4.md`.
+AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông cài bản 1.4 có mạng, máy chuông không chặn được; bỏ công tắc "Cho phép điều khiển từ xa". Máy phụ vẫn phải ghép bằng mã/QR và được máy chuông bấm "Cho phép"; máy chuông gỡ được máy phụ.
 
-**Kiểm thử:** lần đẩy Lần 1 có mã của 1.3.1 gộp vào nên Kiểm thử chạy (kết quả ghi ở Lần 2).
+**Việc chủ dự án cần làm:** chưa có gì. Khi có bản thử `1.4-thu1`: cài app chuông thử lên một máy chuông (có mạng); cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ. Nếu API FCM chưa bật, AI sẽ báo để bật.
+
+**Đã xong:** Lần 1 gộp `ban-1.3.1` cuối vào `ban-1.4` và viết lại kế hoạch chi tiết. Lần 2: mockup R1–R8, biểu tượng Bell Remote, câu chữ VI/EN (`ban-giao/mockup-v1.4/`); bỏ công tắc theo lời chốt lại.
+
+**Việc tiếp theo:** Bước 3: Worker + D1 + test (`cloudflare/worker/src/remote.js` đang viết, chưa đẩy), triển khai, kiểm API FCM. Xem ô [ ] đầu tiên trong mục 5 của `KE-HOACH-v1.4.md`.
+
+**Kiểm thử:** xem mục "Lần" mới nhất.
 
 **Nguyên văn trao đổi (19/12/2026, theo thứ tự):**
 
@@ -149,3 +160,9 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Kiểm tài nguyên Cloudflare qua API: Worker `vipassana-bell-api` có binding `APK_KEY_SHA256`, `BUCKET`, `FCM_SERVICE_ACCOUNT` (secret), `MASTER_KEY_SHA256` (secret), `PROGRAM_KEY_SHA256`; D1 `vipassana-bell-remote` có, 0 bảng, chưa gắn vào Worker.
 - Viết lại `KE-HOACH-v1.4.md`: bỏ tạm hoãn; quyết định 4 thành công tắc; 10, 11 làm trong 1.4; mục 4 phương án kỹ thuật (2 flavor trong `:app`, Firebase không dùng plugin google-services, lớp đánh thức, bảng D1 và đường `/v1/remote/`, dữ liệu theo máy, lớp tác động, gửi cả gói, kênh cập nhật); mục 5 các bước nhỏ, 7 nguyên tắc chống trùng, lỗi.
 - Kiểm thử: chạy do có mã 1.3.1 gộp vào; kết quả ghi ở lần sau.
+
+## Lần 2, 19/12/2026: mockup, câu chữ; máy chủ điều khiển mọi máy (chỉ tài liệu)
+
+- Mockup `ban-giao/mockup-v1.4/mockup-1.4.html` + `.png` (R1–R8, biểu tượng Bell Remote), câu chữ `cau-chu-v1.4.md`. AI tự duyệt theo ủy quyền.
+- Chủ dự án chốt lại: máy chủ điều khiển mọi máy, máy chuông có đồng ý hay không (nguyên văn ở "Đang ở đâu"). Bỏ công tắc "Cho phép điều khiển từ xa": sửa quyết định 4, mục 4, mục 5, 5b của kế hoạch, mockup R7 và câu chữ.
+- Kiểm thử của Lần 1 (gộp mã 1.3.1): ghi ở dưới khi có kết quả. Lần 2 chỉ đổi tài liệu nên không chạy.
