@@ -42,16 +42,20 @@ class HomeModeTest {
 
     /** Lời trong app là phần trên dấu --- của bản anh đã duyệt, không có phần ghi chú cho AI lập trình. */
     @Test fun adminAssetIsTheApprovedTextAboveTheLine() {
-        val approved = File("../ban-giao/huong-dan/huong-dan-quan-tri-v1.3.1.md").readText()
+        val approved = File("../ban-giao/huong-dan/huong-dan-quan-tri-v1.4.md").readText()
         val inApp = File("src/main/assets/huong-dan-quan-tri.md").readText()
         assertEquals(approved.split("\n---\n")[0].trimEnd() + "\n", inApp)
         assertFalse(inApp.contains("GHI CHÚ CHO AI"))
     }
 
-    /** F2 (anh duyệt 16/12): 5 mục; Cài, Thôi dùng, Màn hình chính hay Ghim gộp vào mục 1; Vào Quản trị và mật khẩu gộp vào mục 2. */
+    /**
+     * F2 (anh duyệt 16/12): Cài, Thôi dùng, Màn hình chính hay Ghim gộp vào mục 1; Vào Quản trị và mật khẩu gộp vào mục 2.
+     * Bản 1.4 thêm mục 6 Điều khiển từ xa ở cuối, 5 mục cũ giữ nguyên.
+     */
     @Test fun adminGuideHasFiveSectionsHomeFirst() {
         val s = Guide.load(ctx, Guide.ADMIN)
-        assertEquals((1..5).toList(), s.map { it.num })
+        assertEquals((1..6).toList(), s.map { it.num })
+        assertEquals("Điều khiển từ xa", s[5].title)
         assertEquals("Màn hình chính", s[0].title)
         assertTrue(s[0].lines.contains("### Thôi dùng"))
         assertEquals("Vào Quản trị và mật khẩu", s[1].title)

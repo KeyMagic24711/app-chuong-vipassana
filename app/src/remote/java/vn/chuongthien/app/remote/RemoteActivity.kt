@@ -95,6 +95,7 @@ sealed interface Scr {
     data object Master : Scr
     data object Settings : Scr
     data object Update : Scr
+    data object Guide : Scr
     data class Device(val dev: RemoteCore.Dev) : Scr
     data class Edit(val dev: RemoteCore.Dev) : Scr
 }
@@ -109,7 +110,8 @@ fun RemoteApp(themeMode: Int = 0, onThemeChange: (Int) -> Unit = {}) {
         null -> RemoteHome(onOpen = { push(Scr.Device(it)) }, onAdd = { push(Scr.Add) }, onSettings = { push(Scr.Settings) }, onMaster = { push(Scr.Master) })
         Scr.Add -> AddDeviceScreen(onBack = pop, onPaired = { stack.clear() })
         Scr.Master -> MasterScreen(onBack = pop)
-        Scr.Settings -> RemoteSettingsScreen(themeMode, onThemeChange, onBack = pop, onMaster = { push(Scr.Master) }, onUpdate = { push(Scr.Update) })
+        Scr.Settings -> RemoteSettingsScreen(themeMode, onThemeChange, onBack = pop, onMaster = { push(Scr.Master) }, onUpdate = { push(Scr.Update) }, onGuide = { push(Scr.Guide) })
+        Scr.Guide -> GuideScreen(vn.chuongthien.app.ui.Guide.ADMIN, tr("Hướng dẫn", "Guide"), 6, onBack = pop)
         Scr.Update -> UpdateScreen(onBack = pop)
         is Scr.Device -> DeviceScreen(top.dev, onBack = pop, onEdit = { push(Scr.Edit(top.dev)) })
         is Scr.Edit -> EditDeviceScreen(top.dev, themeMode, onThemeChange, onBack = pop)
@@ -558,7 +560,7 @@ fun MasterScreen(onBack: () -> Unit) {
 // ───────────────────────── R5: cài đặt ─────────────────────────
 
 @Composable
-fun RemoteSettingsScreen(themeMode: Int, onThemeChange: (Int) -> Unit, onBack: () -> Unit, onMaster: () -> Unit, onUpdate: () -> Unit) {
+fun RemoteSettingsScreen(themeMode: Int, onThemeChange: (Int) -> Unit, onBack: () -> Unit, onMaster: () -> Unit, onUpdate: () -> Unit, onGuide: () -> Unit = {}) {
     val ctx = LocalContext.current
     PageScaffold(tr("Cài đặt", "Settings"), onBack) {
         Muted(tr("Ngôn ngữ", "Language"), size = 12)
@@ -569,6 +571,7 @@ fun RemoteSettingsScreen(themeMode: Int, onThemeChange: (Int) -> Unit, onBack: (
         var setPw by remember { mutableStateOf(false) }
         SettingRow(Ico.Lock, tr("Khóa bằng mật khẩu", "Lock with password"), sub = tr("Mở Bell Remote phải nhập mật khẩu", "Ask for a password when opening Bell Remote"),
             trailing = { AppSwitch(lockOn, { on -> if (on) setPw = true else { RemoteLock.clear(ctx); lockOn = false } }) })
+        SettingRow(Ico.Info, tr("Hướng dẫn", "Guide"), sub = tr("Điều khiển từ xa", "Remote control"), onClick = onGuide)
         SettingRow(Ico.Download, tr("Cập nhật ứng dụng", "App update"), onClick = onUpdate)
         VersionLine(onMaster)
         if (setPw) {

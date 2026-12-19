@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 9a)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 9b)
 
 **ĐANG LÀM.** Sau Lần 2 chủ dự án tạm dừng và hỏi: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". AI nêu 3 cách (A: máy chủ điều khiển mọi máy, không chặn được; B: như A nhưng Quản trị máy chuông có công tắc "Cho phép điều khiển từ xa" mặc định BẬT, tắt được từng máy; C: công tắc mặc định TẮT). Chủ dự án trả lời (nguyên văn): "Phương án B nhé". Đã ghi vào quyết định 4 (Lần 3).
 
@@ -31,7 +31,7 @@ AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông 
 
 **Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ, API FCM bật; Lần 4 hai flavor (`chuong`, `remote`) và 2 workflow ra 2 APK, Bell Remote có khung; Lần 5 dữ liệu riêng theo từng máy trong Bell Remote (`Store`) và lớp tác động (`Effects`); Lần 6a máy chuông nhận điều khiển (đăng ký, báo trạng thái, gửi gói, nhận lệnh, áp dụng gói, FCM, hỏi 15 phút); Lần 6b màn Quản trị › Điều khiển từ xa (R7, R7b); Lần 7 Bell Remote dùng được: danh sách máy (R1), kích hoạt máy chủ (R4), thêm máy bằng mã (R3), một máy với lệnh nhanh (R2), sửa toàn quyền qua các màn app chuông rồi gửi cả gói, Cài đặt (R5); Lần 8 quét QR, Quản trị từ xa, cập nhật từ xa, nút Phát thử trên Bell Remote cho máy chuông phát.
 
-**Việc tiếp theo:** xem Kiểm thử Lần 9a (lỗi thì sửa, đẩy lại). Xanh thì Lần 9b: lời hướng dẫn VI/EN (Bell Remote, mục Điều khiển từ xa trong hướng dẫn quản trị) ở `ban-giao/huong-dan/`, khớp trong app; rồi bản thử `1.4-thu2`.
+**Việc tiếp theo:** xem Kiểm thử Lần 9b (lỗi thì sửa, đẩy lại). Xanh thì dựng bản thử `1.4-thu2` và kiểm như `1.4-thu1` (Lần 8b); rồi Bước 9 phát hành 1.4.
 
 **Kiểm thử:** xem mục "Lần" mới nhất.
 
@@ -252,4 +252,12 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Nhạc từ xa: dùng lại chỗ nhạc tự thêm trên cloud (`audio/own/<sha256>.<đuôi>`, khóa chương trình có sẵn trong bản dựng), không thêm đường Worker. Trước khi gửi gói hay gửi chương trình, Bell Remote tải lên các bài tự thêm có file trên điện thoại mà chưa có trên cloud (`Cloud.pushOwnForRemote`), đổi dòng nhạc sang khóa cloud và tên file `kho_own_…` như máy chuông sẽ tải về (tải xong gói không "khác", không gây xung đột). Máy chuông áp dụng gói xong thấy bài thiếu thì tải ngay (`MissingSounds.startNow`); trong lúc chờ chuông đánh "1 tiếng chuông" (có sẵn từ 1.3), không bao giờ im. Tải lên lỗi thì không gửi, báo lỗi để gửi lại.
 - Khóa Bell Remote (R5, mặc định tắt): Cài đặt › "Khóa bằng mật khẩu" (đặt mật khẩu 2 lần, ít nhất 4 ký tự; mã băm có muối chỉ trên điện thoại). Mở app, hoặc quay lại sau hơn 1 phút ở ngoài, thì hiện "Nhập mật khẩu để mở Bell Remote". Quên thì xóa dữ liệu Bell Remote rồi ghép / kích hoạt lại.
 - Test mới: `ProgramCopyTest` (4 test, app chuông), `RemoteLockTest` (2 test), `RemoteCoreTest.sendProgramToAnotherDevice`.
-- Kiểm thử Lần 9a: ghi ở lần sau.
+- Kiểm thử Lần 9a: run 50527226267 đỏ ở job Dựng, lint, unit test: `RaSoatThu5Test.programScreenOfRunningCourseShowsCard` tìm chữ hộp Áp dụng ngay sau khi bấm, hộp chưa kịp hiện (đọc DB). Máy ảo và Worker xanh. Sửa ở Lần 9b.
+
+## Lần 9b, 19/12/2026: lời hướng dẫn Điều khiển từ xa (VI, EN)
+
+- `ban-giao/huong-dan/huong-dan-quan-tri-v1.4.md` và `-en.md`: bản 1.3.1 giữ nguyên, thêm **mục 6 Điều khiển từ xa** (trên máy chuông; máy chủ; dùng Bell Remote: thêm máy, danh sách, lệnh nhanh, cập nhật, Quản trị máy chuông, sửa và gửi, gửi sang máy khác, nhạc tự thêm, cài đặt riêng không đổi, khóa bằng mật khẩu; Nếu gặp). AI tự duyệt theo ủy quyền. Bản trong app (`assets/huong-dan-quan-tri*.md`) chép nguyên văn.
+- Bell Remote: Cài đặt có dòng **Hướng dẫn** (Điều khiển từ xa) mở thẳng mục 6 của hướng dẫn quản trị.
+- Test: `GuideEnTest.englishAssetsAreTheApprovedText` nay so cả 2 file hướng dẫn quản trị bản 1.4 (VI, EN); thêm `remoteControlSection`. `HomeModeTest` nay so lời trong app với bản 1.4 và đếm 6 mục (5 mục cũ giữ nguyên, kiểm thêm tên mục 6).
+- Sửa test chờ: `RaSoatThu5Test` chờ (waitUntil 10 giây) hộp "Hôm nay (Ngày 3) không đổi" hiện rồi mới kiểm, như cách Lần 12d đã làm với hộp Xóa chương trình. Không bỏ hay tắt test.
+- Kiểm thử Lần 9b: ghi ở lần sau.

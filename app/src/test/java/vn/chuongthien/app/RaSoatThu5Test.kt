@@ -225,6 +225,8 @@ class RaSoatThu5Test {
         rule.onNodeWithText("dùng bản riêng của khóa", substring = true).assertExists()
         assertTrue(rule.onAllNodesWithText("Đang chạy").fetchSemanticsNodes().isNotEmpty())
         rule.onNodeWithText("Áp dụng cho khóa đang chạy").performClick()
+        // Hộp hiện sau khi đọc bản chạy riêng từ DB: chờ nó hiện (Lần 9b, run 50527226267 hụt nhịp ở đây).
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Hôm nay (Ngày 3) không đổi", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Hôm nay (Ngày 3) không đổi", substring = true).assertExists()
     }
 
