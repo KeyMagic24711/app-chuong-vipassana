@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 6a)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 6b)
 
 **ĐANG LÀM.** Sau Lần 2 chủ dự án tạm dừng và hỏi: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". AI nêu 3 cách (A: máy chủ điều khiển mọi máy, không chặn được; B: như A nhưng Quản trị máy chuông có công tắc "Cho phép điều khiển từ xa" mặc định BẬT, tắt được từng máy; C: công tắc mặc định TẮT). Chủ dự án trả lời (nguyên văn): "Phương án B nhé". Đã ghi vào quyết định 4 (Lần 3).
 
@@ -29,9 +29,9 @@ AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông 
 
 **Việc chủ dự án cần làm:** chưa có gì (API FCM đã bật, kiểm ở Lần 3). Khi có bản thử `1.4-thu1`: cài app chuông thử lên một máy chuông (có mạng); cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ.
 
-**Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ, API FCM bật; Lần 4 hai flavor (`chuong`, `remote`) và 2 workflow ra 2 APK, Bell Remote có khung; Lần 5 dữ liệu riêng theo từng máy trong Bell Remote (`Store`) và lớp tác động (`Effects`); Lần 6a máy chuông nhận điều khiển (đăng ký, báo trạng thái, gửi gói, nhận lệnh, áp dụng gói, FCM, hỏi 15 phút), chưa có giao diện.
+**Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ, API FCM bật; Lần 4 hai flavor (`chuong`, `remote`) và 2 workflow ra 2 APK, Bell Remote có khung; Lần 5 dữ liệu riêng theo từng máy trong Bell Remote (`Store`) và lớp tác động (`Effects`); Lần 6a máy chuông nhận điều khiển (đăng ký, báo trạng thái, gửi gói, nhận lệnh, áp dụng gói, FCM, hỏi 15 phút); Lần 6b màn Quản trị › Điều khiển từ xa (R7, R7b).
 
-**Việc tiếp theo:** xem Kiểm thử Lần 6a (lỗi thì sửa, đẩy lại). Xanh thì Lần 6b: mục "Điều khiển từ xa" trong Quản trị (R7: công tắc, tên máy, mã ghép + QR, máy phụ, hộp xác nhận R7b).
+**Việc tiếp theo:** xem Kiểm thử Lần 6b (lỗi thì sửa, đẩy lại). Xanh thì Bước 7 Lần 7: Bell Remote (R1 danh sách máy, R4 kích hoạt máy chủ, R3 thêm máy bằng mã, mở một máy tải gói, R2 lệnh nhanh, R5 Cài đặt).
 
 **Kiểm thử:** xem mục "Lần" mới nhất.
 
@@ -207,4 +207,12 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - `App.kt`: khởi tạo Firebase (cả hai app); app chuông hẹn việc nền và hỏi ngay lúc mở. `Scheduler.reschedule` chế độ EDITED (app chuông) hẹn gửi gói sau 10 giây; Bell Remote vẫn dừng ở đầu hàm như Lần 5.
 - Lịch sử: nhãn "Đã đổi từ xa" / "Changed remotely" cho trạng thái `remote`.
 - Test `TuXaBellTest` (Worker giả trên FakeServer, 7 test): đăng ký, báo, gửi gói một lần; áp dụng giữ âm lượng, vị trí phát, ghi Lịch sử, gửi gói số hiệu 2; sửa tại chỗ hoặc gói cũ thì từ chối; công tắc tắt; lệnh trực tiếp; bị máy chủ xóa thì đăng ký lại; mất mạng không lỗi.
-- Kiểm thử Lần 6a: ghi ở lần sau.
+- Kiểm thử Lần 6a (run 50520694136): xanh cả 3 job; log có `TuXaBellTest`, `StoreRemoteTest` chạy.
+
+## Lần 6b, 19/12/2026: màn Quản trị › Điều khiển từ xa (R7, R7b)
+
+- Quản trị có dòng mới "Điều khiển từ xa" (Đang cho phép / Đang tắt) mở màn `ui/TuXaScreen.kt` (`Sub.Remote`).
+- Màn: công tắc "Cho phép điều khiển từ xa" (mặc định bật; đổi thì báo Worker ngay), tên máy, nút "Tạo mã ghép" (tắt công tắc thì báo "Bật … trước."), mã 2 nhóm 4 ký tự + QR (`VBPAIR:<mã>`, thư viện `com.google.zxing:core` chỉ để vẽ), đếm ngược 10 phút; đang hiện mã thì hỏi Worker mỗi 3 giây, có máy phụ nhận mã thì hiện hộp R7b (Không · Cho phép). Danh sách máy điều khiển phụ (ngày ghép, Gỡ có hỏi lại). Máy chủ không hiện. Lỗi mạng: "Không có mạng." hoặc "Không liên lạc được máy chủ. Thử lại sau."
+- Mở màn khi máy chưa đăng ký không gọi mạng (test kiểm), nên các test giao diện cũ không chạm Worker thật.
+- Test `TuXaUiTest` (6 test): công tắc mặc định bật và không gọi mạng; tắt thì không tạo mã; Quản trị có dòng mới; danh sách máy phụ và hộp R7b, bấm Không gửi `ok:false`; các lệnh ghép; định dạng mã và QR.
+- Kiểm thử Lần 6b: ghi ở lần sau.

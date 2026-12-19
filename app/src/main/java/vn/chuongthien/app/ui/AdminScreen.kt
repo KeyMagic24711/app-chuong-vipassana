@@ -43,13 +43,13 @@ import vn.chuongthien.app.tr
  * Mục "Danh sách thao tác cần mật khẩu" chọn thao tác nào phải hỏi; mặc định thu gọn thành một dòng, chạm để mở ra.
  */
 @Composable
-fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}, onGuide: ((Int) -> Unit)? = null, onOpenCloud: () -> Unit = {}) {
+fun AdminScreen(onBack: () -> Unit, onOpenBackups: () -> Unit = {}, onGuide: ((Int) -> Unit)? = null, onOpenCloud: () -> Unit = {}, onOpenRemote: () -> Unit = {}) {
     // Bước 10: link trong hộp ? của Quản trị mở Hướng dẫn quản trị (không mở Hướng dẫn sử dụng).
-    CompositionLocalProvider(LocalOpenGuide provides onGuide) { AdminContent(onBack, onOpenBackups, onGuide, onOpenCloud) }
+    CompositionLocalProvider(LocalOpenGuide provides onGuide) { AdminContent(onBack, onOpenBackups, onGuide, onOpenCloud, onOpenRemote) }
 }
 
 @Composable
-private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide: ((Int) -> Unit)?, onOpenCloud: () -> Unit) {
+private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide: ((Int) -> Unit)?, onOpenCloud: () -> Unit, onOpenRemote: () -> Unit) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val scope = rememberCoroutineScope()
@@ -140,6 +140,13 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
         }
 
         HomeBlock()
+
+        // Bản 1.4 (mockup R7): dòng mới mở màn Điều khiển từ xa.
+        AdminBlock(null, null) {
+            val remoteOn = remember { vn.chuongthien.app.tuxa.BellLink.Conf(ctx).enabled }
+            SettingRow(Ico.Globe, tr("Điều khiển từ xa", "Remote control"),
+                sub = if (remoteOn) tr("Đang cho phép", "Allowed") else tr("Đang tắt", "Off"), onClick = onOpenRemote)
+        }
 
         // Mockup E1 (anh duyệt 16/12): khối này không có tiêu đề. Bản 1.3-thu5 (mockup M7): bỏ công tắc Tạm tắt chuông;
         // Kênh phát và Đánh thức loa Bluetooth chuyển ra Cài đặt › Loa và tai nghe.
