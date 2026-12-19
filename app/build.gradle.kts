@@ -202,6 +202,8 @@ dependencies {
     // Bản 1.4: nhận tin "gõ cửa" của Firebase Cloud Messaging (không dùng phần thống kê).
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-messaging")
+    // Bản 1.4: vẽ mã QR ghép máy (chỉ phần tạo mã, không dùng camera).
+    implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")

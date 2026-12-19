@@ -50,6 +50,8 @@ sealed interface Sub {
     data object Restore : Sub
     /** Bản 1.3: Quản trị › Lấy bản sao lưu từ cloud về. */
     data object Cloud : Sub
+    /** Bản 1.4: Quản trị › Điều khiển từ xa (mockup R7). */
+    data object Remote : Sub
     /** Bản 1.3: Cài đặt › Cập nhật ứng dụng. */
     data object Update : Sub
     data object Pin : Sub
@@ -201,7 +203,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
                 is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
                 Sub.StartNow -> StartCourseScreen(onBack = pop)
-                Sub.Admin -> AdminScreen(onBack = pop, onOpenBackups = { push(Sub.Restore) }, onGuide = { push(Sub.Guide(it, admin = true)) }, onOpenCloud = { push(Sub.Cloud) })
+                Sub.Admin -> AdminScreen(onBack = pop, onOpenBackups = { push(Sub.Restore) }, onGuide = { push(Sub.Guide(it, admin = true)) }, onOpenCloud = { push(Sub.Cloud) }, onOpenRemote = { push(Sub.Remote) })
                 is Sub.Check -> CheckScreen(onBack = pop, firstRun = top.firstRun)
                 Sub.Ringtones -> RingtonesScreen(onBack = pop)
                 Sub.History -> HistoryScreen(onBack = pop)
@@ -209,6 +211,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 Sub.Backup -> BackupScreen(onBack = pop, onOpenRestore = { push(Sub.Restore) })
                 Sub.Restore -> RestoreScreen(onBack = pop)
                 Sub.Cloud -> CloudScreen(onBack = pop)
+                Sub.Remote -> RemoteControlScreen(onBack = pop)
                 Sub.Update -> UpdateScreen(onBack = pop)
                 Sub.Pin -> PinScreen(onBack = pop)
                 is Sub.Guide -> GuideScreen(
