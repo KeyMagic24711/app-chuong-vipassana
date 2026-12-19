@@ -47,8 +47,10 @@ object ProgramOps {
 
     /**
      * Mục 6 (bản 1.3.1, điểm 4): lần sửa vừa rồi làm hai khóa trùng nhau nên không lưu; màn chương trình hiện câu này.
+     * Lần 8c: dùng StateFlow, không dùng trạng thái Compose (`mutableStateOf`): ghi trạng thái Compose từ ngoài màn hình
+     * (việc chạy nền, test không có màn hình) làm các test giao diện chạy sau trong cùng JVM chờ Compose rảnh mãi (Lần 8, 8b).
      */
-    val clashMsg = mutableStateOf<String?>(null)
+    val clashMsg = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 
     /** Chạy [block]; làm hai khóa trùng nhau thì hoàn lại, ghi [clashMsg] và trả về false. */
     private suspend fun checked(ctx: Context, block: suspend () -> Unit): Boolean = try {
@@ -490,7 +492,7 @@ fun ProgramScreen(
 ) {
     val ctx = LocalContext.current
     // Mục 6 (bản 1.3.1): thêm, xóa ngày, đổi ngày bắt đầu làm hai khóa trùng nhau thì không lưu, báo ở đây.
-    ProgramOps.clashMsg.value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
+    ProgramOps.clashMsg.collectAsState().value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
     val db = remember { AppDb.get(ctx) }
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     val bells by remember(programId) { db.bells().observeProgram(programId) }.collectAsState(emptyList(), UiMain)
@@ -670,7 +672,7 @@ fun ProgramDayScreen(
 ) {
     val ctx = LocalContext.current
     // Mục 6 (bản 1.3.1): thêm, xóa ngày, đổi ngày bắt đầu làm hai khóa trùng nhau thì không lưu, báo ở đây.
-    ProgramOps.clashMsg.value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
+    ProgramOps.clashMsg.collectAsState().value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
     val db = remember { AppDb.get(ctx) }
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     var menu by remember { mutableIntStateOf(0) }

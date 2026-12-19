@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự, xanh (xong Bước 7). Lần 8 làm Bước 8; Lần 8b sửa test làm treo các test giao diện sau nó. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 8b; xanh thì đánh dấu Bước 8 rồi làm Bước 9 (lời hướng dẫn, bản thử thu2).
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự, xanh (xong Bước 7). Lần 8 làm Bước 8; Lần 8b chưa hết treo; Lần 8c đổi câu báo trùng khóa sang StateFlow. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 8c; xanh thì đánh dấu Bước 8 rồi làm Bước 9 (lời hướng dẫn, bản thử thu2).
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -274,6 +274,13 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 ## Lần 8b, 19/12/2026: HaiKhoaTest gửi thông báo trạng thái Compose (chỉ test)
 
 - `ProgramOps.clashMsg` là trạng thái Compose. `HaiKhoaTest` ghi nó ngoài màn hình (không có Compose chạy) nên còn thay đổi chưa gửi; các test giao diện sau đó chờ Compose rảnh mãi. Sửa: `HaiKhoaTest` gọi `Snapshot.sendApplyNotifications()` sau khi ghi (như `HistoryLangTest` đã làm). Điều kiện kiểm giữ nguyên.
+
+- Kết quả Lần 8b (run 50501352050): vẫn treo y như Lần 8: `HaiKhoaTest` qua cả 6 test, rồi từ `HelpTest` (chỉ vẽ màn Quản trị, không dùng mã Bước 8) mọi test giao diện chờ 60 giây "Compose did not get idle". Gửi thông báo trạng thái không đủ. Đã hủy lần chạy.
+
+## Lần 8c, 19/12/2026: câu báo trùng khóa dùng StateFlow, không dùng trạng thái Compose
+
+- Chỗ kẹt: `HaiKhoaTest.addingADayThatMakesCoursesOverlapIsRejected` là test đầu tiên ghi `ProgramOps.clashMsg` (trạng thái Compose `mutableStateOf`) từ ngoài màn hình. Ghi trạng thái Compose ở một lớp thường trước test giao diện thì các test giao diện chạy sau trong cùng JVM báo "Compose did not get idle" (lỗi đã biết khi chạy Robolectric cả bộ test; đổi sang `MutableStateFlow` thì hết).
+- Sửa: `ProgramOps.clashMsg` và `BellSaver.clash` đổi sang `MutableStateFlow`, màn hình đọc bằng `collectAsState`. Bỏ phần gửi thông báo của Lần 8b trong `HaiKhoaTest`. Điều kiện kiểm giữ nguyên.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 

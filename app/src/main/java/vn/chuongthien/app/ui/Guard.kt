@@ -206,7 +206,7 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
      * Mục 6 (bản 1.3.1, điểm 4): lần lưu vừa rồi làm hai khóa trùng chuông ở ngày chung nên không lưu; [BellSaverDialogs]
      * hiện câu này, màn sửa chuông vẫn mở để sửa lại.
      */
-    var clash by mutableStateOf<String?>(null)
+    val clash = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
 
     /** Chạy [op] (trả về dòng chuông vừa xóa, nếu là xóa), hẹn lại chuông, rồi báo [deleted] (để hiện Hoàn tác) và [done]. */
     private fun run(done: () -> Unit, deleted: (Bell) -> Unit, programId: Long, op: suspend () -> Bell?) {
@@ -214,7 +214,7 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
             val gone = try {
                 vn.chuongthien.app.data.Courses.checked(ctx) { op() }
             } catch (e: vn.chuongthien.app.data.Courses.ClashException) {
-                clash = vn.chuongthien.app.data.Courses.bellMessage(e.clash, programId)
+                clash.value = vn.chuongthien.app.data.Courses.bellMessage(e.clash, programId)
                 return@launch
             }
             Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
@@ -242,5 +242,5 @@ fun rememberBellSaver(gate: Gate = rememberGate()): BellSaver {
 @Composable
 fun BellSaverDialogs(s: BellSaver) {
     GateDialog(s.gate)
-    s.clash?.let { m -> InfoDialog(m) { s.clash = null } }
+    s.clash.collectAsState().value?.let { m -> InfoDialog(m) { s.clash.value = null } }
 }
