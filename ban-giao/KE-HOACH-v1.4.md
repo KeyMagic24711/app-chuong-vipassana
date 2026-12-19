@@ -107,8 +107,8 @@ Nguồn: trao đổi với chủ dự án ngày 19/12/2026, nguyên văn trong `
 - [x] Bước 1a: gộp `ban-1.3.1` cuối vào `ban-1.4`, ghi ủy quyền, viết lại kế hoạch chi tiết (Lần 1).
 - [x] Bước 1b: mockup R1–R8, biểu tượng Bell Remote, câu chữ VI/EN (Lần 2, chỉ tài liệu, AI tự duyệt). `ban-giao/mockup-v1.4/`.
 - [x] Bước 3: Worker điều khiển từ xa + D1 + test; triển khai (19/12/2026); kiểm API FCM bằng bước mới trong Kiểm thử (Lần 3).
-- [x] Bước 4: 2 flavor Gradle, workflow ra 2 APK, Bell Remote mới có khung (Lần 4; chờ Kiểm thử xanh, xem BAN-GIAO).
-- [ ] Bước 5: dữ liệu theo máy + lớp tác động, không đổi hành vi app chuông (Lần 5).
+- [x] Bước 4: 2 flavor Gradle, workflow ra 2 APK, Bell Remote mới có khung (Lần 4, Kiểm thử xanh).
+- [x] Bước 5: dữ liệu theo máy + lớp tác động, không đổi hành vi app chuông (Lần 5; phần phát thử, mật khẩu, xin quyền của lớp tác động làm cùng màn Bell Remote ở Bước 7).
 - [ ] Bước 6: app chuông nhận điều khiển: công tắc (mặc định bật), đăng ký, FCM, áp dụng gói, lệnh trực tiếp, ghép máy phụ, Lịch sử (Lần 6).
 - [ ] Bước 7: Bell Remote đầy đủ: danh sách máy, máy chủ, ghép, sửa toàn quyền, trạng thái gửi, lệnh trực tiếp (Lần 7–8) → bản thử `1.4-thu1`.
 - [ ] Bước 8: chép chương trình, gửi nhiều máy, nhạc từ xa, khóa Bell Remote, lời hướng dẫn (Lần 9) → bản thử `1.4-thu2`.

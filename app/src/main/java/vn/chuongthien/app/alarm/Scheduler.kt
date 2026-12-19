@@ -20,10 +20,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import vn.chuongthien.app.App
+import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.R
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Courses
+import vn.chuongthien.app.data.Effects
 import vn.chuongthien.app.data.Ext
 import vn.chuongthien.app.data.Timeline
 import vn.chuongthien.app.data.HistoryEntry
@@ -158,6 +160,9 @@ object Scheduler {
     }
 
     suspend fun reschedule(ctx: Context, mode: Mode) = lock.withLock {
+        // Bản 1.4 (lớp tác động): Bell Remote sửa bản dữ liệu của một máy chuông, không hẹn báo thức hay ghi chuông lỡ
+        // trên điện thoại; chỉ đánh dấu có thay đổi chưa gửi.
+        if (BuildConfig.REMOTE) { Effects.edited(ctx); return@withLock }
         startedCopies(ctx)
         val p = Prefs(ctx)
         val now = System.currentTimeMillis()
