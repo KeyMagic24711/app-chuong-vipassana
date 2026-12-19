@@ -2,11 +2,11 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 11, ĐANG LÀM BẢN 1.4.1: ĐỔI ICON)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 11b, ĐANG LÀM BẢN 1.4.1: ĐỔI ICON)
 
 **BẢN 1.4.1 (đổi icon 2 app), ĐANG LÀM.** Chủ dự án gửi mẫu icon, AI làm ảnh xem trước, chủ dự án duyệt (nguyên văn): "OK duyệt mẫu này làm luôn bản 1.4.1 chính thức luôn nhé". Chỉ đổi icon, không đổi dữ liệu hay giao diện; làm tiếp trên nhánh `ban-1.4`. Không làm bản thử (chủ dự án bảo ra thẳng bản chính thức). Ra xong 1.4.1: gửi 2 link rồi DỪNG.
 
-**Việc tiếp theo (1.4.1):** xem Kiểm thử Lần 11 (có `IconTest`). Xanh thì dựng `phien_ban=1.4.1`, `ban_thu=false`, kiểm như Lần 10 (versionCode 145), ghi Lần 12, gửi 2 link, DỪNG.
+**Việc tiếp theo (1.4.1):** xem Kiểm thử Lần 11b (có `IconTest`). Xanh thì dựng `phien_ban=1.4.1`, `ban_thu=false`, kiểm như Lần 10 (versionCode 145), ghi Lần 12, gửi 2 link, DỪNG.
 
 Phần dưới là tình trạng lúc ra bản 1.4, giữ để tra cứu.
 
@@ -311,4 +311,9 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Mẫu, script tạo icon và ảnh xem trước: `ban-giao/mockup-v1.4.1/` (xem README trong đó).
 - `app/src/main/res/mipmap-*/ic_launcher_art.png`, `ic_launcher_mono.png` (app chuông) và cùng tên trong `app/src/remote/res/mipmap-*` (Bell Remote), đủ 5 mật độ. `mipmap-anydpi/ic_launcher.xml`: nền là ảnh, lớp trước trong suốt, đơn sắc là ảnh mono. Bỏ 4 file vector icon cũ (`drawable/ic_launcher_background.xml`, `ic_launcher_foreground.xml` của cả 2 app).
 - Test mới `IconTest` (3 test): đủ 5 mật độ, đúng cỡ cho cả 2 app; icon Bell Remote khác app chuông; file icon dùng ảnh mới, vector cũ đã bỏ.
-- Kiểm thử Lần 11: ghi ở lần sau.
+- Kiểm thử Lần 11: run 50552234808 đỏ. Lượt đầu: Maven trả 429 (quá nhiều yêu cầu), không do mã; chạy lại job thì lỗi dịch `IconTest`: máy test Android không có `javax.imageio`. Máy ảo và Worker xanh.
+
+## Lần 11b, 19/12/2026: sửa IconTest
+
+- `IconTest` đọc rộng, cao ở khối IHDR đầu file PNG thay cho `ImageIO`.
+- Kiểm thử Lần 11b: ghi ở lần sau.
