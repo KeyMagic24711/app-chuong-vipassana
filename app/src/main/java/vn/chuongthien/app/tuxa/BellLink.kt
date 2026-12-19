@@ -19,6 +19,8 @@ import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Cloud
 import vn.chuongthien.app.data.HistoryEntry
+import vn.chuongthien.app.data.Library
+import vn.chuongthien.app.data.MissingSounds
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Updater
 import vn.chuongthien.app.dps
@@ -219,6 +221,8 @@ object BellLink {
             return Out(false, JSONObject().put("error", "schema").put("update", true))
         }
         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+        // Nhạc Bell Remote mới thêm (đã lên cloud): tải về ngay với mạng đang có; trong lúc chờ chuông đánh "1 tiếng chuông".
+        if (runCatching { Library.missingUsed(ctx) }.getOrDefault(emptyList()).isNotEmpty()) MissingSounds.startNow(ctx)
         val now = System.currentTimeMillis()
         AppDb.get(ctx).history().insert(HistoryEntry(
             bellName = "Bell Remote", scheduledAt = now, status = REMOTE_STATUS,
