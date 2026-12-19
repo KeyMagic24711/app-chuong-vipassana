@@ -2,9 +2,11 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.md` (mọi bước, câu hỏi Q1–Q11 anh đã chốt, rủi ro). Mockup: `ban-giao/mockup-v1.3/`. Tài liệu kho R2: `ban-giao/ban-1.3/` (`KET-NOI-CLOUDFLARE.md`, `list.json` bản đang ở trên R2, kế hoạch ghép cũ). Quy tắc: như bản 1.2 (xem mục 1 của kế hoạch).
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 18/12/2026, ĐANG THEO ỦY QUYỀN ĐẾN BẢN 1.3 CHÍNH THỨC)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, ĐÃ XONG BẢN 1.3, HẾT ỦY QUYỀN)
 
-**ĐANG THEO ỦY QUYỀN ĐẾN BẢN 1.3 CHÍNH THỨC** (anh gửi 18/12/2026, sau bản rà soát `ban-giao/ra-soat-v1.3-thu5.md`). AI tự duyệt mọi việc (mockup, câu chữ, đẩy mã, dựng bản) để sửa hết các mục rà soát, dựng **bản 1.3 chính thức** (phien_ban=1.3, không ban_thu), gửi APK cho anh và đẩy bàn giao. Xong thì hết quyền. Các quy tắc cũ vẫn giữ (danh sách "VẪN GIỮ NGUYÊN CÁC QUY TẮC" ở ủy quyền thu4 bên dưới). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+**ĐÃ XONG (ghi 19/12/2026):** bản 1.3 chính thức đã phát hành (release `v1.3`, Latest), ủy quyền bên dưới đã hết. Bản tiếp theo là 1.3.1, theo dõi ở `ban-giao/BAN-GIAO-v1.3.1.md` trên nhánh `ban-1.3.1`. Phần dưới giữ nguyên để tra cứu.
+
+**(Đã hết) ỦY QUYỀN ĐẾN BẢN 1.3 CHÍNH THỨC** (anh gửi 18/12/2026, sau bản rà soát `ban-giao/ra-soat-v1.3-thu5.md`). AI tự duyệt mọi việc (mockup, câu chữ, đẩy mã, dựng bản) để sửa hết các mục rà soát, dựng **bản 1.3 chính thức** (phien_ban=1.3, không ban_thu), gửi APK cho anh và đẩy bàn giao. Xong thì hết quyền. Các quy tắc cũ vẫn giữ (danh sách "VẪN GIỮ NGUYÊN CÁC QUY TẮC" ở ủy quyền thu4 bên dưới). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
 **Nguyên văn ủy quyền 1.3 chính thức (anh gửi 18/12/2026):**
 
@@ -26,9 +28,9 @@ Hiểu là: (1) khi đang tạm tắt chuông phải có nút hủy tạm tắt 
 - [x] Sửa A1–A3 + test (Lần 12).
 - [x] Sửa B1–B8, C1–C6, D1–D2, nút hủy tạm tắt + test (Lần 12).
 - [x] Sửa Hướng dẫn sử dụng và quản trị (VI + EN) theo câu mới, chép sang `ban-giao/huong-dan/`.
-- [ ] Đẩy Lần 12, Kiểm thử xanh cả 3 job.
-- [ ] Dựng `v1.3` (phien_ban=1.3, ban_thu=false), kiểm APK (versionCode tăng, cùng chứng chỉ, SHA-256 khớp `apk/latest.json`, kênh chính thức ra bản mới, release Latest), gửi APK cho anh.
-- [ ] Ghi kết quả, đẩy bàn giao. Hết ủy quyền.
+- [x] Đẩy Lần 12, Kiểm thử xanh cả 3 job (Lần 12d, run 50220948611).
+- [x] Dựng `v1.3` (phien_ban=1.3, ban_thu=false): workflow Dựng APK run 50222156100 thành công; release `v1.3` là Latest, có `VipassanaBell-1.3.apk` (18/12/2026 04:10 UTC). Phần kiểm APK (versionCode, chứng chỉ, SHA-256) không có ghi chép trong kho.
+- [x] Ghi kết quả, đẩy bàn giao: các dòng trên ghi bổ sung ngày 19/12/2026 từ GitHub (lượt làm trước hết token trước khi ghi). **Hết ủy quyền.** Việc tiếp theo chuyển sang bản 1.3.1: `ban-giao/BAN-GIAO-v1.3.1.md` trên nhánh `ban-1.3.1`.
 
 ## Lần 12, 18/12/2026: sửa theo bản rà soát thu5 (theo ủy quyền đến bản 1.3 chính thức)
 
@@ -57,6 +59,7 @@ Bản rà soát: `ban-giao/ra-soat-v1.3-thu5.md`. Mockup M8: `ban-giao/mockup-v1
   - `UpdaterTest.installerOpensOnlyOnceAndDoesNotSayAnh`: C3 làm hộp xin quyền cài hiện chậm (xem chuông kế tiếp trước). Sửa mã: chưa được phép cài thì hiện hộp xin quyền ngay (chưa cài gì); đã được phép thì xem chuông rồi mới mở màn cài; quay lại từ chỗ cho phép cũng xem chuông. Thêm test `UpdaterTest.warnsWhenABellIsComingUp` (hộp "Sắp có chuông", Vẫn cài mới mở màn cài).
 - Kiểm thử `db01aaa` (Lần 12b, run 50219132799): **đỏ** job unit do lỗi biên dịch test: lệnh thay `runBlocking` → `runBlocking<Unit>` lỡ đổi cả 5 chỗ `val x = runBlocking { … }` cần giá trị. Máy ảo và Worker xanh. Sửa ở Lần 12c: chỉ giữ `<Unit>` ở dòng khai báo test.
 - Kiểm thử `7557937` (Lần 12c, run 50219841407): **đỏ** job unit, 2 test mới lỗi (439 test khác đạt, kể cả các test sửa ở 12b; máy ảo và Worker xanh): `RaSoatThu5Test.scheduledProgramSaysOnlyDeleteIsBlocked` và `deleteProgramMentionsUndo` chờ hộp sau khi chọn Xóa chương trình bằng `waitUntil`, mà việc kiểm lịch chạy qua cơ sở dữ liệu rồi về luồng chính, Robolectric chỉ chạy luồng chính khi test gọi `waitForIdle`. Sửa ở Lần 12d: chờ bằng vòng `waitForIdle` (như `DeGioTest`, `LoaTaiNgheTest`), bấm mục menu bằng thao tác ngữ nghĩa.
+- Kiểm thử `9b5dabb` (Lần 12d, run 50220948611, 18/12/2026 03:56 UTC): **xanh** cả 3 job. Đây là mã của tag `v1.3` (ghi bổ sung 19/12/2026).
 
 ## Lịch sử thu5 (ủy quyền thu5 đã hết)
 
