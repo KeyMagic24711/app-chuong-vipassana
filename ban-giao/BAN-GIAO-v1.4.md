@@ -1,0 +1,90 @@
+# Bàn giao bản 1.4 (nhánh `ban-1.4`)
+
+Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 12 mục đã chốt, phương án kỹ thuật, thứ tự làm). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, CHỈ CÓ KẾ HOẠCH, CHƯA ĐƯỢC VIẾT MÃ)
+
+**CHƯA ĐƯỢC VIẾT MÃ.** Kế hoạch 1.4 đã chốt ngày 19/12/2026. Thứ tự: làm xong và phát hành 1.3.1 trước, rồi mới làm 1.4 khi chủ dự án ra lệnh "tiến hành". Khi bắt đầu, gộp nhánh `ban-1.3.1` cuối vào `ban-1.4`.
+
+**Nguyên văn trao đổi (19/12/2026, theo thứ tự):**
+
+```
+Kế hoạch bản 1.4 là như sau.
+
+máy chuông sẽ đưuọc điều kheienr cài đặt từ xa từ 1 máy ddienj thoại khác.
+
+Ví dụ 1 máy ở aunr trị sẽ hiện 1 mã máy chỉ sẽ nhập mã của may đó thì diểu khiển được máy từ xa này.
+
+haojc kiểu dạn hiện QR máy chủ quate QR thì điều kahrn được
+
+đây chỉ là ý tưởng về việc kết nối thôi.
+
+Nhưng sẽ có 1 máy là chủ toàn bộ các máy đang cài.
+
+có quyền diều kheien mọi máy .
+
+còn các máy kahcs vơi snhau thì gheo snois như trên .
+
+ĐÓ là ý tưởng hay nếu giải pahps haowjc kết hoạch nhé
+```
+
+```
+tôi muoeoen sngay lập tức ấy thế có pahir cân firebase cảu google không
+```
+
+```
+chọn cachs Firebase đi cho nhanh vì cũng khoogn có máy huawei đâu.
+
+Và toi muốn có 1 apk app máy chủ ấy. apk đó sẽ vào và xem ddwoucj ds máy bấm vào thì hiện và điều kheienr cài đặt máy như là đang cầm máy ấy.
+
+Có thể khoogn cần cùng giao diện cùng được
+ gairn lwucj nwhuxng cái thông abso các thữ cái a nỳ chỉ là để thao tác tính nwag thôi hay ntn đó abwnj xem xét pwhuogna ns có cần tạo 1 apk riêng không?
+```
+
+```
+1 máy chru sẽ diều khển aoij máy akmf saodder ích haojt máy chr mày và các máy con sẽ khoogn gwor dduojc máy chủ mặc ddihj này không hiện thoogn tinmays chru mạc định mày sẽ chủ gỡ đưuọc máy ddieur kheirn tự thêm thôi.
+
+Mặc định máy chủ sẽ tự điều khiển  hya afl cho máy con quyền tắt bật ddieuf kheienr.
+
+Vì toi là quản trị cuối cùng toàn qyê f vê fpahnf chuông ấy
+```
+
+```
+1. Lịch sử nên ghi nhé.
+2. Interner thường thì uxngc sẽ có inertnet nhé.
+3. Phạm vị máy chủ sẽ toàn uyền nhé.
+4. Máy điều khiển phụ toàn uyền hết như máy chủ - chri là ahrt ự kết nối thôi
+5. APP máy chỉ có thể baaj MK ahojc khoogn ngwuoif dùng tùy chọn
+6. tên gì tiếng anh nehs
+7. ok có chép được nhé.
+
+Ví dụ mã máy chủ có đơn giản không?
+
+và kiển để đặt nó là máy chủ khi cài app điều kheienr ấy thì không hỏi lần cài đầu tiền mà vào chọn 10 lần ở phiên bản để nhập code máy chri ấy. kiểu vậy
+```
+
+```
+OK tọa kế haojc nahnhs mưới 1.4 nhé
+
+tên app chủ là Bell Remote nhé khoogn dài quá lại khog hiện hết tên máy.
+
+Cái này thì tọa 1 dự án khắc pahir không?
+```
+
+Hiểu là:
+1. Máy chuông được điều khiển và cài đặt từ xa từ điện thoại khác, ghép bằng mã máy hoặc QR.
+2. Muốn nhận lệnh ngay lập tức; chọn Firebase (không có máy Huawei).
+3. Có một app riêng cho máy điều khiển, tên **Bell Remote**: xem danh sách máy, bấm vào một máy thì điều khiển như đang cầm máy đó; bỏ những phần chỉ cần cho máy reo chuông (thông báo, quyền…). Chung kho mã với app chuông, không tạo dự án riêng.
+4. Một máy chủ duy nhất, mặc định điều khiển mọi máy; máy con không gỡ, không tắt được máy chủ và không thấy thông tin máy chủ, vì chủ dự án là người quản trị cuối cùng, toàn quyền phần chuông. Máy con chỉ gỡ được máy điều khiển phụ do nó tự thêm.
+5. Trả lời 7 câu: (1) Lịch sử máy chuông có ghi; (2) các máy thường có Internet; (3) máy chủ toàn quyền; (4) máy phụ toàn quyền như máy chủ, chỉ khác là phải tự ghép; (5) Bell Remote có thể bật mật khẩu hay không, tùy người dùng; (6) tên tiếng Anh, chốt "Bell Remote"; (7) có chép chương trình giữa các máy.
+6. Mã chủ: không nên quá đơn giản (từ 10 ký tự, dễ nhớ), Cloudflare chặn khi nhập sai nhiều lần. Kích hoạt máy chủ không hỏi lúc cài, mà chạm 10 lần dòng Phiên bản trong Bell Remote rồi nhập mã.
+7. Đề xuất AI nêu trong trao đổi và chủ dự án không phản đối: mã ghép dùng một lần, hết hạn 10 phút, máy chuông xác nhận; máy chủ thấy và gỡ được máy phụ; Lịch sử ghi "Đã đổi từ xa" không nêu tên máy; không hiện thông báo khi đổi từ xa; khóa mật khẩu Bell Remote mặc định tắt; cài cập nhật và cấp quyền hệ thống vẫn cần người bấm trên máy chuông (giới hạn của Android).
+
+**Việc tiếp theo:** ô [ ] đầu tiên ở mục 5 của kế hoạch (chờ 1.3.1 phát hành và lệnh "tiến hành").
+
+## Lần 0, 19/12/2026: tạo nhánh, ghi kế hoạch (không đổi mã)
+
+- Tạo nhánh `ban-1.4` từ nhánh `ban-1.3.1` (mới có tài liệu, mã vẫn là tag `v1.3`).
+- Thêm `KE-HOACH-v1.4.md` và file này.
+- Đẩy riêng tài liệu theo yêu cầu "tạo kế hoạch nhánh mới 1.4" (ngoại lệ của quy tắc "không đẩy riêng phần ghi bàn giao").
+- Kiểm thử của lần đẩy này chạy trên mã v1.3 nguyên trạng. Kết quả ghi ở lần đẩy sau.
