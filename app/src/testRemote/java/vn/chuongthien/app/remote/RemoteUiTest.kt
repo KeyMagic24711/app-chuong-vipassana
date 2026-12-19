@@ -98,6 +98,17 @@ class RemoteUiTest {
         waitText("Mã chủ không đúng. Còn 2 lần thử.")
     }
 
+    /** Bản 1.4.2: phải chạm 10 lần liền nhau; ngừng quá 1,5 giây thì đếm lại từ đầu. */
+    @Test fun versionTapsMustBeQuick() {
+        val t = SecretTaps()
+        var now = 100_000L
+        repeat(9) { assertFalse(t.tap(now)); now += 300 }
+        now += 2_000
+        repeat(9) { assertFalse("ngừng lâu thì đếm lại", t.tap(now)); now += 300 }
+        assertTrue(t.tap(now))
+        assertFalse("mở xong thì đếm lại", t.tap(now + 300))
+    }
+
     @Test fun updateWording() {
         assertEquals("Máy đang dùng bản mới nhất (1.4).", updateText(RemoteCore.State.Done(JSONObject().put("latest", true).put("version", "1.4"))))
         assertEquals("Máy đã tải bản 1.4.1. Ở máy chuông, bấm thông báo để cài.", updateText(RemoteCore.State.Done(JSONObject().put("ready", true).put("version", "1.4.1"))))

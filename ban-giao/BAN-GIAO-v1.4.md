@@ -2,7 +2,10 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 12, ĐÃ PHÁT HÀNH 1.4.1, HẾT ỦY QUYỀN)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 13, SỬA DÒNG PHIÊN BẢN CỦA BELL REMOTE)
+
+**Lần 13 (chưa phát hành):** chủ dự án báo (nguyên văn): "Remote khi bân vào phiên bản thì hiện nổi Nhuế nút bấm rễ bị lộ cửa vào nhé. Hãy xem và điều chỉnh lại. Thêm nueax thì nên để phiên bản căn giwuax". Đã sửa trên `ban-1.4`, chờ Kiểm thử và chờ chủ dự án bảo có ra bản 1.4.2 không. Chưa có lệnh phát hành thì KHÔNG dựng.
+
 
 **ĐÃ PHÁT HÀNH BẢN 1.4.1 (19/12/2026): icon mới cho 2 app.** Release `v1.4.1` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.4.1
 - `VipassanaBell-1.4.1.apk` (versionCode 145): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.4.1/VipassanaBell-1.4.1.apk
@@ -335,3 +338,9 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
   - Ảnh icon trong APK (bản dựng đổi tên file tài nguyên, ví dụ `res/EH.png`, nên tìm theo cỡ 432×432): mở ra xem, app chuông là chuông vàng, Bell Remote là núm phát vàng; kèm ảnh đơn sắc tương ứng.
   - Log bước dựng: `apk/latest.json`, `apk/remote/latest.json` và 2 kênh thử đọc lại từ link chính lẫn dự phòng đều báo 145, SHA-256 trùng 2 file.
 - Đã gửi chủ dự án 2 link. **DỪNG**, chờ duyệt.
+
+## Lần 13, 19/12/2026: dòng Phiên bản của Bell Remote không lộ lối vào, căn giữa
+
+- `RemoteActivity.VersionLine`: chạm không hiện hiệu ứng nút (`indication = null`), chữ căn giữa, như dòng Phiên bản của app chuông. Phải chạm 10 lần liền nhau, mỗi lần cách dưới 1,5 giây (lớp `SecretTaps`), ngừng lâu thì đếm lại.
+- Test mới `RemoteUiTest.versionTapsMustBeQuick`; `tenTapsOnVersionOpenMasterScreen` giữ nguyên.
+- Kiểm thử Lần 13: ghi ở lần sau.
