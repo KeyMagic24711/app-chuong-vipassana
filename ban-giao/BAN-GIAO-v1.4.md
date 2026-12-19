@@ -1,12 +1,26 @@
 # Bàn giao bản 1.4 (nhánh `ban-1.4`)
 
-Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 12 mục đã chốt, phương án kỹ thuật, thứ tự làm). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, CHỈ CÓ KẾ HOẠCH, CHƯA ĐƯỢC VIẾT MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 1)
 
-**TẠM HOÃN (19/12/2026, sau khi 1.3.1 phát hành).** Chưa viết mã. Chỉ làm khi chủ dự án ra lệnh "tiến hành" cho 1.4. Lần 0c đã ghi thêm 2 quyết định (giữ Cloudflare; không sao lưu trước khi áp dụng thay đổi từ xa) và các đề xuất chưa duyệt (mục 5b của kế hoạch). Nguyên văn ở mục "Lần 0c".
+**ĐANG LÀM, CÓ ỦY QUYỀN TOÀN BỘ.** Chủ dự án ra lệnh ngày 19/12/2026 (nguyên văn):
 
-**CHƯA ĐƯỢC VIẾT MÃ.** Kế hoạch 1.4 đã chốt ngày 19/12/2026. Thứ tự: làm xong và phát hành 1.3.1 trước, rồi mới làm 1.4 khi chủ dự án ra lệnh "tiến hành". Khi bắt đầu, gộp nhánh `ban-1.3.1` cuối vào `ban-1.4`.
+```
+Duyệt đề xuất cuae AI nhưng không làm bản 1.5 mà chỉ làm 1 bản 1.4 thôi.
+Duyệt toàn quyền để làm ra 2 file APK, bản 1.5 và APK remote.
+Xem ngay ngưoif dùng cần làm gì không thì báo ngưoif dùng làm luôn còn lại vạn thực hiện và thiết kế kê shaohcj từng bước mokyj để đảm báo ra app kiểm thứ không trồng nhau không lỗi
+```
+
+Hiểu là (AI đã báo lại chủ dự án): "bản 1.5" ở dòng 2 là gõ nhầm, chỉ có **một bản 1.4** ra **2 APK**: app chuông 1.4 và Bell Remote 1.4. Các đề xuất ở mục 5b của kế hoạch được duyệt, trừ việc chia 2 bản; gồm cả công tắc "Cho phép điều khiển từ xa" (máy mới cài thì tắt). AI tự duyệt mọi việc (kế hoạch, mockup, câu chữ, lời hướng dẫn, mã, triển khai Worker, bản thử, bản 1.4 chính thức). Như ủy quyền bản 1.3.1: **ra xong bản 1.4 thì DỪNG**, gửi link 2 APK, từ đó hỏi chủ dự án trước mọi việc.
+
+**Việc chủ dự án cần làm:** chưa có gì. Khi có bản thử `1.4-thu1`: cài app chuông thử lên một máy chuông và bật Quản trị › Điều khiển từ xa; cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ. Nếu API FCM chưa bật, AI sẽ báo để bật.
+
+**Đã xong:** Lần 1 gộp `ban-1.3.1` cuối vào `ban-1.4` và viết lại kế hoạch chi tiết (mục 4 phương án kỹ thuật, mục 5 các bước nhỏ và 7 nguyên tắc chống trùng, lỗi).
+
+**Việc tiếp theo:** Bước 1b (mockup R1–R8, biểu tượng, câu chữ VI/EN; chỉ tài liệu), rồi Bước 3 (Worker + D1 + test, triển khai, kiểm API FCM). Xem ô [ ] đầu tiên trong mục 5 của `KE-HOACH-v1.4.md`.
+
+**Kiểm thử:** lần đẩy Lần 1 có mã của 1.3.1 gộp vào nên Kiểm thử chạy (kết quả ghi ở Lần 2).
 
 **Nguyên văn trao đổi (19/12/2026, theo thứ tự):**
 
@@ -127,3 +141,11 @@ Hiểu là: (1) tạm hoãn bản 1.4; (2) AI giải thích "gửi như file sao
 **Đã ghi vào `KE-HOACH-v1.4.md`:** quyết định 13 (giữ Cloudflare, lý do); sửa quyết định 7, phần phương án kỹ thuật, Bước 5 và phần kiểm thử theo việc bỏ sao lưu trước khi áp dụng; mục 5b (đề xuất của AI chưa duyệt); ô tiến độ "Tạm hoãn".
 
 Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
+
+## Lần 1, 19/12/2026: ủy quyền làm bản 1.4; gộp 1.3.1; kế hoạch chi tiết
+
+- Chủ dự án duyệt đề xuất mục 5b (trừ chia bản 1.5) và ủy quyền làm hết bản 1.4 ra 2 APK (nguyên văn ở "Đang ở đâu").
+- Gộp nhánh `ban-1.3.1` cuối (65353e3, đúng mã của release `v1.3.1`) vào `ban-1.4`, không xung đột.
+- Kiểm tài nguyên Cloudflare qua API: Worker `vipassana-bell-api` có binding `APK_KEY_SHA256`, `BUCKET`, `FCM_SERVICE_ACCOUNT` (secret), `MASTER_KEY_SHA256` (secret), `PROGRAM_KEY_SHA256`; D1 `vipassana-bell-remote` có, 0 bảng, chưa gắn vào Worker.
+- Viết lại `KE-HOACH-v1.4.md`: bỏ tạm hoãn; quyết định 4 thành công tắc; 10, 11 làm trong 1.4; mục 4 phương án kỹ thuật (2 flavor trong `:app`, Firebase không dùng plugin google-services, lớp đánh thức, bảng D1 và đường `/v1/remote/`, dữ liệu theo máy, lớp tác động, gửi cả gói, kênh cập nhật); mục 5 các bước nhỏ, 7 nguyên tắc chống trùng, lỗi.
+- Kiểm thử: chạy do có mã 1.3.1 gộp vào; kết quả ghi ở lần sau.
