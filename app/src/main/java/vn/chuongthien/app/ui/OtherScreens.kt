@@ -3,7 +3,6 @@ package vn.chuongthien.app.ui
 import vn.chuongthien.app.data.Undo
 import android.Manifest
 import android.content.Context
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
@@ -63,6 +62,9 @@ private fun displayName(ctx: Context, uri: Uri): String {
     return uri.lastPathSegment ?: "nhac"
 }
 
+/** File vừa chọn ([sound], tên file gốc [file]) giống hệt nhạc [same] đã có (mục 16). */
+private data class Dup(val sound: Ringtone, val file: String, val same: Ringtone)
+
 /** Chép file nhạc vào bộ nhớ riêng của app để xóa file gốc vẫn kêu. */
 private fun importOne(ctx: Context, uri: Uri): Ringtone? {
     val shown = displayName(ctx, uri)
@@ -72,15 +74,9 @@ private fun importOne(ctx: Context, uri: Uri): Ringtone? {
     val fileName = "${System.currentTimeMillis()}_$safe.$ext"
     val dest = File(RingService.musicDir(ctx), fileName)
     ctx.contentResolver.openInputStream(uri)?.use { input -> dest.outputStream().use { input.copyTo(it) } } ?: return null
-    var dur = 0L
-    try {
-        val mmr = MediaMetadataRetriever()
-        mmr.setDataSource(dest.absolutePath)
-        dur = mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-        mmr.release()
-    } catch (_: Exception) {
-    }
-    if (dur <= 0L) {
+    // Mục 24: không đọc được thời lượng từ thông tin file thì mở thử như lúc phát; chỉ báo lỗi khi file không phát được.
+    val dur = vn.chuongthien.app.alarm.Maint.playableDuration(ctx, Uri.fromFile(dest))
+    if (dur == null) {
         dest.delete()
         return null
     }
@@ -110,6 +106,8 @@ fun RingtonesScreen(onBack: () -> Unit) {
     var query by remember { mutableStateOf("") }
     /** File vừa chọn đã chép vào app, chờ đặt tên hiển thị rồi lưu. */
     var pending by remember { mutableStateOf<Pair<Ringtone, String>?>(null) }
+    /** File vừa chọn giống hệt nhạc đã có: hỏi trước khi thêm (mục 16, hộp M6). */
+    var askDup by remember { mutableStateOf<Dup?>(null) }
     // Kho âm thanh (bản 1.3): danh sách trên mạng, nhóm đang mở, bài đang hỏi tải bằng dữ liệu di động.
     var listing by remember { mutableStateOf<Library.Listing?>(null) }
     var reload by remember { mutableIntStateOf(0) }
@@ -129,17 +127,27 @@ fun RingtonesScreen(onBack: () -> Unit) {
         scope.launch(UiMain) {
             val ok = mutableListOf<Pair<Ringtone, String>>()
             val bad = mutableListOf<String>()
+            // Mục 16: file giống hệt nhạc đã có (so nội dung, không so tên).
+            val dup = mutableListOf<Dup>()
             withContext(Dispatchers.IO) {
                 uris.forEach { u ->
                     val r = try { importOne(ctx, u) } catch (_: Exception) { null }
-                    if (r != null) ok += r to displayName(ctx, u) else bad += displayName(ctx, u)
+                    val same = r?.let { BellOps.musicFile(ctx, it) }?.let { f -> try { BellOps.sameSound(ctx, f) } catch (_: Exception) { null } }
+                    when {
+                        r == null -> bad += displayName(ctx, u)
+                        same != null -> dup += Dup(r, displayName(ctx, u), same)
+                        else -> ok += r to displayName(ctx, u)
+                    }
                 }
             }
-            if (ok.size == 1 && bad.isEmpty()) pending = ok.first()
+            if (ok.size == 1 && dup.isEmpty() && bad.isEmpty()) pending = ok.first()
+            else if (ok.isEmpty() && dup.size == 1 && bad.isEmpty()) askDup = dup.first()
             else {
+                withContext(Dispatchers.IO) { dup.forEach { d -> BellOps.musicFile(ctx, d.sound)?.delete() } }
                 ok.forEach { db.ringtones().insert(it.first) }
                 message = buildString {
                     if (ok.isNotEmpty()) append(tr("Đã thêm %d nhạc chuông.", "Added %d sounds.").format(ok.size))
+                    if (dup.isNotEmpty()) append(tr(" Bỏ qua %d file đã có: ", " Skipped %d files already here: ").format(dup.size) + dup.joinToString(", ") { it.file } + ".")
                     if (bad.isNotEmpty()) append(tr(" Không đọc được: ", " Could not read: ") + bad.joinToString(", ") + tr(". File này không phải nhạc hoặc bị hỏng.", ". The file is not audio or is damaged."))
                 }.trim()
             }
@@ -299,6 +307,21 @@ fun RingtonesScreen(onBack: () -> Unit) {
             dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = null; Library.start(ctx, item) }) {
             Muted(tr("Bài %s có dung lượng khoảng %s. Tải bằng dữ liệu di động có thể tốn phí. Có Wi-Fi thì tải sẽ không hỏi lại.", "%s is about %s. Downloading over mobile data may cost money. On Wi-Fi the app will not ask.")
                 .format(item.title, Library.size(item.size)))
+        }
+    }
+
+    askDup?.let { d ->
+        val size = remember(d.sound.uri) { BellOps.musicFile(ctx, d.sound)?.length() ?: 0L }
+        AppDialog(tr("Nhạc này đã có", "This sound is already here"), {
+            askDup = null
+            scope.launch(Dispatchers.IO) { BellOps.musicFile(ctx, d.sound)?.delete() }
+        }, confirm = tr("Vẫn thêm", "Add anyway"), onConfirm = {
+            askDup = null
+            pending = d.sound to d.file
+        }) {
+            Muted(tr("File \"%s\" giống hệt nhạc chuông \"%s\" đã có trong app.\n\nVẫn thêm thì máy giữ hai bản, tốn thêm %s.",
+                "The file \"%s\" is the same as the sound \"%s\" already in the app.\n\nAdding it again keeps two copies and uses %s more.")
+                .format(d.file, d.same.name, Library.size(size)))
         }
     }
 

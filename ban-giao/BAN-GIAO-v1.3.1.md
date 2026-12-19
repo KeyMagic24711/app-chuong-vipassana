@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b). Nguyên nhân chung đã sửa ở Lần 1 (hiệu ứng màn hình chạy tiếp ở luồng phụ khi chạy test): hết treo, nhưng 3 test chờ kiểu cũ thành đỏ; sửa cách chờ ở Lần 2, gộp với Bước 2 (mục 18, 22, 25). Việc tiếp theo: xem Kiểm thử Lần 2; xanh thì chạy lại thêm 2 lần bằng tay (workflow_dispatch, lần lượt) để chắc hết chập chờn, rồi sang Bước 1 (mockup, câu chữ).
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b). Nguyên nhân chung đã sửa ở Lần 1; Lần 2 còn 3 test đỏ (2 test chập chờn có sẵn, 1 test mới), sửa ở Lần 3 cùng Bước 3 (mục 14, 15, 16, 24). Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. Việc tiếp theo: xem Kiểm thử Lần 3; xanh thì chạy lại thêm 2 lần bằng tay (workflow_dispatch, lần lượt) để chắc hết chập chờn, rồi sang Bước 4.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -94,3 +94,25 @@ Hiểu là: (1) lập kế hoạch viết mã bản 1.3.1 theo từng bước, r
 **Test mới** (`LoiNhoTest`): nút Bật lại chuông giữ đúng lệnh sau thông báo cảnh báo, hai mã khác nhau; hết tạm tắt thì thông báo bỏ dòng tạm tắt và không còn báo thức; "1 giờ" đủ 1 giờ tính từ lúc bấm; nhãn Chạy thử nhanh có "Ngày -1"; đổi ngày khóa bằng bản khóa cũ vẫn giữ bản chạy riêng; xóa hai ngày liên tiếp bằng bản chương trình cũ vẫn đúng số ngày, nhãn, ngày bắt đầu khóa và chuông.
 
 **Không đổi:** giao diện, câu chữ, dữ liệu.
+
+**Kết quả:** Kiểm thử `fa29d9a` (run 50476390971): Test Worker **xanh**; unit **đỏ** 2/449: `KhoAmThanhTest.usesSavedListWhenOffline` (sau khi tắt máy chủ giả vẫn đọc được danh sách: cổng vừa đóng bị dùng lại, test chập chờn có sẵn), `LoiNhoTest.oneHourPauseCountsFromTheTap` (test mới: bấm nút Tạm tắt bằng chạm tọa độ trong bảng nổi không ăn); máy ảo **đỏ** 1/13: `UiFlowTest.typeTimeWithPhoneKeyboardThenSave` (quá 10 giây chưa thấy chuông 03:47 trong dữ liệu; Lần 1 cùng test xanh, chưa rõ nguyên nhân, theo dõi ở các lần chạy lại). 5 test mới khác của Bước 2 xanh; `LockUiTest`, `SoSanhTest` đã sửa ở Lần 2 xanh.
+
+## Lần 3, 19/12/2026: sửa test của Lần 2; Bước 1 (mockup); Bước 3 (mục 14, 15, 16, 24)
+
+**Sửa test của Lần 2:**
+- `KhoAmThanhTest.usesSavedListWhenOffline`: sau khi tắt máy chủ giả, trỏ danh sách sang cổng 1 trên máy (không có gì nghe) để chắc là không có mạng. Điều kiện kiểm giữ nguyên.
+- `LoiNhoTest.oneHourPauseCountsFromTheTap`: bấm nút qua thao tác ngữ nghĩa (như `RaSoatThu5Test.pickDeleteProgram`), chờ `pauseUntil` được ghi; quá giờ thì ghi rõ màn đang hiện gì.
+
+**Bước 1:** `ban-giao/mockup-v1.3.1/mockup-1.3.1.html` (và ảnh `.png`): M1 Hôm nay ngày chung hai khóa, M2 Lịch khóa báo trùng, M3 hộp mật khẩu và khối Mật khẩu, M4 Đã sang ngày mới, M5 Chuông đang kêu khi cài bản mới, M6 Nhạc này đã có; bảng câu chữ Việt, Anh. AI tự duyệt theo ủy quyền. Lời hướng dẫn soạn ở Bước 9.
+
+**Mục 14:** thư mục tạm của Hoàn tác chuyển sang `dps().filesDir/undo` (cùng vùng với thư mục nhạc). `BellOps.moveFile`: đổi chỗ, không được thì chép rồi mới xóa bản gốc; chép lỗi thì để file ở chỗ cũ (không xóa) cho tới khi chốt. Dọn cả thư mục tạm cũ trong `cacheDir`.
+
+**Mục 15:** `Backup.load` giải nén nhạc vào `dps().filesDir/nhap-…` (cùng vùng với thư mục nhạc) trước khi ghi dữ liệu; lỗi chép (hết chỗ, file hỏng) thì báo "Không chép được nhạc trong file sao lưu… Dữ liệu đang có giữ nguyên." và không nhập. Ghi dữ liệu xong mới đổi chỗ nhạc vào thư mục nhạc (không chép lại). Mở app thì dọn chỗ giải nén còn sót.
+
+**Mục 16:** thêm một file giống hệt nhạc đã có (so dung lượng rồi mã băm SHA-256, không so tên) thì hỏi bằng hộp M6 ("Nhạc này đã có", Hủy / Vẫn thêm); thêm nhiều file thì bỏ qua file trùng và ghi "Bỏ qua %d file đã có: …". Việc nền hằng ngày dọn file trong thư mục nhạc không thuộc nhạc nào, cũ hơn 1 ngày (bỏ qua `.part`, bài kho).
+
+**Mục 24:** `Maint.playableDuration`: không đọc được thời lượng từ thông tin file thì mở thử bằng MediaPlayer; chỉ báo lỗi khi không phát được. Dùng khi thêm nhạc và khi điền thời lượng còn thiếu.
+
+**Test mới** (`NhacSaoLuuTest`): xóa nhạc rồi Hoàn tác giữ file và chuông; chuyển file lỗi thì bản gốc còn; nhập file sao lưu hỏng giữa phần nhạc thì dữ liệu và thư mục nhạc giữ nguyên; nhập file tốt thì nhạc về đúng chỗ, không còn chỗ giải nén; nhận ra nhạc trùng theo nội dung; dọn file bỏ dở mà giữ file đang dùng, đang tải, bài kho, file mới; thời lượng lấy từ trình phát khi thông tin file không có.
+
+**Không đổi:** dữ liệu, các màn khác. Giao diện mới: hộp M6.

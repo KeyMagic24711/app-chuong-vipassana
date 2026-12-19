@@ -21,6 +21,7 @@ class App : Application() {
         super.onCreate()
         Lang.load(this)
         Undo.clean(this)
+        vn.chuongthien.app.data.Backup.cleanStaging(this)
         createChannels(this)
         val app = this
         Scheduler.scope.launch {
