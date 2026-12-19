@@ -45,6 +45,20 @@ object ProgramOps {
     private val dayLock = Mutex()
     private suspend fun done(ctx: Context) = Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
 
+    /**
+     * Mục 6 (bản 1.3.1, điểm 4): lần sửa vừa rồi làm hai khóa trùng nhau nên không lưu; màn chương trình hiện câu này.
+     */
+    val clashMsg = mutableStateOf<String?>(null)
+
+    /** Chạy [block]; làm hai khóa trùng nhau thì hoàn lại, ghi [clashMsg] và trả về false. */
+    private suspend fun checked(ctx: Context, block: suspend () -> Unit): Boolean = try {
+        Courses.checked(ctx) { block() }
+        true
+    } catch (e: Courses.ClashException) {
+        clashMsg.value = Courses.changeMessage(e.clash)
+        false
+    }
+
     /** Chương trình [p] có đang là Chế độ mặc định chạy vòng không. */
     private fun isRunningDefault(ctx: Context, p: Program) = !p.isCourse && Prefs(ctx).defaultProgramId == p.id
 
@@ -103,13 +117,14 @@ object ProgramOps {
         val p = db.programs().get(old.id) ?: return@withLock
         val pos = at.coerceIn(0, p.dayCount)
         val cur = if (isRunningDefault(ctx, p)) todayIndex(ctx) else -1
-        db.withTransaction {
+        val ok = checked(ctx) {
             db.bells().shiftFrom(p.id, pos)
             val l = p.labels().toMutableList()
             l.add(pos, "")
             val start = if (p.isCourse && pos <= p.startIndex) p.startIndex + 1 else p.startIndex
             db.programs().update(p.copy(dayCount = p.dayCount + 1, startIndex = start, startPinned = true).withLabels(l))
         }
+        if (!ok) return@withLock
         if (cur >= 0) Plan.changeDefaultDay(ctx, p.dayCount + 1, if (pos <= cur) cur + 1 else cur)
         done(ctx)
     }
@@ -119,7 +134,7 @@ object ProgramOps {
         val db = AppDb.get(ctx)
         val p = db.programs().get(old.id) ?: return@withLock
         if (index !in 0 until p.dayCount) return@withLock
-        db.programs().update(p.copy(startIndex = index, startPinned = true))
+        if (!checked(ctx) { db.programs().update(p.copy(startIndex = index, startPinned = true)) }) return@withLock
         done(ctx)
     }
 
@@ -148,13 +163,14 @@ object ProgramOps {
         if (p.dayCount <= 1 || day !in 0 until p.dayCount) return@withLock
         val cur = if (isRunningDefault(ctx, p)) todayIndex(ctx) else -1
         val count = p.dayCount - 1
-        db.withTransaction {
+        val ok = checked(ctx) {
             db.bells().deleteDay(p.id, day)
             db.bells().shiftAfter(p.id, day)
             val l = p.labels().toMutableList().also { if (day in it.indices) it.removeAt(day) }
             val start = (if (day < p.startIndex) p.startIndex - 1 else p.startIndex).coerceIn(0, count - 1)
             db.programs().update(p.copy(dayCount = count, startIndex = start).withLabels(l))
         }
+        if (!ok) return@withLock
         if (cur >= 0) Plan.changeDefaultDay(ctx, count, (if (day < cur) cur - 1 else cur).coerceIn(0, count - 1))
         done(ctx)
     }
@@ -162,13 +178,14 @@ object ProgramOps {
     /** Chuông cũ của các ngày đích được thay bằng chuông của ngày [from]. */
     suspend fun copyDay(ctx: Context, p: Program, from: Int, targets: Collection<Int>) {
         val db = AppDb.get(ctx)
-        db.withTransaction {
+        val ok = checked(ctx) {
             val src = db.bells().day(p.id, from)
             targets.filter { it != from }.forEach { t ->
                 db.bells().deleteDay(p.id, t)
                 db.bells().insertAll(src.map { it.copy(id = 0, day = t) })
             }
         }
+        if (!ok) return
         done(ctx)
     }
 }
@@ -472,6 +489,8 @@ fun ProgramScreen(
     onOpenProgram: (Long) -> Unit,
 ) {
     val ctx = LocalContext.current
+    // Mục 6 (bản 1.3.1): thêm, xóa ngày, đổi ngày bắt đầu làm hai khóa trùng nhau thì không lưu, báo ở đây.
+    ProgramOps.clashMsg.value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
     val db = remember { AppDb.get(ctx) }
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     val bells by remember(programId) { db.bells().observeProgram(programId) }.collectAsState(emptyList(), UiMain)
@@ -650,6 +669,8 @@ fun ProgramDayScreen(
     onEdit: (Long) -> Unit, onAdd: (programId: Long, day: Int) -> Unit, onDuplicate: (Long) -> Unit,
 ) {
     val ctx = LocalContext.current
+    // Mục 6 (bản 1.3.1): thêm, xóa ngày, đổi ngày bắt đầu làm hai khóa trùng nhau thì không lưu, báo ở đây.
+    ProgramOps.clashMsg.value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
     val db = remember { AppDb.get(ctx) }
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     var menu by remember { mutableIntStateOf(0) }

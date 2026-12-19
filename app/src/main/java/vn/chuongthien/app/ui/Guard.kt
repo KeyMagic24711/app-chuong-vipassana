@@ -183,16 +183,16 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
         withContext(Dispatchers.Main) {
             when {
                 // Bản riêng (khóa đang chạy, hoặc hôm nay của Chế độ mặc định đã sửa trước đó): ghi thẳng.
-                date != null && p.runOf != null -> gate.requireToday(date, todayReason()) { run(done, deleted) { BellOps.direct(ctx, old, new); old.takeIf { new == null } } }
+                date != null && p.runOf != null -> gate.requireToday(date, todayReason()) { run(done, deleted, pid) { BellOps.direct(ctx, old, new); old.takeIf { new == null } } }
                 // Chế độ mặc định, lần sửa đầu của hôm nay: tạo bản riêng của hôm nay rồi ghi vào đó.
                 date != null && !p.isCourse -> gate.requireToday(date, todayReason()) {
-                    run(done, deleted) {
+                    run(done, deleted, pid) {
                         val (o, n) = TodayEdit.toToday(ctx, p, date.toEpochDay(), old, new)
                         if (o != null || n != null) BellOps.direct(ctx, o, n)
                         o.takeIf { new == null }
                     }
                 }
-                else -> gate.requireProgram(p, programReason()) { run(done, deleted) { BellOps.direct(ctx, old, new); old.takeIf { new == null } } }
+                else -> gate.requireProgram(p, programReason()) { run(done, deleted, pid) { BellOps.direct(ctx, old, new); old.takeIf { new == null } } }
             }
         }
     }
@@ -202,10 +202,21 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
 
     private fun todayReason() = tr("Sửa chuông trên màn hình \"Hôm nay\" cần mật khẩu.", "Changing bells on the \"Today\" screen needs the password.")
 
+    /**
+     * Mục 6 (bản 1.3.1, điểm 4): lần lưu vừa rồi làm hai khóa trùng chuông ở ngày chung nên không lưu; [BellSaverDialogs]
+     * hiện câu này, màn sửa chuông vẫn mở để sửa lại.
+     */
+    var clash by mutableStateOf<String?>(null)
+
     /** Chạy [op] (trả về dòng chuông vừa xóa, nếu là xóa), hẹn lại chuông, rồi báo [deleted] (để hiện Hoàn tác) và [done]. */
-    private fun run(done: () -> Unit, deleted: (Bell) -> Unit, op: suspend () -> Bell?) {
+    private fun run(done: () -> Unit, deleted: (Bell) -> Unit, programId: Long, op: suspend () -> Bell?) {
         cs.launch(UiMain) {
-            val gone = op()
+            val gone = try {
+                vn.chuongthien.app.data.Courses.checked(ctx) { op() }
+            } catch (e: vn.chuongthien.app.data.Courses.ClashException) {
+                clash = vn.chuongthien.app.data.Courses.bellMessage(e.clash, programId)
+                return@launch
+            }
             Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
             withContext(Dispatchers.Main) {
                 gone?.let(deleted)
@@ -229,4 +240,7 @@ fun rememberBellSaver(gate: Gate = rememberGate()): BellSaver {
 
 /** Hộp thoại của [BellSaver] (mật khẩu); đặt một lần trong màn có dùng. */
 @Composable
-fun BellSaverDialogs(s: BellSaver) = GateDialog(s.gate)
+fun BellSaverDialogs(s: BellSaver) {
+    GateDialog(s.gate)
+    s.clash?.let { m -> InfoDialog(m) { s.clash = null } }
+}
