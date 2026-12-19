@@ -38,12 +38,17 @@ object Dnd {
         return null
     }
 
-    /** Trả lại chế độ Không làm phiền đã lưu (sau khi kêu, khi dịch vụ chạy lại, khi khởi động máy). */
+    /**
+     * Trả lại chế độ Không làm phiền đã lưu (sau khi kêu, khi dịch vụ chạy lại, khi khởi động máy). Mục 21 (bản 1.3.1):
+     * chỉ trả khi máy vẫn ở "Chỉ báo thức" như app đã đặt; người dùng tự đổi trong lúc chuông kêu thì giữ lựa chọn của họ.
+     */
     fun restore(ctx: Context) {
         val p = Prefs(ctx)
         val f = p.dndRestore
         if (f < 0) return
-        if (accessOk(ctx)) try { nm(ctx).setInterruptionFilter(f) } catch (_: Exception) {}
+        if (accessOk(ctx)) try {
+            if (nm(ctx).currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALARMS) nm(ctx).setInterruptionFilter(f)
+        } catch (_: Exception) {}
         p.dndRestore = -1
     }
 }

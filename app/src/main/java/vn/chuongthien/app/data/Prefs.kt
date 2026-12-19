@@ -64,6 +64,32 @@ class Prefs(ctx: Context) {
         get() = sp.getInt("dndRestore", -1)
         set(v) = sp.edit().putInt("dndRestore", v).apply()
 
+    /**
+     * Mục 21 (bản 1.3.1): âm lượng gốc trước khi chuông nâng lên, dạng "luồng:mức" cách nhau dấu phẩy; trống là đã trả lại.
+     * Ghi ngay (commit) để app bị máy tắt hẳn giữa lúc kêu thì lần chạy sau vẫn trả lại được.
+     */
+    var volRestore: String
+        get() = sp.getString("volRestore", "").orEmpty()
+        set(v) { sp.edit().putString("volRestore", v).commit() }
+
+    /** Mục 21: chuông thật đang kêu (tên ghi hai thứ tiếng, giờ chuông); trống là không có. Còn lại lúc dịch vụ chạy lại là bị máy tắt giữa chừng. */
+    var ringingName: String
+        get() = sp.getString("ringingName", "").orEmpty()
+        set(v) { sp.edit().putString("ringingName", v).commit() }
+
+    var ringingAt: Long
+        get() = sp.getLong("ringingAt", 0L)
+        set(v) { sp.edit().putLong("ringingAt", v).commit() }
+
+    /** Mục 10 (bản 1.3.1): chuông đang hẹn báo thức (giờ kêu, tên); để biết chuông bị lỡ khi sửa lịch hẹn lại. */
+    var armedAt: Long
+        get() = sp.getLong("armedAt", 0L)
+        set(v) = sp.edit().putLong("armedAt", v).apply()
+
+    var armedName: String
+        get() = sp.getString("armedName", "").orEmpty()
+        set(v) = sp.edit().putString("armedName", v).apply()
+
     /** Lần kêu gần nhất qua tai nghe/loa ngoài máy chỉ cho đặt tới mức này (%) vì cảnh báo âm lượng cao; 0 là đủ mức. */
     var volumeCapPct: Int
         get() = sp.getInt("volumeCapPct", 0)
