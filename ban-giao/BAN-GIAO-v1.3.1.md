@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b). Nguyên nhân chung đã sửa ở Lần 1; Lần 2 còn 3 test đỏ (2 test chập chờn có sẵn, 1 test mới), sửa ở Lần 3 cùng Bước 3 (mục 14, 15, 16, 24). Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. Việc tiếp theo: xem Kiểm thử Lần 3; xanh thì chạy lại thêm 2 lần bằng tay (workflow_dispatch, lần lượt) để chắc hết chập chờn, rồi sang Bước 4.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b). Nguyên nhân chung đã sửa ở Lần 1; Lần 2 còn 3 test đỏ, sửa ở Lần 3 cùng Bước 3 (mục 14, 15, 16, 24). Lần 3b sửa test máy ảo `UiFlowTest.typeTimeWithPhoneKeyboardThenSave` (đỏ ở Lần 2) và đẩy câu lệnh bàn giao cho AI khác. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. **Việc tiếp theo:** xem Kiểm thử của Lần 3b (kết quả Lần 3 ghi ở mục Lần 3b); xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, chạy xong lần này mới chạy lần sau) để chắc hết chập chờn; rồi làm Bước 4 theo mục "Phương án Bước 4 (chưa viết mã)" ở cuối file này.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -116,3 +116,40 @@ Hiểu là: (1) lập kế hoạch viết mã bản 1.3.1 theo từng bước, r
 **Test mới** (`NhacSaoLuuTest`): xóa nhạc rồi Hoàn tác giữ file và chuông; chuyển file lỗi thì bản gốc còn; nhập file sao lưu hỏng giữa phần nhạc thì dữ liệu và thư mục nhạc giữ nguyên; nhập file tốt thì nhạc về đúng chỗ, không còn chỗ giải nén; nhận ra nhạc trùng theo nội dung; dọn file bỏ dở mà giữ file đang dùng, đang tải, bài kho, file mới; thời lượng lấy từ trình phát khi thông tin file không có.
 
 **Không đổi:** dữ liệu, các màn khác. Giao diện mới: hộp M6.
+
+## Lần 3b, 19/12/2026: sửa test máy ảo bấm Lưu; câu lệnh bàn giao cho AI khác
+
+**Nguyên văn yêu cầu (19/12/2026):**
+
+```
+Đẩy các file lên và tạo câu lệnh để bàn giao cho AI khác tiếp tục làm việc
+
+Kể cả nói về bản 1.4 nhé
+```
+
+**Kết quả Kiểm thử của Lần 3 (commit 1a1dd32):** run 50477365823 **xanh** cả 3 job (Dựng, lint, unit test; Test giao diện trên máy ảo; Test Worker Cloudflare). Test máy ảo bấm Lưu lần này cũng xanh (lỗi ở Lần 2 là chập chờn), vẫn sửa cho chắc ở Lần 3b.
+
+**Đã sửa:**
+- `androidTest/UiFlowTest.typeTimeWithPhoneKeyboardThenSave` (đỏ ở Lần 2, run 50476390971: quá 10 giây chưa thấy chuông 03:47 trong dữ liệu; Lần 1 xanh). Nghi bàn phím đang đóng che nút Lưu ở cuối màn nên chạm theo tọa độ bị trượt. Bấm Lưu bằng thao tác ngữ nghĩa (`SemanticsActions.OnClick`) thay cho chạm; chờ lưu bằng `waitSaved`, quá 10 giây thì báo màn đang hiện gì (hộp "Vẫn lưu", "Chưa lưu thay đổi"…) để lần sau đỏ biết ngay nguyên nhân. Không bỏ bước nào của test.
+- `ban-giao/LENH-TIEP-TUC.md`: viết lại câu lệnh tiếp quản cho AI khác, gồm cả phần bản 1.4.
+- Thêm mục "Phương án Bước 4 (chưa viết mã)" dưới đây: thiết kế đã tìm hiểu xong cho mục 7, 13, 23.
+
+## Phương án Bước 4 (chưa viết mã)
+
+AI trước đã đọc mã và chốt cách làm như sau (theo ủy quyền). AI tiếp quản có thể theo luôn, thấy chỗ sai so với mã thì sửa và ghi lại.
+
+**Mục 7: vị trí phát của chuông "Đổi theo ngày" (Room v7 → v8).**
+- Hiện tại: vị trí (`Part.idx`, `Part.played`) nằm trong JSON cột `bell.parts`; `RingService.kt` (khoảng dòng 393–400) ghi lại cả chuông mỗi lần phát. Bản riêng Hôm nay (chương trình có `forDay`, tạo bởi `Courses.copyProgram` qua `TodayEdit.toToday`) có chuông riêng, không biết chuông gốc là chuông nào nên vị trí tách đôi.
+- Thêm cột `bell.originId` (Long?, mặc định null): chỉ chuông của bản riêng Hôm nay mới có, trỏ về chuông gốc. Đặt trong `copyProgram` khi `forDay != null` (`originId = b.originId ?: b.id`); `TodayEdit.toToday` giữ `originId` cho cả chuông cũ và chuông mới; `EditBellScreen` tạo `draft` phải giữ `originId = original?.originId` (hiện `draft` dựng `Bell(...)` mới nên sẽ mất). `TodayEdit.saveToSource` chép vào lịch gốc thì `originId = null` và chuyển vị trí từ `originId` sang id chuông mới (không thì lịch gốc quay về bài 1).
+- Thêm bảng `play_pos(bellId, part, idx, played)`, khóa chính (bellId, part). Chuông dùng vị trí của `originId ?: id`.
+- JSON `idx/played` chỉ còn là dữ liệu cũ: app ghi mới luôn `idx = 0, played = -1`. Lúc đọc: có dòng `play_pos` thì dùng, không có thì dùng JSON (file sao lưu cũ). Nhờ vậy phát chuông không đổi dữ liệu chuông, `TodayEdit.same` không còn báo "khác lịch gốc" sai.
+- Chỗ phải lấy vị trí từ bảng (tìm bằng `Ext.parse`, `itemOn`, `choose`, `played(`): `RingService` (dòng ~393, ~400 đổi sang ghi `play_pos`; ~466), `Scheduler.kt` ~81, `Overlap.kt` ~16, `TodayScreen.kt` ~92, `EditBellScreen.kt` ~258 (nạp), ~798/~802/~958 (chọn tay: lưu vào `play_pos` khi bấm Lưu, qua `BellOps.direct`).
+- Khóa thiền: `Courses.ensureCopies` tạo bản chạy riêng thì chép dòng `play_pos` của chuông gốc (chỉ có khi người dùng chọn tay) với `played = -1`; không có thì bắt đầu từ bài 1. Khóa sau không đi tiếp vị trí của khóa trước.
+- Migration 7 → 8: tạo bảng và cột; chuyển `idx/played` trong JSON sang `play_pos` rồi đưa JSON về `idx 0, played -1`; bản riêng Hôm nay đang có thì nối với chuông gốc theo (ngày, giờ, phút, tên, nhạc) nếu khớp đúng một chuông, lấy vị trí đi xa hơn. Viết thành một hàm dùng chung cho migration và nhập file sao lưu cũ.
+- Sao lưu (`data/Backup.kt`): `SCHEMA = 8`; xuất và nhập thêm bảng `play_pos` (xóa trước khi nhập); `fingerprint` không tính `play_pos`; nhập file schema < 8 thì chạy hàm chuyển vị trí ở trên.
+
+**Mục 13:** `Backup.autoInto` tạo file xong thì xóa các bản cũ, giữ 30 bản mới nhất trong thư mục tự sao lưu (`autoFiles(dir).drop(30)`). Bản giữ trong app (`truoc-cai-cloud`, tối đa 3) nằm thư mục khác, không tính.
+
+**Mục 23:** hiện `Maint.kt` ~113 gọi `Backup.auto` ngay trong receiver. Đổi thành hẹn một việc WorkManager duy nhất (`enqueueUniqueWork`, như `data/MissingSounds.kt` đã làm, bọc `runCatching` vì test không dựng WorkManager); worker gọi `Backup.auto` và ghi `lastBackupDay`. `Cloud.kt` ~279 và nút ở `SettingsScreens.kt` ~354 giữ như cũ.
+
+**Test cần có** (theo kế hoạch Bước 4): `MigrationTest` v7 → v8 giữ đủ dữ liệu và vị trí; sửa ở Hôm nay rồi qua ngày không lặp bài; lưu ngày Hôm nay vào lịch gốc không quay về bài 1; khóa mới bắt đầu từ bài 1; phát chuông không tạo bản sao lưu mới; quá 30 bản thì bản cũ nhất bị xóa; file sao lưu schema 7 vẫn nhập được và giữ vị trí.
