@@ -187,6 +187,12 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 - `CloudTest.pushUploadsOwnSoundThenBackupWithoutMusic`: chờ schema 8.
 - `ViTriPhatTest.autoBackupRunsAsOneBackgroundJob`: hẹn việc ở luồng phụ, có giới hạn thời gian; luồng chính vẫn được chạy trong lúc chờ. Điều kiện kiểm giữ nguyên.
 
+**Kết quả Lần 4b:** run 50484116161: Worker và máy ảo **xanh**; unit không còn test đỏ nhưng lại treo sau 12:01 (AI hủy run lúc 12:10). Vậy test treo không phải test WorkManager.
+
+## Lần 4c, 19/12/2026: in tên test lúc bắt đầu, giới hạn 25 phút (chỉ cấu hình test)
+
+- `app/build.gradle.kts`: testLogging in thêm sự kiện "started" (test nào có dòng bắt đầu mà không xong là test treo); task unit test dừng sau 25 phút để job còn kịp in log (job giới hạn 45 phút).
+
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
 AI trước đã đọc mã và chốt cách làm như sau (theo ủy quyền). AI tiếp quản có thể theo luôn, thấy chỗ sai so với mã thì sửa và ghi lại.
