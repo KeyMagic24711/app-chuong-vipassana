@@ -492,7 +492,7 @@ fun ProgramScreen(
 ) {
     val ctx = LocalContext.current
     // Mục 6 (bản 1.3.1): thêm, xóa ngày, đổi ngày bắt đầu làm hai khóa trùng nhau thì không lưu, báo ở đây.
-    ProgramOps.clashMsg.collectAsState().value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
+    ProgramOps.clashMsg.collectAsState(UiMain).value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
     val db = remember { AppDb.get(ctx) }
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     val bells by remember(programId) { db.bells().observeProgram(programId) }.collectAsState(emptyList(), UiMain)
@@ -672,7 +672,7 @@ fun ProgramDayScreen(
 ) {
     val ctx = LocalContext.current
     // Mục 6 (bản 1.3.1): thêm, xóa ngày, đổi ngày bắt đầu làm hai khóa trùng nhau thì không lưu, báo ở đây.
-    ProgramOps.clashMsg.collectAsState().value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
+    ProgramOps.clashMsg.collectAsState(UiMain).value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
     val db = remember { AppDb.get(ctx) }
     val program by remember(programId) { db.programs().observe(programId) }.collectAsState(null, UiMain)
     var menu by remember { mutableIntStateOf(0) }
