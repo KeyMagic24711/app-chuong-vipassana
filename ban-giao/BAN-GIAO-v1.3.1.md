@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 5b; xanh thì đánh dấu Bước 5 rồi làm Bước 6.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 6; xanh thì dựng bản thử `1.3.1-thu1` (workflow "Dựng APK", ban_thu=true), kiểm APK, gửi link; rồi làm Bước 7.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -225,6 +225,16 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 ## Lần 5b, 19/12/2026: ChuongKeuTest dọn dòng Lịch sử của nó (chỉ test)
 
 - `ChuongKeuTest` nhớ id Lịch sử lớn nhất lúc bắt đầu, xong mỗi test xóa các dòng mới hơn (xóa hai lần vì ghi Lịch sử chạy nền). Không sửa `HistoryLangTest`, không đổi mã app.
+
+- Kết quả Lần 5b (run 50493057782): unit xanh (hết lỗi `HistoryLangTest`), Worker xanh; máy ảo đỏ 1 test `UiFlowTest.createCourseAddDaysThenBellsThenSchedule` (quá 10 giây, máy ảo báo lỗi ColorBuffer), mã app y như Lần 5 mà Lần 5 máy ảo xanh nên coi là chập chờn. Chờ 2 phút rồi chạy lại job lỗi: xanh cả 3 phần. Xong Bước 5.
+
+## Lần 6, 19/12/2026: Bước 6 (mục 5, 8, 19): tên chuông, lưu sau 0:00, bấm thông báo khi đang sửa
+
+- Mục 5: để trống ô Tên thì lưu "Chuông" / "Bell", gợi ý "Để trống: Chuông". `BellOps.isAutoName` nhận cả "Chuông", "Bell" và dạng cũ "Chuông HH:MM"; `fixAutoNames` (chạy lúc dọn hằng ngày) đổi dạng cũ thành "Chuông" / "Bell", đổi giờ không còn đổi tên.
+- Mục 8 (mockup M4): mở sửa chuông từ Hôm nay của một ngày, bấm Lưu khi đã sang ngày khác thì hỏi "Đã sang ngày mới" (Ở lại / Không lưu / Lưu). Lưu thì áp dụng cho chuông tương ứng hôm nay (`TodayRetarget`: cùng chuông gốc, hoặc cùng giờ cùng tên; không có thì thêm chuông mới vào ngày hôm nay).
+- Mục 19: bấm thông báo (mở Kiểm tra, Lịch khóa thiền, Bật lại chuông) khi đang sửa dở thì đi qua `HomeMode.guard`, hỏi như nút Home, không bỏ thay đổi.
+- Test mới: `SuaChuongTest` (tên trống, đổi tên cũ, đổi giờ không đổi tên, lưu sau 0:00 cả phần chọn chuông và hộp hỏi) và `ThongBaoKhiSuaTest` (bấm thông báo khi đang sửa dở chuông; lịch khóa dùng chung `HomeMode.guard` nên không viết test riêng).
+- Thay test theo quyết định: `RaSoatThu5Test.autoNamesFollowTheTime` (tên đổi theo giờ, cách của bản 1.3) đổi thành `autoNamesBecomePlainBell`; `editorLeavesAutoNameEmpty` chờ gợi ý mới "Để trống: Chuông". Lý do: mục 5 của bản 1.3.1 bỏ cách tên đổi theo giờ.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
