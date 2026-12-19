@@ -96,9 +96,9 @@ Bước 2 không đổi giao diện nên làm được ngay sau lệnh tiến h�
 - [x] Kế hoạch bản 1.4 đã ghi (nhánh `ban-1.4`, 19/12/2026).
 - [x] Lệnh: ủy quyền đến bản 1.3.1 chính thức (19/12/2026).
 - [x] Bước 1: mockup và câu chữ (`ban-giao/mockup-v1.3.1/`, AI tự duyệt 19/12/2026; lời hướng dẫn soạn ở Bước 9).
-- [ ] Bước 2: lỗi nhỏ độc lập (Lần 2; test mới của bước này sửa lại ở Lần 3).
-- [ ] Bước 3: nhạc và nhập sao lưu (Lần 3; đã đẩy, chờ Kiểm thử).
-- [ ] Bước 4: Đổi theo ngày và tự sao lưu (Lần 4).
+- [x] Bước 2: lỗi nhỏ độc lập (Lần 2; test mới của bước này sửa lại ở Lần 3, xanh).
+- [x] Bước 3: nhạc và nhập sao lưu (Lần 3, Kiểm thử run 50477365823 xanh).
+- [ ] Bước 4: Đổi theo ngày và tự sao lưu (Lần 4). Phương án đã chốt, chưa viết mã: xem `BAN-GIAO-v1.3.1.md` mục "Phương án Bước 4".
 - [ ] Bước 5: chuông kêu và Lịch sử (Lần 5).
 - [ ] Bước 6: sửa chuông và điều hướng (Lần 6) → bản thử `1.3.1-thu1`.
 - [ ] Bước 7: mật khẩu theo phiên (Lần 7).
@@ -112,7 +112,7 @@ Bước 2 không đổi giao diện nên làm được ngay sau lệnh tiến h�
 - [x] Đóng hồ sơ 1.3: ghi Lần 12d xanh và bản 1.3 đã phát hành vào `BAN-GIAO-v1.3.md`.
 - [x] Kiểm thử của lần đẩy tài liệu chạy trên mã v1.3 nguyên trạng làm mốc: run 50469484475 (19/12/2026, chạy lúc 09:13 UTC) **không đạt**: Test Worker và Test giao diện trên máy ảo xanh; job "Dựng, lint, unit test" bị hủy vì quá 45 phút. 38 test giao diện chạy bằng Robolectric (từ `LockUiTest` trở đi theo thứ tự tên: `LockUiTest`, `LuongChinhTest`, `RaSoatThu5Test`, `SuaGiaoDienTest`, `TenHienThiTest`, `ThemChuongTest`, `UndoTest`, `UpdaterTest`) lỗi cùng một kiểu `AppNotIdleException: Compose did not get idle … in 60 SECONDS`, mỗi test chờ 60 giây. Cùng mã ở Lần 12d (18/12/2026, chạy lúc 03:56 UTC) xanh, cùng ảnh máy chạy (ubuntu-26.04, 20261214.36.1) và Java 17. Chưa rõ nguyên nhân: nghi phụ thuộc ngày giờ chạy hoặc một test trước đó để lại việc chạy mãi trong cùng JVM.
 - [x] Tìm nguyên nhân test treo: hiệu ứng màn hình chạy tiếp ở luồng phụ khi chạy test (thêm 2 kiểu lỗi chập chờn cùng gốc ở Lần 0b). Sửa ở Lần 1 (`MainEffect`, `launch(UiMain)`), chỉ ảnh hưởng khi chạy test.
-- [ ] Kiểm thử xanh, chạy lại thêm 2 lần bằng tay vẫn xanh. (Lần 1: hết treo, 3 test chờ kiểu cũ đỏ; Lần 2: 2 test chập chờn có sẵn và 1 test mới đỏ; sửa ở Lần 3.)
+- [ ] Kiểm thử xanh, chạy lại thêm 2 lần bằng tay vẫn xanh. (Lần 1: hết treo, 3 test chờ kiểu cũ đỏ; Lần 2: 2 test chập chờn có sẵn và 1 test mới đỏ; sửa ở Lần 3; test máy ảo bấm Lưu sửa ở Lần 3b.)
 
 ### Bước 1: mockup và câu chữ (duyệt trước khi viết mã)
 Mockup để ở `ban-giao/mockup-v1.3.1/`.
