@@ -20,6 +20,8 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Lang.load(this)
+        // Bản 1.4: Bell Remote không reo chuông, không hẹn báo thức, không có thông báo chuông.
+        if (BuildConfig.REMOTE) return
         Undo.clean(this)
         vn.chuongthien.app.data.Backup.cleanStaging(this)
         // Mục 21 (bản 1.3.1): lần trước app bị máy tắt giữa lúc chuông kêu thì trả lại âm lượng, Không làm phiền, ghi Lịch sử.

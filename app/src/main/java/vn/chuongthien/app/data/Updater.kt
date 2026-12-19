@@ -33,16 +33,24 @@ object Updater {
     @Volatile var currentCode: Int = BuildConfig.VERSION_CODE
     @Volatile var currentName: String = BuildConfig.VERSION_NAME
 
-    /** Bản thử chỉ nhận bản thử, bản chính thức chỉ nhận bản chính thức (Q8). */
-    fun channel(versionName: String = currentName): String = if (versionName.contains("-thu")) "apk/test/" else "apk/"
+    /**
+     * Bản thử chỉ nhận bản thử, bản chính thức chỉ nhận bản chính thức (Q8).
+     * Bản 1.4: Bell Remote ([remote]) có kênh riêng apk/remote/ và apk/remote/test/, không bao giờ thấy APK của app chuông.
+     */
+    fun channel(versionName: String = currentName, remote: Boolean = BuildConfig.REMOTE): String {
+        val base = if (remote) "apk/remote/" else "apk/"
+        return if (versionName.contains("-thu")) base + "test/" else base
+    }
 
     private val FILE = Regex("^VipassanaBell-[0-9A-Za-z.\\-]{1,40}\\.apk$")
+    private val REMOTE_FILE = Regex("^BellRemote-[0-9A-Za-z.\\-]{1,40}\\.apk$")
+    private fun fileOk(name: String, remote: Boolean = BuildConfig.REMOTE) = (if (remote) REMOTE_FILE else FILE).matches(name)
 
     fun parse(json: String): Info? = runCatching {
         val o = JSONObject(json)
         val i = Info(o.getInt("versionCode"), o.getString("versionName"), o.getString("file"), o.getString("sha256").lowercase(),
             o.getLong("size"), o.optString("notes"))
-        i.takeIf { FILE.matches(it.file) && it.sha256.matches(Regex("^[0-9a-f]{64}$")) && it.size > 0 }
+        i.takeIf { fileOk(it.file) && it.sha256.matches(Regex("^[0-9a-f]{64}$")) && it.size > 0 }
     }.getOrNull()
 
     class Failure(message: String) : Exception(message)

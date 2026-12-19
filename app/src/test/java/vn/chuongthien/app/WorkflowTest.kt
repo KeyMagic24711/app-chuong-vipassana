@@ -63,4 +63,39 @@ class WorkflowTest {
         }
         assertTrue(kiem.contains("actions/setup-node@v6"))
     }
+
+    /**
+     * Bản 1.4: một mã ra hai APK (app chuông và Bell Remote), ký cùng khóa, release kèm cả hai.
+     * Bell Remote có kênh cập nhật riêng (apk/remote/, apk/remote/test/), không đè latest.json của app chuông.
+     */
+    @Test fun buildMakesTwoApksWithSeparateRemoteChannels() {
+        assertTrue(yml.contains("gradle --no-daemon assembleChuongRelease assembleRemoteRelease"))
+        assertTrue(yml.contains("app/build/outputs/apk/chuong/release/app-chuong-release.apk \"VipassanaBell-\$V.apk\""))
+        assertTrue(yml.contains("app/build/outputs/apk/remote/release/app-remote-release.apk \"BellRemote-\$V.apk\""))
+        assertTrue(yml.contains("[ -n \"\$c1\" ] && [ \"\$c1\" = \"\$c2\" ]"))
+        assertTrue(yml.contains("\"\${{ steps.name.outputs.file }}\" \"\${{ steps.name.outputs.rfile }}\""))
+        // Firebase: file từ secret, ở thư mục tạm, phải có đủ 2 mã gói
+        assertTrue(yml.contains("GOOGLE_SERVICES_JSON: \${{ secrets.GOOGLE_SERVICES_JSON }}"))
+        assertTrue(yml.contains("for pkg in vn.chuongthien.app vn.vipassanabell.remote; do"))
+        assertTrue(yml.contains("GOOGLE_SERVICES_JSON_PATH=\$RUNNER_TEMP/google-services.json"))
+        // Kênh riêng của Bell Remote
+        assertTrue(yml.contains("if [ \"\$BAN_THU\" = \"true\" ]; then RCHS=\"remote-test\"; else RCHS=\"remote remote-test\"; fi"))
+        val loop = yml.substringAfter("for RCH in \$RCHS; do")
+        assertTrue(loop.contains("api=https://api.nguyenanhviet.ap.vn/v1/apk/\$RCH"))
+        assertTrue(loop.contains("--data-binary @\"\$RFILE\" \"\$api/\$RFILE\""))
+        assertTrue(loop.contains("--data-binary @remote-latest.json \"\$api/latest.json\""))
+        assertTrue(loop.contains("if [ \"\$RCH\" = \"remote-test\" ]; then P=apk/remote/test; else P=apk/remote; fi"))
+        // Vòng của app chuông không đưa nhầm file Bell Remote
+        val bellLoop = yml.substringAfter("for CH in \$CHS; do").substringBefore("- name: Đưa Bell Remote lên kênh")
+        assertFalse(bellLoop.contains("RFILE"))
+        assertFalse(bellLoop.contains("remote-latest.json"))
+    }
+
+    /** Bản 1.4: Kiểm thử dựng, test cả hai app; máy ảo chạy app chuông. */
+    @Test fun kiemThuCoversBothFlavors() {
+        val kiem = listOf(File("../.github/workflows/kiem-thu.yml"), File(".github/workflows/kiem-thu.yml")).first { it.exists() }.readText()
+        assertTrue(kiem.contains("assembleChuongDebug assembleRemoteDebug lintChuongDebug testChuongDebugUnitTest testRemoteDebugUnitTest"))
+        assertTrue(kiem.contains("connectedChuongDebugAndroidTest"))
+        assertTrue(kiem.contains("app/build/outputs/apk/remote/debug/app-remote-debug.apk"))
+    }
 }
