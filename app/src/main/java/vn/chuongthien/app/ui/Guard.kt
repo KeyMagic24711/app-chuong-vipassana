@@ -242,5 +242,5 @@ fun rememberBellSaver(gate: Gate = rememberGate()): BellSaver {
 @Composable
 fun BellSaverDialogs(s: BellSaver) {
     GateDialog(s.gate)
-    s.clash.collectAsState().value?.let { m -> InfoDialog(m) { s.clash.value = null } }
+    s.clash.collectAsState(UiMain).value?.let { m -> InfoDialog(m) { s.clash.value = null } }
 }
