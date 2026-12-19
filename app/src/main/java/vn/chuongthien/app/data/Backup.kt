@@ -305,10 +305,15 @@ object Backup {
     fun auto(ctx: Context): String? {
         val p = Prefs(ctx)
         val tree = p.backupTreeUri
-        if (tree.isEmpty()) return tr("Chưa chọn thư mục sao lưu", "No backup folder chosen")
+        // Lần 4f: mọi lỗi (kể cả chưa chọn thư mục, không mở được thư mục) đều ghi vào lastBackupError để Quản trị hiện ra;
+        // trước đây hai lỗi này trả về sớm nên không được ghi.
         return try {
-            val dir = DocumentFile.fromTreeUri(ctx, Uri.parse(tree)) ?: return tr("Không mở được thư mục sao lưu", "Cannot open the backup folder")
-            autoInto(ctx, dir)
+            val dir = if (tree.isEmpty()) null else DocumentFile.fromTreeUri(ctx, Uri.parse(tree))
+            when {
+                tree.isEmpty() -> tr("Chưa chọn thư mục sao lưu", "No backup folder chosen")
+                dir == null -> tr("Không mở được thư mục sao lưu", "Cannot open the backup folder")
+                else -> autoInto(ctx, dir)
+            }
         } catch (e: Exception) {
             tr("Sao lưu lỗi: ", "Backup failed: ") + (e.message ?: e.javaClass.simpleName)
         }.also { p.lastBackupError = it.orEmpty() }
