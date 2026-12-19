@@ -46,10 +46,46 @@ class RemoteActivity : ComponentActivity() {
         // Nút Phát thử trên các màn dùng chung: máy chuông đang chọn phát (Bell Remote không có dịch vụ chuông).
         Effects.remotePreview = RemoteCore::preview
         val prefs = Prefs(this)
+        if (savedInstanceState == null) locked.value = RemoteLock.enabled(this)
         setContent {
             var themeMode by remember { mutableIntStateOf(prefs.themeMode) }
-            ChuongTheme(themeMode) { RemoteApp(themeMode, onThemeChange = { prefs.themeMode = it; themeMode = it }) }
+            ChuongTheme(themeMode) {
+                if (locked.value) UnlockScreen(onOpen = { locked.value = false })
+                else RemoteApp(themeMode, onThemeChange = { prefs.themeMode = it; themeMode = it })
+            }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        stoppedAt = System.currentTimeMillis()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > RemoteLock.RELOCK_MS && RemoteLock.enabled(this)) locked.value = true
+        stoppedAt = 0
+    }
+
+    companion object {
+        /** Đang khóa (R5): giữ qua lần dựng lại màn (xoay máy) trong cùng tiến trình. */
+        val locked = mutableStateOf(false)
+        private var stoppedAt = 0L
+    }
+}
+
+/** R5: "Nhập mật khẩu để mở Bell Remote". */
+@Composable
+fun UnlockScreen(onOpen: () -> Unit) {
+    val ctx = LocalContext.current
+    var pw by remember { mutableStateOf("") }
+    var wrong by remember { mutableStateOf(false) }
+    PageScaffold("Bell Remote") {
+        Muted(tr("Nhập mật khẩu để mở Bell Remote", "Enter the password to open Bell Remote"))
+        OutlinedTextField(pw, { pw = it.take(40); wrong = false }, Modifier.fillMaxWidth(), singleLine = true,
+            label = { Text(tr("Mật khẩu", "Password")) }, visualTransformation = PasswordVisualTransformation())
+        if (wrong) Text(tr("Mật khẩu không đúng.", "Wrong password."), color = pal.danger, fontSize = 13.sp)
+        PrimaryButton(tr("Mở", "Open"), { if (RemoteLock.check(ctx, pw)) onOpen() else wrong = true }, enabled = pw.isNotEmpty())
     }
 }
 
@@ -233,6 +269,7 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
                 is RemoteCore.Send.Sent -> RemoteCore.await(ctx, dev.id, s.cid).also { if (it is RemoteCore.State.Done) onDone() }.let(text)
                 RemoteCore.Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
                 RemoteCore.Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                is RemoteCore.Send.Error -> s.message
             }
             busy = false
         }
@@ -342,6 +379,11 @@ fun EditDeviceScreen(dev: RemoteCore.Dev, themeMode: Int, onThemeChange: (Int) -
     val resume = rememberResumeTick()
     MainEffect(changed, resume, gen) { dirty = RemoteCore.dirty(ctx) }
 
+    // R6: menu chương trình "Gửi sang máy khác" đặt yêu cầu; hộp chọn máy hiện ở đây.
+    val sendReq by Effects.sendProgram.collectAsState(UiMain)
+    DisposableEffect(Unit) { onDispose { Effects.sendProgram.value = null } }
+    sendReq?.let { (pid, pname) -> SendProgramDialog(dev, pid, pname, onClose = { Effects.sendProgram.value = null }) }
+
     // Đăng ký trước màn app chuông: chỉ chạy khi màn đó không còn gì để quay lại (đang ở màn đầu).
     BackHandler { onBack() }
     Column(Modifier.fillMaxSize().background(pal.bg)) {
@@ -357,7 +399,7 @@ fun EditDeviceScreen(dev: RemoteCore.Dev, themeMode: Int, onThemeChange: (Int) -
         ) {
             Text(
                 when {
-                    sending -> tr("Đang gửi…", "Sending…")
+                    sending -> tr("Đang tải nhạc lên (nếu có) và gửi…", "Uploading sounds (if any) and sending…")
                     msg != null -> msg!!
                     else -> tr("Có thay đổi chưa gửi.", "There are unsent changes.")
                 },
@@ -376,12 +418,51 @@ fun EditDeviceScreen(dev: RemoteCore.Dev, themeMode: Int, onThemeChange: (Int) -
                         }
                         RemoteCore.Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
                         RemoteCore.Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                        is RemoteCore.Send.Error -> s.message
                     }
                     sending = false
                     dirty = RemoteCore.dirty(ctx)
                 }
             })
             else if (msg != null && !sending) IconBtn(Ico.X, tr("Đóng", "Close"), { msg = null }, tint = pal.ink2, size = 18.dp)
+        }
+    }
+}
+
+/** R6: chọn các máy nhận chương trình, gửi, rồi hiện kết quả từng máy. */
+@Composable
+fun SendProgramDialog(from: RemoteCore.Dev, programId: Long, name: String, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val others = remember { RemoteCore.cached(ctx).items.filter { it.id != from.id } }
+    val picked = remember { mutableStateListOf<String>() }
+    var sending by remember { mutableStateOf(false) }
+    var results by remember { mutableStateOf<List<Pair<RemoteCore.Dev, String>>?>(null) }
+    val done = results
+    AppDialog(
+        tr("Gửi chương trình", "Send program"), { if (!sending) onClose() },
+        confirm = if (done == null) tr("Gửi cho %d máy", "Send to %d devices").format(picked.size) else null,
+        confirmEnabled = picked.isNotEmpty() && !sending,
+        onConfirm = {
+            sending = true
+            scope.launch(UiMain) { results = RemoteCore.sendProgram(ctx, programId, others.filter { it.id in picked }); sending = false }
+        },
+        dismiss = if (sending) null else if (done == null) tr("Hủy", "Cancel") else tr("Đóng", "Close"),
+    ) {
+        Muted(tr("Chương trình: %s (từ %s)", "Program: %s (from %s)").format(name, from.name.ifBlank { tr("máy này", "this device") }), size = 13)
+        if (done == null) {
+            Muted(tr("Máy nhận đã có chương trình cùng tên thì thêm bản mới tên \"%s (2)\", không ghi đè.", "If a device already has a program with this name, a copy named \"%s (2)\" is added; nothing is overwritten.").format(name), size = 12)
+            if (others.isEmpty()) Muted(tr("Chưa có máy nào khác.", "No other devices."))
+            others.forEach { d ->
+                Row(Modifier.fillMaxWidth().clickable(enabled = !sending) { if (d.id in picked) picked.remove(d.id) else picked.add(d.id) },
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(d.id in picked, { on -> if (on) picked.add(d.id) else picked.remove(d.id) }, enabled = !sending)
+                    Text(d.name.ifBlank { tr("Máy chuông", "Bell device") }, color = pal.ink)
+                }
+            }
+            if (sending) Muted(tr("Đang gửi…", "Sending…"), size = 13)
+        } else done.forEach { (d, t) ->
+            Text(d.name.ifBlank { tr("Máy chuông", "Bell device") } + ": " + t, color = pal.ink, fontSize = 13.5.sp)
         }
     }
 }
@@ -484,8 +565,25 @@ fun RemoteSettingsScreen(themeMode: Int, onThemeChange: (Int) -> Unit, onBack: (
         Segmented(Lang.modes.map { Lang.modeName(it) }, Lang.modes.indexOf(Lang.mode)) { Lang.set(ctx, Lang.modes[it]) }
         Muted(tr("Giao diện", "Theme"), size = 12)
         Segmented(listOf(tr("Theo máy", "Auto"), tr("Sáng", "Light"), tr("Tối", "Dark")), themeMode, onThemeChange)
+        var lockOn by remember { mutableStateOf(RemoteLock.enabled(ctx)) }
+        var setPw by remember { mutableStateOf(false) }
+        SettingRow(Ico.Lock, tr("Khóa bằng mật khẩu", "Lock with password"), sub = tr("Mở Bell Remote phải nhập mật khẩu", "Ask for a password when opening Bell Remote"),
+            trailing = { AppSwitch(lockOn, { on -> if (on) setPw = true else { RemoteLock.clear(ctx); lockOn = false } }) })
         SettingRow(Ico.Download, tr("Cập nhật ứng dụng", "App update"), onClick = onUpdate)
         VersionLine(onMaster)
+        if (setPw) {
+            var a by remember { mutableStateOf("") }
+            var b by remember { mutableStateOf("") }
+            AppDialog(tr("Khóa bằng mật khẩu", "Lock with password"), { setPw = false }, confirm = tr("Lưu", "Save"),
+                confirmEnabled = a.length >= RemoteLock.MIN && a == b,
+                onConfirm = { RemoteLock.set(ctx, a); lockOn = true; setPw = false }) {
+                Muted(tr("Ít nhất 4 ký tự. Quên mật khẩu thì phải xóa dữ liệu Bell Remote rồi ghép lại.", "At least 4 characters. If you forget it, clear Bell Remote's data and pair again."), size = 13)
+                OutlinedTextField(a, { a = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mật khẩu", "Password")) },
+                    visualTransformation = PasswordVisualTransformation())
+                OutlinedTextField(b, { b = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Nhập lại", "Repeat")) },
+                    visualTransformation = PasswordVisualTransformation())
+            }
+        }
     }
 }
 

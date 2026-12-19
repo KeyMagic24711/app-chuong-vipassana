@@ -44,6 +44,7 @@ class RemoteCoreTest {
     private fun count(what: String) = calls.count { it.first == what }
 
     @Before fun up() {
+        vn.chuongthien.app.Lang.set(ctx, vn.chuongthien.app.Lang.VI)
         server = FakeServer { req ->
             val body = runCatching { JSONObject(String(req.body, Charsets.UTF_8)) }.getOrDefault(JSONObject())
             val p = req.path.removePrefix("/v1/remote/")
@@ -167,6 +168,29 @@ class RemoteCoreTest {
         assertFalse("Sửa dở" in songs())
         assertEquals(5L, Prefs(ctx).remoteBaseRev)
         assertFalse(RemoteCore.dirty(ctx))
+    }
+
+    @Test fun sendProgramToAnotherDevice() = runBlocking {
+        snapshot = bellSnapshot(3, "Chuông thiền đường")
+        // Máy nguồn: một bản dữ liệu khác trên Bell Remote, có một chương trình riêng.
+        Store.select(ctx, "00000000000000cc")
+        val db = AppDb.get(ctx)
+        val pid = db.programs().insert(vn.chuongthien.app.data.Program(name = "Khóa 10 ngày", isCourse = true, dayCount = 12))
+        val rid = db.ringtones().insert(Ringtone(name = "1 tiếng", uri = "raw:bell_1", durationMs = 1, builtIn = true))
+        db.bells().insert(vn.chuongthien.app.data.Bell(hour = 4, minute = 0, name = "Thức chúng", ringtoneId = rid, programId = pid, day = 1))
+        val target = RemoteCore.Dev(bell, "Thiền đường", 0, "1.4", 1, JSONObject(), 3)
+        val res = RemoteCore.sendProgram(ctx, pid, listOf(target))
+        assertEquals("Máy đã nhận ✓", res.single().second)
+        val sent = calls.last { it.first == "POST devices/$bell/commands" }.second
+        assertEquals(3L, sent.getLong("baseRev"))
+        val data = Backup.unpack(sent.getJSONObject("body").getString("data"))
+        val progs = data.getJSONArray("program").let { a -> List(a.length()) { a.getJSONObject(it) } }
+        val copy = progs.single { it.getString("name") == "Khóa 10 ngày" }
+        val bells = data.getJSONArray("bell").let { a -> List(a.length()) { a.getJSONObject(it) } }.filter { it.getLong("programId") == copy.getLong("id") }
+        assertEquals(listOf("Thức chúng"), bells.map { it.getString("name") })
+        val songs = data.getJSONArray("ringtone").let { a -> List(a.length()) { a.getJSONObject(it).getString("name") } }
+        assertTrue("nhạc của máy nhận còn nguyên", "Chuông thiền đường" in songs)
+        assertEquals("máy nguồn vẫn là máy đang chọn", "00000000000000cc", Store.deviceId)
     }
 
     @Test fun oldBellNeedsUpdate() = runBlocking {

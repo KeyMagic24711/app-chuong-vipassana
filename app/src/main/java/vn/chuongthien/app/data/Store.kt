@@ -76,4 +76,7 @@ object Effects {
      * tới máy đang chọn (Bell Remote gắn hàm này khi mở). Null (app chuông) thì phát tại chỗ như cũ.
      */
     @Volatile var remotePreview: ((Context, List<Long>) -> Unit)? = null
+
+    /** Bell Remote (R6): chương trình (id, tên) người dùng vừa chọn "Gửi sang máy khác"; màn sửa của Bell Remote hiện hộp chọn máy. */
+    val sendProgram = kotlinx.coroutines.flow.MutableStateFlow<Pair<Long, String>?>(null)
 }

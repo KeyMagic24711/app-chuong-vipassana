@@ -171,6 +171,30 @@ object Cloud {
         } catch (e: IOException) { throw net(e) }
     }
 
+    /**
+     * Bản 1.4 (nhạc từ xa): Bell Remote tải các bài tự thêm của máy đang chọn lên cloud (chỗ của nhạc tự thêm, theo mã băm)
+     * trước khi gửi gói, rồi đổi dòng nhạc sang khóa cloud và tên file như máy chuông sẽ tải về (để tải xong gói không "khác").
+     * Máy chuông thấy bài có khóa mà chưa có file thì tự tải (MissingSounds); trong lúc chờ đánh "1 tiếng chuông".
+     * Trả số bài đã tải lên. Bài đã có trên cloud thì bỏ qua.
+     */
+    suspend fun pushOwnForRemote(ctx: Context, progress: (Push) -> Unit = {}): Int = withContext(Dispatchers.IO) {
+        val todo = ownFiles(ctx).filter { it.row.remoteKey != it.key || it.row.uri != "file:" + Library.fileName(it.key) }
+        if (todo.isEmpty()) return@withContext 0
+        if (!hasKey()) throw Failure(tr("Bản app này chưa có mã truy cập cloud nên không tải nhạc lên được.", "This app build has no cloud key, so it cannot upload sounds."))
+        var sent = 0
+        try {
+            val missing = todo.distinctBy { it.key }.filter { !exists(it.key) }
+            missing.forEachIndexed { i, o -> coroutineContext.ensureActive(); upload(o, i + 1, missing.size, progress); sent++ }
+        } catch (e: IOException) { throw net(e) }
+        val dao = AppDb.get(ctx).ringtones()
+        for (o in todo) {
+            val dest = Library.file(ctx, o.key)
+            if (dest.absolutePath != o.file.absolutePath && !dest.isFile) o.file.copyTo(dest)
+            dao.update(o.row.copy(uri = "file:" + dest.name, remoteKey = o.key))
+        }
+        sent
+    }
+
     private fun exists(key: String): Boolean {
         val c = open("own/" + key.removePrefix(Library.OWN_PREFIX))
         try {

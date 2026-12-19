@@ -12,6 +12,7 @@ import vn.chuongthien.app.tr
 import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Cloud
+import vn.chuongthien.app.data.ProgramCopy
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Store
 import vn.chuongthien.app.dps
@@ -208,6 +209,8 @@ object RemoteCore {
         data class Sent(val cid: String) : Send
         data object NeedsUpdate : Send
         data object Net : Send
+        /** Không gửi được vì lỗi ở Bell Remote (vd tải nhạc lên cloud lỗi); [message] là lời báo cho người dùng. */
+        data class Error(val message: String) : Send
     }
 
     /** Gửi lệnh tới máy đang chọn. */
@@ -227,6 +230,8 @@ object RemoteCore {
     suspend fun sendAll(ctx: Context): Send {
         val id = Store.deviceId
         if (id.isEmpty()) return Send.Net
+        // Nhạc tự thêm trên Bell Remote lên cloud trước, để máy chuông tải về được.
+        try { Cloud.pushOwnForRemote(ctx) } catch (e: Cloud.Failure) { return Send.Error(e.message.orEmpty()) }
         val p = Prefs(ctx)
         val data = withContext(Dispatchers.IO) { Backup.pack(Backup.snapshot(ctx)) }
         val s = command(ctx, id, "apply", JSONObject().put("data", data), p.remoteBaseRev)
@@ -311,8 +316,38 @@ object RemoteCore {
                 }
                 Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
                 Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                is Send.Error -> s.message
             }
             toast(t)
+        }
+    }
+
+    // ───────── Gửi chương trình sang máy khác (R6, Lần 9) ─────────
+
+    /**
+     * Gửi chương trình [programId] của máy đang chọn sang từng máy [targets]: lấy gói mới nhất của máy nhận trên Worker,
+     * thêm chương trình (trùng tên thì "{tên} (2)"), gửi lệnh `apply` với số hiệu của gói đó. Trả lời báo cho từng máy.
+     * Máy nhận đang có thay đổi chưa gửi trên Bell Remote thì lần gửi sau của máy đó sẽ báo "máy vừa bị sửa" và tải lại.
+     */
+    suspend fun sendProgram(ctx: Context, programId: Long, targets: List<Dev>): List<Pair<Dev, String>> {
+        try { Cloud.pushOwnForRemote(ctx) } catch (e: Cloud.Failure) { return targets.map { it to e.message.orEmpty() } }
+        val src = withContext(Dispatchers.IO) { Backup.snapshot(ctx) }
+        return targets.map { t ->
+            t to run {
+                if (t.needsUpdate) return@run tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
+                val r = call(ctx, "GET", "devices/${t.id}/snapshot")
+                if (r.code == 404) return@run tr("Máy chưa gửi dữ liệu. Mở app chuông trên máy đó khi có mạng.", "The device has not sent its data yet. Open the bell app on it while online.")
+                if (!r.ok) return@run tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                val packed = try {
+                    withContext(Dispatchers.IO) { Backup.pack(ProgramCopy.merge(src, programId, Backup.unpack(r.json.optString("data"))).data) }
+                } catch (e: Exception) { return@run tr("Dữ liệu của máy này lỗi, chưa gửi được.", "This device's data is damaged; nothing was sent.") }
+                when (val s = command(ctx, t.id, "apply", JSONObject().put("data", packed), r.json.optLong("rev", -1L))) {
+                    is Send.Sent -> stateText(await(ctx, t.id, s.cid, waitMs = 10_000))
+                    Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
+                    Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                    is Send.Error -> s.message
+                }
+            }
         }
     }
 }

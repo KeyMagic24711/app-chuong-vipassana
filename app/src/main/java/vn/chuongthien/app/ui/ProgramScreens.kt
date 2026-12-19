@@ -344,6 +344,10 @@ private fun ProgramMenu(
         add(MenuItem(Ico.Edit, tr("Đổi tên chương trình", "Rename program")) { pick { guarded { rename = true } } })
         add(MenuItem(Ico.Copy, tr("Tạo bản sao chương trình", "Copy program"),
             sub = tr("Dùng làm mẫu cho chương trình khác", "Use it as a template for another program")) { pick { dup = true } })
+        // Bản 1.4 (R6): trên Bell Remote, gửi chương trình này sang máy chuông khác (Bell Remote hiện hộp chọn máy).
+        if (vn.chuongthien.app.BuildConfig.REMOTE) add(MenuItem(Ico.Upload, tr("Gửi sang máy khác", "Send to other devices")) {
+            pick { vn.chuongthien.app.data.Effects.sendProgram.value = p.id to p.label; onDismiss() }
+        })
         add(MenuItem(Ico.Trash, tr("Xóa chương trình", "Delete program"), danger = true) {
             pick { unlessScheduled { gate.require(Act.PROGRAM_DELETE, tr("Xóa chương trình cần mật khẩu.", "Deleting a program needs the password.")) { askDelete = true } } }
         })
