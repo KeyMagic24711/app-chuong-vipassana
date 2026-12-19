@@ -5,10 +5,10 @@ Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên kh�
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, package vn.chuongthien.app) và app điều khiển "Bell Remote" (mã gói vn.vipassanabell.remote) của bản 1.4.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana (kho công khai)
-Nhánh làm việc: ban-1.4. Bản 1.4 ĐÃ PHÁT HÀNH 19/12/2026: release v1.4 là Latest (VipassanaBell-1.4.apk và BellRemote-1.4.apk, versionCode 144).
+Nhánh làm việc: ban-1.4. Bản 1.4 phát hành 19/12/2026 (versionCode 144); bản 1.4.1 (chỉ đổi icon 2 app) phát hành cùng ngày: release v1.4.1 là Latest (VipassanaBell-1.4.1.apk và BellRemote-1.4.1.apk, versionCode 145).
 
-=== TÌNH TRẠNG: ĐÃ PHÁT HÀNH 1.4, ỦY QUYỀN ĐÃ HẾT ===
-Không tự làm gì thêm. Đọc mục "Đang ở đâu" của ban-giao/BAN-GIAO-v1.4.md, báo tôi tình trạng rồi hỏi tôi muốn làm gì; mọi việc (sửa lỗi 1.4, tính năng mới) phải chờ tôi duyệt. Bản mới thì versionCode tiếp tục tăng (bản dựng sau 1.4 là 145 trở lên).
+=== TÌNH TRẠNG: ĐÃ PHÁT HÀNH 1.4.1, ỦY QUYỀN ĐÃ HẾT ===
+Không tự làm gì thêm. Đọc mục "Đang ở đâu" của ban-giao/BAN-GIAO-v1.4.md, báo tôi tình trạng rồi hỏi tôi muốn làm gì; mọi việc (sửa lỗi 1.4, tính năng mới) phải chờ tôi duyệt. Bản mới thì versionCode tiếp tục tăng (bản dựng sau 1.4.1 là 146 trở lên). Icon: ban-giao/mockup-v1.4.1/.
 
 === ỦY QUYỀN BẢN 1.4 (19/12/2026, đã dùng xong) ===
 Tôi đã duyệt các đề xuất của AI (mục 5b kế hoạch), trừ việc chia bản 1.5: chỉ làm MỘT bản 1.4 ra HAI file APK (app chuông 1.4 và Bell Remote 1.4). Bạn tự duyệt mọi việc (mockup, câu chữ, lời hướng dẫn, đẩy mã, triển khai Worker Cloudflare, dựng bản thử, dựng bản 1.4 chính thức). Nguyên văn trong ban-giao/BAN-GIAO-v1.4.md, mục "Đang ở đâu". Ra xong bản 1.4: gửi tôi link 2 APK, đẩy bàn giao rồi DỪNG; từ đó hỏi tôi trước mọi việc.
