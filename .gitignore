@@ -12,3 +12,5 @@ local.properties
 *.p12
 signing.properties
 app/src/main/assets/guide/
+# Bản 1.4: cấu hình Firebase chỉ ghi ra lúc dựng từ secret GOOGLE_SERVICES_JSON, không commit.
+google-services.json

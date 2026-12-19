@@ -17,6 +17,7 @@ AI tự duyệt theo ủy quyền 19/12/2026. Mã dùng đúng các câu dưới
 | R1 tạm tắt | Đang tạm tắt đến {giờ} | Paused until {time} |
 | R1 khóa tu | {tên khóa} · Ngày {n} | {course} · Day {n} |
 | R1 cần cập nhật | Máy cần cập nhật | Device needs update |
+| R1 máy tắt điều khiển | (máy biến khỏi danh sách) | (device disappears from the list) |
 | R1 nút thêm | Thêm máy bằng mã hoặc QR | Add device by code or QR |
 | R1 chưa có máy | Chưa có máy nào. Trên máy chuông: Quản trị › Điều khiển từ xa › Tạo mã ghép. | No devices yet. On the bell device: Admin › Remote control › Create pairing code. |
 | R1 đổi tên | Đổi tên máy | Rename device |
@@ -68,6 +69,9 @@ AI tự duyệt theo ủy quyền 19/12/2026. Mã dùng đúng các câu dưới
 | Chỗ | Tiếng Việt | English |
 |---|---|---|
 | Quản trị, dòng mới | Điều khiển từ xa | Remote control |
+| R7 công tắc | Cho phép điều khiển từ xa | Allow remote control |
+| R7 công tắc, phụ | Tắt thì không máy nào điều khiển được máy này | When off, no phone can control this device |
+| R7 công tắc tắt mà bấm Tạo mã | Bật "Cho phép điều khiển từ xa" trước. | Turn on "Allow remote control" first. |
 | R7 tên máy | Tên máy | Device name |
 | R7 tạo mã | Tạo mã ghép | Create pairing code |
 | R7 hạn | Dùng một lần, hết hạn sau 10 phút (còn {m:ss}) | Single use, expires in 10 minutes ({m:ss} left) |
