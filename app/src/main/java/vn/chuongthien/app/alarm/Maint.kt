@@ -19,7 +19,6 @@ import kotlinx.coroutines.sync.withLock
 import vn.chuongthien.app.App
 import vn.chuongthien.app.R
 import vn.chuongthien.app.data.AppDb
-import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Prefs
@@ -107,11 +106,9 @@ object Maint {
         try { vn.chuongthien.app.data.BellOps.fixAutoNames(ctx) } catch (_: Exception) {}
         try { vn.chuongthien.app.data.BellOps.cleanOrphanMusic(ctx) } catch (_: Exception) {}
         fillDurations(ctx)
-        val p = Prefs(ctx)
-        val today = LocalDate.now().toEpochDay()
-        if (p.autoBackup && p.lastBackupDay != today) {
-            if (Backup.auto(ctx) == null) p.lastBackupDay = today
-        }
+        try { vn.chuongthien.app.data.AppDb.get(ctx).playPos().deleteOrphans() } catch (_: Exception) {}
+        // Mục 23 (bản 1.3.1): tự sao lưu chạy bằng việc nền riêng (WorkManager), ở đây chỉ hẹn việc.
+        if (vn.chuongthien.app.data.AutoBackup.due(ctx)) vn.chuongthien.app.data.AutoBackup.schedule(ctx)
         if (LocalTime.now() >= LocalTime.of(20, 0)) {
             eveReminders(ctx)
             batteryReminder(ctx)

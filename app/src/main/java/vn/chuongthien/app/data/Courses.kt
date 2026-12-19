@@ -191,7 +191,7 @@ object Courses {
         db.withTransaction {
             days.forEach { d ->
                 db.bells().deleteDay(runCopy.id, d)
-                db.bells().insertAll(db.bells().day(src.id, d).map { it.copy(id = 0, programId = runCopy.id) })
+                db.bells().day(src.id, d).forEach { b -> PlayPos.copy(db, b, db.bells().insert(b.copy(id = 0, programId = runCopy.id, originId = null)), restart = true) }
             }
             val l = runCopy.labels().toMutableList()
             val sl = src.labels()
@@ -212,7 +212,13 @@ object Courses {
             src.copy(id = 0, name = name, runOf = runOf, forDay = forDay, createdAt = System.currentTimeMillis())
         )
         val map = HashMap<Long, Long>()
-        db.bells().program(src.id).forEach { b -> map[b.id] = db.bells().insert(b.copy(id = 0, programId = id)) }
+        // Mục 7: bản riêng Hôm nay dùng chung vị trí phát với chuông gốc; bản chạy riêng của khóa có vị trí riêng, đi từ bài
+        // đã chọn tay ở chương trình gốc (nếu có), coi như chưa phát.
+        db.bells().program(src.id).forEach { b ->
+            val n = db.bells().insert(b.copy(id = 0, programId = id, originId = if (forDay != null) PlayPos.key(b) else null))
+            map[b.id] = n
+            if (forDay == null && runOf != null) PlayPos.copy(db, b, n, restart = true)
+        }
         return id to map
     }
 

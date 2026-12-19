@@ -146,8 +146,11 @@ object Plan {
     suspend fun allBellsOn(ctx: Context, date: LocalDate): List<Pair<Bell, Day>> {
         val db = AppDb.get(ctx)
         val plan = of(ctx, date)
-        return plan.slots.flatMap { s -> if (s.day.program.id <= 0) emptyList() else db.bells().day(s.day.program.id, s.day.day).filter { s.has(it) }.map { it to s.day } }
+        val l = plan.slots.flatMap { s -> if (s.day.program.id <= 0) emptyList() else db.bells().day(s.day.program.id, s.day.day).filter { s.has(it) }.map { it to s.day } }
             .sortedWith(compareBy({ it.first.hour }, { it.first.minute }, { it.first.id }))
+        // Mục 7 (bản 1.3.1): vị trí phát "Đổi theo ngày" đọc từ bảng riêng.
+        val pos = PlayPos.rows(db, l.map { it.first })
+        return if (pos.isEmpty()) l else l.map { PlayPos.apply(it.first, pos) to it.second }
     }
 
     /** Các chuông đang bật sẽ kêu vào [date]. */
