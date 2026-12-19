@@ -3,7 +3,7 @@
 Gốc: bản 1.3.1 đã phát hành (release `v1.3.1`, versionCode 141). Nhánh `ban-1.4` đã gộp `ban-1.3.1` cuối cùng (19/12/2026, Lần 1).
 Nguồn: trao đổi với chủ dự án ngày 19/12/2026, nguyên văn trong `BAN-GIAO-v1.4.md`.
 
-**ĐANG LÀM, CÓ ỦY QUYỀN TOÀN BỘ (19/12/2026).** Chủ dự án duyệt các đề xuất ở mục 5b (trừ việc chia 2 bản: chỉ làm một bản 1.4) và ủy quyền AI tự làm hết để ra 2 file APK: app chuông 1.4 và Bell Remote 1.4. Nguyên văn ở `BAN-GIAO-v1.4.md`, mục "Đang ở đâu". Ra xong bản 1.4 thì DỪNG, chờ chủ dự án duyệt việc tiếp theo.
+**TẠM DỪNG sau Lần 2 (19/12/2026)**: chờ chủ dự án chốt lại quyết định 4 (máy chủ có điều khiển mọi máy không). **Có ủy quyền toàn bộ (19/12/2026).** Chủ dự án duyệt các đề xuất ở mục 5b (trừ việc chia 2 bản: chỉ làm một bản 1.4) và ủy quyền AI tự làm hết để ra 2 file APK: app chuông 1.4 và Bell Remote 1.4. Nguyên văn ở `BAN-GIAO-v1.4.md`, mục "Đang ở đâu". Ra xong bản 1.4 thì DỪNG, chờ chủ dự án duyệt việc tiếp theo.
 
 ## 1. Quy tắc (giữ như bản 1.3.1)
 
