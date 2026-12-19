@@ -105,6 +105,7 @@ object Maint {
         Courses.ensureCopies(ctx)
         Courses.housekeeping(ctx)
         try { vn.chuongthien.app.data.BellOps.fixAutoNames(ctx) } catch (_: Exception) {}
+        try { vn.chuongthien.app.data.BellOps.cleanOrphanMusic(ctx) } catch (_: Exception) {}
         fillDurations(ctx)
         val p = Prefs(ctx)
         val today = LocalDate.now().toEpochDay()
@@ -128,14 +129,33 @@ object Maint {
 
     fun durationOf(ctx: Context, uri: String): Long {
         val u = RingService.uriFor(ctx, uri) ?: return 0
+        return playableDuration(ctx, u)?.coerceAtLeast(0) ?: 0
+    }
+
+    /**
+     * Thời lượng (mili giây) của file nhạc [u]: đọc từ thông tin file; không có thì mở thử bằng MediaPlayer như lúc phát
+     * (mục 24). Trả về null khi file không phát được; 0 khi phát được nhưng không biết thời lượng.
+     */
+    fun playableDuration(ctx: Context, u: android.net.Uri): Long? {
         val mmr = MediaMetadataRetriever()
-        return try {
+        val meta = try {
             mmr.setDataSource(ctx, u)
-            mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
+            mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
         } catch (e: Exception) {
-            0
+            0L
         } finally {
             try { mmr.release() } catch (_: Exception) {}
+        }
+        if (meta > 0) return meta
+        val mp = android.media.MediaPlayer()
+        return try {
+            mp.setDataSource(ctx, u)
+            mp.prepare()
+            mp.duration.toLong().coerceAtLeast(0L)
+        } catch (e: Exception) {
+            null
+        } finally {
+            try { mp.release() } catch (_: Exception) {}
         }
     }
 

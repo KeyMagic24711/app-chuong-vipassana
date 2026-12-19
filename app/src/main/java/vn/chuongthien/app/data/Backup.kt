@@ -10,6 +10,7 @@ import org.json.JSONObject
 import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.tr
+import vn.chuongthien.app.dps
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -124,20 +125,39 @@ object Backup {
     private fun safeName(n: String): Boolean =
         n.isNotEmpty() && !n.contains('/') && !n.contains('\\') && n != "." && n != ".." && !n.startsWith(".")
 
+    /**
+     * Chỗ giải nén nhạc của file sao lưu: cùng vùng lưu trữ với thư mục nhạc, để sau khi ghi dữ liệu chỉ cần đổi chỗ file
+     * (không chép lại, không tốn thêm chỗ). Máy hết chỗ thì lỗi ngay lúc giải nén, dữ liệu cũ còn nguyên (mục 15).
+     */
+    private fun stagingDir(ctx: Context): File = File(ctx.dps().filesDir, "nhap-" + System.currentTimeMillis())
+
+    /** Dọn chỗ giải nén còn sót (app bị tắt giữa lúc nhập); gọi lúc mở app. */
+    fun cleanStaging(ctx: Context) {
+        ctx.dps().filesDir.listFiles()?.filter { it.isDirectory && it.name.startsWith("nhap-") }?.forEach { it.deleteRecursively() }
+        try { ctx.cacheDir.listFiles()?.filter { it.isDirectory && it.name.startsWith("nhap-") }?.forEach { it.deleteRecursively() } } catch (_: Exception) {}
+    }
+
     private fun load(ctx: Context, input: InputStream): Loaded {
-        val tmp = File(ctx.cacheDir, "nhap-" + System.currentTimeMillis()).apply { mkdirs() }
+        val tmp = stagingDir(ctx).apply { mkdirs() }
         var data: JSONObject? = null
-        ZipInputStream(input.buffered()).use { zip ->
-            while (true) {
-                val e = zip.nextEntry ?: break
-                when {
-                    e.isDirectory -> {}
-                    e.name == "data.json" -> data = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
-                    e.name.startsWith("nhac/") && safeName(e.name.removePrefix("nhac/")) -> {
-                        File(tmp, e.name.removePrefix("nhac/")).outputStream().use { zip.copyTo(it) }
+        try {
+            ZipInputStream(input.buffered()).use { zip ->
+                while (true) {
+                    val e = zip.nextEntry ?: break
+                    when {
+                        e.isDirectory -> {}
+                        e.name == "data.json" -> data = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
+                        e.name.startsWith("nhac/") && safeName(e.name.removePrefix("nhac/")) -> {
+                            File(tmp, e.name.removePrefix("nhac/")).outputStream().use { zip.copyTo(it) }
+                        }
                     }
                 }
             }
+        } catch (e: java.io.IOException) {
+            // Hết chỗ hoặc file hỏng giữa chừng: chưa đụng tới dữ liệu đang có.
+            tmp.deleteRecursively()
+            throw IllegalStateException(tr("Không chép được nhạc trong file sao lưu (máy hết chỗ hoặc file hỏng). Dữ liệu đang có giữ nguyên.",
+                "Could not copy the sounds in the backup (the phone is full or the file is damaged). Your current data is unchanged."), e)
         }
         val d = data ?: run { tmp.deleteRecursively(); throw IllegalArgumentException(tr("File này không phải file sao lưu của Vipassana Bell", "This is not a Vipassana Bell backup file")) }
         if (d.optInt("schema", 0) > SCHEMA) {
@@ -225,8 +245,11 @@ object Backup {
             }
             val dir = RingService.musicDir(ctx)
             // Bài đã tải từ kho giữ lại (sao lưu không chứa chúng): dòng bài kho trong file khớp lại với file trên máy.
-            dir.listFiles()?.filter { !Library.isLibraryFile(it.name) }?.forEach { it.delete() }
-            l.music.listFiles()?.forEach { f -> f.copyTo(File(dir, f.name), overwrite = true) }
+            // Nhạc trong file đã giải nén sẵn cùng vùng lưu trữ: chỉ đổi chỗ, không chép lại (mục 15).
+            val incoming = l.music.listFiles().orEmpty()
+            val names = incoming.map { it.name }.toSet()
+            dir.listFiles()?.filter { !Library.isLibraryFile(it.name) && it.name !in names }?.forEach { it.delete() }
+            incoming.forEach { f -> BellOps.moveFile(f, File(dir, f.name)) }
             relinkLibrary(ctx)
             l.data.optJSONObject("prefs")?.let { o ->
                 val m = HashMap<String, Any?>()

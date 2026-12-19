@@ -4,8 +4,9 @@ import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -120,11 +121,22 @@ class LoiNhoTest {
         rule.waitUntil(10_000) { runCatching { rule.onNodeWithText("1 giờ").assertExists() }.isSuccess }
         // Để bảng mở một lúc rồi mới bấm.
         Thread.sleep(50)
-        rule.onNodeWithText("Tạm tắt").performClick()
-        rule.waitMain(10_000) { closed }
+        // Bấm qua thao tác ngữ nghĩa (như RaSoatThu5Test.pickDeleteProgram): bảng nằm trong cửa sổ riêng, chạm theo tọa độ dễ trượt.
+        rule.onNodeWithText("Tạm tắt").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         val p = Prefs(ctx)
-        assertTrue(p.pauseUntil > 0)
+        // pauseUntil được ghi ngay khi bấm (trước khi hẹn lại chuông); quá giờ thì ghi rõ màn đang hiện gì.
+        val end = System.currentTimeMillis() + 10_000
+        while (p.pauseUntil == 0L) {
+            rule.waitForIdle()
+            if (System.currentTimeMillis() > end) {
+                val shown = listOf("Nhập mật khẩu", "Tạm tắt chuông khi đang có khóa thiền?", "Tạm tắt chuông")
+                    .filter { rule.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+                fail("Bấm Tạm tắt mà chưa tạm tắt; đang hiện: $shown")
+            }
+            Thread.sleep(20)
+        }
         assertEquals(3_600_000L, p.pauseUntil - p.pauseFrom)
+        rule.waitMain(10_000) { closed }
     }
 
     // ───────── Mục 22 ─────────

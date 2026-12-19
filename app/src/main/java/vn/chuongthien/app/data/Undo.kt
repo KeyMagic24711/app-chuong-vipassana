@@ -3,6 +3,7 @@ package vn.chuongthien.app.data
 import android.content.Context
 import androidx.room.withTransaction
 import vn.chuongthien.app.alarm.RingService
+import vn.chuongthien.app.dps
 import java.io.File
 
 /**
@@ -78,7 +79,14 @@ object Undo {
         }
     }
 
+    /** [kept]: chỗ file nhạc đang nằm trong lúc chờ Hoàn tác (thư mục tạm, hoặc vẫn ở chỗ cũ nếu không chuyển được). */
     data class SoundSnap(val sound: Ringtone, val bells: List<Bell>, val kept: File?)
+
+    /**
+     * Thư mục tạm của Hoàn tác: cùng vùng lưu trữ với thư mục nhạc (`dps().filesDir`). Trước đây nằm ở `cacheDir` (vùng
+     * khác) nên trên máy mã hóa theo file không đổi chỗ được, file bị xóa luôn và Hoàn tác mất nhạc (mục 14).
+     */
+    fun undoDir(ctx: Context): File = File(ctx.dps().filesDir, "undo").apply { mkdirs() }
 
     /** Xóa nhạc đã thêm nhưng giữ file trong thư mục tạm để còn hoàn tác; [commitSound] xóa hẳn. */
     suspend fun deleteSound(ctx: Context, r: Ringtone): SoundSnap? {
@@ -86,15 +94,16 @@ object Undo {
         val db = AppDb.get(ctx)
         val bells = db.bells().all().filter { it.ringtoneId == r.id || it.parts != null }
         val kept = BellOps.musicFile(ctx, r)?.takeIf { it.exists() }?.let { f ->
-            File(ctx.cacheDir, "undo").apply { mkdirs() }.resolve(f.name).also { f.renameTo(it) }
+            val tmp = undoDir(ctx).resolve(f.name)
+            if (BellOps.moveFile(f, tmp)) tmp else f
         }
-        BellOps.deleteRingtone(ctx, r)
+        BellOps.deleteRingtone(ctx, r, deleteFile = kept == null)
         return SoundSnap(r, bells, kept)
     }
 
     suspend fun restoreSound(ctx: Context, s: SoundSnap) {
         val db = AppDb.get(ctx)
-        s.kept?.let { f -> BellOps.musicFile(ctx, s.sound)?.let { f.renameTo(it) } }
+        s.kept?.let { f -> BellOps.musicFile(ctx, s.sound)?.let { if (it != f) BellOps.moveFile(f, it) } }
         db.withTransaction {
             db.ringtones().insert(s.sound)
             s.bells.forEach { db.bells().update(it) }
@@ -105,8 +114,9 @@ object Undo {
         s.kept?.delete()
     }
 
-    /** Dọn file tạm còn sót (app bị tắt giữa lúc đang chờ hoàn tác). */
+    /** Dọn file tạm còn sót (app bị tắt giữa lúc đang chờ hoàn tác), cả thư mục tạm cũ trong `cacheDir` của bản trước. */
     fun clean(ctx: Context) {
-        File(ctx.cacheDir, "undo").listFiles()?.forEach { it.delete() }
+        undoDir(ctx).listFiles()?.forEach { it.delete() }
+        try { File(ctx.cacheDir, "undo").deleteRecursively() } catch (_: Exception) {}
     }
 }
