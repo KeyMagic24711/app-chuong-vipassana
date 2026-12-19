@@ -2,7 +2,14 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 10, ĐÃ PHÁT HÀNH 1.4, HẾT ỦY QUYỀN)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 11, ĐANG LÀM BẢN 1.4.1: ĐỔI ICON)
+
+**BẢN 1.4.1 (đổi icon 2 app), ĐANG LÀM.** Chủ dự án gửi mẫu icon, AI làm ảnh xem trước, chủ dự án duyệt (nguyên văn): "OK duyệt mẫu này làm luôn bản 1.4.1 chính thức luôn nhé". Chỉ đổi icon, không đổi dữ liệu hay giao diện; làm tiếp trên nhánh `ban-1.4`. Không làm bản thử (chủ dự án bảo ra thẳng bản chính thức). Ra xong 1.4.1: gửi 2 link rồi DỪNG.
+
+**Việc tiếp theo (1.4.1):** xem Kiểm thử Lần 11 (có `IconTest`). Xanh thì dựng `phien_ban=1.4.1`, `ban_thu=false`, kiểm như Lần 10 (versionCode 145), ghi Lần 12, gửi 2 link, DỪNG.
+
+Phần dưới là tình trạng lúc ra bản 1.4, giữ để tra cứu.
+
 
 **ĐÃ PHÁT HÀNH BẢN 1.4 (19/12/2026).** Release `v1.4` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.4, có 2 file:
 - `VipassanaBell-1.4.apk` (app chuông, `vn.chuongthien.app`, versionCode 144): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.4/VipassanaBell-1.4.apk
@@ -297,3 +304,11 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
   - Log bước dựng: `apk/latest.json` (SHA-256 trùng app chuông) và `apk/remote/latest.json` (trùng Bell Remote) đọc lại từ link chính lẫn dự phòng đều báo 144; kênh thử `apk/test/`, `apk/remote/test/` cũng báo 144 nên máy đang cài bản thử được mời lên 1.4.
 - Kế hoạch: đánh dấu Bước 9 xong. Câu lệnh tiếp quản (`LENH-TIEP-TUC.md`) ghi đã phát hành, hết ủy quyền. README (nhánh `ban-1.4`) thêm dòng Điều khiển từ xa và file `BellRemote-….apk`.
 - Đã gửi chủ dự án 2 link. **DỪNG**, chờ duyệt.
+
+## Lần 11, 19/12/2026: bản 1.4.1, icon mới cho 2 app
+
+- Chủ dự án gửi 2 mẫu icon: mẫu 1 (chuông nét vàng) AI vẽ lại bằng vector và gửi xem trước; chủ dự án gửi tiếp mẫu 2 (chuông vàng nổi khối có sóng âm; Bell Remote: chuông nhỏ, sóng, núm xoay có nút phát, thanh trượt) với lời "Theo âmux này nữa nhé". Vẽ vector không giống được ánh kim nên AI dùng thẳng ảnh mẫu, gửi xem trước; chủ dự án duyệt và bảo ra thẳng 1.4.1 chính thức.
+- Mẫu, script tạo icon và ảnh xem trước: `ban-giao/mockup-v1.4.1/` (xem README trong đó).
+- `app/src/main/res/mipmap-*/ic_launcher_art.png`, `ic_launcher_mono.png` (app chuông) và cùng tên trong `app/src/remote/res/mipmap-*` (Bell Remote), đủ 5 mật độ. `mipmap-anydpi/ic_launcher.xml`: nền là ảnh, lớp trước trong suốt, đơn sắc là ảnh mono. Bỏ 4 file vector icon cũ (`drawable/ic_launcher_background.xml`, `ic_launcher_foreground.xml` của cả 2 app).
+- Test mới `IconTest` (3 test): đủ 5 mật độ, đúng cỡ cho cả 2 app; icon Bell Remote khác app chuông; file icon dùng ảnh mới, vector cũ đã bỏ.
+- Kiểm thử Lần 11: ghi ở lần sau.
