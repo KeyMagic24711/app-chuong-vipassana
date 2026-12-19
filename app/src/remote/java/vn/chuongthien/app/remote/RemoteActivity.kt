@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -122,13 +124,28 @@ fun RemoteApp(themeMode: Int = 0, onThemeChange: (Int) -> Unit = {}) {
 @Composable
 private fun VersionLine(onMaster: () -> Unit) {
     val ctx = LocalContext.current
-    var taps by remember { mutableIntStateOf(0) }
+    val taps = remember { SecretTaps() }
     val master = remember { RemoteCore.Conf(ctx).master }
+    // Bản 1.4.2: như dòng Phiên bản của app chuông: chạm không hiện hiệu ứng nút (không lộ lối vào), chữ căn giữa.
     Text(
         tr("Phiên bản %s (%s)", "Version %s (%s)").format(BuildConfig.VERSION_NAME, if (master) tr("máy chủ", "main") else tr("máy phụ", "secondary")),
-        Modifier.fillMaxWidth().clickable { taps++; if (taps >= 10) { taps = 0; onMaster() } }.padding(vertical = 14.dp),
-        color = pal.ink3, fontSize = 12.sp,
+        Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+            if (taps.tap(System.currentTimeMillis())) onMaster()
+        }.padding(vertical = 14.dp),
+        color = pal.ink3, fontSize = 12.sp, textAlign = TextAlign.Center,
     )
+}
+
+/** Đếm chạm vào dòng Phiên bản: đủ [need] lần liền nhau, mỗi lần cách lần trước dưới [gapMs], thì trả về true và đếm lại. */
+class SecretTaps(private val need: Int = 10, private val gapMs: Long = 1500) {
+    private var count = 0
+    private var last = 0L
+    fun tap(now: Long): Boolean {
+        count = if (now - last < gapMs) count + 1 else 1
+        last = now
+        if (count >= need) { count = 0; return true }
+        return false
+    }
 }
 
 private fun ago(ms: Long): String {
