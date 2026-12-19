@@ -136,9 +136,19 @@ object Courses {
         AppDb.get(ctx).history().insert(HistoryEntry(bellName = vn.chuongthien.app.both { runLabel(name) }, scheduledAt = now, status = "course", detail = detail, at = now))
     }
 
-    /** Từ hôm nay chuông chạy theo Ngày [newNum] (số hiện cho người dùng, có thể âm). */
+    /**
+     * Từ hôm nay chuông chạy theo Ngày [newNum] (số hiện cho người dùng, có thể âm).
+     * Mục 22: đọc lại khóa từ cơ sở dữ liệu rồi chỉ đổi ngày bắt đầu. [r] lấy từ màn hình có thể đã cũ (chưa có bản chạy
+     * riêng tạo lúc 0 giờ); ghi đè bằng bản cũ sẽ làm khóa mất bản riêng và sửa ở Hôm nay sửa luôn chương trình gốc.
+     * Khóa vừa thành đang chạy mà chưa có bản riêng thì tạo ngay.
+     */
     suspend fun changeDay(ctx: Context, r: CourseRun, newNum: Int) {
-        AppDb.get(ctx).runs().update(r.copy(startDay = today() - newNum))
+        val db = AppDb.get(ctx)
+        db.withTransaction {
+            val cur = db.runs().get(r.id) ?: return@withTransaction
+            db.runs().update(cur.copy(startDay = today() - newNum))
+        }
+        ensureCopies(ctx)
     }
 
     /**

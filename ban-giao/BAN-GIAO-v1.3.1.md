@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b, Lần 1). Đã tìm ra nguyên nhân chung và sửa ở Lần 1 (hiệu ứng màn hình chạy tiếp ở luồng phụ khi chạy test). Việc tiếp theo: xem Kiểm thử Lần 1; xanh thì chạy lại thêm 2 lần bằng tay (workflow_dispatch) để chắc hết chập chờn, rồi sang Bước 1.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b). Nguyên nhân chung đã sửa ở Lần 1 (hiệu ứng màn hình chạy tiếp ở luồng phụ khi chạy test): hết treo, nhưng 3 test chờ kiểu cũ thành đỏ; sửa cách chờ ở Lần 2, gộp với Bước 2 (mục 18, 22, 25). Việc tiếp theo: xem Kiểm thử Lần 2; xanh thì chạy lại thêm 2 lần bằng tay (workflow_dispatch, lần lượt) để chắc hết chập chờn, rồi sang Bước 1 (mockup, câu chữ).
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -71,3 +71,26 @@ Hiểu là: (1) lập kế hoạch viết mã bản 1.3.1 theo từng bước, r
 - Ghi ủy quyền đến bản 1.3.1 chính thức và lưu ý Kiểm thử (nguyên văn ở "Đang ở đâu"); sửa quy tắc trong kế hoạch và `LENH-TIEP-TUC.md`.
 
 **Không đổi:** giao diện, câu chữ, dữ liệu, test cũ.
+
+**Kết quả:** Kiểm thử `5479c8e` (run 50475349398): Test Worker và Test giao diện trên máy ảo **xanh**; "Dựng, lint, unit test" **đỏ** nhưng hết treo (unit test chạy khoảng 4 phút thay vì quá 45 phút, không còn lỗi "Compose did not get idle"). 3 trên 443 test đỏ: `LockUiTest.createProgramNeverAsksPassword`, `LockUiTest.passwordOffRunsTickedActionsDirectly` (quá 5 giây chờ `created`), `SoSanhTest.changeDay` (chưa thấy nút "Đổi ngày hiện tại"). Lý do: phần chạy tiếp giờ về luồng chính, mà dưới Robolectric luồng chính chỉ chạy khi test cho nó rảnh; hai test chờ bằng `rule.waitUntil` với điều kiện là biến, test kia chụp ảnh sau một khoảng chờ cố định. Sửa ở Lần 2.
+
+## Lần 2, 19/12/2026: sửa cách chờ của 3 test; Bước 2 (mục 18, 22, 25)
+
+**Sửa test của Lần 1:**
+- Thêm `ChoLuongChinh.kt` với `rule.waitMain { … }`: chờ điều kiện, mỗi vòng cho luồng chính chạy (`waitForIdle`) rồi mới xét. `LockUiTest` (2 chỗ) và test mới dùng cách chờ này. `SoSanhTest.changeDay` chờ có nút "Đổi ngày hiện tại" rồi mới bấm. Không bỏ, không nới điều kiện của test nào.
+
+**Mục 18 (thông báo):**
+- Thông báo cảnh báo hằng ngày dùng mã PendingIntent riêng `Checks.REQ_WARN = 104`; nút "Bật lại chuông" giữ `Scheduler.REQ_RESUME = 103`. Trước đây dùng chung 103 nên cái tạo sau đè nội dung cái trước.
+- Đang tạm tắt thì hẹn một báo thức lúc hết tạm tắt (`Maint.schedulePauseEnd`, mã 111, lệnh `ACTION_PAUSE_END`, gọi sau mỗi lần hẹn chuông). Báo thức chạy thì `MaintReceiver` chỉ hẹn lại chuông (`Maint.onAlarm`, không chạy việc nền 0h/20h), thông báo cố định bỏ dòng "Đang tạm tắt chuông đến…" và nút Bật lại chuông. Không còn tạm tắt thì hủy báo thức đó.
+- Bảng Tạm tắt: "1 giờ" tính từ lúc bấm Tạm tắt (sau cả bước hỏi mật khẩu), không phải lúc mở bảng.
+
+**Mục 22:**
+- Chạy thử nhanh: nhãn ngày khóa dùng tên ngày thật (`quickDayLabel`: Ngày -1, Ngày 0 hay tên tự đặt), không theo vị trí trong danh sách.
+- `Courses.changeDay`: đọc lại khóa từ cơ sở dữ liệu rồi chỉ đổi ngày bắt đầu (bản khóa giữ trên màn có thể chưa có bản chạy riêng, ghi đè sẽ làm mất bản riêng); xong thì tạo bản riêng nếu khóa vừa thành đang chạy.
+
+**Mục 25:**
+- `ProgramOps.deleteDay` đọc lại chương trình từ cơ sở dữ liệu như `insertDay`. Làm thêm cho `renameDay`, `setStart` (cùng kiểu lỗi: dùng bản chương trình cũ trên màn thì ghi lại nhãn ngày, số ngày cũ).
+
+**Test mới** (`LoiNhoTest`): nút Bật lại chuông giữ đúng lệnh sau thông báo cảnh báo, hai mã khác nhau; hết tạm tắt thì thông báo bỏ dòng tạm tắt và không còn báo thức; "1 giờ" đủ 1 giờ tính từ lúc bấm; nhãn Chạy thử nhanh có "Ngày -1"; đổi ngày khóa bằng bản khóa cũ vẫn giữ bản chạy riêng; xóa hai ngày liên tiếp bằng bản chương trình cũ vẫn đúng số ngày, nhãn, ngày bắt đầu khóa và chuông.
+
+**Không đổi:** giao diện, câu chữ, dữ liệu.

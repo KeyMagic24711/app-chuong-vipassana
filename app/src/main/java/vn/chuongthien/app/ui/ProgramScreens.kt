@@ -107,9 +107,11 @@ object ProgramOps {
     }
 
     /** Chọn ngày [index] làm ngày bắt đầu khóa (ngày khai giảng khi xếp lịch). */
-    suspend fun setStart(ctx: Context, p: Program, index: Int) {
+    suspend fun setStart(ctx: Context, old: Program, index: Int) {
+        val db = AppDb.get(ctx)
+        val p = db.programs().get(old.id) ?: return
         if (index !in 0 until p.dayCount) return
-        AppDb.get(ctx).programs().update(p.copy(startIndex = index, startPinned = true))
+        db.programs().update(p.copy(startIndex = index, startPinned = true))
         done(ctx)
     }
 
@@ -119,16 +121,23 @@ object ProgramOps {
         done(ctx)
     }
 
-    suspend fun renameDay(ctx: Context, p: Program, day: Int, label: String) {
+    suspend fun renameDay(ctx: Context, old: Program, day: Int, label: String) {
+        val db = AppDb.get(ctx)
+        val p = db.programs().get(old.id) ?: return
         val l = p.labels().toMutableList()
         if (day !in l.indices) return
         l[day] = label.trim()
-        AppDb.get(ctx).programs().update(p.withLabels(l))
+        db.programs().update(p.withLabels(l))
     }
 
-    suspend fun deleteDay(ctx: Context, p: Program, day: Int) {
-        if (p.dayCount <= 1) return
+    /**
+     * Xóa ngày [day]. Mục 25: đọc lại chương trình từ CSDL như [insertDay]; bản trên màn có thể chưa kịp cập nhật sau lần
+     * thêm, xóa ngày trước đó, dùng nó thì nhãn ngày, số ngày và ngày bắt đầu khóa bị ghi sai.
+     */
+    suspend fun deleteDay(ctx: Context, old: Program, day: Int) {
         val db = AppDb.get(ctx)
+        val p = db.programs().get(old.id) ?: return
+        if (p.dayCount <= 1 || day !in 0 until p.dayCount) return
         val cur = if (isRunningDefault(ctx, p)) todayIndex(ctx) else -1
         val count = p.dayCount - 1
         db.withTransaction {
