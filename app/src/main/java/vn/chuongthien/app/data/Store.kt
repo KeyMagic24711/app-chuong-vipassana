@@ -70,4 +70,10 @@ object Effects {
         Prefs(ctx).remoteDirtyAt = now
         _changed.value = now
     }
+
+    /**
+     * Bell Remote không có dịch vụ chuông, màn chuông đang kêu: nút Phát thử trên các màn dùng chung gửi lệnh `test_bell`
+     * tới máy đang chọn (Bell Remote gắn hàm này khi mở). Null (app chuông) thì phát tại chỗ như cũ.
+     */
+    @Volatile var remotePreview: ((Context, List<Long>) -> Unit)? = null
 }

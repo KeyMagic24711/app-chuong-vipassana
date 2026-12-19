@@ -178,6 +178,41 @@ class TuXaBellTest {
         assertEquals(0L, Prefs(ctx).pauseUntil)
     }
 
+    @Test fun adminFromRemoteAndStatusShowsAskPassword() = runBlocking {
+        queue = JSONArray()
+            .put(cmd("a1", "admin", JSONObject().put("password", "12")))
+            .put(cmd("a2", "admin", JSONObject().put("password", "4321").put("askPassword", false)))
+        BellLink.sync(ctx)
+        assertFalse("mật khẩu dưới 4 ký tự thì từ chối", results.single { it.first == "a1" }.second.getBoolean("ok"))
+        assertTrue(results.single { it.first == "a2" }.second.getBoolean("ok"))
+        assertTrue(vn.chuongthien.app.data.Admin.verify(ctx, "4321"))
+        assertFalse(Prefs(ctx).askPassword)
+        BellLink.sync(ctx)
+        val st = calls.last { it.first == "POST me" }.second.getJSONObject("status")
+        assertFalse(st.getBoolean("askPassword"))
+        assertFalse("không gửi mật khẩu đi", st.toString().contains("4321"))
+    }
+
+    @Test fun testBellPlaysTheSoundsBellRemoteAsked() = runBlocking {
+        val db = AppDb.get(ctx)
+        val a = db.ringtones().insert(vn.chuongthien.app.data.Ringtone(name = "A", uri = "file:a.mp3", durationMs = 1))
+        val b = db.ringtones().insert(vn.chuongthien.app.data.Ringtone(name = "B", uri = "file:b.mp3", durationMs = 1))
+        val app = org.robolectric.Shadows.shadowOf(ctx as android.app.Application)
+        app.clearStartedServices()
+        queue = JSONArray().put(cmd("t", "test_bell", JSONObject().put("ringtoneIds", JSONArray().put(b).put(999_999).put(a))))
+        BellLink.sync(ctx)
+        assertTrue(results.single { it.first == "t" }.second.getBoolean("ok"))
+        val i = app.nextStartedService
+        assertNotNull(i)
+        assertEquals("bài máy chưa có thì bỏ, giữ thứ tự", listOf(b, a), i.getLongArrayExtra(vn.chuongthien.app.alarm.RingService.EXTRA_RINGTONE_IDS)!!.toList())
+    }
+
+    @Test fun bellAppHasNoCameraPermission() {
+        // Thư viện quét QR chỉ thuộc flavor remote (Lần 8): app chuông không xin camera.
+        val info = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+        assertFalse("android.permission.CAMERA" in info.requestedPermissions.orEmpty())
+    }
+
     @Test fun removedByMasterRegistersAgain() = runBlocking {
         BellLink.sync(ctx)
         meCode = 401

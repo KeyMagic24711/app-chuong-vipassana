@@ -2,7 +2,7 @@
 <!--
   Bản 1.4: app điều khiển "Bell Remote" (flavor remote, mã gói vn.vipassanabell.remote).
   Bell Remote không reo chuông: bỏ mọi quyền và thành phần chuông của app chuông (quyết định 1, KE-HOACH-v1.4.md).
-  Giữ: Internet, trạng thái mạng, tự cập nhật (mở màn cài), nhận tin FCM (thư viện tự thêm).
+  Giữ: Internet, trạng thái mạng, tự cập nhật (mở màn cài), nhận tin FCM (thư viện tự thêm), camera để quét QR ghép máy (thư viện quét QR tự thêm, chỉ hỏi khi bấm Quét).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -27,6 +27,12 @@
         <receiver android:name="vn.chuongthien.app.alarm.AlarmReceiver" tools:node="remove" />
         <receiver android:name="vn.chuongthien.app.alarm.MaintReceiver" tools:node="remove" />
         <receiver android:name="vn.chuongthien.app.alarm.BootReceiver" tools:node="remove" />
+
+        <!-- Lần 8: màn quét QR của thư viện zxing-android-embedded, xoay theo máy (mặc định thư viện khóa ngang). -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="screenOrientation" />
 
         <activity
             android:name="vn.chuongthien.app.remote.RemoteActivity"

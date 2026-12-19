@@ -7,7 +7,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
+import vn.chuongthien.app.App
 import vn.chuongthien.app.BuildConfig
+import vn.chuongthien.app.R
 import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.both
@@ -18,6 +20,7 @@ import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Cloud
 import vn.chuongthien.app.data.HistoryEntry
 import vn.chuongthien.app.data.Prefs
+import vn.chuongthien.app.data.Updater
 import vn.chuongthien.app.dps
 import vn.chuongthien.app.tr
 
@@ -167,10 +170,14 @@ object BellLink {
             "test_bell" -> {
                 if (ringing()) return Out(false, JSONObject().put("error", "ringing"))
                 val all = AppDb.get(ctx).ringtones().all()
-                val id = body.optLong("ringtoneId", 0L).takeIf { want -> all.any { it.id == want } }
-                    ?: all.firstOrNull { it.uri == RingService.FALLBACK_URI }?.id ?: all.firstOrNull()?.id
-                    ?: return Out(false, JSONObject().put("error", "no sound"))
-                RingService.preview(ctx, listOf(id))
+                // Bell Remote gửi các bài của nút Phát thử (ringtoneIds); bài nào máy chưa có (mới thêm, chưa gửi gói) thì bỏ.
+                val want = body.optJSONArray("ringtoneIds")?.let { a -> List(a.length()) { a.optLong(it) } }.orEmpty() +
+                    listOfNotNull(body.optLong("ringtoneId", 0L).takeIf { it > 0 })
+                val ids = want.filter { w -> all.any { it.id == w } }.ifEmpty {
+                    listOfNotNull(all.firstOrNull { it.uri == RingService.FALLBACK_URI }?.id ?: all.firstOrNull()?.id)
+                }
+                if (ids.isEmpty()) return Out(false, JSONObject().put("error", "no sound"))
+                RingService.preview(ctx, ids)
                 Out(true)
             }
             "admin" -> {
@@ -188,6 +195,7 @@ object BellLink {
                 if (e == null) Out(true) else Out(false, JSONObject().put("error", e))
             }
             "status" -> Out(true, status(ctx, c))
+            "update" -> update(ctx)
             else -> Out(false, JSONObject().put("error", "unsupported"))
         }
     }
@@ -234,9 +242,37 @@ object BellLink {
         val until = p.pauseUntil
         if (until > System.currentTimeMillis()) o.put("pauseUntil", until)
         RingService.state.value?.let { s -> if (!s.preview) o.put("ringing", s.title) }
+        // Cho màn Quản trị từ xa của Bell Remote biết đang hỏi mật khẩu hay không (không gửi mật khẩu).
+        o.put("askPassword", p.askPassword)
         runCatching { ctx.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) }
             .getOrNull()?.takeIf { it in 0..100 }?.let { o.put("battery", it) }
         return o
+    }
+
+    /**
+     * Lệnh `update` (kế hoạch 4.8): máy chuông tự kiểm kênh cập nhật của mình, có bản mới thì tải về rồi hiện thông báo
+     * "bấm để cài" (Android không cho app tự cài, người ở máy chuông phải bấm). Đang dùng bản mới nhất thì báo lại.
+     */
+    private suspend fun update(ctx: Context): Out {
+        val info = try { Updater.check(ctx) } catch (e: Exception) { return Out(false, JSONObject().put("error", "network")) }
+            ?: return Out(true, JSONObject().put("latest", true).put("version", BuildConfig.VERSION_NAME))
+        val f = try { Updater.download(ctx, info) } catch (e: Exception) { return Out(false, JSONObject().put("error", "download")) }
+        notifyUpdate(ctx, info, f)
+        return Out(true, JSONObject().put("ready", true).put("version", info.versionName))
+    }
+
+    private fun notifyUpdate(ctx: Context, info: Updater.Info, f: java.io.File) {
+        if (!Scheduler.canNotify(ctx)) return
+        val tap = android.app.PendingIntent.getActivity(ctx, 310, Updater.installIntent(ctx, f),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+        val n = androidx.core.app.NotificationCompat.Builder(ctx, App.CH_WARN)
+            .setSmallIcon(R.drawable.ic_bell)
+            .setContentTitle(tr("Có bản cập nhật %s", "Update %s is ready").format(info.versionName))
+            .setContentText(tr("Bell Remote đã cho tải về. Bấm để cài.", "Downloaded at Bell Remote's request. Tap to install."))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build()
+        ctx.getSystemService(android.app.NotificationManager::class.java).notify(App.NOTIF_UPDATE, n)
     }
 
     // ───────── Ghép máy phụ, danh sách máy phụ (R7) ─────────

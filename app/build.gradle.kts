@@ -204,6 +204,8 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging")
     // Bản 1.4: vẽ mã QR ghép máy (chỉ phần tạo mã, không dùng camera).
     implementation("com.google.zxing:core:3.5.3")
+    // Bản 1.4, Lần 8: Bell Remote quét QR ghép máy bằng camera (chỉ flavor remote; app chuông không có quyền camera).
+    "remoteImplementation"("com.journeyapps:zxing-android-embedded:4.3.0")
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
