@@ -43,6 +43,7 @@ class ChuongKeuTest {
     private val day = LocalDate.now().plusDays(1)
     private val at = day.atTime(6, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
     private var pid = 0L
+    private var historyStart = 0L
     private lateinit var x: Bell
     private lateinit var y: Bell
     private val am get() = ctx.getSystemService(AudioManager::class.java)
@@ -51,6 +52,7 @@ class ChuongKeuTest {
         Lang.set(ctx, Lang.VI)
         val p = Prefs(ctx)
         p.firedAt = 0; p.firedBell = 0; p.lastCheckedAt = 0; p.pauseUntil = 0; p.volRestore = ""; p.ringingName = ""; p.ringingAt = 0; p.dndRestore = -1
+        historyStart = db.history().maxId() ?: 0L
         pid = db.programs().insert(Program(name = "Thử chuông kêu 1.3.1", isCourse = false, dayCount = 1))
         val bell = db.ringtones().all().first { it.uri == RingService.FALLBACK_URI }
         x = Bell(hour = 6, minute = 0, name = "Chuông sáng", ringtoneId = bell.id, programId = pid).let { it.copy(id = db.bells().insert(it)) }
@@ -67,6 +69,12 @@ class ChuongKeuTest {
         val p = Prefs(ctx)
         p.firedAt = 0; p.firedBell = 0; p.volRestore = ""; p.ringingName = ""; p.ringingAt = 0; p.dndRestore = -1; p.armedAt = 0
         ShadowMediaPlayer.resetStaticState()
+        // Lần 5b: xóa dòng Lịch sử test này ghi (giờ chuông là ngày mai nên đứng đầu màn Lịch sử, đẩy dòng của test sau
+        // ra khỏi màn hình: HistoryLangTest đỏ ở Lần 5). Dòng ghi chậm (ghi Lịch sử chạy nền) thì xóa thêm một lần.
+        repeat(2) {
+            idle()
+            db.openHelper.writableDatabase.execSQL("DELETE FROM history WHERE id > ?", arrayOf<Any>(historyStart))
+        }
     }
 
     private fun idle() = repeat(10) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(50) }
