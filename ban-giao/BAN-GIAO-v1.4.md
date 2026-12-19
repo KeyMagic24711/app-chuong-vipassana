@@ -80,6 +80,8 @@ Hiểu là:
 6. Mã chủ: không nên quá đơn giản (từ 10 ký tự, dễ nhớ), Cloudflare chặn khi nhập sai nhiều lần. Kích hoạt máy chủ không hỏi lúc cài, mà chạm 10 lần dòng Phiên bản trong Bell Remote rồi nhập mã.
 7. Đề xuất AI nêu trong trao đổi và chủ dự án không phản đối: mã ghép dùng một lần, hết hạn 10 phút, máy chuông xác nhận; máy chủ thấy và gỡ được máy phụ; Lịch sử ghi "Đã đổi từ xa" không nêu tên máy; không hiện thông báo khi đổi từ xa; khóa mật khẩu Bell Remote mặc định tắt; cài cập nhật và cấp quyền hệ thống vẫn cần người bấm trên máy chuông (giới hạn của Android).
 
+**Đã chuẩn bị sẵn (19/12/2026, Lần 0b):** dự án Firebase 2 app, secret GitHub `GOOGLE_SERVICES_JSON`, secret Cloudflare `FCM_SERVICE_ACCOUNT` và `MASTER_KEY_SHA256`, D1 `vipassana-bell-remote` (trống, chưa gắn Worker). Mã gói Bell Remote: `vn.vipassanabell.remote`. Chi tiết và việc phải kiểm lại trước Bước 3: `ban-1.4/BAN-GIAO-CHUAN-BI-v1.4.md`.
+
 **Việc tiếp theo:** ô [ ] đầu tiên ở mục 5 của kế hoạch (chờ 1.3.1 phát hành và lệnh "tiến hành").
 
 ## Lần 0, 19/12/2026: tạo nhánh, ghi kế hoạch (không đổi mã)
@@ -88,3 +90,10 @@ Hiểu là:
 - Thêm `KE-HOACH-v1.4.md` và file này.
 - Đẩy riêng tài liệu theo yêu cầu "tạo kế hoạch nhánh mới 1.4" (ngoại lệ của quy tắc "không đẩy riêng phần ghi bàn giao").
 - Kiểm thử của lần đẩy này chạy trên mã v1.3 nguyên trạng. Kết quả ghi ở lần đẩy sau.
+
+## Lần 0b, 19/12/2026: chuẩn bị Firebase và Cloudflare (chỉ tài liệu, không đổi mã)
+
+- Chủ dự án yêu cầu chuẩn bị điều kiện cho 1.4 trước, chưa viết mã. Làm Bước 2 trước Bước 1.
+- Thêm `ban-1.4/CHUAN-BI-FIREBASE-CLOUDFLARE.md` (hướng dẫn từng bước) và `ban-1.4/BAN-GIAO-CHUAN-BI-v1.4.md` (tình trạng, sự cố, việc phải kiểm lại).
+- Chủ dự án tự tạo Firebase và các secret. AI kiểm tên binding Worker và D1 qua Cloudflare, tên secret GitHub qua ảnh chụp; không đọc giá trị.
+- Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.

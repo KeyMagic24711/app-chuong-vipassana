@@ -66,7 +66,7 @@ Nguyên tắc: chuẩn bị phía máy chủ và tách nguồn dữ liệu trư�
 - [x] Bước 0: ghi kế hoạch, tạo nhánh `ban-1.4` (Lần 0, chỉ tài liệu).
 - [ ] Chờ bản 1.3.1 phát hành và lệnh "tiến hành" cho 1.4. Khi bắt đầu: gộp `ban-1.3.1` cuối vào `ban-1.4`.
 - [ ] Bước 1: mockup, câu chữ, biểu tượng Bell Remote (duyệt, chưa có mã).
-- [ ] Bước 2: hướng dẫn chủ dự án chuẩn bị Firebase và Cloudflare.
+- [x] Bước 2: hướng dẫn chủ dự án chuẩn bị Firebase và Cloudflare (làm trước Bước 1 theo yêu cầu chủ dự án, xong 19/12/2026; xem `ban-1.4/BAN-GIAO-CHUAN-BI-v1.4.md`). Mã gói Bell Remote chốt: `vn.vipassanabell.remote`.
 - [ ] Bước 3: Worker điều khiển từ xa + test (Lần 1).
 - [ ] Bước 4: tách nguồn dữ liệu, không đổi hành vi (Lần 2).
 - [ ] Bước 5: app chuông nhận điều khiển (Lần 3).
