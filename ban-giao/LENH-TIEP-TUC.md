@@ -7,7 +7,9 @@ Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, package vn
 Repo: github.com/KeyMagic24711/app-chuong-vipassana (kho công khai)
 Nhánh làm việc bây giờ: ban-1.3.1 (tách từ tag v1.3). Kế hoạch bản 1.4 nằm ở nhánh ban-1.4.
 
-=== BẢN 1.3.1: ĐANG CÓ ỦY QUYỀN ===
+=== BẢN 1.3.1: ĐÃ PHÁT HÀNH 19/12/2026, HẾT ỦY QUYỀN ===
+Bản 1.3.1 đã phát hành (release v1.3.1 là Latest, versionCode 141; ghi ở ban-giao/BAN-GIAO-v1.3.1.md, mục "Lần 10"). Ủy quyền dưới đây đã hết: từ nay hỏi tôi trước mọi việc. Phần dưới giữ để đối chiếu.
+
 Tôi đã ủy quyền ngày 19/12/2026 (nguyên văn trong ban-giao/BAN-GIAO-v1.3.1.md, mục "Đang ở đâu"): bạn tự duyệt mọi việc (mockup, câu chữ, lời hướng dẫn, đẩy mã, dựng bản thử, dựng bản 1.3.1 chính thức) để làm xong 25 mục và ra bản 1.3.1. Ra xong bản 1.3.1, gửi tôi link APK, đẩy bàn giao thì DỪNG: hết quyền, từ đó hỏi tôi trước mọi việc, kể cả bản 1.4.
 
 Các bước:

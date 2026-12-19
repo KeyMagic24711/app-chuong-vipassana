@@ -2,7 +2,11 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.3.1.md` (quy tắc, 25 mục đã chốt, thứ tự làm). Bản rà soát mã: `ban-giao/ra-soat-v1.3-claude.md`. Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, ĐANG THEO ỦY QUYỀN ĐẾN BẢN 1.3.1 CHÍNH THỨC)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, ĐÃ PHÁT HÀNH 1.3.1, HẾT ỦY QUYỀN)
+
+**ĐÃ PHÁT HÀNH BẢN 1.3.1 (19/12/2026).** Release `v1.3.1` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.3.1 (APK `VipassanaBell-1.3.1.apk`, versionCode 141, cùng chứng chỉ ký với 1.3). Xong 25 mục, Bước 0 đến 10. **Ủy quyền đã hết:** mọi việc tiếp theo (sửa lỗi 1.3.1, bản 1.4) phải chờ chủ dự án duyệt. Bản 1.4 chỉ bắt đầu khi chủ dự án ra lệnh "tiến hành".
+
+Phần dưới là ghi chép lúc đang làm, giữ để đối chiếu.
 
 **ĐANG THEO ỦY QUYỀN ĐẾN BẢN 1.3.1 CHÍNH THỨC** (chủ dự án gửi 19/12/2026). AI tự duyệt mọi việc (mockup, câu chữ, lời hướng dẫn, đẩy mã, dựng bản thử, dựng bản 1.3.1 chính thức) để làm xong 25 mục và ra bản 1.3.1. Ra xong bản 1.3.1 thì hết quyền: mọi việc sau đó (kể cả bản 1.4) phải chờ chủ dự án duyệt. Các quy tắc khác vẫn giữ (mục 1 của kế hoạch).
 
@@ -26,7 +30,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự, xanh (xong Bước 7). Lần 8 làm Bước 8; Lần 8b chưa hết treo; Lần 8c đổi câu báo trùng khóa sang StateFlow (hết treo); Lần 8d đọc nó ở luồng chính, xanh (xong Bước 8). Lần 9 làm Bước 9 (lời hướng dẫn v1.3.1), xanh; bản thử 1.3.1-thu2 đã dựng và kiểm (Lần 9b). Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** Bước 10: dựng bản 1.3.1 chính thức, kiểm APK, đóng bàn giao.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự, xanh (xong Bước 7). Lần 8 làm Bước 8; Lần 8b chưa hết treo; Lần 8c đổi câu báo trùng khóa sang StateFlow (hết treo); Lần 8d đọc nó ở luồng chính, xanh (xong Bước 8). Lần 9 làm Bước 9 (lời hướng dẫn v1.3.1), xanh; bản thử 1.3.1-thu2 đã dựng và kiểm (Lần 9b). Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** không có; chờ chủ dự án (bản 1.3.1 đã phát hành, Lần 10).
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -304,6 +308,13 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 - Dựng bằng "Dựng APK" trên `ban-1.3.1` (run 50505945153, số lần dựng 40), `phien_ban=1.3.1-thu2`, `ban_thu=true`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.3.1-thu2.
 - Đã tải APK về kiểm: versionCode 140, versionName `1.3.1-thu2`, chứng chỉ ký trùng bản 1.3; SHA-256 `cc85f0d198cce6527e0f3693d4474e7ea735a3053257e60213cbb4f16e6d4e9e` trùng `latest.json` kênh thử (link chính và dự phòng đều versionCode 140).
 - Theo ủy quyền, AI tự duyệt ghi chú phát hành và dựng bản 1.3.1 chính thức ngay sau (Bước 10). AI không dùng thử được trên máy thật; chủ dự án dùng thử bản chính thức.
+
+## Lần 10, 19/12/2026: phát hành bản 1.3.1 (chỉ tài liệu)
+
+- Dựng bằng "Dựng APK" trên `ban-1.3.1` (run 50506353551, số lần dựng 41), `phien_ban=1.3.1`, `ban_thu=false`, ghi chú phát hành AI tự duyệt theo ủy quyền. Release: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.3.1, là Latest.
+- Đã tải APK về kiểm: gói `vn.chuongthien.app`, versionCode 141 (1.3 là 138), versionName `1.3.1`; chứng chỉ ký trùng bản 1.3; SHA-256 `0e170e718e01c3c0e0fa07cae4a4ab45153b6295a367ede3c1339cd0065c4382` trùng `latest.json` của kênh chính thức và kênh thử (link chính và dự phòng đều versionCode 141).
+- Còn ghi lại, chưa sửa (chờ chủ dự án): ngày chung hai khóa mà khóa sau chỉ có một ngày thì không có thông báo "khóa đã kết thúc" (Lần 8). AI không dùng thử được trên máy thật; chủ dự án dùng thử bản này.
+- Hết ủy quyền. Dừng, chờ chủ dự án.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 

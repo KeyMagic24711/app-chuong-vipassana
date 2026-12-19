@@ -104,7 +104,7 @@ Bước 2 không đổi giao diện nên làm được ngay sau lệnh tiến h�
 - [x] Bước 7: mật khẩu theo phiên (Lần 7, 7b; Lần 7b xanh).
 - [x] Bước 8: hai khóa chung một ngày (Lần 8 đến 8d; Lần 8d xanh).
 - [x] Bước 9: lời hướng dẫn và rà soát cuối (Lần 9, xanh) → bản thử `1.3.1-thu2` đã dựng (19/12/2026).
-- [ ] Bước 10: phát hành 1.3.1.
+- [x] Bước 10: phát hành 1.3.1 (19/12/2026, release `v1.3.1` là Latest, versionCode 141).
 
 ### Bước 0: chuẩn bị (chưa có mã)
 - [x] Chốt danh sách 25 mục (19/12/2026).
