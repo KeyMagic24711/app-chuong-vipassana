@@ -110,7 +110,7 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit, progress: () -> 
                     // Vừa buông tay: giữ chỗ vừa kéo tới khi nhạc thật sự phát tới đó (tối đa 3 giây), không nhảy về chỗ cũ
                     // rồi mới tới chỗ mới (anh báo 16/12).
                     var pending by remember { mutableStateOf<Pair<Float, Long>?>(null) }
-                    LaunchedEffect(p.first, tick) {
+                    MainEffect(p.first, tick) {
                         pending?.let { (v, t) -> if (kotlin.math.abs(p.first - v) < 1500f || tick - t > 3000) pending = null }
                     }
                     val shownPos = drag ?: pending?.first ?: p.first.toFloat()

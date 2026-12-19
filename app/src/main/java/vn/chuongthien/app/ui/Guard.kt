@@ -112,7 +112,7 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit) {
                     }
                 }
                 busy = true
-                scope.launch {
+                scope.launch(UiMain) {
                     val ok = withContext(Dispatchers.Default) {
                         if (needSet) { Admin.set(ctx, pw); true } else Admin.verify(ctx, pw)
                     }
@@ -183,7 +183,7 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
 
     /** Chạy [op] (trả về dòng chuông vừa xóa, nếu là xóa), hẹn lại chuông, rồi báo [deleted] (để hiện Hoàn tác) và [done]. */
     private fun run(done: () -> Unit, deleted: (Bell) -> Unit, op: suspend () -> Bell?) {
-        cs.launch {
+        cs.launch(UiMain) {
             val gone = op()
             Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
             withContext(Dispatchers.Main) {
@@ -195,7 +195,7 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
 
     /** Gọi [submit] từ nơi không phải coroutine. */
     fun launch(old: Bell?, new: Bell?, date: LocalDate?, done: () -> Unit = {}, deleted: (Bell) -> Unit = {}) {
-        cs.launch { submit(old, new, date, done, deleted) }
+        cs.launch(UiMain) { submit(old, new, date, done, deleted) }
     }
 }
 

@@ -64,8 +64,8 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     var showGuide by remember { mutableStateOf(prefs.showGuide) }
     var backups by remember { mutableStateOf<String?>(null) }
     var askPush by remember { mutableStateOf<Cloud.Summary?>(null) }
-    LaunchedEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
-    LaunchedEffect(Unit) {
+    MainEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
+    MainEffect(Unit) {
         backups = withContext(Dispatchers.IO) {
             // Gồm cả bản app tự giữ trước khi cài từ cloud (rà soát 17/12/2026, mục 2), có khi chưa chọn thư mục.
             val list = Backup.autoList(ctx)
@@ -103,7 +103,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
             if (changed && field.length < 4) Text(tr("Mật khẩu cần ít nhất 4 ký tự", "At least 4 characters"), color = pal.danger, fontSize = 13.sp)
             msg?.let { Text(it, color = pal.ok, fontSize = 14.sp) }
             if (changed && field.length >= 4) PrimaryButton(tr("Lưu", "Save"), {
-                scope.launch {
+                scope.launch(UiMain) {
                     withContext(Dispatchers.Default) { Admin.set(ctx, field) }
                     current = field; typed = null
                     msg = tr("Đã lưu mật khẩu mới.", "New password saved.")
@@ -170,7 +170,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
             SettingRow(Ico.Upload, tr("Tải bản sao lưu lên cloud", "Upload a backup to the cloud"),
                 sub = if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) + prefs.cloudLastDevice.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
                 else tr("Máy này chưa tải lên bản nào", "Not uploaded from this phone yet"),
-                onClick = { if (ps !is Cloud.PushState.Running) scope.launch { askPush = withContext(Dispatchers.IO) { Cloud.summary(ctx) } } })
+                onClick = { if (ps !is Cloud.PushState.Running) scope.launch(UiMain) { askPush = withContext(Dispatchers.IO) { Cloud.summary(ctx) } } })
             when (val st = ps) {
                 is Cloud.PushState.Running -> SoftCard {
                     Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -336,7 +336,7 @@ internal fun rememberHelp() = tr(
 private fun HomeBlock() {
     val ctx = LocalContext.current
     val resume = rememberResumeTick()
-    LaunchedEffect(resume) { HomeMode.refresh(ctx) }
+    MainEffect(resume) { HomeMode.refresh(ctx) }
     val on = HomeMode.on.value
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { HomeMode.refresh(ctx) }
     // Mockup E1 (anh duyệt 16/12): tiêu đề chỉ còn "Màn hình chính" vì khối không có gì về ghim.

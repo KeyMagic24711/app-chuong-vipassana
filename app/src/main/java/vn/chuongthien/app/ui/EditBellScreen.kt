@@ -121,13 +121,13 @@ fun TimeField(
 ) {
     val focus = LocalFocusManager.current
     val requester = remember { androidx.compose.ui.focus.FocusRequester() }
-    if (autoFocus) LaunchedEffect(focusKey) { runCatching { requester.requestFocus() } }
+    if (autoFocus) MainEffect(focusKey) { runCatching { requester.requestFocus() } }
     val own = remember { mutableStateOf(TextFieldValue(TimeInput.of(hour, minute))) }
     var value by (text ?: own)
     var focused by remember { mutableStateOf(false) }
     var selectAll by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(hour, minute) { if (!focused) value = TextFieldValue(TimeInput.of(hour, minute)) }
+    MainEffect(hour, minute) { if (!focused) value = TextFieldValue(TimeInput.of(hour, minute)) }
 
     fun commit() {
         val typed = value.text
@@ -198,7 +198,7 @@ fun TimeField(
             else tr("Nhập giờ dạng 0530 hoặc 530 (05:30), giờ 00–23, phút 00–59.", "Enter the time like 0530 or 530 (05:30): hours 00–23, minutes 00–59.")
         ) else error
         val out = msg?.let { TimeMsg(it, true) } ?: if (focused) TimeMsg(hint ?: tr("Nhập giờ rồi bấm Xong", "Enter the time, then tap Done"), false) else null
-        if (message != null) LaunchedEffect(out) { message.value = out }
+        if (message != null) MainEffect(out) { message.value = out }
         else if (out != null) {
             if (out.error) Text(out.text, Modifier.padding(top = 4.dp), color = pal.danger, fontSize = 13.sp, textAlign = TextAlign.Center)
             else Muted(out.text, size = 12)
@@ -239,7 +239,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var day by remember(target) { mutableIntStateOf(target.day) }
     var ext by remember(target) { mutableStateOf<Ext?>(null) }
 
-    LaunchedEffect(target) {
+    MainEffect(target) {
         val src = when {
             target.bellId > 0 -> db.bells().get(target.bellId)
             target.copyOf > 0 -> db.bells().get(target.copyOf)
@@ -271,7 +271,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var showMenu by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
     var extOpen by remember(target) { mutableStateOf(false) }
-    LaunchedEffect(loaded) { if (loaded && ext != null) extOpen = true }
+    MainEffect(loaded) { if (loaded && ext != null) extOpen = true }
 
     DisposableEffect(Unit) {
         onDispose { if (RingService.state.value?.preview == true) RingService.stop(ctx) }
@@ -279,7 +279,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var planText by remember { mutableStateOf("") }
     var groupSit by remember { mutableStateOf(false) }
     var quickNote by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(programId, day) {
+    MainEffect(programId, day) {
         val p = db.programs().get(programId)
         groupSit = p?.showSeek == true
         planText = p?.let { if (it.dayCount > 1) it.dayName(day) + " · " + it.label else it.label }.orEmpty()
@@ -316,7 +316,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     // Rời màn khi còn thay đổi chưa lưu thì hỏi Lưu hay Hủy (mockup 45).
     val snapshot = listOf(hour, minute, name.trim(), ringtoneId, ext?.toJson()).toString()
     var initial by remember(target) { mutableStateOf<String?>(null) }
-    LaunchedEffect(loaded) { if (loaded) initial = snapshot }
+    MainEffect(loaded) { if (loaded) initial = snapshot }
     val dirty = initial != null && initial != snapshot
     // Bước 10 (mockup M11): app là màn hình chính, đang sửa dở mà bấm Home thì hỏi Ở lại / Không lưu / Lưu.
     // Rà soát thu5, A2 (mockup M8f): bấm Quay lại cũng hỏi đúng 3 nút đó; trước đây có nút "Hủy" mà thật ra là bỏ thay đổi.
@@ -335,7 +335,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     // Mục 7 bổ sung (mockup M6c): giờ phát thật đè lên chuông khác cùng ngày thì hỏi "Sửa giờ" / "Vẫn lưu"; không cấm lưu.
     var overlapAsk by remember { mutableStateOf<List<String>?>(null) }
     var overlapOk by remember { mutableStateOf(false) }
-    LaunchedEffect(pendingSave, hour, minute) {
+    MainEffect(pendingSave, hour, minute) {
         if (pendingSave) {
             pendingSave = false
             val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
@@ -537,7 +537,7 @@ internal fun ToneMenu(expanded: Boolean, onDismiss: () -> Unit, ringtones: List<
     val scroll = rememberScrollState()
     val maxH = (LocalConfiguration.current.screenHeightDp / 2).dp
     var selY by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(expanded, selY) {
+    MainEffect(expanded, selY) {
         if (expanded) selY?.let { scroll.scrollTo((it - 96).coerceAtLeast(0)) }
     }
     DropdownMenu(

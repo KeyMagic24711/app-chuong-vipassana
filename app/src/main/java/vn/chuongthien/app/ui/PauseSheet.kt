@@ -38,7 +38,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
     /** Giờ chuông thứ ba sắp tới trong hôm nay: "Đến giờ đó" bỏ đúng hai chuông kế tiếp. */
     var third by remember { mutableLongStateOf(0L) }
     var tomorrowFirst by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(Unit) {
+    MainEffect(Unit) {
         running = Courses.running(ctx) != null
         val today = Scheduler.between(ctx, now, endOfDay).filter { it.bell != null }
         third = today.getOrNull(2)?.at ?: 0L
@@ -54,7 +54,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
         if (custom > 0) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(custom), custom))
     }
     val skipped = remember { mutableStateMapOf<Long, String>() }
-    LaunchedEffect(opts.map { it.until }) {
+    MainEffect(opts.map { it.until }) {
         opts.forEach { o ->
             val list = Scheduler.between(ctx, now, o.until).filter { it.bell != null }
             skipped[o.until] = when {
@@ -71,7 +71,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
         val p = Prefs(ctx)
         p.pauseFrom = System.currentTimeMillis()
         p.pauseUntil = until
-        scope.launch {
+        scope.launch(UiMain) {
             Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
             onDismiss()
         }
@@ -102,7 +102,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
         sel = opts.size - (if (custom > 0) 1 else 0)
         pickTime = false
     }
-    LaunchedEffect(custom) { if (custom > 0) sel = opts.lastIndex }
+    MainEffect(custom) { if (custom > 0) sel = opts.lastIndex }
 
     GateDialog(gate)
     if (confirm) chosen?.let { o ->

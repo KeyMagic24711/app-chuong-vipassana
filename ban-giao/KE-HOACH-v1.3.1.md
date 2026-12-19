@@ -3,14 +3,14 @@
 Gốc: bản 1.3 chính thức (tag `v1.3`, Latest, phát hành 18/12/2026). Nhánh `ban-1.3.1` tạo từ đầu nhánh `ban-1.3` (commit `9b5dabb`, đúng tag `v1.3`).
 Nguồn: bản rà soát mã `ban-giao/ra-soat-v1.3-claude.md` và các quyết định chốt ngày 19/12/2026 (mục 3).
 
-Kế hoạch chỉ là phương án. **Chưa viết mã.** Kế hoạch bản 1.4 đã ghi ngày 19/12/2026 ở nhánh `ban-1.4` (`ban-giao/KE-HOACH-v1.4.md`): làm sau khi 1.3.1 phát hành, không đổi thứ tự dưới đây. Chờ lệnh "tiến hành".
+**Đang theo ủy quyền đến bản 1.3.1 chính thức (19/12/2026)**: AI tự duyệt mọi việc trong kế hoạch này; ra xong 1.3.1 thì dừng, chờ duyệt. Kế hoạch bản 1.4 đã ghi ngày 19/12/2026 ở nhánh `ban-1.4` (`ban-giao/KE-HOACH-v1.4.md`): làm sau khi 1.3.1 phát hành, không đổi thứ tự dưới đây.
 
 ## 1. Quy tắc (giữ như bản 1.3)
 
 - Trả lời bằng tiếng Việt, ngắn gọn. Chủ dự án đặt yêu cầu và duyệt.
 - Màn mới hoặc đổi bố cục phải vẽ mockup để duyệt trước. Câu chữ mới phải duyệt trước.
-- Hỏi trước mỗi lần đẩy mã. Mỗi lần chỉ đẩy một lệnh và chờ Kiểm thử chạy hết rồi mới đẩy tiếp. Gom lỗi, sửa một lần. Báo mọi kết quả Kiểm thử, kể cả lần bị hủy.
-- **Kiểm thử chạy trên GitHub Actions** (workflow "Kiểm thử"), không chạy ở máy.
+- Theo ủy quyền 19/12/2026, AI tự duyệt mockup, câu chữ, lời hướng dẫn, đẩy mã và dựng bản đến hết bản 1.3.1. Mỗi lần chỉ đẩy **một nhánh, một lượt**, chờ Kiểm thử chạy hết rồi mới đẩy tiếp (đẩy tiếp cùng nhánh khi chưa xong thì lượt cũ bị hủy). Gom lỗi, sửa một lần. Báo mọi kết quả Kiểm thử, kể cả lần bị hủy.
+- **Kiểm thử chạy trên GitHub Actions** (workflow "Kiểm thử"), không chạy ở máy. Lần đẩy chỉ đổi tài liệu trong `ban-giao/` (trừ `ban-giao/huong-dan/`) hay `README.md` thì không chạy Kiểm thử (sửa workflow 19/12/2026 theo yêu cầu).
 - Quản trị không bao giờ hỏi mật khẩu; chỉ mở bằng chạm 10 lần dòng Phiên bản; giữ nút xem mật khẩu.
 - Không tự tạo khóa ký; dùng khóa trong secret của kho.
 - Đổi cấu trúc dữ liệu phải có migration Room, không xóa dữ liệu cũ; versionCode phải tăng.
@@ -94,7 +94,7 @@ Bước 2 không đổi giao diện nên làm được ngay sau lệnh tiến h�
 **Tiến độ:**
 - [x] Bước 0: nhánh, kế hoạch, bản rà soát (Lần 0, chỉ tài liệu).
 - [x] Kế hoạch bản 1.4 đã ghi (nhánh `ban-1.4`, 19/12/2026).
-- [ ] Chờ lệnh "tiến hành".
+- [x] Lệnh: ủy quyền đến bản 1.3.1 chính thức (19/12/2026).
 - [ ] Bước 1: mockup và câu chữ (duyệt, chưa có mã).
 - [ ] Bước 2: lỗi nhỏ độc lập (Lần 1).
 - [ ] Bước 3: nhạc và nhập sao lưu (Lần 2).
@@ -111,7 +111,8 @@ Bước 2 không đổi giao diện nên làm được ngay sau lệnh tiến h�
 - [x] Tạo nhánh `ban-1.3.1` từ `ban-1.3`. Thêm `ra-soat-v1.3-claude.md`, kế hoạch này, `BAN-GIAO-v1.3.1.md`; sửa `LENH-TIEP-TUC.md` cho 1.3.1.
 - [x] Đóng hồ sơ 1.3: ghi Lần 12d xanh và bản 1.3 đã phát hành vào `BAN-GIAO-v1.3.md`.
 - [x] Kiểm thử của lần đẩy tài liệu chạy trên mã v1.3 nguyên trạng làm mốc: run 50469484475 (19/12/2026, chạy lúc 09:13 UTC) **không đạt**: Test Worker và Test giao diện trên máy ảo xanh; job "Dựng, lint, unit test" bị hủy vì quá 45 phút. 38 test giao diện chạy bằng Robolectric (từ `LockUiTest` trở đi theo thứ tự tên: `LockUiTest`, `LuongChinhTest`, `RaSoatThu5Test`, `SuaGiaoDienTest`, `TenHienThiTest`, `ThemChuongTest`, `UndoTest`, `UpdaterTest`) lỗi cùng một kiểu `AppNotIdleException: Compose did not get idle … in 60 SECONDS`, mỗi test chờ 60 giây. Cùng mã ở Lần 12d (18/12/2026, chạy lúc 03:56 UTC) xanh, cùng ảnh máy chạy (ubuntu-26.04, 20261214.36.1) và Java 17. Chưa rõ nguyên nhân: nghi phụ thuộc ngày giờ chạy hoặc một test trước đó để lại việc chạy mãi trong cùng JVM.
-- [ ] Tìm nguyên nhân 38 test treo ở trên, trước mọi sửa mã khác (việc đầu tiên sau lệnh "tiến hành"). Nếu do mã app thì là lỗi thật: ghi thành mục mới để duyệt; nếu do test thì sửa test, ghi rõ lý do; không tắt test.
+- [x] Tìm nguyên nhân test treo: hiệu ứng màn hình chạy tiếp ở luồng phụ khi chạy test (thêm 2 kiểu lỗi chập chờn cùng gốc ở Lần 0b). Sửa ở Lần 1 (`MainEffect`, `launch(UiMain)`), chỉ ảnh hưởng khi chạy test.
+- [ ] Kiểm thử Lần 1 xanh, chạy lại thêm 2 lần bằng tay vẫn xanh.
 
 ### Bước 1: mockup và câu chữ (duyệt trước khi viết mã)
 Mockup để ở `ban-giao/mockup-v1.3.1/`.
@@ -189,7 +190,7 @@ Mockup để ở `ban-giao/mockup-v1.3.1/`.
 
 ## 6. Việc chủ dự án cần làm
 
-- Ra lệnh "tiến hành" (kế hoạch 1.4 đã nói, ghi ở nhánh `ban-1.4`).
+- Đã ủy quyền đến bản 1.3.1 chính thức (19/12/2026). Nhận APK bản 1.3.1, rồi duyệt việc tiếp theo (bản 1.4).
 - Duyệt mockup, câu chữ, lời hướng dẫn ở Bước 1.
 - Đồng ý từng lần đẩy mã và từng lần dựng bản; cài và soát bản thử thu1, thu2.
 

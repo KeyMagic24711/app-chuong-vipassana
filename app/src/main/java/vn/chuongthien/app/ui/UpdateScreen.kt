@@ -36,7 +36,7 @@ fun UpdateScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val resume = rememberResumeTick()
-    LaunchedEffect(Unit) { Updater.load(ctx) }
+    MainEffect(Unit) { Updater.load(ctx) }
     val info by Updater.available.collectAsState(UiMain)
     val st by Updater.state.collectAsState(UiMain)
     var checking by remember { mutableStateOf(false) }
@@ -52,14 +52,14 @@ fun UpdateScreen(onBack: () -> Unit) {
     // Chưa được phép cài thì hiện hộp xin quyền ngay (chưa cài gì); đã được phép thì mới xem chuông kế tiếp rồi mở màn cài.
     val install = { f: java.io.File ->
         if (!Updater.canInstall(ctx)) askPermission = true
-        else scope.launch {
+        else scope.launch(UiMain) {
             val n = Scheduler.computeNext(ctx)
             if (n != null && bellSoon(n, System.currentTimeMillis())) soon = f to n else openInstaller(f)
         }
         Unit
     }
     // Quay lại từ chỗ bật "Cho phép từ nguồn này": file đã tải thì cài luôn (vẫn hỏi lại nếu sắp có chuông).
-    LaunchedEffect(resume) {
+    MainEffect(resume) {
         val s = Updater.state.value
         if (askPermission && s is Updater.State.Ready && Updater.canInstall(ctx)) { askPermission = false; install(s.file) }
     }
@@ -97,7 +97,7 @@ fun UpdateScreen(onBack: () -> Unit) {
                 if (s is Updater.State.Ready) install(s.file) else Updater.start(ctx, i)
             })
         OutlineButton(if (checking) tr("Đang kiểm tra…", "Checking…") else tr("Kiểm tra lại", "Check again"), {
-            if (!checking) scope.launch {
+            if (!checking) scope.launch(UiMain) {
                 checking = true
                 note = null
                 note = try {
@@ -115,7 +115,7 @@ fun UpdateScreen(onBack: () -> Unit) {
     }
 
     // Tải xong: mở màn cài (hoặc xin quyền cài lần đầu), chỉ một lần. Mở lại màn này sau đó thì bấm nút Cài bản … (rà soát 17/12/2026).
-    LaunchedEffect(st) { (st as? Updater.State.Ready)?.takeIf { it.autoOpen }?.let { Updater.autoOpened(); install(it.file) } }
+    MainEffect(st) { (st as? Updater.State.Ready)?.takeIf { it.autoOpen }?.let { Updater.autoOpened(); install(it.file) } }
 
     soon?.let { (f, n) ->
         val mins = ((n.at - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)

@@ -124,7 +124,7 @@ fun TodayScreen(
     val dl by vn.chuongthien.app.data.Library.active.collectAsState(UiMain)
     var missingTones by remember { mutableStateOf<List<vn.chuongthien.app.data.Ringtone>>(emptyList()) }
     var askMetered by remember { mutableStateOf(false) }
-    LaunchedEffect(ringtones, allBells, dl.size) {
+    MainEffect(ringtones, allBells, dl.size) {
         missingTones = vn.chuongthien.app.data.Library.missingUsed(ctx)
         // Còn bài thiếu (sau khi cài cloud, khôi phục sao lưu): hẹn tự tải khi có Wi-Fi (rà soát 17/12/2026, mục 3).
         if (missingTones.isNotEmpty()) vn.chuongthien.app.data.MissingSounds.scheduleWifi(ctx)
@@ -148,7 +148,7 @@ fun TodayScreen(
     var upcoming by remember { mutableStateOf<Courses.Info?>(null) }
     var upcomingFirstBell by remember { mutableStateOf<String?>(null) }
     var defaultLabel by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(today, resume, progIds, runs, allBells, prefs.defaultProgramId) {
+    MainEffect(today, resume, progIds, runs, allBells, prefs.defaultProgramId) {
         // Qua nửa đêm vào ngày khóa mà app vẫn mở: tạo bản chạy riêng trước, để sửa chuông hôm nay không đụng chương trình gốc.
         Courses.ensureCopies(ctx)
         plan = Plan.of(ctx, today)
@@ -165,7 +165,7 @@ fun TodayScreen(
         main.run != null -> (main.day + offset).coerceIn(0, count - 1)
         else -> Math.floorMod(main.day + offset, count)
     }
-    LaunchedEffect(main?.program?.id) { offset = 0 }
+    MainEffect(main?.program?.id) { offset = 0 }
     val viewing = main != null && viewIndex != main.day
     /** Tên ngày thứ [i] (từ 0) của chương trình đang chạy: "Ngày 3", hoặc tên tự đặt khi tắt đánh số (bản 1.2). */
     fun dayNameAt(i: Int): String = when {
@@ -181,7 +181,7 @@ fun TodayScreen(
      */
     val viewProgram = main?.let(::viewTarget)
     var viewBells by remember { mutableStateOf<List<Bell>>(emptyList()) }
-    LaunchedEffect(viewProgram?.id, viewIndex, allBells) {
+    MainEffect(viewProgram?.id, viewIndex, allBells) {
         if (viewProgram != null && viewProgram.id > 0) viewBells = db.bells().day(viewProgram.id, viewIndex)
     }
     // Chuông trùng giờ phát với chuông khác (mục 7 bổ sung, mockup M6a): dấu ⚠ ở cả hai chuông.
@@ -193,7 +193,7 @@ fun TodayScreen(
     }
 
     var next by remember { mutableStateOf<Scheduler.Next?>(null) }
-    LaunchedEffect(bells, now, pauseTick) { next = Scheduler.computeNext(ctx) }
+    MainEffect(bells, now, pauseTick) { next = Scheduler.computeNext(ctx) }
     val nextToday = next?.takeIf { Plan.dateOf(it.at) == today }
     // Chuông đã qua tính theo giờ bắt đầu kêu thật (chuông "Kết thúc lúc" bắt đầu sớm hơn giờ chuông; rà soát thu5, B6).
     val nowMs = remember(now, today) { System.currentTimeMillis() }
@@ -201,7 +201,7 @@ fun TodayScreen(
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
     // Hôm nay khác lịch gốc không (xem TodayEdit); xem ngày khác của Chế độ mặc định thì sửa thẳng lịch gốc.
     var todayState by remember { mutableStateOf<TodayEdit.State?>(null) }
-    LaunchedEffect(main, allBells, progIds) { todayState = main?.let { TodayEdit.state(ctx, it) } }
+    MainEffect(main, allBells, progIds) { todayState = main?.let { TodayEdit.state(ctx, it) } }
     val todayMark = todayState?.takeIf { !viewing }?.let { st ->
         when {
             st.source == null -> tr("● Lịch gốc đã bị xóa", "● Original program deleted")
@@ -424,7 +424,7 @@ fun TodayScreen(
     }
     // Bấm "Bật lại chuông" trên thông báo: mở màn Hôm nay và hỏi lại (mockup M8b).
     if (PauseUi.ask.value) {
-        if (pauseUntil <= 0) LaunchedEffect(Unit) { PauseUi.ask.value = false }
+        if (pauseUntil <= 0) MainEffect(Unit) { PauseUi.ask.value = false }
         else AppDialog(tr("Bật lại chuông?", "Resume bells?"), { PauseUi.ask.value = false }, confirm = tr("Bật lại", "Resume"), onConfirm = {
             PauseUi.ask.value = false
             resumePaused(ctx, saver.gate) { pauseTick++ }
@@ -498,7 +498,7 @@ internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOp
             onConfirm = {
                 askSync = false
                 gate.require(Act.TODAY_TO_SOURCE, tr("Cập nhật vào lịch gốc cần mật khẩu.", "Saving to the original program needs the password.")) {
-                    scope.launch {
+                    scope.launch(UiMain) {
                         TodayEdit.saveToSource(ctx, main)
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                     }
@@ -517,7 +517,7 @@ internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOp
         onConfirm = {
             askRestore = false
             gate.require(Act.TODAY_BELLS, tr("Sửa chuông trên màn hình \"Hôm nay\" cần mật khẩu.", "Changing bells on the \"Today\" screen needs the password.")) {
-                scope.launch {
+                scope.launch(UiMain) {
                     TodayEdit.restore(ctx, main)
                     Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                 }
