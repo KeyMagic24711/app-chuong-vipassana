@@ -4,7 +4,9 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phươ
 
 ## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 2)
 
-**ĐANG LÀM, CÓ ỦY QUYỀN TOÀN BỘ.** Chủ dự án ra lệnh ngày 19/12/2026 (nguyên văn):
+**TẠM DỪNG (19/12/2026, sau Lần 2).** Chủ dự án nhắn: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". Chờ chủ dự án chốt quyết định 4 rồi mới làm tiếp; không viết mã, không triển khai Worker. `cloudflare/worker/src/remote.js` đang viết dở, chưa commit.
+
+**Ủy quyền toàn bộ (vẫn còn hiệu lực khi làm lại).** Chủ dự án ra lệnh ngày 19/12/2026 (nguyên văn):
 
 ```
 Duyệt đề xuất cuae AI nhưng không làm bản 1.5 mà chỉ làm 1 bản 1.4 thôi.
