@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b). **Việc tiếp theo:** xem Kiểm thử của Lần 4b; xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, lần lượt), đánh dấu Bước 0 và Bước 4; rồi làm Bước 5.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 4f; xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, lần lượt), đánh dấu Bước 0 và Bước 4; rồi làm Bước 5.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -200,6 +200,13 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 
 - Nghi: test tạo chương trình bằng `ProgramOps.create` (hẹn lại chuông, giữ khóa `Scheduler.lock`); một việc của test trước có thể còn giữ khóa đó trên luồng chính đã bỏ, nên test chờ mãi. Chưa chắc.
 - `ViTriPhatTest` tạo và xóa chương trình thẳng trong cơ sở dữ liệu (`db.programs().insert`, `Courses.dropProgram`), không qua hẹn lại chuông. Điều kiện kiểm giữ nguyên. Còn treo thì log (in tên test) sẽ chỉ ra chỗ khác.
+
+- Kết quả Lần 4e (run 50488648905): Worker xanh, máy ảo xanh; unit hết treo, chạy xong 466 test trong 5 phút 48 giây, đỏ 1: `ViTriPhatTest.autoBackupRunsAsOneBackgroundJob` (dòng 275, `lastBackupError` rỗng). Vậy nghi ngờ khóa `Scheduler.lock` là đúng chỗ treo.
+
+## Lần 4f, 19/12/2026: lỗi tự sao lưu "chưa chọn thư mục" không được ghi lại (lỗi thật của app)
+
+- Test đỏ ở Lần 4e chỉ ra lỗi thật: `Backup.auto` trả về sớm khi chưa chọn thư mục hoặc không mở được thư mục, nên không ghi `lastBackupError`; Quản trị không hiện lỗi, người dùng tưởng vẫn đang tự sao lưu.
+- Sửa `Backup.auto`: mọi kết quả (kể cả hai lỗi trên) đều ghi vào `lastBackupError`; sao lưu được thì xóa lỗi như cũ. Test giữ nguyên.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
