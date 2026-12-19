@@ -31,10 +31,11 @@
 | 🔐 **Quản trị** | Mật khẩu bảo vệ khóa đang chạy; chế độ *Sửa nhanh* cho người trực. |
 | 🌗 **Sáng / Tối** | Theo máy hoặc chọn tay. |
 | 🌐 **Tiếng Việt / English / Theo máy** | Đổi ngay trong Cài đặt hoặc menu, không cần cài lại; Android 13+ còn đổi được ở *Cài đặt máy › Ứng dụng › Ngôn ngữ*. Thông báo, ngày tháng, tên nhạc có sẵn đổi theo. |
+| 📡 **Điều khiển từ xa (1.4)** | App riêng **Bell Remote** trên điện thoại xem và sửa chương trình, chuông, lịch khóa thiền của các máy chuông qua mạng; dừng chuông, thử chuông, tạm dừng, cập nhật từ xa. Máy chuông tắt được ở *Quản trị › Điều khiển từ xa*. |
 
 ## 📲 Cài đặt
 
-1. Vào mục [**Releases**](../../releases), tải file `VipassanaBell-….apk` mới nhất về điện thoại.
+1. Vào mục [**Releases**](../../releases), tải file `VipassanaBell-….apk` mới nhất về điện thoại. Điện thoại dùng để điều khiển từ xa thì tải thêm `BellRemote-….apk` (từ bản 1.4).
 2. Mở file APK. Nếu Android báo chặn, bấm **Cài đặt** → bật **Cho phép từ nguồn này** (cài ứng dụng không rõ nguồn gốc) → quay lại bấm **Cài đặt**.
 3. Mở app lần đầu: màn **Thiết lập ban đầu** hướng dẫn cho phép thông báo, báo thức chính xác, bỏ tối ưu pin… Làm hết để chuông kêu đúng giờ.
 

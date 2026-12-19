@@ -2,9 +2,17 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 9d)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 10, ĐÃ PHÁT HÀNH 1.4, HẾT ỦY QUYỀN)
 
-**ĐANG LÀM.** Sau Lần 2 chủ dự án tạm dừng và hỏi: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". AI nêu 3 cách (A: máy chủ điều khiển mọi máy, không chặn được; B: như A nhưng Quản trị máy chuông có công tắc "Cho phép điều khiển từ xa" mặc định BẬT, tắt được từng máy; C: công tắc mặc định TẮT). Chủ dự án trả lời (nguyên văn): "Phương án B nhé". Đã ghi vào quyết định 4 (Lần 3).
+**ĐÃ PHÁT HÀNH BẢN 1.4 (19/12/2026).** Release `v1.4` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.4, có 2 file:
+- `VipassanaBell-1.4.apk` (app chuông, `vn.chuongthien.app`, versionCode 144): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.4/VipassanaBell-1.4.apk
+- `BellRemote-1.4.apk` (Bell Remote, `vn.vipassanabell.remote`, versionCode 144): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.4/BellRemote-1.4.apk
+
+Cả hai cùng chứng chỉ ký với 1.3.1. Kênh cập nhật `apk/`, `apk/remote/` (và kênh thử) đã báo 144. Xong Bước 0 đến 9 của kế hoạch. **Ủy quyền đã hết:** mọi việc tiếp theo (sửa lỗi 1.4, tính năng mới) phải chờ chủ dự án duyệt. Chi tiết ở mục "Lần 10".
+
+Phần dưới là ghi chép lúc đang làm, giữ để tra cứu.
+
+**ĐÃ LÀM XONG (ghi chép cũ).** Sau Lần 2 chủ dự án tạm dừng và hỏi: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". AI nêu 3 cách (A: máy chủ điều khiển mọi máy, không chặn được; B: như A nhưng Quản trị máy chuông có công tắc "Cho phép điều khiển từ xa" mặc định BẬT, tắt được từng máy; C: công tắc mặc định TẮT). Chủ dự án trả lời (nguyên văn): "Phương án B nhé". Đã ghi vào quyết định 4 (Lần 3).
 
 **Ủy quyền toàn bộ.** Chủ dự án ra lệnh ngày 19/12/2026 (nguyên văn):
 
@@ -27,11 +35,11 @@ Ghi nhận lại nhé. Máy chủ có thể điều khiển mọi máy, kể c�
 
 AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông cài bản 1.4 có mạng, máy chuông không chặn được; bỏ công tắc "Cho phép điều khiển từ xa". (Sau đó chủ dự án chọn phương án B: có công tắc, mặc định bật; xem trên.) Máy phụ vẫn phải ghép bằng mã/QR và được máy chuông bấm "Cho phép"; máy chuông gỡ được máy phụ.
 
-**Việc chủ dự án cần làm:** thử bản `1.4-thu2` (đã gửi link, Lần 9d; thay cho `1.4-thu1`): cài app chuông thử lên một máy chuông (có mạng); cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ; báo lại kết quả. AI vẫn làm tiếp Bước 9, không chờ.
+**Việc chủ dự án cần làm:** cài `VipassanaBell-1.4.apk` lên các máy chuông (máy đang có 1.3.1 hoặc bản thử sẽ tự báo có bản mới) và `BellRemote-1.4.apk` lên điện thoại; trên Bell Remote chạm 10 lần dòng Phiên bản, nhập mã chủ; dùng thử rồi báo lỗi nếu có.
 
 **Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ, API FCM bật; Lần 4 hai flavor (`chuong`, `remote`) và 2 workflow ra 2 APK, Bell Remote có khung; Lần 5 dữ liệu riêng theo từng máy trong Bell Remote (`Store`) và lớp tác động (`Effects`); Lần 6a máy chuông nhận điều khiển (đăng ký, báo trạng thái, gửi gói, nhận lệnh, áp dụng gói, FCM, hỏi 15 phút); Lần 6b màn Quản trị › Điều khiển từ xa (R7, R7b); Lần 7 Bell Remote dùng được: danh sách máy (R1), kích hoạt máy chủ (R4), thêm máy bằng mã (R3), một máy với lệnh nhanh (R2), sửa toàn quyền qua các màn app chuông rồi gửi cả gói, Cài đặt (R5); Lần 8 quét QR, Quản trị từ xa, cập nhật từ xa, nút Phát thử trên Bell Remote cho máy chuông phát; Lần 9a gửi chương trình sang máy khác (R6), nhạc tự thêm gửi từ xa, khóa Bell Remote bằng mật khẩu; Lần 9b, 9c hướng dẫn mục 6 Điều khiển từ xa và sửa test; Lần 9d bản thử `1.4-thu2`.
 
-**Việc tiếp theo:** Bước 9: dựng `phien_ban=1.4`, `ban_thu=false` trên `ban-1.4`, kiểm như Lần 9d (gói, versionCode, chứng chỉ, quyền, SHA-256 với `apk/latest.json` và `apk/remote/latest.json` qua log bước dựng), kiểm `v1.4` là Latest; ghi bàn giao, gửi 2 link rồi DỪNG.
+**Việc tiếp theo:** KHÔNG có. Chờ chủ dự án báo kết quả dùng thử hoặc ra lệnh mới; trước mọi việc phải hỏi.
 
 **Kiểm thử:** xem mục "Lần" mới nhất.
 
@@ -277,3 +285,15 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
   - Kênh cập nhật: log bước dựng in `latest.json` đã đẩy (SHA-256 trùng 2 file trên) và đọc lại từ link chính lẫn dự phòng: `apk/test/latest.json` và `apk/remote/test/latest.json` đều báo versionCode 143. (Máy ảo của AI không mở được 2 link đó; log CI là đủ.)
 - Hướng dẫn Bell Remote: không làm file riêng; nút Hướng dẫn trong Bell Remote mở mục 6 Điều khiển từ xa của hướng dẫn quản trị (có phần "Dùng Bell Remote").
 - Chủ dự án chưa báo lỗi từ `1.4-thu1`. Đã gửi chủ dự án 2 link `1.4-thu2`.
+
+## Lần 10, 19/12/2026: phát hành 1.4 (chỉ tài liệu), HẾT ỦY QUYỀN
+
+- Kiểm thử trên mã cuối (`4c5102a`, Lần 9c): run 50529816392 xanh cả 3 job. Lần 9d và lần này chỉ đổi tài liệu.
+- Dựng bằng "Dựng APK" trên `ban-1.4` (run 50531561412, số lần dựng 44, mã `8d4c25b`), `phien_ban=1.4`, `ban_thu=false`, ghi chú tiếng Việt 8 dòng (Bell Remote, máy chủ và máy phụ, Quản trị › Điều khiển từ xa, gửi chương trình, nhạc tự thêm, cài đặt riêng không đổi, khóa Bell Remote, hướng dẫn mục 6).
+- Release `v1.4`: Latest, không phải bản thử, không nháp, đủ 2 file. Đã tải về kiểm:
+  - `VipassanaBell-1.4.apk`: `vn.chuongthien.app`, versionCode 144, versionName `1.4`, SHA-256 `83c3630b3e5df1c6409bba998913fedc9cb8f6afe73b405cfbdc101215535b18`. Không có quyền camera.
+  - `BellRemote-1.4.apk`: `vn.vipassanabell.remote`, versionCode 144, versionName `1.4`, SHA-256 `5a56b7b00863f24561123e70f1d4a1e3a69f9b731c68d80480a191de404c39f4`. Có camera, không có quyền báo thức.
+  - Chứng chỉ ký (v2) cả hai: `5b541fdcb0d280a3c69b2a8a451dcb46c574e6302fb4485c123903ec9e796bbd`, trùng 1.3.1 nên cài đè được, không mất dữ liệu.
+  - Log bước dựng: `apk/latest.json` (SHA-256 trùng app chuông) và `apk/remote/latest.json` (trùng Bell Remote) đọc lại từ link chính lẫn dự phòng đều báo 144; kênh thử `apk/test/`, `apk/remote/test/` cũng báo 144 nên máy đang cài bản thử được mời lên 1.4.
+- Kế hoạch: đánh dấu Bước 9 xong. Câu lệnh tiếp quản (`LENH-TIEP-TUC.md`) ghi đã phát hành, hết ủy quyền. README (nhánh `ban-1.4`) thêm dòng Điều khiển từ xa và file `BellRemote-….apk`.
+- Đã gửi chủ dự án 2 link. **DỪNG**, chờ duyệt.
