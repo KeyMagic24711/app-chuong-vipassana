@@ -32,9 +32,14 @@ object Backup {
      * 6 (bản 1.2): chương trình mặc định tên "Ngày không có khóa thiền"; nhập file cũ hơn thì đổi tên "Ngày thường".
      * 7 (bản 1.3): nhạc có cột remoteKey (bài tải từ kho âm thanh). File bài kho (tên "kho_…") không chép vào sao lưu
      *   (Q1 anh chốt: sao lưu khỏi phình tới 2 GB); khôi phục xong, bài nào chưa có file thì tải lại ở màn Nhạc chuông.
+     * 8 (bản 1.3.1, mục 7): bảng play_pos (vị trí phát "Đổi theo ngày"), cột bell.originId; JSON bell.parts không còn vị
+     *   trí. Nhập file cũ hơn thì chuyển vị trí trong JSON sang bảng như khi cài đè ([PlayPos.convert]).
      */
-    private const val SCHEMA = 7
-    private val TABLES = listOf("ringtone", "program", "bell", "course_run")
+    private const val SCHEMA = 8
+    private val TABLES = listOf("ringtone", "program", "bell", "course_run", "play_pos")
+
+    /** Tự sao lưu giữ chừng này bản mới nhất trong thư mục đã chọn (mục 13). */
+    const val AUTO_KEEP = 30
     const val PREFIX = "VipassanaBell-"
 
     fun fileName(now: Long = System.currentTimeMillis()): String =
@@ -59,21 +64,24 @@ object Backup {
         return arr
     }
 
-    /** Dữ liệu cần sao lưu (bảng và cài đặt), chưa kèm giờ xuất. */
-    private fun content(ctx: Context): JSONObject {
+    /** Dữ liệu cần sao lưu (bảng và cài đặt), chưa kèm giờ xuất. [positions] false: bỏ bảng vị trí phát (để so dữ liệu). */
+    private fun content(ctx: Context, positions: Boolean = true): JSONObject {
         val db = AppDb.get(ctx).openHelper.readableDatabase
         val data = JSONObject()
-        TABLES.forEach { t -> data.put(t, rows(db.query("SELECT * FROM `$t`"))) }
+        TABLES.forEach { t -> if (positions || t != "play_pos") data.put(t, rows(db.query("SELECT * FROM `$t`"))) }
         data.put("prefs", JSONObject(Prefs(ctx).exportMap()))
         return data
     }
 
-    /** Dấu nội dung (bảng, cài đặt, tên và cỡ file nhạc): giống bản trước thì không cần lưu bản mới. */
+    /**
+     * Dấu nội dung (bảng, cài đặt, tên và cỡ file nhạc): giống bản trước thì không cần lưu bản mới. Không tính vị trí phát
+     * "Đổi theo ngày" (mục 13): chuông kêu mỗi ngày không làm sinh bản sao lưu mới.
+     */
     fun fingerprint(ctx: Context): String {
         val music = ownMusic(ctx).sortedBy { it.name }
             ?.joinToString("|") { "${it.name}:${it.length()}" }.orEmpty()
         val md = java.security.MessageDigest.getInstance("SHA-256")
-        md.update(content(ctx).toString().toByteArray(Charsets.UTF_8))
+        md.update(content(ctx, positions = false).toString().toByteArray(Charsets.UTF_8))
         md.update(music.toByteArray(Charsets.UTF_8))
         return md.digest().joinToString("") { "%02x".format(it) }
     }
@@ -211,7 +219,7 @@ object Backup {
             val db = AppDb.get(ctx).openHelper.writableDatabase
             db.beginTransaction()
             try {
-                listOf("bell", "course_run", "program", "ringtone").forEach { db.execSQL("DELETE FROM `$it`") }
+                listOf("bell", "course_run", "program", "ringtone", "play_pos").forEach { db.execSQL("DELETE FROM `$it`") }
                 TABLES.forEach { t ->
                     val cols = columns(db, t)
                     val arr = l.data.optJSONArray(t) ?: JSONArray()
@@ -239,6 +247,8 @@ object Backup {
                 }
                 // File từ trước CSDL 6: tên "Ngày thường" đổi như khi cài đè.
                 if (l.data.optInt("schema", 0) < 6) AppDb.renameOldDefault(db)
+                // File từ trước CSDL 8: vị trí phát trong JSON chuyển sang bảng riêng như khi cài đè (mục 7).
+                if (l.data.optInt("schema", 0) < 8) PlayPos.convert(db)
                 db.setTransactionSuccessful()
             } finally {
                 db.endTransaction()
@@ -288,7 +298,10 @@ object Backup {
         fix.forEach { (id, u) -> db.execSQL("UPDATE ringtone SET uri = ? WHERE id = ?", arrayOf<Any>(u, id)) }
     }
 
-    /** Tự sao lưu vào thư mục đã chọn. Chỉ lưu bản mới khi dữ liệu khác bản gần nhất, không giới hạn số bản (bản 1.2). Trả về lỗi (lời thường) hoặc null. */
+    /**
+     * Tự sao lưu vào thư mục đã chọn. Chỉ lưu bản mới khi dữ liệu khác bản gần nhất; giữ [AUTO_KEEP] bản mới nhất (bản 1.3.1,
+     * mục 13; bản 1.2 không giới hạn). Trả về lỗi (lời thường) hoặc null.
+     */
     fun auto(ctx: Context): String? {
         val p = Prefs(ctx)
         val tree = p.backupTreeUri
@@ -309,6 +322,8 @@ object Backup {
         val f = dir.createFile("application/zip", fileName(now)) ?: return tr("Không tạo được file trong thư mục sao lưu", "Cannot create a file in the backup folder")
         exportTo(ctx, f.uri)
         p.lastBackupHash = hash
+        // Bản cũ quá [AUTO_KEEP] thì xóa (chỉ bản tự sao lưu trong thư mục này; bản giữ trong app nằm chỗ khác).
+        autoFiles(dir).drop(AUTO_KEEP).forEach { runCatching { it.delete() } }
         return null
     }
 

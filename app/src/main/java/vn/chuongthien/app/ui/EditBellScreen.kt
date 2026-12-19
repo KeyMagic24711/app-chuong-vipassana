@@ -61,6 +61,8 @@ import vn.chuongthien.app.data.Ringtone
 import vn.chuongthien.app.data.Library
 import vn.chuongthien.app.data.Timeline
 import vn.chuongthien.app.data.Overlap
+import vn.chuongthien.app.data.PlayPos
+import vn.chuongthien.app.data.PlayPosRow
 import java.time.LocalDate
 
 /**
@@ -240,9 +242,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var ext by remember(target) { mutableStateOf<Ext?>(null) }
 
     MainEffect(target) {
+        // Mục 7: vị trí phát "Đổi theo ngày" đọc từ bảng riêng; bản sao chuông bắt đầu từ bài 1.
         val src = when {
-            target.bellId > 0 -> db.bells().get(target.bellId)
-            target.copyOf > 0 -> db.bells().get(target.copyOf)
+            target.bellId > 0 -> db.bells().get(target.bellId)?.let { PlayPos.withPos(db, it) }
+            target.copyOf > 0 -> db.bells().get(target.copyOf)?.let { it.copy(parts = PlayPos.strip(it.parts), originId = null) }
             else -> null
         }
         if (src != null) {
@@ -303,13 +306,15 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val today = (date ?: LocalDate.now()).toEpochDay()
     val draft = Bell(
         id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim().ifEmpty { tr("Chuông %02d:%02d", "Bell %02d:%02d").format(hour, minute) }, ringtoneId = ringtoneId,
-        enabled = enabled, programId = programId, day = day, parts = ext?.toJson(),
+        enabled = enabled, programId = programId, day = day, parts = ext?.toJson(), originId = original?.originId,
     )
     val timeline = remember(draft, ringtones) { Timeline.of(draft, ext, durOf, today) }
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
     // Hai chuông cùng phút trong một ngày thì máy chỉ hẹn được một, nên không cho lưu trùng.
     val sameDay by remember(programId, day) { db.bells().observeDay(programId, day) }.collectAsState(emptyList(), UiMain)
+    var sameDayPos by remember { mutableStateOf<Map<Long, Map<Int, PlayPosRow>>>(emptyMap()) }
+    MainEffect(sameDay) { sameDayPos = PlayPos.rows(db, sameDay) }
     val clash = sameDay.firstOrNull { it.id != (original?.id ?: 0L) && it.hour == hour && it.minute == minute }
     val canSave = overlapAny == null && !emptyPart && clash == null
 
@@ -340,7 +345,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             pendingSave = false
             val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
             val toSave = draft.copy(ringtoneId = first ?: ringtoneId)
-            val lines = if (overlapOk) emptyList() else Overlap.forDraft(toSave, sameDay, durOf, today, conservative = date == null)
+            val lines = if (overlapOk) emptyList() else Overlap.forDraft(toSave, sameDay.map { PlayPos.apply(it, sameDayPos) }, durOf, today, conservative = date == null)
             if (lines.isNotEmpty()) {
                 overlapAsk = lines
             } else {

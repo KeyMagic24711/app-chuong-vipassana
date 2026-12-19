@@ -14,7 +14,8 @@ import java.io.File
 object Undo {
     /** Chuông đã xóa: chèn lại đúng dòng cũ. */
     suspend fun restoreBell(ctx: Context, b: Bell) {
-        AppDb.get(ctx).bells().insert(b)
+        // Chuông có thể chụp từ màn đã đọc vị trí phát; vị trí vẫn còn trong bảng riêng theo id cũ (mục 7).
+        AppDb.get(ctx).bells().insert(b.copy(parts = PlayPos.strip(b.parts)))
     }
 
     data class ProgramSnap(val program: Program, val bells: List<Bell>, val wasDefault: Boolean, val anchor: Long)

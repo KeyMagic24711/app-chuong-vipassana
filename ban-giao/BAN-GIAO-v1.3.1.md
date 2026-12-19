@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b. Lần 3b (run 50478142810) đỏ 1 test: `CourseFlowTest` bấm "Thêm ngày" hai lần nhanh chỉ được một ngày, là lỗi thật trong app (hai lần thêm ngày chạy chồng nhau), sửa ở Lần 3c. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. **Việc tiếp theo:** xem Kiểm thử của Lần 3c; xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, lần lượt), đánh dấu Bước 0; rồi làm Bước 4 theo mục "Phương án Bước 4".
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). **Việc tiếp theo:** xem Kiểm thử của Lần 4; xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, lần lượt), đánh dấu Bước 0 và Bước 4; rồi làm Bước 5.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -144,7 +144,35 @@ Kể cả nói về bản 1.4 nhé
 
 **Không đổi:** giao diện, câu chữ, dữ liệu.
 
-## Phương án Bước 4 (chưa viết mã)
+**Kết quả:** Kiểm thử `d639956` (run 50478977304): Test Worker và Test giao diện trên máy ảo **xanh**; unit **đỏ** 1/457: `HomeModeTest.unsavedEditAsksBeforeGoingHome` (gõ chữ khi màn sửa chuông chưa đọc xong dữ liệu nên chưa có ô nhập; các lần trước xanh, test chập chờn). `CourseFlowTest` và test mới xanh. Sửa ở Lần 4.
+
+## Lần 4, 19/12/2026: Bước 4 (mục 7, 13, 23): vị trí phát "Đổi theo ngày", tự sao lưu
+
+Làm theo "Phương án Bước 4" dưới đây (đã viết mã), chỗ khác phương án ghi rõ.
+
+**Mục 7 (Room v7 → v8):**
+- `data/PlayPos.kt` mới: bảng `play_pos(bellId, part, idx, played)` (khóa chính bellId + part), DAO, và các hàm: `key` (chuông gốc `originId ?: id`), `withPos` (đè vị trí trong bảng lên JSON khi đọc), `strip` (JSON không vị trí), `markPlayed` (chuông kêu), `keepChosen` (chỉ ghi bài chọn tay ở màn sửa, khác lúc mở màn, nên chuông kêu trong lúc đang sửa không bị lùi), `copy`, `convert` (chuyển dữ liệu cũ).
+- `Bell.originId` (cột mới, trống với mọi chuông khác bản riêng Hôm nay). `AppDb` version 8, `MIGRATION_7_8` gọi `PlayPos.convert`: vị trí trong JSON sang bảng, JSON về mục 0, chưa phát; bản riêng Hôm nay nối với chuông gốc khi khớp đúng một chuông (ngày, giờ, phút, tên, nhạc), lấy bên đi xa hơn (ngày phát muộn hơn).
+- Đọc vị trí: `Plan.allBellsOn` (Scheduler, Hôm nay, Chạy thử nhanh dùng chung), `RingService` (chuông kêu và Chạy thử nhanh theo chương trình), màn sửa chuông (chuông mở và các chuông cùng ngày khi kiểm đè giờ). `TodayScreen.soundLabel` không cần vị trí nên không đổi. `Overlap` nhận chuông đã có vị trí từ nơi gọi.
+- Ghi: `RingService` chỉ ghi `play_pos`, không cập nhật chuông. `BellOps.direct` lưu JSON không vị trí và ghi bài chọn tay. `Undo.restoreBell` lưu JSON không vị trí (vị trí cũ còn trong bảng theo id cũ).
+- `Courses.copyProgram`: bản riêng Hôm nay đặt `originId`; bản chạy riêng của khóa chép dòng vị trí của chuông gốc (chỉ có khi chọn tay) với `played = -1`. `applyToRunning` cũng vậy.
+- `TodayEdit`: `key` so chuông không tính vị trí; `toToday` giữ `originId` và vị trí lúc mở màn; `saveToSource` chép vị trí sang chuông mới của lịch gốc; `restore` (khóa đang chạy) giữ vị trí của chuông cũ cùng giờ, cùng tên (thêm so với phương án: trước đây khôi phục ngày giữa khóa làm chuông đó về bài 1).
+- Việc dọn hằng ngày xóa dòng vị trí của chuông không còn (`PlayPosDao.deleteOrphans`).
+- Sao lưu: `SCHEMA = 8`, thêm bảng `play_pos` (xóa trước khi nhập); dấu nội dung không tính `play_pos`; nhập file schema < 8 thì chạy `PlayPos.convert`.
+
+**Mục 13:** `Backup.autoInto` giữ `AUTO_KEEP = 30` bản mới nhất trong thư mục tự sao lưu; bản giữ trong app (`truoc-cai-cloud`) không tính.
+
+**Mục 23:** `data/AutoBackup.kt` mới: `AutoBackup.schedule` hẹn một việc WorkManager duy nhất (`tu-sao-luu`, giữ việc cũ nếu đã hẹn); `AutoBackupWorker` gọi `Backup.auto` và ghi `lastBackupDay` khi được. `Maint.run` chỉ hẹn việc. `Cloud.kt` và nút ở Cài đặt giữ như cũ.
+
+**Sửa test của Lần 3c:** `HomeModeTest.unsavedEditAsksBeforeGoingHome` chờ có ô nhập (`rule.waitMain`) rồi mới gõ; chờ `HomeMode.guard` bằng `rule.waitMain` thay cho `rule.waitUntil` (điều kiện là biến). Không bỏ bước nào.
+
+**Bước 0 gộp vào Lần 4:** AI tiếp quản quyết định (theo ủy quyền) không đẩy riêng sửa test này rồi chạy lại 2 lần trên Lần 3c, mà chạy Kiểm thử của Lần 4 rồi chạy lại thêm 2 lần bằng tay trên chính Lần 4; ba lần xanh thì đánh dấu cả Bước 0 và Bước 4.
+
+**Test mới** (`ViTriPhatTest`): chuông kêu không đổi dữ liệu chuông và dấu sao lưu; sửa ở Hôm nay rồi qua ngày không lặp bài; lưu ngày Hôm nay vào lịch gốc không quay về bài 1; mỗi khóa đi từ bài 1 hoặc bài chọn tay; lưu ở màn sửa không lùi vị trí chuông vừa kêu; migration 7 → 8 giữ đủ dữ liệu và vị trí; nhập file sao lưu schema 7 giữ vị trí; giữ 30 bản sao lưu; sao lưu chạy bằng một việc nền.
+
+**Không đổi:** giao diện, câu chữ.
+
+## Phương án Bước 4 (đã viết mã ở Lần 4)
 
 AI trước đã đọc mã và chốt cách làm như sau (theo ủy quyền). AI tiếp quản có thể theo luôn, thấy chỗ sai so với mã thì sửa và ghi lại.
 

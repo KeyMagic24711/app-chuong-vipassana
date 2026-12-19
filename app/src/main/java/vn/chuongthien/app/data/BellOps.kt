@@ -7,14 +7,20 @@ import androidx.room.withTransaction
 
 /** Ghi thay đổi một chuông theo phạm vi đã chọn. [old] null là thêm mới, [new] null là xóa. */
 object BellOps {
-    /** Ghi thẳng vào chương trình của chuông. */
+    /**
+     * Ghi thẳng vào chương trình của chuông. Mục 7 (bản 1.3.1): JSON lưu không có vị trí phát; vị trí người dùng chọn tay
+     * ở màn sửa (khác lúc mở màn, [old]) ghi vào [PlayPos].
+     */
     suspend fun direct(ctx: Context, old: Bell?, new: Bell?) {
         val db = AppDb.get(ctx)
         db.withTransaction {
             when {
                 new == null -> old?.let { db.bells().delete(it) }
-                old == null || new.id == 0L -> db.bells().insert(new.copy(id = 0))
-                else -> db.bells().update(new)
+                else -> {
+                    val clean = new.copy(parts = PlayPos.strip(new.parts))
+                    val id = if (old == null || new.id == 0L) db.bells().insert(clean.copy(id = 0)) else { db.bells().update(clean); new.id }
+                    PlayPos.keepChosen(db, old, new.copy(id = id))
+                }
             }
         }
     }

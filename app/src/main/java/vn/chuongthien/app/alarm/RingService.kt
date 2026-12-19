@@ -387,7 +387,7 @@ class RingService : Service() {
                     val r = ringtones.values.firstOrNull { it.uri == FALLBACK_URI }
                     return@withContext Load(both { Scheduler.TEST_NAME }, listOf(Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"))), false, 0)
                 }
-                val bell = db.bells().get(bellId)
+                val bell = db.bells().get(bellId)?.let { vn.chuongthien.app.data.PlayPos.withPos(db, it) }
                 if (bell == null || !bell.enabled) return@withContext Load(null, emptyList(), false, 0)
                 val sit = db.programs().get(bell.programId)?.showSeek == true
                 val ext = Ext.parse(bell.parts)
@@ -396,8 +396,8 @@ class RingService : Service() {
                     return@withContext Load(bell.name, listOf(Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), fallback = r != null)), r == null, 0, sit)
                 }
                 val tl = Timeline.of(bell, ext, dur, day)
-                // Bài đổi theo ngày: chuông đã thật sự kêu hôm nay
-                if (ext.parts.any { it.rotate }) db.bells().update(bell.copy(parts = ext.played(day).toJson()))
+                // Bài đổi theo ngày: chuông đã thật sự kêu hôm nay. Mục 7 (bản 1.3.1): chỉ ghi vị trí phát, không đổi chuông.
+                vn.chuongthien.app.data.PlayPos.markPlayed(db, bell, day)
                 val dayStart = java.time.LocalDate.ofEpochDay(day).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
                 var missing = false
                 val items = tl.segs.map { seg ->
@@ -460,7 +460,7 @@ class RingService : Service() {
                 val ringtones = AppDb.get(ctx).ringtones().all().associateBy { it.id }
                 val dur: (Long) -> Long = { ringtones[it]?.durationMs ?: 0L }
                 val today = java.time.LocalDate.now().toEpochDay()
-                val bells = if (programId > 0) AppDb.get(ctx).bells().day(programId, day.toInt()).filter { it.enabled }
+                val bells = if (programId > 0) vn.chuongthien.app.data.PlayPos.withPos(AppDb.get(ctx), AppDb.get(ctx).bells().day(programId, day.toInt()).filter { it.enabled })
                 else vn.chuongthien.app.data.Plan.bellsOn(ctx, java.time.LocalDate.ofEpochDay(day)).map { it.first }
                 bells.map { b ->
                     val first = Timeline.of(b, Ext.parse(b.parts), dur, if (programId > 0) today else day).segs.firstOrNull()?.ringtoneId ?: b.ringtoneId
