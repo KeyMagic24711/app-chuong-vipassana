@@ -3,7 +3,7 @@
 Gốc: bản 1.3.1 (chưa làm). Nhánh `ban-1.4` tạo từ nhánh `ban-1.3.1` lúc mới có tài liệu. Khi bắt đầu 1.4, đưa `ban-1.4` lên đầu bản 1.3.1 cuối cùng (gộp `ban-1.3.1` vào) rồi mới viết mã.
 Nguồn: trao đổi với chủ dự án ngày 19/12/2026, nguyên văn trong `BAN-GIAO-v1.4.md`.
 
-Kế hoạch chỉ là phương án. **Chưa viết mã.** Bản 1.4 làm **sau khi bản 1.3.1 phát hành**, khi chủ dự án ra lệnh "tiến hành".
+Kế hoạch chỉ là phương án. **Chưa viết mã. ĐANG TẠM HOÃN** (chủ dự án báo 19/12/2026, sau khi bản 1.3.1 phát hành): chỉ làm khi chủ dự án ra lệnh "tiến hành" cho 1.4.
 
 ## 1. Quy tắc (giữ như bản 1.3.1)
 
@@ -37,12 +37,13 @@ Kế hoạch chỉ là phương án. **Chưa viết mã.** Bản 1.4 làm **sau 
 | 4 | **Máy chủ tự điều khiển mọi máy chuông**; máy mới cài app tự hiện trong danh sách, không cần ghép. Máy con **không gỡ, không tắt** được máy chủ, và **không hiện thông tin gì** về máy chủ. |
 | 5 | **Máy điều khiển phụ** = Bell Remote chưa kích hoạt chủ. Ghép từng máy bằng mã 8 ký tự hoặc QR hiện ở Quản trị máy chuông (dùng một lần, hết hạn 10 phút, máy chuông bấm xác nhận). Toàn quyền như máy chủ trên máy đã ghép. Máy con gỡ được máy phụ. Máy chủ cũng thấy và gỡ được máy phụ của mọi máy. |
 | 6 | **Toàn quyền như cầm máy**, kể cả phần Quản trị và nút Dừng chuông đang reo. Giới hạn của Android: cài bản cập nhật và cấp quyền hệ thống (pin, Không làm phiền…) vẫn cần người bấm trên máy chuông; từ xa chỉ tải sẵn bản mới và mở màn cài. |
-| 7 | **Mỗi lần bấm Lưu là gửi ngay**, hiện "Đang gửi… / Máy đã nhận ✓ / Máy chưa nhận". Máy chuông tự sao lưu trước khi áp dụng; đang reo thì đợi reo xong; nếu máy vừa bị sửa tại chỗ thì từ chối và báo Bell Remote tải lại. |
+| 7 | **Mỗi lần bấm Lưu là gửi ngay**, hiện "Đang gửi… / Máy đã nhận ✓ / Máy chưa nhận". Máy chuông áp dụng ngay, **không sao lưu trước khi áp dụng** (chủ dự án chốt 19/12/2026, thay cho "tự sao lưu trước, không lưu được thì không áp dụng"); đang reo thì đợi reo xong; nếu máy vừa bị sửa tại chỗ thì từ chối và báo Bell Remote tải lại. |
 | 8 | **Lịch sử máy chuông ghi "Đã đổi từ xa"**, không nêu tên máy nào. Không hiện thông báo khi có thay đổi từ xa. |
 | 9 | **Danh sách máy**: tên máy, lần cuối liên lạc, chuông kế tiếp, đang tạm tắt, khóa tu đang chạy, pin, phiên bản app. Đổi được tên máy. Xóa được dòng máy cũ (cài lại app hay xóa dữ liệu app thì hiện như máy mới). |
 | 10 | **Khóa Bell Remote bằng mật khẩu**: tùy chọn, mặc định tắt. |
 | 11 | **Chép chương trình** từ máy này sang máy khác; gửi một chương trình cho nhiều máy cùng lúc. |
 | 12 | Các máy chuông thường có Internet (Wi‑Fi hoặc 4G). |
+| 13 | **Giữ Cloudflare làm máy chủ trung gian** (Worker + D1), Firebase chỉ dùng phần "gõ cửa" (FCM). Không dùng Firestore (chủ dự án chốt 19/12/2026, kể cả không tính các khóa đã cài sẵn). Lý do: dùng toàn bộ Firebase vẫn phải có Cloud Functions để gửi tin và kiểm mã chủ, mà Cloud Functions bắt buộc gói trả theo dùng (gắn thẻ); Cloudflare miễn phí ở mức vài chục máy, tự kiểm quyền bằng mã, đã có bước "Test Worker Cloudflare" trong Kiểm thử; app chuông không phải mang thư viện Firestore. Hai máy không gọi thẳng được cho nhau (khác mạng), tin FCM chỉ chở khoảng 4 KB nên phải có chỗ giữ dữ liệu. |
 
 ## 4. Phương án kỹ thuật
 
@@ -51,12 +52,12 @@ Kế hoạch chỉ là phương án. **Chưa viết mã.** Bản 1.4 làm **sau 
 - **Worker (cùng Worker hiện có):** thêm cơ sở dữ liệu D1: máy, khóa từng máy, máy chủ, ghép máy phụ, hàng lệnh, trạng thái, đếm nhập sai. Đường dẫn mới dưới `/v1/remote/`. Gửi tin FCM bằng API HTTP v1, khóa tài khoản dịch vụ lưu trong secret Cloudflare. Mã chủ lưu dạng mã băm (`MASTER_KEY_SHA256`), như 2 khóa hiện có.
 - **Danh tính và khóa:** mỗi lần cài (app chuông hay Bell Remote) tự đăng ký với Worker và nhận khóa riêng, lưu ở vùng nhớ bảo vệ thiết bị như cơ sở dữ liệu. Không dùng khóa chung nhúng trong APK. Worker chỉ chuyển lệnh khi người gửi là máy chủ hoặc máy phụ đã ghép với máy đó.
 - **Tin FCM chỉ để đánh thức**, không chứa dữ liệu. Máy chuông nhận tin thì lấy lệnh từ Worker qua HTTPS bằng khóa riêng.
-- **Điều khiển dữ liệu:** Bell Remote xin bản sao (dữ liệu, danh sách nhạc, cài đặt; không gửi file nhạc) → máy chuông gửi lên → Bell Remote mở bằng các màn dùng chung. Mỗi lần Lưu gửi thay đổi kèm số hiệu bản; máy chuông kiểm số hiệu, tự sao lưu, áp dụng theo đường khôi phục sẵn có, ghi Lịch sử, báo kết quả kèm bản mới.
+- **Điều khiển dữ liệu:** Bell Remote xin bản sao (dữ liệu, danh sách nhạc, cài đặt; không gửi file nhạc) → máy chuông gửi lên → Bell Remote mở bằng các màn dùng chung. Mỗi lần Lưu gửi thay đổi kèm số hiệu bản; máy chuông kiểm số hiệu, áp dụng theo đường khôi phục sẵn có (không sao lưu trước, quyết định 7), ghi Lịch sử, báo kết quả kèm bản mới.
 - **Lệnh trực tiếp** (không qua bản sao): dừng chuông đang reo, tạm tắt / hủy tạm tắt, âm lượng, thử chuông, phần Quản trị (mật khẩu, danh sách việc cần mật khẩu), sao lưu / khôi phục, tải bản cập nhật và mở màn cài.
 - **Nhạc chuông mới từ xa:** Bell Remote tải file lên R2 (vùng tạm), máy chuông tải về như kho âm thanh.
 - **Trạng thái:** máy chuông báo lên sau mỗi lần áp dụng, mỗi lần reo, khi khởi động, khi có mạng lại, và định kỳ bằng WorkManager.
 - **Firebase:** `google-services.json` không commit (kho công khai); để trong GitHub secret, workflow ghi ra lúc dựng. Một dự án Firebase có 2 app Android.
-- **Kiểm thử:** test Worker (đăng ký, mã chủ, chặn nhập sai, ghép, phân quyền, máy con không gỡ được máy chủ, máy phụ chỉ thấy máy đã ghép); unit test áp dụng, xung đột, sao lưu trước khi áp dụng; test giao diện Bell Remote. FCM thật không chạy trong CI: tách lớp "đánh thức" để test giả lập, thử thật trên máy ở bản thử. Kiểm thử và Dựng APK dựng cả hai app.
+- **Kiểm thử:** test Worker (đăng ký, mã chủ, chặn nhập sai, ghép, phân quyền, máy con không gỡ được máy chủ, máy phụ chỉ thấy máy đã ghép); unit test áp dụng, xung đột; test giao diện Bell Remote. FCM thật không chạy trong CI: tách lớp "đánh thức" để test giả lập, thử thật trên máy ở bản thử. Kiểm thử và Dựng APK dựng cả hai app.
 
 ## 5. Thứ tự làm
 
@@ -64,6 +65,7 @@ Nguyên tắc: chuẩn bị phía máy chủ và tách nguồn dữ liệu trư�
 
 **Tiến độ:**
 - [x] Bước 0: ghi kế hoạch, tạo nhánh `ban-1.4` (Lần 0, chỉ tài liệu).
+- [ ] **Tạm hoãn** (19/12/2026). Chờ lệnh "tiến hành".
 - [ ] Chờ bản 1.3.1 phát hành và lệnh "tiến hành" cho 1.4. Khi bắt đầu: gộp `ban-1.3.1` cuối vào `ban-1.4`.
 - [ ] Bước 1: mockup, câu chữ, biểu tượng Bell Remote (duyệt, chưa có mã).
 - [x] Bước 2: hướng dẫn chủ dự án chuẩn bị Firebase và Cloudflare (làm trước Bước 1 theo yêu cầu chủ dự án, xong 19/12/2026; xem `ban-1.4/BAN-GIAO-CHUAN-BI-v1.4.md`). Mã gói Bell Remote chốt: `vn.vipassanabell.remote`.
@@ -101,7 +103,7 @@ Mockup để ở `ban-giao/mockup-v1.4/`.
 - Toàn bộ test cũ phải xanh nguyên, không sửa test để cho xanh.
 
 ### Bước 5: app chuông nhận điều khiển (Lần 3)
-- Đăng ký máy, nhận tin Firebase, lấy và áp dụng lệnh (sao lưu trước, đợi reo xong, kiểm xung đột), ghi Lịch sử "Đã đổi từ xa", báo trạng thái.
+- Đăng ký máy, nhận tin Firebase, lấy và áp dụng lệnh (đợi reo xong, kiểm xung đột; không sao lưu trước), ghi Lịch sử "Đã đổi từ xa", báo trạng thái.
 - Quản trị: mục Điều khiển từ xa, mã ghép + QR, xác nhận ghép, gỡ máy phụ.
 
 ### Bước 6: khung Bell Remote, chỉ xem (Lần 4) → bản thử `1.4-thu1`
@@ -119,6 +121,18 @@ Mockup để ở `ban-giao/mockup-v1.4/`.
 
 ### Bước 9: phát hành 1.4 (chỉ khi soát xong và được đồng ý)
 - Release `v1.4` có cả `VipassanaBell-1.4.apk` và `BellRemote-1.4.apk`; cập nhật cả hai kênh.
+
+## 5b. Đề xuất của AI, CHƯA DUYỆT (19/12/2026)
+
+AI đọc lại kế hoạch sau khi 1.3.1 phát hành và nêu các điểm dưới đây. Chủ dự án mới chốt quyết định 13 và bỏ sao lưu trước khi áp dụng; các điểm còn lại chờ duyệt khi làm lại 1.4.
+
+1. **Bell Remote giữ một bản dữ liệu riêng cho từng máy chuông** (cơ sở dữ liệu và cài đặt riêng, chọn máy nào thì mở bản của máy đó), thay cho việc sửa mọi màn để đọc "nguồn theo máy". Trên mã 1.3.1, sửa kiểu cũ đụng 18 file / 88 chỗ đọc dữ liệu, 28 file / 86 chỗ đọc cài đặt, 13 file / 33 chỗ hẹn chuông, 11 file / 35 chỗ phát nhạc, 7 file / 70 chỗ hỏi mật khẩu.
+2. **Mỗi lần Lưu gửi cả gói dữ liệu** dạng như file sao lưu nhưng không có nhạc (vài chục KB) qua Cloudflare, FCM gõ cửa, máy chuông lấy về áp dụng; thường vài giây. Không gửi từng loại thay đổi (hàng chục loại lệnh, dễ sót). Máy chuông giữ phần riêng của nó: vị trí phát "Đổi theo ngày" (`play_pos`, bản 1.3.1), Lịch sử, âm lượng và loa, mật khẩu. Lệnh trực tiếp (dừng chuông, tạm tắt, âm lượng, thử chuông) vẫn là lệnh riêng.
+3. **Một lớp "tác động" cho Bell Remote:** chỗ app chuông hẹn báo thức, phát nhạc thì Bell Remote đổi thành gửi lệnh; Bell Remote không hỏi mật khẩu của máy chuông (`Session`, bản 1.3.1).
+4. **Công tắc "Cho phép điều khiển từ xa" ở Quản trị máy chuông**, máy mới cài thì tắt (cần chủ dự án quyết, sửa quyết định 4): APK công khai nên ai cài cũng sẽ hiện trong danh sách máy chủ, và người lạ có thể đăng ký máy giả.
+5. **Chia làm 2 bản** (cần chủ dự án quyết): 1.4 gồm danh sách máy, trạng thái, sửa từ xa, lệnh trực tiếp, máy phụ; 1.5 gồm chép chương trình nhiều máy, nhạc từ xa, khóa Bell Remote bằng mật khẩu.
+6. **Lệnh có hạn dùng:** dừng chuông, thử chuông quá vài phút chưa nhận thì hủy; thay đổi lịch thì giữ chờ gửi.
+7. **Kiểm thử dùng file Firebase giả**, file thật (`GOOGLE_SERVICES_JSON`) chỉ dùng khi dựng APK.
 
 ## 6. Rủi ro và cách xử lý
 
