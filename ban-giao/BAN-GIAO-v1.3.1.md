@@ -192,6 +192,7 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 ## Lần 4c, 19/12/2026: in tên test lúc bắt đầu, giới hạn 25 phút (chỉ cấu hình test)
 
 - `app/build.gradle.kts`: testLogging in thêm sự kiện "started" (test nào có dòng bắt đầu mà không xong là test treo); task unit test dừng sau 25 phút để job còn kịp in log (job giới hạn 45 phút).
+- Kết quả Lần 4c (run 50485645555): lỗi dựng file Gradle (`java.time` trong khối `android` bị hiểu là phần mở rộng `java`), cả 2 job dựng đỏ. Sửa ở Lần 4d: nhập `java.time.Duration` ở đầu file.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
