@@ -4,6 +4,8 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 12 mục đã chốt, phư
 
 ## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, CHỈ CÓ KẾ HOẠCH, CHƯA ĐƯỢC VIẾT MÃ)
 
+**TẠM HOÃN (19/12/2026, sau khi 1.3.1 phát hành).** Chưa viết mã. Chỉ làm khi chủ dự án ra lệnh "tiến hành" cho 1.4. Lần 0c đã ghi thêm 2 quyết định (giữ Cloudflare; không sao lưu trước khi áp dụng thay đổi từ xa) và các đề xuất chưa duyệt (mục 5b của kế hoạch). Nguyên văn ở mục "Lần 0c".
+
 **CHƯA ĐƯỢC VIẾT MÃ.** Kế hoạch 1.4 đã chốt ngày 19/12/2026. Thứ tự: làm xong và phát hành 1.3.1 trước, rồi mới làm 1.4 khi chủ dự án ra lệnh "tiến hành". Khi bắt đầu, gộp nhánh `ban-1.3.1` cuối vào `ban-1.4`.
 
 **Nguyên văn trao đổi (19/12/2026, theo thứ tự):**
@@ -97,3 +99,31 @@ Hiểu là:
 - Thêm `ban-1.4/CHUAN-BI-FIREBASE-CLOUDFLARE.md` (hướng dẫn từng bước) và `ban-1.4/BAN-GIAO-CHUAN-BI-v1.4.md` (tình trạng, sự cố, việc phải kiểm lại).
 - Chủ dự án tự tạo Firebase và các secret. AI kiểm tên binding Worker và D1 qua Cloudflare, tên secret GitHub qua ảnh chụp; không đọc giá trị.
 - Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
+
+## Lần 0c, 19/12/2026: tạm hoãn; giữ Cloudflare; không sao lưu trước khi áp dụng (chỉ tài liệu)
+
+**Nguyên văn (19/12/2026, theo thứ tự):**
+
+```
+Tạm hoãn bản 1.4
+```
+
+```
+Tiếp tục nói đến bản 1.4 nếu chuyển như file sao luuw thì đâu cần cloudflare đâu và nó cjngx không đáp ứng đưocj thao tác sửa ngay lập tức
+```
+
+```
+Ủa vậy dùng Claude Hay firrw base OK hơn không sét đến việc các mã khoá hiện đã có sẵn
+```
+
+```
+OK vậy giữ Cloudflare, ghi vào kế hoạch 1.4 nhé.
+
+Xem đến việc phải sao lưu bản cũ rồi mới bạn bản của máy chủ khuên sapp không cập nhật ngày hạoc không lưu bản cũ thì không cập nhật tôi nghĩ không cần thiết
+```
+
+Hiểu là: (1) tạm hoãn bản 1.4; (2) AI giải thích "gửi như file sao lưu" chỉ là dạng dữ liệu, vẫn gửi tự động trong vài giây qua Cloudflare và FCM; (3) "Claude" trong câu hỏi là Cloudflare: so Cloudflare với toàn bộ Firebase (Firestore), không tính khóa đã có; (4) chốt giữ Cloudflare; bỏ quy định máy chuông phải sao lưu bản cũ trước khi nhận bản từ máy chủ (và không lưu được thì không cập nhật).
+
+**Đã ghi vào `KE-HOACH-v1.4.md`:** quyết định 13 (giữ Cloudflare, lý do); sửa quyết định 7, phần phương án kỹ thuật, Bước 5 và phần kiểm thử theo việc bỏ sao lưu trước khi áp dụng; mục 5b (đề xuất của AI chưa duyệt); ô tiến độ "Tạm hoãn".
+
+Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
