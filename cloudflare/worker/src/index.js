@@ -7,8 +7,11 @@
  *    bản sao lưu (.zip không kèm nhạc) vào default-program/, giữ 7 bản mới nhất.
  *  - Bản dựng đưa APK và latest.json lên apk/ (bản chính thức) hoặc apk/test/ (bản thử) (Q8, Q9).
  * Khóa: Worker chỉ giữ SHA-256 của 2 khóa (biến PROGRAM_KEY_SHA256, APK_KEY_SHA256), không giữ khóa thật.
+ *  - Bản 1.4: điều khiển từ xa dưới /v1/remote/ (remote.js, D1 binding DB); kênh APK Bell Remote apk/remote/ và apk/remote/test/.
  * Mọi đường khác trả 404. Đọc công khai âm thanh và APK vẫn đi thẳng R2 (audio.nguyenanhviet.ap.vn, r2.dev).
  */
+
+import { remote } from "./remote.js";
 
 export const LIMITS = {
   ownMusic: 95 * 1024 * 1024, // Cloudflare gói miễn phí nhận tối đa 100 MB mỗi lần gửi; chừa phần đầu thư
@@ -57,6 +60,7 @@ async function ownTotal(env) {
 
 const OWN_NAME = /^[0-9a-f]{64}\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|amr|3gp|mp4|wma|webm|mid|midi)$/;
 const APK_NAME = /^VipassanaBell-[0-9A-Za-z.\-]{1,40}\.apk$/;
+const REMOTE_APK_NAME = /^BellRemote-[0-9A-Za-z.\-]{1,40}\.apk$/;
 const BACKUP_ID = /^\d{8}-\d{6}-[0-9a-f]{4}$/;
 
 const json = (o, status = 200) =>
@@ -205,7 +209,7 @@ async function putOwn(request, env, name) {
   const now = Date.now();
   const rate = await readRate(env, now);
   if (rate.own.length >= LIMITS.ownPerHour)
-    return err(429, `Đã đẩy ${LIMITS.ownPerHour} bài nhạc trong 1 giờ qua. Đợi khoảng ${waitMinutes(rate.own, now)} phút rồi đẩy tiếp (bài đã lên cloud không phải đẩy lại).`);
+    return err(429, "Đã đẩy " + LIMITS.ownPerHour + " bài nhạc trong 1 giờ qua. Đợi khoảng " + waitMinutes(rate.own, now) + " phút rồi đẩy tiếp (bài đã lên cloud không phải đẩy lại).");
   if ((await ownTotal(env)) + n > LIMITS.ownTotal)
     return err(413, "Nhạc tự thêm trên cloud đã gần đủ 2 GB nên không nhận thêm bài này. Báo người quản lý app để dọn bớt.");
   try {
@@ -225,7 +229,7 @@ async function putBackup(request, env) {
   if (n > LIMITS.backup) return err(413, "File sao lưu quá 5 MB");
   const rate = await readRate(env, Date.now());
   if (rate.backups.length >= LIMITS.backupsPerHour)
-    return err(429, `Đã đẩy ${LIMITS.backupsPerHour} bản sao lưu trong 1 giờ qua. Đợi khoảng ${waitMinutes(rate.backups, Date.now())} phút rồi đẩy lại.`);
+    return err(429, "Đã đẩy " + LIMITS.backupsPerHour + " bản sao lưu trong 1 giờ qua. Đợi khoảng " + waitMinutes(rate.backups, Date.now()) + " phút rồi đẩy lại.");
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (bytes.length > LIMITS.backup) return err(413, "File sao lưu quá 5 MB");
   let info;
@@ -252,8 +256,11 @@ async function putBackup(request, env) {
 }
 
 async function putApk(request, env, channel, file) {
-  const prefix = channel === "release" ? "apk/" : channel === "test" ? "apk/test/" : null;
-  if (!prefix) return err(404, "Kênh phải là release hoặc test");
+  const CH = { release: "apk/", test: "apk/test/", remote: "apk/remote/", "remote-test": "apk/remote/test/" };
+  const prefix = Object.prototype.hasOwnProperty.call(CH, channel) ? CH[channel] : null;
+  if (!prefix) return err(404, "Kênh phải là release, test, remote hoặc remote-test");
+  const NAME = channel.startsWith("remote") ? REMOTE_APK_NAME : APK_NAME;
+  const nameHint = channel.startsWith("remote") ? "BellRemote" : "VipassanaBell";
   const n = length(request);
   if (file === "latest.json") {
     if (n > 64 * 1024) return err(413, "latest.json quá lớn");
@@ -264,14 +271,14 @@ async function putApk(request, env, channel, file) {
     } catch (_) {
       return err(400, "latest.json hỏng");
     }
-    if (!Number.isInteger(o.versionCode) || typeof o.versionName !== "string" || !APK_NAME.test(o.file || "") ||
+    if (!Number.isInteger(o.versionCode) || typeof o.versionName !== "string" || !NAME.test(o.file || "") ||
         !/^[0-9a-f]{64}$/.test(o.sha256 || "") || !Number.isInteger(o.size) || o.size <= 0)
       return err(400, "latest.json thiếu versionCode, versionName, file, sha256 hoặc size");
     if (!(await env.BUCKET.head(prefix + o.file))) return err(409, "Chưa có file APK " + o.file + " trên kênh này");
     await env.BUCKET.put(prefix + "latest.json", text, { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } });
     return json({ key: prefix + "latest.json" });
   }
-  if (!APK_NAME.test(file)) return err(400, "Tên APK phải là VipassanaBell-<phiên bản>.apk");
+  if (!NAME.test(file)) return err(400, "Tên APK phải là " + nameHint + "-<phiên bản>.apk");
   if (n < 0) return err(411, "Thiếu Content-Length");
   if (n > LIMITS.apk) return err(413, "APK quá lớn");
   const o = await env.BUCKET.put(prefix + file, request.body, { httpMetadata: { contentType: "application/vnd.android.package-archive" } });
@@ -279,7 +286,7 @@ async function putApk(request, env, channel, file) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname.split("/").filter(Boolean).map((s) => {
       try { return decodeURIComponent(s); } catch (_) { return "\u0000"; }
@@ -317,6 +324,7 @@ export default {
         return putBackup(request, env);
       }
     }
+    if (a === "remote") return remote(request, env, ctx, p.slice(2), async (r, e) => (await role(r, e)) === "apk");
     if (a === "apk" && m === "PUT" && p.length === 4) {
       if ((await role(request, env)) !== "apk") return err(401, "Khóa không đúng");
       return putApk(request, env, b, c);

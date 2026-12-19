@@ -2,11 +2,11 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 2)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 3)
 
-**TẠM DỪNG (19/12/2026, sau Lần 2).** Chủ dự án nhắn: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". Chờ chủ dự án chốt quyết định 4 rồi mới làm tiếp; không viết mã, không triển khai Worker. Bản nháp Worker (viết dở, chưa test, chưa gắn vào `index.js`) cất ở `ban-giao/ban-1.4/nhap/remote.js.txt`; khi làm tiếp chép về `cloudflare/worker/src/remote.js` và sửa theo quyết định 4 mới.
+**ĐANG LÀM.** Sau Lần 2 chủ dự án tạm dừng và hỏi: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". AI nêu 3 cách (A: máy chủ điều khiển mọi máy, không chặn được; B: như A nhưng Quản trị máy chuông có công tắc "Cho phép điều khiển từ xa" mặc định BẬT, tắt được từng máy; C: công tắc mặc định TẮT). Chủ dự án trả lời (nguyên văn): "Phương án B nhé". Đã ghi vào quyết định 4 (Lần 3).
 
-**Ủy quyền toàn bộ (vẫn còn hiệu lực khi làm lại).** Chủ dự án ra lệnh ngày 19/12/2026 (nguyên văn):
+**Ủy quyền toàn bộ.** Chủ dự án ra lệnh ngày 19/12/2026 (nguyên văn):
 
 ```
 Duyệt đề xuất cuae AI nhưng không làm bản 1.5 mà chỉ làm 1 bản 1.4 thôi.
@@ -25,13 +25,13 @@ Ghi nhận lại nhé. Máy chủ có thể điều khiển mọi máy, kể c�
 Đang làm theo hướng này phải không?
 ```
 
-AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông cài bản 1.4 có mạng, máy chuông không chặn được; bỏ công tắc "Cho phép điều khiển từ xa". Máy phụ vẫn phải ghép bằng mã/QR và được máy chuông bấm "Cho phép"; máy chuông gỡ được máy phụ.
+AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông cài bản 1.4 có mạng, máy chuông không chặn được; bỏ công tắc "Cho phép điều khiển từ xa". (Sau đó chủ dự án chọn phương án B: có công tắc, mặc định bật; xem trên.) Máy phụ vẫn phải ghép bằng mã/QR và được máy chuông bấm "Cho phép"; máy chuông gỡ được máy phụ.
 
 **Việc chủ dự án cần làm:** chưa có gì. Khi có bản thử `1.4-thu1`: cài app chuông thử lên một máy chuông (có mạng); cài Bell Remote lên điện thoại, chạm 10 lần dòng Phiên bản, nhập mã chủ. Nếu API FCM chưa bật, AI sẽ báo để bật.
 
-**Đã xong:** Lần 1 gộp `ban-1.3.1` cuối vào `ban-1.4` và viết lại kế hoạch chi tiết. Lần 2: mockup R1–R8, biểu tượng Bell Remote, câu chữ VI/EN (`ban-giao/mockup-v1.4/`); bỏ công tắc theo lời chốt lại.
+**Đã xong:** Lần 1 gộp 1.3.1 và kế hoạch chi tiết; Lần 2 mockup, câu chữ; Lần 3 Worker điều khiển từ xa (`cloudflare/worker/src/remote.js`, 26 test) đã triển khai lên Cloudflare, gắn D1 `DB`, giữ đủ binding cũ.
 
-**Việc tiếp theo:** Bước 3: Worker + D1 + test (bản nháp ở `ban-giao/ban-1.4/nhap/remote.js.txt`), triển khai, kiểm API FCM. Xem ô [ ] đầu tiên trong mục 5 của `KE-HOACH-v1.4.md`.
+**Việc tiếp theo:** xem kết quả Kiểm thử Lần 3 (bước mới "Điều khiển từ xa… kiểm API FCM" in `fcm-check: on/off`; `off` thì báo chủ dự án bật API FCM). Rồi Bước 4: 2 flavor Gradle, workflow ra 2 APK.
 
 **Kiểm thử:** xem mục "Lần" mới nhất.
 
@@ -168,3 +168,13 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Mockup `ban-giao/mockup-v1.4/mockup-1.4.html` + `.png` (R1–R8, biểu tượng Bell Remote), câu chữ `cau-chu-v1.4.md`. AI tự duyệt theo ủy quyền.
 - Chủ dự án chốt lại: máy chủ điều khiển mọi máy, máy chuông có đồng ý hay không (nguyên văn ở "Đang ở đâu"). Bỏ công tắc "Cho phép điều khiển từ xa": sửa quyết định 4, mục 4, mục 5, 5b của kế hoạch, mockup R7 và câu chữ.
 - Kiểm thử của Lần 1 (gộp mã 1.3.1): ghi ở dưới khi có kết quả. Lần 2 chỉ đổi tài liệu nên không chạy.
+
+## Lần 3, 19/12/2026: Worker điều khiển từ xa, triển khai; chủ dự án chọn phương án B
+
+- Chủ dự án chọn phương án B cho quyết định 4 (nguyên văn ở "Đang ở đâu"): máy chủ điều khiển mọi máy không cần ghép; Quản trị máy chuông có công tắc "Cho phép điều khiển từ xa" mặc định bật. Đã sửa kế hoạch, mockup R7, câu chữ.
+- `cloudflare/worker/src/remote.js` (mới) và `index.js` (thêm nhánh `/v1/remote/`, 2 kênh APK `remote` → `apk/remote/`, `remote-test` → `apk/remote/test/`, tên `BellRemote-<phiên bản>.apk`; 2 câu báo lỗi đổi từ chuỗi mẫu sang cộng chuỗi, nội dung như cũ). Bảng D1 tự tạo lúc chạy (`CREATE TABLE IF NOT EXISTS`).
+- Test `cloudflare/worker/test/remote.test.mjs` (D1 giả bằng `node:sqlite`, FCM giả có ký JWT thật): 14 test mới, 12 test cũ giữ nguyên, 26/26 xanh ở máy AI (chạy 5 lần liền).
+- **Triển khai** (19/12/2026) bằng API Cloudflare (connector): trước khi tải lên, kiểm mã đang chạy trùng đúng `index.js` của commit trước (SHA-256 4ed13508…); bản tải lên được kiểm SHA-256 khớp file trong kho (`index.js` 1e69efd8…, `remote.js` 532ac2e8…), không khớp thì không tải. Metadata: `main_module` index.js, `compatibility_date` 2025-11-01, binding mới `d1:DB` (uuid ff728a69-…), `keep_bindings` plain_text, secret_text, r2_bucket. Đọc lại binding sau khi triển khai: APK_KEY_SHA256, BUCKET, DB, FCM_SERVICE_ACCOUNT, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256 (đủ).
+- Cách triển khai lần sau: dán mã vào `String.raw` trong lệnh gọi API, nên mã Worker **không được có dấu ` và chuỗi ${** (có test giữ). Máy AI không gọi thẳng được `api.nguyenanhviet.ap.vn` (mạng chặn); kiểm Worker thật qua job "Test Worker Cloudflare" của Kiểm thử.
+- Kiểm thử: thêm bước gọi `/v1/remote/ping` và `/v1/remote/fcm-check` (khóa APK) trên Worker thật; FCM chưa bật thì chỉ cảnh báo. `.gitignore` thêm `google-services.json`.
+- Kiểm thử Lần 1 (run 50515602945): xanh cả 3 job. Kết quả Lần 3 ghi ở lần sau.

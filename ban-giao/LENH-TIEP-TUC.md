@@ -23,6 +23,7 @@ Mẹo kỹ thuật đã gặp (chi tiết trong các mục "Lần" của BAN-GIA
 - Test Robolectric: hiệu ứng màn hình chạy trên luồng chính (UiMain = Dispatchers.Main.immediate, MainEffect thay LaunchedEffect). Chờ điều kiện không đọc màn hình thì dùng rule.waitMain { } (test/ChoLuongChinh.kt), không dùng rule.waitUntil.
 - Nút trong bottom sheet hoặc ở cuối màn: bấm bằng performSemanticsAction(SemanticsActions.OnClick).
 - Mã PendingIntent đã dùng: 100 chuông, 101 hiện chuông, 102 mở trạng thái, 103 Bật lại chuông, 104 cảnh báo hằng ngày, 110 dọn dẹp, 111 hết tạm tắt, 201/202 RingService, 300+ mở app từ dọn dẹp. Mã mới không được trùng.
+- Worker: mã không được có dấu ` hay chuỗi ${ (có test giữ) vì triển khai bằng cách dán mã vào String.raw trong lệnh gọi API Cloudflare; luôn kiểm SHA-256 của mã tải lên khớp file trong kho trước khi tải (cách làm ở BAN-GIAO-v1.4.md, Lần 3). Máy AI không gọi thẳng được api.nguyenanhviet.ap.vn; kiểm Worker thật qua job "Test Worker Cloudflare".
 - gh: chỉ dùng REST (gh api ...). GraphQL bị chặn: không dùng gh release download/list; tải file release bằng gh api -H "Accept: application/octet-stream" <url asset>. Danh sách secret của Actions không đọc được qua proxy.
 
 Quy tắc chung:

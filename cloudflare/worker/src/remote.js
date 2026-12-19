@@ -4,8 +4,9 @@
  *
  * Danh tính: mỗi lần cài (app chuông "bell" hay Bell Remote "remote") gọi register lấy id + khóa riêng;
  * Worker chỉ giữ SHA-256 của khóa. Các lần sau gửi "Authorization: Device <id>.<khóa>".
- * Quyền: máy chủ (một máy Bell Remote, kích hoạt bằng mã chủ) thấy và điều khiển mọi máy chuông, máy chuông không chặn được
- * (chủ dự án chốt 19/12/2026, Lần 2); máy phụ chỉ thấy máy chuông đã ghép (máy chuông bấm xác nhận khi ghép).
+ * Quyền: máy chủ (một máy Bell Remote, kích hoạt bằng mã chủ) thấy và điều khiển mọi máy chuông không cần ghép; máy phụ chỉ thấy
+ * máy chuông đã ghép (máy chuông bấm xác nhận khi ghép). Máy chuông tắt "Cho phép điều khiển từ xa" (mặc định bật, phương án B
+ * chủ dự án chọn 19/12/2026) thì biến khỏi mọi danh sách và không nhận lệnh nào.
  */
 
 export const PROTO = 1;
@@ -44,16 +45,14 @@ const ID = /^[0-9a-f]{16}$/;
 const SOUND_NAME = /^[0-9a-f]{32}\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|amr|3gp|mp4|wma|webm|mid|midi)$/;
 
 const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS device(id TEXT PRIMARY KEY, kind TEXT NOT NULL, key_hash TEXT NOT NULL, token TEXT, name TEXT,
-    status TEXT, seen INTEGER, app TEXT, proto INTEGER, created INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS master(k INTEGER PRIMARY KEY, remote TEXT NOT NULL, at INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS pair(bell TEXT NOT NULL, remote TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(bell, remote))`,
-  `CREATE TABLE IF NOT EXISTS pair_code(code TEXT PRIMARY KEY, bell TEXT NOT NULL, expires INTEGER NOT NULL, remote TEXT, state TEXT NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS snapshot(bell TEXT PRIMARY KEY, rev INTEGER NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS command(id TEXT PRIMARY KEY, bell TEXT NOT NULL, sender TEXT NOT NULL, type TEXT NOT NULL, body TEXT,
-    base_rev INTEGER, created INTEGER NOT NULL, expires INTEGER, state TEXT NOT NULL, result TEXT, done INTEGER)`,
-  `CREATE INDEX IF NOT EXISTS command_bell ON command(bell, state)`,
-  `CREATE TABLE IF NOT EXISTS fail(who TEXT NOT NULL, at INTEGER NOT NULL)`,
+  "CREATE TABLE IF NOT EXISTS device(id TEXT PRIMARY KEY, kind TEXT NOT NULL, key_hash TEXT NOT NULL, token TEXT, name TEXT, enabled INTEGER NOT NULL DEFAULT 1, status TEXT, seen INTEGER, app TEXT, proto INTEGER, created INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS master(k INTEGER PRIMARY KEY, remote TEXT NOT NULL, at INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS pair(bell TEXT NOT NULL, remote TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(bell, remote))",
+  "CREATE TABLE IF NOT EXISTS pair_code(code TEXT PRIMARY KEY, bell TEXT NOT NULL, expires INTEGER NOT NULL, remote TEXT, state TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS snapshot(bell TEXT PRIMARY KEY, rev INTEGER NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS command(id TEXT PRIMARY KEY, bell TEXT NOT NULL, sender TEXT NOT NULL, type TEXT NOT NULL, body TEXT, base_rev INTEGER, created INTEGER NOT NULL, expires INTEGER, state TEXT NOT NULL, result TEXT, done INTEGER)",
+  "CREATE INDEX IF NOT EXISTS command_bell ON command(bell, state)",
+  "CREATE TABLE IF NOT EXISTS fail(who TEXT NOT NULL, at INTEGER NOT NULL)",
 ];
 
 const ready = new WeakSet();
@@ -137,7 +136,7 @@ export async function fcmSend(env, token, type, validateOnly = false) {
   if (!sa || !token) return 0;
   try {
     const at = await accessToken(env, sa);
-    const r = await http(env)(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+    const r = await http(env)("https://fcm.googleapis.com/v1/projects/" + sa.project_id + "/messages:send", {
       method: "POST",
       headers: { authorization: "Bearer " + at, "content-type": "application/json" },
       body: JSON.stringify({ validate_only: validateOnly, message: { token, data: { t: type }, android: { priority: "HIGH", ttl: "600s" } } }),
@@ -176,11 +175,11 @@ async function masterId(env) {
   return r ? r.remote : null;
 }
 
-/** Máy Bell Remote `me` có điều khiển được máy chuông `bellId` không. */
+/** Máy Bell Remote "me" có điều khiển được máy chuông "bellId" không. */
 async function canControl(env, me, bellId) {
   if (me.kind !== "remote" || !ID.test(bellId || "")) return null;
   const bell = await env.DB.prepare("SELECT * FROM device WHERE id = ? AND kind = 'bell'").bind(bellId).first();
-  if (!bell) return null;
+  if (!bell || !bell.enabled) return null;
   if ((await masterId(env)) === me.id) return bell;
   const p = await env.DB.prepare("SELECT 1 AS x FROM pair WHERE bell = ? AND remote = ?").bind(bellId, me.id).first();
   return p ? bell : null;
@@ -219,7 +218,7 @@ async function register(request, env) {
   return json({ id, key });
 }
 
-/** Máy tự báo: token FCM, tên, phiên bản, trạng thái (máy chuông). */
+/** Máy tự báo: token FCM, tên, phiên bản, công tắc và trạng thái (máy chuông). */
 async function me(request, env, d) {
   const o = await body(request, R.status + 2048);
   const sets = [], args = [];
@@ -228,16 +227,21 @@ async function me(request, env, d) {
   if (Number.isInteger(o.proto)) { sets.push("proto = ?"); args.push(o.proto); }
   if (typeof o.name === "string" && !d.name) { sets.push("name = ?"); args.push(clean(o.name, 60)); }
   if (d.kind === "bell") {
+    if (typeof o.enabled === "boolean") { sets.push("enabled = ?"); args.push(o.enabled ? 1 : 0); }
+    if (o.enabled === false) {
+      await env.DB.prepare("UPDATE command SET state = 'cancelled', done = ? WHERE bell = ? AND state = 'pending'").bind(now(env), d.id).run();
+      await env.DB.prepare("DELETE FROM pair_code WHERE bell = ?").bind(d.id).run();
+    }
     if (o.status && typeof o.status === "object") {
       const s = JSON.stringify(o.status);
       if (s.length > R.status) return err(413, "Trạng thái quá lớn");
       sets.push("status = ?"); args.push(s);
     }
   }
-  if (sets.length) await env.DB.prepare(`UPDATE device SET ${sets.join(", ")} WHERE id = ?`).bind(...args, d.id).run();
+  if (sets.length) await env.DB.prepare("UPDATE device SET " + sets.join(", ") + " WHERE id = ?").bind(...args, d.id).run();
   const cur = await env.DB.prepare("SELECT * FROM device WHERE id = ?").bind(d.id).first();
   if (d.kind === "remote") return json({ id: d.id, kind: "remote", master: (await masterId(env)) === d.id, proto: PROTO });
-  return json({ id: d.id, kind: "bell", name: cur.name || "", proto: PROTO });
+  return json({ id: d.id, kind: "bell", name: cur.name || "", enabled: !!cur.enabled, proto: PROTO });
 }
 
 async function masterActivate(request, env, d) {
@@ -275,6 +279,7 @@ const normCode = (s) => (typeof s === "string" ? s.toUpperCase().replace(/[^A-Z0
 
 async function pairNew(env, d) {
   if (d.kind !== "bell") return err(403, "Chỉ máy chuông");
+  if (!d.enabled) return err(409, "Chưa bật điều khiển từ xa");
   const t = now(env);
   await env.DB.prepare("DELETE FROM pair_code WHERE bell = ? OR expires < ?").bind(d.id, t).run();
   const code = newCode();
@@ -293,7 +298,7 @@ async function pairClaim(request, env, ctx, d) {
     return err(404, "Mã không đúng hoặc đã hết hạn");
   }
   const bell = await env.DB.prepare("SELECT * FROM device WHERE id = ?").bind(c.bell).first();
-  if (!bell) return err(404, "Mã không đúng hoặc đã hết hạn");
+  if (!bell || !bell.enabled) return err(404, "Mã không đúng hoặc đã hết hạn");
   await env.DB.prepare("UPDATE pair_code SET state = 'claimed', remote = ? WHERE code = ?").bind(d.id, c.code).run();
   await wake(env, ctx, bell.id, "pair");
   return json({ state: "claimed", bell: { id: bell.id, name: bell.name || "" } });
@@ -337,8 +342,8 @@ async function bellRemotes(env, d) {
 async function devices(env, d) {
   const isMaster = (await masterId(env)) === d.id;
   const rows = isMaster
-    ? await env.DB.prepare("SELECT * FROM device WHERE kind = 'bell' ORDER BY name, created").all()
-    : await env.DB.prepare("SELECT d.* FROM device d JOIN pair p ON p.bell = d.id WHERE p.remote = ? ORDER BY d.name, d.created").bind(d.id).all();
+    ? await env.DB.prepare("SELECT * FROM device WHERE kind = 'bell' AND enabled = 1 ORDER BY name, created").all()
+    : await env.DB.prepare("SELECT d.* FROM device d JOIN pair p ON p.bell = d.id WHERE p.remote = ? AND d.enabled = 1 ORDER BY d.name, d.created").bind(d.id).all();
   const items = [];
   for (const b of rows.results || []) {
     const s = await env.DB.prepare("SELECT rev FROM snapshot WHERE bell = ?").bind(b.id).first();
@@ -353,7 +358,7 @@ async function devices(env, d) {
 }
 
 async function forget(env, bellId) {
-  for (const t of ["pair", "pair_code", "snapshot", "command"]) await env.DB.prepare(`DELETE FROM ${t} WHERE bell = ?`).bind(bellId).run();
+  for (const t of ["pair", "pair_code", "snapshot", "command"]) await env.DB.prepare("DELETE FROM " + t + " WHERE bell = ?").bind(bellId).run();
   await env.DB.prepare("DELETE FROM device WHERE id = ?").bind(bellId).run();
 }
 
@@ -385,8 +390,9 @@ function commandView(c, t) {
 async function bellCommands(env, d) {
   if (d.kind !== "bell") return err(403, "Chỉ máy chuông");
   const t = now(env);
+  if (!d.enabled) return json({ items: [] });
   await env.DB.prepare("UPDATE command SET state = 'expired', done = ? WHERE bell = ? AND state = 'pending' AND expires IS NOT NULL AND expires < ?").bind(t, d.id, t).run();
-  const r = await env.DB.prepare("SELECT * FROM command WHERE bell = ? AND state = 'pending' ORDER BY created, id").bind(d.id).all();
+  const r = await env.DB.prepare("SELECT * FROM command WHERE bell = ? AND state = 'pending' ORDER BY created, rowid").bind(d.id).all();
   return json({
     items: (r.results || []).map((c) => ({ id: c.id, type: c.type, body: c.body ? JSON.parse(c.body) : null, baseRev: c.base_rev, created: c.created })),
   });
@@ -448,7 +454,7 @@ async function fcmCheck(env) {
 }
 
 /**
- * Đường /v1/remote/...; `p` là phần sau "remote". `isApkKey`: hàm kiểm khóa APK (Bearer) của index.js.
+ * Đường /v1/remote/...; p là phần sau "remote". isApkKey: hàm kiểm khóa APK (Bearer) của index.js.
  */
 export async function remote(request, env, ctx, p, isApkKey) {
   if (!env.DB) return err(503, "Chưa gắn cơ sở dữ liệu");
