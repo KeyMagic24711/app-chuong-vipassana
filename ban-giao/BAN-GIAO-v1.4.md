@@ -4,7 +4,7 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phươ
 
 ## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 2)
 
-**TẠM DỪNG (19/12/2026, sau Lần 2).** Chủ dự án nhắn: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". Chờ chủ dự án chốt quyết định 4 rồi mới làm tiếp; không viết mã, không triển khai Worker. `cloudflare/worker/src/remote.js` đang viết dở, chưa commit.
+**TẠM DỪNG (19/12/2026, sau Lần 2).** Chủ dự án nhắn: "Tạm dừng. Có nên để máy chủ điều khainr mọi máy không?". Chờ chủ dự án chốt quyết định 4 rồi mới làm tiếp; không viết mã, không triển khai Worker. Bản nháp Worker (viết dở, chưa test, chưa gắn vào `index.js`) cất ở `ban-giao/ban-1.4/nhap/remote.js.txt`; khi làm tiếp chép về `cloudflare/worker/src/remote.js` và sửa theo quyết định 4 mới.
 
 **Ủy quyền toàn bộ (vẫn còn hiệu lực khi làm lại).** Chủ dự án ra lệnh ngày 19/12/2026 (nguyên văn):
 
@@ -31,7 +31,7 @@ AI trả lời đúng: máy chủ thấy và điều khiển mọi máy chuông 
 
 **Đã xong:** Lần 1 gộp `ban-1.3.1` cuối vào `ban-1.4` và viết lại kế hoạch chi tiết. Lần 2: mockup R1–R8, biểu tượng Bell Remote, câu chữ VI/EN (`ban-giao/mockup-v1.4/`); bỏ công tắc theo lời chốt lại.
 
-**Việc tiếp theo:** Bước 3: Worker + D1 + test (`cloudflare/worker/src/remote.js` đang viết, chưa đẩy), triển khai, kiểm API FCM. Xem ô [ ] đầu tiên trong mục 5 của `KE-HOACH-v1.4.md`.
+**Việc tiếp theo:** Bước 3: Worker + D1 + test (bản nháp ở `ban-giao/ban-1.4/nhap/remote.js.txt`), triển khai, kiểm API FCM. Xem ô [ ] đầu tiên trong mục 5 của `KE-HOACH-v1.4.md`.
 
 **Kiểm thử:** xem mục "Lần" mới nhất.
 

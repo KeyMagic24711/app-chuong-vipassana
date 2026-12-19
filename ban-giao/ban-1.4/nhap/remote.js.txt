@@ -1,0 +1,533 @@
+/**
+ * Điều khiển từ xa (bản 1.4, ban-giao/KE-HOACH-v1.4.md mục 4.4). Mọi đường dưới /v1/remote/.
+ * Dữ liệu ở D1 (binding DB). Tin FCM chỉ để "gõ cửa": máy nhận tin thì tự hỏi Worker.
+ *
+ * Danh tính: mỗi lần cài (app chuông "bell" hay Bell Remote "remote") gọi register lấy id + khóa riêng;
+ * Worker chỉ giữ SHA-256 của khóa. Các lần sau gửi "Authorization: Device <id>.<khóa>".
+ * Quyền: máy chủ (một máy Bell Remote, kích hoạt bằng mã chủ) thấy và điều khiển mọi máy chuông, máy chuông không chặn được
+ * (chủ dự án chốt 19/12/2026, Lần 2); máy phụ chỉ thấy máy chuông đã ghép (máy chuông bấm xác nhận khi ghép).
+ */
+
+export const PROTO = 1;
+
+export const R = {
+  masterFails: 5, // sai mã chủ bao nhiêu lần thì chặn máy đó
+  masterBlockMin: 15,
+  masterGlobalFails: 20, // cả hệ thống sai bao nhiêu lần trong 1 giờ thì chặn mọi lần thử
+  pairFails: 10, // một máy Bell Remote nhập sai mã ghép bao nhiêu lần trong 1 giờ thì chặn
+  registersPerHour: 60,
+  pairTtl: 10 * 60 * 1000,
+  snapshot: 512 * 1024, // gói dữ liệu (gzip + base64)
+  status: 8 * 1024,
+  sound: 95 * 1024 * 1024,
+  soundKeepDays: 7,
+};
+
+/** Hạn dùng của từng loại lệnh (ms); null = giữ đến khi máy nhận. */
+export const TTL = {
+  apply: null,
+  stop: 2 * 60 * 1000,
+  test_bell: 2 * 60 * 1000,
+  pause: 10 * 60 * 1000,
+  resume: 10 * 60 * 1000,
+  volume: 10 * 60 * 1000,
+  admin: null,
+  backup_now: 60 * 60 * 1000,
+  update: 60 * 60 * 1000,
+  status: 10 * 60 * 1000,
+  sound: null,
+};
+
+const HOUR = 3600 * 1000;
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const ID = /^[0-9a-f]{16}$/;
+const SOUND_NAME = /^[0-9a-f]{32}\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|amr|3gp|mp4|wma|webm|mid|midi)$/;
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS device(id TEXT PRIMARY KEY, kind TEXT NOT NULL, key_hash TEXT NOT NULL, token TEXT, name TEXT,
+    status TEXT, seen INTEGER, app TEXT, proto INTEGER, created INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS master(k INTEGER PRIMARY KEY, remote TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS pair(bell TEXT NOT NULL, remote TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(bell, remote))`,
+  `CREATE TABLE IF NOT EXISTS pair_code(code TEXT PRIMARY KEY, bell TEXT NOT NULL, expires INTEGER NOT NULL, remote TEXT, state TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS snapshot(bell TEXT PRIMARY KEY, rev INTEGER NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS command(id TEXT PRIMARY KEY, bell TEXT NOT NULL, sender TEXT NOT NULL, type TEXT NOT NULL, body TEXT,
+    base_rev INTEGER, created INTEGER NOT NULL, expires INTEGER, state TEXT NOT NULL, result TEXT, done INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS command_bell ON command(bell, state)`,
+  `CREATE TABLE IF NOT EXISTS fail(who TEXT NOT NULL, at INTEGER NOT NULL)`,
+];
+
+const ready = new WeakSet();
+async function init(db) {
+  if (ready.has(db)) return;
+  await db.batch(SCHEMA.map((s) => db.prepare(s)));
+  ready.add(db);
+}
+
+const json = (o, status = 200) =>
+  new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+const err = (status, message, extra = {}) => json({ error: message, ...extra }, status);
+
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const sha256Hex = async (text) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+const randomHex = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function sameText(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+const clean = (s, max) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max) : null);
+const now = (env) => (env.NOW ? env.NOW() : Date.now());
+
+async function body(request, max) {
+  const n = Number(request.headers.get("content-length"));
+  if (Number.isFinite(n) && n > max) throw Object.assign(new Error("Dữ liệu quá lớn"), { status: 413 });
+  const text = await request.text();
+  if (text.length > max) throw Object.assign(new Error("Dữ liệu quá lớn"), { status: 413 });
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch (_) {
+    throw Object.assign(new Error("Dữ liệu hỏng"), { status: 400 });
+  }
+}
+
+// ───────── FCM HTTP v1 ─────────
+
+const http = (env) => env.FCM_FETCH || fetch;
+let tokenCache = null; // { sa, token, exp }
+
+function pemBytes(pem) {
+  const b = atob(pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""));
+  return Uint8Array.from(b, (c) => c.charCodeAt(0));
+}
+
+function serviceAccount(env) {
+  try {
+    const sa = JSON.parse(env.FCM_SERVICE_ACCOUNT || "");
+    return sa.client_email && sa.private_key && sa.project_id ? sa : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function accessToken(env, sa) {
+  const t = now(env);
+  if (tokenCache && tokenCache.sa === sa.client_email && tokenCache.exp > t + 60000) return tokenCache.token;
+  const enc = (o) => b64url(new TextEncoder().encode(JSON.stringify(o)));
+  const iat = Math.floor(t / 1000);
+  const unsigned = enc({ alg: "RS256", typ: "JWT" }) + "." +
+    enc({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat, exp: iat + 3600 });
+  const key = await crypto.subtle.importKey("pkcs8", pemBytes(sa.private_key), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned)));
+  const r = await http(env)("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + unsigned + "." + b64url(sig),
+  });
+  if (!r.ok) throw new Error("token " + r.status);
+  const o = await r.json();
+  tokenCache = { sa: sa.client_email, token: o.access_token, exp: t + (o.expires_in || 3600) * 1000 };
+  return o.access_token;
+}
+
+/** Gửi tin dữ liệu {t: loại}. Trả mã HTTP của FCM (0 = chưa cấu hình / lỗi mạng). */
+export async function fcmSend(env, token, type, validateOnly = false) {
+  const sa = serviceAccount(env);
+  if (!sa || !token) return 0;
+  try {
+    const at = await accessToken(env, sa);
+    const r = await http(env)(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, {
+      method: "POST",
+      headers: { authorization: "Bearer " + at, "content-type": "application/json" },
+      body: JSON.stringify({ validate_only: validateOnly, message: { token, data: { t: type }, android: { priority: "HIGH", ttl: "600s" } } }),
+    });
+    if (!validateOnly && (r.status === 404 || r.status === 400)) {
+      await env.DB.prepare("UPDATE device SET token = NULL WHERE token = ?").bind(token).run();
+    }
+    return r.status;
+  } catch (_) {
+    return 0;
+  }
+}
+
+async function wake(env, ctx, id, type) {
+  const d = await env.DB.prepare("SELECT token FROM device WHERE id = ?").bind(id).first();
+  if (!d || !d.token) return;
+  const p = fcmSend(env, d.token, type);
+  if (ctx && ctx.waitUntil) ctx.waitUntil(p);
+  else await p;
+}
+
+// ───────── Danh tính và quyền ─────────
+
+async function auth(request, env) {
+  const h = request.headers.get("authorization") || "";
+  const m = /^Device ([0-9a-f]{16})\.([A-Za-z0-9_-]{20,100})$/.exec(h.trim());
+  if (!m) return null;
+  const d = await env.DB.prepare("SELECT * FROM device WHERE id = ?").bind(m[1]).first();
+  if (!d || !sameText(await sha256Hex(m[2]), d.key_hash)) return null;
+  await env.DB.prepare("UPDATE device SET seen = ? WHERE id = ?").bind(now(env), d.id).run();
+  return d;
+}
+
+async function masterId(env) {
+  const r = await env.DB.prepare("SELECT remote FROM master WHERE k = 1").first();
+  return r ? r.remote : null;
+}
+
+/** Máy Bell Remote `me` có điều khiển được máy chuông `bellId` không. */
+async function canControl(env, me, bellId) {
+  if (me.kind !== "remote" || !ID.test(bellId || "")) return null;
+  const bell = await env.DB.prepare("SELECT * FROM device WHERE id = ? AND kind = 'bell'").bind(bellId).first();
+  if (!bell) return null;
+  if ((await masterId(env)) === me.id) return bell;
+  const p = await env.DB.prepare("SELECT 1 AS x FROM pair WHERE bell = ? AND remote = ?").bind(bellId, me.id).first();
+  return p ? bell : null;
+}
+
+async function fails(env, who, since) {
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n, MIN(at) AS first FROM fail WHERE who = ? AND at > ?").bind(who, since).first();
+  return { n: r ? Number(r.n) : 0, first: r ? r.first : null };
+}
+const noteFail = (env, who) => env.DB.prepare("INSERT INTO fail(who, at) VALUES(?, ?)").bind(who, now(env)).run();
+
+function parseStatus(s) {
+  try {
+    return s ? JSON.parse(s) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function deviceView(d, extra = {}) {
+  return { id: d.id, name: d.name || "", seen: d.seen || null, app: d.app || "", proto: d.proto || 0, status: parseStatus(d.status), ...extra };
+}
+
+// ───────── Các đường ─────────
+
+async function register(request, env) {
+  const o = await body(request, 4096);
+  if (o.kind !== "bell" && o.kind !== "remote") return err(400, "kind phải là bell hoặc remote");
+  const t = now(env);
+  if ((await fails(env, "register", t - HOUR)).n >= R.registersPerHour) return err(429, "Quá nhiều máy đăng ký, thử lại sau");
+  await noteFail(env, "register");
+  const id = randomHex(8);
+  const key = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  await env.DB.prepare("INSERT INTO device(id, kind, key_hash, name, app, proto, seen, created) VALUES(?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, o.kind, await sha256Hex(key), clean(o.name, 60) || "", clean(o.app, 20) || "", Number.isInteger(o.proto) ? o.proto : 0, t, t).run();
+  return json({ id, key });
+}
+
+/** Máy tự báo: token FCM, tên, phiên bản, trạng thái (máy chuông). */
+async function me(request, env, d) {
+  const o = await body(request, R.status + 2048);
+  const sets = [], args = [];
+  if (typeof o.token === "string" || o.token === null) { sets.push("token = ?"); args.push(clean(o.token, 400) || null); }
+  if (typeof o.app === "string") { sets.push("app = ?"); args.push(clean(o.app, 20)); }
+  if (Number.isInteger(o.proto)) { sets.push("proto = ?"); args.push(o.proto); }
+  if (typeof o.name === "string" && !d.name) { sets.push("name = ?"); args.push(clean(o.name, 60)); }
+  if (d.kind === "bell") {
+    if (o.status && typeof o.status === "object") {
+      const s = JSON.stringify(o.status);
+      if (s.length > R.status) return err(413, "Trạng thái quá lớn");
+      sets.push("status = ?"); args.push(s);
+    }
+  }
+  if (sets.length) await env.DB.prepare(`UPDATE device SET ${sets.join(", ")} WHERE id = ?`).bind(...args, d.id).run();
+  const cur = await env.DB.prepare("SELECT * FROM device WHERE id = ?").bind(d.id).first();
+  if (d.kind === "remote") return json({ id: d.id, kind: "remote", master: (await masterId(env)) === d.id, proto: PROTO });
+  return json({ id: d.id, kind: "bell", name: cur.name || "", proto: PROTO });
+}
+
+async function masterActivate(request, env, d) {
+  if (d.kind !== "remote") return err(403, "Chỉ Bell Remote");
+  const o = await body(request, 1024);
+  const t = now(env);
+  const mine = await fails(env, "master:" + d.id, t - R.masterBlockMin * 60000);
+  if (mine.n >= R.masterFails) {
+    return err(429, "Nhập sai nhiều lần", { minutes: Math.max(1, Math.ceil((mine.first + R.masterBlockMin * 60000 - t) / 60000)) });
+  }
+  const all = await fails(env, "master", t - HOUR);
+  if (all.n >= R.masterGlobalFails) return err(429, "Nhập sai nhiều lần", { minutes: Math.max(1, Math.ceil((all.first + HOUR - t) / 60000)) });
+  const code = typeof o.code === "string" ? o.code.trim() : "";
+  if (!env.MASTER_KEY_SHA256) return err(503, "Chưa đặt mã chủ");
+  if (!code || !sameText(await sha256Hex(code), env.MASTER_KEY_SHA256.trim().toLowerCase())) {
+    await noteFail(env, "master:" + d.id);
+    await noteFail(env, "master");
+    return err(403, "Mã chủ không đúng", { left: Math.max(0, R.masterFails - mine.n - 1) });
+  }
+  await env.DB.prepare("INSERT OR REPLACE INTO master(k, remote, at) VALUES(1, ?, ?)").bind(d.id, t).run();
+  await env.DB.prepare("DELETE FROM fail WHERE who = ?").bind("master:" + d.id).run();
+  return json({ master: true });
+}
+
+async function masterRelease(env, d) {
+  await env.DB.prepare("DELETE FROM master WHERE k = 1 AND remote = ?").bind(d.id).run();
+  return json({ master: false });
+}
+
+function newCode() {
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  return [...b].map((x) => CODE_CHARS[x % CODE_CHARS.length]).join("");
+}
+const normCode = (s) => (typeof s === "string" ? s.toUpperCase().replace(/[^A-Z0-9]/g, "") : "");
+
+async function pairNew(env, d) {
+  if (d.kind !== "bell") return err(403, "Chỉ máy chuông");
+  const t = now(env);
+  await env.DB.prepare("DELETE FROM pair_code WHERE bell = ? OR expires < ?").bind(d.id, t).run();
+  const code = newCode();
+  await env.DB.prepare("INSERT INTO pair_code(code, bell, expires, state) VALUES(?, ?, ?, 'open')").bind(code, d.id, t + R.pairTtl).run();
+  return json({ code, expires: t + R.pairTtl });
+}
+
+async function pairClaim(request, env, ctx, d) {
+  if (d.kind !== "remote") return err(403, "Chỉ Bell Remote");
+  const o = await body(request, 1024);
+  const t = now(env);
+  if ((await fails(env, "pair:" + d.id, t - HOUR)).n >= R.pairFails) return err(429, "Nhập sai nhiều lần, thử lại sau");
+  const c = await env.DB.prepare("SELECT * FROM pair_code WHERE code = ?").bind(normCode(o.code)).first();
+  if (!c || c.expires < t || c.state !== "open") {
+    await noteFail(env, "pair:" + d.id);
+    return err(404, "Mã không đúng hoặc đã hết hạn");
+  }
+  const bell = await env.DB.prepare("SELECT * FROM device WHERE id = ?").bind(c.bell).first();
+  if (!bell) return err(404, "Mã không đúng hoặc đã hết hạn");
+  await env.DB.prepare("UPDATE pair_code SET state = 'claimed', remote = ? WHERE code = ?").bind(d.id, c.code).run();
+  await wake(env, ctx, bell.id, "pair");
+  return json({ state: "claimed", bell: { id: bell.id, name: bell.name || "" } });
+}
+
+async function pairPending(env, d) {
+  if (d.kind !== "bell") return err(403, "Chỉ máy chuông");
+  const c = await env.DB.prepare("SELECT * FROM pair_code WHERE bell = ? AND state = 'claimed' AND expires >= ?").bind(d.id, now(env)).first();
+  if (!c) return json({ pending: null });
+  const r = await env.DB.prepare("SELECT id, name FROM device WHERE id = ?").bind(c.remote).first();
+  return json({ pending: { code: c.code, remote: { id: c.remote, name: (r && r.name) || "" } } });
+}
+
+async function pairConfirm(request, env, ctx, d) {
+  if (d.kind !== "bell") return err(403, "Chỉ máy chuông");
+  const o = await body(request, 1024);
+  const c = await env.DB.prepare("SELECT * FROM pair_code WHERE code = ? AND bell = ?").bind(normCode(o.code), d.id).first();
+  if (!c || c.state !== "claimed" || c.expires < now(env)) return err(404, "Không có yêu cầu ghép");
+  if (o.ok === true) {
+    await env.DB.prepare("INSERT OR REPLACE INTO pair(bell, remote, at) VALUES(?, ?, ?)").bind(d.id, c.remote, now(env)).run();
+  }
+  await env.DB.prepare("UPDATE pair_code SET state = ? WHERE code = ?").bind(o.ok === true ? "done" : "denied", c.code).run();
+  await wake(env, ctx, c.remote, "pair");
+  return json({ state: o.ok === true ? "done" : "denied" });
+}
+
+async function pairStatus(url, env, d) {
+  const c = await env.DB.prepare("SELECT * FROM pair_code WHERE code = ? AND remote = ?").bind(normCode(url.searchParams.get("code")), d.id).first();
+  if (!c) return err(404, "Không có");
+  const state = c.state === "claimed" && c.expires < now(env) ? "expired" : c.state;
+  const bell = await env.DB.prepare("SELECT id, name FROM device WHERE id = ?").bind(c.bell).first();
+  return json({ state, bell: { id: c.bell, name: (bell && bell.name) || "" } });
+}
+
+async function bellRemotes(env, d) {
+  const r = await env.DB.prepare("SELECT p.remote AS id, p.at AS at, d.name AS name FROM pair p LEFT JOIN device d ON d.id = p.remote WHERE p.bell = ? ORDER BY p.at")
+    .bind(d.id).all();
+  return json({ items: (r.results || []).map((x) => ({ id: x.id, name: x.name || "", at: x.at })) });
+}
+
+async function devices(env, d) {
+  const isMaster = (await masterId(env)) === d.id;
+  const rows = isMaster
+    ? await env.DB.prepare("SELECT * FROM device WHERE kind = 'bell' ORDER BY name, created").all()
+    : await env.DB.prepare("SELECT d.* FROM device d JOIN pair p ON p.bell = d.id WHERE p.remote = ? ORDER BY d.name, d.created").bind(d.id).all();
+  const items = [];
+  for (const b of rows.results || []) {
+    const s = await env.DB.prepare("SELECT rev FROM snapshot WHERE bell = ?").bind(b.id).first();
+    const extra = { rev: s ? s.rev : null };
+    if (isMaster) {
+      const r = await env.DB.prepare("SELECT p.remote AS id, d.name AS name FROM pair p LEFT JOIN device d ON d.id = p.remote WHERE p.bell = ?").bind(b.id).all();
+      extra.remotes = (r.results || []).map((x) => ({ id: x.id, name: x.name || "" }));
+    }
+    items.push(deviceView(b, extra));
+  }
+  return json({ master: isMaster, proto: PROTO, items });
+}
+
+async function forget(env, bellId) {
+  for (const t of ["pair", "pair_code", "snapshot", "command"]) await env.DB.prepare(`DELETE FROM ${t} WHERE bell = ?`).bind(bellId).run();
+  await env.DB.prepare("DELETE FROM device WHERE id = ?").bind(bellId).run();
+}
+
+async function addCommand(request, env, ctx, d, bell) {
+  const o = await body(request, R.snapshot + 4096);
+  if (!Object.prototype.hasOwnProperty.call(TTL, o.type)) return err(400, "Lệnh lạ");
+  if ((bell.proto || 0) < PROTO) return err(409, "Máy cần cập nhật", { update: true });
+  const b = o.body == null ? null : JSON.stringify(o.body);
+  if (b && b.length > R.snapshot + 2048) return err(413, "Lệnh quá lớn");
+  const t = now(env);
+  if (o.type === "apply") {
+    await env.DB.prepare("UPDATE command SET state = 'replaced', done = ? WHERE bell = ? AND type = 'apply' AND state = 'pending'").bind(t, bell.id).run();
+  }
+  const id = randomHex(8);
+  const ttl = TTL[o.type];
+  await env.DB.prepare("INSERT INTO command(id, bell, sender, type, body, base_rev, created, expires, state) VALUES(?, ?, ?, ?, ?, ?, ?, ?, 'pending')")
+    .bind(id, bell.id, d.id, o.type, b, Number.isInteger(o.baseRev) ? o.baseRev : null, t, ttl == null ? null : t + ttl).run();
+  await wake(env, ctx, bell.id, "cmd");
+  return json({ id, state: "pending" });
+}
+
+function commandView(c, t) {
+  const state = c.state === "pending" && c.expires != null && c.expires < t ? "expired" : c.state;
+  let result = null;
+  try { result = c.result ? JSON.parse(c.result) : null; } catch (_) {}
+  return { id: c.id, type: c.type, state, result, created: c.created, done: c.done || null };
+}
+
+async function bellCommands(env, d) {
+  if (d.kind !== "bell") return err(403, "Chỉ máy chuông");
+  const t = now(env);
+  await env.DB.prepare("UPDATE command SET state = 'expired', done = ? WHERE bell = ? AND state = 'pending' AND expires IS NOT NULL AND expires < ?").bind(t, d.id, t).run();
+  const r = await env.DB.prepare("SELECT * FROM command WHERE bell = ? AND state = 'pending' ORDER BY created, id").bind(d.id).all();
+  return json({
+    items: (r.results || []).map((c) => ({ id: c.id, type: c.type, body: c.body ? JSON.parse(c.body) : null, baseRev: c.base_rev, created: c.created })),
+  });
+}
+
+async function bellResult(request, env, ctx, d, cid) {
+  if (d.kind !== "bell") return err(403, "Chỉ máy chuông");
+  const o = await body(request, 16 * 1024);
+  const c = await env.DB.prepare("SELECT * FROM command WHERE id = ? AND bell = ?").bind(cid, d.id).first();
+  if (!c) return err(404, "Không có lệnh");
+  if (c.state !== "pending") return json({ state: c.state });
+  const state = o.ok === true ? "done" : "failed";
+  await env.DB.prepare("UPDATE command SET state = ?, result = ?, done = ? WHERE id = ?")
+    .bind(state, JSON.stringify(o.result == null ? null : o.result).slice(0, 8192), now(env), cid).run();
+  await wake(env, ctx, c.sender, "result");
+  return json({ state });
+}
+
+async function putSnapshot(request, env, d) {
+  if (d.kind !== "bell") return err(403, "Chỉ máy chuông");
+  const o = await body(request, R.snapshot + 1024);
+  if (!Number.isInteger(o.rev) || typeof o.data !== "string" || !o.data) return err(400, "Thiếu rev hoặc data");
+  if (o.data.length > R.snapshot) return err(413, "Gói dữ liệu quá lớn");
+  await env.DB.prepare("INSERT OR REPLACE INTO snapshot(bell, rev, data, at) VALUES(?, ?, ?, ?)").bind(d.id, o.rev, o.data, now(env)).run();
+  return json({ rev: o.rev });
+}
+
+async function putSound(request, env, d, name) {
+  if (d.kind !== "remote") return err(403, "Chỉ Bell Remote");
+  if (!SOUND_NAME.test(name)) return err(400, "Tên file lạ");
+  const n = Number(request.headers.get("content-length"));
+  if (!Number.isFinite(n) || n < 0) return err(411, "Thiếu Content-Length");
+  if (n > R.sound) return err(413, "File quá lớn");
+  const t = now(env);
+  const l = await env.BUCKET.list({ prefix: "remote/sound/" });
+  for (const o of l.objects || []) {
+    const at = Number((o.customMetadata || {}).at);
+    if (Number.isFinite(at) && at < t - R.soundKeepDays * 86400000) await env.BUCKET.delete(o.key);
+  }
+  const o = await env.BUCKET.put("remote/sound/" + name, request.body, { customMetadata: { at: String(t), by: d.id } });
+  return json({ name, size: o.size });
+}
+
+async function getSound(env, name) {
+  if (!SOUND_NAME.test(name)) return err(400, "Tên file lạ");
+  const o = await env.BUCKET.get("remote/sound/" + name);
+  if (!o) return err(404, "Không có");
+  return new Response(o.body, { headers: { "content-type": "application/octet-stream", "content-length": String(o.size), "cache-control": "no-store" } });
+}
+
+/** Kiểm API FCM đã bật chưa: gửi validate_only tới token giả. Không gửi tin thật. */
+async function fcmCheck(env) {
+  if (!serviceAccount(env)) return json({ fcm: "no-account" });
+  tokenCache = null;
+  const code = await fcmSend(env, "kiem-tra-token-gia", "check", true);
+  // 400 INVALID_ARGUMENT với token giả nghĩa là API đã bật và khóa đúng.
+  const fcm = code === 400 || code === 200 ? "on" : code === 403 ? "off" : code === 401 ? "bad-account" : "error";
+  return json({ fcm, code });
+}
+
+/**
+ * Đường /v1/remote/...; `p` là phần sau "remote". `isApkKey`: hàm kiểm khóa APK (Bearer) của index.js.
+ */
+export async function remote(request, env, ctx, p, isApkKey) {
+  if (!env.DB) return err(503, "Chưa gắn cơ sở dữ liệu");
+  try {
+    await init(env.DB);
+    const url = new URL(request.url);
+    const m = request.method;
+    const [a, b, c, e] = p;
+    if (m === "GET" && a === "ping" && p.length === 1) return json({ ok: true, proto: PROTO });
+    if (m === "POST" && a === "register" && p.length === 1) return register(request, env);
+    if (m === "POST" && a === "fcm-check" && p.length === 1) {
+      if (!(await isApkKey(request, env))) return err(401, "Khóa không đúng");
+      return fcmCheck(env);
+    }
+    const d = await auth(request, env);
+    if (!d) return err(401, "Máy chưa đăng ký hoặc khóa sai");
+
+    if (a === "me" && m === "POST" && p.length === 1) return me(request, env, d);
+    if (a === "master" && m === "POST" && p.length === 2) {
+      if (b === "activate") return masterActivate(request, env, d);
+      if (b === "release") return masterRelease(env, d);
+    }
+    if (a === "pair") {
+      if (m === "POST" && b === "new" && p.length === 2) return pairNew(env, d);
+      if (m === "POST" && b === "claim" && p.length === 2) return pairClaim(request, env, ctx, d);
+      if (m === "GET" && b === "pending" && p.length === 2) return pairPending(env, d);
+      if (m === "POST" && b === "confirm" && p.length === 2) return pairConfirm(request, env, ctx, d);
+      if (m === "GET" && b === "status" && p.length === 2) return pairStatus(url, env, d);
+    }
+    if (a === "bell") {
+      if (m === "GET" && b === "remotes" && p.length === 2) return bellRemotes(env, d);
+      if (m === "DELETE" && b === "remotes" && p.length === 3 && d.kind === "bell") {
+        await env.DB.prepare("DELETE FROM pair WHERE bell = ? AND remote = ?").bind(d.id, c).run();
+        return json({ removed: c });
+      }
+      if (m === "GET" && b === "commands" && p.length === 2) return bellCommands(env, d);
+      if (m === "POST" && b === "commands" && p.length === 3) return bellResult(request, env, ctx, d, c);
+      if (m === "PUT" && b === "snapshot" && p.length === 2) return putSnapshot(request, env, d);
+    }
+    if (a === "devices" && d.kind === "remote") {
+      if (m === "GET" && p.length === 1) return devices(env, d);
+      const bell = await canControl(env, d, b);
+      if (!bell) return err(404, "Không có máy này");
+      const isMaster = (await masterId(env)) === d.id;
+      if (p.length === 2 && m === "PATCH") {
+        const o = await body(request, 1024);
+        const name = clean(o.name, 60);
+        if (!name) return err(400, "Thiếu tên");
+        await env.DB.prepare("UPDATE device SET name = ? WHERE id = ?").bind(name, bell.id).run();
+        await wake(env, ctx, bell.id, "name");
+        return json({ name });
+      }
+      if (p.length === 2 && m === "DELETE") {
+        if (isMaster) await forget(env, bell.id);
+        else await env.DB.prepare("DELETE FROM pair WHERE bell = ? AND remote = ?").bind(bell.id, d.id).run();
+        return json({ removed: bell.id });
+      }
+      if (p.length === 3 && c === "snapshot" && m === "GET") {
+        const s = await env.DB.prepare("SELECT rev, data, at FROM snapshot WHERE bell = ?").bind(bell.id).first();
+        return s ? json(s) : err(404, "Máy chưa gửi dữ liệu");
+      }
+      if (p.length === 3 && c === "commands" && m === "POST") return addCommand(request, env, ctx, d, bell);
+      if (p.length === 4 && c === "commands" && m === "GET") {
+        const cmd = await env.DB.prepare("SELECT * FROM command WHERE id = ? AND bell = ? AND sender = ?").bind(e, bell.id, d.id).first();
+        return cmd ? json(commandView(cmd, now(env))) : err(404, "Không có lệnh");
+      }
+      if (p.length === 4 && c === "remotes" && m === "DELETE") {
+        if (!isMaster) return err(403, "Chỉ máy chủ");
+        await env.DB.prepare("DELETE FROM pair WHERE bell = ? AND remote = ?").bind(bell.id, e).run();
+        return json({ removed: e });
+      }
+    }
+    if (a === "sound" && p.length === 2) {
+      if (m === "PUT") return putSound(request, env, d, b);
+      if (m === "GET") return getSound(env, b);
+    }
+    return err(404, "Không có");
+  } catch (e) {
+    if (e && e.status) return err(e.status, e.message);
+    throw e;
+  }
+}
