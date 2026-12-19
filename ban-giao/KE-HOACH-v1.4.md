@@ -112,7 +112,7 @@ Nguồn: trao đổi với chủ dự án ngày 19/12/2026, nguyên văn trong `
 - [x] Bước 6: app chuông nhận điều khiển: công tắc (mặc định bật), đăng ký, FCM, áp dụng gói, lệnh trực tiếp, ghép máy phụ, Lịch sử (Lần 6a, 6b; lệnh `update` làm ở Bước 8).
 - [x] Bước 7: Bell Remote đầy đủ: danh sách máy, máy chủ, ghép, sửa toàn quyền, trạng thái gửi, lệnh trực tiếp (Lần 7–8) → bản thử `1.4-thu1`. Lần 7 xong R1–R5, sửa và gửi gói, xung đột; Lần 8 xong QR camera, Quản trị từ xa, cập nhật từ xa, phát thử; bản thử `1.4-thu1` đã dựng (Lần 8b).
 - [x] Bước 8: chép chương trình, gửi nhiều máy, nhạc từ xa, khóa Bell Remote, lời hướng dẫn (Lần 9) → bản thử `1.4-thu2`. Lần 9a R6, nhạc từ xa, khóa; Lần 9b, 9c lời hướng dẫn, sửa test; Lần 9d `1.4-thu2`.
-- [ ] Bước 9: phát hành 1.4 (2 APK) rồi DỪNG chờ duyệt.
+- [x] Bước 9: phát hành 1.4 (2 APK) rồi DỪNG chờ duyệt. Lần 10: release `v1.4` là Latest, versionCode 144.
 
 ### Bước 1b: mockup và câu chữ (Lần 2, chỉ tài liệu)
 Mockup ở `ban-giao/mockup-v1.4/` (HTML + ảnh PNG), câu chữ ở `ban-giao/mockup-v1.4/cau-chu-v1.4.md`.
