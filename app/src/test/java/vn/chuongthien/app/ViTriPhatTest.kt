@@ -33,7 +33,6 @@ import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.PlayPos
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.TodayEdit
-import vn.chuongthien.app.ui.ProgramOps
 import java.io.File
 import java.nio.file.Files
 import java.util.zip.ZipEntry
@@ -55,8 +54,9 @@ class ViTriPhatTest {
     @Before fun vi() = Lang.set(ctx, Lang.VI)
 
     @After fun clean() = runBlocking<Unit> {
+        // Lần 4e: dọn thẳng trong cơ sở dữ liệu, không qua hẹn lại chuông (test này không cần báo thức).
         db.programs().overrides().forEach { Courses.dropProgram(db, it.id) }
-        made.forEach { id -> db.programs().get(id)?.let { ProgramOps.delete(ctx, it) } }
+        made.forEach { id -> Courses.dropProgram(db, id) }
         db.playPos().deleteOrphans()
         files.forEach { it.deleteRecursively() }
         Prefs(ctx).autoBackup = false
@@ -66,7 +66,8 @@ class ViTriPhatTest {
     private fun rotate(idx: Int = 0, played: Long = -1) =
         Ext(Ext.ROTATE, listOf(Part(items = listOf(listOf(1L), listOf(2L), listOf(3L)), rotate = true, idx = idx, played = played))).toJson()
 
-    private suspend fun program(name: String, course: Boolean = false): Long = ProgramOps.create(ctx, name, isCourse = course).also { made += it }
+    private suspend fun program(name: String, course: Boolean = false): Long =
+        db.programs().insert(vn.chuongthien.app.data.Program(name = name, isCourse = course, dayCount = 1, protect = course)).also { made += it }
 
     private suspend fun bell(programId: Long, name: String = "Chuông đổi bài", parts: String = rotate()): Bell {
         val id = db.bells().insert(Bell(hour = 5, minute = 0, name = name, ringtoneId = 1, programId = programId, parts = parts))
@@ -235,7 +236,7 @@ class ViTriPhatTest {
         var t = 1_800_000_000_000L
         val names = ArrayList<String>()
         repeat(Backup.AUTO_KEEP + 2) { i ->
-            made += ProgramOps.create(ctx, "Sao lưu 30 · $i", isCourse = false)
+            made += db.programs().insert(vn.chuongthien.app.data.Program(name = "Sao lưu 30 · $i", isCourse = false, dayCount = 1))
             t += 3_600_000L
             assertNull(Backup.autoInto(ctx, dir, t))
             names += Backup.fileName(t)

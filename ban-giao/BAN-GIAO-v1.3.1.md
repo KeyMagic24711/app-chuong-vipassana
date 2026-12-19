@@ -194,6 +194,13 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 - `app/build.gradle.kts`: testLogging in thêm sự kiện "started" (test nào có dòng bắt đầu mà không xong là test treo); task unit test dừng sau 25 phút để job còn kịp in log (job giới hạn 45 phút).
 - Kết quả Lần 4c (run 50485645555): lỗi dựng file Gradle (`java.time` trong khối `android` bị hiểu là phần mở rộng `java`), cả 2 job dựng đỏ. Sửa ở Lần 4d: nhập `java.time.Duration` ở đầu file.
 
+**Kết quả Lần 4d** (run 50485803643): Worker **xanh**; máy ảo **đỏ** vì không tải được thư viện từ Maven (`junit:4.13.2`, lỗi máy chủ, không do mã; chủ dự án dặn lỗi máy chủ thì đợi một lúc rồi mới chạy lại); unit dừng sau 25 phút: test treo là `ViTriPhatTest.savingWithoutChoosingKeepsProgressMadeWhileEditing` (test đầu tiên của lớp chạy, các lớp trước không có test đỏ).
+
+## Lần 4e, 19/12/2026: ViTriPhatTest không đi qua hẹn lại chuông (chỉ test)
+
+- Nghi: test tạo chương trình bằng `ProgramOps.create` (hẹn lại chuông, giữ khóa `Scheduler.lock`); một việc của test trước có thể còn giữ khóa đó trên luồng chính đã bỏ, nên test chờ mãi. Chưa chắc.
+- `ViTriPhatTest` tạo và xóa chương trình thẳng trong cơ sở dữ liệu (`db.programs().insert`, `Courses.dropProgram`), không qua hẹn lại chuông. Điều kiện kiểm giữ nguyên. Còn treo thì log (in tên test) sẽ chỉ ra chỗ khác.
+
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
 AI trước đã đọc mã và chốt cách làm như sau (theo ủy quyền). AI tiếp quản có thể theo luôn, thấy chỗ sai so với mã thì sửa và ghi lại.
