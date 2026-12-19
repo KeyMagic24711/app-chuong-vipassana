@@ -133,15 +133,15 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
 private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String?, onOpenHandled: () -> Unit, homePress: Int, onNavigate: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf(Screen.TODAY) }
     val stack = remember { mutableStateListOf<Sub>().apply { if (firstRun) add(Sub.Check(firstRun = true)) } }
-    LaunchedEffect(screen, stack.lastOrNull(), stack.size) { onNavigate() }
+    MainEffect(screen, stack.lastOrNull(), stack.size) { onNavigate() }
     val ctx = LocalContext.current
-    LaunchedEffect(Unit) { Prefs.guideShown.value = Prefs(ctx).showGuide }
+    MainEffect(Unit) { Prefs.guideShown.value = Prefs(ctx).showGuide }
     // Bản 1.3 (Q7): mỗi ngày kiểm một lần có bản mới không (không tự tải); dọn file cập nhật cũ.
-    LaunchedEffect(Unit) {
+    MainEffect(Unit) {
         vn.chuongthien.app.data.Updater.checkDaily(ctx)
         withContext(Dispatchers.IO) { vn.chuongthien.app.data.Updater.cleanup(ctx) }
     }
-    LaunchedEffect(openRequest) {
+    MainEffect(openRequest) {
         when (openRequest) {
             "CHECK" -> { stack.clear(); screen = Screen.SETTINGS; stack.add(Sub.Check()) }
             "SCHEDULE" -> { stack.clear(); screen = Screen.SCHEDULE }
@@ -161,8 +161,8 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     val duplicate: (Long) -> Unit = { push(Sub.Edit(EditTarget(copyOf = it))) }
     val openGuide: (Int) -> Unit = { push(Sub.Guide(it)) }
     // Bước 10: app là màn hình chính, bấm Home thì về Hôm nay; màn đang sửa dở thì hỏi trước (mockup M11).
-    val homeAll: () -> Unit = { stack.clear(); screen = Screen.TODAY; scope.launch { drawer.close() } }
-    LaunchedEffect(homePress) {
+    val homeAll: () -> Unit = { stack.clear(); screen = Screen.TODAY; scope.launch(UiMain) { drawer.close() } }
+    MainEffect(homePress) {
         if (homePress > 0) HomeMode.guard.value?.invoke(homeAll) ?: homeAll()
     }
 
@@ -205,7 +205,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     // Đang là màn hình chính: Quay lại ở Hôm nay không thoát app.
     BackHandler(enabled = HomeMode.on.value && !drawer.isOpen && screen == Screen.TODAY) {}
     BackHandler(enabled = drawer.isOpen || screen != Screen.TODAY) {
-        if (drawer.isOpen) scope.launch { drawer.close() } else screen = Screen.TODAY
+        if (drawer.isOpen) scope.launch(UiMain) { drawer.close() } else screen = Screen.TODAY
     }
 
     ModalNavigationDrawer(
@@ -215,13 +215,13 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 screen = screen, themeMode = themeMode, onThemeChange = onThemeChange,
                 onPick = { s ->
                     screen = s
-                    scope.launch { drawer.close() }
+                    scope.launch(UiMain) { drawer.close() }
                 },
-                onGuide = { scope.launch { drawer.close() }; push(Sub.Guide()) },
+                onGuide = { scope.launch(UiMain) { drawer.close() }; push(Sub.Guide()) },
             )
         },
     ) {
-        val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
+        val openDrawer: () -> Unit = { scope.launch(UiMain) { drawer.open() } }
         CompositionLocalProvider(LocalGoHome provides if (screen == Screen.TODAY) null else goHome, LocalOpenGuide provides openGuide) {
             when (screen) {
                 Screen.TODAY -> TodayScreen(

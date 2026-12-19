@@ -113,7 +113,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     // Kho âm thanh (bản 1.3): danh sách trên mạng, nhóm đang mở, bài đang hỏi tải bằng dữ liệu di động.
     var listing by remember { mutableStateOf<Library.Listing?>(null) }
     var reload by remember { mutableIntStateOf(0) }
-    LaunchedEffect(reload) { listing = Library.load(ctx) }
+    MainEffect(reload) { listing = Library.load(ctx) }
     val active by Library.active.collectAsState(UiMain)
     var openGroups by remember { mutableStateOf(setOf<String>()) }
     var askMetered by remember { mutableStateOf<Library.Item?>(null) }
@@ -126,7 +126,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
-        scope.launch {
+        scope.launch(UiMain) {
             val ok = mutableListOf<Pair<Ringtone, String>>()
             val bad = mutableListOf<String>()
             withContext(Dispatchers.IO) {
@@ -149,7 +149,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     // Chọn lại file cho nhạc đang sửa: chép vào app ngay, chỉ thay khi bấm Lưu (Hủy thì xóa bản chép).
     val repick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
+        scope.launch(UiMain) {
             val got = withContext(Dispatchers.IO) { try { importOne(ctx, uri) } catch (_: Exception) { null } }
             val name = withContext(Dispatchers.IO) { displayName(ctx, uri) }
             if (got == null) message = tr("Không đọc được: ", "Could not read: ") + name + tr(". File này không phải nhạc hoặc bị hỏng.", ". The file is not audio or is damaged.")
@@ -164,7 +164,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     val soundCard: @Composable (Ringtone) -> Unit = { r ->
         val playing = ringing?.preview == true && ringing?.track == r.label
         val own = Library.isOwn(r)
-        val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu.", "Deleting a sound needs the password.")) { scope.launch { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
+        val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu.", "Deleting a sound needs the password.")) { scope.launch(UiMain) { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
         Box {
             SoftCard(
                 onClick = if (own) ({ gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }) else null,
@@ -310,7 +310,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
             scope.launch(Dispatchers.IO) { File(RingService.musicDir(ctx), r.uri.removePrefix("file:")).delete() }
         }, confirm = tr("Lưu", "Save"), confirmEnabled = text.isNotBlank(), onConfirm = {
             pending = null
-            scope.launch { db.ringtones().insert(r.copy(name = text.trim())) }
+            scope.launch(UiMain) { db.ringtones().insert(r.copy(name = text.trim())) }
         }) {
             Text(file, color = pal.ink, fontWeight = FontWeight.Medium)
             Muted(Timeline.length(r.durationMs) + " · " + "%.0f MB".format(size / 1_048_576.0).let { if (size < 1_048_576) "%.0f KB".format(size / 1024.0) else it }, size = 13)
@@ -332,7 +332,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
             close()
         }, confirm = tr("Lưu", "Save"), confirmEnabled = text.isNotBlank(), onConfirm = {
             close()
-            scope.launch {
+            scope.launch(UiMain) {
                 BellOps.updateRingtone(ctx, r, text.trim(), staged?.first)
                 if (staged != null) Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
             }
@@ -350,7 +350,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     delete?.let { (r, used) ->
         AppDialog(tr("Xóa nhạc chuông %s?", "Delete sound %s?").format(r.label), { delete = null }, confirm = tr("Xóa", "Delete"), danger = true, dismiss = tr("Không xóa", "Keep"), onConfirm = {
             delete = null
-            scope.launch {
+            scope.launch(UiMain) {
                 if (ringing?.preview == true && ringing?.track == r.label) RingService.stop(ctx)
                 val snap = withContext(Dispatchers.IO) { Undo.deleteSound(ctx, r) }
                 Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
@@ -464,7 +464,7 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                 PrimaryButton(tr("Thử chuông sau 2 phút", "Test a bell in 2 minutes"), {
                     val t = System.currentTimeMillis() + 2 * 60_000L
                     prefs.testAt = t; testAt = t
-                    scope.launch { Scheduler.reschedule(ctx, Scheduler.Mode.PLAIN) }
+                    scope.launch(UiMain) { Scheduler.reschedule(ctx, Scheduler.Mode.PLAIN) }
                 }, Modifier.fillMaxWidth(), soft = true)
             }
             } }
@@ -483,7 +483,7 @@ private fun BatteryCard(resume: Int) {
     val ctx = LocalContext.current
     val b = remember(resume) { Maint.battery(ctx) }
     var next by remember { mutableStateOf<Scheduler.Next?>(null) }
-    LaunchedEffect(resume) { next = Scheduler.computeNext(ctx) }
+    MainEffect(resume) { next = Scheduler.computeNext(ctx) }
     val low = !b.charging && b.pct in 0 until 30
     SoftCard {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
@@ -522,7 +522,7 @@ private fun QuickTestCard() {
     var opts by remember { mutableStateOf<List<Opt>>(emptyList()) }
     var sel by remember { mutableIntStateOf(0) }
     var open by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    MainEffect(Unit) {
         val out = mutableListOf<Opt>()
         val today = java.time.LocalDate.now()
         val plan = Plan.on(ctx, today)

@@ -52,7 +52,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     var defName by remember { mutableStateOf("") }
     val gate = rememberGate()
     val undo = LocalUndo.current
-    LaunchedEffect(runs, progIds, resume) {
+    MainEffect(runs, progIds, resume) {
         infos = Courses.list(ctx)
         defName = Plan.defaultProgram(ctx)?.label.orEmpty()
     }
@@ -155,7 +155,7 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
             onConfirm = {
                 delete = null
                 gate.require(Act.COURSE_DELETE, tr("Xóa lịch khóa thiền cần mật khẩu.", "Deleting a course needs the password.")) {
-                    scope.launch { deleteRun(ctx, undo, i.run) }
+                    scope.launch(UiMain) { deleteRun(ctx, undo, i.run) }
                 }
             },
         ) {
@@ -205,7 +205,7 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
     var sel by remember { mutableIntStateOf(i.dayNow) }
     val newLast = Courses.today() - sel + i.firstNum + total - 1
     var conflict by remember { mutableStateOf<Courses.Info?>(null) }
-    LaunchedEffect(sel) { conflict = if (sel == i.dayNow) null else Courses.changeDayConflict(ctx, i, sel) }
+    MainEffect(sel) { conflict = if (sel == i.dayNow) null else Courses.changeDayConflict(ctx, i, sel) }
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = pal.card,
         title = { Text(tr("Đổi ngày hiện tại", "Change current day")) },
@@ -234,7 +234,7 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
         confirmButton = {
             Button(enabled = sel != i.dayNow && conflict == null, onClick = {
                 gate.require(Act.COURSE_DAY, tr("Đổi ngày hiện tại của khóa cần mật khẩu.", "Changing the current day of a course needs the password.")) {
-                    scope.launch {
+                    scope.launch(UiMain) {
                         conflict = Courses.changeDayConflict(ctx, i, sel)
                         if (conflict != null) return@launch
                         Courses.changeDay(ctx, i.run, sel)
@@ -270,7 +270,7 @@ fun StopRunDialog(i: Courses.Info, defName: String, onDismiss: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 onClick = {
                     gate.require(Act.COURSE_STOP, tr("Dừng khóa cần mật khẩu.", "Stopping a course needs the password.")) {
-                        scope.launch {
+                        scope.launch(UiMain) {
                             // Rà soát thu5, B5: dừng nhầm thì Hoàn tác, khóa chạy tiếp đúng như trước.
                             val snap = Undo.snapRun(ctx, i.run)
                             Courses.stop(ctx, i.run)
@@ -302,18 +302,18 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
     var start by remember { mutableLongStateOf(Courses.today() + 1) }
     var remind by remember { mutableStateOf(true) }
     var loaded by remember { mutableStateOf(runId == 0L) }
-    LaunchedEffect(runId) {
+    MainEffect(runId) {
         if (runId > 0) db.runs().get(runId)?.let { r -> run = r; programId = r.programId; start = r.startDay; remind = r.remind }
         loaded = true
     }
-    LaunchedEffect(courses) { if (programId == 0L) courses.firstOrNull()?.let { programId = it.id } }
+    MainEffect(courses) { if (programId == 0L) courses.firstOrNull()?.let { programId = it.id } }
     val prog: Program? = courses.firstOrNull { it.id == programId }
     val range = prog?.let { Courses.range(it, start) } ?: (start..start)
     val first = range.first
     val last = range.last
     val today = Courses.today()
     var overlap by remember { mutableStateOf<Courses.Info?>(null) }
-    LaunchedEffect(programId, start) { overlap = Courses.overlap(ctx, first, last, exceptId = runId) }
+    MainEffect(programId, start) { overlap = Courses.overlap(ctx, first, last, exceptId = runId) }
     var pickDate by remember { mutableStateOf(false) }
     var pickProg by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
@@ -332,7 +332,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
 
     val gate = rememberGate()
     val undo = LocalUndo.current
-    fun saveNow() = scope.launch {
+    fun saveNow() = scope.launch(UiMain) {
         val r = run
         if (r == null) Courses.add(ctx, programId, start, remind)
         else Courses.update(ctx, r.copy(programId = programId, name = prog!!.name, startDay = start, remind = remind, remindSent = false))
@@ -422,7 +422,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit) {
             onConfirm = {
                 askDelete = false
                 if (r != null) gate.require(Act.COURSE_DELETE, tr("Xóa lịch khóa thiền cần mật khẩu.", "Deleting a course needs the password.")) {
-                    scope.launch {
+                    scope.launch(UiMain) {
                         deleteRun(ctx, undo, r)
                         onBack()
                     }
@@ -488,7 +488,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
     val courses = programs.filter { it.isCourse }
     var programId by rememberSaveable { mutableLongStateOf(0L) }
     var index by rememberSaveable { mutableIntStateOf(-1) }
-    LaunchedEffect(courses) { if (courses.none { it.id == programId }) courses.firstOrNull()?.let { programId = it.id; index = -1 } }
+    MainEffect(courses) { if (courses.none { it.id == programId }) courses.firstOrNull()?.let { programId = it.id; index = -1 } }
     val p = courses.firstOrNull { it.id == programId }
     val idx = if (p == null) 0 else (if (index < 0) p.startIndex else index).coerceIn(0, p.dayCount - 1)
     val today = Courses.today()
@@ -496,7 +496,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
     val last = first + (p?.dayCount ?: 1) - 1
     val zero = first + (p?.startIndex ?: 0)
     var overlap by remember { mutableStateOf<Courses.Info?>(null) }
-    LaunchedEffect(programId, idx) { overlap = if (p == null) null else Courses.overlap(ctx, first, last) }
+    MainEffect(programId, idx) { overlap = if (p == null) null else Courses.overlap(ctx, first, last) }
     var pickProg by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     var otherDay by rememberSaveable { mutableStateOf(false) }
@@ -555,7 +555,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
         AppDialog(tr("Bắt đầu %s?", "Start %s?").format(p.label), { confirm = false }, confirm = tr("Bắt đầu", "Start"), onConfirm = {
             confirm = false
             gate.require(Act.COURSE_SCHEDULE, tr("Bắt đầu khóa cần mật khẩu.", "Starting a course needs the password.")) {
-                scope.launch {
+                scope.launch(UiMain) {
                     Courses.startNow(ctx, p.id, p.num(idx))
                     Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                     onBack()
