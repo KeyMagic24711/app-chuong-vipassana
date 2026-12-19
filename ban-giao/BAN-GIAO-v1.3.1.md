@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b). Nguyên nhân chung đã sửa ở Lần 1; Lần 2 còn 3 test đỏ, sửa ở Lần 3 cùng Bước 3 (mục 14, 15, 16, 24). Lần 3b sửa test máy ảo `UiFlowTest.typeTimeWithPhoneKeyboardThenSave` (đỏ ở Lần 2) và đẩy câu lệnh bàn giao cho AI khác. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. **Việc tiếp theo:** xem Kiểm thử của Lần 3b (kết quả Lần 3 ghi ở mục Lần 3b); xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, chạy xong lần này mới chạy lần sau) để chắc hết chập chờn; rồi làm Bước 4 theo mục "Phương án Bước 4 (chưa viết mã)" ở cuối file này.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b. Lần 3b (run 50478142810) đỏ 1 test: `CourseFlowTest` bấm "Thêm ngày" hai lần nhanh chỉ được một ngày, là lỗi thật trong app (hai lần thêm ngày chạy chồng nhau), sửa ở Lần 3c. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. **Việc tiếp theo:** xem Kiểm thử của Lần 3c; xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, lần lượt), đánh dấu Bước 0; rồi làm Bước 4 theo mục "Phương án Bước 4".
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -133,6 +133,16 @@ Kể cả nói về bản 1.4 nhé
 - `androidTest/UiFlowTest.typeTimeWithPhoneKeyboardThenSave` (đỏ ở Lần 2, run 50476390971: quá 10 giây chưa thấy chuông 03:47 trong dữ liệu; Lần 1 xanh). Nghi bàn phím đang đóng che nút Lưu ở cuối màn nên chạm theo tọa độ bị trượt. Bấm Lưu bằng thao tác ngữ nghĩa (`SemanticsActions.OnClick`) thay cho chạm; chờ lưu bằng `waitSaved`, quá 10 giây thì báo màn đang hiện gì (hộp "Vẫn lưu", "Chưa lưu thay đổi"…) để lần sau đỏ biết ngay nguyên nhân. Không bỏ bước nào của test.
 - `ban-giao/LENH-TIEP-TUC.md`: viết lại câu lệnh tiếp quản cho AI khác, gồm cả phần bản 1.4.
 - Thêm mục "Phương án Bước 4 (chưa viết mã)" dưới đây: thiết kế đã tìm hiểu xong cho mục 7, 13, 23.
+
+## Lần 3c, 19/12/2026: hai lần "Thêm ngày" chạy chồng nhau (AI tiếp quản)
+
+**Kết quả Kiểm thử của Lần 3b (commit be0253c):** run 50478142810: Test Worker và Test giao diện trên máy ảo **xanh** (gồm `UiFlowTest.typeTimeWithPhoneKeyboardThenSave` đã sửa); "Dựng, lint, unit test" **đỏ** 1/456: `CourseFlowTest.createCourseThenDaysThenBells` "Không thấy chữ: Ngày 2". Test bấm "Thêm ngày" hai lần liền; hai lần `ProgramOps.insertDay` cùng đọc số ngày cũ trước khi lần kia ghi xong, nên chỉ thêm được một ngày. Lỗi thật trong app (người dùng bấm nhanh hai lần cũng mất một ngày), không phải lỗi test; Lần 3 xanh vì lúc đó hai lần không chồng nhau.
+
+**Sửa:** `ProgramOps` thêm khóa `dayLock` (Mutex): `insertDay`, `deleteDay`, `setStart`, `renameDay` chạy lần lượt; lần sau chờ lần trước ghi xong rồi mới đọc lại chương trình. `CourseFlowTest` giữ nguyên (bấm nhanh hai lần là đúng điều cần kiểm).
+
+**Test mới:** `LoiNhoTest.addingDaysAtTheSameTimeAddsEveryDay` (5 lần thêm ngày chạy cùng lúc thêm đủ 5 ngày).
+
+**Không đổi:** giao diện, câu chữ, dữ liệu.
 
 ## Phương án Bước 4 (chưa viết mã)
 
