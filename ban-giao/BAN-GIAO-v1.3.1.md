@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 7; xanh thì đánh dấu Bước 7 rồi làm Bước 8.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b–4e (hết treo ở Lần 4e); Lần 4f sửa lỗi thật: tự sao lưu lỗi "chưa chọn thư mục" không được ghi; Lần 4f xanh, chạy lại 2 lần xanh (xong Bước 0, Bước 4). Lần 5 làm Bước 5; Lần 5b sửa test để lại dữ liệu, xanh (xong Bước 5). Lần 6 làm Bước 6, xanh; bản thử 1.3.1-thu1 đã dựng và kiểm (Lần 6b). Lần 7 làm Bước 7; Lần 7b sửa một test bấm nút theo thứ tự. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b) và lỗi do máy chủ thì chờ một lúc rồi mới chạy lại. **Việc tiếp theo:** xem Kiểm thử của Lần 7b; xanh thì đánh dấu Bước 7 rồi làm Bước 8.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -250,6 +250,12 @@ Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh r�
 - Mục 4: cài bản sao lưu từ cloud giữ danh sách việc cần mật khẩu của máy (`Backup.DEVICE_PREFS` thêm `locked`).
 - Test: `MatKhauPhienTest` (12 test, có `MatKhauRaNenTest`) thay `RememberPasswordTest` (đã xóa vì tính năng Nhớ mật khẩu 10 phút bị bỏ theo quyết định mục 1). Sửa `HelpTest` (bỏ nút ? của công tắc đã bỏ), `SuaGiaoDienTest` (không còn đếm công tắc xám của nó), `LockUiTest` (`Admin.lock()` thay bằng `Session.lock()`).
 - Lời hướng dẫn quản trị còn nói về Nhớ mật khẩu 10 phút: sửa ở Bước 9 (app và `ban-giao/huong-dan/` sửa cùng lúc).
+
+- Kết quả Lần 7 (run 50497261720): Worker xanh, máy ảo xanh; unit 482 test, đỏ 1: `HomeModeTest.adminOpensAdminGuide` bấm nút ? theo thứ tự (nút thứ 5), mà công tắc Nhớ mật khẩu 10 phút cùng nút ? của nó đã bỏ nên nút đó thành nút khác.
+
+## Lần 7b, 19/12/2026: HomeModeTest bấm đúng nút ? của khối Màn hình chính (chỉ test)
+
+- Nút ? của khối Màn hình chính giờ là nút thứ 4 (trước là thứ 5). Điều kiện kiểm giữ nguyên.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
