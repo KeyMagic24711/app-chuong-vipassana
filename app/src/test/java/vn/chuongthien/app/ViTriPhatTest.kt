@@ -245,18 +245,30 @@ class ViTriPhatTest {
         assertEquals(names.takeLast(Backup.AUTO_KEEP).toSet(), left.toSet())
     }
 
-    /** Mục 23: việc dọn hằng ngày chỉ hẹn một việc nền duy nhất; việc đó không sao lưu được thì không ghi ngày. */
-    @Test fun autoBackupRunsAsOneBackgroundJob() = runBlocking<Unit> {
+    /**
+     * Mục 23: việc dọn hằng ngày chỉ hẹn một việc nền duy nhất; việc đó không sao lưu được thì không ghi ngày.
+     * Lần 4b: hẹn việc chạy ở luồng phụ, luồng chính vẫn được cho chạy trong lúc chờ (Lần 4 chờ thẳng trên luồng chính,
+     * nghi WorkManager cần luồng chính để báo xong nên cả job unit treo tới hết giờ).
+     */
+    @Test fun autoBackupRunsAsOneBackgroundJob() {
         WorkManagerTestInitHelper.initializeTestWorkManager(ctx, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
         val p = Prefs(ctx)
         p.autoBackup = true
         p.lastBackupDay = -1
         p.backupTreeUri = ""
         assertTrue(AutoBackup.due(ctx))
-        assertTrue(AutoBackup.schedule(ctx))
-        assertTrue(AutoBackup.schedule(ctx))
-        assertEquals(1, WorkManager.getInstance(ctx).getWorkInfosForUniqueWork(AutoBackup.NAME).get().size)
-        assertEquals(ListenableWorker.Result.success(), TestListenableWorkerBuilder<AutoBackupWorker>(ctx).build().doWork())
+        val pool = java.util.concurrent.Executors.newSingleThreadExecutor()
+        try {
+            val f = pool.submit<Int> {
+                assertTrue(AutoBackup.schedule(ctx))
+                assertTrue(AutoBackup.schedule(ctx))
+                WorkManager.getInstance(ctx).getWorkInfosForUniqueWork(AutoBackup.NAME).get(10, java.util.concurrent.TimeUnit.SECONDS).size
+            }
+            val end = System.currentTimeMillis() + 15_000
+            while (!f.isDone && System.currentTimeMillis() < end) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); Thread.sleep(20) }
+            assertEquals(1, f.get(1, java.util.concurrent.TimeUnit.SECONDS))
+        } finally { pool.shutdownNow() }
+        assertEquals(ListenableWorker.Result.success(), runBlocking { TestListenableWorkerBuilder<AutoBackupWorker>(ctx).build().doWork() })
         // Chưa chọn thư mục: lỗi ghi lại, chưa tính là đã sao lưu hôm nay.
         assertEquals(-1L, p.lastBackupDay)
         assertTrue(p.lastBackupError.isNotEmpty())

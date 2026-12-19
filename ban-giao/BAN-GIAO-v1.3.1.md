@@ -26,7 +26,7 @@ Hiểu là: mỗi lần chỉ đẩy một lượt (đẩy tiếp cùng nhánh k
 
 Danh sách bản 1.3.1 (25 mục) đã chốt ngày 19/12/2026. Kế hoạch bản 1.4 (điều khiển từ xa, app Bell Remote) đã nói và ghi ở nhánh `ban-1.4` (`ban-giao/BAN-GIAO-v1.4.md`, `ban-giao/KE-HOACH-v1.4.md`); 1.4 làm sau khi 1.3.1 phát hành và phải chờ duyệt riêng.
 
-**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). **Việc tiếp theo:** xem Kiểm thử của Lần 4; xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, lần lượt), đánh dấu Bước 0 và Bước 4; rồi làm Bước 5.
+**Cần biết:** Kiểm thử trên mã v1.3 lúc đỏ lúc xanh (Lần 0b); nguyên nhân chung sửa ở Lần 1, các test còn đỏ sửa ở Lần 2, 3, 3b, 3c và Lần 4. Mockup M1–M6 và câu chữ (Bước 1) đã vẽ, AI tự duyệt theo ủy quyền: `ban-giao/mockup-v1.3.1/`. AI tiếp quản (19/12/2026) làm từ Lần 3c. Lần 4 làm Bước 4 (Room v8, vị trí phát "Đổi theo ngày", tự sao lưu giữ 30 bản, chạy bằng WorkManager). Lần 4 đỏ và treo, sửa test ở Lần 4b. Chủ dự án nhắc làm từng bước một (nguyên văn ở Lần 4b). **Việc tiếp theo:** xem Kiểm thử của Lần 4b; xanh thì chạy lại thêm 2 lần bằng tay (`gh workflow run kiem-thu.yml --ref ban-1.3.1`, lần lượt), đánh dấu Bước 0 và Bước 4; rồi làm Bước 5.
 
 
 **Nguyên văn yêu cầu (19/12/2026):**
@@ -171,6 +171,21 @@ Làm theo "Phương án Bước 4" dưới đây (đã viết mã), chỗ khác 
 **Test mới** (`ViTriPhatTest`): chuông kêu không đổi dữ liệu chuông và dấu sao lưu; sửa ở Hôm nay rồi qua ngày không lặp bài; lưu ngày Hôm nay vào lịch gốc không quay về bài 1; mỗi khóa đi từ bài 1 hoặc bài chọn tay; lưu ở màn sửa không lùi vị trí chuông vừa kêu; migration 7 → 8 giữ đủ dữ liệu và vị trí; nhập file sao lưu schema 7 giữ vị trí; giữ 30 bản sao lưu; sao lưu chạy bằng một việc nền.
 
 **Không đổi:** giao diện, câu chữ.
+
+**Kết quả:** Kiểm thử `5a1e7e4` (run 50479825018): Test Worker và Test giao diện trên máy ảo **xanh**; "Dựng, lint, unit test" **bị hủy** vì quá 45 phút: `CloudTest.pushUploadsOwnSoundThenBackupWithoutMusic` đỏ (còn chờ sao lưu schema 7, nay là 8 theo Bước 4), rồi sau 11:15 không còn dòng nào tới khi hết giờ (một test treo). Không tải được báo cáo test (máy của AI không vào được kho file của GitHub), nên chưa chắc test nào treo; nghi `ViTriPhatTest.autoBackupRunsAsOneBackgroundJob` (chờ WorkManager ngay trên luồng chính). Sửa ở Lần 4b.
+
+## Lần 4b, 19/12/2026: sửa 2 test của Lần 4 (chỉ test)
+
+**Nguyên văn lưu ý của chủ dự án (19/12/2026):**
+
+```
+Hãy luuw ý nên làm từng bước 1 không sẽ bị troonhf chép và ảnh hướng tốn token mà pahur swuar code nhiwuf
+```
+
+Hiểu là: làm từng bước một, mỗi lần đẩy một bước, xanh rồi mới sang bước sau. AI đã viết trước mã Bước 5, 6, 7 nhưng không đẩy; cất ngoài kho, đẩy lần lượt từng bước sau khi Bước 4 xanh.
+
+- `CloudTest.pushUploadsOwnSoundThenBackupWithoutMusic`: chờ schema 8.
+- `ViTriPhatTest.autoBackupRunsAsOneBackgroundJob`: hẹn việc ở luồng phụ, có giới hạn thời gian; luồng chính vẫn được chạy trong lúc chờ. Điều kiện kiểm giữ nguyên.
 
 ## Phương án Bước 4 (đã viết mã ở Lần 4)
 
