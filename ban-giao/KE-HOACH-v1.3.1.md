@@ -87,7 +87,7 @@ Cột "Rà soát" là số mục trong `ra-soat-v1.3-claude.md`.
 
 ## 4. Thứ tự làm
 
-Nguyên tắc: việc nhỏ, ít rủi ro trước; giữ an toàn dữ liệu sớm; đổi cấu trúc dữ liệu trước khi làm việc phụ thuộc vào nó; hai việc lớn (mật khẩu, hai khóa chung ngày) để sau khi nền đã ổn. Mỗi bước có mã là **một lần đẩy "Lần N"**, chạy Kiểm thử trên GitHub. **Xong khi:** Kiểm thử xanh cả 3 job. AI đánh dấu [x] ngay khi xong.
+Nguyên tắc: việc nhỏ, ít rủi ro trước; giữ an toàn dữ liệu sớm; đổi cấu trúc dữ liệu trước khi làm việc phụ thuộc vào nó; hai việc lớn (mật khẩu, hai khóa chung ngày) để sau khi nền đã ổn. Mỗi bước có mã là **một lần đẩy "Lần N"**, chạy Kiểm thử trên GitHub (số Lần lệch một so với số Bước vì Lần 1 dùng để sửa Kiểm thử chập chờn). **Xong khi:** Kiểm thử xanh cả 3 job. AI đánh dấu [x] ngay khi xong.
 
 Bước 2 không đổi giao diện nên làm được ngay sau lệnh tiến hành. Các bước có hộp thoại hay màn mới chờ mockup và câu chữ của Bước 1 được duyệt.
 
@@ -96,14 +96,14 @@ Bước 2 không đổi giao diện nên làm được ngay sau lệnh tiến h�
 - [x] Kế hoạch bản 1.4 đã ghi (nhánh `ban-1.4`, 19/12/2026).
 - [x] Lệnh: ủy quyền đến bản 1.3.1 chính thức (19/12/2026).
 - [ ] Bước 1: mockup và câu chữ (duyệt, chưa có mã).
-- [ ] Bước 2: lỗi nhỏ độc lập (Lần 1).
-- [ ] Bước 3: nhạc và nhập sao lưu (Lần 2).
-- [ ] Bước 4: Đổi theo ngày và tự sao lưu (Lần 3).
-- [ ] Bước 5: chuông kêu và Lịch sử (Lần 4).
-- [ ] Bước 6: sửa chuông và điều hướng (Lần 5) → bản thử `1.3.1-thu1` (khi được đồng ý).
-- [ ] Bước 7: mật khẩu theo phiên (Lần 6).
-- [ ] Bước 8: hai khóa chung một ngày (Lần 7).
-- [ ] Bước 9: lời hướng dẫn và rà soát cuối (Lần 8) → bản thử `1.3.1-thu2`.
+- [ ] Bước 2: lỗi nhỏ độc lập (Lần 2, gộp sửa 3 test của Lần 1; đã đẩy, chờ Kiểm thử).
+- [ ] Bước 3: nhạc và nhập sao lưu (Lần 3).
+- [ ] Bước 4: Đổi theo ngày và tự sao lưu (Lần 4).
+- [ ] Bước 5: chuông kêu và Lịch sử (Lần 5).
+- [ ] Bước 6: sửa chuông và điều hướng (Lần 6) → bản thử `1.3.1-thu1`.
+- [ ] Bước 7: mật khẩu theo phiên (Lần 7).
+- [ ] Bước 8: hai khóa chung một ngày (Lần 8).
+- [ ] Bước 9: lời hướng dẫn và rà soát cuối (Lần 9) → bản thử `1.3.1-thu2`.
 - [ ] Bước 10: phát hành 1.3.1.
 
 ### Bước 0: chuẩn bị (chưa có mã)
@@ -112,7 +112,7 @@ Bước 2 không đổi giao diện nên làm được ngay sau lệnh tiến h�
 - [x] Đóng hồ sơ 1.3: ghi Lần 12d xanh và bản 1.3 đã phát hành vào `BAN-GIAO-v1.3.md`.
 - [x] Kiểm thử của lần đẩy tài liệu chạy trên mã v1.3 nguyên trạng làm mốc: run 50469484475 (19/12/2026, chạy lúc 09:13 UTC) **không đạt**: Test Worker và Test giao diện trên máy ảo xanh; job "Dựng, lint, unit test" bị hủy vì quá 45 phút. 38 test giao diện chạy bằng Robolectric (từ `LockUiTest` trở đi theo thứ tự tên: `LockUiTest`, `LuongChinhTest`, `RaSoatThu5Test`, `SuaGiaoDienTest`, `TenHienThiTest`, `ThemChuongTest`, `UndoTest`, `UpdaterTest`) lỗi cùng một kiểu `AppNotIdleException: Compose did not get idle … in 60 SECONDS`, mỗi test chờ 60 giây. Cùng mã ở Lần 12d (18/12/2026, chạy lúc 03:56 UTC) xanh, cùng ảnh máy chạy (ubuntu-26.04, 20261214.36.1) và Java 17. Chưa rõ nguyên nhân: nghi phụ thuộc ngày giờ chạy hoặc một test trước đó để lại việc chạy mãi trong cùng JVM.
 - [x] Tìm nguyên nhân test treo: hiệu ứng màn hình chạy tiếp ở luồng phụ khi chạy test (thêm 2 kiểu lỗi chập chờn cùng gốc ở Lần 0b). Sửa ở Lần 1 (`MainEffect`, `launch(UiMain)`), chỉ ảnh hưởng khi chạy test.
-- [ ] Kiểm thử Lần 1 xanh, chạy lại thêm 2 lần bằng tay vẫn xanh.
+- [ ] Kiểm thử xanh, chạy lại thêm 2 lần bằng tay vẫn xanh. (Lần 1: hết treo, 3 test chờ kiểu cũ đỏ; sửa ở Lần 2.)
 
 ### Bước 1: mockup và câu chữ (duyệt trước khi viết mã)
 Mockup để ở `ban-giao/mockup-v1.3.1/`.
@@ -126,26 +126,26 @@ Mockup để ở `ban-giao/mockup-v1.3.1/`.
 - Lời hướng dẫn cần sửa (soạn tiếng Việt và tiếng Anh, duyệt xong mới đưa vào app ở Bước 9): Hướng dẫn quản trị phần Mật khẩu (mục 1, 3, 4); Hướng dẫn sử dụng phần tên chuông (mục 5), tự sao lưu (mục 13), Lịch khóa thiền (mục 6).
 - Xong khi: mockup, câu chữ và lời hướng dẫn được duyệt.
 
-### Bước 2: lỗi nhỏ độc lập (Lần 1, không đổi giao diện)
+### Bước 2: lỗi nhỏ độc lập (Lần 2, không đổi giao diện)
 - Mục 18: PendingIntent riêng cho nút "Bật lại chuông" (`Scheduler.kt`) và thông báo cảnh báo (`Checks.kt`); hẹn một lần cập nhật thông báo đúng lúc hết tạm tắt; "1 giờ" ở bảng Tạm tắt tính lúc bấm (`PauseSheet.kt`).
 - Mục 22: nhãn Chạy thử nhanh dùng tên ngày thật (`OtherScreens.kt`); đổi ngày khóa kiểm lại bản riêng (`Courses.changeDay`).
 - Mục 25: `ProgramOps.deleteDay` đọc lại chương trình từ cơ sở dữ liệu.
 - Test: hai PendingIntent khác nhau và giữ đúng nội dung; hết tạm tắt thì thông báo không còn dòng tạm tắt; nhãn ngày khóa có ngày trước Ngày 0; xóa hai ngày liên tiếp giữ đúng nhãn và ngày bắt đầu khóa.
 
-### Bước 3: nhạc và nhập sao lưu (Lần 2)
+### Bước 3: nhạc và nhập sao lưu (Lần 3)
 - Mục 14: thư mục Hoàn tác nằm trong `dps().filesDir`; kiểm kết quả chuyển file, không được thì chép rồi mới xóa.
 - Mục 15: `Backup.importFrom` chép nhạc vào chỗ tạm trước, ghi dữ liệu sau; chép lỗi thì không nhập.
 - Mục 16: cảnh báo khi thêm file đã có (hộp M6); dọn file trong thư mục nhạc không thuộc nhạc chuông nào (bỏ qua file `.part` và bài kho) trong việc dọn hằng ngày.
 - Mục 24: không đọc được thời lượng từ thông tin file thì thử `MediaPlayer`; chỉ báo lỗi khi không phát được.
 - Test: xóa nhạc rồi Hoàn tác thì file còn và chuông dùng lại bài đó; nhập sao lưu khi chép nhạc lỗi thì dữ liệu cũ còn nguyên; thêm file trùng thì có cảnh báo; file bỏ dở bị dọn, file đang dùng không bị đụng.
 
-### Bước 4: Đổi theo ngày và tự sao lưu (Lần 3, đổi cấu trúc dữ liệu)
+### Bước 4: Đổi theo ngày và tự sao lưu (Lần 4, đổi cấu trúc dữ liệu)
 - Mục 7: Room v7 → v8, thêm bảng lưu vị trí phát theo chuông gốc. Bản riêng của Hôm nay dùng chung vị trí với chuông gốc; mỗi khóa có vị trí riêng, bắt đầu từ bài 1. Migration chuyển vị trí đang có trong `parts` sang bảng mới. RingService không ghi lại chuông khi phát nữa.
 - Mục 13: tự sao lưu giữ 30 bản mới nhất (không tính 3 bản app giữ trước khi khôi phục hay cài từ cloud); vị trí phát không tính vào việc so dữ liệu có đổi hay không.
 - Mục 23: tự sao lưu chạy bằng WorkManager (một việc duy nhất), receiver chỉ hẹn việc.
 - Test: `MigrationTest` v7 → v8 giữ đủ dữ liệu và vị trí phát; sửa ở Hôm nay rồi qua ngày không lặp bài; khóa mới bắt đầu từ bài 1; phát chuông không tạo bản sao lưu mới; quá 30 bản thì bản cũ nhất bị xóa; file sao lưu cũ (schema 7) vẫn nhập được.
 
-### Bước 5: chuông kêu và Lịch sử (Lần 4)
+### Bước 5: chuông kêu và Lịch sử (Lần 5)
 - Mục 11: tới giờ chuông, kiểm chuông còn và đang bật trước khi cắt chuông đang kêu.
 - Mục 21: ghi âm lượng và Không làm phiền gốc trước khi đổi; lần chạy sau thấy còn dấu chưa trả thì trả lại. Lịch sử ghi nhãn riêng khi hệ thống ngắt (câu chữ ở Bước 1). Chỉ trả Không làm phiền khi người dùng chưa tự đổi trong lúc chuông kêu.
 - Mục 10: sửa lịch không đẩy mốc "đã kiểm tra" qua chuông vừa lỡ.
@@ -153,24 +153,24 @@ Mockup để ở `ban-giao/mockup-v1.3.1/`.
 - Mục 20: đang có chuông kêu (không phải nghe thử) mà bấm cài bản cập nhật thì hỏi lại (hộp M5).
 - Test: cho từng mục, gồm chuông bị tắt sau khi hẹn, dịch vụ bị hủy giữa chừng, chuông lỡ lúc đang sửa lịch, chồng giờ qua 0:00, hộp khi cài lúc chuông kêu.
 
-### Bước 6: sửa chuông và điều hướng (Lần 5) → bản thử 1.3.1-thu1
+### Bước 6: sửa chuông và điều hướng (Lần 6) → bản thử 1.3.1-thu1
 - Mục 5: tên trống thì ghi "Chuông" / "Bell" theo ngôn ngữ; việc dọn hằng ngày đổi tên dạng "Chuông HH:MM" / "Bell HH:MM" thành "Chuông" / "Bell" thay cho đổi theo giờ. Lưu ý: tên gõ tay đúng dạng "Chuông HH:MM" cũng được coi là tên tự động.
 - Mục 8: lúc bấm Lưu mà đã qua ngày mở màn sửa (mở từ Hôm nay) thì hỏi (hộp M4).
 - Mục 19: lệnh mở từ thông báo đi qua bước hỏi Ở lại / Không lưu / Lưu như nút Home (`MainActivity.kt`).
 - Test: tên trống, đổi tên cũ, đổi giờ không đổi tên; lưu sau 0:00; bấm thông báo khi đang sửa dở chuông và lịch khóa.
 - Dựng bản thử `1.3.1-thu1` khi được đồng ý, cài lên máy thật.
 
-### Bước 7: mật khẩu theo phiên (Lần 6)
+### Bước 7: mật khẩu theo phiên (Lần 7)
 - Mục 1: thêm phiên mở khóa (chương trình hoặc Hôm nay của một ngày) trong `data/Lock.kt`; bỏ phần đếm 10 phút ở `data/Admin.kt`; `ui/Guard.kt` hỏi theo bảng ở mục 3, dòng chữ theo từng trường hợp; `ui/MainActivity.kt` khóa lại khi rời chương trình, rời Hôm nay, qua ngày, app ra nền (`ON_STOP`); `ui/AdminScreen.kt` bỏ công tắc và lời giải thích; `data/Prefs.kt` bỏ `rememberPw` (bản sao lưu cũ có mục này thì bỏ qua).
 - Mục 3: danh sách mặc định cho máy cài mới thêm `PAUSE` và `SOUND`; máy đã có danh sách giữ nguyên.
 - Mục 4: `Cloud.install` giữ danh sách việc cần mật khẩu của máy.
 - Test: thay `RememberPasswordTest` (tính năng bị bỏ) bằng test mới; sửa `LockUiTest`, `HelpTest`, `SuaGiaoDienTest`. Test mới: sửa 5 chuông trong một chương trình chỉ hỏi 1 lần; sang chương trình khác hỏi lại; app ra nền hỏi lại; xóa chương trình vẫn hỏi trong phiên; Hôm nay sửa 4 chuông hỏi 1 lần, rời Hôm nay hỏi lại; menu từ danh sách hỏi mỗi lần; máy mới có `PAUSE`, `SOUND`; cài từ cloud giữ danh sách.
 
-### Bước 8: hai khóa chung một ngày (Lần 7)
+### Bước 8: hai khóa chung một ngày (Lần 8)
 - Mục 6: `Plan.of` chia ngày chung thành hai phần theo quy tắc ở mục 3; `Courses.overlap` cho chung một ngày ở chỗ nối khi chuông không trùng; màn Lịch khóa thiền báo theo M2; Hôm nay hiện theo M1; kiểm lại khi sửa chương trình (`ProgramOps.insertDay`, `deleteDay`, `setStart`) và khi lưu chuông ở ngày chung. Rà các chỗ dùng `Courses.running()` (tiêu đề Hôm nay, thông báo, thẻ khóa đang chạy) để ngày chung hiện đúng khóa theo giờ.
 - Test: ngày chung đúng hai phần; chuông trùng thì không cho xếp; chung 2 ngày không cho; thêm ngày làm trùng thì không cho; dời giờ chuông làm trùng thì không cho; Dừng khóa trước ở ngày chung; Chế độ mặc định sau khóa sau vẫn đúng. Các test cũ về trùng lịch (ví dụ `CourseStartTest.changeDayCannotOverlapNextCourse`) chạy lại theo quy tắc mới; test nào đổi kết quả vì quy tắc mới thì ghi rõ trong "Lần N".
 
-### Bước 9: lời hướng dẫn và rà soát cuối (Lần 8) → bản thử 1.3.1-thu2
+### Bước 9: lời hướng dẫn và rà soát cuối (Lần 9) → bản thử 1.3.1-thu2
 - Đưa lời hướng dẫn đã duyệt (VI, EN) vào app và chép sang `ban-giao/huong-dan/` bản v1.3.1. Nút ? trỏ đúng mục (`everyHelpLinkPointsToTheRightSection`).
 - Rà lại toàn bộ thay đổi, sửa ghi chép.
 - Dựng bản thử `1.3.1-thu2` khi được đồng ý, dùng thử trên máy thật.

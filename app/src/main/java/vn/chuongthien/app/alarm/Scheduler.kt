@@ -44,6 +44,8 @@ object Scheduler {
     const val EXTRA_DAY = "day"
     const val EXTRA_TITLE = "title"
     const val TEST_BELL_ID = -1L
+    /** Mã PendingIntent của nút "Bật lại chuông" trên thông báo (riêng, không trùng [Checks.REQ_WARN]). */
+    const val REQ_RESUME = 103
     val TEST_NAME get() = tr("Thử chuông sau 2 phút", "Test a bell in 2 minutes")
 
     /** Việc nền (hẹn lại chuông…): lỗi bất ngờ chỉ ghi log, không làm sập app; lần hẹn sau (mở app, khởi động máy, đổi giờ, chuông kêu) sẽ thử lại. */
@@ -256,6 +258,7 @@ object Scheduler {
         }
         postStatus(ctx, next)
         Maint.schedule(ctx)
+        Maint.schedulePauseEnd(ctx)
     }
 
     fun canNotify(ctx: Context): Boolean =
@@ -310,7 +313,7 @@ object Scheduler {
         // Đang tạm tắt: nút "Bật lại chuông" mở màn Hôm nay để hỏi lại (mockup M8b; mật khẩu hỏi trong app như nút Bật lại).
         if (Prefs(ctx).pauseUntil > System.currentTimeMillis()) {
             val resume = PendingIntent.getActivity(
-                ctx, 103,
+                ctx, REQ_RESUME,
                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                     .putExtra(Maint.EXTRA_SCREEN, Maint.SCREEN_RESUME),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,

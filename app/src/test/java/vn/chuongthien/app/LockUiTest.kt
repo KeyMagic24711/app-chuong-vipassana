@@ -58,7 +58,7 @@ class LockUiTest {
         Prefs(ctx).askPassword = true
         Admin.lock()
         val created = createProgram()
-        rule.waitUntil(5_000) { created() }
+        rule.waitMain(5_000) { created() }
         rule.onAllNodesWithText("mật khẩu quản trị", substring = true).assertCountEquals(0)
     }
 
@@ -100,7 +100,7 @@ class LockUiTest {
         Prefs(ctx).askPassword = false
         try {
             val created = createProgram()
-            rule.waitUntil(5_000) { created() }
+            rule.waitMain(5_000) { created() }
             rule.onAllNodesWithText("mật khẩu quản trị", substring = true).assertCountEquals(0)
             rule.onAllNodesWithText("XAC NHAN", substring = true).assertCountEquals(0)
         } finally {

@@ -512,6 +512,10 @@ private fun BatteryCard(resume: Int) {
     }
 }
 
+/** Nhãn một ngày ở Chạy thử nhanh: khóa thiền dùng tên ngày thật (Ngày -1, Ngày 0 hay tên tự đặt), không theo vị trí (mục 22). */
+internal fun quickDayLabel(p: vn.chuongthien.app.data.Program, d: Int): String =
+    if (p.isCourse) "${p.dayName(d)} · ${p.name}" else p.name
+
 /** Chạy thử nhanh một ngày: phát lần lượt mọi chuông, mỗi chuông 5 giây. */
 @Composable
 private fun QuickTestCard() {
@@ -530,8 +534,7 @@ private fun QuickTestCard() {
         db.programs().all().forEach { p ->
             for (d in 0 until p.dayCount) {
                 val n = db.bells().day(p.id, d).count { it.enabled }
-                val label = if (p.isCourse) tr("Ngày $d · ${p.name}", "Day $d · ${p.name}") else p.name
-                out += Opt(label, p.id, d.toLong(), n)
+                out += Opt(quickDayLabel(p, d), p.id, d.toLong(), n)
             }
         }
         opts = out

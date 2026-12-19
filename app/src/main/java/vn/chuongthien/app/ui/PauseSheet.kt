@@ -45,9 +45,10 @@ fun PauseSheet(onDismiss: () -> Unit) {
         tomorrowFirst = Scheduler.computeNext(ctx, endOfDay - 1, includePaused = true)?.at ?: 0L
     }
 
-    data class Opt(val label: String, val until: Long, val fixedSub: String? = null)
+    /** [forMs] > 0: tạm tắt một khoảng tính từ lúc bấm Tạm tắt, không phải lúc mở bảng (mục 18); [until] chỉ để hiện chuông bị bỏ. */
+    data class Opt(val label: String, val until: Long, val fixedSub: String? = null, val forMs: Long = 0)
     val opts = buildList {
-        add(Opt(tr("1 giờ", "1 hour"), now + 3600_000L))
+        add(Opt(tr("1 giờ", "1 hour"), now + 3600_000L, forMs = 3600_000L))
         if (third > now + 3600_000L) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(third), third))
         add(Opt(tr("Đến hết ngày", "Until the end of the day"), endOfDay,
             if (tomorrowFirst > 0) tr("Bật lại lúc ${Scheduler.hhmm(tomorrowFirst)} ngày mai", "Back on at ${Scheduler.hhmm(tomorrowFirst)} tomorrow") else null))
@@ -67,10 +68,11 @@ fun PauseSheet(onDismiss: () -> Unit) {
     }
     val chosen = opts.getOrNull(sel.coerceAtMost(opts.lastIndex))
 
-    fun apply(until: Long) = gate.require(Act.PAUSE, tr("Tạm tắt chuông cần mật khẩu.", "Pausing bells needs the password.")) {
+    fun apply(o: Opt) = gate.require(Act.PAUSE, tr("Tạm tắt chuông cần mật khẩu.", "Pausing bells needs the password.")) {
         val p = Prefs(ctx)
-        p.pauseFrom = System.currentTimeMillis()
-        p.pauseUntil = until
+        val at = System.currentTimeMillis()
+        p.pauseFrom = at
+        p.pauseUntil = if (o.forMs > 0) at + o.forMs else o.until
         scope.launch(UiMain) {
             Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
             onDismiss()
@@ -92,7 +94,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) { Text(tr("Hủy", "Cancel"), color = pal.accent) }
                 Spacer(Modifier.width(8.dp))
-                PrimaryButton(tr("Tạm tắt", "Pause"), { chosen?.let { if (running) confirm = true else apply(it.until) } }, enabled = chosen != null, fill = false)
+                PrimaryButton(tr("Tạm tắt", "Pause"), { chosen?.let { if (running) confirm = true else apply(it) } }, enabled = chosen != null, fill = false)
             }
         }
     }
@@ -112,7 +114,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
             note = tr("Hết giờ thì chuông tự bật lại.", "Bells come back on by themselves."),
             confirm = tr("Tạm tắt", "Pause"),
             onBack = { confirm = false },
-        ) { confirm = false; apply(o.until) }
+        ) { confirm = false; apply(o) }
     }
 }
 
