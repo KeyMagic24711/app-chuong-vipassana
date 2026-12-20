@@ -32,7 +32,26 @@ File HTML lấy phông chữ từ Google Fonts (cần mạng). Ảnh PNG xem đ�
 | Chuông đang kêu | Nút Dừng tròn 132 giữa màn, gợn sóng | Cả màn là bầu trời, giờ cỡ 84, nút Dừng rộng hết màn cao 76 |
 | Icon | Chuông nét trên nền rêu / nền than | Chuông trắng đặc trên trời bình minh / khung bo tròn trên nền đen |
 
-Cả hai: chữ tương phản tối thiểu 4,5 : 1 (đã tính, ghi trong file), nút tối thiểu 48dp, trạng thái máy ở Bell Remote luôn có chữ và biểu tượng, thanh 4 mục ở đáy (Hôm nay, Lịch khóa, Chương trình, Cài đặt) thay cho ngăn kéo ☰. Quản trị vẫn chỉ mở bằng chạm 10 lần dòng Phiên bản. Chức năng, dữ liệu, câu chữ trên nút giữ nguyên.
+Cả hai: chữ tương phản tối thiểu 4,5 : 1 (đã tính, ghi trong file), nút tối thiểu 48dp, trạng thái máy ở Bell Remote luôn có chữ và biểu tượng, thanh 4 mục ở đáy (Hôm nay, Lịch khóa, Chương trình, Cài đặt) thay cho ngăn kéo ☰. Quản trị vẫn chỉ mở bằng chạm 10 lần dòng Phiên bản. Chức năng, dữ liệu, câu chữ trên nút phải giữ nguyên (xem luật bên dưới: 6 chỗ mockup vẽ vượt mã).
+
+## LUẬT: chỉ thiết kế lại giao diện, KHÔNG thêm tính năng
+
+Chủ dự án dặn (nguyên văn): "Lưu ý là bảo nó đọc code rồi thiết kế giao diện mới cho app chứ không phải lại bịa thêm tính năg mà code chưa có".
+
+Nghĩa là: đọc mã trước, giao diện mới chỉ trình bày lại đúng những gì app đang có (màn, nút, dữ liệu, câu chữ). Được đổi màu, phông, bố cục, vị trí nút; không được thêm chức năng, dữ liệu hay hành vi mới.
+
+AI vẽ 2 bộ này đã đối chiếu với mã (20/12/2026) và thấy **6 chỗ vẽ vượt quá mã hiện có**. Khi làm tiếp phải bỏ hoặc sửa các chỗ này cho khớp mã, trừ khi chủ dự án duyệt riêng từng mục như một tính năng mới:
+
+| # | Chỗ trong mockup | Mã hiện có |
+|---|---|---|
+| 1 | "Tiếng 2 / 3" trên màn chuông đang kêu (cả 2 bộ) | `RingActivity` không biết đang ở tiếng thứ mấy; chỉ có tên chuông, "Đang phát qua …", âm lượng, nút DỪNG |
+| 2 | Các vạch nhảy theo tiếng chuông (Bình Minh, màn C) | Không có hình nhảy theo âm thanh |
+| 3 | Giao diện "Tự đổi theo giờ (tối từ 18:00 đến 6:00)" (Rêu và Đá, màn E) | Chỉ có 3 lựa chọn: Theo máy, Sáng, Tối. Nút "Tự động" ở Bình Minh màn E phải ghi là "Theo máy" |
+| 4 | Bell Remote tự xếp máy đang kêu hoặc có vấn đề lên đầu (cả 2 bộ, màn F) | Danh sách giữ thứ tự máy chủ trả về, không sắp xếp |
+| 5 | Ô "Đã kêu hôm nay 2 / 12" ở Hôm nay (Bình Minh, màn A) và "2 / 2 đã kêu" theo buổi (Rêu và Đá) | Hôm nay không đếm số chuông đã kêu (Lịch sử có ghi từng lần kêu, nhưng màn Hôm nay không dùng) |
+| 6 | Dải ngày cuộn ngang trên Lịch khóa, bấm một ngày để xem chuông ngày đó (Bình Minh, màn D) | Lịch khóa là danh sách khóa; xem chuông theo ngày đi qua màn khóa/chương trình |
+
+Không vượt mã (chỉ trình bày lại): đếm ngược "còn … phút" (đã có ở Hôm nay), Tạm tắt (đang nằm trong menu ⋮ của Hôm nay, được đưa ra ô bấm nhanh), âm lượng, trạng thái máy ở Bell Remote (đang kêu, tạm tắt đến, pin, liên lạc lần cuối, cần cập nhật), 4 nút Dừng chuông, Tạm tắt, Âm lượng, Thử chuông của Bell Remote, nhóm chuông theo buổi, vòng tròn đồng hồ ngày (vẽ từ giờ các chuông có sẵn), thanh 4 mục thay ngăn kéo.
 
 ## Đang chờ chủ dự án quyết
 
