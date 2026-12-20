@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--f:"Plus Jakarta Sans",Roboto,sans-serif}
+.dk{--bg:#0B0B0D;--s1:#17171B;--s2:#222228;--ln:#2C2C33;--ink:#F4F4F6;--ink2:#B9B9C2;--ink3:#8E8E99;--pri:#7EE0C3;--onpri:#06261D;--pri-c:#123B31;--onpri-c:#A6F0DA;--bad:#FF8A80;--bad-c:#3A1614;--navbg:rgba(30,30,36,.92)}
+.lt{--bg:#F4F4F6;--s1:#FFFFFF;--s2:#EAEAEE;--ln:#E1E1E6;--ink:#111114;--ink2:#55555F;--ink3:#6B6B76;--pri:#0B7A62;--onpri:#FFFFFF;--pri-c:#D3F2E8;--onpri-c:#053D30;--bad:#C62828;--bad-c:#FCE4E2;--navbg:rgba(255,255,255,.94)}
+.sky-night{background:linear-gradient(160deg,#0E1433 0%,#22285A 60%,#3A3F7A 100%)}
+.sky-dawn{background:linear-gradient(150deg,#2B2F6B 0%,#5A3E7A 45%,#B5607E 75%,#F29C7A 100%)}
+.sky-day{background:linear-gradient(160deg,#1F5E9A 0%,#3C8CCB 55%,#7BC2E8 100%)}
+.sky-dusk{background:linear-gradient(160deg,#2A1F4A 0%,#6B3A6B 50%,#D9735A 100%)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:#DADBE0;color:#111114;padding:36px 40px 48px;width:1600px}
+h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.lead{font-size:14px;color:#55555F;max-width:1150px;line-height:1.6;margin-bottom:22px}
+h2{font-size:21px;font-weight:800;letter-spacing:-.01em;margin:34px 0 14px}
+.row{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:13px;font-weight:700;color:#0B7A62;margin-bottom:10px;max-width:330px;min-height:36px}
+.note{font-size:12.5px;color:#55555F;line-height:1.55;max-width:330px;margin-top:12px}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1500px}
+.rule{background:#fff;border-radius:22px;padding:16px 18px;font-size:13px;line-height:1.55;color:#55555F}
+.rule b{display:block;font-size:15px;color:#111114;margin-bottom:4px;font-weight:800}
+.rule i{font-style:normal;color:#0B7A62;font-weight:700}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.s{width:18px;height:18px}
+
+.ph{width:330px;height:700px;border-radius:38px;overflow:hidden;position:relative;box-shadow:0 18px 40px rgba(17,17,20,.25),0 0 0 8px #111114;font-size:14px;background:var(--bg);color:var(--ink)}
+.sb{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:700;color:var(--ink2)}
+.hd{display:flex;align-items:center;padding:8px 14px 8px 20px;gap:4px}
+.hd b{flex:1;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.ib{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.ib.t{background:var(--s2)}
+
+/* Bento */
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.tile{border-radius:26px;background:var(--s1);padding:14px 16px;position:relative;overflow:hidden}
+.hero{grid-column:span 2;color:#fff;min-height:188px;padding:18px 20px}
+.hero .sun{position:absolute;right:-26px;bottom:-56px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#FFD7A8 0%,rgba(255,200,150,.55) 40%,rgba(255,180,140,0) 70%)}
+.hero .k{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.16);font-size:12px;font-weight:700}
+.hero .t{font-size:60px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:12px;font-variant-numeric:tabular-nums}
+.hero .n{font-size:18px;font-weight:700;margin-top:4px}
+.hero .m{font-size:12.5px;opacity:.9;margin-top:4px}
+.hero .cd{position:absolute;right:18px;top:18px;text-align:right;font-size:12px;font-weight:600}
+.hero .cd b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.mini small{display:block;font-size:12px;font-weight:600;color:var(--ink2)}
+.mini b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.mini span{font-size:12px;color:var(--ink2)}
+.pring{position:absolute;right:12px;top:12px}
+.qa{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.qa .c{width:40px;height:40px;border-radius:14px;background:var(--pri-c);color:var(--onpri-c);display:flex;align-items:center;justify-content:center}
+
+.lh{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px 8px;font-size:15px;font-weight:800}
+.lh span{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.pill{display:flex;align-items:center;gap:12px;margin:0 14px 8px;min-height:60px;border-radius:20px;background:var(--s1);padding:0 14px 0 16px}
+.pill .tm{font-size:18px;font-weight:800;letter-spacing:-.02em;width:58px;font-variant-numeric:tabular-nums}
+.pill .nm{flex:1}.pill .nm b{display:block;font-weight:700;font-size:14.5px}.pill .nm span{font-size:12px;color:var(--ink2)}
+.pill.off .tm,.pill.off .nm b{color:var(--ink3)}
+.sw{width:52px;height:32px;border-radius:16px;background:var(--pri);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:24px;width:24px;height:24px;border-radius:50%;background:var(--onpri)}
+.sw.off{background:var(--s2);box-shadow:inset 0 0 0 2px var(--ink3)} .sw.off::after{left:8px;top:8px;width:16px;height:16px;background:var(--ink3)}
+
+.nav{position:absolute;left:14px;right:14px;bottom:14px;height:64px;border-radius:32px;background:var(--navbg);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-around;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.25);border:1px solid var(--ln)}
+.nav div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--ink2);width:70px}
+.nav .on{color:var(--ink)}
+.nav .on .ic{background:var(--pri-c);color:var(--onpri-c)}
+.nav .ic{width:56px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+
+/* Đang kêu */
+.ringscr{height:100%;color:#fff;display:flex;flex-direction:column;padding:0 26px;position:relative;overflow:hidden}
+.ringscr .sun{position:absolute;left:50%;bottom:-140px;transform:translateX(-50%);width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#FFE1B8 0%,rgba(255,205,160,.7) 30%,rgba(255,180,140,0) 65%)}
+.bars{display:flex;gap:6px;align-items:flex-end;height:40px;margin-top:22px}
+.bars i{width:8px;border-radius:4px;background:#fff;opacity:.9}
+.bigstop{position:absolute;left:26px;right:26px;bottom:40px;height:76px;border-radius:38px;background:#fff;color:#2B2F6B;display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:.02em;z-index:2}
+
+/* Lịch khóa */
+.strip{display:flex;gap:8px;padding:2px 14px 10px;overflow:hidden}
+.strip div{width:46px;flex:none;height:70px;border-radius:23px;background:var(--s1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink2)}
+.strip div b{font-size:18px;font-weight:800;color:var(--ink)}
+.strip div.on{background:var(--ink);color:var(--bg)} .strip div.on b{color:var(--bg)}
+.strip div.dot{position:relative}.strip div.dot::after{content:"";position:absolute;bottom:8px;width:5px;height:5px;border-radius:50%;background:var(--pri)}
+.ccard{margin:0 14px 10px;border-radius:26px;background:var(--s1);padding:16px 18px}
+.ccard .h{display:flex;justify-content:space-between;align-items:center}
+.ccard .h b{font-size:17px;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:14px;font-size:12px;font-weight:700}
+.chip.ok{background:var(--pri-c);color:var(--onpri-c)} .chip.mu{background:var(--s2);color:var(--ink2)} .chip.bad{background:var(--bad-c);color:var(--bad)}
+.ccard .d{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.bar{height:10px;border-radius:5px;background:var(--s2);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:36%;border-radius:5px;background:var(--pri)}
+.bar+.lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-top:6px;font-weight:600}
+
+/* Cài đặt */
+.grp{margin:0 14px 12px;border-radius:26px;background:var(--s1);padding:6px 0}
+.li{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 18px}
+.li .tx{flex:1}.li .tx b{display:block;font-weight:700;font-size:14.5px}.li .tx span{font-size:12px;color:var(--ink2)}
+.seg{display:flex;margin:6px 18px 12px;background:var(--s2);border-radius:22px;padding:4px}
+.seg div{flex:1;height:40px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--ink2)}
+.seg .on{background:var(--s1);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sl{margin:4px 18px 14px;display:flex;align-items:center;gap:12px;font-weight:700}
+.sl .tr{flex:1;height:16px;border-radius:8px;background:var(--s2);position:relative}
+.sl .tr i{position:absolute;left:0;top:0;bottom:0;width:35%;border-radius:8px;background:var(--pri)}
+.sl .tr em{position:absolute;left:35%;top:-6px;width:6px;height:28px;border-radius:3px;background:var(--pri);transform:translateX(4px)}
+.gt{font-size:13px;font-weight:800;padding:10px 32px 8px}
+.ver{text-align:center;color:var(--ink3);font-size:12px;padding:8px 0}
+
+/* Remote */
+.dev{border-radius:26px;background:var(--s1);padding:14px 16px;min-height:120px;display:flex;flex-direction:column}
+.dev.wide{grid-column:span 2;flex-direction:row;align-items:center;gap:14px;min-height:96px}
+.dev b{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.dev .big{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:auto}
+.dev small{font-size:12px;color:var(--ink2)}
+.live{width:10px;height:10px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 5px rgba(126,224,195,.2)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px 0}
+.ctl div{height:84px;border-radius:24px;background:var(--s1);display:flex;flex-direction:column;justify-content:space-between;padding:14px 16px;font-weight:700;font-size:13.5px}
+.ctl div svg{color:var(--ink)}
+.ctl .stp{background:var(--bad-c);color:var(--bad)} .ctl .stp svg{color:var(--bad)}
+
+/* icon */
+.icset{display:flex;gap:26px;align-items:flex-end}
+.icw{text-align:center;font-size:12px;color:#55555F}
+.icw .o{border-radius:50%;overflow:hidden;margin:0 auto 8px;box-shadow:0 6px 16px rgba(17,17,20,.25)}
+.wall{width:340px;height:220px;border-radius:26px;background:linear-gradient(160deg,#9AA3B5,#4B5266 60%,#22252F);padding:26px 22px;display:flex;gap:24px;flex-wrap:wrap;align-content:flex-start}
+.wall .ap{width:60px;text-align:center;color:#fff;font-size:11px}
+.wall .ap .c{width:60px;height:60px;border-radius:50%;overflow:hidden;margin-bottom:6px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.wall .ap .g{background:#B3B8C4}
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1500px}
+.pcol{background:#fff;border-radius:22px;padding:16px 18px}
+.pcol h3{font-size:16px;font-weight:800;margin-bottom:10px}
+.sws{display:flex;gap:10px;flex-wrap:wrap}
+.swc{width:120px;font-size:11.5px;color:#55555F;line-height:1.4}
+.swc i{display:block;height:50px;border-radius:14px;margin-bottom:6px;border:1px solid rgba(0,0,0,.08)}
+.swc b{color:#111114;font-weight:700;display:block}
+.tile.sky-night,.ringscr.sky-night{background:linear-gradient(160deg,#0E1433 0%,#22285A 60%,#3A3F7A 100%)}
+.tile.sky-dawn,.ringscr.sky-dawn{background:linear-gradient(150deg,#2B2F6B 0%,#5A3E7A 45%,#B5607E 75%,#F29C7A 100%)}
+.tile.sky-day,.ringscr.sky-day{background:linear-gradient(160deg,#1F5E9A 0%,#3C8CCB 55%,#7BC2E8 100%)}
+.tile.sky-dusk{background:linear-gradient(160deg,#2A1F4A 0%,#6B3A6B 50%,#D9735A 100%)}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <linearGradient id="g-dawn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B2F6B"/><stop offset=".5" stop-color="#5A3E7A"/><stop offset=".8" stop-color="#B5607E"/><stop offset="1" stop-color="#F29C7A"/></linearGradient>
+ <radialGradient id="g-sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD29E"/><stop offset=".55" stop-color="#FFB98A" stop-opacity=".9"/><stop offset="1" stop-color="#FFB48C" stop-opacity="0"/></radialGradient>
+</defs>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+ <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+ <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+ <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+ <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+ <symbol id="i-speaker" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+ <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></symbol>
+
+ <!-- Icon app chuông: chuông trắng đặc trên bầu trời bình minh, mặt trời mọc phía sau -->
+ <symbol id="ic-bell" viewBox="0 0 108 108">
+  <rect width="108" height="108" fill="url(#g-dawn)"/>
+  <circle cx="54" cy="104" r="30" fill="url(#g-sun)"/>
+  <path d="M54 27c-10.5 0-17.5 8-17.5 18.5V56c0 4-1.8 6.6-4.8 8.8h44.6c-3-2.2-4.8-4.8-4.8-8.8V45.5C71.5 35 64.5 27 54 27z" fill="#fff"/>
+  <rect x="51.5" y="21.5" width="5" height="7" rx="2.5" fill="#fff"/>
+  <path d="M48.8 69a5.2 5.2 0 0 0 10.4 0z" fill="#fff"/>
+ </symbol>
+ <!-- Icon Bell Remote: nền đen, chuông bình minh nhỏ trong khung bo tròn, 2 vạch sóng -->
+ <symbol id="ic-remote" viewBox="0 0 108 108">
+  <rect width="108" height="108" fill="#0B0B0D"/>
+  <rect x="30" y="30" width="48" height="48" rx="16" fill="url(#g-dawn)"/>
+  <path d="M54 39c-6.6 0-11 5-11 11.6V57c0 2.5-1.1 4.1-3 5.5h28c-1.9-1.4-3-3-3-5.5v-6.4C65 44 60.6 39 54 39z" fill="#fff"/>
+  <path d="M50.8 65.5a3.2 3.2 0 0 0 6.4 0z" fill="#fff"/>
+  <g fill="none" stroke="#7EE0C3" stroke-width="4" stroke-linecap="round"><path d="M80 22a14 14 0 0 1 8 8"/><path d="M82 13a24 24 0 0 1 15 15" opacity=".55"/></g>
+ </symbol>
+</svg>
+
+<h1>Bộ thiết kế thứ hai: "Bình Minh"</h1>
+<p class="lead">Ngày 20/12/2026. Bản đề xuất, chưa sửa code. Điều kiện tiên quyết: <b>hiện đại</b>. Làm lại từ đầu, không lấy gì từ app cũ, icon cũ hay bộ "Rêu và Đá". Theo skill, kiểu hiện đại hợp nhất cho app Android là <b>Material 3 Expressive</b> (kiểu giao diện mới nhất của Android) kết hợp <b>bố cục ô ghép</b> (bento: các ô vuông, chữ nhật bo tròn lớn xếp như hộp cơm). Chức năng và dữ liệu giữ nguyên.</p>
+
+<h2>1. Tám luật của bộ "Bình Minh"</h2>
+<div class="rules">
+ <div class="rule"><b>1. Bầu trời là màu nhấn duy nhất</b>Ngày ở trung tâm thiền bắt đầu trước bình minh. Ô "chuông kế tiếp" và màn chuông kêu mang <i>màu trời đúng giờ đó</i>: đêm, bình minh, ban ngày, hoàng hôn. Nhìn màu là biết buổi nào.</div>
+ <div class="rule"><b>2. Nền trung tính tuyệt đối</b>Ngoài bầu trời, mọi thứ chỉ có đen, trắng và xám. Tối dùng đen sâu (màn OLED tắt hẳn điểm ảnh, đỡ chói, đỡ pin). Sáng dùng xám rất nhạt kiểu Apple.</div>
+ <div class="rule"><b>3. Một màu thao tác: xanh bạc hà</b>Công tắc, nút chính, trạng thái "đang chạy" dùng <i>bạc hà</i>. Đỏ chỉ cho lỗi và Dừng.</div>
+ <div class="rule"><b>4. Ô ghép bo tròn lớn</b>Màn chính là các ô bo góc 26: ô lớn cho việc quan trọng nhất, ô nhỏ cho thông tin phụ và thao tác nhanh. Không đường kẻ phân cách.</div>
+ <div class="rule"><b>5. Chữ to, đậm, một phông</b>Một phông duy nhất <i>Plus Jakarta Sans</i> (hiện đại, có tiếng Việt). Giờ chuông cỡ 60, đậm 800, khoảng chữ khít như đồng hồ trên điện thoại đời mới.</div>
+ <div class="rule"><b>6. Thanh chuyển màn nổi</b>Thanh 4 mục dạng viên thuốc nổi phía dưới, mục đang chọn có nền viên nhỏ (kiểu Android 14 trở lên).</div>
+ <div class="rule"><b>7. Ít chạm hơn</b>Đổi giao diện, cỡ chữ ngay trong Cài đặt (nút chọn, thanh kéo), không mở màn con. Tạm tắt, âm lượng có ô bấm nhanh ở Hôm nay.</div>
+ <div class="rule"><b>8. Vẫn dễ dùng</b>Chữ tương phản 4,8 đến 17,9 : 1 (chuẩn 4,5); chữ trắng trên bầu trời luôn đặt ở phần trời tối. Nút tối thiểu 48, nút Dừng cao 76. Chuyển động tắt khi máy bật "giảm chuyển động".</div>
+</div>
+
+<h2>2. Bảng màu</h2>
+<div class="pal">
+ <div class="pcol"><h3>Tối (mặc định)</h3><div class="sws">
+  <div class="swc"><i style="background:#0B0B0D"></i><b>Nền đen</b>#0B0B0D</div>
+  <div class="swc"><i style="background:#17171B"></i><b>Ô</b>#17171B</div>
+  <div class="swc"><i style="background:#F4F4F6"></i><b>Chữ</b>17,9 : 1</div>
+  <div class="swc"><i style="background:#8E8E99"></i><b>Chữ phụ</b>#8E8E99 · 5,5 : 1</div>
+  <div class="swc"><i style="background:#7EE0C3"></i><b>Bạc hà</b>#7EE0C3 · 12,5 : 1</div>
+  <div class="swc"><i style="background:#FF8A80"></i><b>Đỏ</b>#FF8A80 · 7,8 : 1</div>
+ </div></div>
+ <div class="pcol"><h3>Sáng</h3><div class="sws">
+  <div class="swc"><i style="background:#F4F4F6"></i><b>Nền xám nhạt</b>#F4F4F6</div>
+  <div class="swc"><i style="background:#FFFFFF"></i><b>Ô</b>#FFFFFF</div>
+  <div class="swc"><i style="background:#111114"></i><b>Chữ</b>17,2 : 1</div>
+  <div class="swc"><i style="background:#6B6B76"></i><b>Chữ phụ</b>#6B6B76 · 4,8 : 1</div>
+  <div class="swc"><i style="background:#0B7A62"></i><b>Bạc hà đậm</b>#0B7A62 · 5,3 : 1</div>
+  <div class="swc"><i style="background:#C62828"></i><b>Đỏ</b>#C62828 · 5,6 : 1</div>
+ </div></div>
+ <div class="pcol"><h3>Bầu trời theo giờ chuông</h3><div class="sws">
+  <div class="swc"><i class="sky-night"></i><b>Đêm</b>21:00 đến 4:00</div>
+  <div class="swc"><i class="sky-dawn"></i><b>Bình minh</b>4:00 đến 7:00</div>
+  <div class="swc"><i class="sky-day"></i><b>Ban ngày</b>7:00 đến 17:00</div>
+  <div class="swc"><i class="sky-dusk"></i><b>Hoàng hôn</b>17:00 đến 21:00</div>
+ </div></div>
+</div>
+
+<h2>3. Icon</h2>
+<div class="row">
+ <div><div class="cap">Chuông trắng đặc, mặt trời mọc phía sau</div>
+  <div class="icset">
+   <div class="icw"><div class="o" style="width:150px;height:150px"><svg width="150" height="150"><use href="#ic-bell"/></svg></div>Vipassana Bell</div>
+   <div class="icw"><div class="o" style="width:150px;height:150px"><svg width="150" height="150"><use href="#ic-remote"/></svg></div>Bell Remote</div>
+   <div class="icw"><div class="o" style="width:48px;height:48px"><svg width="48" height="48"><use href="#ic-bell"/></svg></div>48</div>
+   <div class="icw"><div class="o" style="width:48px;height:48px"><svg width="48" height="48"><use href="#ic-remote"/></svg></div>48</div>
+  </div></div>
+ <div><div class="cap">Trên màn hình chính</div>
+  <div class="wall">
+   <div class="ap"><div class="c"><svg width="60" height="60"><use href="#ic-bell"/></svg></div>Vipassana Bell</div>
+   <div class="ap"><div class="c"><svg width="60" height="60"><use href="#ic-remote"/></svg></div>Bell Remote</div>
+   <div class="ap"><div class="c g"></div>Đồng hồ</div><div class="ap"><div class="c g"></div>Ảnh</div><div class="ap"><div class="c g"></div>Danh bạ</div><div class="ap"><div class="c g"></div>Cài đặt</div>
+  </div></div>
+ <p class="note" style="margin-top:46px">Chuông là hình đặc, không nét mảnh, nên cỡ 48 vẫn rõ như icon của các app hệ thống. Bell Remote: cùng chuông bình minh thu nhỏ trong khung bo tròn trên nền đen, thêm 2 vạch sóng bạc hà.</p>
+</div>
+
+<h2>4. App chuông</h2>
+<div class="row">
+ <!-- A. Hôm nay tối -->
+ <div><div class="cap">A. Hôm nay (tối): ô ghép, ô lớn mang màu trời</div>
+ <div class="ph dk">
+  <div class="sb"><span>05:12</span><span>92%</span></div>
+  <div class="hd"><b>Hôm nay</b><div class="ib t"><svg class="i"><use href="#i-plus"/></svg></div><div class="ib"><svg class="i"><use href="#i-more"/></svg></div></div>
+  <div class="bento">
+   <div class="tile hero sky-dawn"><div class="sun"></div>
+    <span class="k"><svg class="i s"><use href="#i-sun"/></svg>Kế tiếp · bình minh</span>
+    <div class="t">05:30</div><div class="n">Thiền nhóm</div><div class="m">Loa điện thoại · 3 tiếng</div>
+    <div class="cd">còn<b>18 phút</b></div></div>
+   <div class="tile mini"><small>Khóa 10 ngày</small><b>Ngày 3</b><span>trên 10 ngày</span>
+    <svg class="pring" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--s2)" stroke-width="6"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--pri)" stroke-width="6" stroke-linecap="round" stroke-dasharray="34 113" transform="rotate(-90 22 22)"/></svg></div>
+   <div class="tile mini"><small>Đã kêu hôm nay</small><b>2 / 12</b><span>chuông</span></div>
+   <div class="tile qa"><div class="c"><svg class="i"><use href="#i-bell-off"/></svg></div>Tạm tắt</div>
+   <div class="tile qa"><div class="c"><svg class="i"><use href="#i-vol"/></svg></div>Âm lượng 80%</div>
+  </div>
+  <div class="lh">Tiếp theo<span>Xem cả ngày</span></div>
+  <div class="pill"><div class="tm">06:30</div><div class="nm"><b>Ăn sáng</b><span>1 tiếng</span></div><div class="sw"></div></div>
+  <div class="nav"><div class="on"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>Hôm nay</div><div><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span>Lịch khóa</div><div><span class="ic"><svg class="i"><use href="#i-grid"/></svg></span>Chương trình</div><div><span class="ic"><svg class="i"><use href="#i-set"/></svg></span>Cài đặt</div></div>
+ </div>
+ <p class="note">Ô lớn đổi màu theo giờ của chuông kế tiếp (đây là bình minh). Hai ô nhỏ cho tiến độ khóa và số chuông đã kêu; hai ô bấm nhanh Tạm tắt, Âm lượng.</p></div>
+
+ <!-- B. Hôm nay sáng, ban ngày, cuộn xuống -->
+ <div><div class="cap">B. Hôm nay (sáng), ban ngày, cuộn xuống</div>
+ <div class="ph lt">
+  <div class="sb"><span>10:40</span><span>92%</span></div>
+  <div class="hd"><b>Hôm nay</b><div class="ib t"><svg class="i"><use href="#i-plus"/></svg></div><div class="ib"><svg class="i"><use href="#i-more"/></svg></div></div>
+  <div class="bento">
+   <div class="tile hero sky-day" style="min-height:150px"><span class="k"><svg class="i s"><use href="#i-sun"/></svg>Kế tiếp · ban ngày</span>
+    <div class="t" style="font-size:48px">11:00</div><div class="n">Ăn trưa</div><div class="cd">còn<b>20 phút</b></div></div>
+  </div>
+  <div class="lh">Cả ngày<span>5 / 12 đã kêu</span></div>
+  <div class="pill off"><div class="tm">09:15</div><div class="nm"><b>Thiền tại chỗ</b><span>Đã kêu</span></div><svg class="i s" style="color:var(--ink3)"><use href="#i-check"/></svg></div>
+  <div class="pill" style="box-shadow:inset 0 0 0 2px var(--pri)"><div class="tm">11:00</div><div class="nm"><b>Ăn trưa</b><span>Kế tiếp · 1 tiếng</span></div><div class="sw"></div></div>
+  <div class="pill"><div class="tm">13:00</div><div class="nm"><b>Nghỉ trưa</b><span>1 tiếng</span></div><div class="sw"></div></div>
+  <div class="pill off"><div class="tm">13:30</div><div class="nm"><b>Phỏng vấn</b><span>Đang tắt</span></div><div class="sw off"></div></div>
+  <div class="pill"><div class="tm">14:30</div><div class="nm"><b>Thiền nhóm</b><span>3 tiếng</span></div><div class="sw"></div></div>
+  <div class="nav"><div class="on"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>Hôm nay</div><div><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span>Lịch khóa</div><div><span class="ic"><svg class="i"><use href="#i-grid"/></svg></span>Chương trình</div><div><span class="ic"><svg class="i"><use href="#i-set"/></svg></span>Cài đặt</div></div>
+ </div>
+ <p class="note">Mỗi chuông là một viên bo tròn riêng. Chuông kế tiếp có viền bạc hà; đã kêu và đang tắt thì chữ xám.</p></div>
+
+ <!-- C. Đang kêu -->
+ <div><div class="cap">C. Chuông đang kêu: cả màn là bầu trời, nút Dừng rộng</div>
+ <div class="ph dk"><div class="ringscr sky-dawn"><div class="sun"></div>
+  <div class="sb" style="padding:0;color:#fff"><span>05:30</span><span>92%</span></div>
+  <div style="margin-top:60px;font-size:13px;font-weight:700;opacity:.9">Đang kêu · tiếng 2 / 3</div>
+  <div style="font-size:84px;font-weight:800;letter-spacing:-.05em;line-height:1;margin-top:8px">05:30</div>
+  <div style="font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:6px">Thiền nhóm</div>
+  <div style="font-size:13px;opacity:.9;margin-top:6px;display:flex;gap:6px;align-items:center"><svg class="i s"><use href="#i-speaker"/></svg>Loa điện thoại · 80%</div>
+  <div class="bars"><i style="height:14px"></i><i style="height:28px"></i><i style="height:40px"></i><i style="height:24px"></i><i style="height:34px"></i><i style="height:16px"></i><i style="height:26px"></i></div>
+  <div class="bigstop"><svg class="i"><use href="#i-stop"/></svg>Dừng chuông</div>
+ </div></div>
+ <p class="note">Giờ cỡ 84 đọc được từ xa. Các vạch nhảy theo tiếng chuông. Nút Dừng rộng hết màn, cao 76, đặt ở chỗ ngón cái chạm tới.</p></div>
+
+ <!-- D. Lịch khóa -->
+ <div><div class="cap">D. Lịch khóa (sáng): dải ngày cuộn ngang, thẻ khóa có thanh tiến độ</div>
+ <div class="ph lt">
+  <div class="sb"><span>10:40</span><span>92%</span></div>
+  <div class="hd"><b>Lịch khóa</b><div class="ib t"><svg class="i"><use href="#i-plus"/></svg></div></div>
+  <div class="strip">
+   <div>T5<b>18</b></div><div>T6<b>19</b></div><div class="on">T7<b>20</b></div><div class="dot">CN<b>21</b></div><div class="dot">T2<b>22</b></div><div class="dot">T3<b>23</b></div>
+  </div>
+  <div class="ccard"><div class="h"><b>Khóa 10 ngày</b><span class="chip ok"><svg class="i s" style="width:14px;height:14px"><use href="#i-check"/></svg>Đang chạy</span></div>
+   <div class="d">18/12 đến 28/12 · Chương trình 10 ngày</div>
+   <div class="bar"><i></i></div><div class="lbl"><span>Ngày 3</span><span>còn 8 ngày</span></div></div>
+  <div class="ccard"><div class="h"><b>Khóa 3 ngày</b><span class="chip mu">Còn 13 ngày</span></div>
+   <div class="d">02/01 đến 05/01 · Chương trình 3 ngày</div></div>
+  <div class="ccard" style="background:transparent;box-shadow:inset 0 0 0 2px var(--ln)"><div class="h"><b style="font-size:15px">Khi không có khóa</b></div>
+   <div class="d">Chạy chương trình "Ngày thường"</div></div>
+  <div class="nav"><div><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>Hôm nay</div><div class="on"><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span>Lịch khóa</div><div><span class="ic"><svg class="i"><use href="#i-grid"/></svg></span>Chương trình</div><div><span class="ic"><svg class="i"><use href="#i-set"/></svg></span>Cài đặt</div></div>
+ </div>
+ <p class="note">Dải ngày trên cùng: chấm bạc hà là ngày có khóa. Bấm một ngày để xem chuông ngày đó.</p></div>
+</div>
+
+<div class="row" style="margin-top:30px">
+ <!-- E. Cài đặt -->
+ <div><div class="cap">E. Cài đặt (tối): chọn ngay tại chỗ, không mở màn con</div>
+ <div class="ph dk">
+  <div class="sb"><span>10:40</span><span>92%</span></div>
+  <div class="hd"><b>Cài đặt</b></div>
+  <div class="gt">Giao diện</div>
+  <div class="grp" style="padding:8px 0 2px"><div class="seg"><div>Sáng</div><div class="on">Tối</div><div>Tự động</div></div></div>
+  <div class="gt">Cỡ chữ</div>
+  <div class="grp" style="padding:12px 0 2px"><div class="sl"><span style="font-size:13px">A</span><div class="tr"><i></i><em></em></div><span style="font-size:20px">A</span></div></div>
+  <div class="gt">Âm thanh</div>
+  <div class="grp">
+   <div class="li"><div class="tx"><b>Nhạc chuông</b><span>Chuông đồng</span></div><svg class="i s" style="color:var(--ink3)"><use href="#i-chev"/></svg></div>
+   <div class="li"><div class="tx"><b>Phát qua</b><span>Loa điện thoại</span></div><svg class="i s" style="color:var(--ink3)"><use href="#i-chev"/></svg></div>
+  </div>
+  <div class="grp">
+   <div class="li"><div class="tx"><b>Cập nhật · Hướng dẫn · Ngôn ngữ</b><span>Đang dùng bản mới nhất</span></div><svg class="i s" style="color:var(--ink3)"><use href="#i-chev"/></svg></div>
+  </div>
+  <div class="ver">Phiên bản 1.4.1</div>
+  <div class="nav"><div><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>Hôm nay</div><div><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span>Lịch khóa</div><div><span class="ic"><svg class="i"><use href="#i-grid"/></svg></span>Chương trình</div><div class="on"><span class="ic"><svg class="i"><use href="#i-set"/></svg></span>Cài đặt</div></div>
+ </div>
+ <p class="note">Giao diện và cỡ chữ đổi bằng một chạm hoặc một lần kéo, thấy kết quả ngay. Dòng Phiên bản vẫn là lối vào Quản trị (chạm 10 lần).</p></div>
+
+ <!-- F. Remote danh sách -->
+ <div><div class="cap">F. Bell Remote (tối): ô ghép theo phòng, máy đang kêu nổi lên đầu</div>
+ <div class="ph dk">
+  <div class="sb"><span>05:30</span><span>92%</span></div>
+  <div class="hd"><b>Bell Remote</b><div class="ib t"><svg class="i"><use href="#i-plus"/></svg></div><div class="ib"><svg class="i"><use href="#i-set"/></svg></div></div>
+  <div class="bento">
+   <div class="tile hero sky-dawn" style="min-height:130px"><div class="sun"></div>
+    <span class="k"><span class="live" style="background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.25)"></span>Đang kêu</span>
+    <div class="n" style="font-size:20px;margin-top:12px">Thiền đường Nam</div><div class="m">05:30 Thiền nhóm · tiếng 2 / 3</div></div>
+   <div class="dev"><b>Thiền đường Nữ</b><span class="chip mu" style="margin-top:6px;align-self:flex-start"><svg class="i s" style="width:14px;height:14px"><use href="#i-pause"/></svg>Tạm tắt</span><div class="big">16:00</div><small>bật lại · pin 23%</small></div>
+   <div class="dev"><b>Phòng ăn</b><span class="chip bad" style="margin-top:6px;align-self:flex-start"><svg class="i s" style="width:14px;height:14px"><use href="#i-alert"/></svg>Mất liên lạc</span><div class="big">12/12</div><small>lần cuối · cần cập nhật</small></div>
+   <div class="dev wide"><span class="live"></span><div style="flex:1"><b>Phòng thiền riêng</b><br><small>Đang chạy · kế tiếp 06:30 Ăn sáng</small></div><svg class="i s" style="color:var(--ink3)"><use href="#i-chev"/></svg></div>
+  </div>
+ </div>
+ <p class="note">Máy đang kêu chiếm ô lớn màu trời; máy có vấn đề có nhãn đỏ. Mọi trạng thái đều có chữ, không chỉ dựa vào màu.</p></div>
+
+ <!-- G. Remote một máy -->
+ <div><div class="cap">G. Bell Remote, một máy (sáng): 4 ô điều khiển, Dừng màu đỏ</div>
+ <div class="ph lt">
+  <div class="sb"><span>10:40</span><span>92%</span></div>
+  <div class="hd" style="padding-left:6px"><div class="ib"><svg class="i"><use href="#i-back"/></svg></div><b style="font-size:22px">Thiền đường Nam</b><div class="ib"><svg class="i"><use href="#i-more"/></svg></div></div>
+  <div style="padding:0 20px 6px;font-size:12.5px;color:var(--ink2);display:flex;gap:8px;align-items:center"><span class="live" style="background:var(--pri);box-shadow:0 0 0 4px var(--pri-c)"></span>Đang điều khiển từ xa · liên lạc 1 phút trước</div>
+  <div class="bento" style="margin-top:6px">
+   <div class="tile hero sky-day" style="min-height:120px"><span class="k">Kế tiếp</span>
+    <div class="t" style="font-size:44px">11:00</div><div class="n" style="font-size:16px">Ăn trưa</div><div class="cd">còn<b>20 phút</b></div></div>
+  </div>
+  <div class="ctl">
+   <div class="stp"><svg class="i"><use href="#i-stop"/></svg>Dừng chuông</div>
+   <div><svg class="i"><use href="#i-bell-off"/></svg>Tạm tắt</div>
+   <div><svg class="i"><use href="#i-vol"/></svg>Âm lượng 80%</div>
+   <div><svg class="i"><use href="#i-play"/></svg>Thử chuông</div>
+  </div>
+  <div class="lh">Còn lại hôm nay<span>7 chuông</span></div>
+  <div class="pill"><div class="tm">13:00</div><div class="nm"><b>Nghỉ trưa</b></div><div class="sw"></div></div>
+  <div class="nav"><div class="on"><span class="ic"><svg class="i"><use href="#i-home"/></svg></span>Hôm nay</div><div><span class="ic"><svg class="i"><use href="#i-cal"/></svg></span>Lịch khóa</div><div><span class="ic"><svg class="i"><use href="#i-grid"/></svg></span>Chương trình</div><div><span class="ic"><svg class="i"><use href="#i-set"/></svg></span>Cài đặt</div></div>
+ </div>
+ <p class="note">Cùng kiểu ô ghép với app chuông, thêm dòng "Đang điều khiển từ xa" và 4 ô điều khiển to.</p></div>
+
+ <div style="max-width:330px">
+  <div class="cap">So với bộ "Rêu và Đá"</div>
+  <p class="note" style="margin-top:0">• <b style="color:#111114">Rêu và Đá:</b> tĩnh, ấm, mộc; chữ có chân; danh sách theo buổi.<br>• <b style="color:#111114">Bình Minh:</b> hiện đại, đúng kiểu Android mới; ô ghép bo tròn; chữ to đậm; màu trời đổi theo giờ.<br><br><b style="color:#111114">Không đổi:</b> chức năng, dữ liệu, mật khẩu, Quản trị; không cần chuyển dữ liệu cũ.</p>
+ </div>
+</div>
+</body></html>

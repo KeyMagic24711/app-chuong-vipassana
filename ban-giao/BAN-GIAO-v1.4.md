@@ -2,13 +2,15 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 20/12/2026, Lần 14, THÊM SKILL GIAO DIỆN ui-ux-pro-max)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 20/12/2026, Lần 15, 2 BỘ GIAO DIỆN MỚI CHỜ CHỌN)
 
 **Lần 13 (chưa phát hành):** chủ dự án báo (nguyên văn): "Remote khi bân vào phiên bản thì hiện nổi Nhuế nút bấm rễ bị lộ cửa vào nhé. Hãy xem và điều chỉnh lại. Thêm nueax thì nên để phiên bản căn giwuax". Đã sửa trên `ban-1.4`, Kiểm thử xanh (run 50554638381); chờ chủ dự án bảo có ra bản 1.4.2 không. Chưa có lệnh phát hành thì KHÔNG dựng.
 
 **Lần 14:** thêm skill `ui-ux-pro-max` (tra cứu thiết kế giao diện, có phần Jetpack Compose) vào `.claude/skills/` theo yêu cầu chủ dự án (nguyên văn): "đưa vào cả 2 nhé". Không đổi mã app.
 
-**Đang chờ chủ dự án quyết (chưa làm gì):** icon phương án 1 hay 2; máy ảo test hiện trong Bell Remote; các đề xuất cải thiện (chi tiết ở Lần 14). Chủ dự án dặn (nguyên văn): "Chưa code vội đợt nói hết đã".
+**Lần 15 (chỉ tài liệu):** 2 bộ giao diện mới cho cả 2 app, chưa duyệt, chưa code: "Rêu và Đá" và "Bình Minh" ở `ban-giao/mockup-giao-dien-moi/` (đọc README.md trong đó trước).
+
+**Đang chờ chủ dự án quyết (chưa làm gì):** chọn bộ giao diện nào (hoặc gộp), có đổi icon theo bộ đó không (thay cho câu hỏi icon phương án 1 hay 2 ở Lần 14); máy ảo test hiện trong Bell Remote; các đề xuất cải thiện (chi tiết ở Lần 14). Chủ dự án dặn (nguyên văn): "Chưa code vội đợt nói hết đã".
 
 
 **ĐÃ PHÁT HÀNH BẢN 1.4.1 (19/12/2026): icon mới cho 2 app.** Release `v1.4.1` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.4.1
@@ -358,4 +360,12 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
   - Icon: phương án 1 (mẫu 3 nền xanh than cho cả 2 app) hay phương án 2 (chuông của mẫu 2 trên nền tối, Bell Remote theo mẫu 3). Ảnh xem trước nằm ở máy phiên cũ, chưa đưa lên kho.
   - Máy ảo test hiện trong danh sách Bell Remote: do test máy ảo của CI chạy bản debug app chuông, công tắc điều khiển từ xa mặc định bật nên đăng ký lên Worker thật. Phương án: (1) bản debug/test không gọi máy chủ thật (đề xuất); (2a) chủ dự án tự xóa bằng ⋮ → "Xóa máy khỏi danh sách"; (2b) AI xóa một lần các máy tên máy ảo trên D1 (đề xuất); (3) máy chủ tự bỏ máy không thấy 30 ngày. 1 và 3 cần bản 1.4.2.
   - Lần 13 chưa phát hành; gộp vào 1.4.2 khi chủ dự án bảo.
-- Kiểm thử Lần 14: ghi ở lần sau (thư mục `.claude/` không nằm trong danh sách bỏ qua nên Kiểm thử chạy).
+- Kiểm thử Lần 14: run 50638723732 xanh cả 3 job.
+
+## Lần 15, 20/12/2026: 2 bộ giao diện mới (chỉ tài liệu)
+
+- Chủ dự án yêu cầu dùng skill `ui-ux-pro-max` vẽ lại giao diện. Lượt đầu AI giữ bộ màu cũ (xanh than, vàng đồng); chủ dự án không chọn, yêu cầu (nguyên văn): "không tham khảo màu của app cũ hay là icon cũ. Hãy tự suy luật 1 bộ hoàn toàn mưới luôn maug sắc vaung cnhuw giao dinej mới haonf toàn không liên quan gì đến phần cũ / chỉ dựa vào dề cài app này là app chung dùng cho trung tâm thiền", rồi (nguyên văn): "thêm 1 bộ khác với điều kheienj tien qiuyrrt slaf apahir hiện đại".
+- Thêm `ban-giao/mockup-giao-dien-moi/`: `ru-va-da.html` + `.png` (bộ "Rêu và Đá"), `binh-minh.html` + `.png` (bộ "Bình Minh"), `README.md` (yêu cầu nguyên văn, so sánh 2 bộ, việc chờ quyết, việc phải làm khi đã duyệt).
+- Bảng màu skill gợi ý sẵn cho app thiền (tím lavender) không hợp bối cảnh trung tâm thiền nên không dùng; chỉ dùng các quy tắc của skill (tương phản, cỡ nút, trạng thái có chữ). Tỉ số tương phản trong file đã tính.
+- Chưa sửa mã app. Lần đẩy chỉ có tài liệu trong `ban-giao/` nên Kiểm thử không chạy.
+
