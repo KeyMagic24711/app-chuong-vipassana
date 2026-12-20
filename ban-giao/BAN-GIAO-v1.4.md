@@ -2,13 +2,13 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 20/12/2026, Lần 15, 2 BỘ GIAO DIỆN MỚI CHỜ CHỌN)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 20/12/2026, Lần 16, LUẬT KHÔNG THÊM TÍNH NĂNG KHI LÀM GIAO DIỆN)
 
 **Lần 13 (chưa phát hành):** chủ dự án báo (nguyên văn): "Remote khi bân vào phiên bản thì hiện nổi Nhuế nút bấm rễ bị lộ cửa vào nhé. Hãy xem và điều chỉnh lại. Thêm nueax thì nên để phiên bản căn giwuax". Đã sửa trên `ban-1.4`, Kiểm thử xanh (run 50554638381); chờ chủ dự án bảo có ra bản 1.4.2 không. Chưa có lệnh phát hành thì KHÔNG dựng.
 
 **Lần 14:** thêm skill `ui-ux-pro-max` (tra cứu thiết kế giao diện, có phần Jetpack Compose) vào `.claude/skills/` theo yêu cầu chủ dự án (nguyên văn): "đưa vào cả 2 nhé". Không đổi mã app.
 
-**Lần 15 (chỉ tài liệu):** 2 bộ giao diện mới cho cả 2 app, chưa duyệt, chưa code: "Rêu và Đá" và "Bình Minh" ở `ban-giao/mockup-giao-dien-moi/` (đọc README.md trong đó trước).
+**Lần 15 (chỉ tài liệu):** 2 bộ giao diện mới cho cả 2 app, chưa duyệt, chưa code: "Rêu và Đá" và "Bình Minh" ở `ban-giao/mockup-giao-dien-moi/` (đọc README.md trong đó trước). **Lần 16:** chỉ thiết kế lại giao diện theo đúng mã đang có, không thêm tính năng; README liệt kê 6 chỗ mockup vẽ vượt mã phải bỏ.
 
 **Đang chờ chủ dự án quyết (chưa làm gì):** chọn bộ giao diện nào (hoặc gộp), có đổi icon theo bộ đó không (thay cho câu hỏi icon phương án 1 hay 2 ở Lần 14); máy ảo test hiện trong Bell Remote; các đề xuất cải thiện (chi tiết ở Lần 14). Chủ dự án dặn (nguyên văn): "Chưa code vội đợt nói hết đã".
 
@@ -368,4 +368,10 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Thêm `ban-giao/mockup-giao-dien-moi/`: `ru-va-da.html` + `.png` (bộ "Rêu và Đá"), `binh-minh.html` + `.png` (bộ "Bình Minh"), `README.md` (yêu cầu nguyên văn, so sánh 2 bộ, việc chờ quyết, việc phải làm khi đã duyệt).
 - Bảng màu skill gợi ý sẵn cho app thiền (tím lavender) không hợp bối cảnh trung tâm thiền nên không dùng; chỉ dùng các quy tắc của skill (tương phản, cỡ nút, trạng thái có chữ). Tỉ số tương phản trong file đã tính.
 - Chưa sửa mã app. Lần đẩy chỉ có tài liệu trong `ban-giao/` nên Kiểm thử không chạy.
+
+## Lần 16, 20/12/2026: luật không thêm tính năng khi làm giao diện (chỉ tài liệu)
+
+- Chủ dự án dặn (nguyên văn): "Lưu ý là bảo nó đọc code rồi thiết kế giao diện mới cho app chứ không phải lại bịa thêm tính năg mà code chưa có".
+- AI đối chiếu 2 bộ mockup với mã, thấy 6 chỗ vẽ vượt mã (tiếng thứ mấy khi đang kêu, vạch nhảy theo âm thanh, tự đổi tối theo giờ, Bell Remote tự sắp xếp máy, đếm số chuông đã kêu ở Hôm nay, dải ngày trên Lịch khóa). Ghi vào mục "LUẬT" của `ban-giao/mockup-giao-dien-moi/README.md`; thêm luật vào `LENH-TIEP-TUC.md`.
+- Mockup HTML/PNG chưa sửa; khi chủ dự án chọn bộ nào thì sửa bộ đó cho khớp mã trước khi trình duyệt lại.
 
