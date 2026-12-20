@@ -34,6 +34,10 @@ File HTML lấy phông chữ từ Google Fonts (cần mạng). Ảnh PNG xem đ�
 
 Cả hai: chữ tương phản tối thiểu 4,5 : 1 (đã tính, ghi trong file), nút tối thiểu 48dp, trạng thái máy ở Bell Remote luôn có chữ và biểu tượng, thanh 4 mục ở đáy (Hôm nay, Lịch khóa, Chương trình, Cài đặt) thay cho ngăn kéo ☰. Quản trị vẫn chỉ mở bằng chạm 10 lần dòng Phiên bản. Chức năng, dữ liệu, câu chữ trên nút phải giữ nguyên (xem luật bên dưới: 6 chỗ mockup vẽ vượt mã).
 
+## Thứ tự: app chuông trước, Bell Remote chưa làm
+
+Chủ dự án dặn (nguyên văn): "Làm app chương trước còn ảpemot thì chưa làm gì ảc nhé". Chỉ làm giao diện mới cho app chuông (Vipassana Bell). Bell Remote giữ nguyên, không vẽ thêm, không sửa mã, cho tới khi chủ dự án bảo làm. Các màn F, G (Bell Remote) trong 2 bộ mockup chỉ để tham khảo.
+
 ## LUẬT: chỉ thiết kế lại giao diện, KHÔNG thêm tính năng
 
 Chủ dự án dặn (nguyên văn): "Lưu ý là bảo nó đọc code rồi thiết kế giao diện mới cho app chứ không phải lại bịa thêm tính năg mà code chưa có".
