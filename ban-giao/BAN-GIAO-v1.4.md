@@ -2,9 +2,13 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 19/12/2026, Lần 13, SỬA DÒNG PHIÊN BẢN CỦA BELL REMOTE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 20/12/2026, Lần 14, THÊM SKILL GIAO DIỆN ui-ux-pro-max)
 
-**Lần 13 (chưa phát hành):** chủ dự án báo (nguyên văn): "Remote khi bân vào phiên bản thì hiện nổi Nhuế nút bấm rễ bị lộ cửa vào nhé. Hãy xem và điều chỉnh lại. Thêm nueax thì nên để phiên bản căn giwuax". Đã sửa trên `ban-1.4`, chờ Kiểm thử và chờ chủ dự án bảo có ra bản 1.4.2 không. Chưa có lệnh phát hành thì KHÔNG dựng.
+**Lần 13 (chưa phát hành):** chủ dự án báo (nguyên văn): "Remote khi bân vào phiên bản thì hiện nổi Nhuế nút bấm rễ bị lộ cửa vào nhé. Hãy xem và điều chỉnh lại. Thêm nueax thì nên để phiên bản căn giwuax". Đã sửa trên `ban-1.4`, Kiểm thử xanh (run 50554638381); chờ chủ dự án bảo có ra bản 1.4.2 không. Chưa có lệnh phát hành thì KHÔNG dựng.
+
+**Lần 14:** thêm skill `ui-ux-pro-max` (tra cứu thiết kế giao diện, có phần Jetpack Compose) vào `.claude/skills/` theo yêu cầu chủ dự án (nguyên văn): "đưa vào cả 2 nhé". Không đổi mã app.
+
+**Đang chờ chủ dự án quyết (chưa làm gì):** icon phương án 1 hay 2; máy ảo test hiện trong Bell Remote; các đề xuất cải thiện (chi tiết ở Lần 14). Chủ dự án dặn (nguyên văn): "Chưa code vội đợt nói hết đã".
 
 
 **ĐÃ PHÁT HÀNH BẢN 1.4.1 (19/12/2026): icon mới cho 2 app.** Release `v1.4.1` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.4.1
@@ -343,4 +347,15 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 
 - `RemoteActivity.VersionLine`: chạm không hiện hiệu ứng nút (`indication = null`), chữ căn giữa, như dòng Phiên bản của app chuông. Phải chạm 10 lần liền nhau, mỗi lần cách dưới 1,5 giây (lớp `SecretTaps`), ngừng lâu thì đếm lại.
 - Test mới `RemoteUiTest.versionTapsMustBeQuick`; `tenTapsOnVersionOpenMasterScreen` giữ nguyên.
-- Kiểm thử Lần 13: ghi ở lần sau.
+- Kiểm thử Lần 13: run 50554638381 xanh cả 3 job.
+
+## Lần 14, 20/12/2026: thêm skill ui-ux-pro-max (không đổi mã app)
+
+- Chủ dự án yêu cầu cài skill từ https://github.com/nextlevelbuilder/ui-ux-pro-max-skill (bản v2.15.0, commit c0bde09, giấy phép MIT). AI đã đọc qua trước khi cài: chỉ có dữ liệu CSV/JSON và script Python tra cứu chạy tại máy, không gọi mạng, không cài thêm gì; lời hướng dẫn không có gì đáng ngại.
+- Chép vào `.claude/skills/ui-ux-pro-max/` (SKILL.md, data/, references/, scripts/, LICENSE), bỏ thư mục test của script. Mọi phiên Claude Code mở kho này đều có skill. Cách dùng: `python3 -I .claude/skills/ui-ux-pro-max/scripts/search.py "<từ khóa>" --design-system` hoặc `--stack jetpack-compose`.
+- Chủ dự án cũng cài trên máy tính của mình bằng 2 lệnh `/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill` và `/plugin install ui-ux-pro-max@ui-ux-pro-max-skill` (chủ dự án tự gõ).
+- Việc đang chờ chủ dự án quyết, ghi lại để AI khác tiếp quản:
+  - Icon: phương án 1 (mẫu 3 nền xanh than cho cả 2 app) hay phương án 2 (chuông của mẫu 2 trên nền tối, Bell Remote theo mẫu 3). Ảnh xem trước nằm ở máy phiên cũ, chưa đưa lên kho.
+  - Máy ảo test hiện trong danh sách Bell Remote: do test máy ảo của CI chạy bản debug app chuông, công tắc điều khiển từ xa mặc định bật nên đăng ký lên Worker thật. Phương án: (1) bản debug/test không gọi máy chủ thật (đề xuất); (2a) chủ dự án tự xóa bằng ⋮ → "Xóa máy khỏi danh sách"; (2b) AI xóa một lần các máy tên máy ảo trên D1 (đề xuất); (3) máy chủ tự bỏ máy không thấy 30 ngày. 1 và 3 cần bản 1.4.2.
+  - Lần 13 chưa phát hành; gộp vào 1.4.2 khi chủ dự án bảo.
+- Kiểm thử Lần 14: ghi ở lần sau (thư mục `.claude/` không nằm trong danh sách bỏ qua nên Kiểm thử chạy).
