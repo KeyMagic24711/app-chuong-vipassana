@@ -1,7 +1,7 @@
 # Kế hoạch code bản 1.6 (App chuông và Bell Remote)
 
 Lập 24/12/2026, từ bản 1.5 (tag `v1.5`, mã `0c98110`, versionCode 146), nhánh làm việc `ban-1.4`.
-**Trạng thái: CHƯA CODE.** Chủ dự án duyệt kế hoạch này rồi mới bắt đầu Bước 1.
+**Trạng thái: ĐANG CODE (bản 1.6a, từ 24/12/2026).** Chủ dự án duyệt kế hoạch này rồi mới bắt đầu Bước 1.
 
 - Danh sách từng ý thay đổi giao diện: [`ban-1.6/THAY-DOI-GIAO-DIEN.md`](ban-1.6/THAY-DOI-GIAO-DIEN.md)
 - Mẫu giao diện, có ảnh: [`ban-1.6/mockup/README.md`](ban-1.6/mockup/README.md)

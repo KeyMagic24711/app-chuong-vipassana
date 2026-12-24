@@ -1,14 +1,14 @@
 # Câu lệnh tiếp quản bản 1.6
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 24/12/2026 (Lần 21, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 22, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.4. Đang phát hành: 1.5 (release v1.5, versionCode 146). Bản sau từ 147 trở lên.
 
-=== TÌNH TRẠNG: CÓ KẾ HOẠCH VÀ MẪU 1.6, CHƯA CODE ===
-Chưa sửa mã khi tôi chưa bảo bắt đầu. Hỏi tôi trước mỗi lần đẩy, trừ khi mục "Đang ở đâu" ghi tôi đã cho phép sẵn. Không tự phát hành.
+=== TÌNH TRẠNG: ĐANG CODE BẢN 1.6a, TÔI ĐÃ CHO TOÀN QUYỀN ĐẾN KHI RA APK ===
+Được đẩy ban-1.4, triển khai Worker/D1, chạy kiểm thử và phát hành bản chính thức 1.6a mà không hỏi từng lần. Xong 2 file APK thì gửi link rồi DỪNG. Làm tới đâu xem "Đang ở đâu" và "Lần" mới nhất trong BAN-GIAO-v1.4.md.
 
 Các bước:
 1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ô [ ] đầu tiên trong kế hoạch là việc tiếp theo. Đọc mã liên quan trước khi sửa.
@@ -17,7 +17,7 @@ Các bước:
 4. Mỗi lần đẩy: chỉ nhánh ban-1.4, một lượt, sau khi lượt Kiểm thử trước đã xong hẳn. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.
 5. Cloudflare: dùng công cụ API Cloudflare (connector) nếu có. Triển khai Worker phải giữ mọi binding cũ (APK_KEY_SHA256, BUCKET, FCM_SERVICE_ACCOUNT, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256) và thêm D1 binding DB (vipassana-bell-remote, uuid ff728a69-e838-4888-a848-fc1d8b6378da); xong đọc lại binding và gọi /v1/ping. Không đổi, không đọc giá trị secret. Không xóa hay đổi đường dẫn cũ của Worker (app 1.3.1 đang dùng).
 6. Bản thử: workflow "Dựng APK" với phien_ban=1.6-thuN, ban_thu=true, sau Lượt 1 và Lượt 2. Kiểm 2 APK (versionCode tăng, cùng chứng chỉ ký với 1.5, SHA-256 khớp latest.json của kênh thử) rồi gửi tôi link và các bước thử trên máy thật.
-7. Bản chính thức: phien_ban=1.6, ban_thu=false, chỉ khi tôi bảo. Xong thì gửi tôi link rồi DỪNG.
+7. Bản chính thức: phien_ban=1.6a, ban_thu=false. Xong thì gửi tôi link rồi DỪNG.
 8. Giữ kín: Hướng dẫn thiền và app chủ (kế hoạch, mục 4 và 5) không được nhắc ở README của kho, Hướng dẫn trong app, ghi chú phát hành hay màn thường. Không đưa file nhạc của phần này lên GitHub. Code xong tôi sẽ chuyển kho sang riêng tư.
 
 Mẹo kỹ thuật đã gặp (chi tiết trong các mục "Lần" của BAN-GIAO-v1.3.1.md và v1.4):

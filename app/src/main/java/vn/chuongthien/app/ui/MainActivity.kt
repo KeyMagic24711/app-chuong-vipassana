@@ -6,25 +6,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,8 +24,8 @@ import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.tr
 
-/** Các màn mở từ menu ☰. Nút quay lại ở các màn này về thẳng Hôm nay. */
-enum class Screen { TODAY, SCHEDULE, PROGRAMS, SETTINGS }
+/** Ba mục của thanh dưới (bản 1.6). Nút quay lại ở các màn này về thẳng Hôm nay. */
+enum class Screen { TODAY, COURSES, SETTINGS }
 
 /** Các màn mở chồng lên màn chính. */
 sealed interface Sub {
@@ -44,7 +33,8 @@ sealed interface Sub {
     data class Prog(val id: Long) : Sub
     data class Day(val programId: Long, val day: Int) : Sub
     data object Create : Sub
-    data class Run(val id: Long) : Sub
+    /** Xếp khóa thiền ([id] 0) hay sửa lịch đã xếp; [start]: ngày chọn sẵn trên lịch tháng (epochDay). */
+    data class Run(val id: Long, val start: Long = 0) : Sub
     data object StartNow : Sub
     data object Admin : Sub
     data class Check(val firstRun: Boolean = false) : Sub
@@ -60,16 +50,23 @@ sealed interface Sub {
     /** Bản 1.3: Cài đặt › Cập nhật ứng dụng. */
     data object Update : Sub
     data object Pin : Sub
+    /** Bản 1.6: Cài đặt › Màn trực. */
+    data object Duty : Sub
     /** Hướng dẫn sử dụng ([admin] false) hoặc Hướng dẫn quản trị ([admin] true, chỉ mở từ Quản trị);
      *  [section] 0 là mục lục, khác 0 là mở thẳng mục đó (từ link trong hộp ?). */
     data class Guide(val section: Int = 0, val admin: Boolean = false) : Sub
+
+    /** Bản 1.6: mở dạng bảng trượt trên màn đang xem, không thay cả màn. */
+    val sheet: Boolean get() = this is Edit || this is Run || this is StartNow || this is Create
 }
 
 /**
  * Màn đang sửa chuông: id > 0 là sửa, 0 là thêm mới (vào ngày [day] của chương trình [programId]), copyOf > 0 là nhân bản.
- * [date] (epochDay) có khi mở từ màn Hôm nay.
+ * [date] (epochDay) có khi mở từ màn Hôm nay. [days]: sửa cho mọi ngày cùng kiểu của mẫu khóa (bản 1.6).
  */
-data class EditTarget(val bellId: Long = 0, val copyOf: Long = 0, val programId: Long = 1, val day: Int = 0, val date: Long? = null)
+data class EditTarget(
+    val bellId: Long = 0, val copyOf: Long = 0, val programId: Long = 1, val day: Int = 0, val date: Long? = null, val days: List<Int> = emptyList(),
+)
 
 class MainActivity : ComponentActivity() {
     /** Màn cần mở khi bấm vào thông báo */
@@ -113,6 +110,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Lang.load(this)
         TextSize.load(this)
+        ThemeSet.load(this)
         readIntent(intent)
         val prefs = Prefs(this)
         val ui = getSharedPreferences("ui", MODE_PRIVATE)
@@ -150,6 +148,8 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
 @Composable
 private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, openRequest: String?, onOpenHandled: () -> Unit, homePress: Int, onNavigate: () -> Unit) {
     var screen by rememberSaveable { mutableStateOf(Screen.TODAY) }
+    /** Khóa thiền: 0 là Lịch, 1 là Mẫu khóa. */
+    var coursesTab by rememberSaveable { mutableIntStateOf(0) }
     val stack = remember { mutableStateListOf<Sub>().apply { if (firstRun) add(Sub.Check(firstRun = true)) } }
     MainEffect(screen, stack.lastOrNull(), stack.size) {
         onNavigate()
@@ -166,7 +166,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     MainEffect(openRequest) {
         val go: (() -> Unit)? = when (openRequest) {
             "CHECK" -> { { stack.clear(); screen = Screen.SETTINGS; stack.add(Sub.Check()) } }
-            "SCHEDULE" -> { { stack.clear(); screen = Screen.SCHEDULE } }
+            "SCHEDULE" -> { { stack.clear(); coursesTab = 0; screen = Screen.COURSES } }
             // Nút "Bật lại chuông" trên thông báo (mockup M8b): về Hôm nay, hỏi lại rồi bật.
             Maint.SCREEN_RESUME -> { { stack.clear(); screen = Screen.TODAY; PauseUi.ask.value = true } }
             else -> null
@@ -175,7 +175,6 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
         if (go != null) HomeMode.guard.value?.invoke(go) ?: go()
         if (openRequest != null) onOpenHandled()
     }
-    val goHome: () -> Unit = { stack.clear(); screen = Screen.TODAY }
     val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
     val push: (Sub) -> Unit = { stack.add(it) }
     val replaceTop: (Sub) -> Unit = { pop(); stack.add(it) }
@@ -190,124 +189,101 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     }
 
     val top = stack.lastOrNull()
-    if (top != null) {
-        val firstRunTop = top is Sub.Check && top.firstRun
-        CompositionLocalProvider(LocalGoHome provides if (firstRunTop) null else goHome, LocalOpenGuide provides openGuide) {
-            BackHandler { pop() }
-            when (top) {
-                is Sub.Edit -> EditBellScreen(target = top.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(EditTarget(copyOf = it))) })
-                is Sub.Prog -> ProgramScreen(
-                    programId = top.id, onBack = pop,
-                    onOpenDay = { push(Sub.Day(top.id, it)) },
-                    onAdd = add, onEdit = edit, onDuplicate = duplicate,
-                    onOpenProgram = { replaceTop(Sub.Prog(it)) },
-                )
-                is Sub.Day -> ProgramDayScreen(top.programId, top.day, onBack = pop, onEdit = edit, onAdd = add, onDuplicate = duplicate)
-                Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
-                is Sub.Run -> AddRunScreen(runId = top.id, onBack = pop)
-                Sub.StartNow -> StartCourseScreen(onBack = pop)
-                Sub.Admin -> AdminScreen(onBack = pop, onOpenBackups = { push(Sub.Restore) }, onGuide = { push(Sub.Guide(it, admin = true)) }, onOpenCloud = { push(Sub.Cloud) }, onOpenRemote = { push(Sub.Remote) })
-                is Sub.Check -> CheckScreen(onBack = pop, firstRun = top.firstRun)
-                Sub.Ringtones -> RingtonesScreen(onBack = pop)
-                Sub.History -> HistoryScreen(onBack = pop)
-                Sub.Speaker -> SpeakerScreen(onBack = pop)
-                Sub.Backup -> BackupScreen(onBack = pop, onOpenRestore = { push(Sub.Restore) })
-                Sub.Restore -> RestoreScreen(onBack = pop)
-                Sub.Cloud -> CloudScreen(onBack = pop)
-                Sub.Remote -> RemoteControlScreen(onBack = pop)
-                Sub.Update -> UpdateScreen(onBack = pop)
-                Sub.Pin -> PinScreen(onBack = pop)
-                is Sub.Guide -> GuideScreen(
-                    if (top.admin) Guide.ADMIN else Guide.USER,
-                    if (top.admin) tr("Hướng dẫn quản trị", "Admin guide") else tr("Hướng dẫn sử dụng", "User guide"),
-                    top.section, onBack = pop, onOpen = { push(Sub.Guide(it, top.admin)) },
-                )
-            }
-        }
-        return
-    }
+    // Màn đang xem (trang) và các bảng trượt đang mở phía trên nó. Sửa chuông mở dạng bảng nên màn bên dưới không bị vẽ lại.
+    val at = stack.indexOfLast { !it.sheet }
+    val page = stack.getOrNull(at)
+    val sheets = if (stack.isEmpty()) emptyList() else stack.subList(at + 1, stack.size).toList()
+    val firstRunTop = page is Sub.Check && page.firstRun
+    val slot = remember { AddSlot() }
+
     // Đang là màn hình chính: Quay lại ở Hôm nay không thoát app.
     BackHandler(enabled = HomeMode.on.value && screen == Screen.TODAY) {}
-    BackHandler(enabled = screen != Screen.TODAY) { screen = Screen.TODAY }
+    BackHandler(enabled = top == null && screen != Screen.TODAY) { screen = Screen.TODAY }
+    BackHandler(enabled = top != null) { pop() }
 
-    val noDrawer: () -> Unit = {}
-    CompositionLocalProvider(LocalGoHome provides if (screen == Screen.TODAY) null else goHome, LocalOpenGuide provides openGuide) {
-        Column(Modifier.fillMaxSize().background(pal.bg)) {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (screen) {
-                    Screen.TODAY -> TodayScreen(
-                        openDrawer = noDrawer,
-                        onEdit = { push(Sub.Edit(it)) },
-                        onOpenCheck = { push(Sub.Check()) },
-                        onStartCourse = { push(Sub.StartNow) },
-                        onPrograms = { screen = Screen.PROGRAMS },
-                        onSchedule = { screen = Screen.SCHEDULE; push(Sub.Run(0)) },
-                        onOpenProgram = { push(Sub.Prog(it)) },
-                    )
-                    Screen.SCHEDULE -> ScheduleScreen(noDrawer, onAdd = { push(Sub.Run(0)) }, onOpen = { push(Sub.Run(it)) })
-                    Screen.PROGRAMS -> ProgramsScreen(noDrawer, onOpen = { push(Sub.Prog(it)) }, onCreate = { push(Sub.Create) })
-                    Screen.SETTINGS -> SettingsScreen(noDrawer, themeMode, onThemeChange, open = push)
+    CompositionLocalProvider(LocalGoHome provides null, LocalOpenGuide provides openGuide, LocalAddSlot provides if (firstRunTop) null else slot) {
+        Box(Modifier.fillMaxSize()) {
+            // Có bảng đang mở thì trình đọc màn hình chỉ đọc bảng.
+            Column(Modifier.fillMaxSize().background(pal.bg).then(if (sheets.isEmpty()) Modifier else Modifier.clearAndSetSemantics {})) {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    key(page ?: screen) {
+                        when (page) {
+                            null -> when (screen) {
+                                Screen.TODAY -> TodayScreen(
+                                    openDrawer = {},
+                                    onEdit = { push(Sub.Edit(it)) },
+                                    onOpenCheck = { push(Sub.Check()) },
+                                    onStartCourse = { push(Sub.StartNow) },
+                                    onPrograms = { coursesTab = 1; screen = Screen.COURSES },
+                                    onSchedule = { coursesTab = 0; screen = Screen.COURSES },
+                                    onOpenProgram = { push(Sub.Prog(it)) },
+                                )
+                                Screen.COURSES -> CoursesScreen(
+                                    coursesTab, { coursesTab = it }, onAddRun = { push(Sub.Run(0, it)) }, onOpenRun = { push(Sub.Run(it)) },
+                                    onStartNow = { push(Sub.StartNow) }, onOpenProgram = { push(Sub.Prog(it)) }, onCreate = { push(Sub.Create) },
+                                )
+                                Screen.SETTINGS -> SettingsScreen({}, themeMode, onThemeChange, open = push)
+                            }
+                            is Sub.Prog -> ProgramScreen(
+                                programId = page.id, onBack = pop,
+                                onOpenDay = { push(Sub.Day(page.id, it)) },
+                                onAdd = add, onEdit = edit, onDuplicate = duplicate,
+                                onOpenProgram = { replaceTop(Sub.Prog(it)) },
+                            )
+                            is Sub.Day -> ProgramDayScreen(page.programId, page.day, onBack = pop, onEdit = edit, onAdd = add, onDuplicate = duplicate, onTarget = { push(Sub.Edit(it)) }, onSplit = { replaceTop(Sub.Day(page.programId, it)) })
+                            Sub.Admin -> AdminScreen(onBack = pop, onOpenBackups = { push(Sub.Restore) }, onGuide = { push(Sub.Guide(it, admin = true)) }, onOpenCloud = { push(Sub.Cloud) }, onOpenRemote = { push(Sub.Remote) })
+                            is Sub.Check -> if (page.firstRun) WizardScreen(onDone = pop, onStartCourse = { replaceTop(Sub.StartNow) }) else CheckScreen(onBack = pop, onHistory = { push(Sub.History) })
+                            Sub.Ringtones -> RingtonesScreen(onBack = pop)
+                            Sub.History -> HistoryScreen(onBack = pop)
+                            Sub.Speaker -> SpeakerScreen(onBack = pop)
+                            Sub.Backup -> BackupScreen(onBack = pop, onOpenRestore = { push(Sub.Restore) })
+                            Sub.Restore -> RestoreScreen(onBack = pop)
+                            Sub.Cloud -> CloudScreen(onBack = pop)
+                            Sub.Remote -> RemoteControlScreen(onBack = pop)
+                            Sub.Update -> UpdateScreen(onBack = pop)
+                            Sub.Pin -> PinScreen(onBack = pop)
+                            Sub.Duty -> DutySettingsScreen(onBack = pop, onOpenPin = { push(Sub.Pin) })
+                            is Sub.Guide -> GuideScreen(
+                                if (page.admin) Guide.ADMIN else Guide.USER,
+                                if (page.admin) tr("Hướng dẫn quản trị", "Admin guide") else tr("Hướng dẫn sử dụng", "User guide"),
+                                page.section, onBack = pop, onOpen = { push(Sub.Guide(it, page.admin)) },
+                            )
+                            else -> {}
+                        }
+                    }
+                }
+                if (!firstRunTop && !keyboardOpen()) BottomNav(navItems(screen) { s ->
+                    val go = { stack.clear(); screen = s }
+                    HomeMode.guard.value?.invoke(go) ?: go()
+                }, slot.action)
+            }
+            sheets.forEachIndexed { i, s ->
+                key(at + 1 + i, s) {
+                    Box(if (i == sheets.lastIndex) Modifier else Modifier.clearAndSetSemantics {}) {
+                        when (s) {
+                            is Sub.Edit -> EditBellScreen(target = s.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(s.t.copy(bellId = 0, copyOf = it))) })
+                            is Sub.Run -> AddRunScreen(runId = s.id, onBack = pop, startDay = s.start)
+                            Sub.StartNow -> StartCourseScreen(onBack = pop)
+                            Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })
+                            else -> {}
+                        }
+                    }
                 }
             }
-            FloatingBottomBar(screen = screen, onPick = { screen = it })
         }
     }
 }
 
-/** Thanh nổi đáy 4 mục (bỏ ngăn kéo ☰): Hôm nay · Lịch · Chương trình · Cài đặt (Remote ẩn Cài đặt). */
+/** Bàn phím đang mở thì thanh dưới nhường chỗ. */
 @Composable
-private fun FloatingBottomBar(screen: Screen, onPick: (Screen) -> Unit) {
-    val items = buildList {
-        add(Triple(Screen.TODAY, Ico.Bell, tr("Hôm nay", "Today") to "nav-today"))
-        add(Triple(Screen.SCHEDULE, Ico.Cal, tr("Lịch", "Schedule") to "nav-schedule"))
-        add(Triple(Screen.PROGRAMS, Ico.ListI, tr("Chương trình", "Programs") to "nav-programs"))
-        if (!vn.chuongthien.app.BuildConfig.REMOTE) {
-            add(Triple(Screen.SETTINGS, Ico.Sliders, tr("Cài đặt", "Settings") to "nav-settings"))
-        }
-    }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .background(pal.bg)
-            .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(CircleShape)
-                .background(pal.surface)
-                .border(1.dp, pal.line, CircleShape)
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            items.forEach { (s, icon, meta) ->
-                val (label, tag) = meta
-                val active = screen == s
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .testTag(tag)
-                        .clip(CircleShape)
-                        .background(if (active) pal.surface2 else Color.Transparent)
-                        .clickable { onPick(s) }
-                        .padding(vertical = 6.dp, horizontal = 2.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Icon(icon, null, tint = if (active) pal.accent else pal.ink2, modifier = Modifier.size(19.dp))
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        label,
-                        color = if (active) pal.accent else pal.ink2,
-                        fontSize = 11.sp,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-    }
+private fun keyboardOpen(): Boolean = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+
+/** Ba mục của thanh dưới; trong Bell Remote không có Cài đặt của máy chuông. */
+@Composable
+private fun navItems(screen: Screen, onPick: (Screen) -> Unit): List<NavItem> = buildList {
+    add(NavItem(Ico.Bell, tr("Hôm nay", "Today"), "nav-today", screen == Screen.TODAY) { onPick(Screen.TODAY) })
+    add(NavItem(Ico.Cal, tr("Khóa thiền", "Courses"), "nav-courses", screen == Screen.COURSES) { onPick(Screen.COURSES) })
+    if (!vn.chuongthien.app.BuildConfig.REMOTE) add(NavItem(Ico.Sliders, tr("Cài đặt", "Settings"), "nav-settings", screen == Screen.SETTINGS) { onPick(Screen.SETTINGS) })
 }
 
 /** Đổi ngôn ngữ: đặt lại tên kênh thông báo và thông báo chuông kế tiếp theo ngôn ngữ mới. */

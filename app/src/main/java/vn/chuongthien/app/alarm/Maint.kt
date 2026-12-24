@@ -80,6 +80,9 @@ object Maint {
         val zone = ZoneId.systemDefault()
         val now = LocalDateTime.now()
         val at = listOf(
+            // Bản 1.6: tự kiểm tra máy mỗi sáng, và chiều hôm trước ngày khóa bắt đầu ([selfCheck]).
+            now.toLocalDate().atTime(7, 0),
+            now.toLocalDate().atTime(15, 0),
             now.toLocalDate().atTime(20, 0),
             now.toLocalDate().plusDays(1).atTime(0, 0, 30),
         ).filter { it.isAfter(now.plusSeconds(5)) }
@@ -100,6 +103,19 @@ object Maint {
     }
 
     /** Chạy mọi việc tới hạn; gọi lúc mở app, sau khởi động máy và theo giờ hẹn. */
+    /**
+     * Tự kiểm tra máy (bản 1.6): từ 7 giờ sáng mỗi ngày một lần; từ 15 giờ hôm trước ngày khóa bắt đầu kiểm thêm một lần nữa.
+     * Có việc hỏng thì [Checks.dailyCheck] báo bằng thông báo.
+     */
+    suspend fun selfCheck(ctx: Context, now: LocalDateTime = LocalDateTime.now()) {
+        if (now.hour < 7) return
+        val p = Prefs(ctx)
+        val day = now.toLocalDate().toEpochDay()
+        val eve = now.hour >= 15 && Courses.list(ctx).any { it.state == Courses.UPCOMING && it.first == day + 1 }
+        if (eve && p.eveCheckDay != day) { p.eveCheckDay = day; p.lastWarnDay = 0 }
+        Checks.dailyCheck(ctx)
+    }
+
     suspend fun run(ctx: Context) = lock.withLock {
         Courses.ensureCopies(ctx)
         Courses.housekeeping(ctx)
@@ -109,6 +125,7 @@ object Maint {
         try { vn.chuongthien.app.data.AppDb.get(ctx).playPos().deleteOrphans() } catch (_: Exception) {}
         // Mục 23 (bản 1.3.1): tự sao lưu chạy bằng việc nền riêng (WorkManager), ở đây chỉ hẹn việc.
         if (vn.chuongthien.app.data.AutoBackup.due(ctx)) vn.chuongthien.app.data.AutoBackup.schedule(ctx)
+        try { selfCheck(ctx) } catch (_: Exception) {}
         if (LocalTime.now() >= LocalTime.of(20, 0)) {
             eveReminders(ctx)
             batteryReminder(ctx)

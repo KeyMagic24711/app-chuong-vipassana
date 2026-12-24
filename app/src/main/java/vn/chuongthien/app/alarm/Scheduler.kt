@@ -217,8 +217,8 @@ object Scheduler {
         if (to > from || ties.isNotEmpty()) {
             (ties + if (to > from) occurrences(ctx, from, to) else emptyList()).forEach { n ->
                 val b = n.bell ?: return@forEach
-                if (n.paused) db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "off", detail = vn.chuongthien.app.both { tr("Đang tạm tắt chuông", "Bells paused") }))
-                else db.history().insert(HistoryEntry(bellName = b.name, scheduledAt = n.at, status = "missed", detail = vn.chuongthien.app.both { missedReason(n.at, bootAt) }))
+                if (n.paused) db.history().insert(HistoryEntry(bellId = b.id, bellName = b.name, scheduledAt = n.at, status = "off", detail = vn.chuongthien.app.both { tr("Đang tạm tắt chuông", "Bells paused") }))
+                else db.history().insert(HistoryEntry(bellId = b.id, bellName = b.name, scheduledAt = n.at, status = "missed", detail = vn.chuongthien.app.both { missedReason(n.at, bootAt) }))
             }
         }
         val test = p.testAt
@@ -240,7 +240,7 @@ object Scheduler {
         p.armedAt = 0
         if (name.isEmpty()) return
         val bootAt = now - SystemClock.elapsedRealtime()
-        AppDb.get(ctx).history().insert(HistoryEntry(bellName = name, scheduledAt = at, status = "missed", detail = vn.chuongthien.app.both { missedReason(at, bootAt) }))
+        AppDb.get(ctx).history().insert(HistoryEntry(bellId = p.armedBell.takeIf { it > 0 }, bellName = name, scheduledAt = at, status = "missed", detail = vn.chuongthien.app.both { missedReason(at, bootAt) }))
     }
 
     private fun missedReason(t: Long, bootAt: Long): String =
@@ -266,7 +266,7 @@ object Scheduler {
     private fun schedule(ctx: Context, next: Next?) {
         val am = ctx.getSystemService(AlarmManager::class.java)
         val pi = ringIntent(ctx, next)
-        Prefs(ctx).let { it.armedAt = next?.takeIf { n -> n.bell != null }?.at ?: 0L; it.armedName = next?.bell?.name.orEmpty() }
+        Prefs(ctx).let { it.armedAt = next?.takeIf { n -> n.bell != null }?.at ?: 0L; it.armedName = next?.bell?.name.orEmpty(); it.armedBell = next?.bell?.id ?: 0L }
         if (next == null) {
             am.cancel(pi)
         } else {

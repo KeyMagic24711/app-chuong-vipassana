@@ -78,7 +78,6 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     val prefs = remember { Prefs(ctx) }
     val resume = rememberResumeTick()
     var volume by remember { mutableFloatStateOf(prefs.volumePct.toFloat()) }
-    var pickTheme by remember { mutableStateOf(false) }
     var pickLang by remember { mutableStateOf(false) }
     var pickSize by remember { mutableStateOf(false) }
     val todo = remember(resume) { Checks.items(ctx).count { !it.ok } }
@@ -90,70 +89,34 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     PageScaffold(tr("Cài đặt", "Settings")) {
         // 3 ô quan trọng nhất trên cùng (bố cục đã duyệt): Âm lượng ngang rộng + 2 ô song song Loa và tai nghe | Khắc phục sự cố.
         SettingGroup(null) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Ico.Vol, null, tint = pal.accent, modifier = Modifier.size(20.dp))
-                    Text(tr("Âm lượng chuông", "Bell volume"), Modifier.weight(1f).padding(start = 10.dp), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
-                    Text("${volume.toInt()}%", color = pal.accent, fontWeight = FontWeight.SemiBold)
-                }
-                Slider(
-                    value = volume, onValueChange = { volume = it }, valueRange = 10f..100f,
-                    onValueChangeFinished = {
-                        val v = volume
-                        volume = prefs.volumePct.toFloat()
-                        gate.require(Act.SOUND, soundSettingReason()) { prefs.volumePct = v.toInt(); volume = v }
-                    },
-                    colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
-                    thumb = { Box(Modifier.size(22.dp).clip(CircleShape).background(pal.primary)) },
-                )
-                Muted(tr("Vẫn kêu khi máy để chế độ im lặng", "Rings even in silent mode"), size = 12)
+            VolumeSlider(volume, { volume = it }) {
+                val v = volume
+                volume = prefs.volumePct.toFloat()
+                gate.require(Act.SOUND, soundSettingReason()) { prefs.volumePct = v.toInt(); volume = v }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SoftCard(Modifier.weight(1f), onClick = { open(Sub.Speaker) }) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Icon(Ico.Spk, null, tint = pal.accent, modifier = Modifier.size(22.dp))
-                    Column {
-                        Text(tr("Loa và tai nghe", "Speakers and headphones"), color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        MarqueeText(if (outExt) outText else tr("Loa ngoài", "Phone speaker"), color = pal.ink2, size = 12.0)
-                    }
-                }
-            }
-            SoftCard(Modifier.weight(1f), onClick = { open(Sub.Check()) }) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Icon(Ico.Shield, null, tint = if (todo > 0) pal.danger else pal.ok, modifier = Modifier.size(22.dp))
-                        if (todo > 0) Box(Modifier.size(8.dp).clip(CircleShape).background(pal.danger))
-                    }
-                    Column {
-                        Text(tr("Khắc phục sự cố", "Troubleshooting"), color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            if (todo > 0) tr("$todo việc", "$todo to do") else tr("Máy sẵn sàng", "Ready"),
-                            color = if (todo > 0) pal.danger else pal.ok, fontSize = 12.sp, fontWeight = FontWeight.Medium,
-                        )
-                    }
-                }
-            }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SettingTile(Ico.Spk, tr("Chuông kêu ở đâu", "Where bells play"), if (outExt) outText else tr("Loa điện thoại", "Phone speaker"), Modifier.weight(1f)) { open(Sub.Speaker) }
+            SettingTile(Ico.Shield, tr("Kiểm tra máy", "Phone check"), if (todo > 0) tr("Còn %d việc", "%d to do").format(todo) else tr("Máy sẵn sàng", "Ready"),
+                Modifier.weight(1f), tint = if (todo > 0) pal.danger else pal.ok) { open(Sub.Check()) }
         }
-        SettingGroup(tr("Chuông", "Bells")) {
+        SettingGroup(null) {
             SettingRow(Ico.Music, tr("Nhạc chuông", "Bell sounds"), tr("${music.size} nhạc", "${music.size} sounds"), { open(Sub.Ringtones) })
-            SettingRow(Ico.Hist, tr("Lịch sử chuông", "Bell history"), onClick = { open(Sub.History) })
+            SettingRow(Ico.Eye, tr("Màn trực", "Duty screen"), onClick = { open(Sub.Duty) })
+            LockSwitchRow(gate)
         }
-        SettingGroup(tr("Hiển thị", "Display")) {
-            SettingRow(Ico.Theme, tr("Giao diện", "Theme"), themeName(themeMode), { pickTheme = true })
-            SettingRow(Ico.Globe, tr("Ngôn ngữ", "Language"), Lang.modeName(Lang.mode), { pickLang = true })
+        SectionLabel(tr("Hiển thị", "Display"))
+        Muted(tr("Bộ màu", "Colours"), Modifier.padding(horizontal = 4.dp), size = 13)
+        ThemeSetPicker()
+        Segmented(listOf(themeName(1), themeName(2), themeName(0)), listOf(1, 2, 0).indexOf(themeMode).coerceAtLeast(0)) { onThemeChange(listOf(1, 2, 0)[it]) }
+        SettingGroup(null) {
             SettingRow(Ico.TextSize, tr("Cỡ chữ", "Text size"), TextSize.names[TextSize.current], { pickSize = true })
+            SettingRow(Ico.Globe, tr("Ngôn ngữ", "Language"), Lang.modeName(Lang.mode), { pickLang = true })
         }
-        SettingGroup(tr("Dữ liệu", "Data")) {
-            SettingRow(Ico.Save, tr("Sao lưu và khôi phục", "Backup and restore"),
+        SectionLabel(tr("Khác", "More"))
+        SettingGroup(null) {
+            SettingRow(Ico.Save, tr("Sao lưu và đổi máy", "Backup and new phone"),
                 if (prefs.autoBackup) tr("Tự động lúc 0:00", "Daily at 0:00") else tr("Đang tắt", "Off"), { open(Sub.Backup) })
-            SettingRow(Ico.Pin, tr("Ghim màn hình", "Screen pinning"),
-                if (remember(resume) { pinningOn(ctx) }) tr("Đã bật", "On") else tr("Chưa bật", "Off"), { open(Sub.Pin) }, help = tr(
-                    "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.\n- Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).\n- Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.\nBỏ ghim: giữ nút Quay lại (máy có 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã mở máy. Khi ghim, máy cũng hướng dẫn cách bỏ ghim.",
-                    "Screen pinning keeps Vipassana Bell on the screen, so others cannot switch to another app.\n- Turn on screen pinning in the phone settings (the button on the next screen opens it).\n- Open Vipassana Bell, go to recent apps, hold the app icon and choose Pin.\nTo unpin: hold Back (on phones with 3 buttons, hold Back and Recents together), then enter the phone's unlock code. The phone also shows how to unpin when you pin."), guide = 8)
-        }
-        // Mockup M2: nhóm Trợ giúp luôn có Hướng dẫn sử dụng, dù công tắc ở Quản trị tắt.
-        SettingGroup(tr("Trợ giúp", "Help")) {
             SettingRow(Ico.Info, tr("Hướng dẫn sử dụng", "User guide"), onClick = { open(Sub.Guide()) })
             // Bản 1.3 (Q7, mockup M5a): cập nhật ứng dụng; có bản mới thì có chấm đỏ và chữ "Có bản mới".
             val upd by vn.chuongthien.app.data.Updater.available.collectAsState(UiMain)
@@ -173,9 +136,6 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
             color = pal.ink3, fontSize = 12.sp, textAlign = TextAlign.Center,
         )
     }
-    if (pickTheme) ChoiceDialog(tr("Giao diện", "Theme"), listOf(themeName(0), themeName(1), themeName(2)), themeMode, { pickTheme = false }) {
-        onThemeChange(it); pickTheme = false
-    }
     if (pickSize) TextSizeDialog(onDismiss = { pickSize = false })
     if (pickLang) ChoiceDialog(tr("Ngôn ngữ", "Language"), Lang.modes.map { Lang.modeName(it) }, Lang.modes.indexOf(Lang.mode), { pickLang = false }) {
         Lang.set(ctx, Lang.modes[it]); relabelApp(ctx); pickLang = false
@@ -186,6 +146,38 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
  * Cỡ chữ (mockup A1, anh duyệt 16/12): chọn cỡ thì chỉ dòng Xem trước đổi theo; bấm Áp dụng mới đổi cả app,
  * bấm Hủy hoặc thoát thì giữ cỡ cũ.
  */
+/** Thanh âm lượng chuông (10–100%); buông tay mới lưu ([onSave]). */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun VolumeSlider(value: Float, onChange: (Float) -> Unit, onSave: () -> Unit) {
+    Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Ico.Vol, null, tint = pal.accent, modifier = Modifier.size(20.dp))
+            Text(tr("Âm lượng chuông", "Bell volume"), Modifier.weight(1f).padding(start = 10.dp), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
+            Text("${value.toInt()}%", color = pal.accent, fontWeight = FontWeight.Bold)
+        }
+        Slider(
+            value = value, onValueChange = onChange, valueRange = 10f..100f, onValueChangeFinished = onSave,
+            colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
+            thumb = { Box(Modifier.size(22.dp).clip(CircleShape).background(pal.primary)) },
+        )
+        Muted(tr("Vẫn kêu khi máy để chế độ im lặng", "Rings even in silent mode"), size = 12)
+    }
+}
+
+@Composable
+internal fun SettingTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, modifier: Modifier = Modifier, tint: Color = pal.accent, onClick: () -> Unit) {
+    SoftCard(modifier.fillMaxHeight(), onClick = onClick) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+            Column {
+                Text(title, color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                MarqueeText(sub, color = if (tint == pal.accent) pal.ink2 else tint, size = 12.0)
+            }
+        }
+    }
+}
+
 @Composable
 fun TextSizeDialog(onDismiss: () -> Unit) {
     val ctx = LocalContext.current
@@ -226,39 +218,36 @@ fun SpeakerScreen(onBack: () -> Unit) {
     val prefs = remember { Prefs(ctx) }
     var externalOnly by remember { mutableStateOf(prefs.externalOnly) }
     var extAlarm by remember { mutableStateOf(prefs.externalAlarm) }
+    val manualChannel = remember { prefs.externalAlarm }
     var wake by remember { mutableIntStateOf(prefs.btWakeMs) }
     val ringing by RingService.state.collectAsState(UiMain)
     val db = remember { AppDb.get(ctx) }
     val scope = rememberCoroutineScope()
     GateDialog(gate)
-    PageScaffold(tr("Loa và tai nghe", "Speakers and headphones"), onBack) {
+    PageScaffold(tr("Chuông kêu ở đâu", "Where bells play"), onBack, bg = pal.bg) {
+        fun only(on: Boolean) {
+            if (on != externalOnly) gate.require(Act.SOUND, soundSettingReason()) {
+                externalOnly = on; prefs.externalOnly = on
+                Scheduler.rescheduleAsync(ctx, Scheduler.Mode.PLAIN)
+            }
+        }
+        RadioCard(!externalOnly, tr("Loa điện thoại", "Phone speaker"), tr("Có loa Bluetooth hay tai nghe thì phát cả hai", "With a Bluetooth speaker or headphones, both play")) { only(false) }
+        RadioCard(externalOnly, tr("Chỉ loa Bluetooth, tai nghe", "Bluetooth speaker or headphones only"), tr("Mất kết nối thì chuông về loa điện thoại, không mất chuông", "If they disconnect, bells go back to the phone speaker")) { only(true) }
+        if (externalOnly) {
+            Text(tr("Loa Bluetooth mất tiếng đầu?", "Bluetooth speaker misses the first strike?"), Modifier.padding(start = 6.dp, top = 6.dp), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Muted(tr("Chọn thời gian đánh thức loa trước khi kêu.", "Choose how long to wake the speaker before the bell."), Modifier.padding(horizontal = 6.dp), size = 13)
+            val steps = WAKE_STEPS.filter { it != 500 || wake == 500 }
+            Segmented(steps.map { if (it == 0) tr("Không", "No") else wakeLabel(it) }, steps.indexOf(wake).coerceAtLeast(0)) { wake = steps[it]; prefs.btWakeMs = wake }
+            // Bản 1.6: app tự chọn kênh nhạc; chỉ máy đang chọn tay kênh báo thức mới còn thấy dòng này.
+            if (manualChannel) SettingGroup(null) {
+                SubDropRow(
+                    tr("Kênh phát qua tai nghe", "Headphone channel"), channelHelp(), guide = 6,
+                    options = listOf(tr("Kênh nhạc", "Media channel"), tr("Kênh báo thức", "Alarm channel")), selected = if (extAlarm) 1 else 0,
+                    enabled = externalOnly, tag = "drop-channel",
+                ) { extAlarm = it == 1; prefs.externalAlarm = extAlarm }
+            }
+        }
         SettingGroup(null) {
-            // Mockup A2 (anh duyệt 16/12): đoạn giới thiệu chuyển vào dấu ?.
-            SettingRow(
-                Ico.Hp, tr("Tắt loa ngoài", "Mute phone speaker"),
-                help = tr("Khi kết nối tai nghe dây hoặc loa Bluetooth, chuông chỉ phát ra đó.\nMất kết nối thì chuông chuyển về loa điện thoại.",
-                    "With wired headphones or a Bluetooth speaker connected, bells play only there.\nIf it disconnects, bells play on the phone speaker again."),
-                trailing = {
-                    AppSwitch(externalOnly, { on ->
-                        gate.require(Act.SOUND, soundSettingReason()) {
-                            externalOnly = on; prefs.externalOnly = on
-                            Scheduler.rescheduleAsync(ctx, Scheduler.Mode.PLAIN)
-                        }
-                    })
-                },
-            )
-            // Bản 1.3-thu5 (mockup M7b, M7c): hai mục chuyển từ Quản trị ra đây, ngay dưới Tắt loa ngoài.
-            // Chỉ có tác dụng khi bật Tắt loa ngoài nên lúc tắt thì mờ, không chọn được. Không cần mật khẩu (anh chốt 17/12/2026).
-            SubDropRow(
-                tr("Kênh phát qua tai nghe", "Headphone channel"), channelHelp(), guide = 6,
-                options = listOf(tr("Kênh nhạc", "Media channel"), tr("Kênh báo thức", "Alarm channel")), selected = if (extAlarm) 1 else 0,
-                enabled = externalOnly, tag = "drop-channel",
-            ) { extAlarm = it == 1; prefs.externalAlarm = extAlarm }
-            SubDropRow(
-                tr("Đánh thức loa Bluetooth", "Wake Bluetooth speaker"), wakeHelp(), guide = 6,
-                options = WAKE_STEPS.map { wakeLabel(it) }, selected = WAKE_STEPS.indexOf(wake).coerceAtLeast(0),
-                enabled = externalOnly, tag = "drop-wake",
-            ) { wake = WAKE_STEPS[it]; prefs.btWakeMs = wake }
             // Mockup A2, A2b, A3 (anh duyệt 16/12): chữ Bluetooth (hoặc Tai nghe dây) bên trái, tên thiết bị bên phải cùng một dòng, dài thì tự chạy chữ.
             val conn = rememberConnected()
             SettingRow(
@@ -402,7 +391,16 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
         }
     }
 
-    PageScaffold(tr("Sao lưu và khôi phục", "Backup and restore"), onBack) {
+    PageScaffold(tr("Sao lưu và đổi máy", "Backup and new phone"), onBack, bg = pal.bg) {
+        PrimaryButton(tr("Lưu ngay", "Back up now"), {
+            if (prefs.backupTreeUri.isEmpty()) pickFolder.launch(null)
+            else scope.launch(UiMain) {
+                prefs.lastBackupHash = ""
+                val err = withContext(Dispatchers.IO) { Backup.auto(ctx) }
+                lastAt = prefs.lastBackupAt
+                msg = err ?: tr("Đã sao lưu.", "Backed up.")
+            }
+        }, icon = Ico.Save)
         SettingGroup(null) {
             SettingRow(
                 Ico.Save, tr("Tự sao lưu mỗi ngày", "Daily auto backup"),
@@ -420,7 +418,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
             SettingRow(Ico.ListI, tr("Thư mục sao lưu", "Backup folder"), folder, { pickFolder.launch(null) })
             SettingRow(Ico.Hist, tr("Khôi phục bản tự sao lưu", "Restore an auto backup"), tr("$autoCount bản", "$autoCount copies"), onOpenRestore)
         }
-        SettingGroup(tr("Sao lưu bằng file", "Backup with a file")) {
+        SettingGroup(tr("Đổi sang máy khác", "Move to another phone")) {
             SettingRow(Ico.Save, tr("Xuất file sao lưu", "Export backup file"), onClick = { export.launch(Backup.fileName()) })
             SettingRow(Ico.Down, tr("Nhập từ file", "Import from file"), onClick = { import.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) })
         }

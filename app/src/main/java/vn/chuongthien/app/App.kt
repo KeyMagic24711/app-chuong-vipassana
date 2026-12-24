@@ -28,6 +28,7 @@ class App : Application() {
         vn.chuongthien.app.data.Backup.cleanStaging(this)
         // Mục 21 (bản 1.3.1): lần trước app bị máy tắt giữa lúc chuông kêu thì trả lại âm lượng, Không làm phiền, ghi Lịch sử.
         try { vn.chuongthien.app.alarm.RingService.recover(this) } catch (_: Exception) {}
+        vn.chuongthien.app.data.Prefs(this).settleLock()
         createChannels(this)
         val app = this
         Scheduler.scope.launch {

@@ -107,5 +107,5 @@ object Session {
     }
 
     /** App ra nền (tắt màn hình, bấm Home, chuyển app, màn chuông kêu che app): khóa lại. */
-    fun lock() { unlocked = null }
+    fun lock() { unlocked = null; Pin.open.value = false }
 }

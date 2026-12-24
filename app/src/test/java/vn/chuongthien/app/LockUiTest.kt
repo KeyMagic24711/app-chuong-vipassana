@@ -34,6 +34,7 @@ import java.time.LocalDate
 /** Việc được tích thì hỏi mật khẩu, bỏ tích thì làm luôn; menu ⋮ Hôm nay chỉ cho cập nhật khi hôm nay khác lịch gốc. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 class LockUiTest {
     @get:Rule val rule = createComposeRule()
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -48,7 +49,9 @@ class LockUiTest {
         var created = false
         rule.setContent { ChuongTheme(1) { CreateProgramScreen(onBack = {}, onCreated = { created = true }) } }
         rule.onAllNodes(hasSetTextAction())[0].performTextInput("Thử khóa mật khẩu")
-        rule.onNodeWithText("Tạo").performScrollTo().performClick()
+        // Chờ danh sách "Bắt đầu từ" nạp xong, nếu không nút Tạo còn đang dời chỗ.
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Khóa 10 ngày", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Tạo").performClick()
         rule.waitForIdle()
         return { created }
     }
@@ -116,7 +119,7 @@ class LockUiTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         rule.waitUntil(10_000) { runBlocking { Admin.current(ctx) } == pw }
         rule.waitForIdle(); Thread.sleep(500); rule.waitForIdle()
-        rule.onNodeWithText("Mật khẩu").performClick()
+        rule.onNodeWithText("Mã PIN").performClick()
         rule.waitForIdle()
     }
 
@@ -202,24 +205,24 @@ class LockUiTest {
         Prefs(ctx).askPassword = false
         try {
             rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-            rule.onNodeWithText("Mật khẩu").performClick()
-            rule.onAllNodes(hasSetTextAction()).assertCountEquals(1)
+            rule.onNodeWithText("Mã PIN").performClick()
+            rule.onNodeWithText("Đặt mã PIN").assertExists()
             rule.onAllNodesWithText("Mở Quản trị cần mật khẩu quản trị.").assertCountEquals(0)
         } finally {
             Prefs(ctx).askPassword = true
         }
     }
 
-    /** Bản 1.5: Quản trị chia 6 ô theo việc; Cài đặt tuyệt đối không nhắc chữ Quản trị và không có dòng Đổi mật khẩu. */
+    /** Bản 1.6: Quản trị còn 4 ô; Cài đặt tuyệt đối không nhắc chữ Quản trị và không có dòng Đổi mật khẩu. */
     @Test fun adminHasThreeBlocksAndSettingsHasNoChangePassword() {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).askPassword = true
         val screen = androidx.compose.runtime.mutableIntStateOf(0)
         rule.setContent { ChuongTheme(1) { if (screen.intValue == 0) AdminScreen(onBack = {}) else SettingsScreen({}, 0, {}, {}) } }
-        listOf("Mật khẩu", "Màn hình chính", "Điều khiển từ xa", "Sao lưu cloud", "Bản tự sao lưu", "Hướng dẫn quản trị", "Hiện Hướng dẫn sử dụng ở menu")
+        listOf("Mã PIN", "Điều khiển từ xa", "Sao lưu cloud", "Hướng dẫn quản trị")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
-        rule.onNodeWithText("Mật khẩu").performScrollTo().performClick()
-        rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performScrollTo().assertExists()
+        rule.onNodeWithText("Mã PIN").performScrollTo().performClick()
+        rule.onNodeWithText("Chưa đặt mã PIN.").performScrollTo().assertExists()
         rule.onNodeWithContentDescription("Quay lại").performClick()
         rule.onNodeWithText("Sao lưu cloud").performScrollTo().performClick()
         rule.onNodeWithText("Các bản tự sao lưu trên máy này").performScrollTo().assertExists()
@@ -227,19 +230,23 @@ class LockUiTest {
         rule.onAllNodesWithText("Quản trị", substring = true, ignoreCase = true).assertCountEquals(0)
         rule.onAllNodesWithText("Đổi mật khẩu quản trị").assertCountEquals(0)
         rule.onAllNodesWithText("Dữ liệu và bảo mật").assertCountEquals(0)
-        rule.onNodeWithText("Dữ liệu").performScrollTo().assertExists()
+        rule.onNodeWithText("Sao lưu và đổi máy").performScrollTo().assertExists()
     }
 
-    @Test fun actionListIsCollapsedByDefaultAndExpands() {
+    /** Danh sách thao tác chỉ còn ở máy đang khóa bằng mật khẩu cũ (chưa đặt mã PIN). */
+    @Test fun actionListIsCollapsedByDefaultAndExpands() = try {
         Lang.set(ctx, Lang.VI)
-        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onNodeWithText("Mật khẩu").performClick()
+        Prefs(ctx).askPassword = true
+        adminScreenWithPassword("matkhau1")
         rule.onAllNodesWithText("Sửa chuông trên màn hình \"Hôm nay\"").assertCountEquals(0)
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").assertExists()
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
         rule.onNodeWithText("Sửa chuông trên màn hình \"Hôm nay\"").performScrollTo().assertExists()
         rule.onNodeWithContentDescription("Thu gọn danh sách").performScrollTo().performClick()
         rule.onAllNodesWithText("Sửa chuông trên màn hình \"Hôm nay\"").assertCountEquals(0)
+        Unit
+    } finally {
+        Prefs(ctx).adminHash = ""; Prefs(ctx).adminEnc = ""
     }
 
     @Test fun todayMenuOffersUpdateOnlyWhenDayDiffers() {
@@ -263,7 +270,7 @@ class LockUiTest {
         }
         rule.setContent { ChuongTheme(1) { TodayMenu(main, st, rememberGate(), {}) } }
         rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
-        rule.onNodeWithText("Cập nhật ngày này vào lịch gốc").assertIsEnabled().performClick()
+        rule.onNodeWithText("Cập nhật ngày này vào lịch gốc").assertIsEnabled().tap()
         rule.onNodeWithText("Cập nhật ngày này vào lịch gốc?").assertExists()
     }
 
@@ -275,7 +282,7 @@ class LockUiTest {
         rule.setContent { ChuongTheme(1) { TodayMenu(main, same, rememberGate(), {}) } }
         rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
         rule.onNodeWithText("Tìm hiểu về sửa chuông trong ngày").assertIsEnabled()
-        rule.onNodeWithText("Tạm tắt chuông").assertIsEnabled().performClick()
+        rule.onNodeWithText("Tạm tắt chuông").assertIsEnabled().tap()
         for (i in 0 until 100) {
             rule.waitForIdle()
             if (rule.onAllNodesWithText("Đến hết ngày").fetchSemanticsNodes().isNotEmpty()) break
@@ -288,8 +295,8 @@ class LockUiTest {
     @Test fun adminNoLongerHasPauseChannelOrWake() {
         Lang.set(ctx, Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onNodeWithText("Hiện Hướng dẫn sử dụng ở menu").performScrollTo().assertExists()
-        for (gone in listOf("Hiện Tạm tắt chuông ở menu", "Kênh phát", "Đánh thức loa Bluetooth", "Thời gian lặng"))
+        rule.onNodeWithText("Hướng dẫn quản trị").performScrollTo().assertExists()
+        for (gone in listOf("Hiện Hướng dẫn sử dụng ở menu", "Hiện Tạm tắt chuông ở menu", "Kênh phát", "Đánh thức loa Bluetooth", "Thời gian lặng"))
             rule.onAllNodesWithText(gone, substring = true).assertCountEquals(0)
     }
 }

@@ -1,6 +1,12 @@
 package vn.chuongthien.app
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.performSemanticsAction
+
+/** Bấm bằng thao tác ngữ nghĩa: bảng kéo lên (bản 1.6) nằm ở cửa sổ riêng, dưới Robolectric chạm theo tọa độ hay trượt. */
+fun SemanticsNodeInteraction.tap() = performSemanticsAction(SemanticsActions.OnClick)
 
 /**
  * Chờ [cond] đúng, mỗi vòng cho luồng chính chạy (waitForIdle) rồi mới xét.

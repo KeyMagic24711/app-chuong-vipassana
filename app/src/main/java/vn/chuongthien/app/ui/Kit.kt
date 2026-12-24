@@ -8,13 +8,21 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import vn.chuongthien.app.tr
 import android.text.Editable
 import android.text.InputType
@@ -38,7 +47,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.viewinterop.AndroidView
 
-/* Bộ thành phần giao diện dùng chung, theo mockup đã duyệt: thẻ bo tròn 14, nút viên thuốc, hộp thoại bo 24. */
+/* Bộ thành phần giao diện dùng chung (bản 1.6, Mẫu 12.3): khối bo 22, nút viên thuốc, bảng kéo lên bo 30. */
 
 /** Về nhanh màn Hôm nay; null khi đang ở Hôm nay (không hiện biểu tượng nhà). */
 val LocalGoHome = compositionLocalOf<(() -> Unit)?> { null }
@@ -58,7 +67,7 @@ fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)
         }
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                title, Modifier.weight(1f, fill = false).padding(start = 4.dp), fontSize = 21.sp, fontWeight = FontWeight.Medium,
+                title, Modifier.weight(1f, fill = false).padding(start = 4.dp), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold,
                 color = pal.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (help != null) HelpButton(title, help, guide)
@@ -69,7 +78,7 @@ fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)
 }
 
 @Composable
-fun IconBtn(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = pal.accent, size: Dp = 22.dp) {
+fun IconBtn(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color = pal.ink, size: Dp = 22.dp) {
     IconButton(onClick = onClick) { Icon(icon, label, tint = tint, modifier = Modifier.size(size)) }
 }
 
@@ -83,10 +92,10 @@ fun SoftCard(
     onLongClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(22.dp)
     var m = modifier.fillMaxWidth().clip(shape)
         .background(if (highlight) pal.surface2 else pal.card)
-        .border(BorderStroke(1.dp, if (highlight) pal.gold.copy(alpha = 0.55f) else pal.line), shape)
+        .border(BorderStroke(1.dp, if (highlight) pal.gold.copy(alpha = 0.55f) else pal.edge), shape)
     if (onClick != null || onLongClick != null) m = m.combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick)
     Row(m.height(IntrinsicSize.Min)) {
         if (highlight) Box(Modifier.width(4.dp).fillMaxHeight().background(pal.gold))
@@ -98,8 +107,8 @@ fun SoftCard(
 @Composable
 fun WarnCard(text: String, button: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(pal.dangerBg)
-            .border(1.dp, pal.dangerLine, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(pal.dangerBg)
+            .border(1.dp, pal.dangerLine, RoundedCornerShape(18.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Ico.Warn, null, tint = pal.dangerInk, modifier = Modifier.size(20.dp))
@@ -112,13 +121,13 @@ fun WarnCard(text: String, button: String, onClick: () -> Unit) {
 @Composable
 fun InfoCard(text: String, icon: ImageVector = Ico.Cal, button: String? = null, onClick: () -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(pal.surface2)
-            .border(1.dp, pal.gold.copy(alpha = 0.45f), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(pal.surface2)
+            .border(1.dp, pal.gold.copy(alpha = 0.45f), RoundedCornerShape(18.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = pal.gold, modifier = Modifier.size(20.dp))
         Text(text, Modifier.weight(1f).padding(horizontal = 10.dp), color = pal.ink, fontSize = 14.sp)
-        if (button != null) SmallPill(button, onClick, bg = pal.chip, fg = pal.accent)
+        if (button != null) SmallPill(button, onClick, bg = pal.chip, fg = pal.onChip)
     }
 }
 
@@ -127,27 +136,27 @@ fun SmallPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     Box(
         modifier.clip(CircleShape).background(bg).clickable(onClick = onClick).heightIn(min = 36.dp).padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(text, color = fg, fontSize = 13.5.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+    ) { Text(text, color = fg, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
 }
 
 /** Nhãn nhỏ: Khóa thiền, Chế độ mặc định ([dark]), Chưa bật / Bị lỡ ([bad]), Đã kêu ([good]). */
 @Composable
 fun Badge(text: String, modifier: Modifier = Modifier, dark: Boolean = false, bad: Boolean = false, good: Boolean = false) {
     val bg = when { bad -> pal.dangerBg; good -> pal.okBg; dark -> pal.primary; else -> pal.chip }
-    val fg = when { bad -> pal.danger; good -> pal.ok; dark -> pal.onPrimary; else -> pal.ink2 }
+    val fg = when { bad -> pal.danger; good -> pal.ok; dark -> pal.onPrimary; else -> pal.onChip }
     Text(
-        text, modifier.clip(CircleShape).background(bg).padding(horizontal = 9.dp, vertical = 3.dp),
-        color = fg, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        text, modifier.clip(RoundedCornerShape(9.dp)).background(bg).padding(horizontal = 9.dp, vertical = 3.dp),
+        color = fg, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
     )
 }
 
-/** Đề mục vàng đồng. */
+/** Đề mục: vàng đồng (Cổ điển), xám (Hiện đại). */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier, right: String? = null, help: String? = null, guide: Int? = null) {
     Row(modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, if (help == null) Modifier.weight(1f) else Modifier.weight(1f, fill = false), color = pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        Text(text, if (help == null) Modifier.weight(1f) else Modifier.weight(1f, fill = false), color = if (pal.modern) pal.ink2 else pal.gold, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
         if (help != null) { HelpButton(text, help, guide); Spacer(Modifier.weight(0.001f)) }
-        if (right != null) Text(right, color = pal.ink3, fontSize = 13.sp)
+        if (right != null) Text(right, color = pal.ink2, fontSize = 13.sp)
     }
 }
 
@@ -204,53 +213,48 @@ fun HelpText(help: String) {
 fun Muted(text: String, modifier: Modifier = Modifier, size: Int = 14, color: Color = pal.ink2) =
     Text(text, modifier, color = color, fontSize = size.sp, lineHeight = (size + 5).sp)
 
-/** Nút chính hình viên thuốc màu navy (tối: vàng đồng). */
+/** Nút chính hình viên thuốc. [soft]: nút phụ nền nhạt; [danger]: nền đỏ nhạt, chữ đỏ. */
 @Composable
 fun PrimaryButton(
     text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, fill: Boolean = true,
-    /** Nút be chữ navy (nút phụ trong thẻ, như mockup Thử chuông sau 2 phút). */
-    soft: Boolean = false,
+    soft: Boolean = false, icon: ImageVector? = null,
 ) {
+    val fg = when { !enabled -> pal.ink3; danger -> pal.danger; soft -> pal.ink; else -> pal.onPrimary }
     Button(
         onClick = onClick, enabled = enabled, modifier = (if (fill) modifier.fillMaxWidth() else modifier).heightIn(min = 48.dp), shape = CircleShape,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = when { danger -> pal.danger; soft -> pal.chip; else -> pal.primary },
-            contentColor = when { danger -> Color.White; soft -> pal.accent; else -> pal.onPrimary },
-            disabledContainerColor = pal.line2, disabledContentColor = pal.ink3,
+            containerColor = when { danger -> pal.dangerBg; soft -> pal.surface2; else -> pal.primary }, contentColor = fg,
+            disabledContainerColor = pal.surface2, disabledContentColor = pal.ink3,
         ),
-    ) { Text(text, fontWeight = FontWeight.Medium, fontSize = 15.sp) }
-}
-
-/** Nút phụ viền navy, hoặc viền đỏ ([danger]). */
-@Composable
-fun OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, danger: Boolean = false, enabled: Boolean = true, icon: ImageVector? = null) {
-    val c = if (danger) pal.danger else pal.accent
-    OutlinedButton(
-        onClick = onClick, enabled = enabled, modifier = modifier.fillMaxWidth().heightIn(min = 44.dp), shape = CircleShape,
-        border = BorderStroke(1.2.dp, if (enabled) c else pal.line2),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = c),
     ) {
-        if (icon != null) { Icon(icon, null, Modifier.size(16.dp), tint = c); Spacer(Modifier.width(6.dp)) }
-        Text(text, fontWeight = FontWeight.Medium)
+        if (icon != null) { Icon(icon, null, Modifier.size(18.dp), tint = fg); Spacer(Modifier.width(8.dp)) }
+        Text(text, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
-/** Nút nổi vàng đồng ở góc dưới phải; [label] rỗng là nút tròn chỉ có dấu +. */
+/** Nút phụ nền nhạt, hoặc đỏ nhạt ([danger]). */
+@Composable
+fun OutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, danger: Boolean = false, enabled: Boolean = true, icon: ImageVector? = null) =
+    PrimaryButton(text, onClick, modifier, enabled = enabled, danger = danger, soft = true, icon = icon)
+
+/** Nút tròn + nổi ở góc dưới phải; [label] khác rỗng thì có chữ bên cạnh dấu +. */
 @Composable
 fun GoldFab(label: String, onClick: () -> Unit, contentDescription: String = label) {
-    val fg = if (pal.dark) pal.bg else Color.White
+    val fg = pal.onFab
     if (label.isEmpty()) {
-        FloatingActionButton(onClick = onClick, containerColor = pal.gold, contentColor = fg, shape = RoundedCornerShape(16.dp)) {
-            Icon(Ico.Plus, contentDescription, tint = fg)
-        }
+        Box(
+            Modifier.size(62.dp).shadow(8.dp, CircleShape).clip(CircleShape).background(pal.fab).clickable(role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Ico.Plus, contentDescription, tint = fg, modifier = Modifier.size(26.dp)) }
     } else {
-        // Tự dựng thay ExtendedFloatingActionButton: bản Material để chữ ngoài cây trợ năng, TalkBack và test không đọc được nhãn.
-        FloatingActionButton(onClick = onClick, containerColor = pal.gold, contentColor = fg, shape = RoundedCornerShape(16.dp)) {
-            Row(Modifier.padding(start = 16.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Ico.Plus, null, tint = fg, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(label, fontWeight = FontWeight.Medium)
-            }
+        Row(
+            Modifier.heightIn(min = 56.dp).clip(CircleShape).background(pal.fab).clickable(role = Role.Button, onClick = onClick).padding(start = 18.dp, end = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Ico.Plus, null, tint = fg, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(label, color = fg, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -271,12 +275,12 @@ fun AppDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = pal.surface,
-        shape = RoundedCornerShape(24.dp),
+        containerColor = if (pal.dark) pal.surface else pal.bg,
+        shape = RoundedCornerShape(28.dp),
         title = {
             Column {
                 if (kicker != null) Text(kicker, color = pal.danger, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
-                Text(title, color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.Medium)
+                Text(title, color = pal.title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             }
         },
         text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp), content = content) },
@@ -284,7 +288,7 @@ fun AppDialog(
             if (confirm != null) PrimaryButton(confirm, onConfirm, enabled = confirmEnabled, danger = danger, fill = false)
         },
         dismissButton = {
-            if (dismiss != null) TextButton(onClick = onDismissButton) { Text(dismiss, color = pal.accent, fontWeight = FontWeight.Medium) }
+            if (dismiss != null) TextButton(onClick = onDismissButton) { Text(dismiss, color = pal.accent, fontWeight = FontWeight.Bold) }
         },
     )
 }
@@ -302,13 +306,11 @@ fun SettingRow(
             .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(if (danger) pal.dangerBg else pal.chip), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = if (danger) pal.danger else pal.accent, modifier = Modifier.size(19.dp))
-        }
+        Icon(icon, null, tint = if (danger) pal.danger else pal.primary, modifier = Modifier.size(21.dp))
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            if (help == null) Text(title, color = pal.ink, fontSize = 15.5.sp)
+            if (help == null) Text(title, color = if (danger) pal.danger else pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             else Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.5.sp)
+                Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 HelpButton(title, help, guide)
             }
             if (sub != null) {
@@ -318,8 +320,8 @@ fun SettingRow(
         }
         if (dot) Box(Modifier.padding(end = 6.dp).size(8.dp).clip(CircleShape).background(pal.danger))
         if (value.isNotEmpty()) {
-            if (marquee) MarqueeText(value, color = pal.ink3, size = 13.5, modifier = Modifier.widthIn(max = 150.dp))
-            else Text(value, color = pal.ink3, fontSize = 13.5.sp, maxLines = 1, modifier = Modifier.widthIn(max = 150.dp), overflow = TextOverflow.Ellipsis)
+            if (marquee) MarqueeText(value, color = pal.ink2, size = 13.0, modifier = Modifier.widthIn(max = 150.dp))
+            else Text(value, color = pal.ink2, fontSize = 13.sp, maxLines = 1, modifier = Modifier.widthIn(max = 150.dp), overflow = TextOverflow.Ellipsis)
         }
         if (trailing != null) trailing() else if (onClick != null) Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.padding(start = 4.dp).size(18.dp))
     }
@@ -330,50 +332,183 @@ fun SettingRow(
 fun SettingGroup(title: String?, bg: Color = pal.surface, content: @Composable ColumnScope.() -> Unit) {
     if (title != null) SectionLabel(title, Modifier.padding(start = 4.dp))
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(bg).border(1.dp, pal.line, RoundedCornerShape(16.dp)),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(bg).border(1.dp, pal.edge, RoundedCornerShape(22.dp)),
         content = content,
     )
 }
 
-/** Hàng nút chọn một (Tiếng Việt | English, Theo máy | Sáng | Tối). */
+/** Hàng nút chọn một (Tiếng Việt | English, Sáng | Tối | Theo máy). Chữ dài thì xuống dòng, không cắt. */
 @Composable
 fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(CircleShape).border(1.dp, pal.line2, CircleShape)) {
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(20.dp)).background(pal.surface2).padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         options.forEachIndexed { i, o ->
+            val on = i == selected
             Box(
-                Modifier.weight(1f).background(if (i == selected) pal.primary else Color.Transparent).clickable { onSelect(i) }.padding(vertical = 9.dp),
+                Modifier.weight(1f).fillMaxHeight().heightIn(min = 42.dp).clip(RoundedCornerShape(17.dp)).background(if (on) pal.segOn else Color.Transparent)
+                    .selectable(selected = on, role = Role.Tab) { onSelect(i) }.padding(horizontal = 4.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(o, color = if (i == selected) pal.onPrimary else pal.ink, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1) }
+            ) {
+                Text(o, color = if (on) pal.ink else pal.ink2, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
         }
     }
 }
 
-/** Công tắc theo màu app. */
+/** Công tắc theo màu app; [onNext]: nằm trên hàng chuông kế tiếp (nền đậm). */
 @Composable
-fun AppSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, enabled: Boolean = true) {
+fun AppSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, enabled: Boolean = true, onNext: Boolean = false) {
     Switch(
         checked = checked, onCheckedChange = onChange, enabled = enabled,
         colors = SwitchDefaults.colors(
-            checkedTrackColor = pal.primary, checkedThumbColor = pal.onPrimary,
+            checkedTrackColor = if (onNext) pal.onNext else pal.primary, checkedThumbColor = if (onNext) pal.next else pal.onPrimary,
             uncheckedTrackColor = pal.swOff, uncheckedThumbColor = Color.White, uncheckedBorderColor = Color.Transparent,
         ),
     )
 }
 
-/** Ô chọn kiểu thẻ có nút tròn (Tạm tắt chuông, Chọn khóa thiền). */
+/** Ô chọn một có nút tròn (Tạm tắt chuông, Đánh chuông ngay, Tạo mẫu khóa). */
 @Composable
 fun RadioCard(selected: Boolean, title: String, sub: String?, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-            .background(if (selected) pal.surface2 else pal.surface)
-            .border(1.dp, if (selected) pal.gold.copy(alpha = 0.6f) else pal.line, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(shape).background(pal.surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) pal.primary else pal.edge, shape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = selected, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = pal.primary))
-        Column(Modifier.padding(start = 10.dp)) {
-            Text(title, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.sp)
-            if (!sub.isNullOrEmpty()) Muted(sub, size = 13)
+        Box(Modifier.size(20.dp).border(if (selected) 6.dp else 2.dp, if (selected) pal.primary else pal.ink3, CircleShape))
+        Column(Modifier.padding(start = 12.dp)) {
+            Text(title, color = pal.ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            if (!sub.isNullOrEmpty()) Muted(sub, size = 12)
+        }
+    }
+}
+
+/* ---------- Mẩu mới của bản 1.6 ---------- */
+
+/**
+ * Bảng kéo lên từ dưới (Mẫu 12.3). [title] ở đầu, [content] cuộn được, [footer] (nút chính) luôn nằm dưới cùng.
+ * Chạm ra ngoài hay bấm Quay lại là đóng ([onDismiss]).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AppSheet(title: String?, onDismiss: () -> Unit, footer: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss, sheetState = state, containerColor = pal.bg, contentColor = pal.ink,
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+        dragHandle = { Box(Modifier.padding(vertical = 10.dp).size(38.dp, 4.dp).clip(CircleShape).background(pal.swOff)) },
+    ) { SheetBody(title, footer, content) }
+}
+
+/** Nội dung của [AppSheet] (tách riêng để test và chụp ảnh không cần cửa sổ bảng). */
+@Composable
+fun SheetBody(title: String?, footer: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().imePadding()) {
+        Column(
+            Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (title != null) Text(title, Modifier.padding(horizontal = 4.dp), color = pal.title, fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold)
+            content()
+        }
+        if (footer != null) Column(
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp), content = footer,
+        ) else Spacer(Modifier.height(18.dp))
+    }
+}
+
+/** ‹ giá trị ›: đổi một nấc mỗi lần bấm. */
+@Composable
+fun Stepper(text: String, onStep: (Int) -> Unit, prevLabel: String, nextLabel: String, sub: String? = null, prev: String? = null, next: String? = null) {
+    val shape = RoundedCornerShape(26.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(pal.surface).border(1.dp, pal.edge, shape).padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StepKey(prev, Ico.Prev, prevLabel, 60.dp) { onStep(-1) }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(text, color = pal.title, fontSize = if (sub == null) 23.sp else 19.sp, fontWeight = FontWeight.ExtraBold)
+            if (sub != null) Muted(sub, size = 12)
+        }
+        StepKey(next, Ico.Next, nextLabel, 60.dp) { onStep(1) }
+    }
+}
+
+/** Phím vuông bo góc trong [Stepper] và ô giờ: có chữ ([text]) hoặc biểu tượng. */
+@Composable
+fun StepKey(text: String?, icon: ImageVector, label: String, width: Dp, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(
+        Modifier.size(width, 56.dp).clip(RoundedCornerShape(19.dp)).background(pal.surface2)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (text != null) Text(text, color = if (enabled) pal.ink else pal.ink3, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        else Icon(icon, null, tint = if (enabled) pal.ink else pal.ink3, modifier = Modifier.size(20.dp))
+    }
+}
+
+/**
+ * Nút phải giữ [holdMs] mới làm (đánh chuông ngay, thoát Màn trực): vệt màu chạy dần trong lúc giữ, buông sớm thì thôi.
+ * Người dùng TalkBack bấm đúp là làm luôn (hành động "bấm" của trợ năng).
+ */
+@Composable
+fun HoldButton(text: String, onDone: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, holdMs: Int = 1000, bg: Color = pal.primary, fg: Color = pal.onPrimary) {
+    val run by rememberUpdatedState(onDone)
+    val scope = rememberCoroutineScope()
+    val fill = remember { androidx.compose.animation.core.Animatable(0f) }
+    Box(
+        modifier.fillMaxWidth().heightIn(min = 52.dp).clip(CircleShape).background(bg)
+            .drawBehind { drawRect(Color.Black.copy(alpha = 0.22f), size = androidx.compose.ui.geometry.Size(size.width * fill.value, size.height)) }
+            .pointerInput(holdMs) {
+                detectTapGestures(onPress = {
+                    val job = scope.launch(UiMain) {
+                        fill.snapTo(0f)
+                        fill.animateTo(1f, androidx.compose.animation.core.tween(holdMs, easing = androidx.compose.animation.core.LinearEasing))
+                        run()
+                        fill.snapTo(0f)
+                    }
+                    tryAwaitRelease()
+                    if (fill.value < 1f) { job.cancel(); scope.launch(UiMain) { fill.snapTo(0f) } }
+                })
+            }
+            .semantics(mergeDescendants = true) { role = Role.Button; onClick(text) { run(); true } },
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) { Icon(icon, null, tint = fg, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
+            Text(text, color = fg, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        }
+    }
+}
+
+/** Dòng báo đỏ trong bảng (trùng giờ, qua 0 giờ). */
+@Composable
+fun ErrorText(text: String) = Text(text, Modifier.padding(horizontal = 6.dp), color = pal.danger, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+
+/** Vạch 24 giờ: mỗi vạch là một giờ có chuông trong ngày ([minutes]: phút trong ngày). */
+@Composable
+fun DayStrip(minutes: List<Int>, modifier: Modifier = Modifier) {
+    val bg = pal.surface2
+    val fg = pal.primary
+    Column(modifier.fillMaxWidth()) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+            val r = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
+            drawRoundRect(bg, cornerRadius = r)
+            val w = 4.dp.toPx()
+            minutes.forEach { m ->
+                val x = size.width * (0.02f + m / 1440f * 0.96f) - w / 2
+                drawRoundRect(fg, topLeft = androidx.compose.ui.geometry.Offset(x, 3.dp.toPx()), size = androidx.compose.ui.geometry.Size(w, 10.dp.toPx()),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(w / 2))
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf("0:00", "6:00", "12:00", "18:00", "24:00").forEach { Text(it, color = pal.ink3, fontSize = 11.sp) }
         }
     }
 }

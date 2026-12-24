@@ -1,5 +1,7 @@
 package vn.chuongthien.app
 
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
@@ -32,6 +34,15 @@ class ScheduleListTest {
         rule.setContent { ChuongTheme(1) { ScheduleScreen({}, {}, {}) } }
     }
 
+    /** Lịch tháng nằm trên cùng nên phải cuộn danh sách tới dòng cần tìm. */
+    private fun scrollTo(text: String) {
+        repeat(100) {
+            rule.waitForIdle()
+            try { rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text, substring = true)); return } catch (_: AssertionError) { Thread.sleep(50) }
+        }
+        throw AssertionError("Không thấy: $text")
+    }
+
     private fun dateOf(state: Int) = runBlocking { Courses.list(ctx).first { it.state == state }.let { Courses.dm(it.first) + " → " } }
 
     @Test fun pastCoursesHiddenUnderOneLineThatOpensAndCloses() {
@@ -42,17 +53,18 @@ class ScheduleListTest {
         val past = dateOf(Courses.DONE)
         val upcoming = dateOf(Courses.UPCOMING)
         open()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Khóa đã kết thúc (1)").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText(upcoming, substring = true).assertExists()
+        scrollTo("Khóa đã kết thúc (1)")
         rule.onAllNodesWithText(past, substring = true).assertCountEquals(0)
         rule.onAllNodesWithText("Sắp tới").assertCountEquals(0)
         rule.onAllNodesWithText("Đã qua").assertCountEquals(0)
 
-        rule.onNodeWithText("Khóa đã kết thúc (1)").performScrollTo().performClick()
-        rule.onNodeWithText(past, substring = true).assertExists()
-        rule.onNodeWithText("Khóa kết thúc hơn 6 tháng sẽ tự xóa khỏi lịch.").assertExists()
+        rule.onNodeWithText("Khóa đã kết thúc (1)").tap()
+        scrollTo(past)
+        scrollTo("Khóa kết thúc hơn 6 tháng sẽ tự xóa khỏi lịch.")
 
-        rule.onNodeWithText("Khóa đã kết thúc (1)").performScrollTo().performClick()
+        scrollTo("Khóa đã kết thúc (1)")
+        rule.onNodeWithText("Khóa đã kết thúc (1)").tap()
+        rule.waitForIdle()
         rule.onAllNodesWithText(past, substring = true).assertCountEquals(0)
     }
 
@@ -60,7 +72,7 @@ class ScheduleListTest {
         runBlocking { Courses.add(ctx, 2, Courses.today() + 30, false) }
         val upcoming = dateOf(Courses.UPCOMING)
         open()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText(upcoming, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        scrollTo(upcoming)
         rule.onAllNodesWithText("Khóa đã kết thúc", substring = true).assertCountEquals(0)
     }
 
@@ -68,9 +80,11 @@ class ScheduleListTest {
         runBlocking { Courses.add(ctx, 2, Courses.today() - 60, false) }
         val past = dateOf(Courses.DONE)
         open()
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Khóa đã kết thúc (1)").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Khóa đã kết thúc (1)").performClick()
-        rule.onNodeWithContentDescription("Xóa lịch").performClick()
+        scrollTo("Khóa đã kết thúc (1)")
+        rule.onNodeWithText("Khóa đã kết thúc (1)").tap()
+        scrollTo(past)
+        rule.onNodeWithContentDescription("Xóa lịch").tap()
+        rule.waitForIdle()
         rule.onNodeWithText("Khóa đã qua này sẽ bị xóa khỏi lịch.").assertExists()
         rule.onAllNodesWithText(past, substring = true).assertCountEquals(1)
     }

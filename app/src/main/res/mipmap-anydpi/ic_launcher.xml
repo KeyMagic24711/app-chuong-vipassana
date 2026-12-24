@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Bản 1.4.1: icon theo mẫu chủ dự án duyệt (ban-giao/mockup-v1.4.1/). Cả hình nằm ở lớp nền (ảnh 108dp, vùng giữa 72dp
-  là hình), lớp trước trong suốt. Bell Remote có ảnh riêng cùng tên trong src/remote/res/mipmap-*.
+  Bản 1.6: icon phương án 1 chủ dự án chọn (ban-giao/ban-1.6/icon/), nền xanh đen, hình vàng đồng. Cả hình nằm ở lớp nền
+  (ảnh 108dp, vùng giữa 72dp là hình), lớp trước trong suốt. Bell Remote có ảnh riêng cùng tên trong src/remote/res/mipmap-*.
 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_art" />

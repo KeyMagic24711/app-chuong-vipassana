@@ -113,6 +113,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString("armedName", "").orEmpty()
         set(v) = sp.edit().putString("armedName", v).apply()
 
+    /** Bản 1.6: id của chuông đang hẹn, để dòng "Bị lỡ" biết chuông nào. */
+    var armedBell: Long
+        get() = sp.getLong("armedBell", 0L)
+        set(v) = sp.edit().putLong("armedBell", v).apply()
+
     /** Lần kêu gần nhất qua tai nghe/loa ngoài máy chỉ cho đặt tới mức này (%) vì cảnh báo âm lượng cao; 0 là đủ mức. */
     var volumeCapPct: Int
         get() = sp.getInt("volumeCapPct", 0)
@@ -127,6 +132,11 @@ class Prefs(ctx: Context) {
         get() = ui.getInt("themeMode", 0)
         set(v) = ui.edit().putInt("themeMode", v).apply()
 
+    /** Bản 1.6: bộ giao diện, 0 Cổ điển (mặc định), 1 Hiện đại. */
+    var themeSet: Int
+        get() = ui.getInt("themeSet", 0).coerceIn(0, 1)
+        set(v) = ui.edit().putInt("themeSet", v.coerceIn(0, 1)).apply()
+
     /** "vi" hoặc "en" */
     var lang: String
         get() = ui.getString("lang", "vi") ?: "vi"
@@ -139,8 +149,12 @@ class Prefs(ctx: Context) {
 
     /** Bật Mật khẩu: hỏi mật khẩu quản trị cho thao tác cần bảo vệ; tắt thì việc nào cũng làm luôn, không hỏi. */
     var askPassword: Boolean
-        get() = sp.getBoolean("askPassword", true)
+        // Bản 1.6: máy cài mới chưa bật Chống bấm nhầm; máy lên từ bản cũ giữ như cũ.
+        get() = sp.getBoolean("askPassword", if (sp.contains("askPassword")) true else !freshInstall())
         set(v) = sp.edit().putBoolean("askPassword", v).apply()
+
+    /** Bản 1.6: ghi lại lần đầu mở app, để sau khi cập nhật máy vẫn giữ đúng tình trạng khóa. */
+    fun settleLock() { if (!sp.contains("askPassword")) askPassword = askPassword }
 
     /** Công tắc "Sửa nhanh" của bản cũ (bỏ qua mọi mật khẩu); chỉ còn đọc để chuyển sang [locked]. */
     private val oldQuickEdit: Boolean get() = sp.getBoolean("quickEdit", false)
@@ -246,6 +260,21 @@ class Prefs(ctx: Context) {
         get() = sp.getString("adminHash", "").orEmpty()
         set(v) = sp.edit().putString("adminHash", v).apply()
 
+    /** Bản 1.6: ngày (epochDay) đã tự kiểm thêm lần chiều trước khóa. */
+    var eveCheckDay: Long
+        get() = sp.getLong("eveCheckDay", 0)
+        set(v) = sp.edit().putLong("eveCheckDay", v).apply()
+
+    /** Bản 1.6: thoát Màn trực phải nhập mã PIN. */
+    var dutyPin: Boolean
+        get() = sp.getBoolean("dutyPin", false)
+        set(v) = sp.edit().putBoolean("dutyPin", v).apply()
+
+    /** Bản 1.6: mã PIN 4 số của Chống bấm nhầm (chuỗi băm); trống là chưa đặt, máy còn dùng mật khẩu cũ. */
+    var pinHash: String
+        get() = sp.getString("pinHash", "").orEmpty()
+        set(v) = sp.edit().putString("pinHash", v).apply()
+
     /** Mật khẩu quản trị đặt trên máy, mã hóa bằng khóa Android Keystore của máy (để Quản trị ẩn xem lại được). */
     var adminEnc: String
         get() = sp.getString("adminEnc", "").orEmpty()
@@ -282,7 +311,7 @@ class Prefs(ctx: Context) {
 
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
-        "externalOnly" to externalOnly, "externalAlarm" to externalAlarm, "btWakeMs" to btWakeMs, "volumePct" to volumePct, "themeMode" to themeMode,
+        "externalOnly" to externalOnly, "externalAlarm" to externalAlarm, "btWakeMs" to btWakeMs, "volumePct" to volumePct, "themeMode" to themeMode, "themeSet" to themeSet,
         "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "showPause" to showPause, "showGuide" to showGuide, "textSize" to textSize,
         "locked" to locked.map { it.name }.sorted(),
     )
@@ -293,6 +322,7 @@ class Prefs(ctx: Context) {
         (m["btWakeMs"] as? Number)?.let { btWakeMs = it.toInt() }
         (m["volumePct"] as? Number)?.let { volumePct = it.toInt() }
         (m["themeMode"] as? Number)?.let { themeMode = it.toInt() }
+        (m["themeSet"] as? Number)?.let { themeSet = it.toInt() }
         (m["defaultProgramId"] as? Number)?.let { defaultProgramId = it.toLong() }
         (m["defaultAnchor"] as? Number)?.let { defaultAnchor = it.toLong() }
         (m["lang"] as? String)?.takeIf { it == "vi" || it == "en" || it == "system" }?.let { lang = it }

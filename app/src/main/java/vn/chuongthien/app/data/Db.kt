@@ -62,6 +62,10 @@ data class Program(
      * [dayLabels] là nhãn đi kèm. Tắt thì [dayLabels] là tên tự đặt của từng ngày. Đổi qua lại không mất chữ (Q10).
      */
     @ColumnInfo(defaultValue = "1") val numbered: Boolean = true,
+    /**
+     * Bản 1.6: nhóm "kiểu ngày" của các ngày đã tách riêng, xem [DayGroups]. Trống: app tự gom các ngày có chuông giống nhau.
+     */
+    @ColumnInfo(defaultValue = "") val dayGroups: String = "",
 ) {
     val hidden get() = runOf != null || forDay != null
 
@@ -153,6 +157,10 @@ data class HistoryEntry(
     val output: String = "",
     val detail: String = "",
     val at: Long = System.currentTimeMillis(),
+    /** Bản 1.6: chuông nào (để Đánh bù đúng nhạc, để màn ngày đã qua ghi đúng dòng); trống với dòng cũ và việc không phải chuông. */
+    val bellId: Long? = null,
+    /** Bản 1.6: chuông lỡ đã Đánh bù hoặc Bỏ qua thì không nhắc nữa. */
+    @ColumnInfo(defaultValue = "0") val handled: Boolean = false,
 )
 
 @Dao
@@ -300,6 +308,23 @@ interface HistoryDao {
     @Insert
     suspend fun insert(h: HistoryEntry): Long
 
+    /** Chuông lỡ từ [from] chưa Đánh bù, chưa Bỏ qua. */
+    @Query("SELECT * FROM history WHERE status = 'missed' AND handled = 0 AND bellId IS NOT NULL AND scheduledAt >= :from ORDER BY scheduledAt")
+    fun observeMissed(from: Long): Flow<List<HistoryEntry>>
+
+    @Query("SELECT * FROM history WHERE status = 'missed' AND handled = 0 AND bellId IS NOT NULL AND scheduledAt >= :from ORDER BY scheduledAt")
+    suspend fun missed(from: Long): List<HistoryEntry>
+
+    @Query("UPDATE history SET handled = 1 WHERE id = :id")
+    suspend fun markHandled(id: Long)
+
+    @Query("UPDATE history SET handled = 0 WHERE id = :id")
+    suspend fun unhandle(id: Long)
+
+    /** Mọi dòng có giờ chuông trong [from, to). */
+    @Query("SELECT * FROM history WHERE scheduledAt >= :from AND scheduledAt < :to ORDER BY scheduledAt, id")
+    suspend fun range(from: Long, to: Long): List<HistoryEntry>
+
     @Query("DELETE FROM history WHERE at < :before")
     suspend fun deleteBefore(before: Long)
 
@@ -311,7 +336,7 @@ interface HistoryDao {
     suspend fun deleteCourseLogsAfter(after: Long)
 }
 
-@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class, PlayPosRow::class], version = 8, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class, PlayPosRow::class], version = 9, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun programs(): ProgramDao
     abstract fun runs(): CourseRunDao
@@ -425,13 +450,22 @@ abstract class AppDb : RoomDatabase() {
             }
         }
 
+        /** Bản 1.6: kiểu ngày của mẫu khóa, chuông nào lỡ và đã xử lý chưa. Chỉ thêm cột, không đổi dữ liệu cũ. */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `dayGroups` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `history` ADD COLUMN `bellId` INTEGER")
+                db.execSQL("ALTER TABLE `history` ADD COLUMN `handled` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         /** Bản 1.4: Bell Remote đổi máy đang chọn thì đóng bản đang mở; lần gọi [get] sau mở bản của máy mới. */
         @Synchronized fun closeCurrent() {
             inst?.close()
             inst = null
         }
 
-        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
 
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             // Bản 1.4: app chuông luôn "chuong.db"; Bell Remote mở bản của máy đang chọn (Store).

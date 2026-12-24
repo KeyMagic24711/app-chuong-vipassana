@@ -229,7 +229,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     Scaffold(
         containerColor = pal.bg,
         topBar = { TopBar(tr("Nhạc chuông", "Bell sounds"), onBack = onBack) },
-        floatingActionButton = { GoldFab(tr("Thêm nhạc chuông", "Add sound"), { gate.require(Act.RINGTONE_EDIT, soundReason()) { picker.launch(arrayOf("audio/*")) } }) },
+        floatingActionButton = { AddFab(tr("Thêm nhạc chuông", "Add sound"), { gate.require(Act.RINGTONE_EDIT, soundReason()) { picker.launch(arrayOf("audio/*")) } }) },
     ) { pad ->
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
@@ -394,7 +394,7 @@ private fun soundReason() = tr("Thêm hoặc sửa nhạc chuông cần mật kh
 // ───────────────────────── Kiểm tra độ tin cậy ─────────────────────────
 
 @Composable
-fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
+fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false, onHistory: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val prefs = remember { Prefs(ctx) }
     val scope = rememberCoroutineScope()
@@ -531,6 +531,9 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
             } }
 
             SoftCard { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { QuickTestCard() } }
+            if (onHistory != null) SettingGroup(null) {
+                SettingRow(Ico.Hist, tr("Lịch sử chuông", "Bell history"), sub = tr("30 ngày gần đây: đã kêu, bị lỡ, ai dừng", "Last 30 days: rang, missed, stopped"), onClick = onHistory)
+            }
             if (firstRun) {
                 PrimaryButton(tr("Xong", "Done"), onBack)
                 Muted(tr("Mục nào chưa cho phép vẫn xem lại được ở Cài đặt › Khắc phục sự cố.", "Anything left can be done later in Settings › Troubleshooting."), size = 12)
