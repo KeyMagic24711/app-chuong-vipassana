@@ -77,7 +77,7 @@ class SuaChuongTest {
     @Test fun emptyNameSavesAsBell() {
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(programId = pid), {}, {}) } }
         rule.waitMain { rule.onAllNodesWithText("Để trống: Chuông").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Lưu").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Lưu").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitMain { runBlocking { db.bells().program(pid) }.isNotEmpty() }
         assertEquals("Chuông", runBlocking { db.bells().program(pid) }.single().name)
     }
@@ -105,7 +105,7 @@ class SuaChuongTest {
         rule.setContent { ChuongTheme(1) { EditBellScreen(EditTarget(bellId = id, programId = pid, date = yesterday), {}, {}) } }
         rule.waitMain { rule.onAllNodes(hasSetTextAction() and hasText("Thiền sáng")).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodes(hasSetTextAction() and hasText("Thiền sáng"))[0].performTextReplacement("Thiền sáng sửa")
-        rule.onNodeWithText("Lưu").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Lưu").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitMain { rule.onAllNodesWithText("Đã sang ngày mới").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Ở lại").performClick()
         rule.waitForIdle()

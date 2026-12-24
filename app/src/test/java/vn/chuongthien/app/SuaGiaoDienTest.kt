@@ -61,15 +61,11 @@ class SuaGiaoDienTest {
         return res.first().layoutInput.style.fontSize.value
     }
 
-    /** A2, A3: đoạn giới thiệu Tắt loa ngoài nằm sau dấu ?; dòng trạng thái "Bluetooth" và "Chưa kết nối" cùng một dòng. */
-    @Test fun speakerIntroBehindHelpAndStatusOnOneLine() {
+    /** Bản 1.6: chọn nơi kêu bằng hai thẻ có lời giải thích sẵn, không còn dấu ?; "Bluetooth" và "Chưa kết nối" cùng một dòng. */
+    @Test fun speakerChoicesAreExplainedAndStatusOnOneLine() {
         rule.setContent { ChuongTheme(1) { SpeakerScreen {} } }
-        val intro = "Khi kết nối tai nghe dây hoặc loa Bluetooth, chuông chỉ phát ra đó."
-        rule.onAllNodesWithText(intro, substring = true).assertCountEquals(0)
-        // Bản 1.3-thu5: thêm nút ? của Kênh phát qua tai nghe và Đánh thức loa Bluetooth; nút đầu là của Tắt loa ngoài.
-        rule.onAllNodesWithContentDescription("Giải thích")[0].performClick()
-        rule.onNodeWithText(intro, substring = true).assertExists()
-        rule.onNodeWithText("Đã hiểu").performClick()
+        rule.onNodeWithText("Có loa Bluetooth hay tai nghe thì phát cả hai").assertExists()
+        rule.onNodeWithText("Mất kết nối thì chuông về loa điện thoại, không mất chuông").assertExists()
         val label = rule.onNodeWithText("Bluetooth").getBoundsInRoot()
         val value = rule.onNodeWithText("Chưa kết nối").getBoundsInRoot()
         assertTrue("cùng một dòng", value.top < label.bottom && label.top < value.bottom)
@@ -93,13 +89,13 @@ class SuaGiaoDienTest {
         rule.onNodeWithText("(ngày nhập khóa)", substring = true).assertExists()
         rule.onAllNodesWithText("Ngày 3").assertCountEquals(0)
         rule.onAllNodesWithText("Hôm nay là ngày nào của khóa").assertCountEquals(0)
-        rule.onNodeWithContentDescription("Giải thích").performClick()
+        rule.onNodeWithContentDescription("Giải thích").tap()
         rule.onNodeWithText("cài app lúc khóa đã bắt đầu", substring = true).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
-        rule.onNodeWithTag("other-day").performClick()
-        rule.onNodeWithText("Ngày 3").performScrollTo().performClick()
+        rule.onNodeWithTag("other-day").tap()
+        rule.onNodeWithText("Ngày 3").tap()
         rule.onNodeWithText("Ngày hiện tại là Ngày 3 của khóa", substring = true).assertExists()
-        rule.onNodeWithTag("other-day").performClick()
+        rule.onNodeWithTag("other-day").tap()
         rule.onAllNodesWithText("Ngày 3").assertCountEquals(0)
     }
 
@@ -151,22 +147,24 @@ class SuaGiaoDienTest {
     @Test fun scheduleHasHelp() {
         rule.setContent { ChuongTheme(1) { ScheduleScreen({}, {}, {}) } }
         rule.onNodeWithContentDescription("Giải thích").performClick()
-        rule.onNodeWithText("app tự chạy chương trình chuông của khóa", substring = true).assertExists()
+        rule.onNodeWithText("app tự chạy chuông của khóa", substring = true).assertExists()
     }
 
-    /** E1 đến E5: Quản trị (bản 1.5 chia 6 ô theo việc, mở ô Mật khẩu để chỉnh công tắc). */
+    /** E1 đến E5: Quản trị bản 1.6 còn 4 ô; Màn hình chính chuyển sang Cài đặt › Màn trực; khối mật khẩu cũ nằm trong ô Mã PIN khi máy còn mật khẩu cũ. */
     @Test fun adminTextsAndPasswordSwitchGraysTheTwoRows() {
+        vn.chuongthien.app.data.Admin.secretKey = { javax.crypto.spec.SecretKeySpec(ByteArray(16) { it.toByte() }, "AES") }
+        runBlocking { vn.chuongthien.app.data.Admin.set(ctx, "matkhau1") }
         Prefs(ctx).askPassword = false
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         rule.onNodeWithText("Cách mở: chạm 10 lần vào dòng Phiên bản ở cuối Cài đặt.").assertExists()
         rule.onAllNodesWithText("Không hỏi mật khẩu", substring = true).assertCountEquals(0)
-        rule.onNodeWithText("Màn hình chính").performScrollTo().assertExists()
+        rule.onAllNodesWithText("Màn hình chính").assertCountEquals(0)
         rule.onAllNodesWithText("Màn hình chính và Ghim").assertCountEquals(0)
         rule.onAllNodesWithText("Công tắc").assertCountEquals(0)
-        listOf("Hiện Hướng dẫn sử dụng ở menu", "Bản tự sao lưu")
+        listOf("Mã PIN", "Điều khiển từ xa", "Sao lưu cloud", "Hướng dẫn quản trị")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
-        // Mở ô Mật khẩu để kiểm tra Yêu cầu mật khẩu và Danh sách thao tác cần mật khẩu.
-        rule.onNodeWithText("Mật khẩu").performScrollTo().performClick()
+        // Mở ô Mã PIN để kiểm tra Yêu cầu mật khẩu và Danh sách thao tác cần mật khẩu.
+        rule.onNodeWithText("Mã PIN").performScrollTo().performClick()
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performScrollTo().assertIsNotEnabled()
         rule.onAllNodesWithText("Nhớ mật khẩu 10 phút").assertCountEquals(0)
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performClick()

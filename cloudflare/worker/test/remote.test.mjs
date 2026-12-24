@@ -1,112 +1,9 @@
 // Test điều khiển từ xa (bản 1.4) bằng D1 giả (node:sqlite), R2 giả và FCM giả. Chạy: node --test cloudflare/worker/test/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
 import worker from "../src/index.js";
 import { R, PROTO } from "../src/remote.js";
-
-const sha = (b) => createHash("sha256").update(b).digest("hex");
-const MASTER = "ma-chu-thu-nghiem-123";
-const APK_KEY = "khoa-apk-thu";
-
-/** D1 giả: prepare().bind().first()/all()/run() và batch() như D1 thật. */
-class FakeD1 {
-  constructor() { this.db = new DatabaseSync(":memory:"); }
-  prepare(sql) {
-    const db = this.db;
-    const stmt = (args) => ({
-      bind: (...a) => stmt(a),
-      async first() { return db.prepare(sql).get(...args) ?? null; },
-      async all() { return { results: db.prepare(sql).all(...args) }; },
-      async run() { const r = db.prepare(sql).run(...args); return { meta: { changes: Number(r.changes) } }; },
-    });
-    return stmt([]);
-  }
-  async batch(list) { const out = []; for (const s of list) out.push(await s.run()); return out; }
-}
-
-class FakeBucket {
-  constructor() { this.m = new Map(); }
-  async head(k) { const o = this.m.get(k); return o ? { key: k, size: o.body.length, customMetadata: o.customMetadata } : null; }
-  async get(k) { const o = this.m.get(k); return o ? { key: k, size: o.body.length, body: new Response(o.body).body } : null; }
-  async put(k, body, opt = {}) {
-    const b = body instanceof Uint8Array ? body : typeof body === "string" ? new TextEncoder().encode(body) : new Uint8Array(await new Response(body).arrayBuffer());
-    this.m.set(k, { body: b, customMetadata: opt.customMetadata || {} });
-    return { key: k, size: b.length };
-  }
-  async list({ prefix }) {
-    return { objects: [...this.m.keys()].filter((k) => k.startsWith(prefix)).map((k) => ({ key: k, size: this.m.get(k).body.length, customMetadata: this.m.get(k).customMetadata })) };
-  }
-  async delete(k) { this.m.delete(k); }
-}
-
-const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
-const SA = JSON.stringify({ client_email: "fcm@thu.iam", project_id: "vipassana-thu", private_key: privateKey.export({ type: "pkcs8", format: "pem" }) });
-
-/** FCM giả: ghi lại các tin đã gửi; `fcmStatus` đổi được mã trả về. */
-function fakeFcm(state) {
-  return async (url, init) => {
-    if (url.startsWith("https://oauth2.googleapis.com/token")) {
-      state.tokens++;
-      return new Response(JSON.stringify({ access_token: "at-thu", expires_in: 3600 }), { status: 200 });
-    }
-    const b = JSON.parse(init.body);
-    state.sent.push({ token: b.message.token, t: b.message.data.t, validate: b.validate_only });
-    return new Response("{}", { status: state.fcmStatus });
-  };
-}
-
-function makeEnv() {
-  const fcm = { sent: [], tokens: 0, fcmStatus: 200 };
-  const clock = { t: 1_800_000_000_000 };
-  const e = {
-    DB: new FakeD1(), BUCKET: new FakeBucket(), MASTER_KEY_SHA256: sha(MASTER), APK_KEY_SHA256: sha(APK_KEY),
-    FCM_SERVICE_ACCOUNT: SA, FCM_FETCH: fakeFcm(fcm), NOW: () => clock.t,
-  };
-  return { e, fcm, clock };
-}
-
-async function call(e, method, path, { dev, body, bearer, headers = {} } = {}) {
-  const h = new Headers(headers);
-  if (dev) h.set("authorization", `Device ${dev.id}.${dev.key}`);
-  if (bearer) h.set("authorization", "Bearer " + bearer);
-  let b;
-  if (body !== undefined) { b = typeof body === "string" || body instanceof Uint8Array ? body : JSON.stringify(body); h.set("content-length", String(typeof b === "string" ? new TextEncoder().encode(b).length : b.length)); }
-  const r = await worker.fetch(new Request("https://api.test/v1/remote/" + path, { method, headers: h, body: b }), e, {});
-  const text = await r.text();
-  let j = null;
-  try { j = JSON.parse(text); } catch (_) {}
-  return { status: r.status, j };
-}
-
-async function reg(e, kind, name = "") {
-  const r = await call(e, "POST", "register", { body: { kind, name, app: "1.4", proto: PROTO } });
-  assert.equal(r.status, 200);
-  const dev = { id: r.j.id, key: r.j.key };
-  await call(e, "POST", "me", { dev, body: { token: "tok-" + r.j.id, proto: PROTO } });
-  return dev;
-}
-
-async function setup() {
-  const s = makeEnv();
-  const bell = await reg(s.e, "bell", "Thiền đường Nam");
-  const bell2 = await reg(s.e, "bell", "Thiền đường Nữ");
-  const master = await reg(s.e, "remote", "Máy chủ");
-  const other = await reg(s.e, "remote", "Điện thoại phụ");
-  assert.equal((await call(s.e, "POST", "master/activate", { dev: master, body: { code: "  " + MASTER + " " } })).status, 200);
-  return { ...s, bell, bell2, master, other };
-}
-
-async function pair(e, bell, remote, ok = true) {
-  const code = (await call(e, "POST", "pair/new", { dev: bell })).j.code;
-  const c = await call(e, "POST", "pair/claim", { dev: remote, body: { code: code.slice(0, 4).toLowerCase() + " " + code.slice(4) } });
-  assert.equal(c.status, 200);
-  const p = await call(e, "GET", "pair/pending", { dev: bell });
-  assert.equal(p.j.pending.remote.id, remote.id);
-  await call(e, "POST", "pair/confirm", { dev: bell, body: { code, ok } });
-  return code;
-}
+import { APK_KEY, FakeBucket, MASTER, SA, call, makeEnv, pair, reg, setup, sha } from "./gia.mjs";
 
 test("ping, đăng ký, khóa sai bị 401, cơ sở dữ liệu chưa gắn thì 503", async () => {
   const { e } = makeEnv();
@@ -117,7 +14,7 @@ test("ping, đăng ký, khóa sai bị 401, cơ sở dữ liệu chưa gắn th�
   assert.equal((await call(e, "POST", "me", { dev: { id: bell.id, key: "x".repeat(43) }, body: {} })).status, 401);
   assert.equal((await call(e, "POST", "me", { body: {} })).status, 401);
   const me = await call(e, "POST", "me", { dev: bell, body: {} });
-  assert.deepEqual(me.j, { id: bell.id, kind: "bell", name: "A", enabled: true, proto: PROTO });
+  assert.deepEqual(me.j, { id: bell.id, kind: "bell", name: "A", enabled: true, proto: PROTO, want: { soon: false, rang: false } });
   const noDb = await worker.fetch(new Request("https://api.test/v1/remote/ping"), { BUCKET: new FakeBucket() }, {});
   assert.equal(noDb.status, 503);
 });
@@ -367,7 +264,7 @@ test("kênh APK Bell Remote: tên BellRemote-*.apk, latest.json riêng; đườn
 
 test("mã Worker không dùng dấu ` (triển khai qua API Cloudflare dán mã trong String.raw)", async () => {
   const { readFileSync } = await import("node:fs");
-  for (const f of ["index.js", "remote.js"]) {
+  for (const f of ["index.js", "remote.js", "khoa.js"]) {
     const s = readFileSync(new URL("../src/" + f, import.meta.url), "utf8");
     assert.equal(s.includes("`"), false, f);
     assert.equal(s.includes("${"), false, f);

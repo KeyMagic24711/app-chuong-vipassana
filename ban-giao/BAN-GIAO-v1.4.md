@@ -2,13 +2,13 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 22, ĐANG CODE BẢN 1.6a)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 23, ĐANG CODE BẢN 1.6a)
 
 **Bản 1.6a: chủ dự án đã cho toàn quyền** (24/12/2026, nguyên văn): "OK code đi nhé và sẽ ra kết quả là file apk cuối cùng banr 1.6a chính thưc snhes / toàn qiueefn dến khi ra apk thì thôi". Nghĩa là được đẩy `ban-1.4`, triển khai Worker/D1, chạy kiểm thử và phát hành bản chính thức `phien_ban=1.6a`, `ban_thu=false`, không phải hỏi từng lần. Ủy quyền hết khi đã gửi 2 file APK. Màn chưa có mẫu được tự quyết nhưng phải báo lại chủ dự án.
 
 Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi mục "Lần 22" ở cuối file này.
 
-**Đã viết:** Bước 1 đến 4 (App chuông). **Việc tiếp theo:** sửa nốt test theo bố cục mới, thêm test mới, rồi Bước 5 (Worker).
+**Đã viết:** Bước 1 đến 4 (App chuông), test cũ đã theo bố cục mới và xanh; Bước 5 (Worker) có test. **Việc tiếp theo:** triển khai Worker, Bước 6 (Bell Remote), test mới của Bước 1 đến 4.
 
 Bản đang phát hành vẫn là 1.5:
 
@@ -452,3 +452,11 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Bước 4: `data/Pin.kt` (PIN 4 số; mật khẩu cũ giữ nguyên tới khi đặt PIN), `ui/SetupScreens.kt` (Bộ màu, Chống bấm nhầm, Màn trực, mở lần đầu 3 bước), `ui/DutyActivity.kt`, tự kiểm tra máy 7:00 và 15:00 hôm trước khóa (`Maint.selfCheck`), Quản trị còn 4 ô.
 - Hai app biên dịch được. Test cũ đang được sửa theo bố cục mới, chưa chạy đủ một lượt xanh.
 - Mẹo chạy test ở máy AI: `LC_ALL=C.UTF-8` (thiếu thì test có tên file tiếng Việt hỏng); bảng `SheetPage` bo góc nên test chạm theo tọa độ cần `@GraphicsMode(NATIVE)`, dòng trong `AppSheet` thì bấm bằng `tap()`; Maven Central từ chối thì đổi sang gương `maven-central.storage-download.googleapis.com/maven2/`.
+
+## Lần 23, 25/12/2026: bản 1.6a, Bước 5 (Worker), test App chuông theo bố cục mới
+
+- App chuông: sửa lỗi thanh Hoàn tác che thanh dưới và nút + (`MainActivity.kt`, `UndoHost` cách đáy 82 dp). Các test cũ đổi theo bố cục mới, không bỏ test nào. Robolectric: màn có tờ bo góc cần `@GraphicsMode(NATIVE)` mới bấm theo tọa độ được.
+- Worker `remote.js`: `ring` và `ping` hết hạn sau 15 giây, `shift`/`skip`/`undo` 60 giây, app gửi `ttl` ngắn hơn được; `stop` hủy luôn lệnh đánh chuông còn chờ; lệnh trả về có `left` (mili giây còn lại, máy chuông so bằng thời gian trôi, không so đồng hồ); sự kiện của máy chuông (`bell/events`, `events?after=N`); máy đặt "luôn có mạng" im quá 60 phút thì cron báo `lost` một lần; giấu máy ảo khỏi danh sách trừ khi đã ghép.
+- Worker `khoa.js` (mới, `/v1/khoa/`): quyền hướng dẫn thiền theo từng app, mã kích hoạt 6 số dùng một lần, sai 5 lần khóa 15 phút, lịch riêng, tải bài có kiểm quyền từ kho R2 riêng (binding `KHOA`), phần soạn khóa của app chủ.
+- Cần có khi triển khai: binding cũ giữ nguyên, thêm R2 `KHOA` = `vipassana-khoa-rieng`, cron `*/15 * * * *`.
+- Test Worker: `node --test cloudflare/worker/test/*.test.mjs` (40 test xanh); đồ giả dùng chung ở `test/gia.mjs`.

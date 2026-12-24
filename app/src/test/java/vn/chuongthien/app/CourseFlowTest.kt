@@ -79,6 +79,7 @@ class CourseFlowTest {
                     p != null && p.isCourse && p.dayCount == 3 && AppDb.get(ctx).bells().program(p.id).any { it.day == 1 && it.hour == 5 && it.minute == 0 }
                 }
             }
+            waitDb { rule.onAllNodesWithTag("nav-courses").fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithTag("nav-courses").performClick()
             waitText("Lịch")
             rule.onNodeWithText("Lịch").performClick()
