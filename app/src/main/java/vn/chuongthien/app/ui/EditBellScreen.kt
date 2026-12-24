@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -595,15 +596,29 @@ internal fun ToneMenu(expanded: Boolean, onDismiss: () -> Unit, ringtones: List<
 
 /**
  * Danh sách chọn nhạc chia nhóm (bản 1.3, việc 13): Chuông, các nhóm kho âm thanh, Tự thêm; nhóm trống thì ẩn.
- * Bài kho chưa tải về máy thì không hiện (trừ bài đang chọn), tải ở Cài đặt › Nhạc chuông.
+ * Trên app chuông: bài kho chưa tải về máy thì không hiện (trừ bài đang chọn), tải ở Cài đặt › Nhạc chuông.
+ * Trên Bell Remote (bản 1.5): hiện đủ mọi bài có trên đám mây (audio/list.json); chọn bài chưa có trên máy chuông thì
+ * máy chuông tự tải về ngay khi nhận gói.
  */
 @Composable
 internal fun GroupedRingtoneItems(ringtones: List<Ringtone>, selected: Long?, onSelectedAt: ((Int) -> Unit)? = null, onPick: (Long) -> Unit) {
     val ctx = LocalContext.current
-    val shown = ringtones.filter { it.id == selected || Library.downloaded(ctx, it) }
-    (Library.ORDER + shown.map { Library.groupOf(it) }).distinct().forEach { gid ->
+    val scope = rememberCoroutineScope()
+    val isRemote = vn.chuongthien.app.BuildConfig.REMOTE
+    var cloud by remember { mutableStateOf<List<Library.Group>>(emptyList()) }
+    if (isRemote) {
+        MainEffect(Unit) { cloud = Library.load(ctx).groups }
+    }
+    val shown = if (isRemote) ringtones else ringtones.filter { it.id == selected || Library.downloaded(ctx, it) }
+    val existingKeys = remember(shown) { shown.mapNotNull { it.remoteKey }.toSet() }
+    val extraCloud = remember(cloud, existingKeys) {
+        if (!isRemote) emptyMap()
+        else cloud.associate { g -> g.id to g.items.filter { it.key !in existingKeys } }
+    }
+    (Library.ORDER + shown.map { Library.groupOf(it) } + extraCloud.keys).distinct().forEach { gid ->
         val rs = shown.filter { Library.groupOf(it) == gid }.let { if (it.any { r -> r.remoteKey != null }) it.sortedBy { r -> r.remoteKey } else it }
-        if (rs.isEmpty()) return@forEach
+        val extras = extraCloud[gid].orEmpty()
+        if (rs.isEmpty() && extras.isEmpty()) return@forEach
         Text(Library.groupName(gid), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp), color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         rs.forEach { r ->
             val on = r.id == selected
@@ -612,6 +627,17 @@ internal fun GroupedRingtoneItems(ringtones: List<Ringtone>, selected: Long?, on
                 onClick = { onPick(r.id) },
                 modifier = if (on) Modifier.background(pal.chip).onGloballyPositioned { c -> onSelectedAt?.invoke(c.positionInParent().y.toInt()) }
                 else Modifier,
+            )
+        }
+        extras.forEach { item ->
+            DropdownMenuItem(
+                text = { Text("${item.title} · ${Timeline.length(item.durationMs)} · Cloud") },
+                onClick = {
+                    scope.launch(UiMain) {
+                        val id = Library.ensureRemoteEntry(ctx, item)
+                        onPick(id)
+                    }
+                },
             )
         }
     }

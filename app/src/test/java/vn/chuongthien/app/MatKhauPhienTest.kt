@@ -177,6 +177,7 @@ class MatKhauPhienTest {
 
     @Test fun adminHasNoRememberSwitch() {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+        rule.onNodeWithText("Mật khẩu").performClick()
         rule.onNodeWithText("Yêu cầu mật khẩu").performScrollTo().assertExists()
         rule.onAllNodesWithText("Nhớ mật khẩu 10 phút").assertCountEquals(0)
     }

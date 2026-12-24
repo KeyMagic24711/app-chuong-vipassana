@@ -39,6 +39,10 @@ object RemoteCore {
         var devicesJson: String
             get() = sp.getString("devices", "").orEmpty()
             set(v) = sp.edit().putString("devices", v).apply()
+        /** Máy chuông (trung tâm) đang chọn làm giao diện chính khi mở Bell Remote. */
+        var primaryId: String
+            get() = sp.getString("primary", "").orEmpty()
+            set(v) = sp.edit().putString("primary", v).apply()
         val auth get() = Link.auth(id, key)
         fun forgetId() = sp.edit().remove("id").remove("key").putBoolean("master", false).apply()
     }

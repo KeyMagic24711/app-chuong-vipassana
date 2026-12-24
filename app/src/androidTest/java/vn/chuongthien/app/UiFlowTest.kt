@@ -79,9 +79,15 @@ class UiFlowTest {
     private fun inDialog(t: String) = rule.onNode(hasText(t) and hasAnyAncestor(isDialog())).performClick()
 
     private fun menu(item: String) {
-        rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Mở menu").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithContentDescription("Mở menu").performClick()
-        rule.onNodeWithText(item).performClick()
+        val tag = when (item) {
+            "Hôm nay", "Today" -> "nav-today"
+            "Lịch khóa thiền", "Lịch", "Course schedule", "Schedule" -> "nav-schedule"
+            "Chương trình chuông", "Chương trình", "Bell programs", "Programs" -> "nav-programs"
+            "Cài đặt", "Settings" -> "nav-settings"
+            else -> error("Không có mục thanh đáy: $item")
+        }
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithTag(tag).performClick()
         rule.waitForIdle()
     }
 
@@ -129,14 +135,11 @@ class UiFlowTest {
             rule.onAllNodes(hasText("Theo máy") and hasAnyAncestor(isDialog())).assertCountEquals(0)
             inDialog("English")
             waitText("Bell volume")
-            rule.onNodeWithContentDescription("Open menu").performClick()
-            rule.onNodeWithText("Bell programs").performClick()
+            menu("Bell programs")
             waitText("10-day course")
-            rule.onNodeWithContentDescription("Open menu").performClick()
-            rule.onNodeWithText("Course schedule").performClick()
+            menu("Course schedule")
             waitText("New course")
-            rule.onNodeWithContentDescription("Open menu").performClick()
-            rule.onNodeWithText("Settings").performClick()
+            menu("Settings")
             settingsRow("Language")
             inDialog("Tiếng Việt")
             waitText("Âm lượng chuông")
@@ -278,12 +281,14 @@ class UiFlowTest {
         }
     }
 
-    /** Bản 1.3-thu5 (mockup M7a): menu ☰ không bao giờ có Tạm tắt chuông, kể cả máy cũ còn cờ showPause bật. */
+    /** Bản 1.5: bỏ ngăn kéo ☰, thay bằng thanh nổi đáy 4 mục; không bao giờ có Tạm tắt chuông trên thanh điều hướng. */
     @Test fun pauseNeverInDrawer() {
         launch(showPause = true).use {
             waitText("Ngày không có khóa thiền")
-            rule.onNodeWithContentDescription("Mở menu").performClick()
-            waitText("Lịch khóa thiền")
+            rule.onAllNodesWithContentDescription("Mở menu").assertCountEquals(0)
+            for (tag in listOf("nav-today", "nav-schedule", "nav-programs", "nav-settings")) {
+                rule.onNodeWithTag(tag).assertExists()
+            }
             rule.onAllNodesWithText("Tạm tắt chuông").assertCountEquals(0)
         }
     }

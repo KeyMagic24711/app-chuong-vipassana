@@ -89,15 +89,15 @@ class HomeModeTest {
         rule.onNodeWithText("Cài đặt khác", substring = true).performScrollTo().assertExists()
     }
 
-    /** Hướng dẫn quản trị chỉ mở từ Quản trị: nút ở đầu màn và link trong hộp ?. */
+    /** Hướng dẫn quản trị chỉ mở từ Quản trị: ô Hướng dẫn quản trị và link trong hộp ?. */
     @Test fun adminOpensAdminGuide() {
         var opened = -1
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}, onGuide = { opened = it }) } }
-        rule.onNodeWithText("Hướng dẫn quản trị").performClick()
+        rule.onNodeWithText("Hướng dẫn quản trị").performScrollTo().performClick()
         assertEquals(0, opened)
-        // Nút ? thứ 4 là của khối Màn hình chính (bản 1.3.1, mục 1: bỏ công tắc Nhớ mật khẩu 10 phút cùng nút ? của nó,
-        // trước đây là nút thứ 5).
-        rule.onAllNodesWithContentDescription("Giải thích")[3].performScrollTo().performClick()
+        // Mở ô Màn hình chính rồi bấm nút ? của khối Màn hình chính để mở mục 1 của Hướng dẫn quản trị.
+        rule.onNodeWithText("Màn hình chính").performScrollTo().performClick()
+        rule.onAllNodesWithContentDescription("Giải thích")[0].performScrollTo().performClick()
         rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
         assertEquals(1, opened)
     }
@@ -107,6 +107,7 @@ class HomeModeTest {
         HomeMode.setAlias(ctx, true)
         HomeMode.refresh(ctx)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+        rule.onNodeWithText("Màn hình chính").performScrollTo().performClick()
         rule.onNodeWithText("Đang dùng · nút Home mở màn hình \"Hôm nay\"").performScrollTo().assertExists()
         rule.onNodeWithText("Đang dùng làm màn hình chính nên Ghim màn hình tắt.").assertExists()
         rule.onNodeWithText("Thôi dùng").performClick()

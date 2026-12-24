@@ -5,15 +5,23 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -240,23 +248,65 @@ fun TodayScreen(
         else -> Lang.shortDate(today)
     }
     val canArrows = main != null && !main.none && count > 1
+    var dayRibbonOpen by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         containerColor = pal.bg,
         topBar = {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconBtn(Ico.Menu, tr("Mở menu", "Open menu"), openDrawer)
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    if (canArrows) IconBtn(Ico.Prev, tr("Xem ngày trước", "Previous day"), { offset-- }, tint = pal.ink2, size = 18.dp)
-                    Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(title, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding()) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 16.dp, end = 6.dp, top = 4.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .then(if (canArrows) Modifier.clickable { dayRibbonOpen = !dayRibbonOpen } else Modifier)
+                            .padding(vertical = 4.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(title, Modifier.weight(1f, fill = false), color = pal.title, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (canArrows) Icon(Ico.Down, tr("Chọn ngày", "Pick day"), tint = pal.ink2, modifier = Modifier.padding(start = 4.dp).size(18.dp))
+                        }
                         Muted(sub, size = 12)
                         todayMark?.let { Text(it, color = pal.gold, fontSize = 11.5.sp, maxLines = 1) }
                     }
-                    if (canArrows) IconBtn(Ico.Next, tr("Xem ngày sau", "Next day"), { offset++ }, tint = pal.ink2, size = 18.dp)
+                    if (canArrows) {
+                        IconBtn(Ico.Prev, tr("Xem ngày trước", "Previous day"), { offset-- }, tint = pal.ink2, size = 18.dp)
+                        IconBtn(Ico.Next, tr("Xem ngày sau", "Next day"), { offset++ }, tint = pal.ink2, size = 18.dp)
+                    }
+                    if (main != null && !main.none && !viewing) TodayMenu(main, todayState, saver.gate, onOpenProgram, pauseUntil = pauseUntil, onResumed = { pauseTick++ })
                 }
-                if (main != null && !main.none && !viewing) TodayMenu(main, todayState, saver.gate, onOpenProgram, pauseUntil = pauseUntil, onResumed = { pauseTick++ })
-                else Spacer(Modifier.width(48.dp))
+                // Dải trượt ngang chọn nhanh ngày: luôn viết đầy đủ "Ngày 0", "Ngày 1", "Ngày 2"... (không viết tắt N.)
+                if (canArrows && dayRibbonOpen && main != null) {
+                    LazyRow(
+                        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        items((0 until count).toList()) { i ->
+                            val selected = i == viewIndex
+                            val isCurrent = i == main.day
+                            val label = dayNameAt(i) + if (isCurrent) tr(" · Hôm nay", " · Today") else ""
+                            Box(
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(if (selected) pal.primary else pal.card)
+                                    .border(1.dp, if (selected) pal.primary else pal.line, CircleShape)
+                                    .clickable { offset = i - main.day }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                            ) {
+                                Text(
+                                    label,
+                                    color = if (selected) pal.onPrimary else if (isCurrent) pal.accent else pal.ink2,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = if (selected || isCurrent) FontWeight.SemiBold else FontWeight.Medium,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         },
         floatingActionButton = {
@@ -332,20 +382,26 @@ fun TodayScreen(
             // Hết chuông hôm nay thì thẻ ghi chuông kế tiếp của ngày mai hoặc ngày gần nhất có chuông (rà soát thu5, C1, mockup M8e).
             val shownNext = next
             if (!viewing && shownNext != null) item(key = "next") {
-                SoftCard {
-                    Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                SoftCard(highlight = true) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(Modifier.size(8.dp).clip(CircleShape).background(pal.gold))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
                                 tr("Kế tiếp ", "Next ") + nextWhen(shownNext.at, today) + " · " + (shownNext.bell?.name ?: Scheduler.TEST_NAME),
-                                Modifier.weight(1f), color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp, fontFeatureSettings = "tnum"),
+                                color = pal.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
-                            val mins = ((shownNext.at - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
-                            Muted(tr("còn ", "in ") + Lang.duration(mins), size = 13)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Ico.Spk, null, tint = pal.gold, modifier = Modifier.size(13.dp))
+                                Muted(" " + tr("Phát qua ", "Through ") + outputText, size = 12)
+                            }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Ico.Spk, null, tint = pal.ink2, modifier = Modifier.size(14.dp))
-                            Muted(" " + tr("Phát qua ", "Through ") + outputText, size = 13)
-                        }
+                        val mins = ((shownNext.at - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
+                        Badge(tr("còn ", "in ") + Lang.duration(mins))
                     }
                 }
             }

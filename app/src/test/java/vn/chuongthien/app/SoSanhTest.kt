@@ -40,7 +40,7 @@ class SoSanhTest {
     private fun course() = runBlocking { if (Courses.list(ctx).none { it.state == Courses.RUNNING }) Courses.startNow(ctx, 2, 3) }
 
     @Test fun todayCourse() { course(); shot("hom-nay-khoa") { TodayScreen(n, {}, n, n, n, n, {}) } }
-    @Test fun menu() = shot("menu", { rule.onNodeWithContentDescription("Mở menu").performClick() }) { AppRoot(false, 1, {}) }
+    @Test fun menu() = shot("menu") { AppRoot(false, 1, {}) }
     @Test fun editExisting() {
         val id = runBlocking { AppDb.get(ctx).bells().all().filter { it.programId == 1L }.minBy { it.hour * 60 + it.minute }.id }
         shot("sua-chuong-co-san") { EditBellScreen(EditTarget(bellId = id), n, {}) }
@@ -49,9 +49,11 @@ class SoSanhTest {
     @Test fun changeDay() {
         course()
         shot("doi-ngay-dang-o", {
-            // Danh sách khóa đọc từ cơ sở dữ liệu rồi mới hiện; chờ có nút trước khi bấm (Kiểm thử run 50475349398).
+            // Danh sách khóa đọc từ cơ sở dữ liệu rồi mới hiện; bản 1.5 gom Đổi ngày hiện tại vào menu ⋮ góc thẻ khóa.
+            rule.waitMain { rule.onAllNodesWithContentDescription("Tùy chọn khóa đang chạy").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithContentDescription("Tùy chọn khóa đang chạy").performClick()
             rule.waitMain { rule.onAllNodesWithText("Đổi ngày hiện tại").fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithText("Đổi ngày hiện tại").performScrollTo().performClick()
+            rule.onNodeWithText("Đổi ngày hiện tại").performClick()
         }) { ScheduleScreen(n, n, {}) }
     }
     @Test fun holdDay() = shot("giu-lau-ngay", { rule.onAllNodes(hasText("Ngày 1", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {
@@ -83,7 +85,10 @@ class SoSanhTest {
     @Test fun create() = shot("tao-chuong-trinh") { CreateProgramScreen(n, {}) }
     @Test fun settings() = shot("cai-dat") { SettingsScreen(n, 0, {}, {}) }
     @Test fun admin() = shot("quan-tri") { AdminScreen(n) }
-    @Test fun adminOpen() = shot("quan-tri-mo-danh-sach", { rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick() }) { AdminScreen(n) }
+    @Test fun adminOpen() = shot("quan-tri-mo-danh-sach", {
+        rule.onNodeWithText("Mật khẩu").performClick()
+        rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
+    }) { AdminScreen(n) }
     @Test fun check() = shot("khac-phuc") { CheckScreen(n, false) }
     @Test fun add() = shot("them-chuong") { EditBellScreen(EditTarget(programId = 1), n, {}) }
     private fun ring(groupSit: Boolean) = vn.chuongthien.app.alarm.RingService.RingState(

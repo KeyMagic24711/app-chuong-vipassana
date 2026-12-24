@@ -97,7 +97,11 @@ fun RingContent(st: RingService.RingState?, onStop: () -> Unit, progress: () -> 
             }
 
             Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (st != null) Scheduler.hhmm(st.at) else "", fontSize = 104.sp, lineHeight = 108.sp, fontWeight = FontWeight.Light, color = pal.title, letterSpacing = (-2).sp)
+                Text(
+                    if (st != null) Scheduler.hhmm(st.at) else "",
+                    style = androidx.compose.ui.text.TextStyle(fontSize = 104.sp, lineHeight = 108.sp, fontWeight = FontWeight.Light, letterSpacing = (-2).sp, fontFeatureSettings = "tnum"),
+                    color = pal.title,
+                )
                 if (!st?.track.isNullOrEmpty()) {
                     Spacer(Modifier.height(14.dp))
                     Text("♪ " + st!!.track, Modifier.fillMaxWidth(), color = pal.ink2, fontSize = 14.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)

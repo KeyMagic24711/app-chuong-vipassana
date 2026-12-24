@@ -32,19 +32,29 @@ class RemoteUiTest {
     private lateinit var server: FakeServer
     private val bell = "00000000000000aa"
 
+    private val sentCmds = java.util.Collections.synchronizedList(ArrayList<JSONObject>())
+
     @Before fun up() {
         Lang.set(ctx, Lang.VI)
+        RemoteCore.Conf(ctx).primaryId = ""
+        sentCmds.clear()
         server = FakeServer { req ->
             val p = req.path.removePrefix("/v1/remote/")
+            val body = runCatching { JSONObject(String(req.body, Charsets.UTF_8)) }.getOrDefault(JSONObject())
             fun j(code: Int, o: JSONObject) = FakeServer.Resp(code, o.toString())
             when {
                 p == "register" -> j(200, JSONObject().put("id", "0123456789abcdef").put("key", "r".repeat(43)))
                 p == "devices" -> j(200, JSONObject().put("master", false).put("items", JSONArray()
                     .put(JSONObject().put("id", bell).put("name", "Thiền đường").put("seen", System.currentTimeMillis()).put("proto", 1)
-                        .put("status", JSONObject().put("battery", 76).put("at", 1)))
+                        .put("status", JSONObject().put("battery", 76).put("at", 1).put("ringing", "Chuông sáng")))
                     .put(JSONObject().put("id", "00000000000000bb").put("name", "Máy cũ").put("proto", 0).put("status", JSONObject()))))
                 p == "master/activate" -> j(403, JSONObject().put("error", "sai").put("left", 2))
                 p == "devices/$bell/snapshot" -> j(404, JSONObject().put("error", "chưa có"))
+                p == "devices/$bell/commands" && req.method == "POST" -> {
+                    sentCmds += body
+                    j(200, JSONObject().put("id", "cmd-1").put("state", "done").put("result", JSONObject()))
+                }
+                p == "devices/$bell/commands/cmd-1" -> j(200, JSONObject().put("state", "done").put("result", JSONObject()))
                 else -> j(404, JSONObject())
             }
         }
@@ -66,7 +76,10 @@ class RemoteUiTest {
         rule.onNodeWithText("Pin 76%").assertExists()
         rule.onNodeWithText("Máy cũ").assertExists()
         rule.onNodeWithText("Máy cần cập nhật").assertExists()
-        rule.onNodeWithText("Máy phụ").assertExists()
+        // Bản 1.5: không để lộ chữ "Máy phụ" hay "Máy chủ" trên giao diện thường.
+        rule.onAllNodesWithText("Máy phụ", substring = true, ignoreCase = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Máy chủ", substring = true, ignoreCase = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Đang kêu", substring = true).assertCountEquals(0)
         rule.onNodeWithText("Thêm máy bằng mã hoặc QR").assertExists()
     }
 
@@ -76,12 +89,34 @@ class RemoteUiTest {
         rule.onNodeWithText("Thiền đường").performClick()
         rule.onNodeWithText("Đang điều khiển: Thiền đường").assertExists()
         waitText("Máy chưa gửi dữ liệu")
+        rule.onNodeWithText("1 tiếng").assertExists()
+        rule.onNodeWithText("3 tiếng").assertExists()
+        rule.onNodeWithText("6 tiếng").assertExists()
+        rule.onNodeWithText("9 tiếng").assertExists()
         rule.onNodeWithText("Dừng chuông").assertExists()
         rule.onNodeWithText("Thử chuông").assertExists()
+        rule.onNodeWithText("Âm lượng").assertExists()
         rule.onNodeWithText("Cập nhật app chuông").assertExists()
-        rule.onNodeWithText("Quản trị máy chuông").assertExists()
-        rule.onNodeWithText("Đổi mật khẩu quản trị").assertExists()
+        rule.onNodeWithText("Mật khẩu máy chuông").assertExists()
+        rule.onNodeWithText("Đổi mật khẩu máy chuông").assertExists()
+        rule.onAllNodesWithText("Đang kêu", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Quản trị", substring = true, ignoreCase = true).assertCountEquals(0)
         assertEquals(bell, Store.deviceId)
+        assertEquals(bell, RemoteCore.Conf(ctx).primaryId)
+    }
+
+    /** Bản 1.5: chọn số tiếng chuông (1/3/6/9 tiếng) và gửi uri đúng định dạng raw:bell_<n>. */
+    @Test fun testBellSendsSelectedStrikesUri() {
+        rule.setContent { ChuongTheme(1) { RemoteApp() } }
+        waitText("Thiền đường")
+        rule.onNodeWithText("Thiền đường").performClick()
+        waitText("Thử chuông")
+        rule.onNodeWithText("6 tiếng").performClick()
+        rule.onNodeWithText("Thử chuông").performClick()
+        rule.waitUntil(5_000) { sentCmds.isNotEmpty() }
+        val sent = sentCmds.last()
+        assertEquals("test_bell", sent.getString("type"))
+        assertEquals("raw:bell_6", sent.getJSONObject("body").getString("uri"))
     }
 
     @Test fun tenTapsOnVersionOpenMasterScreen() {

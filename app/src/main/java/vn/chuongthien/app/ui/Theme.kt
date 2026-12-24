@@ -24,7 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 
-/** Bộ màu theo mockup đã duyệt 13/12/2026 (sáng: trắng, navy, vàng đồng; tối: xanh đêm, vàng đồng). */
+/** Bộ màu "Chánh Điện" (sáng: Giấy Trầm & nút Đồng Hun #9A5525; tối: Gỗ Trầm Ấm #26201C & Đồng sáng #DF9F66). */
 data class Pal(
     val dark: Boolean,
     val bg: Color,
@@ -54,24 +54,24 @@ data class Pal(
 
 val LightPal = Pal(
     dark = false,
-    bg = Color(0xFFFFFFFF), surface = Color(0xFFFFFFFF), surface2 = Color(0xFFF6F1E6), tab = Color(0xFFEFE6D3),
-    line = Color(0xFFE7E2D7), line2 = Color(0xFFD6CFBF),
-    ink = Color(0xFF1C2541), ink2 = Color(0xFF6A6F7E), ink3 = Color(0xFF9A9EAA),
-    title = Color(0xFF1F2D5C), accent = Color(0xFF1F2D5C), primary = Color(0xFF1F2D5C), onPrimary = Color(0xFFFFFFFF),
-    chip = Color(0xFFF1ECE0), gold = Color(0xFFA8813A),
-    danger = Color(0xFFB3261E), dangerBg = Color(0xFFFBE7E5), dangerLine = Color(0xFFE7B4B0), dangerInk = Color(0xFF7A1C15),
-    ok = Color(0xFF1E6B3A), okBg = Color(0xFFE3F1E7), card = Color(0xFFFAF7F0), swOff = Color(0xFFC9C9CF),
+    bg = Color(0xFFF6F1E7), surface = Color(0xFFFFFDF9), surface2 = Color(0xFFF3E4D2), tab = Color(0xFFEBE0CE),
+    line = Color(0xFFE6DDD0), line2 = Color(0xFFCFB590),
+    ink = Color(0xFF241F1B), ink2 = Color(0xFF6B6257), ink3 = Color(0xFF9C9183),
+    title = Color(0xFF241F1B), accent = Color(0xFF9A5525), primary = Color(0xFF9A5525), onPrimary = Color(0xFFFFFDF9),
+    chip = Color(0xFFF3E4D2), gold = Color(0xFF9A5525),
+    danger = Color(0xFFB5382A), dangerBg = Color(0xFFFCEAE7), dangerLine = Color(0xFFE7B4B0), dangerInk = Color(0xFF7D2118),
+    ok = Color(0xFF285E4B), okBg = Color(0xFFDFEFE8), card = Color(0xFFFFFDF9), swOff = Color(0xFFCFC6B8),
 )
 
 val DarkPal = Pal(
     dark = true,
-    bg = Color(0xFF0F1426), surface = Color(0xFF161C33), surface2 = Color(0xFF1C2340), tab = Color(0xFF1C2340),
-    line = Color(0xFF262E4A), line2 = Color(0xFF36405F),
-    ink = Color(0xFFE6E8F0), ink2 = Color(0xFFA3A9BC), ink3 = Color(0xFF7C8399),
-    title = Color(0xFFEDE4CF), accent = Color(0xFFC9D3F2), primary = Color(0xFFC9A55C), onPrimary = Color(0xFF0F1426),
-    chip = Color(0xFF232B49), gold = Color(0xFFC9A55C),
-    danger = Color(0xFFF2B8B5), dangerBg = Color(0xFF3A1E22), dangerLine = Color(0xFF5A2E33), dangerInk = Color(0xFFF6CFCC),
-    ok = Color(0xFF9AD7AE), okBg = Color(0xFF1B3326), card = Color(0xFF161C33), swOff = Color(0xFF4A5170),
+    bg = Color(0xFF26201C), surface = Color(0xFF312924), surface2 = Color(0xFF3E332B), tab = Color(0xFF3E332B),
+    line = Color(0xFF453A33), line2 = Color(0xFF5A4C43),
+    ink = Color(0xFFF5EFE8), ink2 = Color(0xFFC2B5A8), ink3 = Color(0xFF8F8276),
+    title = Color(0xFFF5EFE8), accent = Color(0xFFDF9F66), primary = Color(0xFFDF9F66), onPrimary = Color(0xFF221B17),
+    chip = Color(0xFF3E332B), gold = Color(0xFFDF9F66),
+    danger = Color(0xFFF0988E), dangerBg = Color(0xFF472724), dangerLine = Color(0xFF6E3B36), dangerInk = Color(0xFFF7C9C3),
+    ok = Color(0xFF8BD0B6), okBg = Color(0xFF233B33), card = Color(0xFF312924), swOff = Color(0xFF594D44),
 )
 
 val LocalPal = staticCompositionLocalOf { LightPal }

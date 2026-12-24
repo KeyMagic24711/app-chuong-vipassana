@@ -2,7 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 20/12/2026, Lần 17, GIAO DIỆN: APP CHUÔNG TRƯỚC, BELL REMOTE CHƯA LÀM)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 24/12/2026, Lần 18, TRIỂN KHAI GIAO DIỆN MỚI BẢN 1.5 CHO CẢ 2 APP)
+
+**Lần 18 (đang triển khai bản 1.5 theo ủy quyền toàn phần của chủ dự án ngày 24/12/2026):** Chủ dự án đã duyệt bộ giao diện mới **"Chánh Điện"** (Sáng: Giấy Trầm `#F6F1E7` + Đồng Hun `#9A5525`; Tối: Gỗ Trầm Ấm `#26201C` + Đồng sáng `#DF9F66`) cùng kế hoạch chi tiết cho cả **App chuông** và **Bell Remote**, ủy quyền hoàn tất tới khi phát hành chính thức bản **`1.5`**. Đang đẩy mã và chạy Kiểm thử CI trên nhánh `ban-1.4` trước khi dựng bản `1.5`.
 
 **Lần 13 (chưa phát hành):** chủ dự án báo (nguyên văn): "Remote khi bân vào phiên bản thì hiện nổi Nhuế nút bấm rễ bị lộ cửa vào nhé. Hãy xem và điều chỉnh lại. Thêm nueax thì nên để phiên bản căn giwuax". Đã sửa trên `ban-1.4`, Kiểm thử xanh (run 50554638381); chờ chủ dự án bảo có ra bản 1.4.2 không. Chưa có lệnh phát hành thì KHÔNG dựng.
 
@@ -378,3 +380,27 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 ## Lần 17, 20/12/2026: giao diện mới làm app chuông trước (chỉ tài liệu)
 
 - Chủ dự án dặn (nguyên văn): "Làm app chương trước còn ảpemot thì chưa làm gì ảc nhé". Ghi vào README của `ban-giao/mockup-giao-dien-moi/` và `LENH-TIEP-TUC.md`: chỉ làm giao diện app chuông; Bell Remote giữ nguyên, không vẽ, không sửa mã cho tới khi chủ dự án bảo.
+
+## Lần 18, 24/12/2026: giao diện mới "Chánh Điện" cho App chuông và Bell Remote (chuẩn bị bản 1.5)
+
+- **Bảng màu & biểu tượng (`Theme.kt`, `Ico.kt`):**
+  - Chế độ Sáng (Giấy Trầm & Đồng Hun): `bg = #F6F1E7`, `surface = #FFFDF9`, `surface2 = #F3E4D2`, `primary = accent = gold = #9A5525`, `onPrimary = #FFFDF9`, `ok = #285E4B`, `danger = #B5382A`.
+  - Chế độ Tối (Gỗ Trầm Ấm): `bg = #26201C`, `surface = #312924`, `surface2 = #3E332B`, `primary = accent = gold = #DF9F66`, `onPrimary = #221B17`, `ok = #8BD0B6`, `danger = #F0988E`.
+  - Bộ biểu tượng vẽ tay nét mảnh `1.8dp` trong `Ico.kt`, bổ sung `Sliders`, `Qr`.
+- **App chuông:**
+  - Bỏ ngăn kéo `☰` (`ModalNavigationDrawer`), thay bằng thanh nổi đáy `FloatingBottomBar` 4 mục (`Hôm nay · Lịch · Chương trình · Cài đặt`; ẩn `Cài đặt` khi nhúng trong Bell Remote), nút `+` nổi ở góc dưới phải.
+  - Màn `Hôm nay` (`TodayScreen.kt`, `BellCard.kt`): bấm tiêu đề xổ dải chọn ngày viết đầy đủ (`Ngày 0`, `Ngày 1`, `Ngày 2`…), thẻ Chuông kế tiếp gọn có số `tnum`, danh sách chuông trục dọc phẳng — chuông đã qua giờ chỉ làm mờ nhẹ (`alpha 0.56f`), không ẩn.
+  - Màn `Lịch khóa thiền` (`ScheduleScreens.kt`): thẻ khóa đang chạy hiển thị dải ngày tên đầy đủ; gom `"Đổi ngày hiện tại"` và `"Dừng khóa"` vào menu `⋮` góc phải thẻ để tránh bấm nhầm.
+  - Màn `Chương trình chuông` (`ProgramScreens.kt`): chương trình nhiều ngày hiển thị dạng lưới 2 cột các thẻ ngày có viền rõ ràng.
+  - Màn `Cài đặt` (`SettingsScreens.kt`) & `Khắc phục sự cố` (`OtherScreens.kt`): 3 ô ưu tiên trên cùng (`Âm lượng chuông` ngang + 2 ô `Loa và tai nghe` | `Khắc phục sự cố`); màn Khắc phục sự cố có vòng tiến độ `đã xong/tổng`, việc chưa xong nổi phía trên, việc đã xong thu gọn bên dưới.
+  - Màn `Quản trị` (`AdminScreen.kt`): chia lưới 6 ô 2×3 theo công việc (*Mật khẩu*, *Màn hình chính*, *Điều khiển từ xa*, *Sao lưu cloud*, *Bản tự sao lưu*, *Hướng dẫn quản trị*). Giao diện thường tuyệt đối không nhắc chữ `"Quản trị"`, chỉ giữ dòng `Vipassana Bell · Phiên bản <v>` căn giữa không hiệu ứng chạm.
+  - Màn chuông đang kêu (`RingActivity.kt`): giữ nguyên bố cục 5a/5b đã chốt, áp dụng bảng màu mới và số `tnum`.
+- **Bell Remote (`RemoteActivity.kt`, `RemoteCore.kt`, `BellLink.kt`, `Library.kt`, `EditBellScreen.kt`):**
+  - Tự mở thẳng máy chuông trung tâm đang chọn (`Conf.primaryId`), bấm `Đổi máy` để chọn hoặc ghép máy khác.
+  - Chọn phát thử trực tiếp 1 trong 4 file chuông có sẵn (`1 · 3 · 6 · 9 tiếng`) gửi `uri = "raw:bell_<n>"` (`BellLink` hỗ trợ chọn theo `uri`); nút `Dừng chuông` luôn hiển thị cố định, bỏ dòng `"Đang kêu"` (vì trạng thái đồng bộ định kỳ 15 phút, không phải tức thời); thêm thanh kéo `Âm lượng` + nút `Gửi` trực tiếp trên màn điều khiển.
+  - Giao diện thường của Bell Remote tuyệt đối không hiển thị `"Máy chủ"`, `"Máy phụ"` hay `"Quản trị"` (chỉ có trong màn ẩn khi chạm 10 lần dòng Phiên bản).
+  - Chọn nhạc chuông từ Bell Remote (`EditBellScreen.kt` + `Library.ensureRemoteEntry`): liệt kê đủ mọi bài âm thanh trên đám mây (`audio/list.json`); khi máy chuông nhận gói sẽ tự động tải bài còn thiếu qua `MissingSounds`.
+- **Kiểm thử tự động đã cập nhật và bổ sung:**
+  - Cập nhật đường đi điều hướng theo thanh đáy mới (thay ngăn kéo `☰`) ở `CourseFlowTest`, `UiFlowTest`, `SoSanhTest`.
+  - Cập nhật thao tác mở ô con trong `AdminScreen` 6 ô và menu `⋮` khóa đang chạy ở `LockUiTest`, `CloudTest`, `HomeModeTest`, `HelpTest`, `MatKhauPhienTest`, `SuaGiaoDienTest`, `SoSanhTest`.
+  - Cập nhật `RemoteUiTest` và bổ sung test kiểm tra ẩn tuyệt đối `"Quản trị"` / `"Máy chủ"` / `"Máy phụ"`, gửi `uri = "raw:bell_6"` từ Bell Remote (`RemoteUiTest.testBellSendsSelectedStrikesUri`, `TuXaBellTest.testBellSupportsBuiltInStrikeUri`), và chọn bài đám mây (`TuXaBellTest.ensureRemoteEntryMarksMissingUsedUntilDownloaded`). Không tắt hay xóa bất kỳ bài test nào.

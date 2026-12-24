@@ -8,14 +8,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
-/** Biểu tượng nét mảnh dùng chung với mockup đã duyệt (đường vẽ chép từ mockup). Màu đặt bằng tint của Icon. */
+/** Biểu tượng vẽ tay nét mảnh đồng bộ (1.8dp). Màu đặt bằng tint của Icon. */
 object Ico {
     private fun make(name: String, d: String, filled: Boolean = false): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
             pathData = addPathNodes(d),
             fill = if (filled) SolidColor(Color.Black) else null,
             stroke = SolidColor(Color.Black),
-            strokeLineWidth = 2.2f,
+            strokeLineWidth = 1.8f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round,
         ).build()
@@ -33,15 +33,21 @@ object Ico {
     val Play by lazy { make("play", "M8 5l11 7-11 7z", true) }
     val Edit by lazy { make("edit", "M4 20h4L19 9l-4-4L4 16z") }
     val Trash by lazy { make("trash", "M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3") }
-    val Bell by lazy { make("bell", "M6 16V11a6 6 0 0 1 12 0v5l2 2H4z M10 20a2 2 0 0 0 4 0") }
+    /** Chuông thiền nét mảnh có quai chuông. */
+    val Bell by lazy { make("bell", "M12 3v2M6.8 11.5C6.8 8.3 9.1 6 12 6s5.2 2.3 5.2 5.5v3.2c0 .9.4 1.7 1.1 2.2l.7.6H5l.7-.6c.7-.5 1.1-1.3 1.1-2.2v-3.2Z M9.8 19.5a2.3 2.3 0 0 0 4.4 0") }
     val Pause by lazy { make("pause", "M9 5v14M15 5v14") }
     val Flag by lazy { make("flag", "M5 21V4M5 4h11l-2 4 2 4H5") }
     val Cal by lazy { make("cal", "M6,5h12a2,2 0 0,1 2,2v11a2,2 0 0,1 -2,2h-12a2,2 0 0,1 -2,-2v-11a2,2 0 0,1 2,-2z M4 10h16M9 3v4M15 3v4") }
-    val ListI by lazy { make("list", "M9 7h11M9 12h11M9 17h11M4 7h1M4 12h1M4 17h1") }
+    val ListI by lazy { make("list", "M5 7h14M5 12h10M5 17h14 M17.2,12a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0") }
     val Search by lazy { make("search", "M5,11a6,6 0 1,0 12,0a6,6 0 1,0 -12,0 M20 20l-4-4") }
-    val Music by lazy { make("music", "M9 18V6l10-2v12 M5,18.0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0 M15,16.0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0") }
+    /** Sóng âm nhạc chuông. */
+    val Music by lazy { make("music", "M4 12h2M8 7.5v9M12 4.5v15M16 8.5v7M20 12h-1") }
     val Hist by lazy { make("hist", "M4 12a8 8 0 1 0 3-6.2 M4 4v4h4M12 8v4l3 2") }
     val Shield by lazy { make("shield", "M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M9 12l2 2 4-4") }
+    /** Ba thanh trượt điều chỉnh (Cài đặt). */
+    val Sliders by lazy { make("sliders", "M4.5 7h15M4.5 12h15M4.5 17h15 M8,7a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0 M13.5,12a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0 M9.5,17a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0") }
+    /** Khung mã QR (Ghép máy). */
+    val Qr by lazy { make("qr", "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h3v3h-3z M19 14h1v6h-6v-1") }
     /** Bánh răng như mockup (menu Cài đặt). */
     val Gear by lazy { make("gear", "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z M9,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0") }
     val Spk by lazy { make("spk", "M4 9v6h4l5 4V5L8 9z M16 9a4 4 0 0 1 0 6") }

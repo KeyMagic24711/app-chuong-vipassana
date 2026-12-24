@@ -116,6 +116,8 @@ class LockUiTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         rule.waitUntil(10_000) { runBlocking { Admin.current(ctx) } == pw }
         rule.waitForIdle(); Thread.sleep(500); rule.waitForIdle()
+        rule.onNodeWithText("Mật khẩu").performClick()
+        rule.waitForIdle()
     }
 
     @Test fun passwordFieldIsPrefilledHiddenAndEyeTogglesWithOneTap() {
@@ -200,6 +202,7 @@ class LockUiTest {
         Prefs(ctx).askPassword = false
         try {
             rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+            rule.onNodeWithText("Mật khẩu").performClick()
             rule.onAllNodes(hasSetTextAction()).assertCountEquals(1)
             rule.onAllNodesWithText("Mở Quản trị cần mật khẩu quản trị.").assertCountEquals(0)
         } finally {
@@ -207,15 +210,21 @@ class LockUiTest {
         }
     }
 
-    /** Bản 1.2 Bước 4 (mockup M1, M2): Quản trị chia 3 khối; Cài đặt bỏ dòng Đổi mật khẩu, nhóm đổi tên thành Dữ liệu. */
+    /** Bản 1.5: Quản trị chia 6 ô theo việc; Cài đặt tuyệt đối không nhắc chữ Quản trị và không có dòng Đổi mật khẩu. */
     @Test fun adminHasThreeBlocksAndSettingsHasNoChangePassword() {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).askPassword = true
         val screen = androidx.compose.runtime.mutableIntStateOf(0)
         rule.setContent { ChuongTheme(1) { if (screen.intValue == 0) AdminScreen(onBack = {}) else SettingsScreen({}, 0, {}, {}) } }
-        listOf("Mật khẩu", "Hiện Hướng dẫn sử dụng ở menu", "Sao lưu", "Danh sách thao tác cần mật khẩu", "Các bản tự sao lưu trên máy này")
+        listOf("Mật khẩu", "Màn hình chính", "Điều khiển từ xa", "Sao lưu cloud", "Bản tự sao lưu", "Hướng dẫn quản trị", "Hiện Hướng dẫn sử dụng ở menu")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
+        rule.onNodeWithText("Mật khẩu").performScrollTo().performClick()
+        rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performScrollTo().assertExists()
+        rule.onNodeWithContentDescription("Quay lại").performClick()
+        rule.onNodeWithText("Sao lưu cloud").performScrollTo().performClick()
+        rule.onNodeWithText("Các bản tự sao lưu trên máy này").performScrollTo().assertExists()
         rule.runOnIdle { screen.intValue = 1 }
+        rule.onAllNodesWithText("Quản trị", substring = true, ignoreCase = true).assertCountEquals(0)
         rule.onAllNodesWithText("Đổi mật khẩu quản trị").assertCountEquals(0)
         rule.onAllNodesWithText("Dữ liệu và bảo mật").assertCountEquals(0)
         rule.onNodeWithText("Dữ liệu").performScrollTo().assertExists()
@@ -224,6 +233,7 @@ class LockUiTest {
     @Test fun actionListIsCollapsedByDefaultAndExpands() {
         Lang.set(ctx, Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+        rule.onNodeWithText("Mật khẩu").performClick()
         rule.onAllNodesWithText("Sửa chuông trên màn hình \"Hôm nay\"").assertCountEquals(0)
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").assertExists()
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()

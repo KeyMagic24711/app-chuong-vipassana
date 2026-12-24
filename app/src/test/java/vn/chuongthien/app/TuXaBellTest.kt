@@ -207,6 +207,39 @@ class TuXaBellTest {
         assertEquals("bài máy chưa có thì bỏ, giữ thứ tự", listOf(b, a), i.getLongArrayExtra(vn.chuongthien.app.alarm.RingService.EXTRA_RINGTONE_IDS)!!.toList())
     }
 
+    /** Bản 1.5: Bell Remote chọn trực tiếp 1, 3, 6 hoặc 9 tiếng chuông bằng uri (raw:bell_1/3/6/9). */
+    @Test fun testBellSupportsBuiltInStrikeUri() = runBlocking {
+        val db = AppDb.get(ctx)
+        val six = db.ringtones().all().first { it.uri == "raw:bell_6" }
+        val app = org.robolectric.Shadows.shadowOf(ctx as android.app.Application)
+        app.clearStartedServices()
+        queue = JSONArray().put(cmd("u6", "test_bell", JSONObject().put("uri", "raw:bell_6")))
+        BellLink.sync(ctx)
+        assertTrue(results.single { it.first == "u6" }.second.getBoolean("ok"))
+        val i = app.nextStartedService
+        assertNotNull(i)
+        assertEquals(listOf(six.id), i.getLongArrayExtra(vn.chuongthien.app.alarm.RingService.EXTRA_RINGTONE_IDS)!!.toList())
+    }
+
+    /** Bản 1.5: bài đám mây chọn từ Bell Remote (chưa có file trên máy chuông) được MissingSounds nhận diện để tự tải. */
+    @Test fun ensureRemoteEntryMarksMissingUsedUntilDownloaded() = runBlocking {
+        val db = AppDb.get(ctx)
+        val item = vn.chuongthien.app.data.Library.Item("dohas", 1, "Doha thử", "audio/dohas/doha_thu.mp3", 1024, 60_000)
+        val id1 = vn.chuongthien.app.data.Library.ensureRemoteEntry(ctx, item)
+        val id2 = vn.chuongthien.app.data.Library.ensureRemoteEntry(ctx, item)
+        assertEquals("gọi lại cùng bài trả về đúng id cũ", id1, id2)
+        val row = db.ringtones().get(id1)!!
+        assertEquals(item.key, row.remoteKey)
+        assertFalse(vn.chuongthien.app.data.Library.downloaded(ctx, row))
+        val bellId = db.bells().insert(vn.chuongthien.app.data.Bell(hour = 6, minute = 0, name = "Chuông cloud", ringtoneId = id1))
+        try {
+            assertTrue(vn.chuongthien.app.data.Library.missingUsed(ctx).any { it.id == id1 })
+        } finally {
+            db.bells().get(bellId)?.let { db.bells().delete(it) }
+            db.ringtones().delete(row)
+        }
+    }
+
     @Test fun bellAppHasNoCameraPermission() {
         // Thư viện quét QR chỉ thuộc flavor remote (Lần 8): app chuông không xin camera.
         val info = ctx.packageManager.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
