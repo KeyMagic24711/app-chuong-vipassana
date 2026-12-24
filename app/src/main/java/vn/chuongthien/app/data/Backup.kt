@@ -34,8 +34,9 @@ object Backup {
      *   (Q1 anh chốt: sao lưu khỏi phình tới 2 GB); khôi phục xong, bài nào chưa có file thì tải lại ở màn Nhạc chuông.
      * 8 (bản 1.3.1, mục 7): bảng play_pos (vị trí phát "Đổi theo ngày"), cột bell.originId; JSON bell.parts không còn vị
      *   trí. Nhập file cũ hơn thì chuyển vị trí trong JSON sang bảng như khi cài đè ([PlayPos.convert]).
+     * 9 (bản 1.6): program.dayGroups (kiểu ngày). Lịch sử vẫn không nằm trong file.
      */
-    private const val SCHEMA = 8
+    private const val SCHEMA = 9
     private val TABLES = listOf("ringtone", "program", "bell", "course_run", "play_pos")
 
     /** Tự sao lưu giữ chừng này bản mới nhất trong thư mục đã chọn (mục 13). */
@@ -209,7 +210,7 @@ object Backup {
      * Cài đặt riêng của từng máy: cài bản sao lưu cloud không thay (Q5). Mật khẩu quản trị và thư mục tự sao lưu không nằm trong file.
      * Bản 1.3.1 (mục 4): danh sách việc cần mật khẩu ("locked") cũng giữ của máy nhận.
      */
-    val DEVICE_PREFS = setOf("externalOnly", "externalAlarm", "btWakeMs", "volumePct", "themeMode", "lang", "textSize", "locked")
+    val DEVICE_PREFS = setOf("externalOnly", "externalAlarm", "btWakeMs", "volumePct", "themeMode", "themeSet", "lang", "textSize", "locked", "pinHash", "dutyPin")
 
     /**
      * Thay toàn bộ dữ liệu hiện có bằng nội dung file. [cloud]: cài bản sao lưu từ cloud (Q5, Q11): giữ cài đặt riêng
@@ -250,6 +251,7 @@ object Backup {
                 o.keys().forEach { k -> if (!cloud || k !in DEVICE_PREFS) m[k] = o.get(k).let { v -> if (v is JSONArray) List(v.length()) { i -> v.get(i) } else v } }
                 Prefs(ctx).importMap(m)
                 vn.chuongthien.app.ui.TextSize.load(ctx)
+                vn.chuongthien.app.ui.ThemeSet.load(ctx)
             }
         } finally {
             l.music.deleteRecursively()
@@ -329,7 +331,7 @@ object Backup {
      * Gói sai dạng hoặc từ app mới hơn thì báo lỗi, dữ liệu giữ nguyên.
      */
     fun applySnapshot(ctx: Context, data: JSONObject) {
-        if (data.optInt("schema", 0) != SCHEMA) throw IllegalArgumentException("schema")
+        if (data.optInt("schema", 0) !in 8..SCHEMA) throw IllegalArgumentException("schema")
         if (!data.has("program") || !data.has("bell") || !data.has("ringtone")) throw IllegalArgumentException("thiếu dữ liệu")
         val db = AppDb.get(ctx).openHelper.writableDatabase
         db.beginTransaction()

@@ -49,16 +49,20 @@ class CourseFlowTest {
         ctx.getSharedPreferences("ui", 0).edit().putBoolean("seenCheck", true).commit()
         try { ActivityScenario.launch(MainActivity::class.java).use {
             waitText("Ngày không có khóa thiền")
-            rule.onNodeWithTag("nav-programs").performClick()
-            waitText("Tạo chương trình")
-            rule.onNodeWithText("Tạo chương trình").performClick()
+            rule.onNodeWithTag("nav-courses").performClick()
+            waitText("Mẫu khóa")
+            rule.onNodeWithText("Mẫu khóa").performClick()
+            rule.waitForIdle()
+            rule.onNodeWithTag("nav-add").performClick()
             waitText("Tên chương trình")
             rule.onAllNodes(hasSetTextAction())[0].performTextInput("Khóa thử ba ngày")
             rule.onAllNodes(isToggleable())[0].performClick()
-            rule.onNodeWithText("Tạo").performScrollTo().performClick()
+            rule.onNodeWithText("Tạo").performClick()
             waitText("Chương trình chưa có chuông")
             rule.onAllNodesWithContentDescription("Thêm chuông").assertCountEquals(0)
             repeat(2) { rule.onAllNodesWithText("Thêm ngày")[0].performScrollTo().performClick(); rule.waitForIdle() }
+            waitText("Từng ngày")
+            rule.onNodeWithText("Hiện").performClick()
             waitText("Ngày 2")
             rule.onAllNodes(hasText("Ngày 1", substring = true) and hasClickAction())[0].performScrollTo().performClick()
             waitText("Ngày này chưa có chuông nào")
@@ -68,23 +72,24 @@ class CourseFlowTest {
             t.performClick(); rule.waitForIdle()
             t.performTextInput("0500"); t.performImeAction()
             waitText("05:00")
-            rule.onNodeWithText("Lưu").performScrollTo().performClick()
+            rule.onNodeWithText("Lưu").performClick()
             waitDb {
                 runBlocking {
                     val p = AppDb.get(ctx).programs().all().firstOrNull { it.name == "Khóa thử ba ngày" }
                     p != null && p.isCourse && p.dayCount == 3 && AppDb.get(ctx).bells().program(p.id).any { it.day == 1 && it.hour == 5 && it.minute == 0 }
                 }
             }
-            rule.onNodeWithContentDescription("Về màn hình \"Hôm nay\"").performClick()
-            rule.onNodeWithTag("nav-schedule").performClick()
-            waitText("Thêm lịch mới")
-            rule.onNodeWithText("Thêm lịch mới").performClick()
-            waitText("Thêm lịch khóa thiền")
+            rule.onNodeWithTag("nav-courses").performClick()
+            waitText("Lịch")
+            rule.onNodeWithText("Lịch").performClick()
+            rule.waitForIdle()
+            rule.onNodeWithTag("nav-add").performClick()
+            waitText("Xếp khóa thiền")
             waitText("· Khóa thiền")
             rule.onAllNodes(hasText("· Khóa thiền", substring = true) and hasClickAction())[0].performClick()
             rule.onNode(hasText("Khóa thử ba ngày") and hasAnyAncestor(isDialog())).performClick()
             rule.onNode(hasText("Chọn") and hasAnyAncestor(isDialog())).performClick()
-            rule.onNodeWithText("Lưu").performScrollTo().performClick()
+            rule.onNodeWithText("Lưu").performClick()
             waitDb { runBlocking { AppDb.get(ctx).runs().all().any { it.name == "Khóa thử ba ngày" } } }
         } } finally { Prefs(ctx).askPassword = true }
     }

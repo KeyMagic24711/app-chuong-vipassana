@@ -27,11 +27,16 @@ class HelpTest {
 
     @Test fun helpOpensAndCloses() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
+        // Bản 1.6: khối Mật khẩu chỉ còn ở máy đang dùng mật khẩu cũ, chưa đặt mã PIN.
+        val ctx = ApplicationProvider.getApplicationContext<android.app.Application>()
+        vn.chuongthien.app.data.Admin.secretKey = { javax.crypto.spec.SecretKeySpec(ByteArray(16) { it.toByte() }, "AES") }
+        kotlinx.coroutines.runBlocking { vn.chuongthien.app.data.Admin.set(ctx, "matkhau1") }
+        vn.chuongthien.app.data.Prefs(ctx).askPassword = true
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         val key = "Bỏ chọn thao tác nào thì thao tác đó không cần mật khẩu."
         rule.onAllNodesWithText(key).assertCountEquals(0)
         // Bản 1.5: mở ô Mật khẩu — có 3 nút ?: Mật khẩu, Yêu cầu mật khẩu, Danh sách thao tác (thu gọn).
-        rule.onNodeWithText("Mật khẩu").performClick()
+        rule.onNodeWithText("Mã PIN").performClick()
         val helps = rule.onAllNodesWithContentDescription("Giải thích")
         assertEquals(3, helps.fetchSemanticsNodes().size)
         helps[2].performScrollTo().performClick()
@@ -59,7 +64,7 @@ class HelpTest {
         rule.onAllNodesWithText("- ", substring = true).assertCountEquals(0)
     }
 
-    /** Bước 3: ba nút ? mới (Chương trình chuông, Tự sao lưu mỗi ngày, Ghim màn hình). */
+    /** Bước 3: ba nút ? mới (Chương trình chuông, Tự sao lưu mỗi ngày, Chống bấm nhầm). */
     @Test fun newHelpButtons() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
         val screen = androidx.compose.runtime.mutableIntStateOf(0)
@@ -76,7 +81,7 @@ class HelpTest {
             "Chương trình chuông là bộ giờ chuông theo từng ngày.",
             // Bản 1.3.1 (mục 13): tự sao lưu giữ 30 bản mới nhất (bản 1.3 không giới hạn).
             "Giữ 30 bản mới nhất; xóa bớt ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
-            "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.",
+            "Bật thì mọi thao tác sửa chuông, lịch khóa, cài đặt đều hỏi mã PIN một lần, dùng tới khi rời app.",
         ).forEachIndexed { i, line ->
             rule.runOnIdle { screen.intValue = i }
             val btn = rule.onNodeWithContentDescription("Giải thích")

@@ -35,6 +35,7 @@ import vn.chuongthien.app.ui.ProgramScreen
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 class DeGioTest {
     @get:Rule val rule = createComposeRule()
     private val app get() = ApplicationProvider.getApplicationContext<Application>()
@@ -175,7 +176,7 @@ class DeGioTest {
         val chant = add(Bell(hour = 5, minute = 10, name = "Tụng kinh sáng", ringtoneId = 951, parts = endAt))
         val done = IntArray(1)
         edit(chant, done)
-        rule.onNodeWithText("Lưu").performScrollTo().performClick()
+        rule.onNodeWithText("Lưu").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Vẫn lưu").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Chuông trùng giờ").assertExists()
         rule.onNodeWithText("Chuông này phát 04:55–05:10, trùng giờ với Thiền sáng (05:00). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước.").assertExists()
@@ -185,7 +186,7 @@ class DeGioTest {
         rule.onAllNodesWithText("Vẫn lưu").assertCountEquals(0)
         assertEquals(0, done[0])
         // Bấm Lưu lần nữa rồi Vẫn lưu: lưu như thường, không cấm.
-        rule.onNodeWithText("Lưu").performScrollTo().performClick()
+        rule.onNodeWithText("Lưu").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Vẫn lưu").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Vẫn lưu").performClick()
         waitFor { done[0] == 1 }
@@ -198,7 +199,7 @@ class DeGioTest {
         val sit = add(Bell(hour = 4, minute = 55, name = "Thiền sáng", ringtoneId = 952))
         val done = IntArray(1)
         edit(sit, done)
-        rule.onNodeWithText("Lưu").performScrollTo().performClick()
+        rule.onNodeWithText("Lưu").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Vẫn lưu").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Chuông này phát 04:55, trùng giờ với Tụng kinh (04:50–05:05). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước.").assertExists()
         rule.onNodeWithText("Vẫn lưu").performClick()
@@ -211,7 +212,7 @@ class DeGioTest {
         val later = add(Bell(hour = 6, minute = 0, name = "Ăn sáng", ringtoneId = 952))
         val done = IntArray(1)
         edit(later, done)
-        rule.onNodeWithText("Lưu").performScrollTo().performClick()
+        rule.onNodeWithText("Lưu").performClick()
         waitFor { done[0] == 1 }
         rule.onAllNodesWithText("Chuông trùng giờ").assertCountEquals(0)
     }

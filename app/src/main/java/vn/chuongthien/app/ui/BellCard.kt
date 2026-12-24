@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,7 +15,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import vn.chuongthien.app.data.Bell
@@ -24,7 +22,14 @@ import vn.chuongthien.app.tr
 
 fun Bell.hhmm() = "%02d:%02d".format(hour, minute)
 
-/** Một dòng chuông dạng trục phẳng tối giản: chạm để sửa, giữ lâu để Sửa / Nhân bản / Xóa, công tắc bật tắt. Chuông đã kêu chỉ mờ nhẹ, không ẩn. */
+/** Kết quả của một chuông đã qua: đã kêu (hay đã tắt từ trước), hoặc không kêu (viền đỏ). */
+data class BellResult(val text: String, val bad: Boolean = false)
+
+/**
+ * Một hàng chuông gọn (Mẫu 12.3): giờ, tên, nhạc, công tắc; nhìn được khoảng 10 chuông một lúc. Chạm để sửa, giữ lâu để
+ * Sửa / Tạo bản sao / Xóa. Chuông kế tiếp [next] chỉ tô màu cả hàng. [locked]: đang khóa sửa, không có công tắc.
+ * [result]: chuông đã qua, thay công tắc bằng dấu đã kêu hay không kêu. Tên dài thì xuống dòng, không cắt chữ.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BellCard(
@@ -38,65 +43,47 @@ fun BellCard(
     next: Boolean = false,
     /** Chuông này trùng giờ phát với chuông khác (mục 7 bổ sung, mockup M6): mỗi chuông kia một dòng; null hay rỗng là không trùng. */
     warn: List<String>? = null,
+    locked: Boolean = false,
+    result: BellResult? = null,
+    /** Chỉ xem (chuông ngày mai, ngày đã qua): không sửa, không công tắc. */
+    readOnly: Boolean = false,
 ) {
     var menu by remember { mutableStateOf(false) }
     var why by remember { mutableStateOf(false) }
     val dim = past || !b.enabled
+    val shape = RoundedCornerShape(16.dp)
+    val fg = if (next) pal.onNext else pal.ink
     Box {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(if (next) pal.surface2 else pal.bg)
-                .then(if (next) Modifier.border(1.dp, pal.gold.copy(alpha = 0.45f), RoundedCornerShape(14.dp)) else Modifier)
-                .combinedClickable(onClick = onEdit, onLongClick = { menu = true }),
+        Row(
+            Modifier.fillMaxWidth().clip(shape)
+                .then(if (next) (if (pal.modern) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
+                .then(if (next) Modifier else Modifier.border(1.dp, if (result?.bad == true) pal.danger else pal.edge, shape))
+                .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onEdit, onLongClick = { menu = true }))
+                .heightIn(min = 50.dp).padding(start = 14.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
+                .alpha(if (dim && result?.bad != true) 0.72f else 1f),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)
-                    .alpha(if (past) 0.56f else 1f),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // Chấm trục thời gian dọc bên trái
-                Box(Modifier.width(18.dp), contentAlignment = Alignment.Center) {
-                    when {
-                        next -> Box(Modifier.size(10.dp).clip(CircleShape).background(pal.gold))
-                        past -> Box(Modifier.size(6.dp).clip(CircleShape).background(pal.ink3))
-                        else -> Box(Modifier.size(8.dp).border(1.6.dp, if (b.enabled) pal.ink2 else pal.ink3, CircleShape))
-                    }
-                }
-                Text(
-                    b.hhmm(),
-                    Modifier.widthIn(min = 58.dp).padding(start = 4.dp),
-                    style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
-                    color = when {
-                        dim -> pal.ink3
-                        next -> pal.gold
-                        else -> pal.title
-                    },
+            Text(
+                b.hhmm(), Modifier.widthIn(min = 56.dp),
+                style = TextStyle(fontSize = 18.5.sp, fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"),
+                color = if (next) pal.onNext else if (dim) pal.ink2 else pal.title, maxLines = 1,
+            )
+            Column(Modifier.weight(1f).padding(start = 8.dp, end = 6.dp)) {
+                Text(b.name, color = fg, fontSize = 14.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+                Muted(
+                    result?.text ?: ("♪ " + ringtoneName + if (!b.enabled) tr(" · đang tắt", " · off") else ""),
+                    size = 12, color = if (result?.bad == true) pal.danger else if (next) pal.onNext.copy(alpha = 0.92f) else pal.ink2,
                 )
-                Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Text(
-                        b.name, color = if (dim) pal.ink2 else pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    )
-                    Muted(
-                        "♪ " + ringtoneName + when {
-                            !b.enabled -> tr(" · đang tắt", " · off")
-                            past -> tr(" · đã qua giờ", " · passed")
-                            else -> ""
-                        },
-                        size = 12,
-                    )
-                }
-                // Nhãn test đặt trên chính nút (nút là một khối riêng), không bị gộp vào thẻ chuông bấm được.
-                if (!warn.isNullOrEmpty()) IconButton(onClick = { why = true }, modifier = Modifier.testTag("overlap-warn")) {
-                    Icon(Ico.Warn, tr("Chuông trùng giờ", "Overlapping bell"), tint = pal.danger, modifier = Modifier.size(20.dp))
-                }
-                AppSwitch(b.enabled, onToggle)
             }
-            if (!next) HorizontalDivider(Modifier.padding(start = 32.dp, end = 8.dp), thickness = 0.7.dp, color = pal.line)
+            // Nhãn test đặt trên chính nút (nút là một khối riêng), không bị gộp vào thẻ chuông bấm được.
+            if (!warn.isNullOrEmpty()) IconButton(onClick = { why = true }, modifier = Modifier.testTag("overlap-warn").size(40.dp)) {
+                Icon(Ico.Warn, tr("Chuông trùng giờ", "Overlapping bell"), tint = if (next) pal.onNext else pal.danger, modifier = Modifier.size(20.dp))
+            }
+            when {
+                result != null -> Icon(if (result.bad) Ico.X else Ico.Check, null, tint = if (result.bad) pal.danger else pal.ok, modifier = Modifier.padding(end = 6.dp).size(20.dp))
+                locked || readOnly -> {}
+                else -> CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) { AppSwitch(b.enabled, onToggle, onNext = next) }
+            }
         }
         if (why && !warn.isNullOrEmpty()) OverlapDialog(warn, onDismiss = { why = false })
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = pal.surface) {

@@ -15,6 +15,7 @@ import org.robolectric.annotation.Config
 import vn.chuongthien.app.ui.AdminScreen
 import vn.chuongthien.app.ui.AppRoot
 import vn.chuongthien.app.ui.ChuongTheme
+import vn.chuongthien.app.ui.DutySettingsScreen
 import vn.chuongthien.app.ui.EditBellScreen
 import vn.chuongthien.app.ui.EditTarget
 import vn.chuongthien.app.ui.Guide
@@ -95,22 +96,22 @@ class HomeModeTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}, onGuide = { opened = it }) } }
         rule.onNodeWithText("Hướng dẫn quản trị").performScrollTo().performClick()
         assertEquals(0, opened)
-        // Mở ô Màn hình chính rồi bấm nút ? của khối Màn hình chính để mở mục 1 của Hướng dẫn quản trị.
-        rule.onNodeWithText("Màn hình chính").performScrollTo().performClick()
+        // Nút ? của khối Sao lưu mở mục 5 của Hướng dẫn quản trị.
+        rule.onNodeWithText("Sao lưu cloud").performScrollTo().performClick()
         rule.onAllNodesWithContentDescription("Giải thích")[0].performScrollTo().performClick()
         rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
-        assertEquals(1, opened)
+        assertEquals(5, opened)
     }
 
     @Test fun stopUsingTurnsHomeModeOff() {
         HomeMode.check = { HomeMode.aliasOn(it) }
         HomeMode.setAlias(ctx, true)
         HomeMode.refresh(ctx)
-        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onNodeWithText("Màn hình chính").performScrollTo().performClick()
+        // Bản 1.6: khối Màn hình chính chuyển từ Quản trị sang Cài đặt › Màn trực.
+        rule.setContent { ChuongTheme(1) { DutySettingsScreen({}, {}) } }
         rule.onNodeWithText("Đang dùng · nút Home mở màn hình \"Hôm nay\"").performScrollTo().assertExists()
         rule.onNodeWithText("Đang dùng làm màn hình chính nên Ghim màn hình tắt.").assertExists()
-        rule.onNodeWithText("Thôi dùng").performClick()
+        rule.onNodeWithText("Thôi dùng").performScrollTo().performClick()
         rule.runOnIdle { assertFalse(HomeMode.aliasOn(ctx)); assertFalse(HomeMode.on.value) }
         rule.onNodeWithText("Chưa dùng").assertExists()
         rule.onAllNodesWithText("Thôi dùng").assertCountEquals(0)
@@ -133,10 +134,10 @@ class HomeModeTest {
         val press = mutableIntStateOf(0)
         // Mở màn Lịch khóa thiền như khi bấm thông báo (không qua menu để test không phụ thuộc hiệu ứng mở menu).
         rule.setContent { ChuongTheme(1) { AppRoot(false, 1, {}, openRequest = "SCHEDULE", homePress = press.intValue) } }
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Thêm lịch mới").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("Mẫu khóa").fetchSemanticsNodes().isNotEmpty() }
         rule.runOnIdle { press.intValue = 1 }
         rule.waitForIdle()
-        rule.onAllNodesWithText("Thêm lịch mới").assertCountEquals(0)
+        rule.onAllNodesWithText("Mẫu khóa").assertCountEquals(0)
     }
 
     /** Mockup M11: đang sửa chuông dở mà bấm Home thì hỏi Ở lại / Bỏ / Lưu; Bỏ thì về Hôm nay. */

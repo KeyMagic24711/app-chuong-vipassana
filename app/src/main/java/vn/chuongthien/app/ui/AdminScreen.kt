@@ -60,9 +60,9 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     var ask by remember { mutableStateOf(prefs.askPassword) }
     var actsOpen by rememberSaveable { mutableStateOf(false) }
     var locked by remember { mutableStateOf(prefs.locked) }
-    var showGuide by remember { mutableStateOf(prefs.showGuide) }
+    var pinSet by remember { mutableStateOf(vn.chuongthien.app.data.Pin.isSet(ctx)) }
+    var makePin by remember { mutableStateOf(false) }
     var backups by remember { mutableStateOf<String?>(null) }
-    var backupCount by remember { mutableIntStateOf(0) }
     var askPush by remember { mutableStateOf<Cloud.Summary?>(null) }
     var sub by rememberSaveable { mutableStateOf<String?>(null) }
     val resume = rememberResumeTick()
@@ -70,7 +70,6 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     MainEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
     MainEffect(Unit) {
         val list = withContext(Dispatchers.IO) { Backup.autoList(ctx) }
-        backupCount = list.size
         backups = if (list.isEmpty() && prefs.backupTreeUri.isEmpty()) null
         else Backup.usageText(list) + (if (prefs.backupTreeUri.isEmpty()) "" else tr(" trong ", " in ") + Backup.folderLabel(ctx))
     }
@@ -85,8 +84,18 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
 
     // Bố cục Quản trị 6 ô theo việc (ảnh 16): mỗi ô mở màn con tương ứng, giữ trọn toàn bộ tính năng.
     when (sub) {
-        "pw" -> PageScaffold(tr("Mật khẩu", "Password"), { sub = null }, bg = pal.bg) {
-            AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), guide = 2, help = tr(
+        "pw" -> PageScaffold(tr("Mã PIN", "PIN"), { sub = null }, bg = pal.bg) {
+            // Bản 1.6: mã PIN 4 số thay mật khẩu; vào từ Quản trị nên đặt lại được mà không cần mã cũ (khi người dùng quên mã).
+            AdminBlock(Ico.Lock, tr("Mã PIN của Chống bấm nhầm", "Edit lock PIN")) {
+                Muted(if (pinSet) tr("Đã đặt mã PIN. Bật hay tắt ở Cài đặt › Chống bấm nhầm.", "A PIN is set. Turn it on or off in Settings › Edit lock.")
+                    else tr("Chưa đặt mã PIN.", "No PIN is set."), size = 13)
+                PrimaryButton(if (pinSet) tr("Đặt mã PIN khác", "Set a different PIN") else tr("Đặt mã PIN", "Set a PIN"), { makePin = true })
+                if (pinSet) OutlineButton(tr("Bỏ mã PIN", "Remove the PIN"), {
+                    vn.chuongthien.app.data.Pin.clear(ctx); prefs.askPassword = false; prefs.dutyPin = false; pinSet = false; ask = false
+                }, danger = true)
+            }
+            // Mật khẩu cũ và danh sách thao tác chỉ còn khi máy chưa đặt PIN.
+            if (!pinSet && hasPw)             AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), guide = 2, help = tr(
                 "Đây là mật khẩu đang dùng.\nMuốn đổi, sửa trực tiếp tại ô này (ít nhất 4 ký tự) và bấm Lưu.",
                 "This is the password in use.\nTo change it, edit it right in this field (at least 4 characters) and tap Save.")) {
                 OutlinedTextField(
@@ -139,9 +148,6 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
                 }
             }
         }
-        "home" -> PageScaffold(tr("Màn hình chính", "Home screen"), { sub = null }, bg = pal.bg) {
-            HomeBlock()
-        }
         "cloud" -> PageScaffold(tr("Sao lưu cloud", "Cloud backup"), { sub = null }, bg = pal.bg) {
             AdminBlock(Ico.Save, tr("Sao lưu", "Backup"), guide = 5, help = tr(
                 "- Tải bản sao lưu lên cloud: dùng ở máy đã soạn chương trình; cloud giữ 7 bản mới nhất.\n- Tải bản sao lưu từ cloud: máy khác chọn một bản để cài; cài đặt riêng của máy và mật khẩu giữ nguyên.\n- Các bản tự sao lưu trên máy này: khôi phục bản trước khi cài nhầm.",
@@ -179,52 +185,21 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
             Muted(tr("Cách mở: chạm 10 lần vào dòng Phiên bản ở cuối Cài đặt.",
                 "To open: tap the version line at the bottom of Settings 10 times."), size = 13)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AdminTile(
-                    Ico.Key, tr("Mật khẩu", "Password"),
-                    if (hasPw) tr("Đã đặt · %d thao tác cần", "Set · %d actions").format(locked.size) else tr("Chưa đặt", "Not set"),
-                    Modifier.weight(1f),
-                ) { sub = "pw" }
-                AdminTile(
-                    Ico.Home, tr("Màn hình chính", "Home screen"),
-                    if (HomeMode.on.value) tr("Đang dùng", "In use") else tr("Chưa dùng", "Not in use"),
-                    Modifier.weight(1f),
-                ) { sub = "home" }
+                AdminTile(Ico.Key, tr("Mã PIN", "PIN"), when {
+                    pinSet -> tr("Đã đặt", "Set")
+                    hasPw -> tr("Đang dùng mật khẩu cũ", "Using the old password")
+                    else -> tr("Chưa đặt", "Not set")
+                }, Modifier.weight(1f)) { sub = "pw" }
+                AdminTile(Ico.Globe, tr("Điều khiển từ xa", "Remote control"), if (remoteOn) tr("Đang cho phép", "Allowed") else tr("Đang tắt", "Off"), Modifier.weight(1f)) { onOpenRemote() }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AdminTile(
-                    Ico.Globe, tr("Điều khiển từ xa", "Remote control"),
-                    if (remoteOn) tr("Đang cho phép", "Allowed") else tr("Đang tắt", "Off"),
-                    Modifier.weight(1f),
-                ) { onOpenRemote() }
-                AdminTile(
-                    Ico.Upload, tr("Sao lưu cloud", "Cloud backup"),
-                    if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) else tr("Chưa tải lên", "Not uploaded"),
-                    Modifier.weight(1f),
-                ) { sub = "cloud" }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AdminTile(
-                    Ico.Save, tr("Bản tự sao lưu", "Auto backups"),
-                    tr("%d bản", "%d copies").format(backupCount),
-                    Modifier.weight(1f),
-                ) { onOpenBackups() }
-                AdminTile(
-                    Ico.Info, tr("Hướng dẫn quản trị", "Admin guide"),
-                    tr("6 mục", "6 sections"),
-                    Modifier.weight(1f),
-                ) { onGuide?.invoke(0) }
-            }
-            AdminBlock(null, null) {
-                SwitchLine(
-                    tr("Hiện Hướng dẫn sử dụng ở menu", "Show User guide in the menu"),
-                    help = tr("Tắt (mặc định): menu không có mục Hướng dẫn sử dụng, mục này chỉ còn trong Cài đặt.\nBật: menu có thêm mục Hướng dẫn sử dụng, dưới Cài đặt.",
-                        "Off (default): the menu has no User guide item; it is only in Settings.\nOn: the menu also has User guide, below Settings."),
-                    checked = showGuide, guide = 3,
-                    onChange = { showGuide = it; prefs.showGuide = it },
-                )
+                AdminTile(Ico.Upload, tr("Sao lưu cloud", "Cloud backup"),
+                    if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) else tr("Chưa tải lên", "Not uploaded"), Modifier.weight(1f)) { sub = "cloud" }
+                AdminTile(Ico.Info, tr("Hướng dẫn quản trị", "Admin guide"), tr("6 mục", "6 sections"), Modifier.weight(1f)) { onGuide?.invoke(0) }
             }
         }
     }
+    if (makePin) NewPinSheet({ makePin = false }) { makePin = false; pinSet = true; ask = true }
     askPush?.let { sm ->
         AppDialog(tr("Tải bản sao lưu lên cloud?", "Upload a backup to the cloud?"), { askPush = null }, confirm = tr("Tải lên", "Upload"),
             onConfirm = { askPush = null; Cloud.startPush(ctx) }) {
@@ -370,7 +345,7 @@ private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: St
  * vào được Quản trị là thôi dùng được.
  */
 @Composable
-private fun HomeBlock() {
+internal fun HomeBlock() {
     val ctx = LocalContext.current
     val resume = rememberResumeTick()
     MainEffect(resume) { HomeMode.refresh(ctx) }

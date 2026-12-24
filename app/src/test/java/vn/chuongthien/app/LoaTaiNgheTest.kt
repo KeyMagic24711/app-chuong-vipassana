@@ -1,5 +1,6 @@
 package vn.chuongthien.app
 
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
@@ -40,46 +41,46 @@ class LoaTaiNgheTest {
         }
     }
 
-    @Test fun rowsAreDimmedWhenMuteSpeakerIsOff() {
-        Prefs(ctx).externalOnly = false
-        rule.setContent { ChuongTheme(1) { SpeakerScreen {} } }
-        rule.onNodeWithText("Kênh phát qua tai nghe").assertExists()
-        rule.onNodeWithText("Đánh thức loa Bluetooth").assertExists()
-        rule.onNodeWithTag("drop-channel").assertIsNotEnabled()
-        rule.onNodeWithTag("drop-wake").assertIsNotEnabled()
-        rule.onAllNodesWithText("Chỉ dùng khi bật Tắt loa ngoài.").assertCountEquals(2)
-        // Hai dòng nằm ngay dưới công tắc Tắt loa ngoài, trên dòng Bluetooth.
-        val mute = rule.onNodeWithText("Tắt loa ngoài").getBoundsInRoot()
-        val channel = rule.onNodeWithText("Kênh phát qua tai nghe").getBoundsInRoot()
-        val wake = rule.onNodeWithText("Đánh thức loa Bluetooth").getBoundsInRoot()
-        val bt = rule.onNodeWithText("Bluetooth").getBoundsInRoot()
-        assertTrue(mute.bottom <= channel.top && channel.bottom <= wake.top && wake.bottom <= bt.top)
-        // Thụt vào ngang chữ của dòng Tắt loa ngoài (sau ô biểu tượng), như mockup M7b.
-        assertTrue("thụt vào: $channel / $mute", channel.left >= mute.left - 1.dp && channel.left > 40.dp)
+    /** Bản 1.6: hai thẻ chọn nơi kêu; câu hỏi loa mất tiếng đầu chỉ hiện khi chọn loa ngoài. */
+    @Test fun wakeQuestionShowsOnlyForExternalSpeaker() {
+        val p = Prefs(ctx)
+        p.externalOnly = false; p.externalAlarm = false; p.askPassword = false
+        try {
+            rule.setContent { ChuongTheme(1) { SpeakerScreen {} } }
+            rule.onAllNodesWithText("Loa Bluetooth mất tiếng đầu?").assertCountEquals(0)
+            rule.onNodeWithText("Chỉ loa Bluetooth, tai nghe").performScrollTo().performClick()
+            rule.waitForIdle()
+            assertTrue(p.externalOnly)
+            rule.onNodeWithText("Loa Bluetooth mất tiếng đầu?").performScrollTo().assertExists()
+            // App tự chọn kênh nhạc nên không còn dòng chọn kênh.
+            rule.onAllNodesWithTag("drop-channel").assertCountEquals(0)
+            rule.onNodeWithText("Loa điện thoại").performScrollTo().performClick()
+            rule.waitForIdle()
+            org.junit.Assert.assertFalse(p.externalOnly)
+        } finally { p.askPassword = true; p.externalOnly = false }
     }
 
+    /** Máy đang chọn tay kênh báo thức thì giữ như đang dùng và vẫn đổi lại được; đổi kênh, đánh thức không hỏi mật khẩu. */
     @Test fun choosingChannelAndWakeNeedsNoPassword() {
         val p = Prefs(ctx)
         p.externalOnly = true
         p.askPassword = true
         p.locked = Act.entries.toSet()
-        p.externalAlarm = false
+        p.externalAlarm = true
         p.btWakeMs = 1000
         rule.setContent { ChuongTheme(1) { SpeakerScreen {} } }
-        rule.onAllNodesWithText("Chỉ dùng khi bật Tắt loa ngoài.").assertCountEquals(0)
-        rule.onNodeWithTag("drop-channel").assertIsEnabled().assertTextContains("Kênh nhạc").performClick()
-        settle("Kênh báo thức")
-        rule.onNodeWithText("Kênh báo thức").performClick()
+        rule.onNodeWithTag("drop-channel").performScrollTo().assertIsEnabled().assertTextContains("Kênh báo thức").performClick()
+        settle("Kênh nhạc")
+        rule.onNodeWithText("Kênh nhạc").performClick()
         rule.waitForIdle()
-        assertTrue(p.externalAlarm)
-        rule.onNodeWithTag("drop-channel").assertTextContains("Kênh báo thức")
-        rule.onNodeWithTag("drop-wake").assertIsEnabled().assertTextContains("1 giây").performClick()
-        settle("2 giây")
-        rule.onNodeWithText("2 giây").performClick()
+        org.junit.Assert.assertFalse(p.externalAlarm)
+        rule.onNodeWithTag("drop-channel").assertTextContains("Kênh nhạc")
+        rule.onNodeWithText("2 giây").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(2000, p.btWakeMs)
         for (t in listOf("Nhập mật khẩu", "Đặt mật khẩu")) rule.onAllNodesWithText(t).assertCountEquals(0)
         p.locked = Act.DEFAULTS
+        p.externalOnly = false
     }
 
     @Test fun toneMenuIsHalfScreenAndScrollsToSelected() {

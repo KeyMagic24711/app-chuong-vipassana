@@ -147,10 +147,10 @@ class MatKhauPhienTest {
     @Test fun whereTheUserIsComesFromTheScreens() {
         val d = today.toEpochDay()
         assertEquals(Session.Scope.today(d), sessionScope(Screen.TODAY, emptyList()))
-        assertEquals(Session.Scope.program(5), sessionScope(Screen.PROGRAMS, listOf(Sub.Prog(5), Sub.Edit(EditTarget(bellId = 3)))))
-        assertEquals(Session.Scope.program(5), sessionScope(Screen.PROGRAMS, listOf(Sub.Prog(5), Sub.Day(5, 2), Sub.Edit(EditTarget(bellId = 3)))))
+        assertEquals(Session.Scope.program(5), sessionScope(Screen.COURSES, listOf(Sub.Prog(5), Sub.Edit(EditTarget(bellId = 3)))))
+        assertEquals(Session.Scope.program(5), sessionScope(Screen.COURSES, listOf(Sub.Prog(5), Sub.Day(5, 2), Sub.Edit(EditTarget(bellId = 3)))))
         assertEquals(Session.Scope.today(d - 1), sessionScope(Screen.TODAY, listOf(Sub.Edit(EditTarget(bellId = 3, date = d - 1)))))
-        assertNull(sessionScope(Screen.PROGRAMS, emptyList()))
+        assertNull(sessionScope(Screen.COURSES, emptyList()))
         assertNull(sessionScope(Screen.SETTINGS, listOf(Sub.Admin)))
     }
 
@@ -177,8 +177,8 @@ class MatKhauPhienTest {
 
     @Test fun adminHasNoRememberSwitch() {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onNodeWithText("Mật khẩu").performClick()
-        rule.onNodeWithText("Yêu cầu mật khẩu").performScrollTo().assertExists()
+        rule.onNodeWithText("Mã PIN").performClick()
+        rule.onNodeWithText("Đặt mã PIN").performScrollTo().assertExists()
         rule.onAllNodesWithText("Nhớ mật khẩu 10 phút").assertCountEquals(0)
     }
 }

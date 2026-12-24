@@ -45,6 +45,7 @@ class RemoteActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Lang.load(this)
         TextSize.load(this)
+        ThemeSet.load(this)
         // Nút Phát thử trên các màn dùng chung: máy chuông đang chọn phát (Bell Remote không có dịch vụ chuông).
         Effects.remotePreview = RemoteCore::preview
         val prefs = Prefs(this)

@@ -122,7 +122,7 @@ class RaSoatThu5Test {
         rule.setContent { ChuongTheme(1) { TodayScreen(n, { target = it }, n, n, n, n, {}) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Xem ngày sau").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Xem ngày sau").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Sửa ở đây đổi luôn chương trình gốc", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Sửa ở đây đổi luôn lịch gốc", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Thêm chuông").performClick()
         rule.waitUntil(5_000) { target != null }
         assertEquals(p.id, target!!.programId)
@@ -344,8 +344,8 @@ class RaSoatThu5Test {
         rule.setContent { ChuongTheme(1) { TodayMenu(main, null, rememberGate(), {}, pauseUntil = until, onResumed = { resumed++ }) } }
         rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
         rule.onAllNodesWithText("Tạm tắt chuông").assertCountEquals(0)
-        rule.onNodeWithText("Bật lại chuông").performClick()
-        rule.waitUntil(5_000) { resumed == 1 }
+        rule.onNodeWithText("Bật lại chuông").tap()
+        rule.waitMain(5_000) { resumed == 1 }
         assertEquals(0L, Prefs(ctx).pauseUntil)
     }
 

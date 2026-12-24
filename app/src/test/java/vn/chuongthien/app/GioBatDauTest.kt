@@ -157,7 +157,7 @@ class GioBatDauTest {
         open(Bell(hour = 6, minute = 0, name = "Thường", ringtoneId = 902, programId = 1, day = 0), nine)
         waitTime("bell-time", "06:00")
         rule.onAllNodesWithTag("shift-note").assertCountEquals(0)
-        rule.onNodeWithText("Cài đặt mở rộng").performScrollTo().performClick()
+        rule.onNodeWithText("Cài đặt mở rộng").performScrollTo().tap()
         rule.waitForIdle()
         rule.onNodeWithTag("shift-note").assertExists()
     }

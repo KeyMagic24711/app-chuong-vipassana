@@ -6,11 +6,9 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,9 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -117,21 +113,26 @@ fun TodayScreen(
 ) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
+    val scope = rememberCoroutineScope()
+    val remote = vn.chuongthien.app.BuildConfig.REMOTE
     val ringtones by db.ringtones().observeAll().collectAsState(emptyList(), UiMain)
     val tones = remember(ringtones) { ringtones.associateBy { it.id } }
+    val durOf: (Long) -> Long = { id -> tones[id]?.durationMs ?: 0L }
     val allBells by db.bells().observeAll().collectAsState(emptyList(), UiMain)
     val progIds by db.programs().observeIds().collectAsState(emptyList(), UiMain)
     val runs by db.runs().observeAll().collectAsState(emptyList(), UiMain)
     val resume = rememberResumeTick()
     // Bản 1.4: Bell Remote không reo chuông nên không cảnh báo quyền của chính điện thoại.
-    val restricted = remember(resume) { !vn.chuongthien.app.BuildConfig.REMOTE && Checks.restricted(ctx) }
+    val restricted = remember(resume) { !remote && Checks.restricted(ctx) }
     val (outputText, _) = rememberOutputLine()
     val prefs = remember { Prefs(ctx) }
     val saver = rememberBellSaver()
     val undo = LocalUndo.current
+    val pinOpen by vn.chuongthien.app.data.Pin.open.collectAsState(UiMain)
+    val locked = remember(resume, pinOpen) { !remote && vn.chuongthien.app.data.Pin.locked(ctx) }
     // Bản 1.3 (Q11, mockup M4e): bài nhạc chuông đang dùng mà chưa có file trên máy (sau khi cài bản cloud).
     val dl by vn.chuongthien.app.data.Library.active.collectAsState(UiMain)
-    var missingTones by remember { mutableStateOf<List<vn.chuongthien.app.data.Ringtone>>(emptyList()) }
+    var missingTones by remember { mutableStateOf<List<Ringtone>>(emptyList()) }
     var askMetered by remember { mutableStateOf(false) }
     MainEffect(ringtones, allBells, dl.size) {
         missingTones = vn.chuongthien.app.data.Library.missingUsed(ctx)
@@ -154,16 +155,16 @@ fun TodayScreen(
     var offset by rememberSaveable { mutableIntStateOf(0) }
     var plan by remember { mutableStateOf<Plan.DayPlan?>(null) }
     var bells by remember { mutableStateOf<List<Pair<Bell, Plan.Day>>?>(null) }
+    var tomorrow by remember { mutableStateOf<List<Pair<Bell, Plan.Day>>>(emptyList()) }
     var upcoming by remember { mutableStateOf<Courses.Info?>(null) }
-    var upcomingFirstBell by remember { mutableStateOf<String?>(null) }
     var defaultLabel by remember { mutableStateOf<String?>(null) }
     MainEffect(today, resume, progIds, runs, allBells, prefs.defaultProgramId) {
         // Qua nửa đêm vào ngày khóa mà app vẫn mở: tạo bản chạy riêng trước, để sửa chuông hôm nay không đụng chương trình gốc.
         Courses.ensureCopies(ctx)
         plan = Plan.of(ctx, today)
         bells = Plan.allBellsOn(ctx, today)
+        tomorrow = Plan.bellsOn(ctx, today.plusDays(1))
         upcoming = Courses.list(ctx).filter { it.state == Courses.UPCOMING && it.first - today.toEpochDay() in 1..3 }.minByOrNull { it.first }
-        upcomingFirstBell = upcoming?.let { u -> Plan.bellsOn(ctx, LocalDate.ofEpochDay(u.first)).firstOrNull()?.first?.hhmm() }
         defaultLabel = Plan.defaultProgram(ctx)?.label
     }
     val main = plan?.main
@@ -176,6 +177,8 @@ fun TodayScreen(
     }
     MainEffect(main?.program?.id) { offset = 0 }
     val viewing = main != null && viewIndex != main.day
+    val viewDate = if (main?.run != null) today.plusDays((viewIndex - main.day).toLong()) else today.plusDays(offset.toLong())
+    val viewPast = viewing && viewDate < today
     /** Tên ngày thứ [i] (từ 0) của chương trình đang chạy: "Ngày 3", hoặc tên tự đặt khi tắt đánh số (bản 1.2). */
     fun dayNameAt(i: Int): String = when {
         main == null -> ""
@@ -202,17 +205,25 @@ fun TodayScreen(
         viewAround = viewProgram?.takeIf { it.id > 0 }?.let { vn.chuongthien.app.data.Overlap.around(db, it, viewIndex) } ?: vn.chuongthien.app.data.Overlap.Around()
     }
     val warns = remember(bells, tones, today, around) {
-        bells?.let { l -> vn.chuongthien.app.data.Overlap.marks(l.map { it.first }, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay(), around = around) }.orEmpty()
+        bells?.let { l -> vn.chuongthien.app.data.Overlap.marks(l.map { it.first }, durOf, today.toEpochDay(), around = around) }.orEmpty()
     }
     val viewWarns = remember(viewBells, tones, viewAround) {
-        vn.chuongthien.app.data.Overlap.marks(viewBells, { id -> tones[id]?.durationMs ?: 0L }, today.toEpochDay(), conservative = true, around = viewAround)
+        vn.chuongthien.app.data.Overlap.marks(viewBells, durOf, today.toEpochDay(), conservative = true, around = viewAround)
     }
 
     var next by remember { mutableStateOf<Scheduler.Next?>(null) }
     MainEffect(bells, now, pauseTick) { next = Scheduler.computeNext(ctx) }
-    val nextToday = next?.takeIf { Plan.dateOf(it.at) == today }
     // Chuông đã qua tính theo giờ bắt đầu kêu thật (chuông "Kết thúc lúc" bắt đầu sớm hơn giờ chuông; rà soát thu5, B6).
     val nowMs = remember(now, today) { System.currentTimeMillis() }
+
+    // Bản 1.6: kết quả từng chuông đã qua (thay màn Lịch sử riêng) và chuông lỡ của hôm nay.
+    val resultDate = if (viewing) viewDate else today
+    var log by remember { mutableStateOf<List<vn.chuongthien.app.data.HistoryEntry>>(emptyList()) }
+    MainEffect(resultDate, now, resume, bells) {
+        val from = vn.chuongthien.app.data.Missed.since(resultDate)
+        log = if (remote) emptyList() else db.history().range(from, vn.chuongthien.app.data.Missed.since(resultDate.plusDays(1)))
+    }
+    val missed by remember(today) { db.history().observeMissed(vn.chuongthien.app.data.Missed.since(today)) }.collectAsState(emptyList(), UiMain)
 
     var deleteAsk by remember { mutableStateOf<Bell?>(null) }
     // Hôm nay khác lịch gốc không (xem TodayEdit); xem ngày khác của Chế độ mặc định thì sửa thẳng lịch gốc.
@@ -220,232 +231,159 @@ fun TodayScreen(
     MainEffect(main, allBells, progIds) { todayState = main?.let { TodayEdit.state(ctx, it) } }
     val todayMark = todayState?.takeIf { !viewing }?.let { st ->
         when {
-            st.source == null -> tr("● Lịch gốc đã bị xóa", "● Original program deleted")
-            st.outside -> tr("● Ngày này không còn trong lịch gốc", "● Day no longer in the original")
-            st.differs -> tr("● Đã sửa riêng trong ngày", "● Changed for this day")
+            st.source == null -> tr("Lịch gốc đã bị xóa", "Original program deleted")
+            st.outside -> tr("Ngày này không còn trong lịch gốc", "Day no longer in the original")
+            st.differs -> tr("Đã sửa riêng trong ngày", "Changed for this day")
             else -> null
         }
     }
     val editDay: LocalDate? = if (viewing && main?.run == null) null else today
 
-    // Mockup M7, M7a, M7b: Chế độ mặc định giữ tên chương trình, dòng dưới là ngày (nhiều ngày thì thêm "Ngày 2 · Vipassana");
-    // khóa thiền tên là "Ngày 3 · Khóa 10 ngày", dòng dưới là ngày thật.
+    // Mẫu 12.3: khóa thiền thì "Ngày 3" to, dòng dưới là ngày thật và tên khóa; ngày thường thì ngày thật, dòng dưới là tên lịch đang chạy.
+    val inCourse = main?.run != null
+    val canArrows = main != null && !main.none && count > 1
     val title = when {
         main == null -> ""
-        viewing && main.run != null -> dayNameAt(viewIndex) + " · " + main.courseName
-        main.run == null && !main.none -> main.label
-        else -> main.title
+        inCourse || canArrows -> dayNameAt(viewIndex)
+        else -> Lang.shortDate(today)
     }
     val sub = when {
         main == null -> ""
-        viewing && main.run != null -> tr("Đang xem · ngày hiện tại là ${dayNameAt(main.day)}", "Viewing · the current day is ${dayNameAt(main.day)}")
-        viewing -> tr("Đang xem ${main.origin.fullDayName(viewIndex)} · ngày hiện tại là ${dayNameAt(main.day)}",
-            "Viewing ${main.origin.fullDayName(viewIndex)} · the current day is ${dayNameAt(main.day)}")
-        // Mục 6 (bản 1.3.1, mockup M1): ngày chung hai khóa.
-        plan?.shared == true -> Lang.shortDate(today) + " · " + tr("Hai khóa chung ngày này", "Two courses share this day")
-        main.run != null && main.day == count - 1 -> Lang.shortDate(today) + " · " + tr("Ngày cuối", "Last day")
-        main.run == null && count > 1 -> Lang.shortDate(today) + " · " + main.origin.fullDayName(main.day)
-        else -> Lang.shortDate(today)
+        plan?.shared == true && !viewing -> Lang.shortDate(today) + " · " + tr("Hai khóa chung ngày này", "Two courses share this day")
+        inCourse -> Lang.shortDate(viewDate) + " · " + main!!.courseName
+        canArrows -> Lang.shortDate(viewDate) + " · " + main!!.label
+        main.none -> tr("Không có khóa, chưa chọn lịch ngày thường", "No course, no everyday schedule chosen")
+        else -> main.label
     }
-    val canArrows = main != null && !main.none && count > 1
-    var dayRibbonOpen by rememberSaveable { mutableStateOf(false) }
+    var pickDay by remember { mutableStateOf(false) }
+    var showPast by rememberSaveable { mutableStateOf(false) }
+    val addLabel = tr("Thêm chuông", "Add bell")
+    val canAdd = main != null && !main.none && !viewPast
+    val add: () -> Unit = {
+        if (main != null) onEdit(EditTarget(programId = (if (viewing) viewProgram ?: main.program else main.program).id, day = viewIndex, date = editDay?.toEpochDay()))
+    }
 
     Scaffold(
         containerColor = pal.bg,
+        contentWindowInsets = WindowInsets(0),
         topBar = {
-            Column(Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding()) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 16.dp, end = 6.dp, top = 4.dp, bottom = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+            Row(
+                Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 6.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (canArrows) IconBtn(Ico.Prev, tr("Xem ngày trước", "Previous day"), { offset-- }, tint = pal.ink)
+                Column(
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).then(if (canArrows) Modifier.clickable { pickDay = true } else Modifier).padding(horizontal = 10.dp, vertical = 3.dp),
+                    horizontalAlignment = if (canArrows) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .then(if (canArrows) Modifier.clickable { dayRibbonOpen = !dayRibbonOpen } else Modifier)
-                            .padding(vertical = 4.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(title, Modifier.weight(1f, fill = false), color = pal.title, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (canArrows) Icon(Ico.Down, tr("Chọn ngày", "Pick day"), tint = pal.ink2, modifier = Modifier.padding(start = 4.dp).size(18.dp))
-                        }
-                        Muted(sub, size = 12)
-                        todayMark?.let { Text(it, color = pal.gold, fontSize = 11.5.sp, maxLines = 1) }
-                    }
-                    if (canArrows) {
-                        IconBtn(Ico.Prev, tr("Xem ngày trước", "Previous day"), { offset-- }, tint = pal.ink2, size = 18.dp)
-                        IconBtn(Ico.Next, tr("Xem ngày sau", "Next day"), { offset++ }, tint = pal.ink2, size = 18.dp)
-                    }
-                    if (main != null && !main.none && !viewing) TodayMenu(main, todayState, saver.gate, onOpenProgram, pauseUntil = pauseUntil, onResumed = { pauseTick++ })
+                    Text(title, color = pal.title, fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
+                    Muted(sub, size = 13)
                 }
-                // Dải trượt ngang chọn nhanh ngày: luôn viết đầy đủ "Ngày 0", "Ngày 1", "Ngày 2"... (không viết tắt N.)
-                if (canArrows && dayRibbonOpen && main != null) {
-                    LazyRow(
-                        Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        items((0 until count).toList()) { i ->
-                            val selected = i == viewIndex
-                            val isCurrent = i == main.day
-                            val label = dayNameAt(i) + if (isCurrent) tr(" · Hôm nay", " · Today") else ""
-                            Box(
-                                Modifier
-                                    .clip(CircleShape)
-                                    .background(if (selected) pal.primary else pal.card)
-                                    .border(1.dp, if (selected) pal.primary else pal.line, CircleShape)
-                                    .clickable { offset = i - main.day }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                            ) {
-                                Text(
-                                    label,
-                                    color = if (selected) pal.onPrimary else if (isCurrent) pal.accent else pal.ink2,
-                                    fontSize = 12.5.sp,
-                                    fontWeight = if (selected || isCurrent) FontWeight.SemiBold else FontWeight.Medium,
-                                )
-                            }
-                        }
-                    }
-                }
+                if (canArrows) IconBtn(Ico.Next, tr("Xem ngày sau", "Next day"), { offset++ }, tint = pal.ink)
+                if (main != null) TodayMenu(main, todayState, saver.gate, onOpenProgram, pauseUntil = pauseUntil, onResumed = { pauseTick++ }, onStartCourse = onStartCourse, onSchedule = onSchedule, viewing = viewing)
             }
         },
-        floatingActionButton = {
-            if (main != null && !main.none) GoldFab("", {
-                onEdit(EditTarget(programId = (if (viewing) viewProgram ?: main.program else main.program).id, day = viewIndex, date = editDay?.toEpochDay()))
-            }, tr("Thêm chuông", "Add bell"))
-        },
+        floatingActionButton = { if (canAdd) AddFab(addLabel, add) },
     ) { pad ->
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            if (viewing) {
-                item(key = "viewing") {
-                    InfoCard(
-                        tr("Đang xem ${dayNameAt(viewIndex)}. Chuông vẫn kêu theo ${dayNameAt(main.day)} (ngày hiện tại).",
-                            "Viewing ${dayNameAt(viewIndex)}. Bells still ring by ${dayNameAt(main.day)} (the current day).") +
-                            (if (main.run == null) tr(" Sửa ở đây đổi luôn chương trình gốc.", " Changes here change the original program.") else ""),
-                        button = tr("Về ngày hiện tại", "Back to the current day"), onClick = { offset = 0 },
-                    )
-                }
-            }
-            if (!viewing && restricted) item(key = "warn") {
-                WarnCard(tr("Điện thoại đang hạn chế app. Chuông có thể kêu trễ hoặc không kêu.", "The phone is restricting the app. Bells may ring late or not at all."),
-                    tr("Khắc phục", "Fix"), onOpenCheck)
-            }
-            if (!viewing && missingTones.isNotEmpty()) item(key = "missing") {
-                val running = missingTones.count { r -> r.remoteKey?.let { k -> k in dl && dl[k]?.error == null } == true }
-                InfoCard(
-                    (if (running > 0) tr("Đang tải %d bài nhạc chuông về máy.", "Downloading %d bell sounds.").format(running)
-                    else tr("Còn %d bài nhạc chưa tải về máy.", "%d sounds are not on this phone yet.").format(missingTones.size)) +
-                        tr(" Nếu đến giờ mà bài chưa tải xong, app phát \"1 tiếng chuông\" thay thế.", " If a sound is missing at bell time, the app plays \"1 bell strike\" instead."),
-                    icon = Ico.Music, button = if (running > 0) null else tr("Tải ngay", "Download now"),
-                ) {
-                    if (vn.chuongthien.app.data.Library.metered(ctx)) askMetered = true else startMissing(ctx)
-                }
-            }
-            if (!viewing && pauseUntil > 0) item(key = "pause") {
-                InfoCard(
-                    tr("Đang tạm tắt chuông đến ${Scheduler.hhmm(pauseUntil)}", "Bells paused until ${Scheduler.hhmm(pauseUntil)}") +
-                        (if (Plan.dateOf(pauseUntil) != today) " · " + Lang.dm(Plan.dateOf(pauseUntil)) else ""),
-                    icon = Ico.Pause, button = tr("Bật lại", "Resume"),
-                ) { resumePaused(ctx, saver.gate) { pauseTick++ } }
-            }
-            if (!viewing && main != null && main.run == null) item(key = "start") {
-                PrimaryButton("▸  " + tr("Bắt đầu khóa thiền", "Start a course now"), onStartCourse)
-            }
-            upcoming?.takeIf { !viewing }?.let { u ->
-                item(key = "upcoming") {
-                    val d = LocalDate.ofEpochDay(u.first)
-                    val whenTxt = if (u.first == today.toEpochDay() + 1) tr("ngày mai, ", "tomorrow, ") + Lang.shortDate(d) else tr("ngày ", "on ") + Lang.shortDate(d)
-                    val head = if (u.first < u.zero) tr("%s bắt đầu %s (Ngày -1, trước ngày nhập khóa).", "%s starts %s (Day -1, before the arrival day).")
-                        else tr("%s nhập khóa %s.", "%s begins %s.")
-                    InfoCard(
-                        head.format(Courses.runLabel(u.name), whenTxt) +
-                            (upcomingFirstBell?.let { tr(" Chuông đầu tiên %s.", " First bell %s.").format(it) } ?: "") +
-                            tr(" Đến ngày, app tự chuyển sang chương trình của khóa, không cần bấm gì.", " On the day, the app switches to the course's program by itself."),
-                    )
-                }
-            }
-            if (!viewing && main?.run != null && main.day == count - 1) {
-                val lastBell = bells?.lastOrNull { it.second.run != null }?.first
-                item(key = "last") {
-                    InfoCard(
-                        tr("Ngày cuối của khóa. Khóa kết thúc", "Last day of the course. The course ends") +
-                            (lastBell?.let { tr(" sau chuông ${it.hhmm()} ${it.name}", " after the ${it.hhmm()} ${it.name} bell") } ?: "") + ". " +
-                            (defaultLabel?.let { tr("Từ sáng mai %s app chạy %s.", "From tomorrow morning, %s, the app runs %s.").format(Lang.dm(today.plusDays(1)), it) }
-                                ?: tr("Từ sáng mai chưa có Chế độ mặc định nên không chuông nào kêu.", "From tomorrow there is no default mode, so no bells ring.")),
-                    )
-                }
-            }
-            // Hết chuông hôm nay thì thẻ ghi chuông kế tiếp của ngày mai hoặc ngày gần nhất có chuông (rà soát thu5, C1, mockup M8e).
-            val shownNext = next
-            if (!viewing && shownNext != null) item(key = "next") {
-                SoftCard(highlight = true) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Box(Modifier.size(8.dp).clip(CircleShape).background(pal.gold))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                tr("Kế tiếp ", "Next ") + nextWhen(shownNext.at, today) + " · " + (shownNext.bell?.name ?: Scheduler.TEST_NAME),
-                                style = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp, fontFeatureSettings = "tnum"),
-                                color = pal.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Ico.Spk, null, tint = pal.gold, modifier = Modifier.size(13.dp))
-                                Muted(" " + tr("Phát qua ", "Through ") + outputText, size = 12)
+            item(key = "status") {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    if (locked) StatusLine(tr("Đang khóa sửa", "Editing is locked"), tr("Mở khóa", "Unlock"), icon = Ico.Lock) {
+                        saver.gate.pin(tr("Nhập mã PIN để sửa chuông.", "Enter the PIN to edit bells.")) {}
+                    }
+                    when {
+                        viewing -> StatusLine(
+                            if (viewPast) tr("Ngày đã qua", "Past day")
+                            else tr("Chuông vẫn kêu theo %s", "Bells still ring by %s").format(dayNameAt(main!!.day)) +
+                                (if (!inCourse) tr(". Sửa ở đây đổi luôn lịch gốc", ". Changes here change the original schedule") else ""),
+                            tr("Về hôm nay", "Back to today"),
+                        ) { offset = 0 }
+                        remote || main == null -> {}
+                        else -> {
+                            val lost = missed.lastOrNull()
+                            if (pauseUntil > 0) StatusLine(
+                                tr("Đang tạm tắt chuông đến %s", "Bells paused until %s").format(untilText(pauseUntil, today)), tr("Bật lại", "Resume"),
+                            ) { resumePaused(ctx, saver.gate) { pauseTick++ } }
+                            if (lost != null) StatusLine(
+                                tr("Chuông %s không kêu", "The %s bell did not ring").format(Scheduler.hhmm(lost.scheduledAt)) + if (missed.size > 1) tr(" (và %d chuông trước)", " (and %d earlier)").format(missed.size - 1) else "",
+                                tr("Đánh bù", "Ring it now"), bad = true, second = tr("Bỏ qua", "Skip"),
+                                onSecond = { scope.launch(UiMain) { vn.chuongthien.app.data.Missed.clear(ctx, missed) } },
+                            ) { scope.launch(UiMain) { makeUp(ctx, lost); vn.chuongthien.app.data.Missed.clear(ctx, missed) } }
+                            if (restricted) StatusLine(tr("Máy đang hạn chế app, chuông có thể trễ", "The phone restricts the app; bells may be late"), tr("Khắc phục", "Fix"), bad = true, onClick = onOpenCheck)
+                            if (missingTones.isNotEmpty()) {
+                                val running = missingTones.count { r -> r.remoteKey?.let { k -> k in dl && dl[k]?.error == null } == true }
+                                if (running > 0) StatusLine(tr("Đang tải %d bài nhạc chuông về máy", "Downloading %d bell sounds").format(running))
+                                else StatusLine(tr("Còn %d bài nhạc chưa tải về máy", "%d sounds are not on this phone yet").format(missingTones.size), tr("Tải ngay", "Download now"), bad = true) {
+                                    if (vn.chuongthien.app.data.Library.metered(ctx)) askMetered = true else startMissing(ctx)
+                                }
                             }
+                            if (pauseUntil <= 0 && lost == null && !restricted && missingTones.isEmpty())
+                                StatusLine(tr("Máy sẵn sàng", "Phone is ready") + " · " + outputText, tr("Màn trực", "Duty screen"), ok = true) { openDuty(ctx) }
                         }
-                        val mins = ((shownNext.at - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
-                        Badge(tr("còn ", "in ") + Lang.duration(mins))
+                    }
+                    if (!viewing) {
+                        todayMark?.let { Muted(it, size = 13, color = pal.gold) }
+                        upcoming?.let { u ->
+                            val d = LocalDate.ofEpochDay(u.first)
+                            Muted(tr("%s bắt đầu %s", "%s starts %s").format(Courses.runLabel(u.name),
+                                if (u.first == today.toEpochDay() + 1) tr("ngày mai", "tomorrow") else Lang.shortDate(d)), size = 13)
+                        }
                     }
                 }
             }
-            if (main != null && main.none && !viewing) {
-                item(key = "none") {
-                    SoftCard {
-                        Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            androidx.compose.material3.Icon(Ico.Bell, null, tint = pal.ink3, modifier = Modifier.size(40.dp))
-                            Text(tr("Không có chuông nào trong ngày", "No bells for this day"), color = pal.title, fontWeight = FontWeight.Medium, fontSize = 17.sp)
-                            Muted(
-                                tr("Không có khóa thiền nào đang chạy và chưa chọn Chế độ mặc định.", "No course is running and no default mode is chosen."),
-                                size = 13,
-                            )
-                            OutlineButton(tr("Chọn Chế độ mặc định", "Choose a default mode"), onPrograms)
-                            OutlineButton(tr("Thêm lịch khóa thiền", "Add a course"), onSchedule)
-                        }
+            if (main != null && main.none && !viewing) item(key = "none") {
+                SoftCard {
+                    Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Icon(Ico.Bell, null, tint = pal.ink3, modifier = Modifier.size(40.dp))
+                        Text(tr("Không có chuông nào trong ngày", "No bells for this day"), color = pal.title, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Muted(tr("Không có khóa thiền nào đang chạy và chưa chọn Chế độ mặc định.", "No course is running and no default mode is chosen."), size = 13)
+                        OutlineButton(tr("Chọn Chế độ mặc định", "Choose a default mode"), onPrograms)
+                        OutlineButton(tr("Thêm lịch khóa thiền", "Add a course"), onSchedule)
                     }
                 }
             }
             if (viewing) {
+                if (viewBells.isEmpty()) item(key = "empty") { EmptyBells() }
                 items(viewBells, key = { "v" + it.id }) { b ->
                     BellCard(
-                        b = b, ringtoneName = soundLabel(b, tones), past = false,
+                        b = b, ringtoneName = soundLabel(b, tones), past = viewPast, readOnly = viewPast, locked = locked,
+                        result = if (viewPast) bellResult(b, log, true) else null,
                         onEdit = { onEdit(EditTarget(bellId = b.id, date = editDay?.toEpochDay())) },
                         onDuplicate = { onEdit(EditTarget(copyOf = b.id, date = editDay?.toEpochDay())) },
                         onDelete = { deleteAsk = b },
                         onToggle = { on -> saver.launch(b, b.copy(enabled = on), editDay) },
-                        warn = viewWarns[b.id],
+                        warn = if (viewPast) null else viewWarns[b.id],
                     )
                 }
             } else {
                 // Không có chương trình nào chạy (vd. vừa Dừng khóa mà chưa đặt Chế độ mặc định): chỉ hiện trạng thái trống.
                 val list = if (main?.none == true) emptyList() else bells.orEmpty()
-                if (bells != null && list.isEmpty() && main?.none == false) item(key = "empty") {
-                    Muted(tr("Ngày này chưa có chuông nào. Bấm nút + để thêm chuông.", "No bells on this day yet. Tap + to add one."),
-                        Modifier.fillMaxWidth().padding(vertical = 32.dp))
+                val gone = list.filter { bellPast(today, it.first, durOf, nowMs) }
+                val left = list.filter { !bellPast(today, it.first, durOf, nowMs) }
+                if (bells != null && list.isEmpty() && main?.none == false) item(key = "empty") { EmptyBells() }
+                if (gone.isNotEmpty()) item(key = "past") {
+                    val bad = gone.count { bellResult(it.first, log, false)?.bad == true }
+                    val rang = gone.size - bad
+                    StatusLine(
+                        when {
+                            bad == 0 -> tr("%d chuông đã qua", "%d bells passed").format(rang)
+                            rang == 0 -> tr("%d chuông lỡ", "%d missed").format(bad)
+                            else -> tr("%d chuông đã qua, %d chuông lỡ", "%d bells passed, %d missed").format(rang, bad)
+                        },
+                        if (showPast) tr("Ẩn", "Hide") else tr("Hiện", "Show"), icon = Ico.Check, modifier = Modifier.padding(horizontal = 6.dp),
+                    ) { showPast = !showPast }
                 }
                 var restShown = false
                 // Mục 6 (bản 1.3.1, mockup M1): ngày chung hai khóa thì mỗi nhóm chuông có một dòng tên khóa, ngày của khóa,
                 // giờ khóa trước kêu đến (hết bài) và giờ khóa sau kêu từ.
                 val shared = plan?.shared == true
-                val durOf: (Long) -> Long = { id -> tones[id]?.durationMs ?: 0L }
-                list.forEachIndexed { idx, (b, d) ->
-                    if (shared && d.run != null && (idx == 0 || list[idx - 1].second.run?.id != d.run.id)) {
+                val shown = if (showPast) list else left
+                shown.forEachIndexed { idx, (b, d) ->
+                    if (shared && d.run != null && (idx == 0 || shown[idx - 1].second.run?.id != d.run.id)) {
                         val group = list.filter { it.second.run?.id == d.run.id }.map { it.first }
                         val earlier = plan?.slots?.firstOrNull()?.day?.run?.id == d.run.id
                         val tail = if (earlier) {
@@ -455,22 +393,21 @@ fun TodayScreen(
                         item(key = "group-" + d.run.id) {
                             Text(
                                 tr("%s (%s) · Ngày %d", "%s (%s) · Day %d").format(d.courseName, Courses.dm(d.run.startDay), d.num) + tail,
-                                Modifier.fillMaxWidth().padding(top = 6.dp), color = pal.ink2, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                                Modifier.fillMaxWidth().padding(top = 6.dp, start = 6.dp), color = pal.ink2, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                             )
                         }
                     }
-                    if (d.run == null && idx > 0 && list[idx - 1].second.run != null && !restShown) {
+                    if (d.run == null && idx > 0 && shown[idx - 1].second.run != null && !restShown) {
                         restShown = true
                         item(key = "rest") { Muted(tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + d.label,
-                            Modifier.fillMaxWidth().padding(vertical = 6.dp), size = 13) }
+                            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), size = 13) }
                     }
                     item(key = b.id) {
-                        val past = bellPast(today, b, { id -> tones[id]?.durationMs ?: 0L }, nowMs)
+                        val past = bellPast(today, b, durOf, nowMs)
                         BellCard(
-                            b = b,
-                            ringtoneName = soundLabel(b, tones),
-                            past = past,
-                            next = nextToday?.bell?.id == b.id,
+                            b = b, ringtoneName = soundLabel(b, tones), past = past, locked = locked,
+                            result = if (past) bellResult(b, log, false) else null,
+                            next = next?.let { it.bell?.id == b.id && Plan.dateOf(it.at) == today } == true && !past,
                             onEdit = { onEdit(EditTarget(bellId = b.id, date = editDay?.toEpochDay())) },
                             onDuplicate = { onEdit(EditTarget(copyOf = b.id, date = editDay?.toEpochDay())) },
                             onDelete = { deleteAsk = b },
@@ -479,14 +416,38 @@ fun TodayScreen(
                         )
                     }
                 }
+                if (list.isNotEmpty() && left.isEmpty()) item(key = "done") {
+                    val far = next?.takeIf { it.bell != null && Plan.dateOf(it.at) > today.plusDays(1) }
+                    Muted(tr("Hết chuông hôm nay.", "No more bells today.") + (far?.let { tr(" Chuông kế tiếp %s.", " Next bell %s.").format(nextWhen(it.at, today)) } ?: ""),
+                        Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), size = 14)
+                }
                 if (main?.run != null && main.day == count - 1 && list.isNotEmpty()) item(key = "end") {
                     Muted(tr("Hết khóa · sáng mai bắt đầu %s", "Course over · tomorrow morning starts %s").format(defaultLabel ?: tr("Chế độ mặc định", "the default mode")),
-                        Modifier.fillMaxWidth().padding(vertical = 8.dp), size = 13)
+                        Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), size = 13)
+                }
+                // Còn chỗ thì nối sang chuông ngày mai (chỉ xem), cho đủ khoảng 10 hàng.
+                val room = 10 - left.size
+                if (room > 0 && tomorrow.isNotEmpty() && bells != null) {
+                    val td = tomorrow.first().second
+                    item(key = "tomorrow") {
+                        SectionLabel(tr("Ngày mai", "Tomorrow") + (if (td.run != null) " · " + (if (td.program.numbered) Lang.dayName(td.num) else td.program.dayName(td.day)) else ""),
+                            Modifier.padding(horizontal = 6.dp), right = tr("%d chuông", "%d bells").format(tomorrow.size))
+                    }
+                    items(tomorrow.take(room), key = { "t" + it.first.id }) { (b, _) ->
+                        BellCard(b, soundLabel(b, tones), past = false, onEdit = {}, onDuplicate = {}, onDelete = {}, onToggle = {}, readOnly = true,
+                            next = left.isEmpty() && next?.let { it.bell?.id == b.id && Plan.dateOf(it.at) == today.plusDays(1) } == true)
+                    }
                 }
             }
         }
     }
 
+    if (pickDay && main != null) {
+        val per = remember(allBells, main.program.id) { allBells.filter { it.programId == (if (main.run == null) main.origin else main.program).id }.groupingBy { it.day }.eachCount() }
+        DayPickSheet((0 until count).map { i -> DayPick(i, dayNameAt(i), today.plusDays((i - main.day).toLong()), per[i] ?: 0, i == main.day) }, viewIndex, { pickDay = false }) { i ->
+            offset = i - main.day; pickDay = false
+        }
+    }
     deleteAsk?.let { b ->
         DeleteBellDialog(
             b, onDismiss = { deleteAsk = null },
@@ -519,58 +480,112 @@ fun TodayScreen(
     BellSaverDialogs(saver)
 }
 
+@Composable
+private fun EmptyBells() = Muted(tr("Chưa có chuông nào. Bấm nút + để thêm.", "No bells yet. Tap + to add one."),
+    Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 32.dp))
+
+/** Một dòng trạng thái nhỏ (Mẫu 12.3): chữ bên trái, việc làm được bên phải. Không chiếm chỗ của danh sách chuông. */
+@Composable
+fun StatusLine(
+    text: String, action: String? = null, modifier: Modifier = Modifier, ok: Boolean = false, bad: Boolean = false,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null, second: String? = null, onSecond: () -> Unit = {}, onClick: () -> Unit = {},
+) {
+    val c = when { bad -> pal.danger; ok -> pal.ok; else -> pal.ink2 }
+    Row(modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
+        val i = icon ?: if (ok) Ico.Check else if (bad) Ico.Warn else null
+        if (i != null) Icon(i, null, tint = c, modifier = Modifier.padding(end = 6.dp).size(16.dp))
+        Text(text, Modifier.weight(1f), color = c, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
+        @Composable fun act(t: String, go: () -> Unit) = Text(
+            t, Modifier.clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = go).padding(horizontal = 10.dp, vertical = 8.dp),
+            color = pal.primary, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+        )
+        if (second != null) act(second, onSecond)
+        if (action != null) act(action, onClick)
+    }
+}
+
+/** "hết ngày" khi tạm tắt đến 0 giờ đêm nay, không thì giờ (kèm ngày nếu là ngày khác). */
+private fun untilText(at: Long, today: LocalDate): String {
+    val d = Plan.dateOf(at)
+    return when {
+        at == vn.chuongthien.app.data.Missed.since(today.plusDays(1)) -> tr("hết ngày", "the end of the day")
+        d == today -> Scheduler.hhmm(at)
+        else -> Scheduler.hhmm(at) + " · " + Lang.dm(d)
+    }
+}
+
+/**
+ * Chuông [b] của một ngày đã kêu chưa, theo Lịch sử [log] của ngày đó: đúng id, không có thì cùng tên cùng giờ (dòng của bản cũ).
+ * null: không có dòng nào (máy mới cài sau giờ đó) khi [day] = false; ngày đã qua thì ghi "Không có ghi nhận".
+ */
+fun bellResult(b: Bell, log: List<vn.chuongthien.app.data.HistoryEntry>, day: Boolean): BellResult? {
+    if (!b.enabled) return BellResult(tr("Đã tắt từ trước", "Was switched off"))
+    val hits = log.filter { it.bellId == b.id }.ifEmpty { log.filter { it.bellId == null && Scheduler.hhmm(it.scheduledAt) == b.hhmm() && vn.chuongthien.app.shown(it.bellName) == b.name } }
+        .filter { it.status !in listOf("course", "program", "test") }
+    val h = hits.firstOrNull { it.status in RANG } ?: hits.lastOrNull() ?: return if (day) BellResult(tr("Không có ghi nhận", "No record")) else null
+    return when (h.status) {
+        in RANG -> BellResult(tr("Đã kêu qua %s", "Rang through %s").format(vn.chuongthien.app.shown(h.output).ifEmpty { tr("loa điện thoại", "the phone speaker") }))
+        "off" -> BellResult(tr("Không kêu, đang tạm tắt chuông", "Silent, bells were paused"))
+        else -> BellResult(tr("Không kêu", "Did not ring") + vn.chuongthien.app.shown(h.detail).let { if (it.isEmpty()) "" else ", " + it.replaceFirstChar(Char::lowercase) }, bad = !h.handled)
+    }
+}
+
+private val RANG = listOf("played", "stopped", "replaced", vn.chuongthien.app.alarm.RingService.INTERRUPTED)
+
 /** Yêu cầu từ nút "Bật lại chuông" trên thông báo (MainActivity đặt, màn Hôm nay hỏi lại rồi bật). */
 object PauseUi {
     val ask = mutableStateOf(false)
 }
 
-/** Nút ⋮ góc phải màn Hôm nay (mockup M7a): Tạm tắt chuông, đưa ngày này vào lịch gốc, khôi phục theo lịch gốc, mở lịch gốc, ⓘ giải thích. */
+/**
+ * Nút ⋮ góc phải màn Hôm nay (Mẫu 12.3): bảng Dời giờ, Đánh chuông ngay, Tạm tắt hay Bật lại, Màn trực, khóa thiền; khi hôm nay
+ * khác lịch gốc thì thêm đưa vào lịch gốc và khôi phục.
+ */
 @Composable
-internal fun TodayMenu(main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOpenProgram: (Long) -> Unit, pauseUntil: Long = 0L, onResumed: () -> Unit = {}) {
+internal fun TodayMenu(
+    main: Plan.Day, state: TodayEdit.State?, gate: Gate, onOpenProgram: (Long) -> Unit, pauseUntil: Long = 0L, onResumed: () -> Unit = {},
+    onStartCourse: (() -> Unit)? = null, onSchedule: () -> Unit = {}, viewing: Boolean = false,
+) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    val remote = vn.chuongthien.app.BuildConfig.REMOTE
     var open by remember { mutableStateOf(false) }
     var askSync by remember { mutableStateOf(false) }
     var askRestore by remember { mutableStateOf(false) }
     var help by remember { mutableStateOf(false) }
     var pause by remember { mutableStateOf(false) }
-    val src = state?.source ?: main.program.takeIf { main.program.runOf == null }
-    Box {
-        IconBtn(Ico.More, tr("Tùy chọn màn hình \"Hôm nay\"", "\"Today\" screen options"), { open = true })
-        DropdownMenu(open, { open = false }, containerColor = pal.card) {
-            // Đang tạm tắt thì dòng đầu là Bật lại chuông (mockup M8a, anh dặn 18/12/2026: có nút để hủy tạm tắt).
-            // Bản 1.4: trên Bell Remote, Tạm tắt / Bật lại đi bằng lệnh trực tiếp ở màn một máy (R2), không ở đây.
-            if (vn.chuongthien.app.BuildConfig.REMOTE) {} else if (pauseUntil > 0) DropdownMenuItem(
-                text = {
-                    Column {
-                        Text(tr("Bật lại chuông", "Resume bells"))
-                        Muted(tr("Đang tạm tắt đến %s", "Paused until %s").format(Scheduler.hhmm(pauseUntil)), size = 12)
-                    }
-                },
-                leadingIcon = { Icon(Ico.Play, null, tint = pal.ink2) },
-                onClick = { open = false; resumePaused(ctx, gate, onResumed) },
-            ) else DropdownMenuItem(
-                text = { Text(tr("Tạm tắt chuông", "Pause bells")) },
-                leadingIcon = { Icon(Ico.Pause, null, tint = pal.ink2) },
-                onClick = { open = false; pause = true },
-            )
-            HorizontalDivider(color = pal.line)
-            DropdownMenuItem(
-                text = { Text(tr("Cập nhật ngày này vào lịch gốc", "Save this day to the original program")) },
-                enabled = state?.canSync == true, onClick = { open = false; askSync = true },
-            )
-            DropdownMenuItem(
-                text = { Text(tr("Khôi phục ngày này theo lịch gốc", "Restore this day from the original program")) },
-                enabled = state?.canSync == true, onClick = { open = false; askRestore = true },
-            )
-            if (src != null) DropdownMenuItem(
-                text = { Text(tr("Mở lịch gốc", "Open the original program")) },
-                onClick = { open = false; onOpenProgram(src.id) },
-            )
-            HorizontalDivider(color = pal.line)
-            DropdownMenuItem(text = { Text(tr("Tìm hiểu về sửa chuông trong ngày", "About changing bells for the day")) }, leadingIcon = { Icon(Ico.Info, null, tint = pal.ink2) }, onClick = { open = false; help = true })
+    var shift by remember { mutableStateOf(false) }
+    var ring by remember { mutableStateOf(false) }
+    val src = state?.source ?: main.program.takeIf { main.program.runOf == null && !main.none }
+    IconBtn(Ico.More, tr("Tùy chọn màn hình \"Hôm nay\"", "\"Today\" screen options"), { open = true })
+    if (open) AppSheet(tr("Hôm nay", "Today"), { open = false }) {
+        if (!main.none || !remote) SheetGroup {
+            if (!main.none) SheetRow(tr("Dời giờ các chuông còn lại", "Shift the remaining bells"), { open = false; shift = true }, Ico.Hist,
+                tr("Khi buổi thiền hay pháp thoại kéo dài", "When a sitting or discourse runs long"))
+            // Bản 1.4: trên Bell Remote, đánh chuông và Tạm tắt / Bật lại đi bằng lệnh trực tiếp ở màn chính, không ở đây.
+            if (!remote) {
+                SheetRow(tr("Đánh chuông ngay", "Ring now"), { open = false; ring = true }, Ico.Bell, tr("Gọi mọi người, hoặc đánh bù chuông lỡ", "To call everyone, or make up a missed bell"))
+                if (pauseUntil > 0) SheetRow(tr("Bật lại chuông", "Resume bells"), { open = false; resumePaused(ctx, gate, onResumed) }, Ico.Play,
+                    tr("Đang tạm tắt đến %s", "Paused until %s").format(Scheduler.hhmm(pauseUntil)))
+                else SheetRow(tr("Tạm tắt chuông", "Pause bells"), { open = false; pause = true }, Ico.Pause)
+            }
+        }
+        if (!remote || onStartCourse != null) SheetGroup {
+            if (!remote) SheetRow(tr("Mở màn trực", "Open the duty screen"), { open = false; openDuty(ctx) }, Ico.Eye, tr("Đồng hồ to, chuông kế tiếp, màn hình luôn sáng", "Large clock, next bell, screen stays on"))
+            if (onStartCourse != null) {
+                if (main.run != null) SheetRow(tr("Xem khóa đang chạy", "See the running course"), { open = false; onSchedule() }, Ico.Cal)
+                else SheetRow(tr("Bắt đầu khóa thiền", "Start a course now"), { open = false; onStartCourse() }, Ico.Play)
+            }
+        }
+        if (!main.none && !viewing) SheetGroup {
+            SheetRow(tr("Cập nhật ngày này vào lịch gốc", "Save this day to the original program"), { open = false; askSync = true }, enabled = state?.canSync == true)
+            SheetRow(tr("Khôi phục ngày này theo lịch gốc", "Restore this day from the original program"), { open = false; askRestore = true }, enabled = state?.canSync == true)
+            if (src != null) SheetRow(tr("Mở lịch gốc", "Open the original program"), { open = false; onOpenProgram(src.id) })
+            SheetRow(tr("Tìm hiểu về sửa chuông trong ngày", "About changing bells for the day"), { open = false; help = true })
         }
     }
+    if (shift) ShiftSheet(gate, { shift = false })
+    if (ring) RingNowSheet { ring = false }
     if (pause) PauseSheet(onDismiss = { pause = false })
     if (help) AppDialog(tr("Sửa chuông trên màn hình \"Hôm nay\"", "Changing bells on the \"Today\" screen"), { help = false }, confirm = tr("Đã hiểu", "OK"), onConfirm = { help = false }, dismiss = null) {
         HelpText(todayHelp())

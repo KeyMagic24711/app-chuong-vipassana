@@ -64,11 +64,12 @@ class GuideTest {
         val user = Guide.load(ctx, Guide.USER, en = false).associate { it.num to it.title }
         val admin = Guide.load(ctx, Guide.ADMIN, en = false).associate { it.num to it.title }
         val expected = mapOf(
-            "AdminScreen.kt" to (admin to setOf("Màn hình chính", "Vào Quản trị và mật khẩu", "Các công tắc ở menu", "Sao lưu trên cloud")),
+            "AdminScreen.kt" to (admin to setOf("Màn hình chính", "Vào Quản trị và mật khẩu", "Sao lưu trên cloud")),
             "UpdateScreen.kt" to (user to setOf("Cập nhật ứng dụng")),
             "ProgramScreens.kt" to (user to setOf("Chương trình chuông")),
             "ScheduleScreens.kt" to (user to setOf("Lịch khóa thiền")),
-            "SettingsScreens.kt" to (user to setOf("Sao lưu và khôi phục", "Ghim màn hình", "Loa và tai nghe")),
+            "SettingsScreens.kt" to (user to setOf("Sao lưu và khôi phục", "Loa và tai nghe")),
+            "SetupScreens.kt" to (user to setOf("Ghim màn hình")),
         )
         for ((file, pair) in expected) {
             val (titles, want) = pair
@@ -140,20 +141,26 @@ class GuideTest {
         rule.onAllNodesWithText("Xem hướng dẫn đầy đủ ›").assertCountEquals(0)
     }
 
-    /** Cài đặt luôn có Trợ giúp › Hướng dẫn sử dụng; hộp ? của Ghim màn hình dùng câu bỏ ghim mới và link mục 8 (Ghim màn hình, sau khi gộp mục). */
+    /** Cài đặt luôn có Hướng dẫn sử dụng (bản 1.6: nằm trong nhóm Khác). */
     @Test fun settingsHasGuideAndNewUnpinText() {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).showGuide = false
         var opened: Sub? = null
+        rule.setContent { ChuongTheme(1) { SettingsScreen({}, 0, {}, { opened = it }) } }
+        rule.onNodeWithText("Khác").performScrollTo().assertExists()
+        rule.onNodeWithText("Hướng dẫn sử dụng").performScrollTo().performClick()
+        assertEquals(Sub.Guide(), opened)
+    }
+
+    /** Hộp ? của Ghim màn hình (bản 1.6: ở Cài đặt › Màn trực) dùng câu bỏ ghim mới và link mục 8. */
+    @Test fun dutyPinHelpUsesNewUnpinText() {
+        Lang.set(ctx, Lang.VI)
         var guide = -1
         rule.setContent {
             ChuongTheme(1) {
-                CompositionLocalProvider(LocalOpenGuide provides { n: Int -> guide = n }) { SettingsScreen({}, 0, {}, { opened = it }) }
+                CompositionLocalProvider(LocalOpenGuide provides { n: Int -> guide = n }) { vn.chuongthien.app.ui.DutySettingsScreen({}, {}) }
             }
         }
-        rule.onNodeWithText("Trợ giúp").performScrollTo().assertExists()
-        rule.onNodeWithText("Hướng dẫn sử dụng").performScrollTo().performClick()
-        assertEquals(Sub.Guide(), opened)
         rule.onAllNodesWithContentDescription("Giải thích")[0].performScrollTo().performClick()
         rule.onNodeWithText(unpin).assertExists()
         rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
@@ -167,15 +174,11 @@ class GuideTest {
         rule.onAllNodesWithText("giữ đồng thời", substring = true).assertCountEquals(0)
     }
 
-    /** Công tắc ở Quản trị: mặc định tắt, bật thì menu có mục (cờ guideShown), có trong file sao lưu. */
+    /** Cờ showGuide của bản cũ (bản 1.6 không còn công tắc) vẫn đọc, ghi được trong file sao lưu. */
     @Test fun adminSwitchIsSavedAndBackedUp() {
         Lang.set(ctx, Lang.VI)
         val prefs = Prefs(ctx)
         prefs.showGuide = false
-        rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onNodeWithText("Hiện Hướng dẫn sử dụng ở menu").performScrollTo().assertExists()
-        // Có nút ? nên không có dòng giải thích nhỏ dưới công tắc
-        rule.onAllNodesWithText("Tắt thì mục này chỉ còn trong Cài đặt").assertCountEquals(0)
         assertFalse(prefs.showGuide)
         prefs.showGuide = true
         assertTrue(Prefs.guideShown.value)
