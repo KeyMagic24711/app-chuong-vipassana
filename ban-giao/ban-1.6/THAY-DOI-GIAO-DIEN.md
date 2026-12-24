@@ -11,6 +11,7 @@ Kế hoạch code: [`../KE-HOACH-v1.6.md`](../KE-HOACH-v1.6.md)
 | C2 | Sáng, Tối, Theo máy | Giữ, có ở cả hai bộ |
 | C3 | Phông của máy | Plus Jakarta Sans |
 | C4 | Màn chuông đang kêu | Giữ nguyên bố cục, chỉ đổi màu |
+| C5 | Icon nền kem | Icon nền xanh đen, hình vàng đồng: [xem ảnh](icon/README.md) |
 
 ## App chuông (Mẫu 12.3)
 

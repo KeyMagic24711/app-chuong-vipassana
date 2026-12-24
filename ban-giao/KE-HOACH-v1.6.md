@@ -5,6 +5,7 @@ Lập 24/12/2026, từ bản 1.5 (tag `v1.5`, mã `0c98110`, versionCode 146), n
 
 - Danh sách từng ý thay đổi giao diện: [`ban-1.6/THAY-DOI-GIAO-DIEN.md`](ban-1.6/THAY-DOI-GIAO-DIEN.md)
 - Mẫu giao diện, có ảnh: [`ban-1.6/mockup/README.md`](ban-1.6/mockup/README.md)
+- Icon mới của 2 app: [`ban-1.6/icon/README.md`](ban-1.6/icon/README.md)
 
 > **Tạm thời để công khai.** Kế hoạch này có cả phần Hướng dẫn thiền và phần máy chủ, là hai phần phải giữ kín với người dùng. Chủ dự án cho đưa lên kho để AI khác làm tiếp được, và sẽ chuyển kho sang riêng tư khi code xong (Bước 10). Không chép nội dung mục 4, 5 vào README của kho, Hướng dẫn trong app, ghi chú phát hành hay câu chữ của màn thường.
 
@@ -39,6 +40,7 @@ Nếu chưa mở được `dl.google.com` thì chạy thêm lượt "Dựng APK"
 ### 2.1. Chung
 
 - Hai bộ giao diện: **Cổ điển** (xanh navy, mặc định) và **Hiện đại** (Bình Minh). Mỗi bộ có Sáng, Tối, Theo máy. Bộ Chánh Điện của 1.5 bỏ.
+- Icon mới cho cả 2 app: nền xanh đen, hình vàng đồng (phương án 1).
 - Cài đè từ 1.5, không mất chuông, khóa, lịch, nhạc, máy đã ghép.
 
 ### 2.2. App chuông
@@ -70,7 +72,7 @@ Giữ nguyên: bố cục màn chuông đang kêu (chỉ đổi màu), lối và
 
 | Bước | Việc | Kiểm |
 |---|---|---|
-| 1 | Hai bộ giao diện, phông chữ, menu 3 mục | Dựng được |
+| 1 | Icon mới, hai bộ giao diện, phông chữ, menu 3 mục | Dựng được |
 | 2 | Hôm nay, sửa chuông, dời giờ, chuông lỡ | Dựng được |
 | 3 | Khóa thiền, kiểu ngày, phát thêm bài | Dựng được |
 | 4 | Cài đặt, PIN, Màn trực, Kiểm tra máy, mở lần đầu | **Lượt 1**, Bản thử 1 |
@@ -83,6 +85,7 @@ Giữ nguyên: bố cục màn chuông đang kêu (chỉ đổi màu), lối và
 
 ### Bước 1. Giao diện chung
 
+- [ ] Icon mới cho 2 app (phương án 1): chép ảnh từ `ban-1.6/icon/`, sửa ghi chú trong `ic_launcher.xml`.
 - [ ] `ui/Theme.kt`: thay `LightPal`, `DarkPal` (Chánh Điện) bằng 4 bảng màu theo mục 7. `ChuongTheme` nhận thêm bộ màu.
 - [ ] `data/Prefs.kt`: thêm `themeSet` (0 Cổ điển, 1 Hiện đại), mặc định 0, có trong `exportMap`/`importMap`. `data/Backup.kt`: thêm vào `DEVICE_PREFS` để bản sao lưu cloud không đổi màu của máy.
 - [ ] Phông Plus Jakarta Sans đóng trong `res/font`, kèm file giấy phép OFL. Kiểm đủ dấu tiếng Việt và số thẳng cột (`tnum`).

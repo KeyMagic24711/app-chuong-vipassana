@@ -1,6 +1,6 @@
 # Câu lệnh tiếp quản bản 1.6
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 24/12/2026 (Lần 20, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 24/12/2026 (Lần 21, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6.
@@ -11,7 +11,7 @@ Nhánh làm việc: ban-1.4. Đang phát hành: 1.5 (release v1.5, versionCode 1
 Chưa sửa mã khi tôi chưa bảo bắt đầu. Hỏi tôi trước mỗi lần đẩy, trừ khi mục "Đang ở đâu" ghi tôi đã cho phép sẵn. Không tự phát hành.
 
 Các bước:
-1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md. Ô [ ] đầu tiên trong kế hoạch là việc tiếp theo. Đọc mã liên quan trước khi sửa.
+1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ô [ ] đầu tiên trong kế hoạch là việc tiếp theo. Đọc mã liên quan trước khi sửa.
 2. Kiểm thực tế: git log nhánh ban-1.4, lượt Kiểm thử mới nhất, release mới nhất. Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
 3. Kiểm thử gom còn 3 lượt: sau Bước 4, sau Bước 8, sau Bước 9 (kế hoạch, mục 1). Test viết cùng lúc với tính năng. Xong mỗi bước phải dựng được app; máy AI cần mở mạng tới dl.google.com mới dựng được. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
 4. Mỗi lần đẩy: chỉ nhánh ban-1.4, một lượt, sau khi lượt Kiểm thử trước đã xong hẳn. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.

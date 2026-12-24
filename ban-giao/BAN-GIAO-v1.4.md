@@ -2,12 +2,13 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 24/12/2026, Lần 20, ĐÃ CÓ KẾ HOẠCH 1.6, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 24/12/2026, Lần 21, ĐÃ CÓ KẾ HOẠCH 1.6, CHƯA CODE)
 
 **Bản 1.6: kế hoạch và mẫu giao diện đã xong, chưa sửa dòng mã nào.** Đọc theo thứ tự:
 1. `ban-giao/KE-HOACH-v1.6.md`: các bước code, cách gom kiểm thử còn 3 lượt, phần giữ kín (mục 4, 5), rủi ro.
 2. `ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md`: từng ý thay đổi so với 1.5.
 3. `ban-giao/ban-1.6/mockup/README.md`: Mẫu 12.3 (App chuông), 13.6 (Bell Remote), 14.12 (Hướng dẫn thiền và app chủ).
+4. `ban-giao/ban-1.6/icon/README.md`: icon mới, phương án 1 đã chốt, file ảnh có sẵn.
 
 **Việc tiếp theo:** chờ chủ dự án duyệt rồi làm Bước 1. Chưa có phép đẩy sẵn: hỏi trước mỗi lần đẩy. Các câu hỏi cũ bên dưới (chọn bộ giao diện, bản 1.4.2) đã được kế hoạch 1.6 thay thế.
 
@@ -438,3 +439,9 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Trả lời câu hỏi kiểm thử: gom được còn 3 lượt (sau Bước 4, sau Bước 8, sau Bước 9). Đẩy giữa chừng ghi `[skip ci]`. Lượt đỏ thì sửa rồi chạy lại nên con số thật có thể nhiều hơn 3.
 - Phát hiện khi đọc mã: lệnh từ Bell Remote đang đi qua WorkManager nên có thể trễ quá 15 giây, phải sửa ở Bước 6; `pauseUntil` bị nút Bật lại, lệnh `resume` và nhập sao lưu xóa nên không dùng cho lúc khóa thiền chạy (kế hoạch, mục 4.3).
 - Không đổi mã app nên Kiểm thử không chạy.
+
+## Lần 21, 24/12/2026: chốt icon phương án 1 cho bản 1.6 (chỉ tài liệu)
+
+- Chủ dự án chọn (nguyên văn): "phương án 1 nhé và đưua len github luôn". Câu hỏi icon ở Lần 14 đã xong.
+- Thêm `ban-1.6/icon/`: ảnh xem trước, mẫu gốc, script và bộ ảnh đủ cỡ của 2 app. Đã chạy lại script, ảnh ra khớp ảnh đã duyệt.
+- Icon trong app chưa đổi, thay ở Bước 1.
