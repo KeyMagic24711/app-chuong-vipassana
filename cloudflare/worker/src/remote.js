@@ -51,10 +51,11 @@ export const TTL = {
   skip: 60 * 1000,
   undo: 60 * 1000,
   pin: null,
+  missed: 60 * 1000,
 };
 
 /** Lệnh làm máy chuông kêu: lệnh Dừng tới thì các lệnh này còn chờ bị hủy. */
-const RINGS = ["ring", "test_bell"];
+const RINGS = ["ring", "test_bell", "missed"];
 
 /** Sự kiện máy chuông báo: chuông không kêu, pin yếu, sắp kêu, vừa kêu xong. */
 const EVENTS = ["missed", "battery", "soon", "rang"];

@@ -308,12 +308,18 @@ interface HistoryDao {
     @Insert
     suspend fun insert(h: HistoryEntry): Long
 
+    @Query("SELECT * FROM history WHERE id = :id")
+    suspend fun get(id: Long): HistoryEntry?
+
     /** Chuông lỡ từ [from] chưa Đánh bù, chưa Bỏ qua. */
     @Query("SELECT * FROM history WHERE status = 'missed' AND handled = 0 AND bellId IS NOT NULL AND scheduledAt >= :from ORDER BY scheduledAt")
     fun observeMissed(from: Long): Flow<List<HistoryEntry>>
 
     @Query("SELECT * FROM history WHERE status = 'missed' AND handled = 0 AND bellId IS NOT NULL AND scheduledAt >= :from ORDER BY scheduledAt")
     suspend fun missed(from: Long): List<HistoryEntry>
+
+    @Query("SELECT COUNT(*) FROM history WHERE status IN ('played', 'stopped', 'replaced') AND bellId IS NOT NULL AND scheduledAt >= :from")
+    suspend fun rungSince(from: Long): Int
 
     @Query("UPDATE history SET handled = 1 WHERE id = :id")
     suspend fun markHandled(id: Long)

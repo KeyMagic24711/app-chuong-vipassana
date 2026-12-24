@@ -2,7 +2,7 @@ package vn.chuongthien.app.tuxa
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.BatteryManager
+import android.os.SystemClock
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
@@ -62,11 +62,21 @@ object BellLink {
         var name: String
             get() = sp.getString("name", "").orEmpty()
             set(v) = sp.edit().putString("name", v).apply()
+        /** Có Bell Remote muốn nhận báo "sắp kêu", "vừa kêu xong" (Worker trả về mỗi lần báo trạng thái). */
+        var wantSoon: Boolean
+            get() = sp.getBoolean("wantSoon", false)
+            set(v) = sp.edit().putBoolean("wantSoon", v).apply()
+        var wantRang: Boolean
+            get() = sp.getBoolean("wantRang", false)
+            set(v) = sp.edit().putBoolean("wantRang", v).apply()
         val auth get() = Link.auth(id, key)
         fun forgetId() = sp.edit().remove("id").remove("key").remove("rev").remove("hash").apply()
     }
 
     private val lock = Mutex()
+    /** Chỉ một chỗ làm lệnh tại một lúc (tin gõ cửa và lần hỏi định kỳ có thể tới cùng lúc). */
+    private val cmdLock = Mutex()
+    private val pushLock = Mutex()
 
     /** Token FCM của máy (lấy ở [Wake]); null nếu không có Firebase. Test đặt giá trị giả. */
     @Volatile var tokenSource: suspend (Context) -> String? = { Wake.token(it) }
@@ -95,21 +105,54 @@ object BellLink {
         if (!r.ok) return@withLock Run(false)
         c.offSent = false
         c.name = r.json.optString("name", c.name)
+        r.json.optJSONObject("want")?.let { w ->
+            val soon = w.optBoolean("soon"); val was = c.wantSoon
+            c.wantSoon = soon; c.wantRang = w.optBoolean("rang")
+            if (soon != was) Events.scheduleSoon(app, runCatching { Scheduler.computeNext(app) }.getOrNull()?.takeIf { it.bell != null }?.at)
+        }
+        runCatching { Events.battery(app); Events.flush(app) }
         pushSnapshot(app, c, force = false)
+        val run = commands(app, c) ?: return@withLock Run(true)
+        if (run.done.isNotEmpty()) Link.call("POST", "me", JSONObject().put("status", status(app, c)), c.auth)
+        run
+    }
+
+    /**
+     * Tin gõ cửa (bản 1.6): lấy và làm lệnh ngay, không chờ việc nền của Android; lệnh đánh chuông chỉ sống 15 giây.
+     * Trả về null khi không liên lạc được (chỗ gọi hẹn việc nền làm lại).
+     */
+    suspend fun quick(ctx: Context): Run? {
+        if (BuildConfig.REMOTE) return null
+        val app = ctx.applicationContext
+        val c = Conf(app)
+        if (!c.enabled || c.id.isEmpty() || c.key.isEmpty()) return null
+        val run = commands(app, c) ?: return null
+        if (run.done.isNotEmpty()) Link.call("POST", "me", JSONObject().put("status", status(app, c)), c.auth)
+        return run
+    }
+
+    private suspend fun commands(app: Context, c: Conf): Run? = cmdLock.withLock {
+        // Tính hạn từ trước khi hỏi: mạng chậm thì lệnh hết hạn sớm hơn chứ không kêu trễ.
+        val asked = SystemClock.elapsedRealtime()
         val cmds = Link.call("GET", "bell/commands", auth = c.auth)
-        if (!cmds.ok) return@withLock Run(true)
+        if (!cmds.ok) return@withLock null
         val items = cmds.json.optJSONArray("items") ?: JSONArray()
         val done = ArrayList<String>()
         var waiting = false
         for (i in 0 until items.length()) {
             val cmd = items.getJSONObject(i)
             val type = cmd.optString("type")
+            if (!cmd.isNull("left") && cmd.has("left") && SystemClock.elapsedRealtime() - asked > cmd.optLong("left")) {
+                Link.call("POST", "bell/commands/" + cmd.optString("id"), JSONObject().put("ok", false).put("result", JSONObject().put("error", "late")), c.auth)
+                continue
+            }
             val out = try { handle(app, c, cmd) } catch (e: Exception) { Out(false, JSONObject().put("error", e.message ?: e.javaClass.simpleName)) }
             if (out == null) { waiting = true; continue } // đang reo: để lệnh chờ, làm sau
-            Link.call("POST", "bell/commands/" + cmd.optString("id"), JSONObject().put("ok", out.ok).put("result", out.result), c.auth)
+            val r = Link.call("POST", "bell/commands/" + cmd.optString("id"), JSONObject().put("ok", out.ok).put("result", out.result), c.auth)
+            // Bấm Dừng đúng lúc máy vừa nhận lệnh đánh: máy chủ đã hủy lệnh đó thì chuông vừa đánh phải im.
+            if (out.ok && type in RINGS && r.json.optString("state") == "cancelled") RingService.stop(app)
             done += type
         }
-        if (done.isNotEmpty()) Link.call("POST", "me", JSONObject().put("status", status(app, c)), c.auth)
         Run(true, done, waiting)
     }
 
@@ -125,7 +168,9 @@ object BellLink {
     }
 
     /** Gửi gói dữ liệu khi dữ liệu khác gói đã gửi (hoặc [force]). Đổi dữ liệu thì tăng số hiệu. */
-    private suspend fun pushSnapshot(ctx: Context, c: Conf, force: Boolean): Boolean {
+    private suspend fun pushSnapshot(ctx: Context, c: Conf, force: Boolean): Boolean = pushLock.withLock { push(ctx, c, force) }
+
+    private suspend fun push(ctx: Context, c: Conf, force: Boolean): Boolean {
         val data = Backup.snapshot(ctx)
         val h = Backup.snapshotHash(data)
         if (h == c.hash && !force) return true
@@ -137,6 +182,8 @@ object BellLink {
 
     /** Có chuông thật đang kêu (phát thử không tính). */
     private fun ringing(): Boolean = RingService.state.value?.let { !it.preview } == true
+
+    private val RINGS = setOf("ring", "test_bell", "missed")
 
     class Out(val ok: Boolean, val result: JSONObject = JSONObject())
 
@@ -167,6 +214,7 @@ object BellLink {
                 val v = body.optInt("pct", -1)
                 if (v !in 5..100) return Out(false, JSONObject().put("error", "pct"))
                 p.volumePct = v
+                Events.volumeChanged()
                 Out(true, JSONObject().put("pct", p.volumePct))
             }
             "test_bell" -> {
@@ -198,7 +246,13 @@ object BellLink {
                 val e = Backup.auto(ctx)
                 if (e == null) Out(true) else Out(false, JSONObject().put("error", e))
             }
-            "status" -> Out(true, status(ctx, c))
+            "status", "ping" -> Out(true, status(ctx, c))
+            "ring" -> BellActs.ring(ctx, body)
+            "missed" -> BellActs.missed(ctx, body)
+            "shift" -> BellActs.shift(ctx, cmd.optString("id"), body)
+            "skip" -> BellActs.skip(ctx, cmd.optString("id"), body)
+            "undo" -> BellActs.undo(ctx, body)
+            "pin" -> BellActs.pin(ctx, body)
             "update" -> update(ctx)
             else -> Out(false, JSONObject().put("error", "unsupported"))
         }
@@ -211,16 +265,17 @@ object BellLink {
     private suspend fun apply(ctx: Context, c: Conf, body: JSONObject, baseRev: Long): Out {
         val packed = body.optString("data")
         if (packed.isEmpty()) return Out(false, JSONObject().put("error", "data"))
+        return pushLock.withLock {
         val nowHash = Backup.snapshotHash(Backup.snapshot(ctx))
         if (nowHash != c.hash || baseRev != c.rev) {
-            pushSnapshot(ctx, c, force = true)
-            return Out(false, JSONObject().put("conflict", true).put("rev", c.rev))
+            push(ctx, c, force = true)
+            return@withLock Out(false, JSONObject().put("conflict", true).put("rev", c.rev))
         }
-        val data = try { Backup.unpack(packed) } catch (e: Exception) { return Out(false, JSONObject().put("error", "data")) }
+        val data = try { Backup.unpack(packed) } catch (e: Exception) { return@withLock Out(false, JSONObject().put("error", "data")) }
         try {
             Backup.applySnapshot(ctx, data)
         } catch (e: IllegalArgumentException) {
-            return Out(false, JSONObject().put("error", "schema").put("update", true))
+            return@withLock Out(false, JSONObject().put("error", "schema").put("update", true))
         }
         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
         // Nhạc Bell Remote mới thêm (đã lên cloud): tải về ngay với mạng đang có; trong lúc chờ chuông đánh "1 tiếng chuông".
@@ -230,8 +285,9 @@ object BellLink {
             bellName = "Bell Remote", scheduledAt = now, status = REMOTE_STATUS,
             detail = both { tr("Đổi chương trình, chuông từ xa", "Programs and bells changed remotely") }, at = now,
         ))
-        pushSnapshot(ctx, c, force = false)
-        return Out(true, JSONObject().put("rev", c.rev))
+        push(ctx, c, force = false)
+        return@withLock Out(true, JSONObject().put("rev", c.rev))
+        }
     }
 
     /** Lịch sử: "Đã đổi từ xa" (R8). */
@@ -242,16 +298,26 @@ object BellLink {
         val p = Prefs(ctx)
         val o = JSONObject().put("at", System.currentTimeMillis()).put("app", BuildConfig.VERSION_NAME).put("rev", c.rev)
             .put("volume", p.volumePct)
-        runCatching { Scheduler.computeNext(ctx) }.getOrNull()?.let { n ->
-            o.put("next", JSONObject().put("at", n.at).put("name", n.bell?.name.orEmpty()))
-        }
+        val now = System.currentTimeMillis()
+        runCatching { Scheduler.computeNext(ctx, now) }.getOrNull()?.let { n -> o.put("next", BellActs.next(ctx, n)) }
+        // Các chuông sau chuông kế tiếp, để màn chính của Bell Remote hiện cả khi máy đã tắt mạng.
+        runCatching { Scheduler.between(ctx, now, now + 24 * 3600_000L).filter { !it.paused && it.bell != null }.drop(1).take(4) }.getOrNull()
+            ?.takeIf { it.isNotEmpty() }?.let { l -> o.put("later", JSONArray(l.map { BellActs.next(ctx, it) })) }
         val until = p.pauseUntil
-        if (until > System.currentTimeMillis()) o.put("pauseUntil", until)
-        RingService.state.value?.let { s -> if (!s.preview) o.put("ringing", s.title) }
-        // Cho màn Quản trị từ xa của Bell Remote biết đang hỏi mật khẩu hay không (không gửi mật khẩu).
-        o.put("askPassword", p.askPassword)
-        runCatching { ctx.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) }
-            .getOrNull()?.takeIf { it in 0..100 }?.let { o.put("battery", it) }
+        if (until > now) o.put("pauseUntil", until)
+        RingService.state.value?.let { s -> if (!s.preview) {
+            o.put("ringing", s.title).put("ringAt", s.at).put("ringTrack", s.track)
+            if (s.autoOffAt > now) o.put("ringLeft", s.autoOffAt - now)
+        } }
+        // Cho Bell Remote biết đang hỏi mã hay không (không gửi mã).
+        o.put("askPassword", p.askPassword).put("pin", vn.chuongthien.app.data.Pin.isSet(ctx))
+        runCatching { Events.today(ctx, o) }
+        runCatching { vn.chuongthien.app.alarm.Maint.battery(ctx) }.getOrNull()?.let { o.put("battery", it.pct).put("charging", it.charging) }
+        runCatching {
+            o.put("bad", JSONArray(vn.chuongthien.app.alarm.Checks.items(ctx).filter { !it.ok }.map { it.kind.name }))
+            o.put("missingSounds", Library.missingUsed(ctx).size)
+            o.put("output", vn.chuongthien.app.alarm.Output.pick(ctx, p.externalOnly).label)
+        }
         return o
     }
 

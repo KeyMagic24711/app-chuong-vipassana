@@ -2,13 +2,13 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 23, ĐANG CODE BẢN 1.6a)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 24, ĐANG CODE BẢN 1.6a)
 
 **Bản 1.6a: chủ dự án đã cho toàn quyền** (24/12/2026, nguyên văn): "OK code đi nhé và sẽ ra kết quả là file apk cuối cùng banr 1.6a chính thưc snhes / toàn qiueefn dến khi ra apk thì thôi". Nghĩa là được đẩy `ban-1.4`, triển khai Worker/D1, chạy kiểm thử và phát hành bản chính thức `phien_ban=1.6a`, `ban_thu=false`, không phải hỏi từng lần. Ủy quyền hết khi đã gửi 2 file APK. Màn chưa có mẫu được tự quyết nhưng phải báo lại chủ dự án.
 
 Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi mục "Lần 22" ở cuối file này.
 
-**Đã viết:** Bước 1 đến 4 (App chuông), test cũ đã theo bố cục mới và xanh; Bước 5 (Worker) có test. **Việc tiếp theo:** triển khai Worker, Bước 6 (Bell Remote), test mới của Bước 1 đến 4.
+**Đã viết:** Bước 1 đến 4 (App chuông), test cũ đã theo bố cục mới và xanh; Bước 5 (Worker) có test; App chuông nhận lệnh mới (`tuxa/BellActs.kt`, `tuxa/Events.kt`). **Việc tiếp theo:** triển khai Worker, màn mới của Bell Remote (Bước 6), test mới của Bước 1 đến 4.
 
 Bản đang phát hành vẫn là 1.5:
 
@@ -460,3 +460,11 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Worker `khoa.js` (mới, `/v1/khoa/`): quyền hướng dẫn thiền theo từng app, mã kích hoạt 6 số dùng một lần, sai 5 lần khóa 15 phút, lịch riêng, tải bài có kiểm quyền từ kho R2 riêng (binding `KHOA`), phần soạn khóa của app chủ.
 - Cần có khi triển khai: binding cũ giữ nguyên, thêm R2 `KHOA` = `vipassana-khoa-rieng`, cron `*/15 * * * *`.
 - Test Worker: `node --test cloudflare/worker/test/*.test.mjs` (40 test xanh); đồ giả dùng chung ở `test/gia.mjs`.
+
+## Lần 24, 25/12/2026: bản 1.6a, App chuông nhận lệnh mới của Bell Remote
+
+- `tuxa/BellActs.kt` (mới): lệnh `ring`, `missed` (Đánh bù, Bỏ qua chuông lỡ), `shift`, `skip`, `undo`, `pin`. `shift` và `skip` gửi kèm `at` để chỉ đúng chuông Bell Remote đang thấy; `undo` chỉ làm khi máy chưa bị sửa thêm.
+- `tuxa/Events.kt` (mới): hàng chờ sự kiện gửi Bell Remote (lỡ, pin yếu, sắp kêu, vừa kêu xong). Báo thức "sắp kêu" dùng mã PendingIntent 105, chỉ hẹn khi có Bell Remote bật mục đó.
+- `BellLink.quick()`: `WakeService` lấy và làm lệnh ngay khi có tin gõ cửa, WorkManager chỉ là đường dự phòng. Lệnh có `left` mà đã quá hạn thì bỏ, không kêu trễ. Dừng đúng lúc máy vừa nhận lệnh đánh thì chuông vừa đánh cũng im.
+- `Prefs.held(at)`: máy đang được giữ yên cho một khóa đang hướng dẫn (dùng ở Bước 7). `paused(at)` đã tính cả phần này.
+- Worker: thêm lệnh `missed` (hạn 60 giây).

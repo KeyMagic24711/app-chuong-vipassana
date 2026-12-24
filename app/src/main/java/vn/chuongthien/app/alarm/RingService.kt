@@ -167,6 +167,12 @@ class RingService : Service() {
 
         const val EXTRA_NOTE = "note"
 
+        /** Đổi âm lượng khi chuông đang kêu (Bell Remote bấm Nhỏ lại, To lên): chuông đang phát đổi theo ngay. */
+        fun applyVolume() {
+            val s = current ?: return
+            s.handler.post { if (s.active) s.savedVolumes.keys.toList().forEach { s.setVolume(it) } }
+        }
+
         /** Chuông thật (không phải phát thử) đang kêu. */
         val ringing: Boolean get() = current?.let { it.active && !it.preview } == true
 
@@ -197,6 +203,7 @@ class RingService : Service() {
                 val db = AppDb.get(ctx)
                 val name = if (bellId == Scheduler.TEST_BELL_ID) both { Scheduler.TEST_NAME } else db.bells().get(bellId)?.name ?: both { tr("Chuông", "Bell") }
                 db.history().insert(HistoryEntry(bellId = bellId.takeIf { it > 0 }, bellName = name, scheduledAt = at, status = "failed", detail = detail))
+                if (bellId > 0) { vn.chuongthien.app.tuxa.Events.missed(ctx, at, name, detail, bellId); vn.chuongthien.app.tuxa.Wake.now(ctx) }
             }
         }
 
@@ -886,6 +893,7 @@ class RingService : Service() {
                 bellId = ringBellId.takeIf { it > 0 },
             )
             val app = applicationContext
+            vn.chuongthien.app.tuxa.Events.rang(app, scheduledAt, bellName, status)
             val cutAt = System.currentTimeMillis()
             Scheduler.scope.launch {
                 val db = AppDb.get(app)

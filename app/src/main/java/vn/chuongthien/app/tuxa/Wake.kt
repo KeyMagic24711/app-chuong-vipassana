@@ -95,10 +95,17 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
     }
 }
 
-/** Nhận tin FCM của Worker. Máy chuông: hỏi Worker ngay. Bell Remote: xử lý ở bước sau (nay bỏ qua). */
+/** Nhận tin FCM của Worker cho máy chuông. Bell Remote có dịch vụ riêng ([vn.chuongthien.app.remote.RemoteWakeService]). */
 class WakeService : FirebaseMessagingService() {
+    /**
+     * Bản 1.6: làm lệnh ngay tại đây (Android cho tin khẩn khoảng 20 giây), vì lệnh đánh chuông chỉ sống 15 giây mà việc nền
+     * có thể bị máy hoãn. Không liên lạc được thì mới nhờ việc nền; việc nền cũng gửi trạng thái đầy đủ sau đó.
+     */
     override fun onMessageReceived(message: RemoteMessage) {
-        Wake.now(applicationContext)
+        val r = try {
+            kotlinx.coroutines.runBlocking { withTimeoutOrNull(18_000) { BellLink.quick(applicationContext) } }
+        } catch (e: Exception) { null }
+        if (r == null) Wake.now(applicationContext) else Wake.now(applicationContext, if (r.waiting) 60_000 else 2_000)
     }
 
     override fun onNewToken(token: String) {

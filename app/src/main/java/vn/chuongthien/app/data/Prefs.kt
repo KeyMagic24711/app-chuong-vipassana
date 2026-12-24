@@ -253,7 +253,20 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("pauseUntil", 0L)
         set(v) = sp.edit().putLong("pauseUntil", v).apply()
 
-    fun paused(at: Long): Boolean = pauseUntil > 0 && at >= pauseFrom && at < pauseUntil
+    fun paused(at: Long): Boolean = pauseUntil > 0 && at >= pauseFrom && at < pauseUntil || held(at)
+
+    /**
+     * Bản 1.6: máy đang được giữ yên cho một khóa đang hướng dẫn: mọi chuông không kêu, không đổi được từ Tạm tắt hay Bell Remote,
+     * tự hết lúc [holdUntil]. Riêng với Tạm tắt ([pauseUntil]) để lệnh bật lại chuông không mở nhầm.
+     */
+    var holdFrom: Long
+        get() = sp.getLong("holdFrom", 0L)
+        set(v) = sp.edit().putLong("holdFrom", v).apply()
+    var holdUntil: Long
+        get() = sp.getLong("holdUntil", 0L)
+        set(v) = sp.edit().putLong("holdUntil", v).apply()
+
+    fun held(at: Long): Boolean = holdUntil > 0 && at >= holdFrom && at < holdUntil
 
     /** Mật khẩu Quản trị đã đổi (chuỗi băm PBKDF2); rỗng là dùng mật khẩu mặc định. */
     var adminHash: String

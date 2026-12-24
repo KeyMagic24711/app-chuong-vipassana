@@ -98,6 +98,8 @@ object Maint {
 
     /** Báo thức của [MaintReceiver]: hết tạm tắt thì chỉ hẹn lại chuông (cập nhật thông báo), còn lại chạy việc nền rồi hẹn lại. */
     suspend fun onAlarm(ctx: Context, action: String?) {
+        // Bản 1.6: hai phút trước chuông, báo cho Bell Remote (không đụng tới lịch hẹn chuông).
+        if (action == vn.chuongthien.app.tuxa.Events.ACTION_SOON) { try { vn.chuongthien.app.tuxa.Events.onSoon(ctx) } catch (_: Exception) {}; return }
         if (action != ACTION_PAUSE_END) run(ctx)
         Scheduler.reschedule(ctx, Scheduler.Mode.PLAIN)
     }
