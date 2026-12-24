@@ -1,11 +1,20 @@
 package vn.chuongthien.app.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -15,7 +24,8 @@ import vn.chuongthien.app.tr
 
 fun Bell.hhmm() = "%02d:%02d".format(hour, minute)
 
-/** Một thẻ chuông: chạm để sửa, giữ lâu để Sửa / Nhân bản / Xóa (menu nhỏ ngay chỗ giữ), công tắc để bật tắt. */
+/** Một dòng chuông dạng trục phẳng tối giản: chạm để sửa, giữ lâu để Sửa / Nhân bản / Xóa, công tắc bật tắt. Chuông đã kêu chỉ mờ nhẹ, không ẩn. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BellCard(
     b: Bell,
@@ -31,17 +41,44 @@ fun BellCard(
 ) {
     var menu by remember { mutableStateOf(false) }
     var why by remember { mutableStateOf(false) }
+    val dim = past || !b.enabled
     Box {
-        SoftCard(highlight = next, onClick = onEdit, onLongClick = { menu = true }) {
-            Row(Modifier.padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                val dim = past || !b.enabled
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(if (next) pal.surface2 else pal.bg)
+                .then(if (next) Modifier.border(1.dp, pal.gold.copy(alpha = 0.45f), RoundedCornerShape(14.dp)) else Modifier)
+                .combinedClickable(onClick = onEdit, onLongClick = { menu = true }),
+        ) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 10.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)
+                    .alpha(if (past) 0.56f else 1f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Chấm trục thời gian dọc bên trái
+                Box(Modifier.width(18.dp), contentAlignment = Alignment.Center) {
+                    when {
+                        next -> Box(Modifier.size(10.dp).clip(CircleShape).background(pal.gold))
+                        past -> Box(Modifier.size(6.dp).clip(CircleShape).background(pal.ink3))
+                        else -> Box(Modifier.size(8.dp).border(1.6.dp, if (b.enabled) pal.ink2 else pal.ink3, CircleShape))
+                    }
+                }
                 Text(
-                    b.hhmm(), Modifier.widthIn(min = 64.dp), fontSize = 22.sp, fontWeight = FontWeight.Medium,
-                    color = if (dim) pal.ink3 else pal.title,
+                    b.hhmm(),
+                    Modifier.widthIn(min = 58.dp).padding(start = 4.dp),
+                    style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
+                    color = when {
+                        dim -> pal.ink3
+                        next -> pal.gold
+                        else -> pal.title
+                    },
                 )
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
                     Text(
-                        b.name, color = if (dim) pal.ink2 else pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium,
+                        b.name, color = if (dim) pal.ink2 else pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium,
                         maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                     Muted(
@@ -59,6 +96,7 @@ fun BellCard(
                 }
                 AppSwitch(b.enabled, onToggle)
             }
+            if (!next) HorizontalDivider(Modifier.padding(start = 32.dp, end = 8.dp), thickness = 0.7.dp, color = pal.line)
         }
         if (why && !warn.isNullOrEmpty()) OverlapDialog(warn, onDismiss = { why = false })
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = pal.surface) {

@@ -239,7 +239,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
 
     Scaffold(
         containerColor = pal.bg,
-        topBar = { TopBar(tr("Chương trình chuông", "Bell programs"), openDrawer, help = programsHelp(), guide = 3) },
+        topBar = { TopBar(tr("Chương trình chuông", "Bell programs"), help = programsHelp(), guide = 3) },
         floatingActionButton = { GoldFab(tr("Tạo chương trình", "New program"), onCreate) },
     ) { pad ->
         LazyColumn(
@@ -251,15 +251,14 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
             items(programs, key = { it.id }) { p ->
                 val isDefault = p.id == defaultId
                 Box {
-                    // Như mockup: nền trắng, thẻ be, nhãn Khóa thiền / Chế độ mặc định nằm bên phải cạnh mũi tên.
-                    SoftCard(onClick = { onOpen(p.id) }, onLongClick = { menu = p.id to ++opens }) {
-                        Row(Modifier.padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f).padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SoftCard(highlight = isDefault || p.id == runningId, onClick = { onOpen(p.id) }, onLongClick = { menu = p.id to ++opens }) {
+                        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f).padding(end = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(p.label, color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Muted(programSub(p, bells.filter { it.programId == p.id }), size = 13)
                             }
                             KindBadges(p, isDefault, running = p.id == runningId)
-                            Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.padding(start = 4.dp).size(18.dp))
+                            IconBtn(Ico.More, tr("Tùy chọn chương trình", "Program options"), { menu = p.id to ++opens }, tint = pal.ink2, size = 18.dp)
                         }
                     }
                     menu?.takeIf { it.first == p.id }?.let { (_, n) ->
@@ -600,25 +599,37 @@ fun ProgramScreen(
                     }
                 }
             }
-            items((0 until p.dayCount).toList(), key = { it }) { d ->
-                // Như mockup M6: tên "Ngày 2 · Vipassana" (tự đặt tên thì chỉ tên), nhãn Bắt đầu khóa / Hôm nay, nút ⋮ mở menu ngày.
-                Box {
-                SoftCard(highlight = d == todayIdx, onClick = { onOpenDay(d) }, onLongClick = { dayMenu = d to ++opens }) {
-                    Row(Modifier.padding(start = 14.dp, end = 2.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).padding(vertical = 5.dp)) {
-                            Text(p.fullDayName(d), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Muted(dayLine(bells.filter { it.day == d }), size = 13)
+            // Khối lưới 2 cột các ô thẻ ngày hẳn hoi (không dùng danh sách 1 dòng mảnh), viết đầy đủ "Ngày 0", "Ngày 1"...
+            val rows = (0 until p.dayCount).chunked(2)
+            items(rows, key = { it.first() }) { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { d ->
+                        Box(Modifier.weight(1f)) {
+                            SoftCard(highlight = d == todayIdx, onClick = { onOpenDay(d) }, onLongClick = { dayMenu = d to ++opens }) {
+                                Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                                        Text(
+                                            p.fullDayName(d),
+                                            Modifier.weight(1f).padding(top = 4.dp),
+                                            color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                        )
+                                        IconBtn(Ico.More, tr("Tùy chọn của ngày", "Day options"), { dayMenu = d to ++opens }, tint = pal.ink2, size = 17.dp)
+                                    }
+                                    Muted(dayLine(bells.filter { it.day == d }), Modifier.padding(end = 8.dp), size = 12)
+                                    if ((p.isCourse && d == p.startIndex) || d == todayIdx) {
+                                        Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            if (p.isCourse && d == p.startIndex) Badge(tr("Bắt đầu khóa", "Course start"), dark = d != todayIdx)
+                                            if (d == todayIdx) Badge(if (running != null) tr("Đang chạy", "Running") else tr("Hiện tại", "Current"), dark = true)
+                                        }
+                                    }
+                                }
+                            }
+                            dayMenu?.takeIf { it.first == d }?.let { (_, n) ->
+                                key(n) { DayMenu(p, d, isToday = d == todayIdx, onDismiss = { dayMenu = null }, onChanged = { tick++ }) }
+                            }
                         }
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (p.isCourse && d == p.startIndex) Badge(tr("Bắt đầu khóa", "Course start"), dark = d != todayIdx)
-                            if (d == todayIdx) Badge(if (running != null) tr("Đang chạy", "Running") else tr("Hiện tại", "Current"), dark = true)
-                        }
-                        IconBtn(Ico.More, tr("Tùy chọn của ngày", "Day options"), { dayMenu = d to ++opens }, tint = pal.ink2, size = 18.dp)
                     }
-                }
-                dayMenu?.takeIf { it.first == d }?.let { (_, n) ->
-                    key(n) { DayMenu(p, d, isToday = d == todayIdx, onDismiss = { dayMenu = null }, onChanged = { tick++ }) }
-                }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
             item {

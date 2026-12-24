@@ -49,8 +49,7 @@ class CourseFlowTest {
         ctx.getSharedPreferences("ui", 0).edit().putBoolean("seenCheck", true).commit()
         try { ActivityScenario.launch(MainActivity::class.java).use {
             waitText("Ngày không có khóa thiền")
-            rule.onNodeWithContentDescription("Mở menu").performClick()
-            rule.onNodeWithText("Chương trình chuông").performClick()
+            rule.onNodeWithTag("nav-programs").performClick()
             waitText("Tạo chương trình")
             rule.onNodeWithText("Tạo chương trình").performClick()
             waitText("Tên chương trình")
@@ -77,8 +76,7 @@ class CourseFlowTest {
                 }
             }
             rule.onNodeWithContentDescription("Về màn hình \"Hôm nay\"").performClick()
-            rule.onNodeWithContentDescription("Mở menu").performClick()
-            rule.onNodeWithText("Lịch khóa thiền").performClick()
+            rule.onNodeWithTag("nav-schedule").performClick()
             waitText("Thêm lịch mới")
             rule.onNodeWithText("Thêm lịch mới").performClick()
             waitText("Thêm lịch khóa thiền")

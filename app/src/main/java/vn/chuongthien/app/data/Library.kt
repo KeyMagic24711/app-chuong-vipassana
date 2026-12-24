@@ -122,6 +122,16 @@ object Library {
     fun downloaded(ctx: Context, r: Ringtone): Boolean =
         r.remoteKey == null || BellOps.musicFile(ctx, r)?.exists() != false
 
+    /**
+     * Bản 1.5 (Bell Remote): đảm bảo một bài trong kho đám mây có dòng trong CSDL của máy đang sửa (không cần tải file MP3
+     * về điện thoại Bell Remote); khi gửi gói sang máy chuông, máy chuông tự tải file về qua MissingSounds.
+     */
+    suspend fun ensureRemoteEntry(ctx: Context, item: Item): Long = withContext(Dispatchers.IO) {
+        val dao = AppDb.get(ctx).ringtones()
+        dao.all().firstOrNull { it.remoteKey == item.key }?.id
+            ?: dao.insert(Ringtone(name = item.title, uri = "file:" + fileName(item.key), builtIn = false, durationMs = item.durationMs, remoteKey = item.key))
+    }
+
     private fun cache(ctx: Context) = File(ctx.filesDir, "kho-list.json")
 
     /** Kết quả đọc danh sách: [groups] (có thể từ bản đã lưu khi không có mạng), [offline] là không tải được bản mới. */

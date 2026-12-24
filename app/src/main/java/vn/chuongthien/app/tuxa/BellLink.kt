@@ -172,10 +172,12 @@ object BellLink {
             "test_bell" -> {
                 if (ringing()) return Out(false, JSONObject().put("error", "ringing"))
                 val all = AppDb.get(ctx).ringtones().all()
-                // Bell Remote gửi các bài của nút Phát thử (ringtoneIds); bài nào máy chưa có (mới thêm, chưa gửi gói) thì bỏ.
+                // Bản 1.5: hỗ trợ chọn trực tiếp 1, 3, 6, 9 tiếng (uri = raw:bell_1/3/6/9) hoặc ringtoneIds.
+                val wantUri = body.optString("uri").takeIf { it.isNotEmpty() }
+                val byUri = wantUri?.let { u -> all.firstOrNull { it.uri == u }?.id }
                 val want = body.optJSONArray("ringtoneIds")?.let { a -> List(a.length()) { a.optLong(it) } }.orEmpty() +
                     listOfNotNull(body.optLong("ringtoneId", 0L).takeIf { it > 0 })
-                val ids = want.filter { w -> all.any { it.id == w } }.ifEmpty {
+                val ids = (if (byUri != null) listOf(byUri) else want.filter { w -> all.any { it.id == w } }).ifEmpty {
                     listOfNotNull(all.firstOrNull { it.uri == RingService.FALLBACK_URI }?.id ?: all.firstOrNull()?.id)
                 }
                 if (ids.isEmpty()) return Out(false, JSONObject().put("error", "no sound"))

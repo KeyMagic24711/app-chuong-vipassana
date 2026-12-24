@@ -154,7 +154,7 @@ class SuaGiaoDienTest {
         rule.onNodeWithText("app tự chạy chương trình chuông của khóa", substring = true).assertExists()
     }
 
-    /** E1 đến E5: Quản trị. */
+    /** E1 đến E5: Quản trị (bản 1.5 chia 6 ô theo việc, mở ô Mật khẩu để chỉnh công tắc). */
     @Test fun adminTextsAndPasswordSwitchGraysTheTwoRows() {
         Prefs(ctx).askPassword = false
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
@@ -163,11 +163,10 @@ class SuaGiaoDienTest {
         rule.onNodeWithText("Màn hình chính").performScrollTo().assertExists()
         rule.onAllNodesWithText("Màn hình chính và Ghim").assertCountEquals(0)
         rule.onAllNodesWithText("Công tắc").assertCountEquals(0)
-        // Các cài đặt khác giữ nguyên (bản 1.3-thu5: Tạm tắt, Kênh phát, Đánh thức loa Bluetooth đã rời Quản trị).
-        listOf("Hiện Hướng dẫn sử dụng ở menu", "Các bản tự sao lưu trên máy này")
+        listOf("Hiện Hướng dẫn sử dụng ở menu", "Bản tự sao lưu")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
-        // Yêu cầu mật khẩu tắt: Danh sách thao tác cần mật khẩu không bấm được. (Bản 1.3.1, mục 1: bỏ công tắc Nhớ mật khẩu
-        // 10 phút nên không còn đếm công tắc xám của nó.)
+        // Mở ô Mật khẩu để kiểm tra Yêu cầu mật khẩu và Danh sách thao tác cần mật khẩu.
+        rule.onNodeWithText("Mật khẩu").performScrollTo().performClick()
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performScrollTo().assertIsNotEnabled()
         rule.onAllNodesWithText("Nhớ mật khẩu 10 phút").assertCountEquals(0)
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performClick()

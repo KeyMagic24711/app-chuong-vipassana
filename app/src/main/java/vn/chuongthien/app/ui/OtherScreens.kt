@@ -411,43 +411,65 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
     }
 
     val todo = items.count { !it.ok }
+    val doneCount = items.size - todo
+    val pendingItems = items.filter { !it.ok }
+    val okItems = items.filter { it.ok }
     Scaffold(containerColor = pal.bg, topBar = { TopBar(if (firstRun) tr("Thiết lập ban đầu", "First setup") else tr("Khắc phục sự cố", "Troubleshooting"), onBack = if (firstRun) null else onBack) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (firstRun || todo == 0) Muted(
-                if (todo > 0)
-                    if (firstRun) tr("Cho phép các mục dưới đây để chuông kêu đúng giờ, kể cả khi máy khóa màn hình hoặc để yên lâu. Còn $todo mục.", "Allow the items below so bells ring on time, even when the phone is locked or idle for long. $todo left.") else tr("Còn $todo mục chưa cho phép. Chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu.", "$todo things left to do so bells ring on time. Otherwise bells may ring late or not at all when the phone sits idle.")
-                else
-                    tr("Đã cho phép đủ. App kiểm tra lại mỗi ngày; mục nào bị máy tắt sẽ báo ở đầu màn hình \"Hôm nay\".", "All done. The app checks again every day; anything the phone turns off shows a warning at the top of the \"Today\" screen."),
-            ) else Row(
-                Modifier.fillMaxWidth().background(pal.dangerBg, RoundedCornerShape(14.dp)).border(1.dp, pal.dangerLine, RoundedCornerShape(14.dp)).padding(14.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Icon(Ico.Warn, null, tint = pal.dangerInk, modifier = Modifier.size(20.dp))
-                Text(tr("Còn %d mục chưa cho phép. Chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu. App kiểm tra lại mỗi ngày.", "%d things left so bells ring on time. Otherwise bells may ring late or not at all when the phone sits idle. The app checks again every day.").format(todo), color = pal.dangerInk, fontSize = 14.sp)
-            }
-            // Như mockup: mọi việc gom trong một khung trắng viền nhạt, mỗi dòng có dấu ✓ hoặc !, nút Cho phép nằm bên phải.
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(pal.surface).border(1.dp, pal.line, RoundedCornerShape(14.dp))) {
-                items.forEachIndexed { idx, it ->
-                    if (idx > 0) HorizontalDivider(color = pal.line, modifier = Modifier.padding(horizontal = 14.dp))
-                    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier.padding(end = 12.dp).size(24.dp).background(if (it.ok) pal.okBg else pal.dangerBg, CircleShape),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (it.ok) Icon(Ico.Check, null, tint = pal.ok, modifier = Modifier.size(16.dp))
-                            else Text("!", color = pal.danger, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(it.title, color = pal.ink, fontWeight = FontWeight.Medium, fontSize = 14.5.sp)
-                            Muted(it.sub, size = 12)
-                            if (!it.ok && it.manual && opened) {
-                                SmallPill(tr("Đã bật xong", "Done"), { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = true else prefs.autostartDone = true; refresh++ }, Modifier.padding(top = 8.dp), bg = pal.surface2, fg = pal.accent)
+            // Vòng tròn tiến độ (bố cục ảnh 14): thấy ngay số việc đã xong / tổng số việc.
+            SoftCard {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                        val trackCol = pal.line
+                        val okCol = pal.ok
+                        val ratio = if (items.isEmpty()) 1f else doneCount.toFloat() / items.size
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                            val stroke = 5.dp.toPx()
+                            drawCircle(trackCol, style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke))
+                            if (ratio > 0f) {
+                                drawArc(
+                                    color = okCol,
+                                    startAngle = -90f,
+                                    sweepAngle = 360f * ratio,
+                                    useCenter = false,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                                )
                             }
                         }
-                        if (!it.ok) {
+                        Text("$doneCount/${items.size}", color = pal.title, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            if (todo > 0) tr("Còn %d việc", "%d left").format(todo) else tr("Máy sẵn sàng", "All set"),
+                            color = if (todo > 0) pal.title else pal.ok, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
+                        )
+                        Muted(
+                            if (todo > 0)
+                                if (firstRun) tr("Cho phép các mục dưới đây để chuông kêu đúng giờ, kể cả khi máy khóa màn hình hoặc để yên lâu.", "Allow the items below so bells ring on time, even when the phone is locked or idle for long.")
+                                else tr("Chuông có thể kêu trễ hoặc không kêu khi máy để yên lâu. App kiểm tra lại mỗi ngày.", "Bells may ring late or not at all when the phone sits idle. The app checks again every day.")
+                            else
+                                tr("Đã cho phép đủ. App kiểm tra lại mỗi ngày; mục nào bị máy tắt sẽ báo ở đầu màn hình \"Hôm nay\".", "All done. The app checks again every day; anything the phone turns off shows a warning at the top of the \"Today\" screen."),
+                            size = 13,
+                        )
+                    }
+                }
+            }
+
+            // Việc chưa xong đứng trên thành thẻ nổi rõ ràng có nút Cho phép.
+            pendingItems.forEach { it ->
+                SoftCard {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Icon(Ico.Warn, null, tint = pal.danger, modifier = Modifier.padding(top = 2.dp).size(19.dp))
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(it.title, color = pal.ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                                Muted(it.sub, size = 12)
+                            }
+                        }
+                        Row(Modifier.padding(start = 29.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SmallPill(it.button, {
                                 if (it.kind == Checks.Kind.NOTIF && Build.VERSION.SDK_INT >= 33) {
                                     notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -455,9 +477,25 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false) {
                                     Checks.open(ctx, it.kind)
                                     if (it.manual) opened = true
                                 }
-                            }, Modifier.padding(start = 10.dp))
-                        } else if (it.manual) {
-                            TextButton(onClick = { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = false else prefs.autostartDone = false; refresh++ }) { Text(tr("Làm lại", "Redo")) }
+                            })
+                            if (it.manual && opened) {
+                                SmallPill(tr("Đã bật xong", "Done"), { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = true else prefs.autostartDone = true; refresh++ }, bg = pal.surface2, fg = pal.accent)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Việc đã xong thu gọn thành dòng nhỏ có dấu xanh bên dưới.
+            if (okItems.isNotEmpty()) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    okItems.forEach { it ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Ico.Shield, null, tint = pal.ok, modifier = Modifier.padding(end = 10.dp).size(18.dp))
+                            Text(it.title, Modifier.weight(1f), color = pal.ink2, fontSize = 14.sp)
+                            if (it.manual) {
+                                TextButton(onClick = { if (it.kind == Checks.Kind.POPUP) prefs.popupDone = false else prefs.autostartDone = false; refresh++ }) { Text(tr("Làm lại", "Redo")) }
+                            }
                         }
                     }
                 }

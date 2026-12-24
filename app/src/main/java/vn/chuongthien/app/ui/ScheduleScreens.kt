@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -62,11 +63,12 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
     var changeDay by remember { mutableStateOf<Courses.Info?>(null) }
     var stop by remember { mutableStateOf<Courses.Info?>(null) }
     var delete by remember { mutableStateOf<Courses.Info?>(null) }
+    var runMenuOpen by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = pal.bg,
-        // Mockup D1 (anh duyệt 16/12): dấu ? giải thích ngắn màn này dùng làm gì.
-        topBar = { TopBar(tr("Lịch khóa thiền", "Course schedule"), openDrawer, help = tr(
+        // Mockup D1 (anh duyệt 16/12): dấu ? giải thích ngắn màn này dùng làm gì. Bỏ ngăn kéo ☰.
+        topBar = { TopBar(tr("Lịch khóa thiền", "Course schedule"), help = tr(
             "Xếp lịch các khóa thiền ở đây.\nĐến ngày đã xếp, app tự chạy chương trình chuông của khóa, không cần bấm Bắt đầu.",
             "Schedule your courses here.\nOn the scheduled day the app runs the course's bell program by itself; there is no need to tap Start."), guide = 4) },
         floatingActionButton = { GoldFab(tr("Thêm lịch mới", "New course"), onAdd) },
@@ -81,20 +83,48 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
         ) {
             if (running != null) item(key = "run") {
                 SoftCard(highlight = true) {
-                    Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(tr("Đang diễn ra", "Running now"), color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                        Text(running.name, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                        Muted(tr("%s → %s · hiện là %s", "%s → %s · now on %s").format(Courses.dmy(running.first), Courses.dmy(running.last), Lang.dayName(running.dayNow)), size = 13)
-                        // Thanh tiến độ của khóa: số ngày đã qua trên tổng số ngày.
-                        val total = (running.last - running.first + 1).toFloat().coerceAtLeast(1f)
-                        val done = (Courses.today() - running.first + 1).toFloat().coerceIn(0f, total)
-                        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(pal.line)) {
-                            Box(Modifier.fillMaxWidth(done / total).fillMaxHeight().background(pal.gold))
+                    Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(tr("Đang diễn ra", "Running now"), color = pal.gold, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                                Text(running.name, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                                Muted(tr("%s → %s · hiện là %s", "%s → %s · now on %s").format(Courses.dmy(running.first), Courses.dmy(running.last), Lang.dayName(running.dayNow)), size = 13)
+                            }
+                            // Không bày thẳng nút Đổi ngày hiện tại / Dừng khóa; gom vào menu ⋮ góc phải để tránh bấm nhầm.
+                            Box {
+                                IconBtn(Ico.More, tr("Tùy chọn khóa đang chạy", "Running course options"), { runMenuOpen = true }, tint = pal.ink2, size = 20.dp)
+                                DropdownMenu(expanded = runMenuOpen, onDismissRequest = { runMenuOpen = false }, containerColor = pal.surface) {
+                                    DropdownMenuItem(text = { Text(tr("Đổi ngày hiện tại", "Change current day")) }, onClick = { runMenuOpen = false; changeDay = running })
+                                    DropdownMenuItem(text = { Text(tr("Dừng khóa", "Stop course"), color = pal.danger) }, onClick = { runMenuOpen = false; stop = running })
+                                }
+                            }
                         }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            SmallPill(tr("Đổi ngày hiện tại", "Change current day"), { changeDay = running })
-                            Box(Modifier.clip(CircleShape).border(1.dp, pal.danger, CircleShape)) {
-                                SmallPill(tr("Dừng khóa", "Stop course"), { stop = running }, bg = pal.card, fg = pal.danger)
+                        // Dải ngày của khóa: viết đầy đủ "Ngày 0", "Ngày 1", "Ngày 2"...
+                        val totalDays = (running.last - running.first + 1).toInt().coerceAtLeast(1)
+                        val curIdx = (Courses.today() - running.first).toInt().coerceIn(0, totalDays - 1)
+                        val startDayNum = running.dayNow - curIdx
+                        LazyRow(
+                            Modifier.fillMaxWidth().padding(end = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            items((0 until totalDays).toList()) { idx ->
+                                val dNum = startDayNum + idx
+                                val done = idx < curIdx
+                                val isNow = idx == curIdx
+                                Box(
+                                    Modifier
+                                        .clip(CircleShape)
+                                        .background(if (isNow) pal.primary else if (done) pal.surface2 else pal.bg)
+                                        .border(1.dp, if (isNow) pal.primary else if (done) pal.line2 else pal.line, CircleShape)
+                                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                                ) {
+                                    Text(
+                                        Lang.dayName(dNum) + if (isNow) tr(" · Hôm nay", " · Today") else "",
+                                        color = if (isNow) pal.onPrimary else if (done) pal.accent else pal.ink2,
+                                        fontSize = 11.5.sp,
+                                        fontWeight = if (isNow) FontWeight.SemiBold else FontWeight.Medium,
+                                    )
+                                }
                             }
                         }
                     }

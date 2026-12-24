@@ -104,31 +104,47 @@ sealed interface Scr {
 
 @Composable
 fun RemoteApp(themeMode: Int = 0, onThemeChange: (Int) -> Unit = {}) {
-    val stack = remember { mutableStateListOf<Scr>() }
+    val ctx = LocalContext.current
+    val stack = remember {
+        mutableStateListOf<Scr>().apply {
+            val pid = RemoteCore.Conf(ctx).primaryId
+            if (pid.isNotEmpty()) {
+                RemoteCore.cached(ctx).items.firstOrNull { it.id == pid }?.let { add(Scr.Device(it)) }
+            }
+        }
+    }
     val push: (Scr) -> Unit = { stack.add(it) }
     val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex) }
     BackHandler(enabled = stack.isNotEmpty()) { pop() }
     when (val top = stack.lastOrNull()) {
-        null -> RemoteHome(onOpen = { push(Scr.Device(it)) }, onAdd = { push(Scr.Add) }, onSettings = { push(Scr.Settings) }, onMaster = { push(Scr.Master) })
+        null -> RemoteHome(
+            onOpen = { RemoteCore.Conf(ctx).primaryId = it.id; push(Scr.Device(it)) },
+            onAdd = { push(Scr.Add) },
+            onSettings = { push(Scr.Settings) },
+            onMaster = { push(Scr.Master) },
+        )
         Scr.Add -> AddDeviceScreen(onBack = pop, onPaired = { stack.clear() })
         Scr.Master -> MasterScreen(onBack = pop)
         Scr.Settings -> RemoteSettingsScreen(themeMode, onThemeChange, onBack = pop, onMaster = { push(Scr.Master) }, onUpdate = { push(Scr.Update) }, onGuide = { push(Scr.Guide) })
         Scr.Guide -> GuideScreen(vn.chuongthien.app.ui.Guide.ADMIN, tr("Hướng dẫn", "Guide"), 6, onBack = pop)
         Scr.Update -> UpdateScreen(onBack = pop)
-        is Scr.Device -> DeviceScreen(top.dev, onBack = pop, onEdit = { push(Scr.Edit(top.dev)) })
+        is Scr.Device -> DeviceScreen(
+            top.dev,
+            onBack = { RemoteCore.Conf(ctx).primaryId = ""; pop() },
+            onEdit = { push(Scr.Edit(top.dev)) },
+            onSettings = { push(Scr.Settings) },
+            onMaster = { push(Scr.Master) },
+        )
         is Scr.Edit -> EditDeviceScreen(top.dev, themeMode, onThemeChange, onBack = pop)
     }
 }
 
-/** Dòng phiên bản: chạm 10 lần mở màn ẩn Kích hoạt máy chủ (R4), như Quản trị của app chuông. */
+/** Dòng phiên bản: chạm 10 lần mở màn ẩn Kích hoạt máy chủ (R4). Tuyệt đối không ghi "máy chủ" hay "máy phụ" để giữ bí mật. */
 @Composable
 private fun VersionLine(onMaster: () -> Unit) {
-    val ctx = LocalContext.current
     val taps = remember { SecretTaps() }
-    val master = remember { RemoteCore.Conf(ctx).master }
-    // Bản 1.4.2: như dòng Phiên bản của app chuông: chạm không hiện hiệu ứng nút (không lộ lối vào), chữ căn giữa.
     Text(
-        tr("Phiên bản %s (%s)", "Version %s (%s)").format(BuildConfig.VERSION_NAME, if (master) tr("máy chủ", "main") else tr("máy phụ", "secondary")),
+        tr("Phiên bản %s", "Version %s").format(BuildConfig.VERSION_NAME),
         Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
             if (taps.tap(System.currentTimeMillis())) onMaster()
         }.padding(vertical = 14.dp),
@@ -158,12 +174,11 @@ private fun ago(ms: Long): String {
     }
 }
 
-/** Các dòng trạng thái của một máy (R1, R2). */
+/** Các dòng trạng thái của một máy (R1, R2). Không hiện dòng "Đang kêu" vì trạng thái đồng bộ định kỳ không phải tức thời. */
 fun statusLines(d: RemoteCore.Dev): List<String> {
     val s = d.status
     val out = ArrayList<String>()
     if (d.needsUpdate) out += tr("Máy cần cập nhật", "Device needs update")
-    s.optString("ringing").takeIf { it.isNotEmpty() }?.let { out += tr("Đang kêu: %s", "Ringing: %s").format(it) }
     if (s.optLong("pauseUntil", 0L) > System.currentTimeMillis()) out += tr("Đang tạm tắt đến %s", "Paused until %s").format(Scheduler.hhmm(s.optLong("pauseUntil")))
     val next = s.optJSONObject("next")
     if (next != null) out += tr("Chuông kế tiếp %s %s", "Next bell %s %s").format(Scheduler.hhmm(next.optLong("at")), next.optString("name")).trim()
@@ -172,7 +187,7 @@ fun statusLines(d: RemoteCore.Dev): List<String> {
     return out
 }
 
-// ───────────────────────── R1: danh sách máy ─────────────────────────
+// ───────────────────────── R1: chọn trung tâm / máy chuông ─────────────────────────
 
 @Composable
 fun RemoteHome(onOpen: (RemoteCore.Dev) -> Unit, onAdd: () -> Unit, onSettings: () -> Unit, onMaster: () -> Unit) {
@@ -188,27 +203,27 @@ fun RemoteHome(onOpen: (RemoteCore.Dev) -> Unit, onAdd: () -> Unit, onSettings: 
     MainEffect(reload, resume) { loading = true; list = RemoteCore.devices(ctx); loading = false }
 
     PageScaffold("Bell Remote") {
+        // Không ghi "Máy chủ" hay "Máy phụ" trên giao diện thông thường (chủ dự án yêu cầu ẩn tuyệt đối).
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (list.master) tr("Máy chủ", "Main controller") else tr("Máy phụ", "Secondary"), Modifier.weight(1f), color = pal.ink2, fontSize = 13.sp)
-            IconBtn(Ico.Gear, tr("Cài đặt", "Settings"), onSettings)
+            Text(tr("Chọn máy chuông", "Choose a bell device"), Modifier.weight(1f), color = pal.ink2, fontSize = 13.sp)
+            IconBtn(Ico.Sliders, tr("Cài đặt", "Settings"), onSettings)
         }
         if (list.offline && !loading) Muted(tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later."), size = 13, color = pal.danger)
-        if (list.items.isEmpty() && !loading) InfoCard(tr("Chưa có máy nào. Trên máy chuông: Quản trị › Điều khiển từ xa › Tạo mã ghép.",
-            "No devices yet. On the bell device: Admin › Remote control › Create pairing code."), icon = Ico.Info)
+        if (list.items.isEmpty() && !loading) InfoCard(tr("Chưa có máy nào. Ghép máy chuông bằng mã hoặc QR để bắt đầu.",
+            "No devices yet. Pair a bell device by code or QR to begin."), icon = Ico.Info)
         list.items.forEach { d ->
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface).clickable { onOpen(d) }.padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(d.name.ifBlank { tr("Máy chuông", "Bell device") }, Modifier.weight(1f), color = pal.title, fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                    IconBtn(Ico.More, tr("Tùy chọn máy", "Device options"), { menu = d }, tint = pal.ink2, size = 20.dp)
+            SoftCard(onClick = { onOpen(d) }) {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(d.name.ifBlank { tr("Máy chuông", "Bell device") }, Modifier.weight(1f), color = pal.title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        IconBtn(Ico.More, tr("Tùy chọn máy", "Device options"), { menu = d }, tint = pal.ink2, size = 20.dp)
+                    }
+                    if (d.seen > 0) Muted(ago(d.seen), size = 12)
+                    statusLines(d).forEach { Muted(it, size = 13, color = if (it == tr("Máy cần cập nhật", "Device needs update")) pal.danger else pal.ink2) }
                 }
-                if (d.seen > 0) Muted(ago(d.seen), size = 12)
-                statusLines(d).forEach { Muted(it, size = 13, color = if (it == tr("Máy cần cập nhật", "Device needs update")) pal.danger else pal.ink2) }
             }
         }
-        OutlineButton(tr("Thêm máy bằng mã hoặc QR", "Add device by code or QR"), onAdd, icon = Ico.Plus)
+        OutlineButton(tr("Thêm máy bằng mã hoặc QR", "Add device by code or QR"), onAdd, icon = Ico.Qr)
         VersionLine(onMaster)
     }
 
@@ -258,7 +273,7 @@ fun stateText(s: RemoteCore.State): String = when (s) {
 }
 
 @Composable
-fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
+fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit, onSettings: () -> Unit = {}, onMaster: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var load by remember { mutableStateOf<RemoteCore.Load?>(null) }
@@ -266,7 +281,9 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var dirty by remember { mutableStateOf(false) }
     var pauseAsk by remember { mutableStateOf(false) }
-    var volAsk by remember { mutableStateOf(false) }
+    var strikes by remember { mutableIntStateOf(3) }
+    var vol by remember(dev.id) { mutableFloatStateOf(dev.status.optInt("volume", 80).toFloat()) }
+    var volDirty by remember(dev.id) { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     var ask by remember { mutableStateOf(if (dev.status.has("askPassword")) dev.status.optBoolean("askPassword") else null) }
     var pwAsk by remember { mutableStateOf(false) }
@@ -294,34 +311,86 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(pal.surface2)) {
+    Column(Modifier.fillMaxSize().background(pal.bg)) {
         ControlBanner(dev.name.ifBlank { tr("Máy chuông", "Bell device") }, tr("Đổi máy", "Switch"), onBack)
-        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface).padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                if (dev.seen > 0) Muted(ago(dev.seen), size = 12)
-                statusLines(dev).forEach { Muted(it, size = 13) }
-                if (dev.app.isNotEmpty()) Muted(tr("App chuông %s", "Bell app %s").format(dev.app), size = 12)
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SoftCard {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        if (dev.seen > 0) Muted(ago(dev.seen), Modifier.weight(1f), size = 12)
+                        if (dev.app.isNotEmpty()) Muted(tr("App chuông %s", "Bell app %s").format(dev.app), size = 12)
+                        IconBtn(Ico.Sliders, tr("Cài đặt", "Settings"), onSettings, tint = pal.ink2, size = 18.dp)
+                    }
+                    statusLines(dev).forEach { Muted(it, size = 13, color = pal.ink) }
+                }
             }
-            Text(tr("Lệnh nhanh", "Quick commands"), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlineButton(tr("Dừng chuông", "Stop bell"), { run("stop") }, Modifier.weight(1f), enabled = !busy)
-                OutlineButton(tr("Thử chuông", "Test bell"), { run("test_bell") }, Modifier.weight(1f), enabled = !busy)
+
+            // Đánh chuông thủ công: đúng 4 file có sẵn (1, 3, 6, 9 tiếng) + nút Dừng chuông luôn hiển thị cố định mọi lúc.
+            SoftCard {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Ico.Bell, null, tint = pal.gold, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(tr("Đánh chuông ngay", "Ring bell now"), Modifier.weight(1f), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Muted(tr("%d tiếng chuông", "%d bell strikes").format(strikes), size = 12)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(1, 3, 6, 9).forEach { n ->
+                            val picked = strikes == n
+                            SmallPill(
+                                text = tr("%d tiếng", "%d").format(n),
+                                onClick = { strikes = n },
+                                modifier = Modifier.weight(1f),
+                                bg = if (picked) pal.surface2 else pal.bg,
+                                fg = if (picked) pal.accent else pal.ink2,
+                            )
+                        }
+                    }
+                    PrimaryButton(
+                        tr("Thử chuông", "Test bell"),
+                        { run("test_bell", JSONObject().put("uri", "raw:bell_$strikes")) },
+                        enabled = !busy,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlineButton(tr("Dừng chuông", "Stop bell"), { run("stop") }, Modifier.weight(1f), danger = true, enabled = !busy)
+                        val paused = dev.status.optLong("pauseUntil", 0L) > System.currentTimeMillis()
+                        if (paused) OutlineButton(tr("Bật lại chuông", "Resume bells"), { run("resume") }, Modifier.weight(1f), enabled = !busy)
+                        else OutlineButton(tr("Tạm tắt", "Pause"), { pauseAsk = true }, Modifier.weight(1f), enabled = !busy)
+                    }
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val paused = dev.status.optLong("pauseUntil", 0L) > System.currentTimeMillis()
-                if (paused) OutlineButton(tr("Bật lại chuông", "Resume bells"), { run("resume") }, Modifier.weight(1f), enabled = !busy)
-                else OutlineButton(tr("Tạm tắt", "Pause"), { pauseAsk = true }, Modifier.weight(1f), enabled = !busy)
-                OutlineButton(tr("Âm lượng", "Volume"), { volAsk = true }, Modifier.weight(1f), enabled = !busy)
+
+            // Thanh kéo Âm lượng trực tiếp trên giao diện chính
+            SoftCard {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Ico.Vol, null, tint = pal.gold, modifier = Modifier.size(18.dp))
+                        Text(tr("Âm lượng", "Volume"), Modifier.weight(1f).padding(start = 8.dp), color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                        Text("${vol.toInt()}%", color = pal.accent, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp)
+                        if (volDirty && !busy) {
+                            Spacer(Modifier.width(8.dp))
+                            SmallPill(tr("Gửi", "Send"), { volDirty = false; run("volume", JSONObject().put("pct", vol.toInt())) })
+                        }
+                    }
+                    Slider(
+                        value = vol,
+                        onValueChange = { vol = it; volDirty = true },
+                        valueRange = 5f..100f,
+                        enabled = !busy,
+                        colors = SliderDefaults.colors(thumbColor = pal.primary, activeTrackColor = pal.primary, inactiveTrackColor = pal.line2),
+                    )
+                }
             }
-            msg?.let { Text(it, color = pal.accent, fontSize = 13.5.sp) }
+
+            msg?.let { Text(it, color = pal.accent, fontSize = 13.5.sp, fontWeight = FontWeight.Medium) }
             OutlineButton(tr("Cập nhật app chuông", "Update the bell app"), { run("update", text = ::updateText) }, enabled = !busy, icon = Ico.Download)
-            Text(tr("Quản trị máy chuông", "Bell device admin"), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface)) {
+            Text(tr("Mật khẩu máy chuông", "Bell device password"), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+            SettingGroup(null) {
                 SettingRow(Ico.Lock, tr("Hỏi mật khẩu", "Ask for password"),
                     value = when (ask) { true -> tr("Đang bật", "On"); false -> tr("Đang tắt", "Off"); null -> "" },
                     sub = tr("Bấm để %s", "Tap to %s").format(if (ask == true) tr("tắt", "turn off") else tr("bật", "turn on")),
                     onClick = { if (!busy) { val want = ask != true; run("admin", JSONObject().put("askPassword", want), onDone = { ask = want }) } })
-                SettingRow(Ico.Key, tr("Đổi mật khẩu quản trị", "Change admin password"), onClick = { if (!busy) pwAsk = true })
+                SettingRow(Ico.Key, tr("Đổi mật khẩu máy chuông", "Change device password"), onClick = { if (!busy) pwAsk = true })
             }
             when (load) {
                 null -> Muted(tr("Đang tải dữ liệu của máy…", "Loading device data…"), size = 13)
@@ -333,6 +402,7 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
                     if (dirty) InfoCard(tr("Có thay đổi chưa gửi.", "There are unsent changes."), icon = Ico.Upload, button = tr("Gửi cho máy", "Send to device"), onClick = onEdit)
                 }
             }
+            VersionLine(onMaster)
         }
     }
 
@@ -351,7 +421,7 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
         var a by remember { mutableStateOf("") }
         var b by remember { mutableStateOf("") }
         val ok = a.length >= 4 && a == b
-        AppDialog(tr("Đổi mật khẩu quản trị", "Change admin password"), { pwAsk = false }, confirm = tr("Gửi", "Send"), confirmEnabled = ok,
+        AppDialog(tr("Đổi mật khẩu máy chuông", "Change device password"), { pwAsk = false }, confirm = tr("Gửi", "Send"), confirmEnabled = ok,
             onConfirm = { pwAsk = false; run("admin", JSONObject().put("password", a)) }) {
             Muted(tr("Mật khẩu mới của máy chuông, ít nhất 4 ký tự.", "The bell device's new password, at least 4 characters."), size = 13)
             OutlinedTextField(a, { a = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mật khẩu mới", "New password")) },
@@ -359,14 +429,6 @@ fun DeviceScreen(dev: RemoteCore.Dev, onBack: () -> Unit, onEdit: () -> Unit) {
             OutlinedTextField(b, { b = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Nhập lại", "Repeat")) },
                 visualTransformation = PasswordVisualTransformation())
             if (b.isNotEmpty() && a != b) Text(tr("Hai lần nhập không khớp.", "The two entries do not match."), color = pal.danger, fontSize = 13.sp)
-        }
-    }
-    if (volAsk) {
-        var v by remember { mutableFloatStateOf(dev.status.optInt("volume", 80).toFloat()) }
-        AppDialog(tr("Âm lượng", "Volume"), { volAsk = false }, confirm = tr("Gửi", "Send"),
-            onConfirm = { volAsk = false; run("volume", JSONObject().put("pct", v.toInt())) }) {
-            Text("${v.toInt()}%", color = pal.title, fontSize = 18.sp)
-            Slider(v, { v = it }, valueRange = 5f..100f)
         }
     }
 }
@@ -510,11 +572,11 @@ fun AddDeviceScreen(onBack: () -> Unit, onPaired: () -> Unit) {
         if (c.length == 8) { code = c; pair(c) } else if (r.contents != null) state = RemoteCore.Pairing.Wrong
     }
     PageScaffold(tr("Thêm máy", "Add device"), onBack) {
-        Muted(tr("Trên máy chuông: Quản trị › Điều khiển từ xa › Tạo mã ghép.", "On the bell device: Admin › Remote control › Create pairing code."))
+        Muted(tr("Quét mã QR hoặc nhập mã ghép 8 ký tự hiện trên máy chuông.", "Scan the QR code or type the 8-character pairing code shown on the bell device."))
         OutlineButton(tr("Quét mã QR", "Scan QR code"), {
             scan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setBeepEnabled(false).setOrientationLocked(false)
                 .setPrompt(tr("Đưa mã QR trên máy chuông vào khung", "Point the camera at the QR code on the bell device")))
-        }, enabled = state !is RemoteCore.Pairing.Waiting, icon = Ico.Search)
+        }, enabled = state !is RemoteCore.Pairing.Waiting, icon = Ico.Qr)
         Muted(tr("Hoặc gõ mã:", "Or type the code:"), size = 13)
         OutlinedTextField(code, { code = it.take(12) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mã ghép", "Pairing code")) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters))

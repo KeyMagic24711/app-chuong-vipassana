@@ -30,11 +30,10 @@ class HelpTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         val key = "Bỏ chọn thao tác nào thì thao tác đó không cần mật khẩu."
         rule.onAllNodesWithText(key).assertCountEquals(0)
-        // Mật khẩu, Yêu cầu mật khẩu, Danh sách thao tác (thu gọn), Màn hình chính, Hiện Hướng dẫn sử dụng, Sao lưu.
-        // Bản 1.3-thu5 (mockup M7): bỏ Tạm tắt; Kênh phát và Đánh thức loa Bluetooth đã ra Cài đặt › Loa và tai nghe.
-        // Bản 1.3.1 (mục 1): bỏ Nhớ mật khẩu 10 phút cùng nút ? của nó.
+        // Bản 1.5: mở ô Mật khẩu — có 3 nút ?: Mật khẩu, Yêu cầu mật khẩu, Danh sách thao tác (thu gọn).
+        rule.onNodeWithText("Mật khẩu").performClick()
         val helps = rule.onAllNodesWithContentDescription("Giải thích")
-        assertEquals(6, helps.fetchSemanticsNodes().size)
+        assertEquals(3, helps.fetchSemanticsNodes().size)
         helps[2].performScrollTo().performClick()
         rule.onNodeWithText(key).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
@@ -42,7 +41,7 @@ class HelpTest {
         // Mở danh sách: chỉ nhóm Chương trình chuông và 8 thao tác có điều khó thấy mới có nút ?
         // (rà soát thu5, C6: thêm nút ? cho Thêm, sửa nhạc chuông, ghi rõ tải từ kho âm thanh không cần mật khẩu).
         rule.onNodeWithContentDescription("Mở danh sách").performScrollTo().performClick()
-        assertEquals(6 + 1 + 8, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
+        assertEquals(3 + 1 + 8, rule.onAllNodesWithContentDescription("Giải thích").fetchSemanticsNodes().size)
         // Không còn phần Quên mật khẩu
         rule.onAllNodesWithText("Quên mật khẩu", substring = true).assertCountEquals(0)
     }
@@ -51,8 +50,9 @@ class HelpTest {
     @Test fun helpShowsBulletLines() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        // Khối Sao lưu: 3 dòng gạch đầu dòng.
-        rule.onAllNodesWithContentDescription("Giải thích")[5].performScrollTo().performClick()
+        // Mở ô Sao lưu cloud: nút ? đầu tiên có 3 dòng gạch đầu dòng.
+        rule.onNodeWithText("Sao lưu cloud").performScrollTo().performClick()
+        rule.onAllNodesWithContentDescription("Giải thích")[0].performScrollTo().performClick()
         rule.onNodeWithText("Tải bản sao lưu lên cloud: dùng ở máy đã soạn chương trình; cloud giữ 7 bản mới nhất.").assertExists()
         rule.onNodeWithText("Các bản tự sao lưu trên máy này: khôi phục bản trước khi cài nhầm.").assertExists()
         rule.onAllNodesWithText("•").assertCountEquals(3)

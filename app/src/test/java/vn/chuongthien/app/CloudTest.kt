@@ -227,10 +227,11 @@ class CloudTest {
         assertFalse(Library.downloaded(ctx, db.ringtones().get(r.id)!!))
     }
 
-    /** Quản trị › Sao lưu (mockup M4a–c): 3 dòng; đẩy lên qua hộp hỏi, xong thì báo. */
+    /** Quản trị › Sao lưu cloud (bản 1.5 mở từ ô Sao lưu cloud): 3 dòng; đẩy lên qua hộp hỏi, xong thì báo. */
     @Test fun adminBlockUploads() {
         addOwn()
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
+        rule.onNodeWithText("Sao lưu cloud").performScrollTo().performClick()
         listOf("Tải bản sao lưu lên cloud", "Tải bản sao lưu từ cloud", "Các bản tự sao lưu trên máy này")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
         rule.onNodeWithText("Máy tự lưu một bản trước mỗi lần cài từ cloud. Nếu cài nhầm, khôi phục bản cũ ở đây.").assertExists()

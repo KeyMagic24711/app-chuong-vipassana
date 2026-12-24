@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -86,13 +87,14 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     val (outText, outExt) = rememberOutputLine()
 
     GateDialog(gate)
-    PageScaffold(tr("Cài đặt", "Settings"), openDrawer = openDrawer) {
+    PageScaffold(tr("Cài đặt", "Settings")) {
+        // 3 ô quan trọng nhất trên cùng (bố cục đã duyệt): Âm lượng ngang rộng + 2 ô song song Loa và tai nghe | Khắc phục sự cố.
         SettingGroup(null) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Ico.Vol, null, tint = pal.accent, modifier = Modifier.size(20.dp))
                     Text(tr("Âm lượng chuông", "Bell volume"), Modifier.weight(1f).padding(start = 10.dp), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
-                    Text("${volume.toInt()}%", color = pal.title, fontWeight = FontWeight.Medium)
+                    Text("${volume.toInt()}%", color = pal.accent, fontWeight = FontWeight.SemiBold)
                 }
                 Slider(
                     value = volume, onValueChange = { volume = it }, valueRange = 10f..100f,
@@ -107,12 +109,35 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
                 Muted(tr("Vẫn kêu khi máy để chế độ im lặng", "Rings even in silent mode"), size = 12)
             }
         }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SoftCard(Modifier.weight(1f), onClick = { open(Sub.Speaker) }) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Ico.Spk, null, tint = pal.accent, modifier = Modifier.size(22.dp))
+                    Column {
+                        Text(tr("Loa và tai nghe", "Speakers and headphones"), color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        MarqueeText(if (outExt) outText else tr("Loa ngoài", "Phone speaker"), color = pal.ink2, size = 12.0)
+                    }
+                }
+            }
+            SoftCard(Modifier.weight(1f), onClick = { open(Sub.Check()) }) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Icon(Ico.Shield, null, tint = if (todo > 0) pal.danger else pal.ok, modifier = Modifier.size(22.dp))
+                        if (todo > 0) Box(Modifier.size(8.dp).clip(CircleShape).background(pal.danger))
+                    }
+                    Column {
+                        Text(tr("Khắc phục sự cố", "Troubleshooting"), color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            if (todo > 0) tr("$todo việc", "$todo to do") else tr("Máy sẵn sàng", "Ready"),
+                            color = if (todo > 0) pal.danger else pal.ok, fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
+            }
+        }
         SettingGroup(tr("Chuông", "Bells")) {
-            SettingRow(Ico.Shield, tr("Khắc phục sự cố", "Troubleshooting"), if (todo > 0) tr("$todo việc", "$todo to do") else "",
-                { open(Sub.Check()) }, danger = true, dot = todo > 0)
-            SettingRow(Ico.Hist, tr("Lịch sử chuông", "Bell history"), onClick = { open(Sub.History) })
             SettingRow(Ico.Music, tr("Nhạc chuông", "Bell sounds"), tr("${music.size} nhạc", "${music.size} sounds"), { open(Sub.Ringtones) })
-            SettingRow(Ico.Spk, tr("Loa và tai nghe", "Speakers and headphones"), if (outExt) outText else tr("Loa ngoài", "Phone speaker"), { open(Sub.Speaker) }, marquee = true)
+            SettingRow(Ico.Hist, tr("Lịch sử chuông", "Bell history"), onClick = { open(Sub.History) })
         }
         SettingGroup(tr("Hiển thị", "Display")) {
             SettingRow(Ico.Theme, tr("Giao diện", "Theme"), themeName(themeMode), { pickTheme = true })
