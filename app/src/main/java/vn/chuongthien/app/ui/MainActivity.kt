@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.launch
@@ -140,7 +141,8 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
     CompositionLocalProvider(LocalUndo provides undo) {
         Box(Modifier.fillMaxSize()) {
             AppScreens(firstRun, themeMode, onThemeChange, openRequest, onOpenHandled, homePress, onNavigate = undo::navigated)
-            UndoHost(undo, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+            // Nằm trên thanh dưới (cao 82), không che nút + và các mục.
+            UndoHost(undo, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 82.dp))
         }
     }
 }

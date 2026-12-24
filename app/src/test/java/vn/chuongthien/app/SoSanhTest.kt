@@ -49,11 +49,9 @@ class SoSanhTest {
     @Test fun changeDay() {
         course()
         shot("doi-ngay-dang-o", {
-            // Danh sách khóa đọc từ cơ sở dữ liệu rồi mới hiện; bản 1.5 gom Đổi ngày hiện tại vào menu ⋮ góc thẻ khóa.
-            rule.waitMain { rule.onAllNodesWithContentDescription("Tùy chọn khóa đang chạy").fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithContentDescription("Tùy chọn khóa đang chạy").performClick()
-            rule.waitMain { rule.onAllNodesWithText("Đổi ngày hiện tại").fetchSemanticsNodes().isNotEmpty() }
-            rule.onNodeWithText("Đổi ngày hiện tại").performClick()
+            // Danh sách khóa đọc từ cơ sở dữ liệu rồi mới hiện; bản 1.6: nút Đổi ngày nằm ngay trên thẻ khóa.
+            rule.waitMain { rule.onAllNodesWithText("Đổi ngày").fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithText("Đổi ngày").performClick()
         }) { ScheduleScreen(n, n, {}) }
     }
     @Test fun holdDay() = shot("giu-lau-ngay", { rule.onAllNodes(hasText("Ngày 1", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {

@@ -22,8 +22,15 @@ import vn.chuongthien.app.ui.seekHelp
 /** Nút ?: lời giải thích ẩn sau nút, chạm thì hiện hộp thoại, Đã hiểu để đóng (chữ đã duyệt ở bản 1.2 Bước 3). */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 class HelpTest {
     @get:Rule val rule = createComposeRule()
+
+    /** Bài không có màn hình mà đổi ngôn ngữ thì để lại thay đổi chưa báo, làm bài sau chờ mãi: báo ngay và trả về tiếng Việt. */
+    @org.junit.After fun down() {
+        Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+    }
 
     @Test fun helpOpensAndCloses() {
         Lang.set(ApplicationProvider.getApplicationContext(), Lang.VI)

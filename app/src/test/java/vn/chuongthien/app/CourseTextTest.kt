@@ -49,7 +49,7 @@ class CourseTextTest {
         rule.onAllNodesWithText("Kết thúc:", substring = true).assertCountEquals(0)
         rule.onAllNodesWithText("Chế độ mặc định", substring = true).assertCountEquals(0)
         rule.onNodeWithText("1 ngày trước · 20:00 · ", substring = true).assertExists()
-        rule.onNodeWithText("Lưu").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithText("Lưu").assertIsNotEnabled()
     }
 
     @Test fun startScreenShowsOnlyShortOverlapError() {

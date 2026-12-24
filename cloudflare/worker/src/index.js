@@ -11,7 +11,8 @@
  * Mọi đường khác trả 404. Đọc công khai âm thanh và APK vẫn đi thẳng R2 (audio.nguyenanhviet.ap.vn, r2.dev).
  */
 
-import { remote } from "./remote.js";
+import { khoa } from "./khoa.js";
+import { remote, tick } from "./remote.js";
 
 export const LIMITS = {
   ownMusic: 95 * 1024 * 1024, // Cloudflare gói miễn phí nhận tối đa 100 MB mỗi lần gửi; chừa phần đầu thư
@@ -324,11 +325,17 @@ export default {
         return putBackup(request, env);
       }
     }
+    if (a === "khoa") return khoa(request, env, ctx, p.slice(2));
     if (a === "remote") return remote(request, env, ctx, p.slice(2), async (r, e) => (await role(r, e)) === "apk");
     if (a === "apk" && m === "PUT" && p.length === 4) {
       if ((await role(request, env)) !== "apk") return err(401, "Khóa không đúng");
       return putApk(request, env, b, c);
     }
     return err(404, "Không có");
+  },
+
+  /** Cron Trigger mỗi 15 phút (bản 1.6). */
+  async scheduled(event, env, ctx) {
+    await tick(env, ctx);
   },
 };
