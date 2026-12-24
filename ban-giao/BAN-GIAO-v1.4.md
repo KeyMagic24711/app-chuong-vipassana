@@ -2,7 +2,16 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 24/12/2026, Lần 19, ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.5 — HẾT ỦY QUYỀN)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 24/12/2026, Lần 20, ĐÃ CÓ KẾ HOẠCH 1.6, CHƯA CODE)
+
+**Bản 1.6: kế hoạch và mẫu giao diện đã xong, chưa sửa dòng mã nào.** Đọc theo thứ tự:
+1. `ban-giao/KE-HOACH-v1.6.md`: các bước code, cách gom kiểm thử còn 3 lượt, phần giữ kín (mục 4, 5), rủi ro.
+2. `ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md`: từng ý thay đổi so với 1.5.
+3. `ban-giao/ban-1.6/mockup/README.md`: Mẫu 12.3 (App chuông), 13.6 (Bell Remote), 14.12 (Hướng dẫn thiền và app chủ).
+
+**Việc tiếp theo:** chờ chủ dự án duyệt rồi làm Bước 1. Chưa có phép đẩy sẵn: hỏi trước mỗi lần đẩy. Các câu hỏi cũ bên dưới (chọn bộ giao diện, bản 1.4.2) đã được kế hoạch 1.6 thay thế.
+
+Bản đang phát hành vẫn là 1.5:
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.5 (24/12/2026): Giao diện mới "Chánh Điện" cho cả App chuông và Bell Remote.** Release `v1.5` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.5
 - `VipassanaBell-1.5.apk` (`vn.chuongthien.app`, versionCode 146, 12.671.461 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.5/VipassanaBell-1.5.apk
@@ -419,3 +428,13 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
   - `VipassanaBell-1.5.apk` (12.671.461 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.5/VipassanaBell-1.5.apk
   - `BellRemote-1.5.apk` (12.823.681 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.5/BellRemote-1.5.apk
 - Đã gửi chủ dự án 2 link tải. **DỪNG**, ủy quyền đã hết, chờ chỉ dẫn tiếp theo.
+
+## Lần 20, 24/12/2026: kế hoạch và mẫu giao diện bản 1.6 (chỉ tài liệu)
+
+- Chủ dự án yêu cầu (nguyên văn): "OK tạo kế ahojc code nhé. Xem có karh thi không khi code hét rồi chyaj thử 1 lần - 2 làn ahojc 3 lần thôi để giảm nhiều lwuotj chyaj thử mỗi tính năng. / Đẩy từng ý chuyển dổi gioa diện lên và kê sahojc triển khai code bản 1.6 lên nhé. Mokup mẫu cũng gửi lên luôn".
+- Về phần giữ kín (nguyên văn): "À bí mật đưua lên luôn vì code xong t sẽ khóa kho lại thnahf privet nhé". Vì vậy kế hoạch và Mẫu 14.12 có trong kho; vẫn không nhắc tới ở README của kho, Hướng dẫn trong app, ghi chú phát hành. File nhạc, mã chủ, khóa không đưa lên.
+- Thêm `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/` (3 file bấm thử, 11 ảnh; App chuông và Bell Remote đủ 2 bộ màu, sáng và tối). Sửa `LENH-TIEP-TUC.md` cho bản 1.6.
+- Mẫu 12.3 là 12.2 đổi tên bộ màu thành Cổ điển, Hiện đại. Mẫu 13.6 là 13.5 thêm màn khóa bằng mật mã, vân tay. Bấm thử bằng Playwright đều đạt.
+- Trả lời câu hỏi kiểm thử: gom được còn 3 lượt (sau Bước 4, sau Bước 8, sau Bước 9). Đẩy giữa chừng ghi `[skip ci]`. Lượt đỏ thì sửa rồi chạy lại nên con số thật có thể nhiều hơn 3.
+- Phát hiện khi đọc mã: lệnh từ Bell Remote đang đi qua WorkManager nên có thể trễ quá 15 giây, phải sửa ở Bước 6; `pauseUntil` bị nút Bật lại, lệnh `resume` và nhập sao lưu xóa nên không dùng cho lúc khóa thiền chạy (kế hoạch, mục 4.3).
+- Không đổi mã app nên Kiểm thử không chạy.
