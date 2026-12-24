@@ -1,5 +1,7 @@
 # Giao diện mới cho 2 app: 2 bộ đề xuất (CHƯA DUYỆT, CHƯA CODE)
 
+> **Đã có mẫu mới hơn (24/12/2026).** Bản 1.6 làm theo [`../ban-1.6/mockup/README.md`](../ban-1.6/mockup/README.md). Trang này chỉ để xem lại.
+
 Ngày 20/12/2026. AI vẽ bằng skill `ui-ux-pro-max` (có sẵn trong kho ở `.claude/skills/ui-ux-pro-max/`). Chủ dự án đang chọn; **chưa được sửa code** khi chủ dự án chưa duyệt.
 
 ## Chủ dự án yêu cầu (nguyên văn, theo thứ tự)
