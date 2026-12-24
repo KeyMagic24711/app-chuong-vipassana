@@ -10,9 +10,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -103,11 +103,11 @@ fun ScheduleScreen(openDrawer: () -> Unit, onAdd: () -> Unit, onOpen: (Long) -> 
                         val totalDays = (running.last - running.first + 1).toInt().coerceAtLeast(1)
                         val curIdx = (Courses.today() - running.first).toInt().coerceIn(0, totalDays - 1)
                         val startDayNum = running.dayNow - curIdx
-                        LazyRow(
-                            Modifier.fillMaxWidth().padding(end = 8.dp),
+                        Row(
+                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(end = 8.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            items((0 until totalDays).toList()) { idx ->
+                            for (idx in 0 until totalDays) {
                                 val dNum = startDayNum + idx
                                 val done = idx < curIdx
                                 val isNow = idx == curIdx

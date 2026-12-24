@@ -111,8 +111,8 @@ class RemoteUiTest {
         waitText("Thiền đường")
         rule.onNodeWithText("Thiền đường").performClick()
         waitText("Thử chuông")
-        rule.onNodeWithText("6 tiếng").performClick()
-        rule.onNodeWithText("Thử chuông").performClick()
+        rule.onNodeWithText("6 tiếng").performScrollTo().performClick()
+        rule.onNodeWithText("Thử chuông").performScrollTo().performClick()
         rule.waitUntil(5_000) { sentCmds.isNotEmpty() }
         val sent = sentCmds.last()
         assertEquals("test_bell", sent.getString("type"))
