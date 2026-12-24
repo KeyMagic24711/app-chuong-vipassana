@@ -2,9 +2,15 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 24/12/2026, Lần 18, TRIỂN KHAI GIAO DIỆN MỚI BẢN 1.5 CHO CẢ 2 APP)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 24/12/2026, Lần 19, ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.5 — HẾT ỦY QUYỀN)
 
-**Lần 18 (đang triển khai bản 1.5 theo ủy quyền toàn phần của chủ dự án ngày 24/12/2026):** Chủ dự án đã duyệt bộ giao diện mới **"Chánh Điện"** (Sáng: Giấy Trầm `#F6F1E7` + Đồng Hun `#9A5525`; Tối: Gỗ Trầm Ấm `#26201C` + Đồng sáng `#DF9F66`) cùng kế hoạch chi tiết cho cả **App chuông** và **Bell Remote**, ủy quyền hoàn tất tới khi phát hành chính thức bản **`1.5`**. Đang đẩy mã và chạy Kiểm thử CI trên nhánh `ban-1.4` trước khi dựng bản `1.5`.
+**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.5 (24/12/2026): Giao diện mới "Chánh Điện" cho cả App chuông và Bell Remote.** Release `v1.5` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.5
+- `VipassanaBell-1.5.apk` (`vn.chuongthien.app`, versionCode 146, 12.671.461 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.5/VipassanaBell-1.5.apk
+- `BellRemote-1.5.apk` (`vn.vipassanabell.remote`, versionCode 146, 12.823.681 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.5/BellRemote-1.5.apk
+
+Cả hai file cùng chứng chỉ ký cố định với 1.3.1 / 1.4 / 1.4.1 nên cài đè trực tiếp không mất dữ liệu; các kênh cập nhật trong app (`apk/`, `apk/remote/` và kênh thử) đã cập nhật sang bản `1.5`.
+
+**Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. Chi tiết ở mục "Lần 18" và "Lần 19".
 
 **Lần 13 (chưa phát hành):** chủ dự án báo (nguyên văn): "Remote khi bân vào phiên bản thì hiện nổi Nhuế nút bấm rễ bị lộ cửa vào nhé. Hãy xem và điều chỉnh lại. Thêm nueax thì nên để phiên bản căn giwuax". Đã sửa trên `ban-1.4`, Kiểm thử xanh (run 50554638381); chờ chủ dự án bảo có ra bản 1.4.2 không. Chưa có lệnh phát hành thì KHÔNG dựng.
 
@@ -404,3 +410,12 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
   - Cập nhật đường đi điều hướng theo thanh đáy mới (thay ngăn kéo `☰`) ở `CourseFlowTest`, `UiFlowTest`, `SoSanhTest`.
   - Cập nhật thao tác mở ô con trong `AdminScreen` 6 ô và menu `⋮` khóa đang chạy ở `LockUiTest`, `CloudTest`, `HomeModeTest`, `HelpTest`, `MatKhauPhienTest`, `SuaGiaoDienTest`, `SoSanhTest`.
   - Cập nhật `RemoteUiTest` và bổ sung test kiểm tra ẩn tuyệt đối `"Quản trị"` / `"Máy chủ"` / `"Máy phụ"`, gửi `uri = "raw:bell_6"` từ Bell Remote (`RemoteUiTest.testBellSendsSelectedStrikesUri`, `TuXaBellTest.testBellSupportsBuiltInStrikeUri`), và chọn bài đám mây (`TuXaBellTest.ensureRemoteEntryMarksMissingUsedUntilDownloaded`). Không tắt hay xóa bất kỳ bài test nào.
+- Kiểm thử Lần 18: run 51558515167 đỏ 2/520 test (`SoSanhTest.scheduleRunning`, `SoSanhTest.changeDay`) do `LazyRow` lồng trong `SoftCard` (IntrinsicSize). Đã đổi sang `Row` kết hợp `horizontalScroll` ở commit `0c98110`; Kiểm thử run `51560861503` **xanh cả 3 job** (`Dựng, lint, unit test`, `Test giao diện trên máy ảo`, `Test Worker Cloudflare`).
+
+## Lần 19, 24/12/2026: phát hành chính thức bản 1.5 (chỉ tài liệu), HẾT ỦY QUYỀN
+
+- Dựng bằng "Dựng APK" trên `ban-1.4` (run `51563107881`, số lần dựng `46`, mã `0c98110`), `phien_ban=1.5`, `ban_thu=false`. Cả 15 bước (khóa ký cố định, Firebase đủ 2 mã gói, ảnh hướng dẫn, dựng 2 APK, kiểm cùng chứng chỉ & mã gói, tạo Release `v1.5`, cập nhật kênh R2 cho cả app chuông và Bell Remote) đều **xanh**.
+- Release `v1.5` (Latest, không phải bản thử, không nháp):
+  - `VipassanaBell-1.5.apk` (12.671.461 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.5/VipassanaBell-1.5.apk
+  - `BellRemote-1.5.apk` (12.823.681 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.5/BellRemote-1.5.apk
+- Đã gửi chủ dự án 2 link tải. **DỪNG**, ủy quyền đã hết, chờ chỉ dẫn tiếp theo.
