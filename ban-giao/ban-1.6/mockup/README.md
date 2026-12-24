@@ -12,6 +12,10 @@ Mẫu 12.3 là Mẫu 12.2 đã duyệt, đổi tên bộ màu thành Cổ điể
 
 Mẫu 14.12 cũng có màn chính của Bell Remote. Chỗ nào khác Mẫu 13.6 thì theo 13.6.
 
+## Icon 2 app
+
+[![Icon mới của 2 app](../icon/phuong-an-1-da-chon.png)](../icon/README.md)
+
 ## App chuông
 
 ![App chuông, 4 kiểu màu](anh/app-chuong-man-chinh.jpg)
