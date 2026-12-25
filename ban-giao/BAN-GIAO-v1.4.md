@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 116, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 117, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -990,4 +990,9 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 116, 25/12/2026: Mẫu 72, Bell Remote hiện các chuông sau đó
 
 - Chủ dự án báo khoảng trống giữa màn điều khiển Bell Remote bị phí. Thêm mục B19 và Mẫu 72: hiện tối đa 4 chuông sau chuông kế tiếp, dữ liệu máy chuông đã gửi sẵn. Đề xuất C16 gộp vào B19. Chờ duyệt.
+- Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.
+
+## Lần 117, 25/12/2026: Mẫu 73, xem các thay đổi trước khi gửi
+
+- Chủ dự án muốn xem có bao nhiêu lệnh gửi và từng lệnh là gì. Mẫu 73 vẽ mục B3: danh sách thay đổi cũ thành mới, bỏ từng cái, bỏ tất cả, kết quả sau khi gửi. Đổi thiền chung chiều 14:30 sang 14:00 tính là 1. Chờ duyệt.
 - Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.

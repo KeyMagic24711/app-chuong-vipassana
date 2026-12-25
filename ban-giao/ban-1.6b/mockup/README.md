@@ -368,3 +368,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục B19 của `KE-HOACH-BAN-SAU.md`. Các phần khác giữ như Mẫu 44. Bấm thử: [`mau-72.html`](mau-72.html).
 
 <a href="anh/mau-72.jpg"><img src="anh/mau-72.jpg" width="780" alt="Mẫu 72, bốn màn điều khiển Bell Remote có danh sách chuông sau đó"></a>
+
+## Mẫu 73: Bell Remote xem các thay đổi trước khi gửi
+
+**Chờ duyệt, chưa code.** Mục B3 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-73.html`](mau-73.html).
+
+<a href="anh/mau-73.jpg"><img src="anh/mau-73.jpg" width="780" alt="Mẫu 73, bốn màn xem, bỏ và gửi các thay đổi"></a>
