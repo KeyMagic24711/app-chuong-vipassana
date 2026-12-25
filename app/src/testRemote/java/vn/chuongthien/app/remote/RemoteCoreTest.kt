@@ -180,12 +180,13 @@ class RemoteCoreTest {
         fun remake(change: (JSONObject) -> Unit) = JSONObject(now.toString()).put("data", Backup.pack(Backup.unpack(now.getString("data")).also(change)))
         snapshot = remake { d ->
             d.put("schema", 8)
-            d.getJSONArray("program").let { a -> for (i in 0 until a.length()) a.getJSONObject(i).remove("dayGroups") }
+            d.getJSONArray("program").let { a -> for (i in 0 until a.length()) a.getJSONObject(i).apply { remove("dayGroups"); remove("meta") } }
+            d.optJSONArray("course_run")?.let { a -> for (i in 0 until a.length()) a.getJSONObject(i).remove("meta") }
         }
         assertEquals(RemoteCore.Load.Ok, RemoteCore.load(ctx, bell))
         assertTrue("Máy bản cũ" in songs())
-        assertTrue(AppDb.get(ctx).programs().all().all { it.dayGroups.isEmpty() })
-        snapshot = remake { it.put("schema", 10) }
+        assertTrue(AppDb.get(ctx).programs().all().all { it.dayGroups.isEmpty() && it.meta.isEmpty() })
+        snapshot = remake { it.put("schema", 11) }
         assertEquals(RemoteCore.Load.NeedApp, RemoteCore.load(ctx, bell))
     }
 

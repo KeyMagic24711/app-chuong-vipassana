@@ -3,26 +3,20 @@ package vn.chuongthien.app
 import android.app.Application
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
-import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.*
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.data.*
-import vn.chuongthien.app.ui.*
+import vn.chuongthien.app.ui.hhmm
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.time.LocalDate
@@ -32,21 +26,20 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Bản 1.6b — Bước 1 (mục A, B, C, D, I, AN, K):
- * 8 mẫu có sẵn (418 chuông), màn Mẫu có sẵn + Tạo mẫu khóa gọn, dịch hai chiều & "Last day",
+ * 8 mẫu có sẵn (418 chuông), dịch hai chiều & "Last day",
  * nhóm ngày (Doha theo ngày + chuông cuối khác giờ), gộp/tách ngày (Mẫu 32), tải nhạc đúng mẫu đang dùng,
- * nâng CSDL 9→10 và sao lưu schema 10.
+ * nâng CSDL 9→10 và sao lưu schema 10. (Phần UI tách sang Ban16bBuoc1UiTest.)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
 class Ban16bBuoc1Test {
-    @get:Rule val rule = createComposeRule()
     private val ctx get() = ApplicationProvider.getApplicationContext<Application>()
     private val db get() = AppDb.get(ctx)
 
     @After fun clean() {
         runBlocking {
             db.runs().all().forEach { Courses.delete(ctx, it) }
-            db.programs().all().filter { it.id > 2L }.forEach { ProgramOps.delete(ctx, it) }
+            db.programs().all().filter { it.id > 2L }.forEach { Courses.dropProgram(db, it.id) }
             // Khôi phục dayGroups mặc định của Khóa 10 ngày nếu test gộp/tách đã sửa.
             db.programs().get(2L)?.let { k ->
                 val def = Presets.defaultDayGroups(k)
@@ -56,7 +49,6 @@ class Ban16bBuoc1Test {
         }
         Lang.set(ctx, Lang.VI)
         Snapshot.sendApplyNotifications()
-        rule.waitForIdle()
     }
 
     // ───────── Mục A: 8 mẫu có sẵn, 418 chuông, không trùng phút, không chồng giờ ─────────
@@ -113,7 +105,7 @@ class Ban16bBuoc1Test {
                 }
             }
         } finally {
-            installed.forEach { id -> db.programs().get(id)?.let { ProgramOps.delete(ctx, it) } }
+            installed.forEach { id -> Courses.dropProgram(db, id) }
         }
     }
 
@@ -340,8 +332,8 @@ class Ban16bBuoc1Test {
 
     @Test fun mergeSplitUndoAndIndexShiftPreserveLabelsDohaAndVariableLastBell() = runBlocking {
         val (pid, _) = Presets.install(ctx, Presets.ID_K10)
-        fun p() = runBlocking { db.programs().get(pid)!! }
-        fun bells() = runBlocking { db.bells().program(pid) }
+        suspend fun p() = db.programs().get(pid)!!
+        suspend fun bells() = db.bells().program(pid)
 
         // 1. Gộp Ngày 1 (chỉ số 2) với Ngày 2–3, 5–9 (chuông giống nhau): không đổi chuông nào, còn 6 nhóm.
         val snap1 = EditUndo.programs(ctx, listOf(pid))
@@ -384,64 +376,5 @@ class Ban16bBuoc1Test {
         // 5. Để app tự nhóm lại đưa dayGroups về mặc định mẫu ("2").
         DayGroups.resetAuto(ctx, pid)
         assertEquals("2", p().dayGroups)
-    }
-
-    // ───────── Mục B: UI Mẫu có sẵn & Tạo mẫu khóa gọn ─────────
-
-    @Test fun programsScreenShowsCollapsibleBuiltInTemplatesAndInstallsWithUndo() {
-        Lang.set(ctx, Lang.VI)
-        rule.setContent {
-            ChuongTheme(1) {
-                val undo = rememberUndoState()
-                CompositionLocalProvider(LocalUndo provides undo) {
-                    Box {
-                        ProgramsScreen({}, {}, {})
-                        UndoHost(undo)
-                    }
-                }
-            }
-        }
-        rule.onNodeWithText("Mẫu có sẵn · 8 mẫu").assertExists()
-        // Mặc định thu gọn: chưa thấy "Khóa Satipatthana"
-        rule.onAllNodesWithText("Khóa Satipatthana").assertCountEquals(0)
-        // Bấm Hiện: thấy đủ mẫu có sẵn
-        rule.onNodeWithText("Hiện").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitForIdle()
-        rule.onNodeWithText("Khóa Satipatthana").assertExists()
-        rule.onNodeWithText("Nhạc thiền chung").assertExists()
-        // Bấm Tải về ở Khóa 10 ngày → tạo bản "Khóa 10 ngày (2)"
-        val downloadButtons = rule.onAllNodesWithText("Tải về")
-        assertEquals(8, downloadButtons.fetchSemanticsNodes().size)
-        downloadButtons[1].performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitMain(5_000) { runBlocking { db.programs().all().any { it.name == "Khóa 10 ngày (2)" } } }
-        // Hoàn tác xóa bản vừa thêm.
-        rule.waitMain(5_000) { rule.onAllNodesWithText("Hoàn tác").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Hoàn tác").performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitMain(5_000) { runBlocking { db.programs().all().none { it.name == "Khóa 10 ngày (2)" } } }
-        assertFalse(runBlocking { db.programs().all().any { it.name == "Khóa 10 ngày (2)" } })
-    }
-
-    @Test fun createProgramScreenHas3FieldsAndCreatesNDays() {
-        Lang.set(ctx, Lang.VI)
-        var createdId = 0L
-        rule.setContent { ChuongTheme(1) { CreateProgramScreen(onBack = {}, onCreated = { createdId = it }) } }
-        rule.onAllNodesWithText("Bắt đầu từ").assertCountEquals(0)
-        rule.onNodeWithText("Tên chương trình").assertExists()
-        rule.onNodeWithText("Số ngày").assertExists()
-        rule.onNodeWithText("Dùng cho khóa thiền").assertExists()
-
-        val fields = rule.onAllNodes(hasSetTextAction())
-        fields[0].performTextInput("Khóa 20 ngày")
-        fields[1].performTextClearance()
-        fields[1].performTextInput("22")
-        rule.onAllNodes(isToggleable())[0].performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText("Ngày 0 đến Ngày 21").assertExists()
-        rule.onNodeWithText("Tạo").performClick()
-        rule.waitMain(5_000) { createdId > 0L }
-        val p = runBlocking { db.programs().get(createdId)!! }
-        assertEquals("Khóa 20 ngày", p.name)
-        assertEquals(22, p.dayCount)
-        assertTrue(p.isCourse)
     }
 }
