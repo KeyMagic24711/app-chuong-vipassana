@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 43, ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 49, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
 
-**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 28). Mục H đã bỏ, các mục khác "chờ duyệt". Chủ dự án còn gửi thêm góp ý; duyệt mục nào mới code mục đó.
+**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 29). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Không còn câu mở; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 43 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 49 ở cuối file này.
 
 Các bản trước:
 
@@ -594,3 +594,34 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 43, 25/12/2026: khóa app ở màn phát, thanh kéo (chỉ tài liệu)
 
 - Mục Z sửa: app khóa ở màn phát khi khóa đang chạy, Kết thúc khóa chuyển vào ⋮. Thêm mục AF: thanh kéo trên nút phát, kéo trước rồi mới phát. Mẫu 28 vẽ lại, nay 10 màn. Chờ duyệt, chưa sửa mã.
+
+## Lần 44, 25/12/2026: danh sách bài sau nút ☰ (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án, sửa mục AE: tên bài đang phát và bài tiếp theo là chữ thường, danh sách bài chỉ mở từ nút ☰, mỗi dòng có giờ, tên, thời lượng, không có tên file. Sửa lối vào màn sửa giờ trong ngày (vào ⋮). Mẫu 28 vẽ lại, vẫn 10 màn; đã thử hai bộ màu, nền sáng và tối, khung dọc và ngang. Chờ duyệt, chưa sửa mã.
+- Phiên AI trước dừng giữa chừng vì hết lượt; lần này do phiên khác làm tiếp từ commit 774d1d0.
+
+## Lần 45, 25/12/2026: chọn bài gần giờ hơn, bỏ nút âm lượng (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án, sửa mục AC (hiện giờ phát của bài; mở app thì hiện bài có giờ gần nhất, kể cả bài trước chưa phát; màn dọc chỉ báo bài kế khi còn 5 phút), thêm mục AG (bỏ nút âm lượng, dùng nút của điện thoại). Mẫu 28 vẽ lại, thêm 28.11 đến 28.13. Chờ duyệt, chưa sửa mã.
+- Ghi vào mục AC một lỗi của 1.6a: để Tự động, lỡ một bài quá 2 phút thì các bài sau không tự phát.
+
+## Lần 46, 25/12/2026: rà lại mọi góp ý từ lúc ra 1.6a (chỉ tài liệu)
+
+- Theo yêu cầu của chủ dự án, đọc lại đủ 35 tin của phiên trước và đối chiếu với kế hoạch: bảng ở mục 9 của `KE-HOACH-v1.6b.md`. Thiếu một việc là Màn trực, thêm thành mục AH. Bổ sung lời gốc ở mục Q, S, T, U, V, Y. Không có mục nào ghi sai.
+- Đã đồng ý: tên "Khóa ngắn ngày" và Mẫu 28 (bản 13 màn). Các mẫu khác chưa được trả lời. Còn 9 câu chờ quyết ở mục 9. Chưa có mục nào được duyệt viết mã.
+
+## Lần 47, 25/12/2026: chỉ một mẫu Khóa 1 ngày (chỉ tài liệu)
+
+- Chủ dự án chốt chỉ để một mẫu Khóa 1 ngày. Mẫu này bắt đầu từ chuông 8:50; đứng riêng thì chuông sáng lấy của ngày thường, nối Ngày 11 thì lấy của khóa 10 ngày. Sửa mục A, B, phần test (8 mẫu, 415 chuông). Chưa sửa mã.
+
+## Lần 48, 25/12/2026: duyệt giao diện theo bản vẽ cuối, bỏ chuông trùng khi nối khóa (chỉ tài liệu)
+
+- Chủ dự án duyệt giao diện: màn nào chưa trả lời thì lấy bản vẽ cuối. Bảng màn nào thay màn nào ở mục 9 của `KE-HOACH-v1.6b.md`. Chưa phải lệnh viết mã.
+- Năm câu chốt theo bản vẽ: icon hai nốt; App chuông không có mục Khóa ngắn ngày; Bell Remote khóa ở màn phát; lịch Khóa ngắn ngày bỏ dời giờ hàng loạt; Ngày 4 để riêng. Còn 4 câu mở: Màn trực, Nhạc thiền chung khi có khóa, tải nhạc, đẩy GitHub.
+- Thêm mục AK và Mẫu 29, thay cách làm ghi ở Lần 47: mẫu Khóa 1 ngày giữ đủ 13 chuông; xếp vào ngày cuối khóa trước thì hỏi rồi bỏ ba chuông 5:00, 5:20, 7:00. 8 mẫu, 418 chuông. Chưa sửa mã.
+
+## Lần 49, 25/12/2026: chốt các câu còn mở, đẩy tài liệu (chỉ tài liệu)
+
+- Chủ dự án trả lời "Theo đề xuất, đẩy luôn": bỏ Màn trực, giữ Ghim màn hình và Dùng app làm màn hình chính; Nhạc thiền chung là chương trình thường, đặt làm mặc định mới phát, không xếp vào lịch khóa, máy có khóa đang chạy thì tự im (mã 1.6a đã vậy); chỉ tải nhạc của chương trình đang dùng hoặc đã xếp lịch.
+- Mục 5 của kế hoạch viết lại thành 7 bước, làm lần lượt. Mục X, N chưa có lời đồng ý riêng; AH phải vẽ mẫu Cài đặt; F chờ secret `OPEN_GS_KEY`.
+- Đẩy Lần 44 đến 49 một lượt theo lời đồng ý trên. Chưa sửa mã, chưa có lệnh viết mã.

@@ -1,17 +1,17 @@
 # Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 43, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 49, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6b.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode 147). Bản sau từ 148 trở lên.
 
-=== TÌNH TRẠNG: ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ TÔI DUYỆT, CHƯA ĐƯỢC CODE ===
-Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b mới có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 28. Tôi còn gửi thêm góp ý: ghi vào kế hoạch, vẽ mẫu số mới nếu đổi giao diện. Tôi duyệt mục nào thì chỉ code mục đó. Tình trạng đầy đủ xem "Đang ở đâu" và "Lần" mới nhất trong BAN-GIAO-v1.4.md.
+=== TÌNH TRẠNG: KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI, CHƯA ĐƯỢC CODE ===
+Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b mới có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 29. Tôi còn gửi thêm góp ý: ghi vào kế hoạch, vẽ mẫu số mới nếu đổi giao diện. Mục 9 của kế hoạch ghi bản cuối của từng màn và các câu đã chốt; mục 5 ghi thứ tự làm từng bước. Duyệt giao diện chưa phải lệnh viết mã. Tôi bảo viết mã mục nào thì chỉ code mục đó. Tình trạng đầy đủ xem "Đang ở đâu" và "Lần" mới nhất trong BAN-GIAO-v1.4.md.
 
 Các bước:
-1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ô [ ] ghi "chờ duyệt" thì không được làm. Đọc mã liên quan trước khi sửa.
+1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ô [ ] thì không được làm khi tôi chưa bảo viết mã. Đọc mã liên quan trước khi sửa.
 2. Kiểm thực tế: git log nhánh ban-1.4, lượt Kiểm thử mới nhất, release mới nhất. Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
 3. Kiểm thử trên GitHub phải xanh cả 5 việc (kể cả các việc nâng cấp từ bản cũ) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
 4. Mỗi lần đẩy: chỉ nhánh ban-1.4, một lượt, sau khi lượt Kiểm thử trước đã xong hẳn. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.

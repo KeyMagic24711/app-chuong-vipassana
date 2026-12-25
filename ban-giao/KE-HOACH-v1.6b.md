@@ -2,10 +2,10 @@
 
 Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147), nhánh `ban-1.4`.
 
-**Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
+**Trạng thái: GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI (mục 9), CHƯA CÓ LỆNH VIẾT MÃ. Chưa code dòng nào.** Chủ dự án bảo viết mã mục nào thì chỉ code mục đó; mục khác không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -13,37 +13,40 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 
 | Mã | Việc | Cách làm | Mẫu | Trạng thái |
 |---|---|---|---|---|
-| A | 9 mẫu có sẵn: 8 mẫu chuông và Nhạc thiền chung | Dữ liệu mới | 19.2 | [ ] chờ duyệt |
-| B | Mẫu có sẵn ẩn ở cuối danh sách, bấm Tải về; Tạo mẫu khóa chỉ còn 3 mục | Bổ sung, bớt | 19.1 đến 19.3 | [ ] chờ duyệt |
-| C | Tên chuông, tên mẫu, nhãn ngày có tiếng Anh (2.4) | Bổ sung | 16.13, 16.14 | [ ] chờ duyệt |
-| D | "Departure day" thành "Last day" | Sửa một chữ | 16.14 | [ ] chờ duyệt |
-| E | Chọn nhanh khóa 10 ngày (7.1) | Bổ sung | 16.1 đến 16.5 | [ ] chờ duyệt |
-| F | Bài Mở đầu thiền chung, mã hóa (7.2) | Bổ sung | 16.12 | [ ] chờ duyệt |
-| G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 19.4, 16.9, 16.10 | [ ] chờ duyệt |
+| A | 8 mẫu có sẵn: 7 mẫu chuông và Nhạc thiền chung; chỉ một mẫu Khóa 1 ngày | Dữ liệu mới | 19.2 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AK | Khóa mới bắt đầu đúng ngày cuối khóa trước mà trùng chuông thì hỏi, đồng ý thì bỏ các chuông đầu; ngày khác không hỏi | Sửa cái đang có | 29.1 đến 29.3 | [ ] cách làm đã chốt, chờ lệnh viết mã |
+| B | Mẫu có sẵn ẩn ở cuối danh sách, bấm Tải về; Tạo mẫu khóa chỉ còn 3 mục | Bổ sung, bớt | 19.1 đến 19.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| C | Tên chuông, tên mẫu, nhãn ngày có tiếng Anh (2.4) | Bổ sung | 16.13, 16.14 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| D | "Departure day" thành "Last day" | Sửa một chữ | 16.14 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| E | Chọn nhanh khóa 10 ngày (7.1) | Bổ sung | 16.1 đến 16.5 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| F | Bài Mở đầu thiền chung, mã hóa (7.2) | Bổ sung | 16.12 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 24.1, 16.9, 16.10 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | H | Tự tính chuông thiền ngắn (7.5) | Bỏ, giờ ghi sẵn trong mẫu | không | KHÔNG LÀM |
-| I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau; app tự nhóm, Ngày 1 để riêng; Nhóm ngày nằm trong ⋮ | Bổ sung | 22.1 đến 22.3, 18.4, 16.8 | [ ] chờ duyệt |
-| K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính, AI đề xuất | không | [ ] chờ duyệt |
+| I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau; app tự nhóm, Ngày 1 để riêng; Nhóm ngày nằm trong ⋮ | Bổ sung | 24.1, 22.2, 22.3, 18.4, 16.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính | không | [ ] đã chốt cách làm, chờ lệnh viết mã |
 | L | Xếp khóa một lần cho hai máy (7.4) | Bỏ, vì không còn tách máy chuông và máy thiền đường | không | KHÔNG LÀM |
-| M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [ ] chờ duyệt |
+| M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | N | Bỏ Dời giờ ở App chuông; Bell Remote chỉ lùi chuông kế tiếp | Bớt | chưa vẽ | [ ] chờ duyệt |
-| P | Bỏ khung cộng trừ ngày, chuyển vào ⋮ | Bớt | 19.4, 19.5 | [ ] chờ duyệt |
-| Q | Lịch chỉ tô đậm từ Ngày 0; gõ được ngày nhập khóa, có năm | Sửa cái đang có | 21.1 đến 21.3 | [ ] chờ duyệt |
-| R | Sửa chuông ở Hôm nay: bấm Lưu thì hỏi đổi cho ngày nào, chỉ đổi khóa đang chạy | Sửa cái đang có | 22.4 đến 22.6 | [ ] chờ duyệt |
-| S | Đổi icon nhạc hình sóng âm thành nốt nhạc | Sửa cái đang có | 23.1 đến 23.5 | [ ] chờ chọn kiểu |
-| T | Khóa bắt đầu từ Ngày 0; ngày chuẩn bị để trống thì chuông ngày thường vẫn kêu | Sửa cái đang có | 24.4, 24.5 | [ ] chờ duyệt |
-| U | Khung "Áp dụng cho khóa đang chạy": có sửa mẫu mới hiện, chữ ngắn, nút nằm dưới | Sửa cái đang có | 24.1 đến 24.3 | [ ] chờ duyệt |
-| V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [ ] chờ duyệt |
+| P | Bỏ khung cộng trừ ngày, chuyển vào ⋮ | Bớt | 24.1, 22.2 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| Q | Lịch chỉ tô đậm từ Ngày 0; gõ được ngày nhập khóa, có năm | Sửa cái đang có | 21.1 đến 21.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| R | Sửa chuông ở Hôm nay: bấm Lưu thì hỏi đổi cho ngày nào, chỉ đổi khóa đang chạy | Sửa cái đang có | 22.4 đến 22.6 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| S | Đổi icon nhạc hình sóng âm thành nốt nhạc | Sửa cái đang có | 23.2, 23.5 (hai nốt) | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| T | Khóa bắt đầu từ Ngày 0; ngày chuẩn bị để trống thì chuông ngày thường vẫn kêu | Sửa cái đang có | 24.4, 24.5 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| U | Khung "Áp dụng cho khóa đang chạy": có sửa mẫu mới hiện, chữ ngắn, nút nằm dưới | Sửa cái đang có | 24.1 đến 24.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | X | Bell Remote đang là máy chủ thì giữ chữ Cài đặt 7 giây là vào, không cần tự cấp quyền | Sửa cái đang có | không đổi màn | [ ] chờ duyệt |
-| Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt | Bổ sung | 26.1 đến 26.4 | [ ] chờ duyệt (tên đã chốt) |
-| Z | Bắt đầu khóa thì app khóa ở màn phát; mở lại app vẫn ở đó; Kết thúc khóa chỉ có trong ⋮ | Sửa cái đang có | 27.7, 28.9 | [ ] chờ duyệt |
-| AA | Lịch của Khóa ngắn ngày dùng kiểu danh sách chuông của ngày; chỉ đặt giờ và chọn bài; phần Bài của khóa xổ ra để tải bài thiếu | Sửa cái đang có | 27.1 đến 27.5, 27.8 | [ ] chờ duyệt |
-| AB | Màn đang phát có nút chuyển khung ngang để dễ tua | Bổ sung | 28.10 | [ ] chờ duyệt |
-| AC | Màn chạy khóa: báo bài đang tới lượt, bài tiếp theo, giờ bấm phát; phát xong hay lỡ dừng vẫn phát lại được, không chuyển bài ngay; Tự động thì tự kêu như chuông | Sửa cái đang có | 28.1 đến 28.6, 28.8 | [ ] chờ duyệt |
-| AD | Bắt đầu khóa là vào nền tối, nút và thanh tua nổi rõ | Sửa cái đang có | 28.1 đến 28.10 | [ ] chờ duyệt |
-| AE | Khung ghi tên bài, tên file; chạm vào để đổi sang bài khác | Bổ sung | 28.3, 28.7 | [ ] chờ duyệt |
-| AF | Thanh kéo nằm trên nút phát, lúc nào cũng có; kéo tới đoạn cần rồi bấm phát | Sửa cái đang có | 28.1 đến 28.6 | [ ] chờ duyệt |
+| Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt | Bổ sung | 26.1 đến 26.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| Z | Bắt đầu khóa thì app khóa ở màn phát; mở lại app vẫn ở đó; Kết thúc khóa chỉ có trong ⋮ | Sửa cái đang có | 27.7, 28.9 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AA | Lịch của Khóa ngắn ngày dùng kiểu danh sách chuông của ngày; chỉ đặt giờ và chọn bài; phần Bài của khóa xổ ra để tải bài thiếu | Sửa cái đang có | 27.1 đến 27.5, 27.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AB | Màn đang phát có nút chuyển khung ngang để dễ tua | Bổ sung | 28.10 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AC | Màn chạy khóa: hiện bài có giờ gần bây giờ nhất, kèm giờ phát, tên, tên file nhỏ; bài kế chỉ báo khi còn 5 phút; phát xong hay lỡ dừng vẫn phát lại được, không chuyển bài ngay; Tự động thì tự kêu như chuông | Sửa cái đang có | 28.1 đến 28.6, 28.8, 28.11 đến 28.13 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AD | Bắt đầu khóa là vào nền tối, nút và thanh tua nổi rõ | Sửa cái đang có | 28.1 đến 28.10 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AE | Tên bài là chữ thường, không đóng khung; danh sách bài chỉ mở từ nút ☰ ở góc, có giờ, tên, thời lượng | Bổ sung | 28.3, 28.7 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AF | Thanh kéo nằm trên nút phát, lúc nào cũng có; kéo tới đoạn cần rồi bấm phát | Sửa cái đang có | 28.1 đến 28.6 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AG | Bỏ nút âm lượng trong màn chạy khóa, dùng nút âm lượng của điện thoại, chỉ cho phần phát nhạc | Bớt | 28.1 đến 28.13 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AH | Bỏ Màn trực; giữ Ghim màn hình và Dùng app làm màn hình chính, chuyển ra Cài đặt | Bớt | chưa vẽ | [ ] đã chốt bỏ, phải vẽ mẫu Cài đặt trước |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AG trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AL trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -62,10 +65,12 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 
 Đường dẫn tính từ `app/src/main/java/vn/chuongthien/app/`.
 
-**A. Chương trình mẫu.** Để trong một file dữ liệu đóng gói cùng app, lấy từ phần 6 của tài liệu, có `phienBan`. Lấy 8 mẫu máy chuông và mẫu Nhạc thiền đường (đổi tên thành Nhạc thiền chung); bỏ 5 mẫu nhạc theo từng khóa, theo góp ý ở mục B. Máy cài mới vẫn chỉ tạo sẵn 2 chương trình như bây giờ (Khóa 10 ngày, Ngày không có khóa thiền) nhưng theo nội dung mới; các mẫu còn lại lấy ở mục B. Tài liệu muốn cài mới tạo sẵn cả 8: AI đề nghị không làm vậy, vì danh sách dài và máy phải tải nhạc không dùng. **Bẫy:** `Db.kt` `MIGRATION_1_2` cũng gọi `Seed.course10`, nên giữ nguyên hàm cũ cho migration và viết hàm mới cho máy cài mới.
+**A. Chương trình mẫu.** Để trong một file dữ liệu đóng gói cùng app, lấy từ phần 6 của tài liệu, có `phienBan`. Lấy 7 mẫu máy chuông và mẫu Nhạc thiền đường (đổi tên thành Nhạc thiền chung); bỏ 5 mẫu nhạc theo từng khóa, theo góp ý ở mục B. Máy cài mới vẫn chỉ tạo sẵn 2 chương trình như bây giờ (Khóa 10 ngày, Ngày không có khóa thiền) nhưng theo nội dung mới; các mẫu còn lại lấy ở mục B. Tài liệu muốn cài mới tạo sẵn cả 8: AI đề nghị không làm vậy, vì danh sách dài và máy phải tải nhạc không dùng. **Bẫy:** `Db.kt` `MIGRATION_1_2` cũng gọi `Seed.course10`, nên giữ nguyên hàm cũ cho migration và viết hàm mới cho máy cài mới.
+
+*Một mẫu Khóa 1 ngày.* Chủ dự án chốt ngày 25/12/2026 (nguyên văn): "sao lại có 2 kháo như này chỉ để 1 khoa thôi vì bản chất 9h00 thì avanx nói được mà". Giữ một mẫu "Khóa 1 ngày" đủ 13 chuông (5:00 đến 18:50, khai khóa 8:50 cho giờ 9:00). Bỏ bản "nối Ngày 11"; xếp vào ngày cuối của khóa trước thì theo mục AK. Còn 8 mẫu, 418 chuông. Mẫu 19 vẽ trước quyết định này nên còn ghi 9 mẫu và hai dòng Khóa 1 ngày; khi làm thì theo mục này.
 
 **B. Mẫu có sẵn và Tạo mẫu khóa.** Chủ dự án góp ý ngày 25/12/2026 (nguyên văn): "Mẫu có sẵn thì có thể cài vào máy nhwung và cái đỏ wor trong mục ẩn đi bấm xổ mưới ra rồi chọn tải về mẫu kháo. Nhạc thì chỉ cò thiền chung thôi. CHứ không có nạc kháo trẻ em hay , gì kahcs cả. cũng khoogn cần atchs riêng là máy thiên đường ah máy chuông gì cả." và "Với tọa mẫu kháo thì đâu cần nheieuf mục chọn vậy nếu nwguofi ta tạo giống thì nwguoif ta coppy nagyf từ bên ngoài để tạ bản sai rồi. Càn mẫu kahos thì tạ thôi chứ chọn niều quá." Làm như sau, trong `ui/ProgramScreens.kt`:
-- `ProgramsScreen`: thêm dòng "Mẫu có sẵn · 9 mẫu" ở cuối danh sách, mặc định ẩn, bấm Hiện mới xổ ra. Một danh sách, không chia nhóm. Mỗi mẫu có nút Tải về, bấm là thêm vào danh sách, có Hoàn tác. Mẫu nằm sẵn trong app nên không cần mạng; nhạc chỉ tải khi mẫu được dùng (mục K). Trùng tên thì thêm "(2)" như `ProgramCopy.uniqueName`.
+- `ProgramsScreen`: thêm dòng "Mẫu có sẵn · 8 mẫu" ở cuối danh sách, mặc định ẩn, bấm Hiện mới xổ ra. Một danh sách, không chia nhóm. Mỗi mẫu có nút Tải về, bấm là thêm vào danh sách, có Hoàn tác. Mẫu nằm sẵn trong app nên không cần mạng; nhạc chỉ tải khi mẫu được dùng (mục K). Trùng tên thì thêm "(2)" như `ProgramCopy.uniqueName`.
 - `CreateProgramScreen`: chỉ còn tên, số ngày và Dùng cho khóa thiền. Bỏ phần "Bắt đầu từ". Đánh số ngày tự động (mặc định bật) và Hiện thanh thời gian khi phát (mặc định tắt) chỉnh trong ⋮ của mẫu, đã có sẵn ở đó. Muốn chép mẫu cũ thì dùng ⋮ › Tạo bản sao chương trình, cũng đã có.
 - Bell Remote dùng chung hai màn này nên có luôn.
 
@@ -80,6 +85,8 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Bell Remote dùng chung màn này. Không đổi cơ sở dữ liệu, bản sao lưu.
 - Test: gõ `06012027`, `060127`, `6/1/2027`, `0601`, `06/01/20`, `290228`, `29022027`, chữ, ngày đã qua; khóa bắc qua hai năm; Ngày -1 không tô nhưng vẫn báo trùng với khóa khác; khóa không có Ngày -1 hiện như cũ.
 
+Góp ý thêm về cách chọn (nguyên văn): "vừa gõ được nagyf vùa chọn đưuọc thoehinhf lịch thì sao". Đã gồm trong cách làm ở trên: ô gõ và lịch cùng một màn, đổi bên nào bên kia theo.
+
 **R. Sửa chuông ở Hôm nay.** Góp ý ngày 25/12/2026 (nguyên văn): "RỒi lúc sủa ở home này thì nên hỏi là sảu cả cho cá nagyf ... không kieervaayj thì chỉ áp dụng cho kháo đang chyaj thôi nhé". Bản 1.6a có hàng "Đổi cho: Chỉ ngày này / Đến hết khóa / Cả khóa sau" ngay trên nút Lưu (`ui/EditBellScreen.kt`, `data/DayOps.kt` `BellScope`). Làm như sau:
 - Bỏ hàng đó. Bấm Lưu thì hỏi "Đổi cho ngày nào?", hai lựa chọn: "Chỉ Ngày 5" và "Cả Ngày 5–10". Bảng ghi rõ số ngày thật.
 - Các ngày được kể là từ hôm nay trở đi trong khóa đang chạy, có đúng chuông này (cùng giờ, cùng tên, như `BellScope.twin`). Ngày đã qua không đổi. Chỉ còn một ngày có chuông này, ví dụ thiền ngắn cuối ngày, thì lưu luôn, không hỏi.
@@ -90,23 +97,23 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Bell Remote dùng chung màn này. Máy vẫn hiểu lệnh cũ từ Bell Remote 1.6a. Không đổi cơ sở dữ liệu, bản sao lưu.
 - Test: sửa ở Ngày 5 chọn Ngày 5–10 thì Ngày 1–4 và mẫu khóa không đổi; chuông chỉ có một ngày thì không hỏi; xóa, hoàn tác về đúng như cũ.
 
-**S. Icon nhạc.** Góp ý ngày 25/12/2026: icon nhạc hình sóng âm không đẹp, muốn nốt nhạc. Icon khai báo một chỗ, `ui/Ico.kt` `Music`, dùng ở nút Phát thêm bài, Cài đặt › Nhạc chuông, Chọn file khác, Bài ghép thêm, các ô báo tải nhạc; đổi nét vẽ là mọi nơi đổi theo, cả Bell Remote. Ba kiểu ở Mẫu 23: một nốt (23.1), hai nốt nối nhau (23.2, đề xuất), nốt có dấu cộng chỉ cho nút Thêm bài 2 (23.3). Không đổi dữ liệu.
+**S. Icon nhạc.** Góp ý ngày 25/12/2026 (nguyên văn): "Icon nahjc kia nhìn không đpẹ nên để iocn kahcs ấy iocn nahcj theo kỉa mã âm thanh tôi không thích lắm ví dụ nwhus chỗ thêm chuông ấy nên là iocn nốt nahcj hay gì sso thì ok hơn". Icon khai báo một chỗ, `ui/Ico.kt` `Music`, dùng ở nút Phát thêm bài, Cài đặt › Nhạc chuông, Chọn file khác, Bài ghép thêm, các ô báo tải nhạc; đổi nét vẽ là mọi nơi đổi theo, cả Bell Remote. Ba kiểu ở Mẫu 23: một nốt (23.1), hai nốt nối nhau (23.2, chốt: dùng cho mọi chỗ, như màn vẽ cuối 23.5), nốt có dấu cộng chỉ cho nút Thêm bài 2 (23.3). Không đổi dữ liệu.
 
-**T. Khóa bắt đầu từ Ngày 0.** Góp ý ngày 25/12/2026: bấm bắt đầu hôm nay thì bắt đầu ở Ngày 0, là ngày được đánh dấu Ngày bắt đầu khóa trong mẫu, không phải Ngày -1. Đối chiếu mã 1.6a: `StartCourseScreen` đã chọn sẵn Ngày 0; nhưng Xếp khóa thiền (`AddRunScreen`) chọn sẵn ngày nhập khóa là ngày mai, nên với mẫu có Ngày -1 thì hôm nay thành Ngày -1 và hiện "Đang chạy". Ngày -1 trống chuông thì `Plan.of` vẫn cho khóa phủ trọn ngày, nên cả ngày im lặng. Làm như sau:
+**T. Khóa bắt đầu từ Ngày 0.** Góp ý ngày 25/12/2026 (nguyên văn): "Khi bấm bắt đàu agyf hôm nay tức alf bắt đàu nagyf 0 luôn nhé chứ không abwts đàu angyf -1 tức alf bắt đàu nagyf nào mà ở t=chưng tỉnh chịn afl nagyf bắt đàu ấy.". Hiểu là: bấm bắt đầu hôm nay thì bắt đầu ở Ngày 0, là ngày được đánh dấu Ngày bắt đầu khóa trong mẫu, không phải Ngày -1. Đối chiếu mã 1.6a: `StartCourseScreen` đã chọn sẵn Ngày 0; nhưng Xếp khóa thiền (`AddRunScreen`) chọn sẵn ngày nhập khóa là ngày mai, nên với mẫu có Ngày -1 thì hôm nay thành Ngày -1 và hiện "Đang chạy". Ngày -1 trống chuông thì `Plan.of` vẫn cho khóa phủ trọn ngày, nên cả ngày im lặng. Làm như sau:
 - Bắt đầu khóa hôm nay: luôn chọn sẵn Ngày 0; "Chọn ngày khác của khóa" chỉ có từ Ngày 0 trở đi.
 - Xếp lịch trước: các ngày trước Ngày 0 không tính là khóa đang chạy, không có nhãn Đang chạy, không tô đậm ở lịch (mục Q).
 - Ngày trước Ngày 0 có chuông (như Ngày -1 của mẫu 10 ngày) thì hôm đó vẫn kêu theo chuông chuẩn bị. Không có chuông thì chạy chuông ngày thường.
 - Không đổi cơ sở dữ liệu. Khóa đã xếp trên máy đang dùng theo luôn cách mới.
 - Test: Ngày -1 trống thì `Plan.of` trả về ngày thường; có chuông thì trả về Ngày -1; bắt đầu hôm nay ra Ngày 0 với mẫu có và không có Ngày -1.
 
-**U. Khung áp dụng cho khóa đang chạy.** Góp ý ngày 25/12/2026: khung hiện suốt và quá dài, có thay đổi mới hiện, nút Áp dụng đặt bên dưới chữ. Bản 1.6a: `RunningCourseCard` (`ui/ProgramScreens.kt`) luôn hiện khi có khóa chạy bằng mẫu này, `InfoCard` xếp nút cạnh chữ nên chữ bị ép thành cột hẹp. Làm như sau:
+**U. Khung áp dụng cho khóa đang chạy.** Góp ý ngày 25/12/2026 (nguyên văn): "VỚi giao diện cáo thông báo áp dụng cho khóa dang chyaj gì đó ấy có thya đổi thì mưới hiện mà nên vẽ lại chứ hiện tại đang bị dài úa không ổn đâu" và "có thể để nút áp dụng bên dưới text vhanrg hạn". Hiểu là: khung hiện suốt và quá dài, có thay đổi mới hiện, nút Áp dụng đặt bên dưới chữ. Bản 1.6a: `RunningCourseCard` (`ui/ProgramScreens.kt`) luôn hiện khi có khóa chạy bằng mẫu này, `InfoCard` xếp nút cạnh chữ nên chữ bị ép thành cột hẹp. Làm như sau:
 - Chỉ hiện khi mẫu đã sửa sau lúc khóa bắt đầu, hoặc sau lần áp dụng gần nhất, ở những ngày còn áp dụng được (`Courses.applyRange`). Sửa ở Hôm nay không làm khung hiện, vì đó là sửa bản riêng của khóa.
 - Cách biết: lưu dấu nội dung chuông của mẫu trong Prefs theo từng khóa, so với hiện tại. Không đổi cơ sở dữ liệu. Máy đang chạy khóa lúc nâng cấp thì lấy mẫu lúc đó làm mốc.
 - Chữ: "Bạn vừa sửa mẫu này. Khóa đang chạy vẫn dùng chuông cũ.", nút rộng hết khung ở dưới, dấu X để bỏ qua; lần sửa sau lại hiện. Áp dụng vẫn từ ngày mai như hiện nay, bảng hỏi lại ghi rõ từ ngày nào đến ngày nào.
 - `InfoCard` ở các màn khác có nút dài thì cũng cho nút xuống dưới chữ.
 - Khung "Ngày bắt đầu khóa" thu lại thành nhãn "Bắt đầu" ở dòng Ngày 0. Đổi ngày bắt đầu vẫn ở ⋮ của từng ngày.
 
-**V. Xem PIN đang dùng.** Góp ý ngày 25/12/2026: trong Quản trị cần xem được PIN hiện tại, không chỉ đổi PIN. Bản 1.6a chỉ lưu dạng băm (`data/Pin.kt`, `Prefs.pinHash`) nên không đọc lại được. Làm như mật khẩu cũ (`data/Admin.kt` `adminEnc`):
+**V. Xem PIN đang dùng.** Góp ý ngày 25/12/2026 (nguyên văn): "với trong quản trị nên xem đưuọc phin hiện tịa nữa nhé chú không chỉ mỗi đỏi pin". Hiểu là: trong Quản trị cần xem được PIN hiện tại, không chỉ đổi PIN. Bản 1.6a chỉ lưu dạng băm (`data/Pin.kt`, `Prefs.pinHash`) nên không đọc lại được. Làm như mật khẩu cũ (`data/Admin.kt` `adminEnc`):
 - `Pin.set` cất thêm một bản mã hóa bằng khóa trong Android Keystore của máy. Màn Mã PIN hiện 4 chấm, bấm con mắt mới hiện số; rời màn thì ẩn lại.
 - PIN đặt từ 1.6a: nhập đúng một lần ở bất kỳ đâu thì cất bản xem lại. Chưa nhập thì màn Mã PIN có nút "Nhập PIN đang dùng".
 - `Pin.clear` xóa cả bản mã hóa. Không đưa PIN vào bản sao lưu, Bell Remote, Lịch sử hay log. Không đổi cơ sở dữ liệu.
@@ -127,8 +134,10 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Giữ chữ Cài đặt 7 giây vẫn dùng được; lần đầu nhập mã kích hoạt vẫn vào bằng cách này.
 - `TwoView` có tiêu đề "Khóa ngắn ngày" và câu "Hôm nay dùng khóa nào?".
 - Phần chủ đổi chữ: "Quyền dùng khóa ngắn ngày", "App được dùng khóa ngắn ngày". Chưa đổi tên trong mã, đường Worker và bảng D1.
-- App chuông: đề xuất giữ như cũ, không có mục, giữ 7 giây rồi nhập mật khẩu vào. Chờ chủ dự án trả lời.
+- App chuông: đề xuất giữ như cũ, không có mục, giữ 7 giây rồi nhập mật khẩu vào. Chốt theo Mẫu 26: chỉ Bell Remote có mục này.
 - Test: chưa cấp thì không có "Xem thêm" và không có chữ "Khóa ngắn ngày"; kích hoạt thì có và mặc định thu gọn; thu hồi thì mất.
+
+Các tên đã cân nhắc trước khi chốt "Khóa ngắn ngày": Âm thanh khóa thiền, Bắt đầu khóa thiền, Lời dẫn khóa thiền. Yêu cầu về tên (nguyên văn): "tên houwnsg dãn thiền ucngx không phù hợp mà chỉ là kháo thiền hay gì đó thôi tước là cái này sẽ là file âm thanh cuownsh dãn ấy đề xuất tên nhé", "KHoogn pahri dùng biểu hiện hành động và là danh từ thể hiện vào đay sẽ là vào để bật hướng dãn 1 kahos thiền".
 
 **Z. Giữ màn khóa đang chạy.** Góp ý ngày 25/12/2026 (nguyên văn): "neus bắt đàu kahos thiền rồi thì trử khi kết thúc kháo thiền không thù thoát app ra khi vào lại thì vẫn ở ggiao diện cảu kháo nagawns nagyf này nhé". Bản 1.6a: `KhoaRun` đã lưu buổi đang chạy, nhưng `KhoaHost` luôn mở màn thường nên phải giữ 7 giây và nhập mật khẩu lại. Làm như sau:
 - `KhoaHost`: lúc mở app hoặc quay lại app, `KhoaRun.restore` có buổi đang chạy thì mở thẳng màn khóa, không hỏi mật khẩu vào. Khóa Bell Remote bằng mật mã, vân tay vẫn hỏi trước.
@@ -141,31 +150,57 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 **AA. Lịch của Khóa ngắn ngày.** Góp ý (nguyên văn): "cái thiết kế chuống kahso thwnf thì nên gióng như giao diện thiết kế kiểu caaif chuông cảu nagyf áy chứ giao diện mưới kacs quá . Sẽ có set giwof và chọn chuông thôi". Làm như sau:
 - Gộp `ChooseView` và `ListView` thành một màn: khối chuông có giờ, tên bài, độ dài, công tắc, nút + tròn, dùng lại thành phần của danh sách chuông trong ngày. Khóa nhiều ngày vẫn đổi ngày bằng mũi tên như cũ.
 - Bảng Sửa chuông: −5, −1, +1, +5, chọn bài, Nghe thử, Xóa chuông, Lưu. Giờ chồng lên bài khác thì báo một dòng, vẫn lưu được.
-- Bỏ: Các bài sau dời theo, Riêng bài này (Tự bấm, Tự động), Dời còn lại +5, Dời cho vừa. Đổi giờ bắt đầu cả khóa và Đặt về lịch mặc định chuyển vào ⋮.
+- Bỏ (AI suy từ câu "Sẽ có set giwof và chọn chuông thôi", bảng Sửa chuông ở Mẫu 27.2 vẽ như vậy, giao diện đã duyệt): Các bài sau dời theo, Riêng bài này (Tự bấm, Tự động), Dời còn lại +5, Dời cho vừa. Đổi giờ bắt đầu cả khóa và Đặt về lịch mặc định chuyển vào ⋮.
 - Tự bấm hay Tự động chọn ở bảng Bắt đầu khóa thiền; đang chạy vẫn đổi được như cũ.
 - Công tắc tắt một bài: lưu trên máy cùng chỗ với cách phát riêng từng bài (`m-<khóa>`), không đổi Worker. Bài tắt thì bỏ qua khi chạy.
 - Dòng "Bài của khóa" ở cuối danh sách, mặc định thu gọn. Thiếu bài thì ghi "thiếu N bài", xổ ra có nút Tải về từng bài; bảng Chọn bài cũng có nút này. Lần đầu vào khóa app vẫn tự tải đủ (`LoadView`), phần này phòng khi lỗi. Còn thiếu bài đang dùng trong lịch thì chưa bắt đầu được.
 - Màn soạn khóa của app chủ (`CoursePage`) dùng chung khối và bảng này.
 - Test: thêm, sửa, xóa, hoàn tác, tắt một bài; xóa file bài thì báo thiếu và tải lại được; lịch đã sửa ở bản 1.6a đọc đúng.
 
-**AB. Khung ngang.** Góp ý (nguyên văn): "Có thể xoay nga lúc giao dienj đang pahts kháo thiền đẻ dễ tia nhé sẽ có nút chuển khung ngang". Màn đang phát có nút xoay ở góc trên. Khung ngang có thanh tua dài, −10 giây, +10 giây, âm lượng, Giữ để dừng, nút Khung dọc. Đổi bằng `requestedOrientation` lúc đang ở màn này, rời màn thì trả về như cũ. Xoay không được làm ngắt bài đang phát. Kết thúc khóa chỉ có ở khung dọc để khỏi bấm nhầm. Test: xoay lúc đang phát, tua, xoay về, vẫn đúng chỗ.
+**AB. Khung ngang.** Góp ý (nguyên văn): "Có thể xoay nga lúc giao dienj đang pahts kháo thiền đẻ dễ tia nhé sẽ có nút chuển khung ngang". Màn đang phát có nút xoay ở góc trên. Khung ngang có thanh tua dài, −10 giây, +10 giây, Giữ để dừng, dòng Tiếp theo, nút Khung dọc. Đổi bằng `requestedOrientation` lúc đang ở màn này, rời màn thì trả về như cũ. Xoay không được làm ngắt bài đang phát. Kết thúc khóa chỉ có ở khung dọc để khỏi bấm nhầm. Test: xoay lúc đang phát, tua, xoay về, vẫn đúng chỗ.
 
-**AC. Màn chạy khóa.** Góp ý ngày 25/12/2026 (nguyên văn): "Giao diện cài đặt thì như là ds chuông nwung giao dienj bắt đàu kháo thiền nó sẽ là giao diện báo và tiếp alf gì rồi bấm play là được" và "Kinwhunx thời gian hiện kiểu gì để vùa bấm xong có lỗi bấm lại vẫn đưuọc chứ khoogn lại chuyeenrn bài luôn nhé. Tự tư duy và chj thời gian hiện bài tếp thoe cho phù hợp". Bản 1.6a: phát hết là `KhoaRun.next(ended = true)` chuyển bài ngay. Đổi như sau:
+**AC. Màn chạy khóa.** Góp ý ngày 25/12/2026 (nguyên văn): "Giao diện cài đặt thì như là ds chuông nwung giao dienj bắt đàu kháo thiền nó sẽ là giao diện báo và tiếp alf gì rồi bấm play là được" và "Kinwhunx thời gian hiện kiểu gì để vùa bấm xong có lỗi bấm lại vẫn đưuọc chứ khoogn lại chuyeenrn bài luôn nhé. Tự tư duy và chj thời gian hiện bài tếp thoe cho phù hợp". Bản 1.6a: phát hết là `KhoaRun.next(ended = true)` chuyển bài ngay. Góp ý thêm ngày 25/12/2026 (nguyên văn): "Dọc thì khoogn càn hiện tiếp thoe nữa.", "và là kieeyr sắp tdeens anhchj tiếp thoe thì hiện thông tin nahcj tiếp thoe là gì đó.", "kể cả bài trước chưa pahts thì khi bật app giao diện cũng sẽ hện luôn bài sẽ sáp pahts hạc như anof đó cách tính thì căn cứ vào xem 2 chuông nào gần hơn ấy" và "Có giwof hiện tịa có giwof sẽ phát chuông của file đó có tên giwof chuong gcos tên file nhỉ nhỏ". Đổi như sau:
+- **Màn dọc hiện, từ trên xuống:** giờ hiện tại; tình trạng; "Giờ phát 14:30" là giờ của bài trong lịch; tên; tên file chữ nhỏ; giờ bấm phát. Màn ngang ghi giờ phát liền trước tên.
+- **Chọn bài nào để hiện:** khi không có bài đang phát, tạm dừng hay đang giữ 5 phút, lấy bài có giờ gần bây giờ nhất, kể cả khi bài trước chưa phát. Ví dụ 11:10 và 14:30: tới 12:50 thì đổi sang bài 14:30. Cách đều thì lấy bài sau. Dùng một cách tính này cho lúc bắt đầu khóa, lúc mở lại app và lúc màn đang mở. Bài trước chưa phát vẫn có nút Phát bài trước.
+- **Bài kế, màn dọc:** bình thường không ghi. Còn 5 phút tới giờ bài kế mà bài này chưa xong thì hiện dòng "Sắp đến 14:30 Bắt đầu thiền chung"; quá giờ thì thành "Đã đến giờ". Mốc 5 phút do AI chọn, chủ dự án chưa nêu con số. Màn ngang giữ dòng Tiếp theo vì góp ý chỉ nói màn dọc.
+- **Lỗi thấy trong mã 1.6a, sửa cùng mục này:** để Tự động mà một bài bị trễ quá 2 phút (`St.LATE`) thì `KhoaRun.arm` không hẹn báo thức cho các bài sau, nên các bài sau không tự phát tới khi có người bấm. Cách mới phải hẹn báo thức cho bài kế cả khi bài trước chưa phát.
 - Trạng thái mới `St.DONE`: phát hết bài thì giữ nguyên bài đó 5 phút, nút lớn thành Phát lại. Sau đó mới hiện bài kế. Bài kế sắp tới giờ thì chuyển sớm hơn, 2 phút trước giờ của nó; đã quá giờ thì chuyển ngay.
-- Giữ để dừng: vẫn ở bài đó, nhớ chỗ dừng (bản 1.6a về đầu bài), có Phát tiếp và Phát từ đầu. Còn 2 phút tới giờ bài kế mới chuyển. Đang bấm Tạm dừng mà để Tự bấm thì không tự chuyển, muốn đi tiếp thì bấm Phát luôn; để Tự động thì tới giờ bài kế app phát bài kế.
+- Giữ để dừng: vẫn ở bài đó, nhớ chỗ dừng (bản 1.6a về đầu bài), có Phát tiếp và Phát từ đầu. Giữ bài đó ít nhất 5 phút, sau đó theo cách chọn bài gần giờ hơn; còn 2 phút tới giờ bài kế thì chuyển. Đang bấm Tạm dừng mà để Tự bấm thì không tự chuyển; để Tự động thì tới giờ bài kế app phát bài kế.
 - Tự động: đến giờ thì tự kêu như chuông, kể cả màn hình tắt hay app ở nền (báo thức `arm` và `KhoaService` đã có). Tự bấm: đến giờ chỉ hiện Đến giờ, không kêu.
-- Đã sang bài kế vẫn có ô Bài trước với nút Phát lại, hoặc Phát tiếp nếu dừng dở. Bỏ qua bài thì có Hoàn tác.
+- Đã sang bài kế vẫn có nút Phát lại bài trước, hoặc Phát tiếp bài trước nếu dừng dở. Đang tạm dừng hay đã dừng mà có dòng bài kế thì có nút Phát luôn bài tiếp theo. Bỏ qua bài thì có Hoàn tác.
 - Bài đang chờ bấm phát sớm được. Bài đang phát lấn sang giờ bài kế thì phát hết rồi mới tới bài kế, như bản 1.6a.
-- Dưới khung tên bài ghi giờ bấm phát (để Tự động thì ghi "Tự phát lúc") và giờ xong hoặc chỗ dừng.
+- Dưới tên file ghi giờ bấm phát (để Tự động thì ghi "Tự phát lúc") và giờ xong hoặc chỗ dừng.
 - `Run` thêm: giờ bấm phát, giờ xong, bài trước và chỗ dừng của nó. Lưu cùng chỗ cũ, đọc được bản lưu của 1.6a. Báo thức `arm` phải hẹn cả mốc chuyển bài để Tự động vẫn đúng giờ khi máy ngủ.
-- Vòng tròn các bài trong ngày bỏ đi, thay bằng nút phát lớn và ô bài tiếp theo.
-- Test: hết bài rồi phát lại trong 5 phút; bài kế cách dưới 5 phút; bài kế đã quá giờ; dừng dở rồi phát tiếp; tắt app giữa lúc giữ 5 phút; bài cuối trong ngày; Tự động phát đúng giờ sau khi giữ bài.
+- Vòng tròn các bài trong ngày bỏ đi, thay bằng nút phát lớn.
+- Test: hết bài rồi phát lại trong 5 phút; bài kế cách dưới 5 phút; bài kế đã quá giờ; dừng dở rồi phát tiếp; tắt app giữa lúc giữ 5 phút; bài cuối trong ngày; Tự động phát đúng giờ sau khi giữ bài; mở app lúc 12:49 và 12:50 khi bài 11:10 chưa phát; cách đều hai giờ; bỏ lỡ nhiều bài liền; bắt đầu khóa giữa chừng; Tự động lỡ một bài thì bài sau vẫn tự phát; dòng Sắp đến hiện đúng từ 5 phút.
 
 **AD. Nền tối khi chạy khóa.** Góp ý (nguyên văn): "Goa diện bấm bài dó nên để tối 1 chút và lcus đó ở trong thiền dduwongf sẽ tối. Nên các nút và thanh tua pahir nổi với nền tối. - quan tâm đến giao diện tối vào nhé. mạc định abwts đàu kháo là tự vào giao diện tối luôn". Mỗi lần bắt đầu khóa là đặt nền tối, dù app đang để Sáng; bảng xổ và danh sách bài mở từ màn này cũng tối. Vẫn có nút đổi sang nền sáng, chỉ giữ cho lần chạy đó. Màn lịch của khóa theo màu app. Độ tương phản trong mẫu: nút lớn trên nền từ 12 lần, chữ từ 10 lần, thanh tua trên nền từ 3,7 lần.
 
-**AE. Khung tên bài, đổi bài.** Góp ý (nguyên văn): "nói rõ là bài dang pahts alf bài gì file nào  - bấm lúc mấy h ,kiểu vây ròi có 1 khung chọn để thay bài nế muons ấy". Khung ghi tên bài và tên file (`Bai.title`, `Bai.file`). Chạm vào mở bảng Đổi bài; chọn xong phải bấm nút ở dưới mới đổi, để chạm nhầm không ngắt bài đang phát. Đang phát thì phát bài mới từ đầu; đang chờ thì chỉ thay bài, giữ giờ. Có Hoàn tác, trả về bài cũ đúng chỗ cũ. Chỉ đổi cho hôm nay, không sửa lịch của khóa. Bài chưa tải về thì có nút Tải về như mục AA.
+**AE. Tên bài, danh sách bài.** Góp ý (nguyên văn): "nói rõ là bài dang pahts alf bài gì file nào  - bấm lúc mấy h ,kiểu vây ròi có 1 khung chọn để thay bài nế muons ấy". Góp ý thêm (nguyên văn): "ô danh sach thì chỉ nên là 3 dấu agchj nagng ở trên góc thôi còn màn hình thì khoogn hiwuwj thong tin bài đang pahst ahojc sắt pahst luôn toeng ô danh sách", "ô ds thì chỉ có thời gian và tên coa giò đó như thiền chugn - kết thuc sthieenf chung ,... kiểu vậy", "à có thòi lwoungj nnhes", "nhwung khoogn có tên file thôi". Làm như sau:
+- Trên màn, tên bài (`Bai.title`), tên file (`Bai.file`) chữ nhỏ bên dưới, và dòng bài kế khi có đều là chữ thường: không đóng khung, chạm vào không mở gì.
+- Nút ☰ ở góc trên, có ở cả khung dọc và khung ngang, mở Danh sách bài. Mỗi dòng chỉ có giờ, tên bài, thời lượng; không có tên file. Bài đang phát được tô màu. Khung ngang xếp hai cột để thấy đủ tám bài.
+- Nút ☰ ở bản 1.6a mở màn sửa giờ các bài trong ngày; lối đó chuyển vào ⋮ › Sửa giờ các bài hôm nay.
+- Chọn một bài rồi phải bấm nút ở dưới mới đổi, để chạm nhầm không ngắt bài đang phát. Đang phát thì phát bài mới từ đầu; đang chờ thì chỉ thay bài, giữ giờ. Có Hoàn tác, trả về bài cũ đúng chỗ cũ. Chỉ đổi cho hôm nay, không sửa lịch của khóa. Bài chưa tải về thì có nút Tải về như mục AA.
 
 **AF. Thanh kéo.** Góp ý (nguyên văn): "thanh kéo lê ở trên và nút pahst hây không thì đều có thanh kéo nhé" và "để nìu lúc kéo rồi mưới chọn phát đúng ddaonj cần ấy". Thanh kéo đặt trên nút phát, có ở mọi trạng thái: chờ, đến giờ, đang phát, tạm dừng, đã dừng, đã phát xong. Chưa phát thì kéo chỉ chọn chỗ, chữ dưới nút thành "Phát từ 1:30", bấm mới phát. Nút −10, +10 giây cũng dùng được lúc chưa phát. Kéo lúc vừa phát xong thì tính lại 5 phút giữ bài. Tự động đến giờ luôn phát từ đầu bài, để lỡ kéo nhầm không mất đoạn đầu. `KhoaRun.seek` hiện chỉ nhận khi đang phát: mở cho mọi trạng thái, `play` bắt đầu từ `pos`; độ dài lấy từ `Bai.ms`. Test: kéo rồi phát ở từng trạng thái; kéo rồi để Tự động tới giờ.
+
+**AG. Âm lượng.** Góp ý ngày 25/12/2026 (nguyên văn): "âm thanh thì tự bấm nút của ddienj thoại thôi là được. và áp dụng qua phát nahcj thôi vì lcus đó cầm chuông mà và cũng cắn thì khoogn pahts qua loa" và "để không cần cáo cài đặt âm lượng nữa.". Làm như sau:
+- Bỏ `VolumeRow` ở cả khung dọc và khung ngang. Không thêm cài đặt âm lượng nào khác.
+- Đang ở màn này thì nút âm lượng của điện thoại chỉnh tiếng nhạc, kể cả lúc chưa phát (`volumeControlStream = STREAM_MUSIC`); rời màn thì trả về như cũ. Không đụng tới âm lượng chuông trong Cài đặt.
+- AI hiểu phần sau của góp ý là: trong khóa thì chuông đang nghỉ nên nút chỉ tác động tới nhạc; cắm loa hay tai nghe ngoài thì không phát ra loa điện thoại. Chờ chủ dự án xác nhận. Bản 1.6a đã chạy như vậy: `KhoaRun.hold` cho chuông nghỉ, nhạc phát theo đường tiếng của máy, rút dây hay mất Bluetooth thì tạm dừng (`KhoaService.noisy`). Không cắm gì thì vẫn phát ra loa điện thoại.
+- Test: không còn nút âm lượng; rút tai nghe thì tạm dừng; rời màn thì nút âm lượng về như cũ.
+
+**AH. Màn trực.** Chủ dự án hỏi ngày 25/12/2026 (nguyên văn): "dời giwof chuông còn lại có cần không nhỉ và màn trực có càn không?". Phần dời giờ đã thành mục N. Phần Màn trực AI trả lời là không cần, hỏi lại hai lần, chưa có trả lời; trước Lần 46 chỉ ghi ở sổ bàn giao, chưa có trong kế hoạch này. **Chủ dự án chốt bỏ ngày 25/12/2026** ("Theo đề xuất, đẩy luôn"). Bỏ Màn trực (`ui/DutyActivity.kt`, đồng hồ to luôn sáng), vì chuông không phụ thuộc màn này và Hôm nay đã hiện chuông kế tiếp. Giữ Ghim màn hình và Dùng app làm màn hình chính, chuyển ra Cài đặt. Không đổi dữ liệu, bản sao lưu. Vẽ mẫu Cài đặt cho chủ dự án xem trước khi viết mã. Bỏ luôn dòng "Mở màn trực" trong ⋮ ở Hôm nay, chữ "Màn trực" cạnh dòng Máy sẵn sàng (16.3 đến 16.5), và phần PIN để thoát Màn trực; sửa mục 8 của hướng dẫn và hướng dẫn quản trị, tiếng Việt và tiếng Anh, cho khớp.
+
+**AK. Khóa mới nối vào ngày cuối khóa trước.** Góp ý ngày 25/12/2026 (nguyên văn): "Ví dụ chạt kahso 1 nagyf mà chuông đầu trùng thì tự bỏ qua 2 chuông đó ấy. Xme xét cái này nhé và chỉ trong TH vào nagyf cuối kahos thôi sẽ có hỏi đẻ xác nahanj ấy". Bản 1.6a: hai khóa chung một ngày thì `Plan.of` cắt ngày ở chuông đầu của khóa sau, và `Courses.fit` không cho xếp nếu khóa trước còn chuông sau mốc đó. Khóa 1 ngày xếp vào Ngày 11 của khóa 10 ngày bị chặn vì 5:00 đứng trước 6:30. Làm như sau:
+- **Khi nào hỏi:** chỉ khi ngày đầu của khóa này đúng là ngày cuối của khóa kia và chuông chồng nhau, xếp khóa nào trước cũng vậy. Bấm Lưu mới hỏi. Ngày khác thì lưu luôn, đủ chuông, không hỏi. Trùng từ hai ngày trở lên vẫn báo trùng lịch như 1.6a.
+- **Bỏ chuông nào:** mẫu có sẵn tự khai giờ khai khóa (Khóa 1 ngày 8:50, trẻ em 9:25), bỏ mọi chuông trước giờ đó. Với Khóa 1 ngày là **ba** chuông: 5:00 Dậy, 5:20 Thiền chung, 7:00 Ăn sáng. Chủ dự án nói "2 chuông"; chuông 7:00 cũng phải bỏ vì khóa trước đã gọi ăn sáng lúc 6:30 và Doha còn phát tới 7:22. Mẫu không khai giờ này (người dùng tự tạo) thì bỏ các chuông của khóa sau đứng trước lúc chuông cuối của khóa trước kêu xong. Bỏ rồi vẫn còn chồng thì báo trùng chuông như 1.6a.
+- **Câu chữ (Mẫu 29.2):** "Bỏ 3 chuông đầu bị trùng?", kê giờ và tên từng chuông sẽ bỏ, "Khóa 1 ngày kêu từ 8:50. Chỉ bỏ ở lần xếp này, mẫu khóa giữ nguyên."; nút "Bỏ 3 chuông và lưu" và "Chọn ngày khác". Số chuông, giờ, tên khóa lấy theo dữ liệu thật.
+- **Lưu ở đâu:** mốc giờ cắt ghi vào cột lựa chọn của lịch khóa (cột đã thêm cho mục E), không thêm cột. `Plan.of` dùng mốc này làm chỗ chia ngày chung; `fit` và `compare` chỉ xét chuông của khóa sau từ mốc trở đi. Không sửa mẫu, không xóa chuông nào.
+- Khóa trước bị dừng, dời hay xóa thì ngày đó không còn chung, các chuông đã bỏ tự kêu lại. Dời khóa sang ngày chung khác thì hỏi lại.
+- "Bắt đầu khóa thiền ngay hôm nay" rơi vào ngày cuối khóa trước cũng hỏi như vậy, và chỉ kể các chuông chưa tới giờ. Bell Remote dùng chung hai màn này. Hôm nay hiện hai nhóm như 1.6a, nhóm sau ghi "từ 8:50".
+- Ngày cuối về chuông ngày thường (mục G) nhường cho khóa mới: từ 8:00 đến 8:50 không có chuông.
+- Test: Khóa 1 ngày vào Ngày 11 kêu đúng 4:00, 4:20, 6:30 rồi 8:50, không có 5:00, 5:20, 7:00, có và không có Doha; ngày thường thì đủ 13 chuông và không hỏi; chọn ngày khác thì không lưu gì; xếp khóa trước sau khóa sau; xóa khóa trước thì đủ chuông lại; trẻ em 1 ngày; mẫu tự tạo; bản sao lưu giữ mốc.
 
 **C, D. Tên hai thứ tiếng.** Dịch lúc hiện, dữ liệu vẫn lưu tiếng Việt. `Db.kt` `Program.label` và `shownLabel` mới dịch 2 tên chương trình và 3 nhãn; tên chuông chưa dịch. Bảng dịch lấy ở `banDich`, tách giờ ở cuối tên chuông, bỏ qua đuôi "(2)". Tên người dùng tự đặt giữ nguyên. Phải tra được hai chiều: hiện nay `ProgramOps.duplicate` và ô đổi tên lấy tên đã dịch, máy để tiếng Anh sẽ ghi tên tiếng Anh vào dữ liệu. "Departure day" ở `Db.kt` dòng 98.
 
@@ -200,7 +235,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 - `dayGroups` hiện chỉ ghi ngày tách riêng, ví dụ `1,3`. Nhóm nhiều ngày ghi thêm dạng `5+6+7`, vẫn trong cột cũ. Chèn, xóa ngày (`inserted`, `deleted`) phải đổi số cả trong nhóm.
 - Test: gõ `1,2,3`, `6-12`, `2, 3, 5-9`, `-1-0`, chữ, số quá khóa; nhóm ngày khác chuông rồi hoàn tác về đúng như cũ; chèn, xóa ngày giữa nhóm; dữ liệu `dayGroups` của bản 1.6a đọc đúng.
 
-**K. Tải nhạc.** `Library.missingUsed` đang tính mọi chuông của mọi chương trình, nên chỉ cần tạo mẫu là máy tải (Doha khoảng 470 MB, nhạc thiền chung hơn 600 MB). Đổi thành: Chế độ mặc định, khóa đang chạy và khóa đã xếp lịch.
+**K. Tải nhạc.** Chủ dự án chốt ngày 25/12/2026 ("Theo đề xuất, đẩy luôn"). `Library.missingUsed` đang tính mọi chuông của mọi chương trình, nên chỉ cần tạo mẫu là máy tải (Doha khoảng 470 MB, nhạc thiền chung hơn 600 MB). Đổi thành: Chế độ mặc định, khóa đang chạy và khóa đã xếp lịch.
 
 **L. Hai máy: KHÔNG LÀM.** Chủ dự án không tách máy chuông và máy thiền đường nên không còn lịch thứ hai để xếp.
 
@@ -219,7 +254,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 
 ## 4. Ảnh hưởng tới dữ liệu và các máy
 
-- **Cơ sở dữ liệu:** phiên bản 9 lên 10, chỉ thêm 2 cột chữ có giá trị mặc định rỗng: ở chương trình (ngày cuối, lựa chọn) và ở lịch khóa (lựa chọn của khóa đó). "Bài theo số ngày" và "tắt phần phát thêm" nằm trong JSON của chuông. Không xóa, không đổi dữ liệu cũ.
+- **Cơ sở dữ liệu:** phiên bản 9 lên 10, chỉ thêm 2 cột chữ có giá trị mặc định rỗng: ở chương trình (ngày cuối, giờ khai khóa, lựa chọn) và ở lịch khóa (lựa chọn của khóa đó, mốc bỏ chuông trùng). "Bài theo số ngày" và "tắt phần phát thêm" nằm trong JSON của chuông. Không xóa, không đổi dữ liệu cũ.
 - **Bản sao lưu:** gói số 9 lên 10. App mới đọc được gói 8 và 9. App cũ không đọc gói 10, báo cần cập nhật.
 - **Bell Remote:** phải ra cùng lúc. Một bên 1.6b, một bên 1.6a thì sửa lịch từ xa báo cần cập nhật; đánh và dừng chuông vẫn chạy.
 - **Máy đang dùng:** cài đè, giữ nguyên chương trình, lịch, nhạc. Muốn giờ mới thì tự tạo từ mẫu.
@@ -227,13 +262,17 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 
 ## 5. Thứ tự làm khi được duyệt
 
-1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M, N, P, Q, R, S, T, U, V, X, Y, Z, AA, AB, AC, AD, AE, AF và màn mẫu khóa.
-3. E.
-4. F. Cần secret `OPEN_GS_KEY` có trước.
-5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
+Đề xuất làm từng bước, xong và Kiểm thử xanh mới sang bước sau. Chủ dự án bảo làm bước nào thì làm bước đó.
 
-Test phải có: 9 mẫu, 428 chuông không trùng phút, không đè giờ; số ngày và Ngày 0 đúng; tụng sáng xong 6:35 kể cả thiếu bài mở đầu; khóa 1 ngày xếp được vào Ngày 11 khi có Doha; đổi 14:00 rồi đổi lại về đúng như cũ; tắt rồi bật Doha về đúng như cũ; giờ thiền ngắn trong mẫu đúng bảng của tài liệu; mọi tên trong mẫu có tiếng Anh; đổi ngôn ngữ không ghi tên dịch vào dữ liệu; tạo mẫu không tự tải nhạc.
+1. **Nền dữ liệu và mẫu có sẵn:** A, B, C, D, I, K. File mẫu, migration 9→10, gói sao lưu 10; có test nâng CSDL từ 1 lên 10.
+2. **Lịch và mẫu khóa:** G, P, Q, T, U, AK.
+3. **Hôm nay và Sửa chuông:** E, M, N, R, S, AH. Trước khi làm AH phải vẽ mẫu Cài đặt; N cần chủ dự án đồng ý.
+4. **Quản trị và Bell Remote:** V, X, Y. X cần chủ dự án đồng ý; Worker triển khai trước app.
+5. **Khóa ngắn ngày:** Z, AA đến AG.
+6. **Mở đầu thiền chung:** F. Chủ dự án phải thêm secret `OPEN_GS_KEY` trước.
+7. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
+
+Test phải có: 8 mẫu, 418 chuông không trùng phút, không đè giờ; số ngày và Ngày 0 đúng; tụng sáng xong 6:35 kể cả thiếu bài mở đầu; khóa 1 ngày xếp được vào Ngày 11 khi có Doha (mục AK); đổi 14:00 rồi đổi lại về đúng như cũ; tắt rồi bật Doha về đúng như cũ; giờ thiền ngắn trong mẫu đúng bảng của tài liệu; mọi tên trong mẫu có tiếng Anh; đổi ngôn ngữ không ghi tên dịch vào dữ liệu; tạo mẫu không tự tải nhạc.
 
 Dữ liệu phần 6 của tài liệu đã được kiểm bằng máy ngày 25/12/2026: 445 chuông, không trùng, không đè, giờ thiền ngắn khớp công thức, đủ bản dịch.
 
@@ -241,7 +280,13 @@ Dữ liệu phần 6 của tài liệu đã được kiểm bằng máy ngày 25
 
 Chưa trả lời thì làm theo cột phải. Các câu này chỉ là số liệu trong mẫu, sửa sau được.
 
-Riêng câu này cần chủ dự án trả lời: khi đang có khóa thiền, máy phát Nhạc thiền chung có phải im không? 5 mẫu nhạc theo khóa vừa bỏ là để máy tự im từ Ngày 1. Chỉ còn một mẫu chạy mỗi ngày thì 5:30, 13:30, 19:00 máy vẫn phát cả trong khóa. Tạm tắt chuông của app dài nhất chỉ hết ngày.
+**Nhạc thiền chung là chương trình thường.** Chủ dự án nói rõ ngày 25/12/2026, 11:43 (nguyên văn): "nahcj thiền chung này cũng alf 1 chương tình pahir chon mẵ định mưới tự động pahts và nó ẽ khoogn xếp vào lịch kháo thiền nehs". Hiểu là: phải đặt làm Chế độ mặc định thì mới tự phát, và không xếp được vào lịch khóa thiền. Đã đối chiếu mã 1.6a, chạy đúng như vậy, không làm tính năng im riêng:
+- Mẫu tạo ra với "Dùng cho khóa thiền" tắt (`isCourse = false`). Màn Xếp khóa và Bắt đầu khóa chỉ liệt kê chương trình khóa thiền (`ScheduleScreens.kt`), nên không thấy nó.
+- Tải mẫu về chưa phát gì; phải bấm Đặt làm Chế độ mặc định (`Plan.setDefault`).
+- Máy có khóa đang chạy thì khóa phủ trọn ngày (`Plan.of`), nhạc tự im; hết khóa thì phát lại. Ngày cuối theo mục G.
+- Máy không xếp khóa mà đặt nó làm mặc định thì ngày nào cũng phát 5:30, 13:30, 19:00, kể cả khi trung tâm đang có khóa.
+- Mỗi máy chỉ có một chương trình mặc định, nên máy chọn Nhạc thiền chung thì không kêu chuông của Ngày không có khóa thiền.
+- Test: tải về chưa đặt mặc định thì không phát; không có trong danh sách xếp khóa; có khóa đang chạy thì im, hết khóa thì phát lại.
 
 | Câu | Đang chọn |
 |---|---|
@@ -268,3 +313,105 @@ Tài liệu viết theo `e1f81d3`. So với `12bd98e`:
 Máy AI không xem được danh sách secret (proxy chặn, HTTP 403), nên chưa biết `OPEN_GS_KEY` đã có chưa và không thêm hộ được. Chủ dự án tự thêm: Settings › Secrets and variables › Actions › New repository secret. Đã có thì để nguyên.
 
 Tuyệt đối không commit bản tài liệu có khóa, không ghi khóa vào mã, tài liệu, log hay sổ bàn giao.
+
+## 9. Đã đồng ý, chưa trả lời, chưa quyết (rà ngày 25/12/2026, Lần 49)
+
+Đọc lại đủ 35 tin của chủ dự án trong phiên cũ, từ 09:07 (lập kế hoạch, ngay sau khi ra 1.6a) đến 10:57. Đồng ý với mẫu chưa phải lệnh viết mã.
+
+**Duyệt giao diện, 25/12/2026, 11:36.** Nguyên văn: "các giao diện abnj vẽ mà tôi chwua dyệt thì chnj giao diện vẽ cuosois ấy nehs vì bản đó on rồi nên tôi wmois khoogn hỏi để swuar thêm." Hiểu là: màn nào chưa nói đồng ý thì lấy bản vẽ cuối của màn đó. Đây là duyệt giao diện, **chưa phải lệnh viết mã**.
+
+Đã nói đồng ý riêng từ trước: tên "Khóa ngắn ngày" (10:33), Mẫu 28 bản 13 màn (11:26, "OK rồi đó"), một mẫu Khóa 1 ngày (11:33).
+
+**Bản cuối của từng màn:**
+
+| Màn | Bản cuối, đã duyệt | Bản cũ, bỏ |
+|---|---|---|
+| Các màn của Mẫu 15 | Mẫu 16 | Mẫu 15 |
+| Lịch, gõ ngày nhập khóa | 21.1 đến 21.3 | Mẫu 20; phần chọn ngày trong 16.1, 16.2 |
+| Khung "Riêng khóa này", chọn 14:00 và Doha | 16.1 đến 16.5 | |
+| Danh sách mẫu, mẫu có sẵn, Tạo mẫu khóa | 19.1 đến 19.3, riêng số mẫu là 8 | 16.11 |
+| Các ngày trong mẫu khóa | 24.1 | 16.6, 18.1, 19.4, 22.1 |
+| ⋮ của mẫu khóa, Nhóm ngày | 22.2, 22.3, 18.4 | 18.3, 19.5; nút Nhóm ngày ở 18.2 |
+| Sửa chung một kiểu ngày, chuông cuối ngày | 16.8, các ngày gom theo 24.1 | 16.7 |
+| Ngày cuối | 16.9, 16.10 | |
+| Nhạc chuông, tiếng Anh | 16.12 đến 16.14 | |
+| Sửa chuông | 17.1 đến 17.3, 22.4 | |
+| Hỏi đổi cho ngày nào | 22.5, 22.6 | |
+| Icon nhạc | 23.2, 23.5 | hình sóng âm còn vẽ ở Mẫu 17, 22, 24; 23.1, 23.3, 23.4 |
+| Khung áp dụng, bắt đầu khóa | 24.2 đến 24.5 | |
+| Mã PIN | 25.1 đến 25.3 | |
+| Khóa ngắn ngày trong Bell Remote | 26.1 đến 26.4 | |
+| Lịch của Khóa ngắn ngày | 27.1 đến 27.5, 27.7, 27.8 | |
+| Màn chạy Khóa ngắn ngày | 28.1 đến 28.13 | 27.6, 27.9 |
+
+Mẫu 29 vẽ sau tin duyệt này. Đã gửi xem lúc 11:41, chủ dự án không góp ý; cách làm của mục AK do chủ dự án nêu.
+
+**Câu đã chốt theo bản vẽ cuối:**
+
+| Câu cũ | Chốt | Theo |
+|---|---|---|
+| 2. Icon nhạc | Hai nốt nối nhau, dùng cho mọi chỗ. Mẫu 23 vẽ ba kiểu cạnh nhau; AI lấy kiểu của màn vẽ cuối, cũng là kiểu đã đề xuất | 23.5 |
+| 4. App chuông có mục Khóa ngắn ngày không | Không, chỉ Bell Remote có. App chuông vẫn giữ 7 giây rồi nhập mật khẩu | Mẫu 26 |
+| 5. Bell Remote lúc khóa ngắn ngày đang chạy | Khóa ở màn phát; ⋮ không có lối đánh chuông máy khác | 28.9 |
+| 6. Lịch Khóa ngắn ngày | Bỏ nút dời giờ hàng loạt; Tự bấm hay Tự động chọn một lần lúc bắt đầu | 27.2, 27.5 |
+| 7. Ngày 4 của khóa 10 ngày | Để riêng | 24.1 |
+
+Câu 9 (số liệu trong mẫu) không cần trả lời để làm: theo cột "Đang chọn" ở mục 6, sửa sau được.
+
+**Câu chủ dự án trả lời, 25/12/2026, 11:42.** Nguyên văn: "Theo đề xuất, đẩy luôn".
+
+| Câu | Chốt |
+|---|---|
+| 1. Màn trực (AH) | Bỏ, giữ Ghim màn hình và Dùng app làm màn hình chính |
+| 2. Đang có khóa thiền, máy phát Nhạc thiền chung | Im, vì khóa thay chương trình mặc định; mã đã vậy, không làm thêm (mục 6) |
+| 3. Tải nhạc (K) | Chỉ tải nhạc của chương trình đang dùng hoặc đã xếp lịch |
+| 4. Đẩy mẫu và kế hoạch lên GitHub | Đẩy, chỉ tài liệu |
+
+Không còn câu mở. Lần trả lời này không gồm lệnh viết mã. Mục X và N không có mẫu riêng nên chưa được duyệt; 16.5 còn vẽ dòng "Dời giờ các chuông còn lại" mà mục N đề nghị bỏ, hỏi lại lúc xin lệnh viết mã.
+
+**Đối chiếu từng yêu cầu** (42 yêu cầu). Tin 10:10 chỉ hỏi cách vào phần khóa trên bản 1.6a, không phải yêu cầu sửa.
+
+| Giờ | Yêu cầu | Mục | Trong kế hoạch |
+|---|---|---|---|
+| 09:07 | Khóa 10 ngày phát Doha 6:34, có nút tắt | E | đủ |
+| 09:07 | Khóa 1 ngày bắt đầu 9:00, có thời thiền 13:30 | A, AK | đủ |
+| 09:07 | Giờ thiền ngắn khác nhau từng ngày | I | đủ, cách làm theo tin 09:24 |
+| 09:07 | Mẫu sửa được hết, tên chuông có tiếng Việt và tiếng Anh | A, C | đủ |
+| 09:07 | "Departure day" thành "Last day" | D | đủ |
+| 09:07 | Mở đầu thiền chung trong Group Sittings, dùng khóa đã có | F | đủ |
+| 09:07 | Không ghi đè chương trình đang có, chưa sửa list.json | mục 2 | đủ |
+| 09:24 | App không tự tính giờ, giờ ghi sẵn vào mẫu | H, I | đủ |
+| 09:27 | Màn trực có cần không | AH | THIẾU, vừa thêm |
+| 09:27, 09:29 | Dời giờ các chuông còn lại có cần không | N | đủ |
+| 09:28 | Đặt giờ kết thúc cho nhạc chuông, một chuông 2 file | M | đủ |
+| 09:31 | Gom các ngày giống nhau, Ngày 1 để riêng | I | đủ; Ngày 4 để riêng theo bản vẽ cuối |
+| 09:31 | App tự nhận ngày giống nhau, gõ được 1,2,3 và 6-12 | I | đủ |
+| 09:36 | Mẫu có sẵn ẩn đi, bấm xổ ra rồi tải về | B | đủ |
+| 09:36 | Nhạc chỉ có thiền chung, không chia hai loại máy | A, B, L | đủ |
+| 09:36 | Tạo mẫu khóa ít mục chọn | B | đủ |
+| 09:36 | Bỏ khung cộng trừ ngày | P | đủ |
+| 09:39 | Ngày -1 không tô đậm trên lịch | Q | đủ |
+| 09:39, 09:40 | Vừa gõ ngày vừa chọn trên lịch | Q | thiếu lời gốc, vừa thêm |
+| 09:43 | Gõ ngày phải có năm | Q | đủ |
+| 09:48 | Không nhóm thì app tự nhóm, chỗ sửa nằm trong ⋮ | I | đủ |
+| 09:48 | Sửa ở Hôm nay thì hỏi đổi ngày nào, chỉ khóa đang chạy | R | đủ |
+| 09:51 | Đổi icon nhạc thành nốt nhạc | S | thiếu lời gốc, vừa thêm |
+| 09:55 | Bấm bắt đầu hôm nay là Ngày 0 | T | thiếu lời gốc, vừa thêm |
+| 09:55 | Khung áp dụng có sửa mới hiện, gọn lại, nút ở dưới | U | thiếu lời gốc, vừa thêm |
+| 09:57 | Quản trị xem được PIN đang dùng | V | thiếu lời gốc, vừa thêm |
+| 10:17 | Máy chủ giữ 7 giây là vào | X | đủ |
+| 10:27, 10:33 | Thành một mục riêng, ẩn, bấm xổ ra mới thấy | Y | đủ |
+| 10:28 đến 10:33 | Đổi tên "Hướng dẫn thiền", chốt "Khóa ngắn ngày" | Y | thiếu lời gốc, vừa thêm |
+| 10:36 | Bắt đầu khóa rồi thì mở lại app vẫn ở màn khóa | Z | đủ |
+| 10:36 | Lịch của khóa giống danh sách chuông, chỉ đặt giờ và chọn bài | AA | đủ |
+| 10:36 | Bài thiếu thì có danh sách xổ ra để tải | AA | đủ |
+| 10:38 | Nút xoay ngang để dễ tua | AB | đủ |
+| 10:50 | Màn chạy khóa báo bài rồi bấm phát | AC | đủ |
+| 10:50 | Bấm lỗi thì bấm lại được, không chuyển bài ngay | AC | đủ |
+| 10:51 | Nền tối, nút và thanh tua nổi rõ | AD | đủ |
+| 10:53 | Ghi rõ tên bài, tên file, giờ bấm phát; đổi được bài | AE | đủ, cách mở theo tin 10:56 |
+| 10:54 | Bắt đầu khóa thì khóa app ở màn phát | Z | đủ |
+| 10:54 | Tự động thì tự kêu như chuông, thủ công thì tự bấm | AC | đủ |
+| 10:54 | Kết thúc khóa chỉ ở nút ba chấm | Z | đủ |
+| 10:55 | Thanh kéo ở trên, luôn có; kéo trước rồi phát đúng đoạn | AF | đủ |
+| 10:56, 10:57 | Danh sách sau nút ☰, có giờ, tên, thời lượng, không tên file | AE | đủ từ Lần 44 |
