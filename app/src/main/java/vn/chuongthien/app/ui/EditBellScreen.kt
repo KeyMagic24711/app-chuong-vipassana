@@ -257,7 +257,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 h = t / 60; m = t % 60
             }
             // Tên tự đặt "Chuông 05:30" (để trống lúc lưu) thì ô Tên để trống, tên đi theo giờ mới (rà soát thu5, C2).
-            hour = h; minute = m; name = if (isAutoBellName(src.name)) "" else src.name; ringtoneId = src.ringtoneId; enabled = src.enabled
+            hour = h; minute = m; name = if (isAutoBellName(src.name)) "" else src.shownName; ringtoneId = src.ringtoneId; enabled = src.enabled
             programId = src.programId; day = src.day
             ext = Ext.parse(src.parts)
             if (target.bellId > 0) original = src
@@ -284,6 +284,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     }
     var planText by remember { mutableStateOf("") }
     var groupSit by remember { mutableStateOf(false) }
+    var courseDay by remember(programId, day) { mutableStateOf<Int?>(null) }
     var quickNote by remember { mutableStateOf<String?>(null) }
     // Bản 1.6: "Đổi cho" chỉ ngày này, đến hết khóa, hay cả khóa sau; ngày thường: chỉ hôm nay hay mọi ngày.
     var scopes by remember { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
@@ -292,6 +293,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     MainEffect(programId, day) {
         val p = db.programs().get(programId)
         groupSit = p?.showSeek == true
+        courseDay = if (target.days.size > 1) null else p?.num(day)
         groupNote = p?.takeIf { target.days.size > 1 }?.let { tr("Đổi cho %s của các khóa sau.", "Changes %s of later courses.").format(vn.chuongthien.app.data.DayGroups.title(it, target.days)) }
         planText = p?.let { if (it.dayCount > 1) it.dayName(day) + " · " + it.label else it.label }.orEmpty()
         // Mở từ Hôm nay: chỉ đổi hôm nay (khóa đang chạy: chỉ khóa này), lịch gốc không đổi (xem TodayEdit).
@@ -321,11 +323,12 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     }
     val durOf: (Long) -> Long = { id -> ringtones.firstOrNull { it.id == id }?.durationMs ?: 0L }
     val today = (date ?: LocalDate.now()).toEpochDay()
+    val storedName = vn.chuongthien.app.data.Names.bellToVi(name.trim().ifEmpty { tr("Chuông", "Bell") })
     val draft = Bell(
-        id = original?.id ?: 0, hour = hour, minute = minute, name = name.trim().ifEmpty { tr("Chuông", "Bell") }, ringtoneId = ringtoneId,
+        id = original?.id ?: 0, hour = hour, minute = minute, name = storedName, ringtoneId = ringtoneId,
         enabled = enabled, programId = programId, day = day, parts = ext?.toJson(), originId = original?.originId,
     )
-    val timeline = remember(draft, ringtones) { Timeline.of(draft, ext, durOf, today) }
+    val timeline = remember(draft, ringtones, courseDay) { Timeline.of(draft, ext, durOf, today, courseDay = courseDay) }
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
     val emptyPart = ext?.parts?.any { p -> p.items.isEmpty() || p.items.any { it.isEmpty() } } == true
     // Hai chuông cùng phút trong một ngày thì máy chỉ hẹn được một, nên không cho lưu trùng.
@@ -401,7 +404,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 overlapOk = false
                 val then = afterSave ?: onDone
                 afterSave = null
-                saver.launch(original, toSave, date, then, wide = wide { n -> tr("Đã lưu %s %s, %d ngày", "Saved %s %s, %d days").format(toSave.hhmm(), toSave.name, n) })
+                saver.launch(original, toSave, date, then, wide = wide { n -> tr("Đã lưu %s %s, %d ngày", "Saved %s %s, %d days").format(toSave.hhmm(), toSave.shownName, n) })
             }
         }
     }
@@ -517,7 +520,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 }
             }
 
-            if (!legacy) { if (extOpen) ExtraSong(ext, draft, ringtones, today, durOf, timeline) { ext = it } }
+            if (!legacy) { if (extOpen) ExtraSong(ext, draft, ringtones, today, durOf, timeline, courseDay) { ext = it } }
             else ExtEditor(
                 open = extOpen, onToggleOpen = { extOpen = !extOpen },
                 ext = ext, ringtoneId = ringtoneId, ringtones = ringtones, today = today,
@@ -564,7 +567,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
 
     newDayAsk?.let { nowDay ->
         val opened = date ?: nowDay
-        val bellName = "%02d:%02d".format(original?.hour ?: hour, original?.minute ?: minute) + " " + (original?.name ?: draft.name)
+        val bellName = "%02d:%02d".format(original?.hour ?: hour, original?.minute ?: minute) + " " + (original?.shownName ?: draft.shownName)
         AlertDialog(
             onDismissRequest = { newDayAsk = null; afterSave = null }, containerColor = pal.surface, shape = RoundedCornerShape(24.dp),
             title = { Text(tr("Đã sang ngày mới", "A new day has started"), color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
@@ -601,7 +604,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 TextButton(onClick = {
                     askDelete = false
                     if (b != null) saver.launch(b, null, date, onDone, deleted = { undo.bellDeleted(ctx, it) },
-                        wide = wide { n -> tr("Đã xóa chuông %s %s, %d ngày", "Deleted %s %s, %d days").format(b.hhmm(), b.name, n) })
+                        wide = wide { n -> tr("Đã xóa chuông %s %s, %d ngày", "Deleted %s %s, %d days").format(b.hhmm(), b.shownName, n) })
                 }) { Text(tr("Xóa", "Delete"), color = pal.danger) }
             },
             dismissButton = { TextButton(onClick = { askDelete = false }) { Text(tr("Không xóa", "Keep")) } },

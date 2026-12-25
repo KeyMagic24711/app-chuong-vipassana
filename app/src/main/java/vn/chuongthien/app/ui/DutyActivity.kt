@@ -95,8 +95,8 @@ fun DutyScreen(onExit: () -> Unit) {
         if (l.isEmpty()) Text(tr("Không còn chuông nào.", "No more bells."), color = soft, fontSize = 17.sp)
         else {
             Text(if (next.tomorrow) tr("Chuông kế tiếp (ngày mai)", "Next bell (tomorrow)") else tr("Chuông kế tiếp", "Next bell"), color = soft, fontSize = 15.sp)
-            Text(l[0].hhmm() + "  " + l[0].name, color = main, fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            l.drop(1).forEach { Text(it.hhmm() + "  " + it.name, color = soft, fontSize = 17.sp, textAlign = TextAlign.Center) }
+            Text(l[0].hhmm() + "  " + l[0].shownName, color = main, fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            l.drop(1).forEach { Text(it.hhmm() + "  " + it.shownName, color = soft, fontSize = 17.sp, textAlign = TextAlign.Center) }
         }
     }
     val hold: @Composable () -> Unit = {

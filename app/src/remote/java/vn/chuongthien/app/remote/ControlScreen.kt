@@ -226,12 +226,12 @@ private fun AlertCard(c: Ctl, a: Alert, hasNear: Boolean, strikes: Int, onCall: 
             tr("Máy không trả lời sau 15 giây nên lệnh đã hủy. Chuông sẽ không kêu trễ.", "The device did not answer within 15 seconds, so the command was cancelled. It will not ring late.")) {
             OutlineButton(tr("Thử lại", "Try again"), { c.ringNow(strikes) }, Modifier.weight(1f)); PrimaryButton(callText, onCall, Modifier.weight(1f))
         }
-        is Alert.Missed -> card(Ico.Warn, tr("Chuông %s không kêu", "The %s bell did not ring").format(Scheduler.hhmm(a.at)), listOf(a.name, a.why).filter { it.isNotBlank() }.joinToString(". ")) {
+        is Alert.Missed -> card(Ico.Warn, tr("Chuông %s không kêu", "The %s bell did not ring").format(Scheduler.hhmm(a.at)), listOf(vn.chuongthien.app.data.Names.historyBell(a.name), a.why).filter { it.isNotBlank() }.joinToString(". ")) {
             OutlineButton(tr("Bỏ qua", "Skip"), { c.seenMissed(listOf(a.id)) }, Modifier.weight(1f), enabled = !c.busy)
             PrimaryButton(tr("Đánh bù ngay", "Ring it now"), { c.makeUp(a) }, Modifier.weight(1f), enabled = !c.busy)
         }
         is Alert.MissedBefore -> card(Ico.Warn, tr("%d chuông không kêu", "%d bells did not ring").format(a.ids.size),
-            tr("Gần nhất: %s %s.", "Latest: %s %s.").format(dayHm(a.at), a.name) + (if (a.why.isNotBlank()) " " + a.why else "")) {
+            tr("Gần nhất: %s %s.", "Latest: %s %s.").format(dayHm(a.at), vn.chuongthien.app.data.Names.historyBell(a.name)) + (if (a.why.isNotBlank()) " " + a.why else "")) {
             OutlineButton(tr("Đã biết", "Got it"), { c.seenMissed(a.ids) }, Modifier.weight(1f), enabled = !c.busy)
         }
         is Alert.Low -> card(Ico.Warn, tr("Pin %d%%, chưa cắm sạc", "Battery %d%%, not charging").format(a.pct), tr("Hết pin thì chuông không kêu.", "If it runs out, the bells will not ring.")) {
@@ -293,7 +293,7 @@ private fun NextCard(c: Ctl, net: Net, hasAlert: Boolean, beat: Int) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(Scheduler.hhmm(at), color = ink, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.ExtraBold, style = TextStyle(fontFeatureSettings = "tnum"))
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                val name = if (r != null) (if (r.mine && r.name.isEmpty()) tr("Bạn vừa đánh", "Rung by you") else r.name) else upcoming!!.optString("name")
+                val name = if (r != null) (if (r.mine && r.name.isEmpty()) tr("Bạn vừa đánh", "Rung by you") else vn.chuongthien.app.data.Names.historyBell(r.name)) else vn.chuongthien.app.data.Names.bell(upcoming!!.optString("name"))
                 val day = if (r == null && !sameDay(at, now)) tr("Ngày mai", "Tomorrow").takeIf { at - now < 36 * 3600_000L } else null
                 Text(listOfNotNull(day, name.takeIf { it.isNotBlank() }).joinToString(" · "), color = ink, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
                 val sound = if (r != null) r.track else upcoming!!.optString("sound")
@@ -448,7 +448,7 @@ private fun devLine(d: RemoteCore.Dev, on: Boolean): String {
     if (d.seen <= 0) return tr("Chưa liên lạc lần nào", "Never contacted")
     if (!on) return tr("Đang tự chạy, liên lạc lần cuối %s", "Running on its own, last contact %s").format(dayHm(d.seen))
     val n = d.status.optJSONObject("next") ?: return tr("Chạy tốt", "Running well")
-    return tr("Chạy tốt", "Running well") + " · " + Scheduler.hhmm(n.optLong("at")) + " " + n.optString("name")
+    return tr("Chạy tốt", "Running well") + " · " + Scheduler.hhmm(n.optLong("at")) + " " + vn.chuongthien.app.data.Names.bell(n.optString("name"))
 }
 
 @Composable
@@ -487,7 +487,7 @@ private fun RemoteShiftSheet(c: Ctl, onDismiss: () -> Unit) {
                     Text(Scheduler.hhmm(at), color = pal.ink2, fontSize = 14.sp, style = TextStyle(fontFeatureSettings = "tnum"))
                     Text("  →  ", color = pal.ink3, fontSize = 14.sp)
                     Text(Scheduler.hhmm(at + delta * 60_000L), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, style = TextStyle(fontFeatureSettings = "tnum"))
-                    Text(b.optString("name"), Modifier.weight(1f).padding(start = 12.dp), color = pal.ink, fontSize = 14.sp)
+                    Text(vn.chuongthien.app.data.Names.bell(b.optString("name")), Modifier.weight(1f).padding(start = 12.dp), color = pal.ink, fontSize = 14.sp)
                 }
             }
             if (n > shown.size) Muted(tr("và %d chuông nữa", "and %d more").format(n - shown.size), size = 13)

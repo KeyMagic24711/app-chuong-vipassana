@@ -35,8 +35,9 @@ object Backup {
      * 8 (bản 1.3.1, mục 7): bảng play_pos (vị trí phát "Đổi theo ngày"), cột bell.originId; JSON bell.parts không còn vị
      *   trí. Nhập file cũ hơn thì chuyển vị trí trong JSON sang bảng như khi cài đè ([PlayPos.convert]).
      * 9 (bản 1.6): program.dayGroups (kiểu ngày). Lịch sử vẫn không nằm trong file.
+     * 10 (bản 1.6b): thêm program.meta và course_run.meta (JSON thông tin mở rộng của mẫu và lịch khóa).
      */
-    private const val SCHEMA = 9
+    private const val SCHEMA = 10
     private val TABLES = listOf("ringtone", "program", "bell", "course_run", "play_pos")
 
     /** Tự sao lưu giữ chừng này bản mới nhất trong thư mục đã chọn (mục 13). */

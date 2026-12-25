@@ -59,7 +59,7 @@ object DayShift {
             items.isEmpty() -> null
             items.any { it.new == null } -> tr("Có chuông bị sang ngày khác. Dời ít hơn.", "A bell would move to another day. Shift by less.")
             first != null && first <= now -> tr("Chuông kế tiếp rơi vào giờ đã qua. Dời ít hơn.", "The next bell would fall in the past. Shift by less.")
-            hit != null -> tr("Trùng phút với chuông %s %s.", "Same minute as the %s %s bell.").format(Courses.hhmm(hit.minuteOfDay), hit.name)
+            hit != null -> tr("Trùng phút với chuông %s %s.", "Same minute as the %s %s bell.").format(Courses.hhmm(hit.minuteOfDay), hit.shownName)
             else -> null
         }
         return Preview(date, delta, items, error)
@@ -146,20 +146,38 @@ object BellScope {
         return Result(c.done, c.skip)
     }
 
-    /** Sửa ở một "kiểu ngày": ghi cho mọi ngày trong [days] của chương trình (chuông các ngày này đang giống nhau). */
+    /**
+     * Sửa ở một "kiểu ngày": ghi cho mọi ngày trong [days] của chương trình (chuông các ngày này đang giống nhau).
+     * Bản 1.6b: nếu sửa/bật tắt/xóa chuông cuối có giờ khác nhau giữa các ngày trong nhóm, vẫn tìm đúng chuông cuối của từng ngày.
+     */
     suspend fun applyDays(ctx: Context, old: Bell?, new: Bell?, days: List<Int>): Result {
         val db = AppDb.get(ctx)
         val pid = (new ?: old ?: return Result(0, 0)).programId
         val c = Count()
         db.withTransaction {
             days.forEach { d ->
-                val l = db.bells().day(pid, d)
-                val mine = old?.let { o -> l.firstOrNull { it.id == o.id } ?: l.firstOrNull { DayGroups.key(it) == DayGroups.key(o) } ?: twin(l, o) }
+                val l = db.bells().day(pid, d).sortedWith(compareBy({ it.minuteOfDay }, { it.id }))
+                val mine = old?.let { o ->
+                    l.firstOrNull { it.id == o.id }
+                        ?: l.firstOrNull { DayGroups.key(it) == DayGroups.key(o) }
+                        ?: twin(l, o)
+                        ?: l.lastOrNull()?.takeIf { DayGroups.lastKey(it) == DayGroups.lastKey(o) }
+                }
                 when {
                     old != null && mine == null -> return@forEach
                     new == null -> BellOps.direct(ctx, mine, null)
-                    mine == null -> BellOps.direct(ctx, null, new.copy(id = 0, programId = pid, day = d, originId = null))
-                    else -> BellOps.direct(ctx, mine, new.copy(id = mine.id, programId = pid, day = d, originId = mine.originId))
+                    mine == null -> {
+                        if (l.any { it.minuteOfDay == new.minuteOfDay }) { c.skip++; return@forEach }
+                        BellOps.direct(ctx, null, new.copy(id = 0, programId = pid, day = d, originId = null, parts = PlayPos.strip(new.parts)))
+                    }
+                    else -> {
+                        // Đổi mỗi bật/tắt trên chuông cuối khác giờ thì giữ nguyên giờ và tên của từng ngày.
+                        val keepTime = mine.minuteOfDay != old.minuteOfDay && new.hour == old.hour && new.minute == old.minute && new.name == old.name
+                        val updated = if (keepTime) mine.copy(ringtoneId = new.ringtoneId, enabled = new.enabled, parts = PlayPos.strip(new.parts))
+                        else new.copy(id = mine.id, programId = pid, day = d, originId = mine.originId, parts = PlayPos.strip(new.parts))
+                        if (l.any { it.id != mine.id && it.minuteOfDay == updated.minuteOfDay }) { c.skip++; return@forEach }
+                        BellOps.direct(ctx, mine, updated)
+                    }
                 }
                 c.done++
             }
@@ -169,36 +187,102 @@ object BellScope {
 }
 
 /**
- * Kiểu ngày của mẫu khóa (bản 1.6): các ngày có chuông giống nhau gom thành một dòng, sửa một lần đổi mọi ngày cùng kiểu.
- * Ngày người dùng tách riêng ghi ở [Program.dayGroups] (số thứ tự ngày từ 0, cách nhau dấu phẩy): nếu chỉ so chuông thì ngày
- * vừa tách, chưa kịp sửa, sẽ tự nhập lại nhóm cũ.
+ * Kiểu ngày của mẫu khóa (bản 1.6 & 1.6b mục I, AN):
+ * - Các ngày có chuông giống nhau tự gom thành một dòng (kể cả khi chuông cuối khác giờ giữa các ngày, hoặc bài Doha khác theo ngày).
+ * - [Program.dayGroups] lưu các ngày tách riêng (vd `"2"`) và các nhóm gộp tay (vd `"5+6+7"`), cách nhau bằng dấu phẩy.
+ *   Đọc được cả định dạng cũ `"1,3"` của bản 1.6a.
  */
 object DayGroups {
     data class Group(val days: List<Int>, val bells: List<Bell>) {
         val first get() = days.first()
     }
 
+    /** Chuông cuối có giờ khác nhau giữa các ngày trong cùng một nhóm (Mẫu 16.8). */
+    data class VariableLast(val baseName: String, val minMin: Int, val maxMin: Int, val perDay: List<Pair<Int, Bell>>)
+
+    /** Kết quả đọc chuỗi ngày người dùng gõ (vd `"1, 2, 3"`, `"6-12"`, `"-1-0"`). [indices] là chỉ số ngày từ 0. */
+    data class SpecResult(val indices: List<Int>, val error: String? = null)
+
     /** Những gì làm nên một chuông (không tính id, ngày, vị trí phát). */
     fun key(b: Bell): String = listOf(b.hour, b.minute, b.name, b.ringtoneId, b.enabled, PlayPos.strip(b.parts)).toString()
 
-    fun alone(p: Program): Set<Int> = p.dayGroups.split(',').mapNotNull { it.trim().toIntOrNull() }.toSet()
+    /** Khóa so sánh chuông cuối không tính giờ (tên gốc bỏ đuôi giờ, nhạc, bật/tắt, phần mở rộng). */
+    fun lastKey(b: Bell): String = listOf(Names.stripTime(b.name), b.ringtoneId, b.enabled, PlayPos.strip(b.parts)).toString()
 
-    fun with(p: Program, days: Set<Int>): Program = p.copy(dayGroups = days.filter { it in 0 until p.dayCount }.sorted().joinToString(","))
+    /** Chữ ký chuông của một ngày: mọi chuông trước giống hệt; chuông cuối (khi ngày có từ 2 chuông) so không tính giờ. */
+    fun daySignature(sortedBells: List<Bell>): String {
+        if (sortedBells.isEmpty()) return ""
+        if (sortedBells.size == 1) return key(sortedBells[0])
+        val head = sortedBells.dropLast(1).joinToString("|") { key(it) }
+        return "$head||LAST:${lastKey(sortedBells.last())}"
+    }
+
+    /** Đọc các nhóm/ngày ghi tay trong [Program.dayGroups] (hỗ trợ cả `"1,3"` và `"1,5+6+7"`). */
+    fun parseRaw(raw: String, dayCount: Int = Int.MAX_VALUE): List<List<Int>> {
+        if (raw.isBlank()) return emptyList()
+        val seen = HashSet<Int>()
+        val out = ArrayList<List<Int>>()
+        raw.split(',').forEach { token ->
+            val grp = token.split('+').mapNotNull { it.trim().toIntOrNull() }
+                .filter { it in 0 until dayCount && seen.add(it) }
+                .sorted()
+            if (grp.isNotEmpty()) out += grp
+        }
+        return out
+    }
+
+    /** Ghi danh sách nhóm/ngày ghi tay thành chuỗi `dayGroups`. */
+    fun formatRaw(groups: List<List<Int>>, dayCount: Int = Int.MAX_VALUE): String =
+        groups.map { g -> g.filter { it in 0 until dayCount }.distinct().sorted() }
+            .filter { it.isNotEmpty() }
+            .sortedBy { it.first() }
+            .joinToString(",") { it.joinToString("+") }
+
+    /** Các ngày tách riêng lẻ (nhóm 1 ngày trong [Program.dayGroups]). */
+    fun alone(p: Program): Set<Int> = parseRaw(p.dayGroups, p.dayCount).filter { it.size == 1 }.map { it[0] }.toSet()
+
+    fun with(p: Program, days: Set<Int>): Program {
+        val multi = parseRaw(p.dayGroups, p.dayCount).filter { it.size > 1 }.map { g -> g.filter { it !in days } }.filter { it.isNotEmpty() }
+        return p.copy(dayGroups = formatRaw(multi + days.map { listOf(it) }, p.dayCount))
+    }
 
     /** Gom [bells] (mọi chuông của [p]) thành các kiểu ngày, theo thứ tự ngày đầu của mỗi kiểu. */
     fun of(p: Program, bells: List<Bell>): List<Group> {
         val byDay = bells.groupBy { it.day }
-        val solo = alone(p)
+        val explicit = parseRaw(p.dayGroups, p.dayCount)
+        val tag = HashMap<Int, String>()
+        explicit.forEachIndexed { idx, grp ->
+            val t = if (grp.size == 1) "s${grp[0]}" else "g$idx"
+            grp.forEach { tag[it] = t }
+        }
         val out = LinkedHashMap<String, Pair<MutableList<Int>, List<Bell>>>()
         for (d in 0 until p.dayCount) {
             val l = byDay[d].orEmpty().sortedWith(compareBy({ it.minuteOfDay }, { it.id }))
-            val k = l.map { key(it) }.sorted().joinToString("|") + if (d in solo) "#$d" else ""
+            val k = daySignature(l) + (tag[d]?.let { "#$it" } ?: "")
             out.getOrPut(k) { mutableListOf<Int>() to l }.first += d
         }
         return out.values.map { Group(it.first, it.second) }
     }
 
     fun groupOf(p: Program, bells: List<Bell>, day: Int): Group? = of(p, bells).firstOrNull { day in it.days }
+
+    /** Nếu nhóm [days] (>1 ngày) có chuông cuối cùng tên gốc nhưng khác giờ giữa các ngày, trả về danh sách từng ngày; không thì null. */
+    fun variableLast(days: List<Int>, allBells: List<Bell>): VariableLast? {
+        if (days.size <= 1) return null
+        val byDay = allBells.groupBy { it.day }
+        val perDay = days.sorted().map { d ->
+            val l = byDay[d].orEmpty().sortedWith(compareBy({ it.minuteOfDay }, { it.id }))
+            if (l.size < 2) return null
+            d to l.last()
+        }
+        val firstKey = lastKey(perDay.first().second)
+        if (perDay.any { lastKey(it.second) != firstKey }) return null
+        val mins = perDay.map { it.second.minuteOfDay }
+        val min = mins.minOrNull() ?: return null
+        val max = mins.maxOrNull() ?: return null
+        if (min == max) return null
+        return VariableLast(Names.stripTime(perDay.first().second.name), min, max, perDay)
+    }
 
     /** "Ngày 1–3, 5–9". Chương trình tự đặt tên ngày thì ghi tên từng ngày. */
     fun title(p: Program, days: List<Int>): String {
@@ -209,19 +293,197 @@ object DayGroups {
         return if (days.size == 1) p.dayName(days[0]) else tr("Ngày ", "Days ") + text
     }
 
-    suspend fun split(ctx: Context, programId: Long, day: Int) = mark(ctx, programId) { it + day }
-    suspend fun join(ctx: Context, programId: Long, day: Int) = mark(ctx, programId) { it - day }
+    /** Tên hiển thị kèm nhãn khi là một ngày (vd "Ngày 4 · Vipassana"), hoặc "Ngày 2–3, 5–9" khi nhiều ngày. */
+    fun fullTitle(p: Program, days: List<Int>): String =
+        if (days.size == 1) p.fullDayName(days[0]) else title(p, days)
 
-    private suspend fun mark(ctx: Context, programId: Long, op: (Set<Int>) -> Set<Int>) {
-        val db = AppDb.get(ctx)
-        db.programs().get(programId)?.let { db.programs().update(with(it, op(alone(it)))) }
+    private val RANGE_RE = Regex("^(-?\\d+)(?:\\s*-\\s*(-?\\d+))?$")
+
+    /**
+     * Đọc chuỗi ngày người dùng gõ theo số ngày hiển thị của [p] (vd `"1, 2, 3"`, `"6-12"`, `"2, 3, 5-9"`, `"-1-0"`).
+     * Hỗ trợ dấu phẩy, chấm phẩy, gạch nối `-`, `–`, `—`.
+     */
+    fun parseSpec(p: Program, text: String): SpecResult {
+        val cleaned = text.replace('–', '-').replace('—', '-').trim()
+        if (cleaned.isEmpty()) return SpecResult(emptyList())
+        val minNum = p.firstNum
+        val maxNum = p.lastNum
+        val out = LinkedHashSet<Int>()
+        for (raw in cleaned.split(',', ';')) {
+            val tok = raw.trim()
+            if (tok.isEmpty()) continue
+            val m = RANGE_RE.matchEntire(tok)
+                ?: return SpecResult(emptyList(), tr("Chưa hiểu \"%s\". Gõ như 1, 2, 3 hoặc 6-12.", "Could not understand \"%s\". Type like 1, 2, 3 or 6-12.").format(tok))
+            var a = m.groupValues[1].toIntOrNull()
+                ?: return SpecResult(emptyList(), tr("Chưa hiểu \"%s\". Gõ như 1, 2, 3 hoặc 6-12.", "Could not understand \"%s\". Type like 1, 2, 3 or 6-12.").format(tok))
+            var b = if (m.groupValues[2].isEmpty()) a else m.groupValues[2].toIntOrNull()
+                ?: return SpecResult(emptyList(), tr("Chưa hiểu \"%s\". Gõ như 1, 2, 3 hoặc 6-12.", "Could not understand \"%s\". Type like 1, 2, 3 or 6-12.").format(tok))
+            if (a > b) { val tmp = a; a = b; b = tmp }
+            if (a < minNum || b > maxNum) {
+                return SpecResult(emptyList(), tr("Khóa này chỉ có Ngày %d đến Ngày %d.", "This course only has Day %d to Day %d.").format(minNum, maxNum))
+            }
+            for (n in a..b) {
+                val idx = if (p.isCourse) n + p.startIndex else n - 1
+                if (idx in 0 until p.dayCount) out += idx
+            }
+        }
+        return SpecResult(out.sorted())
     }
 
-    /** Chèn một ngày ở vị trí [at]: các ngày đã tách từ đó lùi một số. */
-    fun inserted(days: String, at: Int): String = days.split(',').mapNotNull { it.trim().toIntOrNull() }.map { if (it >= at) it + 1 else it }.joinToString(",")
+    /** Chuyển danh sách chỉ số ngày thành chuỗi gõ gọn cho ô nhập (vd `"-1 - 0, 2-3, 5-9"`). */
+    fun formatSpec(p: Program, indices: Collection<Int>): String {
+        val runs = mutableListOf<IntArray>()
+        indices.distinct().sorted().forEach { d -> runs.lastOrNull()?.takeIf { it[1] == d - 1 }?.let { it[1] = d } ?: runs.add(intArrayOf(d, d)) }
+        return runs.joinToString(", ") { (a, b) ->
+            val na = p.num(a); val nb = p.num(b)
+            when {
+                a == b -> "$na"
+                na < 0 -> "$na - $nb"
+                else -> "$na-$nb"
+            }
+        }
+    }
 
-    /** Xóa ngày [at]. */
-    fun deleted(days: String, at: Int): String = days.split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it != at }.map { if (it > at) it - 1 else it }.joinToString(",")
+    /**
+     * So sánh chuông giữa hai ngày: từ [fromBells] chuyển sang [toBells] sẽ đổi những chuông nào (Mẫu 32.2, 32.3).
+     * Bỏ qua khác biệt chỉ ở giờ chuông cuối nếu hai ngày đều có cùng chuông cuối (tên gốc + nhạc giống nhau).
+     */
+    fun diffBells(fromBells: List<Bell>, toBells: List<Bell>): List<String> {
+        val fSorted = fromBells.sortedWith(compareBy({ it.minuteOfDay }, { it.id }))
+        val tSorted = toBells.sortedWith(compareBy({ it.minuteOfDay }, { it.id }))
+        val sameVarLast = fSorted.size >= 2 && tSorted.size >= 2 && lastKey(fSorted.last()) == lastKey(tSorted.last())
+        val a = (if (sameVarLast) fSorted.dropLast(1) else fSorted).toMutableList()
+        val b = (if (sameVarLast) tSorted.dropLast(1) else tSorted).toMutableList()
+        val out = ArrayList<Pair<Int, String>>()
+
+        fun eat(match: (Bell, Bell) -> Boolean, describe: ((Bell, Bell) -> String)?) {
+            val iter = a.iterator()
+            while (iter.hasNext()) {
+                val x = iter.next()
+                val idx = b.indexOfFirst { match(x, it) }
+                if (idx >= 0) {
+                    val y = b.removeAt(idx)
+                    iter.remove()
+                    if (describe != null) out += y.minuteOfDay to describe(x, y)
+                }
+            }
+        }
+        // 1. Giống hệt
+        eat({ x, y -> key(x) == key(y) }, null)
+        // 2. Cùng tên gốc, đổi giờ hoặc nhạc
+        eat({ x, y -> Names.stripTime(x.name) == Names.stripTime(y.name) }) { x, y ->
+            val base = Names.bell(Names.stripTime(y.name))
+            if (x.minuteOfDay != y.minuteOfDay) "%s → %s %s".format(Courses.hhmm(x.minuteOfDay), Courses.hhmm(y.minuteOfDay), base)
+            else "%s %s".format(Courses.hhmm(y.minuteOfDay), base)
+        }
+        // 3. Cùng giờ, đổi tên
+        eat({ x, y -> x.minuteOfDay == y.minuteOfDay }) { x, y ->
+            "%s %s → %s".format(Courses.hhmm(x.minuteOfDay), Names.bell(Names.stripTime(x.name)), Names.bell(Names.stripTime(y.name)))
+        }
+        // 4. Bỏ / Thêm
+        a.forEach { x -> out += x.minuteOfDay to tr("Bỏ %s %s", "Remove %s %s").format(Courses.hhmm(x.minuteOfDay), Names.bell(Names.stripTime(x.name))) }
+        b.forEach { y -> out += y.minuteOfDay to tr("Thêm %s %s", "Add %s %s").format(Courses.hhmm(y.minuteOfDay), Names.bell(Names.stripTime(y.name))) }
+        return out.sortedBy { it.first }.map { it.second }
+    }
+
+    /** Chia tập ngày [days] thành các phía đang có chuông giống nhau, phía đông ngày hơn đứng trước (Mẫu 32.3). */
+    fun sides(days: List<Int>, allBells: List<Bell>): List<List<Int>> {
+        val byDay = allBells.groupBy { it.day }
+        val map = LinkedHashMap<String, MutableList<Int>>()
+        days.distinct().sorted().forEach { d ->
+            val l = byDay[d].orEmpty().sortedWith(compareBy({ it.minuteOfDay }, { it.id }))
+            map.getOrPut(daySignature(l)) { mutableListOf() } += d
+        }
+        return map.values.sortedWith(compareByDescending<List<Int>> { it.size }.thenBy { it.first() })
+    }
+
+    /**
+     * Gộp các ngày [targetDays] thành một nhóm, lấy chuông theo [sourceDay] (Mẫu 32.2–32.4, 32.8).
+     * Giữ nguyên nhãn ngày, bài Doha theo ngày và giờ chuông cuối riêng của từng ngày (nếu ngày đó đã có chuông cuối cùng kiểu).
+     */
+    suspend fun mergeDays(ctx: Context, programId: Long, targetDays: Collection<Int>, sourceDay: Int) {
+        val ds = targetDays.distinct().sorted()
+        if (ds.size < 2) return
+        val db = AppDb.get(ctx)
+        db.withTransaction {
+            val p = db.programs().get(programId) ?: return@withTransaction
+            val valid = ds.filter { it in 0 until p.dayCount }
+            if (valid.size < 2) return@withTransaction
+            val allBells = db.bells().program(programId)
+            val byDay = allBells.groupBy { it.day }.mapValues { (_, l) -> l.sortedWith(compareBy({ it.minuteOfDay }, { it.id })) }
+            val srcBells = byDay[sourceDay].orEmpty()
+            val srcSig = daySignature(srcBells)
+            val srcLast = srcBells.lastOrNull()
+
+            for (d in valid) {
+                val cur = byDay[d].orEmpty()
+                if (daySignature(cur) == srcSig) continue
+                val curLast = cur.lastOrNull()
+                val keepLastTime = srcBells.size >= 2 && cur.size >= 2 && srcLast != null && curLast != null && lastKey(curLast) == lastKey(srcLast)
+                db.bells().deleteDay(programId, d)
+                val toInsert = srcBells.mapIndexed { idx, b ->
+                    val stripped = PlayPos.strip(b.parts)
+                    if (keepLastTime && idx == srcBells.lastIndex) {
+                        b.copy(id = 0, programId = programId, day = d, originId = null, hour = curLast!!.hour, minute = curLast.minute, name = curLast.name, parts = stripped)
+                    } else {
+                        b.copy(id = 0, programId = programId, day = d, originId = null, parts = stripped)
+                    }
+                }
+                if (toInsert.isNotEmpty()) db.bells().insertAll(toInsert)
+            }
+
+            // Cập nhật dayGroups: gỡ các ngày trong valid khỏi nhóm cũ; chỉ cần gắn nhóm "+ " nếu còn ngày ngoài nhóm có cùng chữ ký chuông.
+            val targetSet = valid.toSet()
+            val remaining = parseRaw(p.dayGroups, p.dayCount).map { g -> g.filter { it !in targetSet } }.filter { it.isNotEmpty() }.toMutableList()
+            val taggedOther = remaining.flatten().toSet()
+            val clashOutside = (0 until p.dayCount).any { d ->
+                d !in targetSet && d !in taggedOther && daySignature(byDay[d].orEmpty()) == srcSig
+            }
+            if (clashOutside) remaining += valid
+            db.programs().update(p.copy(dayGroups = formatRaw(remaining, p.dayCount)))
+        }
+    }
+
+    /** Tách một hoặc nhiều ngày ra sửa riêng. */
+    suspend fun splitDays(ctx: Context, programId: Long, days: Collection<Int>) {
+        val db = AppDb.get(ctx)
+        db.withTransaction {
+            val p = db.programs().get(programId) ?: return@withTransaction
+            val cut = days.filter { it in 0 until p.dayCount }.toSet()
+            if (cut.isEmpty()) return@withTransaction
+            val existing = parseRaw(p.dayGroups, p.dayCount)
+                .map { g -> g.filter { it !in cut } }
+                .filter { it.isNotEmpty() }
+            val added = cut.map { listOf(it) }
+            db.programs().update(p.copy(dayGroups = formatRaw(existing + added, p.dayCount)))
+        }
+    }
+
+    /** Đưa về nhóm tự động của mẫu (không đổi chuông nào). */
+    suspend fun resetAuto(ctx: Context, programId: Long) {
+        val db = AppDb.get(ctx)
+        db.programs().get(programId)?.let { p ->
+            db.programs().update(p.copy(dayGroups = Presets.defaultDayGroups(p)))
+        }
+    }
+
+    suspend fun split(ctx: Context, programId: Long, day: Int) = splitDays(ctx, programId, listOf(day))
+
+    suspend fun join(ctx: Context, programId: Long, day: Int) {
+        val db = AppDb.get(ctx)
+        db.programs().get(programId)?.let { p ->
+            val updated = parseRaw(p.dayGroups, p.dayCount).map { g -> g.filter { it != day } }.filter { it.isNotEmpty() }
+            db.programs().update(p.copy(dayGroups = formatRaw(updated, p.dayCount)))
+        }
+    }
+
+    /** Chèn một ngày ở vị trí [at]: các ngày đã tách hoặc gộp tay từ đó lùi một số. */
+    fun inserted(days: String, at: Int): String =
+        parseRaw(days).map { g -> g.map { if (it >= at) it + 1 else it } }.let { formatRaw(it) }
+
+    /** Xóa ngày [at]: xóa khỏi mọi nhóm/ngày ghi tay và lùi các ngày đứng sau lên một số. */
+    fun deleted(days: String, at: Int): String =
+        parseRaw(days).map { g -> g.filter { it != at }.map { if (it > at) it - 1 else it } }.filter { it.isNotEmpty() }.let { formatRaw(it) }
 }
 
 /** Hoàn tác mọi thay đổi chuông của bản 1.6 (dời giờ, sửa theo phạm vi, sửa kiểu ngày, bớt ngày): chụp cả chương trình liên quan. */

@@ -91,15 +91,24 @@ fun rememberConnected(): Output.Conn? {
 }
 
 /** Dòng ngắn mô tả nhạc của chuông. */
-fun soundLabel(b: Bell, tones: Map<Long, Ringtone>): String {
+fun soundLabel(b: Bell, tones: Map<Long, Ringtone>, courseDay: Int? = null): String {
     val one = tr("1 tiếng chuông", "1 bell strike")
     val e = Ext.parse(b.parts) ?: return tones[b.ringtoneId]?.label ?: one
     return when (e.mode) {
         Ext.ROTATE -> tr("Đổi theo ngày", "By day") + " · " + (e.parts.firstOrNull()?.items?.size ?: 0)
         Ext.COMBO -> if (e.isExtraSong()) {
-            // Phát thêm bài: ghi tên cả hai, "9 tiếng chuông + Bài tụng".
+            // Phát thêm bài: ghi tên cả hai, "9 tiếng chuông + Bài tụng" hoặc "3 tiếng chuông + Doha theo ngày".
             val extra = e.parts[1]
-            val name = if (extra.rotate) tr("mỗi ngày một bài", "one per day") else extra.items.firstOrNull()?.firstOrNull()?.let { tones[it]?.label } ?: one
+            if (extra.disabled) return tones[e.parts[0].items[0][0]]?.label ?: one
+            val name = when {
+                extra.byDay && courseDay != null -> extra.items.getOrNull(extra.itemFor(0, courseDay))?.firstOrNull()?.let { tones[it]?.label } ?: tr("theo ngày", "by day")
+                extra.byDay -> {
+                    val isDoha = extra.items.firstOrNull()?.firstOrNull()?.let { tones[it]?.remoteKey?.contains("/dohas/") } == true
+                    if (isDoha) tr("Doha theo ngày", "Doha by day") else tr("mỗi ngày một bài", "one per day")
+                }
+                extra.rotate -> tr("mỗi ngày một bài", "one per day")
+                else -> extra.items.firstOrNull()?.firstOrNull()?.let { tones[it]?.label } ?: one
+            }
             (tones[e.parts[0].items[0][0]]?.label ?: one) + " + " + name
         } else tr("Kết hợp ${e.parts.size} phần", "${e.parts.size} parts")
         else -> tones[e.parts.firstOrNull()?.items?.firstOrNull()?.firstOrNull() ?: b.ringtoneId]?.label ?: one
@@ -355,9 +364,10 @@ fun TodayScreen(
             }
             if (viewing) {
                 if (viewBells.isEmpty()) item(key = "empty") { EmptyBells() }
+                val viewCourseDay = main?.program?.num(viewIndex)
                 items(viewBells, key = { "v" + it.id }) { b ->
                     BellCard(
-                        b = b, ringtoneName = soundLabel(b, tones), past = viewPast, readOnly = viewPast, locked = locked,
+                        b = b, ringtoneName = soundLabel(b, tones, viewCourseDay), past = viewPast, readOnly = viewPast, locked = locked,
                         result = if (viewPast) bellResult(b, log, true) else null,
                         onEdit = { onEdit(EditTarget(bellId = b.id, date = editDay?.toEpochDay())) },
                         onDuplicate = { onEdit(EditTarget(copyOf = b.id, date = editDay?.toEpochDay())) },
@@ -412,7 +422,7 @@ fun TodayScreen(
                     item(key = b.id) {
                         val past = bellPast(today, b, durOf, nowMs)
                         BellCard(
-                            b = b, ringtoneName = soundLabel(b, tones), past = past, locked = locked,
+                            b = b, ringtoneName = soundLabel(b, tones, d.program.num(b.day)), past = past, locked = locked,
                             result = if (past) bellResult(b, log, false) else null,
                             next = next?.let { it.bell?.id == b.id && Plan.dateOf(it.at) == today } == true && !past,
                             onEdit = { onEdit(EditTarget(bellId = b.id, date = editDay?.toEpochDay())) },
@@ -440,8 +450,8 @@ fun TodayScreen(
                         SectionLabel(tr("Ngày mai", "Tomorrow") + (if (td.run != null) " · " + (if (td.program.numbered) Lang.dayName(td.num) else td.program.dayName(td.day)) else ""),
                             Modifier.padding(horizontal = 6.dp), right = tr("%d chuông", "%d bells").format(tomorrow.size))
                     }
-                    items(tomorrow.take(room), key = { "t" + it.first.id }) { (b, _) ->
-                        BellCard(b, soundLabel(b, tones), past = false, onEdit = {}, onDuplicate = {}, onDelete = {}, onToggle = {}, readOnly = true,
+                    items(tomorrow.take(room), key = { "t" + it.first.id }) { (b, d) ->
+                        BellCard(b, soundLabel(b, tones, d.program.num(b.day)), past = false, onEdit = {}, onDuplicate = {}, onDelete = {}, onToggle = {}, readOnly = true,
                             next = left.isEmpty() && next?.let { it.bell?.id == b.id && Plan.dateOf(it.at) == today.plusDays(1) } == true)
                     }
                 }

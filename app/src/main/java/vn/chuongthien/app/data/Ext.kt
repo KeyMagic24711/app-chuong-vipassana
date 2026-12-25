@@ -41,6 +41,9 @@ data class Ext(val mode: Int, val parts: List<Part>) {
 
     fun uses(id: Long) = parts.any { p -> p.items.any { it.contains(id) } }
 
+    /** Các nhạc đang thật sự được dùng (bỏ qua phần đã tắt, vd Doha đang tắt). */
+    fun usesActive(id: Long) = parts.any { p -> !p.disabled && p.items.any { it.contains(id) } }
+
     /** Các phần đổi theo ngày đã lên mục của hôm [day] (gọi khi chuông thật sự kêu). */
     fun played(day: Long) = copy(parts = parts.map { if (it.rotate) it.played(day) else it })
 
@@ -58,6 +61,10 @@ data class Part(
     val idx: Int = 0,
     /** Ngày (epochDay) chuông đã thật sự kêu với mục [idx]; -1 là chưa */
     val played: Long = -1,
+    /** Bản 1.6b: chọn bài theo số ngày của khóa (Ngày 1 → mục 0, Ngày 2 → mục 1…), không dùng [PlayPos]. */
+    val byDay: Boolean = false,
+    /** Bản 1.6b: phần đang tạm tắt (vd tắt Doha nhưng vẫn giữ danh sách bài để bật lại). */
+    val disabled: Boolean = false,
 ) {
     companion object {
         const val AFTER = 0
@@ -77,6 +84,8 @@ data class Part(
                 sec = o.optInt("sec", 0),
                 idx = o.optInt("idx", 0),
                 played = o.optLong("played", -1),
+                byDay = o.optBoolean("byDay", false),
+                disabled = o.optBoolean("disabled", false),
             )
         }
     }
@@ -88,6 +97,10 @@ data class Part(
         .put("sec", sec)
         .put("idx", idx)
         .put("played", played)
+        .apply {
+            if (byDay) put("byDay", true)
+            if (disabled) put("disabled", true)
+        }
 
     /** Mục phát vào ngày [day]: qua 0h chỉ lên một mục nếu hôm trước chuông đã thật sự kêu. */
     fun itemOn(day: Long): Int {
@@ -95,6 +108,14 @@ data class Part(
         if (n == 0) return 0
         val i = idx.coerceIn(0, n - 1)
         return if (rotate && played in 0 until day) (i + 1) % n else i
+    }
+
+    /** Mục phát khi biết số ngày khóa [courseDay] (1 = Ngày 1 → mục 0). */
+    fun itemFor(day: Long, courseDay: Int? = null): Int {
+        val n = items.size
+        if (n == 0) return 0
+        if (byDay && n > 1 && courseDay != null) return (courseDay - 1).coerceIn(0, n - 1)
+        return itemOn(day)
     }
 
     fun played(day: Long) = copy(idx = itemOn(day), played = day)
@@ -145,36 +166,38 @@ object Timeline {
     }
 
     /**
-     * [conservative]: phần đổi theo ngày lấy mục dài nhất, để kiểm tra chồng giờ cho mọi ngày.
+     * [conservative]: phần đổi theo ngày / theo ngày khóa lấy mục dài nhất, để kiểm tra chồng giờ cho mọi ngày.
+     * [courseDay]: số ngày của khóa (Ngày 1 → 1) cho phần `byDay = true`.
      * Hai phần chồng nhau thì phần sau phát ngay khi phần trước xong.
      */
-    fun of(bell: Bell, ext: Ext?, durMs: (Long) -> Long, day: Long, conservative: Boolean = false): Result {
+    fun of(bell: Bell, ext: Ext?, durMs: (Long) -> Long, day: Long, conservative: Boolean = false, courseDay: Int? = null): Result {
         val bellMs = (bell.hour * 3600L + bell.minute * 60L) * 1000L
         if (ext == null) return Result(listOf(Seg(bellMs, bell.ringtoneId, durMs(bell.ringtoneId), 0, 0)), null)
         val segs = mutableListOf<Seg>()
         var cur = bellMs
         var overlap: Int? = null
         ext.parts.forEachIndexed { pi, p ->
-            if (p.items.isEmpty()) return@forEachIndexed
-            val ids = if (conservative && p.rotate) p.items.maxByOrNull { item -> item.sumOf { durMs(it) } }!!
-            else p.items[p.itemOn(day)]
+            if (p.disabled || p.items.isEmpty()) return@forEachIndexed
+            val ids = if (conservative && (p.rotate || p.byDay)) p.items.maxByOrNull { item -> item.sumOf { durMs(it) } }!!
+            else p.items[p.itemFor(day, courseDay)]
             val total = ids.sumOf { durMs(it) }
-            var start = if (pi == 0) {
+            val firstActive = segs.isEmpty()
+            var start = if (firstActive) {
                 if (p.timing == Part.END) bellMs - total else bellMs
             } else when (p.timing) {
                 Part.START -> p.sec * 1000L
                 Part.END -> p.sec * 1000L - total
                 else -> cur
             }
-            if (pi == 0 && start < 0) start = 0
-            if (pi > 0 && start < cur) {
+            if (firstActive && start < 0) start = 0
+            if (!firstActive && start < cur) {
                 if (overlap == null) overlap = pi
                 start = cur
             }
             var t = start
             ids.forEachIndexed { k, id ->
                 val d = durMs(id)
-                segs += Seg(t, id, d, pi, if (k == 0 && pi > 0) start - cur else 0)
+                segs += Seg(t, id, d, pi, if (k == 0 && !firstActive) start - cur else 0)
                 t += d
             }
             cur = t
@@ -184,9 +207,9 @@ object Timeline {
     }
 
     /** Tổng độ dài phần [p] (mili giây); phần đổi theo ngày: [conservative] lấy mục dài nhất, không thì mục của hôm [day]. */
-    fun partMs(p: Part, durMs: (Long) -> Long, day: Long, conservative: Boolean = true): Long {
-        if (p.items.isEmpty()) return 0L
-        val ids = if (conservative && p.rotate) p.items.maxByOrNull { item -> item.sumOf { durMs(it) } }!! else p.items[p.itemOn(day)]
+    fun partMs(p: Part, durMs: (Long) -> Long, day: Long, conservative: Boolean = true, courseDay: Int? = null): Long {
+        if (p.disabled || p.items.isEmpty()) return 0L
+        val ids = if (conservative && (p.rotate || p.byDay)) p.items.maxByOrNull { item -> item.sumOf { durMs(it) } }!! else p.items[p.itemFor(day, courseDay)]
         return ids.sumOf { durMs(it) }
     }
 

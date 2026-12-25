@@ -60,7 +60,8 @@ class CourseStartTest {
     @Test fun changeDayCannotOverlapNextCourse() = runBlocking {
         Courses.startNow(ctx, 2, 3)
         val run = Courses.running(ctx)!!
-        Courses.add(ctx, 2, run.last + 2, remind = false)
+        // Bản 1.6b: Khóa 10 ngày có Ngày -1 (pre = 1), cộng thêm pre để chừa đúng 1 ngày trống giữa hai khóa.
+        Courses.add(ctx, 2, run.last + 2 + Courses.pre(run.program), remind = false)
         val i = Courses.running(ctx)!!
         assertNull(Courses.changeDayConflict(ctx, i, 2))
         assertNotNull(Courses.changeDayConflict(ctx, i, 0))

@@ -483,13 +483,15 @@ class RingService : Service() {
                 }
                 val bell = db.bells().get(bellId)?.let { vn.chuongthien.app.data.PlayPos.withPos(db, it) }
                 if (bell == null || !bell.enabled) return@withContext Load(null, emptyList(), false, 0)
-                val sit = db.programs().get(bell.programId)?.showSeek == true
+                val prog = db.programs().get(bell.programId)
+                val sit = prog?.showSeek == true
+                val courseDay = prog?.num(bell.day)
                 val ext = Ext.parse(bell.parts)
                 if (ext == null) {
                     val r = ringtones[bell.ringtoneId]
                     return@withContext Load(bell.name, listOf(Item(r?.uri ?: FALLBACK_URI, r?.label ?: tr("1 tiếng chuông", "1 bell strike"), fallback = r != null)), r == null, 0, sit)
                 }
-                val tl = Timeline.of(bell, ext, dur, day)
+                val tl = Timeline.of(bell, ext, dur, day, courseDay = courseDay)
                 // Bài đổi theo ngày: chuông đã thật sự kêu hôm nay. Mục 7 (bản 1.3.1): chỉ ghi vị trí phát, không đổi chuông.
                 vn.chuongthien.app.data.PlayPos.markPlayed(db, bell, day)
                 val dayStart = java.time.LocalDate.ofEpochDay(day).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -554,15 +556,17 @@ class RingService : Service() {
         scope.launch {
             val items = withContext(Dispatchers.IO) {
                 val ctx = this@RingService
-                val ringtones = AppDb.get(ctx).ringtones().all().associateBy { it.id }
+                val db = AppDb.get(ctx)
+                val ringtones = db.ringtones().all().associateBy { it.id }
                 val dur: (Long) -> Long = { ringtones[it]?.durationMs ?: 0L }
                 val today = java.time.LocalDate.now().toEpochDay()
-                val bells = if (programId > 0) vn.chuongthien.app.data.PlayPos.withPos(AppDb.get(ctx), AppDb.get(ctx).bells().day(programId, day.toInt()).filter { it.enabled })
-                else vn.chuongthien.app.data.Plan.bellsOn(ctx, java.time.LocalDate.ofEpochDay(day)).map { it.first }
-                bells.map { b ->
-                    val first = Timeline.of(b, Ext.parse(b.parts), dur, if (programId > 0) today else day).segs.firstOrNull()?.ringtoneId ?: b.ringtoneId
+                val prog = if (programId > 0) db.programs().get(programId) else null
+                val pairs = if (programId > 0) vn.chuongthien.app.data.PlayPos.withPos(db, db.bells().day(programId, day.toInt()).filter { it.enabled }).map { it to prog?.num(it.day) }
+                else vn.chuongthien.app.data.Plan.bellsOn(ctx, java.time.LocalDate.ofEpochDay(day)).map { (b, d) -> b to d.program.num(b.day) }
+                pairs.map { (b, cd) ->
+                    val first = Timeline.of(b, Ext.parse(b.parts), dur, if (programId > 0) today else day, courseDay = cd).segs.firstOrNull()?.ringtoneId ?: b.ringtoneId
                     val r = ringtones[first]
-                    Item(r?.uri ?: FALLBACK_URI, "%02d:%02d %s".format(b.hour, b.minute, b.name), maxMs = QUICK_MS, fallback = r != null)
+                    Item(r?.uri ?: FALLBACK_URI, "%02d:%02d %s".format(b.hour, b.minute, b.shownName), maxMs = QUICK_MS, fallback = r != null)
                 }
             }
             if (s != session) return@launch
@@ -836,8 +840,9 @@ class RingService : Service() {
     }
 
     private fun publish() {
+        val shownTitle = vn.chuongthien.app.data.Names.historyBell(bellName)
         _state.value = RingState(
-            title = shown(bellName),
+            title = shownTitle,
             at = scheduledAt,
             output = shown(outputLabel),
             preview = preview,
@@ -845,7 +850,7 @@ class RingService : Service() {
             warning = details.map { shown(it) }.lastOrNull { it.startsWith(tr("Mất kết nối", "Lost ")) || it.startsWith(tr("Chưa kết nối", "Bluetooth or wired audio not")) || it.startsWith("Chưa nối") },
             plan = planTitle,
             // Chuông kết hợp: dòng nhỏ là tên chuông, không đổi theo phần (mockup M8).
-            track = if (whole != null) shown(bellName) else queue.getOrNull(pos)?.name.orEmpty(),
+            track = if (whole != null) shownTitle else queue.getOrNull(pos)?.name.orEmpty(),
             startedAt = startedAt,
             autoOffAt = if (autoOffAt > 0) autoOffAt + shift else 0,
             waitingUntil = waitingUntil,
@@ -855,7 +860,7 @@ class RingService : Service() {
         )
         if (!preview) {
             getSystemService(android.app.NotificationManager::class.java)
-                .notify(App.NOTIF_RING, buildNotification(shown(bellName), scheduledAt, fullScreen = false))
+                .notify(App.NOTIF_RING, buildNotification(shownTitle, scheduledAt, fullScreen = false))
         }
     }
 

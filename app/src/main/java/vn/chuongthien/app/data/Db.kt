@@ -63,9 +63,13 @@ data class Program(
      */
     @ColumnInfo(defaultValue = "1") val numbered: Boolean = true,
     /**
-     * Bản 1.6: nhóm "kiểu ngày" của các ngày đã tách riêng, xem [DayGroups]. Trống: app tự gom các ngày có chuông giống nhau.
+     * Bản 1.6: nhóm "kiểu ngày" của các ngày đã tách riêng hoặc gộp tay, xem [DayGroups]. Trống: app tự gom các ngày có chuông giống nhau.
      */
     @ColumnInfo(defaultValue = "") val dayGroups: String = "",
+    /**
+     * Bản 1.6b: JSON thông tin mở rộng của mẫu (vd giờ về ngày thường ngày cuối, tùy chọn nhanh của mẫu, giờ mở khóa 1 ngày, nhóm ngày mặc định).
+     */
+    @ColumnInfo(defaultValue = "") val meta: String = "",
 ) {
     val hidden get() = runOf != null || forDay != null
 
@@ -80,25 +84,13 @@ data class Program(
     val firstNum get() = num(0)
     val lastNum get() = num(dayCount - 1)
 
-    /** Tên hiển thị: chương trình có sẵn chưa đổi tên thì đổi theo ngôn ngữ. */
-    val label: String
-        get() = when (name) {
-            Seed.NO_COURSE_NAME -> vn.chuongthien.app.tr(name, "Between courses")
-            Seed.K10_NAME, Seed.OLD_K10_NAME -> vn.chuongthien.app.tr(name, "10-day course")
-            else -> name
-        }
+    /** Tên hiển thị: chương trình có sẵn chưa đổi tên thì đổi theo ngôn ngữ (giữ đuôi "(2)", "(bản sao)"). */
+    val label: String get() = Names.program(name)
 
     fun labels(): List<String> = List(dayCount) { dayLabels.split("\n").getOrNull(it).orEmpty() }
     fun label(day: Int): String = labels().getOrNull(day).orEmpty()
-    /** Tên ngày để hiện: tên có sẵn của Khóa 10 ngày đổi theo ngôn ngữ. */
-    fun shownLabel(day: Int): String = label(day).let { l ->
-        when (l) {
-            "Ngày đến" -> vn.chuongthien.app.tr(l, "Arrival day")
-            "Ngày Vipassana" -> vn.chuongthien.app.tr(l, "Vipassana day")
-            "Ngày về" -> vn.chuongthien.app.tr(l, "Departure day")
-            else -> l
-        }
-    }
+    /** Tên ngày để hiện: nhãn có sẵn đổi theo ngôn ngữ (bản 1.6b: "Ngày về" → "Last day"). */
+    fun shownLabel(day: Int): String = Names.dayLabel(label(day))
     fun withLabels(l: List<String>) = copy(dayLabels = joinLabels(l))
 
     companion object {
@@ -124,7 +116,10 @@ data class Bell(
      * Chuông khác để trống.
      */
     val originId: Long? = null,
-)
+) {
+    /** Tên chuông hiện cho người dùng: tên có sẵn đổi theo ngôn ngữ, giữ nguyên giờ đứng cuối. */
+    val shownName: String get() = Names.bell(name)
+}
 
 /** Một lần khai giảng: khóa thiền [programId] bắt đầu (Ngày 0) vào ngày [startDay]. */
 @Entity(tableName = "course_run")
@@ -145,6 +140,8 @@ data class CourseRun(
     val endedAt: Long = 0,
     val endNotified: Boolean = false,
     val createdAt: Long = System.currentTimeMillis(),
+    /** Bản 1.6b: JSON tùy chọn riêng của lần xếp khóa (vd chọn nhanh Ngày 1, Doha, giờ cắt nối ngày). */
+    @ColumnInfo(defaultValue = "") val meta: String = "",
 )
 
 @Entity(tableName = "history", indices = [Index("at")])
@@ -342,7 +339,7 @@ interface HistoryDao {
     suspend fun deleteCourseLogsAfter(after: Long)
 }
 
-@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class, PlayPosRow::class], version = 9, exportSchema = false)
+@Database(entities = [Ringtone::class, Program::class, Bell::class, CourseRun::class, HistoryEntry::class, PlayPosRow::class], version = 10, exportSchema = false)
 abstract class AppDb : RoomDatabase() {
     abstract fun programs(): ProgramDao
     abstract fun runs(): CourseRunDao
@@ -465,17 +462,26 @@ abstract class AppDb : RoomDatabase() {
             }
         }
 
+        /** Bản 1.6b: thêm cột meta (JSON thông tin mở rộng của mẫu khóa và lịch khóa). Không ghi đè dữ liệu cũ. */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `program` ADD COLUMN `meta` TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE `course_run` ADD COLUMN `meta` TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         /** Bản 1.4: Bell Remote đổi máy đang chọn thì đóng bản đang mở; lần gọi [get] sau mở bản của máy mới. */
         @Synchronized fun closeCurrent() {
             inst?.close()
             inst = null
         }
 
-        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+        fun migrations(ctx: Context): Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, migration45(ctx), MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
 
         fun get(ctx: Context): AppDb = inst ?: synchronized(this) {
             // Bản 1.4: app chuông luôn "chuong.db"; Bell Remote mở bản của máy đang chọn (Store).
-            inst ?: Room.databaseBuilder(ctx.applicationContext.dps(), AppDb::class.java, Store.dbName())
+            val appCtx = ctx.applicationContext
+            inst ?: Room.databaseBuilder(appCtx.dps(), AppDb::class.java, Store.dbName())
                 .addCallback(object : RoomDatabase.Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         val now = System.currentTimeMillis()
@@ -485,8 +491,7 @@ abstract class AppDb : RoomDatabase() {
                                 arrayOf<Any>(name, uri, now)
                             )
                         }
-                        Seed.noCourseDay(db, now)
-                        Seed.course10(db, now)
+                        Presets.seedFresh(appCtx, db, now)
                         // Máy cài mới: khóa thiền có sẵn bật Bảo vệ bằng mật khẩu.
                         setProtect(db, true to false)
                     }

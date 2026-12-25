@@ -49,8 +49,7 @@ class LockUiTest {
         var created = false
         rule.setContent { ChuongTheme(1) { CreateProgramScreen(onBack = {}, onCreated = { created = true }) } }
         rule.onAllNodes(hasSetTextAction())[0].performTextInput("Thử khóa mật khẩu")
-        // Chờ danh sách "Bắt đầu từ" nạp xong, nếu không nút Tạo còn đang dời chỗ.
-        rule.waitUntil(5_000) { rule.onAllNodesWithText("Khóa 10 ngày", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        // Bản 1.6b (mục B): màn Tạo mẫu khóa bỏ danh sách "Bắt đầu từ", bấm Tạo ngay.
         rule.onNodeWithText("Tạo").performClick()
         rule.waitForIdle()
         return { created }
