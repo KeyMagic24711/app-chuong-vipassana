@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI (mục 9), CHƯA CÓ LỆNH VIẾT MÃ. Chưa code dòng nào.** Chủ dự án dặn lại ngày 25/12/2026, 12:33: "Chưa code gì". AI không tự làm và không hỏi giục bước 1, chờ chủ dự án tự bảo. Chủ dự án bảo viết mã mục nào thì chỉ code mục đó; mục khác không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, **Mẫu 33**, màn Hôm nay gọn hơn, **Mẫu 34**, Khóa ngắn ngày trên máy chủ, **Mẫu 35**, 8 màn sửa chỗ dễ bấm nhầm, **Mẫu 36**, 9 màn bắt đầu khóa và màn chạy rút gọn, **Mẫu 40**, 7 màn một khóa nhiều thời khóa biểu (thay Mẫu 37, 38, 39), xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, **Mẫu 33**, màn Hôm nay gọn hơn, **Mẫu 34**, Khóa ngắn ngày trên máy chủ, **Mẫu 35**, 8 màn sửa chỗ dễ bấm nhầm, **Mẫu 36**, 9 màn bắt đầu khóa và màn chạy rút gọn, **Mẫu 40**, 7 màn một khóa nhiều thời khóa biểu (thay Mẫu 37, 38, 39), **Mẫu 41**, 8 màn tự thêm thời khóa biểu và lối vào Soạn khóa, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -57,9 +57,10 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | AU | Màn chạy khóa: để Tự bấm thì màn hình luôn sáng; để Tự động thì tắt như bình thường | Bổ sung | không đổi màn | [ ] chủ dự án nêu, chờ lệnh viết mã |
 | AV | Màn chạy khóa, khung dọc: rút gọn còn giờ hiện tại, giờ và tên bài, tên file, thanh nhạc, nút phát | Bớt | 36.4 đến 36.9 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
 | AW | Màn chọn khóa đổi thành "Chọn khóa thiền", bỏ câu hỏi | Sửa cái đang có | 36.1 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
-| AX | Khóa ngắn ngày: một khóa có nhiều thời khóa biểu (8:30, 9:00, 9:30...), dùng chung một bộ file âm thanh | Bổ sung | 40.1 đến 40.7 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
+| AX | Khóa ngắn ngày: một khóa có nhiều thời khóa biểu (8:30, 9:00, 9:30...), dùng chung một bộ file âm thanh; người dùng tự thêm được | Bổ sung | 40.1 đến 40.7, 41.1 đến 41.4 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
+| AY | Máy chủ vào Soạn khóa từ nút ba chấm trong lịch của khóa | Sửa cái đang có | 41.5 đến 41.8 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AY trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AZ trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -313,13 +314,21 @@ Các tên đã cân nhắc trước khi chốt "Khóa ngắn ngày": Âm thanh k
 **AW. Chọn khóa thiền.** Góp ý cùng tin (nguyên văn): "Dao diện kia thì cá câu hoomnayf dùng kahos anof không hợp và là chọn khóa thiền hay chọn loại kahos ấy ." Tiêu đề màn là "Chọn khóa thiền", tiếng Anh "Choose a course", bỏ câu "Hôm nay dùng khóa nào?". Tên mục trong Cài đặt vẫn là "Khóa ngắn ngày". Nút "Bắt đầu khóa thiền" nằm cuối màn lịch của khóa (27.1, vẽ lại ở 36.2), không đổi.
 
 **AX. Nhiều thời khóa biểu.** Góp ý ngày 25/12/2026 (nguyên văn): "nếu về sau kháo 1 nagyf có nhiều keieur thời kháo biểu thì sau.""Có lại bắt đàu lúc 9j có loại abwts đàu lcus 8h30 coa loại sowmhown ay muộn hon wthif sao?" và "Am thanh thì đương nhiên chugn 1 nộ mp3 thôi nhwung bộ giwof khác nhau ấy". Bản 1.6a: mỗi khóa chỉ có một lịch (`k_khoa.lich`), mỗi app một lịch riêng cho mỗi khóa (`k_lich`, `m-<khóa>`). Tên gọi do chủ dự án chốt cùng ngày: "Còn bộ giwof thì nên đỏi đi keiemr thời kháo biểu hay là giò đó chũ bộ giwof là văn nói thôi". Tiếng Anh "Timetable". Làm như sau:
-- **Người dùng:** đầu màn lịch của khóa có dòng "Thời khóa biểu, Bắt đầu 9:00" (40.1). Bấm vào chọn cái khác, danh sách đổi giờ ngay (40.2, 40.3). Nhớ cái dùng lần trước trên từng máy. Bảng Bắt đầu khóa thiền ghi rõ thời khóa biểu đang dùng (40.4). Khóa chỉ có một thời khóa biểu thì không có hai dòng này, màn như 36.2.
+- **Người dùng:** đầu màn lịch của khóa có dòng "Thời khóa biểu, Bắt đầu 9:00" (40.1). Bấm vào chọn cái khác, danh sách đổi giờ ngay (40.2, 40.3). Nhớ cái dùng lần trước trên từng máy. Bảng Bắt đầu khóa thiền ghi rõ thời khóa biểu đang dùng (40.4). Dòng Thời khóa biểu luôn hiện, kể cả khi khóa mới có một, vì nút Thêm nằm trong đó; bảng Bắt đầu chỉ ghi tên khi có từ hai cái trở lên.
+- **Người dùng tự thêm:** góp ý ngày 25/12/2026: "Ngwuoif dùng cũng tự thêm đưuọc thời kháo birut mưới chứ hỉ". Bảng Chọn thời khóa biểu có nút "Thêm thời khóa biểu" (41.1), chép từ cái đang chọn, chọn giờ bài đầu, tên tự đặt và sửa được (41.2). Tạo xong thì chọn luôn cái đó (41.3), có Hoàn tác. Cái tự thêm ghi "Bạn thêm", chỉ có trên máy đó, máy khác không thấy; lưu cùng chỗ và gửi lên như lịch riêng đang có. Nút ba chấm có Đổi tên, Xóa cho cái tự thêm (41.4); cái máy chủ gửi thì chỉ có Đặt về lịch mặc định, không xóa được. Trùng tên thì chặn.
 - Sửa giờ, thêm, xóa, tắt bài là sửa riêng cho cái đang chọn, trên máy đó; các cái khác không đổi. "Đặt về lịch mặc định" cũng chỉ cho cái đang chọn. Khóa đang chạy thì không đổi thời khóa biểu; muốn đổi thì kết thúc khóa.
 - **Máy chủ:** trang Soạn khóa có phần Thời khóa biểu thay Lịch mặc định (40.6); bấm một dòng để sửa lịch, đổi tên, xóa. Thêm thời khóa biểu (40.7): chép từ cái có sẵn, chọn giờ bài đầu, tên tự đặt theo giờ và sửa được. Bài trước 12:00 dời theo, bài từ 12:00 trở đi giữ nguyên; bài buổi sáng bị đẩy chồng lên bài chiều thì báo như phần chồng giờ đang có. Trùng giờ bắt đầu với cái khác thì báo. Phải còn ít nhất một cái.
 - **File âm thanh, quyền, mã kích hoạt** vẫn theo khóa, không theo thời khóa biểu: máy đã được cấp tự nhận cái mới, không tải lại file. Khóa nhiều ngày: một thời khóa biểu gồm lịch của mọi ngày.
 - **Worker:** thêm bảng mới cho các thời khóa biểu thêm vào và lịch riêng theo từng cái. Cái đầu tiên vẫn là `k_khoa.lich` và `k_lich`, nên app 1.6a chạy như cũ với cái đầu tiên. Triển khai Worker trước app, giữ mọi binding. App không đổi cơ sở dữ liệu Room; lịch đã sửa ở 1.6a thành của cái đầu tiên.
 - Chuông của Khóa 1 ngày trong App chuông là phần khác: muốn có loại 8:30 thì dùng Tạo bản sao chương trình rồi sửa giờ, đã có sẵn.
-- Test: đổi thời khóa biểu rồi bắt đầu thì chạy đúng giờ; sửa cái này, cái kia không đổi; máy chủ thêm, xóa thì máy được cấp cập nhật; cái đang chọn bị xóa thì về cái đầu tiên và báo một lần; app 1.6a với Worker mới; mất mạng vẫn đổi được; chỉ có một thì không có dòng chọn.
+- Test: đổi thời khóa biểu rồi bắt đầu thì chạy đúng giờ; sửa cái này, cái kia không đổi; máy chủ thêm, xóa thì máy được cấp cập nhật; cái đang chọn bị xóa thì về cái đầu tiên và báo một lần; app 1.6a với Worker mới; mất mạng vẫn đổi được; chỉ có một thì vẫn thêm được; cái tự thêm không hiện ở máy khác, còn nguyên sau khi máy chủ sửa khóa; máy bị thu quyền thì mất theo khóa.
+
+**AY. Lối vào Soạn khóa.** Góp ý ngày 25/12/2026 (nguyên văn): "bấm chỗ nào để vaod saonj kháo nhỉ tôi chưa thấy chỗ bấm". Bản 1.6a chỉ có một đường: Bell Remote, Cài đặt, chạm 10 lần dòng Phiên bản và giữ lần cuối, nhập mã, phần Các khóa, bấm khóa có chữ "Soạn". Làm như sau:
+- Trên máy chủ, nút ba chấm ở lịch của khóa có thêm dòng "Soạn khóa, Sửa cho mọi máy được cấp" (41.7), bấm là vào thẳng trang Soạn khóa (41.8). Đường đi: Cài đặt, Khóa ngắn ngày, chọn khóa, ba chấm, Soạn khóa. Bấm Quay lại thì về lịch của khóa.
+- Không hỏi mã ở lối này: máy đã là máy chủ, Worker vẫn kiểm `masterId` ở mọi lệnh `chu/`. Trang quyền dùng (cấp app, mã kích hoạt) vẫn vào như cũ, có hỏi mã.
+- Đường cũ qua dòng Phiên bản giữ nguyên. Thêm khóa mới vẫn ở trang đó.
+- Máy được cấp nhưng không phải máy chủ thì không có dòng này. Chỉ Bell Remote có.
+- Test: máy chủ thấy dòng Soạn khóa, máy được cấp không thấy; mất quyền chủ thì dòng mất và Worker từ chối; sửa chưa lưu mà quay lại thì hỏi như trang đang có.
 
 **E. Chọn nhanh.**
 - Chỗ hiện: màn Xếp khóa thiền (`ScheduleScreens.kt` `AddRunScreen`, `StartCourseScreen`); khung nhỏ ở Hôm nay từ Ngày 0 tới 13:40 Ngày 1; sau đó đổi Doha trong ⋮.
@@ -385,7 +394,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 2. **Lịch và mẫu khóa:** G, P, Q, T, U, AK.
 3. **Hôm nay và Sửa chuông:** E, M, N, R, S, AH, AL, AM, AO, AP. Trước khi làm AH phải vẽ mẫu Cài đặt; N cần chủ dự án đồng ý.
 4. **Quản trị và Bell Remote:** V, X, Y, AT. Worker triển khai trước app.
-5. **Khóa ngắn ngày:** Z, AA đến AG, AQ, AR, AS, AU, AV, AW, AX.
+5. **Khóa ngắn ngày:** Z, AA đến AG, AQ, AR, AS, AU, AV, AW, AX, AY.
 6. **Mở đầu thiền chung:** F. Chủ dự án phải thêm secret `OPEN_GS_KEY` trước.
 7. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
 
@@ -458,7 +467,7 @@ Tuyệt đối không commit bản tài liệu có khóa, không ghi khóa vào 
 | Khung áp dụng, bắt đầu khóa | 24.2 đến 24.5 | |
 | Mã PIN | 25.1 đến 25.3 | |
 | Khóa ngắn ngày trong Bell Remote | 26.1 đến 26.4; máy chủ theo 34.1, 34.2; vừa kích hoạt theo 35.8 | |
-| Lịch của Khóa ngắn ngày | 27.1 đến 27.5, 27.7, 27.8; nhiều thời khóa biểu và dòng File âm thanh theo 40.1 đến 40.7 (chờ duyệt) | Mẫu 37, 38, 39; tên "Bài của khóa" |
+| Lịch của Khóa ngắn ngày | 27.1 đến 27.5, 27.7, 27.8; nhiều thời khóa biểu và dòng File âm thanh theo 40.1 đến 40.7, tự thêm và lối vào Soạn khóa theo 41.1 đến 41.8 (chờ duyệt) | Mẫu 37, 38, 39; tên "Bài của khóa" |
 | Màn chạy Khóa ngắn ngày | Khung dọc và ⋮: 36.4 đến 36.9 (chờ duyệt); khung ngang: 35.7; danh sách bài: 28.7 | 27.6, 27.9, 28.5 |
 
 Mẫu 29 vẽ sau tin duyệt này. Đã gửi xem lúc 11:41, chủ dự án không góp ý; cách làm của mục AK do chủ dự án nêu.

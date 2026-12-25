@@ -1,6 +1,6 @@
 # Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 64, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 65, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6b.
@@ -8,7 +8,7 @@ Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode 147). Bản sau từ 148 trở lên.
 
 === TÌNH TRẠNG: KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI, CHƯA ĐƯỢC CODE ===
-Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b mới có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 40. Tôi còn gửi thêm góp ý: ghi vào kế hoạch, vẽ mẫu số mới nếu đổi giao diện. Mục 9 của kế hoạch ghi bản cuối của từng màn và các câu đã chốt; mục 5 ghi thứ tự làm từng bước. Duyệt giao diện chưa phải lệnh viết mã; ngày 25/12/2026 tôi dặn "Chưa code gì", nên đừng làm và đừng hỏi giục, chờ tôi tự bảo. Tôi bảo viết mã mục nào thì chỉ code mục đó. Tình trạng đầy đủ xem "Đang ở đâu" và "Lần" mới nhất trong BAN-GIAO-v1.4.md.
+Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b mới có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 41. Tôi còn gửi thêm góp ý: ghi vào kế hoạch, vẽ mẫu số mới nếu đổi giao diện. Mục 9 của kế hoạch ghi bản cuối của từng màn và các câu đã chốt; mục 5 ghi thứ tự làm từng bước. Duyệt giao diện chưa phải lệnh viết mã; ngày 25/12/2026 tôi dặn "Chưa code gì", nên đừng làm và đừng hỏi giục, chờ tôi tự bảo. Tôi bảo viết mã mục nào thì chỉ code mục đó. Tình trạng đầy đủ xem "Đang ở đâu" và "Lần" mới nhất trong BAN-GIAO-v1.4.md.
 
 Các bước:
 1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ô [ ] thì không được làm khi tôi chưa bảo viết mã. Đọc mã liên quan trước khi sửa.

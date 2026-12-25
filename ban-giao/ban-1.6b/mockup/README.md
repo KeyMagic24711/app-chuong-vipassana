@@ -174,3 +174,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục AX, AA. Như Mẫu 39, riêng phần File âm thanh ghi hai dòng: tên bài, dưới là tên file mp3 chữ nhỏ (40.5, 40.6). Bấm thử: [`mau-40.html`](mau-40.html).
 
 <a href="anh/mau-40.jpg"><img src="anh/mau-40.jpg" width="780" alt="Mẫu 40, bảy màn thời khóa biểu và file âm thanh"></a>
+
+## Mẫu 41: tự thêm thời khóa biểu, lối vào Soạn khóa
+
+**Chờ duyệt, chưa code.** Mục AX, AY. Bổ sung cho Mẫu 40: người dùng tự thêm, đổi tên, xóa thời khóa biểu của mình (41.1 đến 41.4); máy chủ vào Soạn khóa từ nút ba chấm (41.5 đến 41.8). Bấm thử: [`mau-41.html`](mau-41.html).
+
+<a href="anh/mau-41.jpg"><img src="anh/mau-41.jpg" width="780" alt="Mẫu 41, tám màn tự thêm thời khóa biểu và vào Soạn khóa"></a>
