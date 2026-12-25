@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import worker from "../src/index.js";
-import { K, cleanLich, shortCode } from "../src/khoa.js";
+import { K, cleanLich, khoaTick, shortCode } from "../src/khoa.js";
 import { EMULATOR, R, TTL, tick } from "../src/remote.js";
 import { FakeBucket, call, makeEnv, pair, reg, setup } from "./gia.mjs";
 
@@ -247,4 +247,63 @@ test("1.6: lệnh mã PIN và lệnh gỡ dọn cũ", async () => {
   assert.deepEqual((await call(s.e, "GET", "bell/commands", { dev: s.bell })).j.items.map((c) => [c.type, c.left]), [["pin", null]]);
   await tick(s.e);
   assert.equal((await call(s.e, "GET", "bell/commands", { dev: s.bell })).j.items.length, 1, "lệnh còn chờ không bị dọn");
+});
+
+test("1.6c: xóa app là xóa tạm, lấy lại nguyên quyền và lịch riêng; xóa hẳn hay quá 30 ngày thì hết", async () => {
+  const s = await khoaSetup();
+  await kcall(s.e, "POST", "activate", { h: H1, body: { ma: (await s.cap(H1)).ma } });
+  await kcall(s.e, "PUT", "lich/" + s.kh.id, { h: H1, body: { lich: [[{ t: "07:00", b: s.b1.id }]] } });
+  const id = await s.idOf(H1), D = { dev: s.master };
+  const gone = async () => (await kcall(s.e, "GET", "chu/app", D)).j.gone;
+  assert.equal((await kcall(s.e, "DELETE", "chu/app/" + id + "/han", D)).status, 409);
+  s.fcm.sent.length = 0;
+  await kcall(s.e, "DELETE", "chu/app/" + id, D);
+  assert.ok(s.fcm.sent.some((x) => x.t === "khoa"), "máy đó được báo ngay");
+  assert.deepEqual((await s.hello(H1)).j, { state: "none" });
+  assert.equal((await kcall(s.e, "GET", "bai/" + s.b1.id, { h: H1 })).status, 404);
+  assert.equal((await s.apps()).some((a) => a.id === id), false, "mở app lại cũng không hiện ở danh sách");
+  assert.deepEqual((await gone()).map((x) => [x.id, x.khoa]), [[id, [s.kh.id]]]);
+  assert.equal((await kcall(s.e, "PUT", "chu/app/" + id + "/quyen", { ...D, body: { khoa: [s.kh.id] } })).status, 404);
+  assert.deepEqual((await kcall(s.e, "POST", "chu/app/" + id + "/lai", D)).j.khoa, [s.kh.id]);
+  const back = (await s.hello(H1)).j;
+  assert.equal(back.state, "on", "không cần mã mới"); assert.equal(back.khoa[0].mine[0][0].t, "07:00");
+  assert.deepEqual(await gone(), []);
+  // Chưa kích hoạt mà xóa rồi lấy lại: mã đã gửi vẫn dùng được.
+  const ma2 = (await s.cap(H2)).ma, id2 = await s.idOf(H2);
+  await kcall(s.e, "DELETE", "chu/app/" + id2, D);
+  assert.equal((await kcall(s.e, "POST", "activate", { h: H2, body: { ma: ma2 } })).status, 404);
+  await kcall(s.e, "POST", "chu/app/" + id2 + "/lai", D);
+  assert.equal((await kcall(s.e, "POST", "activate", { h: H2, body: { ma: ma2 } })).j.state, "on");
+  // Xóa hẳn: app còn cài thì hiện lại như máy mới, không có quyền.
+  await kcall(s.e, "DELETE", "chu/app/" + id, D);
+  assert.equal((await kcall(s.e, "DELETE", "chu/app/" + id + "/han", D)).status, 200);
+  assert.deepEqual(await gone(), []);
+  await s.hello(H1);
+  const n = (await s.apps()).find((a) => a.id === id);
+  assert.deepEqual([n.khoa, n.active, n.name], [[], false, ""]);
+  // Cron 30 ngày.
+  await kcall(s.e, "DELETE", "chu/app/" + id2, D);
+  s.clock.t += 29 * 86400000;
+  assert.equal((await khoaTick(s.e)).wiped, 0);
+  s.clock.t += 2 * 86400000;
+  assert.equal((await khoaTick(s.e)).wiped, 1);
+  assert.deepEqual(await gone(), []);
+});
+
+test("1.6c: app chuông tự đặt mật khẩu vào khi máy chủ chưa đặt; máy chủ đặt thì thay, app không đè được", async () => {
+  const s = await khoaSetup();
+  const v = (hash) => ({ salt: "aa", hash, iter: 60000 });
+  assert.equal((await kcall(s.e, "PUT", "vao", { h: H1, body: { vao: v("tu1") } })).status, 404, "chưa có quyền thì như không có đường này");
+  await kcall(s.e, "POST", "activate", { h: H1, body: { ma: (await s.cap(H1)).ma } });
+  assert.equal((await kcall(s.e, "PUT", "vao", { h: H1, body: { vao: { salt: "a" } } })).status, 400);
+  assert.equal((await kcall(s.e, "PUT", "vao", { h: H1, body: { vao: v("tu1") } })).status, 200);
+  assert.equal((await kcall(s.e, "PUT", "vao", { h: H1, body: { vao: v("tu2") } })).status, 200, "tự đặt lại được");
+  assert.deepEqual((await s.hello(H1)).j.vao, { ...v("tu2"), tu: 1 });
+  const id = await s.idOf(H1);
+  const row = async () => (await s.apps()).find((a) => a.id === id);
+  assert.deepEqual([(await row()).vao, (await row()).tu], [true, true]);
+  await kcall(s.e, "PUT", "chu/app/" + id + "/vao", { dev: s.master, body: { vao: v("chu") } });
+  const r = await kcall(s.e, "PUT", "vao", { h: H1, body: { vao: v("tu3") } });
+  assert.equal(r.status, 409); assert.deepEqual(r.j.vao, v("chu"));
+  assert.deepEqual([(await row()).tu, (await s.hello(H1)).j.vao], [false, v("chu")]);
 });

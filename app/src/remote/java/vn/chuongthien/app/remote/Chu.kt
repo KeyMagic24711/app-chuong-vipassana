@@ -14,7 +14,6 @@ import vn.chuongthien.app.khoa.KhoaHoc
 import vn.chuongthien.app.khoa.Muc
 import vn.chuongthien.app.khoa.Tkb
 import vn.chuongthien.app.tuxa.Link
-import java.security.SecureRandom
 import java.text.Normalizer
 
 /** App chủ (bản 1.6, Bước 8): quyền dùng hướng dẫn thiền của từng app và soạn các khóa. Chỉ máy đang giữ quyền chủ gọi được. */
@@ -22,7 +21,13 @@ object Chu {
     data class AppRow(
         val id: String, val code: String, val bell: Boolean, val model: String, val name: String, val ver: String, val seen: Long, val active: Boolean,
         val khoa: List<String>, val vao: Boolean, val blocked: Boolean,
+        /** Mật khẩu vào do họ tự đặt. */
+        val tu: Boolean = false,
     )
+
+    /** Máy đã xóa, giữ [All.keepDays] ngày để lấy lại (bản 1.6c, B16). */
+    data class Gone(val id: String, val code: String, val bell: Boolean, val name: String, val at: Long)
+    data class All(val apps: List<AppRow>, val gone: List<Gone>, val keepDays: Int)
 
     private suspend fun call(ctx: Context, method: String, path: String, body: JSONObject? = null): Link.Reply {
         val c = RemoteCore.ensure(ctx) ?: return Link.Reply(0, JSONObject())
@@ -34,15 +39,23 @@ object Chu {
     fun ma(ctx: Context, id: String): String? = sp(ctx).getString("ma-$id", null)
     fun vao(ctx: Context, id: String): String = sp(ctx).getString("vao-$id", "") ?: ""
 
-    suspend fun apps(ctx: Context): List<AppRow>? {
+    suspend fun apps(ctx: Context): List<AppRow>? = all(ctx)?.apps
+
+    suspend fun all(ctx: Context): All? {
         val r = call(ctx, "GET", "app")
         if (!r.ok) return null
+        val g = r.json.optJSONArray("gone") ?: JSONArray()
+        val gone = List(g.length()) { g.getJSONObject(it).let { o -> Gone(o.getString("id"), o.optString("code"), o.optString("kind") == "bell", o.optString("name"), o.optLong("at")) } }
         val a = r.json.optJSONArray("items") ?: JSONArray()
+        return All(rows(a), gone, r.json.optInt("goneDays", 30))
+    }
+
+    private fun rows(a: JSONArray): List<AppRow> {
         return List(a.length()) { i ->
             val o = a.getJSONObject(i)
             val k = o.optJSONArray("khoa") ?: JSONArray()
             AppRow(o.getString("id"), o.optString("code"), o.optString("kind") == "bell", o.optString("model"), o.optString("name"), o.optString("app"),
-                if (o.isNull("seen")) 0L else o.optLong("seen"), o.optBoolean("active"), List(k.length()) { k.getString(it) }, o.optBoolean("vao"), o.optBoolean("blocked"))
+                if (o.isNull("seen")) 0L else o.optLong("seen"), o.optBoolean("active"), List(k.length()) { k.getString(it) }, o.optBoolean("vao"), o.optBoolean("blocked"), o.optBoolean("tu"))
         }
     }
 
@@ -65,6 +78,11 @@ object Chu {
         return r.ok
     }
 
+    /** Xóa tạm: mất quyền ngay, tên, mật khẩu và lịch riêng còn giữ để [restore]. */
+    suspend fun remove(ctx: Context, id: String): Boolean = call(ctx, "DELETE", "app/$id").ok
+    suspend fun restore(ctx: Context, id: String): Boolean = call(ctx, "POST", "app/$id/lai").ok
+    suspend fun wipe(ctx: Context, id: String): Boolean = call(ctx, "DELETE", "app/$id/han").ok.also { if (it) sp(ctx).edit().remove("ma-$id").remove("vao-$id").apply() }
+
     suspend fun newCode(ctx: Context, id: String): Boolean {
         val r = call(ctx, "POST", "app/$id/ma")
         if (r.ok) sp(ctx).edit().putString("ma-$id", r.json.getString("ma")).apply()
@@ -73,14 +91,12 @@ object Chu {
 
     /** Mật khẩu vào của app chuông: gửi dạng băm. */
     suspend fun setVao(ctx: Context, id: String, pw: String): Boolean {
-        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
-        val hash = withContext(Dispatchers.Default) { Khoa.derive(pw, salt, ITER) }
-        val ok = call(ctx, "PUT", "app/$id/vao", JSONObject().put("vao", JSONObject().put("salt", salt).put("hash", hash).put("iter", ITER))).ok
+        val salt = Khoa.salt()
+        val hash = withContext(Dispatchers.Default) { Khoa.derive(pw, salt, Khoa.ITER) }
+        val ok = call(ctx, "PUT", "app/$id/vao", JSONObject().put("vao", JSONObject().put("salt", salt).put("hash", hash).put("iter", Khoa.ITER))).ok
         if (ok) sp(ctx).edit().putString("vao-$id", pw.trim()).apply()
         return ok
     }
-
-    private const val ITER = 60_000
 
     suspend fun create(ctx: Context, name: String): KhoaHoc? = call(ctx, "POST", "khoa", JSONObject().put("name", name).put("days", 1)).takeIf { it.ok }?.let { Khoa.read(it.json) }
 

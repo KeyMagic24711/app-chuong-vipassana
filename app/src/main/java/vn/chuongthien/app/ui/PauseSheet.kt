@@ -52,7 +52,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
         if (third > now + 3600_000L) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(third), third))
         add(Opt(tr("Đến hết ngày", "Until the end of the day"), endOfDay,
             if (tomorrowFirst > 0) tr("Bật lại lúc ${Scheduler.hhmm(tomorrowFirst)} ngày mai", "Back on at ${Scheduler.hhmm(tomorrowFirst)} tomorrow") else null))
-        if (custom > 0) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(custom), custom))
+        if (custom > 0) add(Opt(tr("Đến ", "Until ") + Scheduler.hhmm(custom) + if (custom > endOfDay) tr(" ngày mai", " tomorrow") else "", custom))
     }
     val skipped = remember { mutableStateMapOf<Long, String>() }
     MainEffect(opts.map { it.until }) {
@@ -94,7 +94,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) { Text(tr("Hủy", "Cancel"), color = pal.accent) }
                 Spacer(Modifier.width(8.dp))
-                PrimaryButton(tr("Tạm tắt", "Pause"), { chosen?.let { if (running) confirm = true else apply(it) } }, enabled = chosen != null, fill = false)
+                PrimaryButton(tr("Tạm tắt", "Pause"), { chosen?.let { if (running || it.until > endOfDay && it.forMs == 0L) confirm = true else apply(it) } }, enabled = chosen != null, fill = false)
             }
         }
     }
@@ -109,7 +109,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
     GateDialog(gate)
     if (confirm) chosen?.let { o ->
         Confirm2Dialog(
-            title = tr("Tạm tắt chuông khi đang có khóa thiền?", "Pause bells during a course?"),
+            title = if (running) tr("Tạm tắt chuông khi đang có khóa thiền?", "Pause bells during a course?") else tr("Tạm tắt sang ngày mai?", "Pause into tomorrow?"),
             line = o.label + (skipped[o.until]?.let { " · $it" } ?: ""),
             note = tr("Hết giờ thì chuông tự bật lại.", "Bells come back on by themselves."),
             confirm = tr("Tạm tắt", "Pause"),
@@ -119,7 +119,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
 }
 
 /**
- * Hộp "Tạm tắt đến" (màn E, anh chọn 16/12): gõ giờ bằng bàn phím số như ô giờ chuông, không còn mặt đồng hồ.
+ * Hộp "Tạm tắt đến" (màn E, chọn 16/12): gõ giờ bằng bàn phím số như ô giờ chuông, không còn mặt đồng hồ.
  * Bàn phím mở sẵn, cả giờ bôi đen. Bấm Chọn: [onPick] nhận mốc giờ (đã qua giờ đó hôm nay thì là ngày mai).
  */
 @Composable

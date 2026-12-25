@@ -44,6 +44,9 @@ object RemoteCore {
             get() = sp.getString("devices", "").orEmpty()
             set(v) = sp.edit().putString("devices", v).apply()
         /** Máy chuông (trung tâm) đang chọn làm giao diện chính khi mở Bell Remote. */
+        var goneJson: String
+            get() = sp.getString("gone", "").orEmpty()
+            set(v) = sp.edit().putString("gone", v).apply()
         var primaryId: String
             get() = sp.getString("primary", "").orEmpty()
             set(v) = sp.edit().putString("primary", v).apply()
@@ -98,7 +101,12 @@ object RemoteCore {
         val needsUpdate get() = proto < Link.PROTO
     }
 
-    data class Devices(val master: Boolean, val items: List<Dev>, val offline: Boolean = false)
+    /** Máy đã xóa, còn lấy lại được (bản 1.6c, B17). */
+    data class Gone(val id: String, val name: String, val at: Long) { val label get() = name.ifBlank { tr("Máy chuông", "Bell device") } }
+
+    data class Devices(val master: Boolean, val items: List<Dev>, val offline: Boolean = false, val gone: List<Gone> = emptyList())
+
+    private fun gone(s: String): List<Gone> = runCatching { JSONArray(s) }.getOrDefault(JSONArray()).let { a -> List(a.length()) { a.getJSONObject(it).let { o -> Gone(o.optString("id"), o.optString("name"), o.optLong("at")) } } }
 
     private fun dev(o: JSONObject) = Dev(
         o.optString("id"), o.optString("name"), o.optLong("seen", 0L), o.optString("app"), o.optInt("proto", 0),
@@ -133,7 +141,7 @@ object RemoteCore {
     fun cached(ctx: Context): Devices {
         val c = Conf(ctx.applicationContext)
         val a = runCatching { JSONArray(c.devicesJson) }.getOrDefault(JSONArray())
-        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) }, offline = true)
+        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) }, offline = true, gone = gone(c.goneJson))
     }
 
     /** Danh sách máy chuông điều khiển được: máy chủ thấy mọi máy đang bật công tắc, máy phụ chỉ máy đã ghép. */
@@ -145,7 +153,8 @@ object RemoteCore {
         val a = r.json.optJSONArray("items") ?: JSONArray()
         if (r.json.has("now")) c.skew = r.json.optLong("now") - System.currentTimeMillis()
         c.devicesJson = a.toString()
-        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) })
+        c.goneJson = r.json.optJSONArray("gone")?.toString().orEmpty()
+        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) }, gone = gone(c.goneJson))
     }
 
     /** Lưu trạng thái mới của máy [id] vào danh sách giữ trên điện thoại, để mở app khi mất mạng vẫn thấy lần cuối. */
@@ -231,12 +240,18 @@ object RemoteCore {
     suspend fun rename(ctx: Context, id: String, name: String): Boolean =
         call(ctx, "PATCH", "devices/$id", JSONObject().put("name", name.trim())).ok
 
-    /** Xóa máy khỏi danh sách: máy chủ xóa hẳn máy trên Worker, máy phụ chỉ bỏ ghép. Xóa luôn bản dữ liệu trên Bell Remote. */
+    /** Xóa máy khỏi danh sách: máy chủ thì ẩn ở mọi Bell Remote, máy phụ thì chỉ ẩn ở máy này; lấy lại được ([restore]). */
     suspend fun remove(ctx: Context, id: String): Boolean {
         val ok = call(ctx, "DELETE", "devices/$id").ok
         if (ok) withContext(Dispatchers.IO) { runCatching { Store.forget(ctx, id) } }
         return ok
     }
+
+    /** Lấy lại máy đã xóa: dùng tiếp như trước, không phải ghép lại. */
+    suspend fun restore(ctx: Context, id: String): Boolean = call(ctx, "POST", "gone/$id").ok
+
+    /** Xóa hẳn: máy không tự hiện lại, muốn dùng thì ghép lại. */
+    suspend fun wipe(ctx: Context, id: String): Boolean = call(ctx, "DELETE", "gone/$id").ok
 
     // ───────── Dữ liệu của một máy (R2) ─────────
 
@@ -279,36 +294,34 @@ object RemoteCore {
         return Backup.snapshotHash(s)
     }
 
-    /** Số chỗ đã sửa mà chưa gửi của máy đang chọn; 0 là chưa sửa gì. */
-    suspend fun changes(ctx: Context): Int = withContext(Dispatchers.IO) {
-        if (Store.deviceId.isEmpty()) return@withContext 0
+    private fun base(ctx: Context): JSONObject? = runCatching { JSONObject(baseFile(ctx).readText()) }.getOrNull()
+
+    /** Các thay đổi chưa gửi của máy đang chọn, đếm theo việc người dùng làm ([Changes]). */
+    suspend fun changeList(ctx: Context): List<Change> = withContext(Dispatchers.IO) {
+        if (Store.deviceId.isEmpty()) return@withContext emptyList()
         val p = Prefs(ctx)
-        if (p.remoteBaseRev < 0) return@withContext 0
+        if (p.remoteBaseRev < 0) return@withContext emptyList()
         val cur = Backup.snapshot(ctx)
-        if (Backup.snapshotHash(cur) == p.remoteBaseHash) return@withContext 0
-        val base = runCatching { JSONObject(baseFile(ctx).readText()) }.getOrNull() ?: return@withContext 1
-        countChanges(base, cur).coerceAtLeast(1)
+        if (Backup.snapshotHash(cur) == p.remoteBaseHash) return@withContext emptyList()
+        val base = base(ctx) ?: return@withContext listOf(Change("all", Change.Tag.EDIT, "", tr("Lịch của máy", "The device's schedule"), null, tr("Đã đổi", "Changed")))
+        Changes.list(base, cur)
     }
 
-    /** Đếm dòng thêm, xóa, đổi của từng bảng và số cài đặt đổi giữa hai gói. */
-    fun countChanges(a: JSONObject, b: JSONObject): Int {
-        var n = 0
-        for (t in listOf("program", "bell", "course_run", "ringtone")) {
-            fun rows(o: JSONObject) = (o.optJSONArray(t) ?: JSONArray()).let { l -> (0 until l.length()).associate { i -> l.getJSONObject(i).let { it.opt("id").toString() to it.toString() } } }
-            val x = rows(a); val y = rows(b)
-            n += (x.keys + y.keys).count { x[it] != y[it] }
-        }
-        val x = a.optJSONObject("prefs") ?: JSONObject(); val y = b.optJSONObject("prefs") ?: JSONObject()
-        n += (x.keys().asSequence().toSet() + y.keys().asSequence().toSet()).count { x.opt(it)?.toString() != y.opt(it)?.toString() }
-        return n
+    suspend fun changes(ctx: Context): Int = changeList(ctx).size
+
+    /** Có thay đổi chưa gửi ở máy đang chọn. Sửa rồi sửa lại như cũ thì coi như chưa sửa. */
+    suspend fun dirty(ctx: Context): Boolean = changeList(ctx).isNotEmpty()
+
+    /** Bỏ một thay đổi. Trả về bản trước khi bỏ, để Hoàn tác bằng [putBack]; null là chưa bỏ được. */
+    suspend fun drop(ctx: Context, c: Change): JSONObject? = withContext(Dispatchers.IO) {
+        val was = Backup.snapshot(ctx)
+        runCatching { Backup.applySnapshot(ctx, Changes.undo(was, c)); was }.getOrNull()
     }
 
-    /** Có thay đổi chưa gửi ở máy đang chọn (so dấu dữ liệu với gói đã tải). */
-    suspend fun dirty(ctx: Context): Boolean = withContext(Dispatchers.IO) {
-        if (Store.deviceId.isEmpty()) return@withContext false
-        val p = Prefs(ctx)
-        p.remoteBaseRev >= 0 && Backup.snapshotHash(Backup.snapshot(ctx)) != p.remoteBaseHash
-    }
+    suspend fun putBack(ctx: Context, s: JSONObject) = withContext(Dispatchers.IO) { runCatching { Backup.applySnapshot(ctx, s) }.isSuccess }
+
+    /** Bỏ mọi thay đổi: lịch về đúng như bản của máy chuông. */
+    suspend fun dropAll(ctx: Context): Boolean = withContext(Dispatchers.IO) { base(ctx)?.let { b -> runCatching { Backup.applySnapshot(ctx, b) }.isSuccess } == true }
 
     sealed interface Send {
         /** [cancelled]: số lệnh đánh chuông còn chờ vừa bị lệnh Dừng này hủy. */

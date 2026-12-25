@@ -11,6 +11,12 @@ import java.net.Socket
  * [handle] nhận yêu cầu (phương thức, đường dẫn đã giải mã, header chữ thường, nội dung) và trả mã, nội dung.
  */
 class FakeServer(val handle: (Req) -> Resp) {
+    // HttpURLConnection của Java trên máy tính không nhận PATCH (Android thì nhận), nên thêm vào danh sách của nó để test gọi được như máy thật.
+    init {
+        val f = java.net.HttpURLConnection::class.java.getDeclaredField("methods").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST") (f.get(null) as Array<String>).let { a -> if ("PATCH" !in a) a[a.indexOf("TRACE")] = "PATCH" }
+    }
+
     class Req(val method: String, val path: String, val headers: Map<String, String>, val body: ByteArray)
     class Resp(val code: Int, val body: ByteArray = ByteArray(0)) {
         constructor(code: Int, text: String) : this(code, text.toByteArray(Charsets.UTF_8))

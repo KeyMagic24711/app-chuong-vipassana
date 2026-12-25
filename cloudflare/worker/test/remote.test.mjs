@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../src/index.js";
-import { R, PROTO } from "../src/remote.js";
+import { R, PROTO, tick } from "../src/remote.js";
 import { APK_KEY, FakeBucket, MASTER, SA, call, makeEnv, pair, reg, setup, sha } from "./gia.mjs";
 
 test("ping, đăng ký, khóa sai bị 401, cơ sở dữ liệu chưa gắn thì 503", async () => {
@@ -14,7 +14,7 @@ test("ping, đăng ký, khóa sai bị 401, cơ sở dữ liệu chưa gắn th�
   assert.equal((await call(e, "POST", "me", { dev: { id: bell.id, key: "x".repeat(43) }, body: {} })).status, 401);
   assert.equal((await call(e, "POST", "me", { body: {} })).status, 401);
   const me = await call(e, "POST", "me", { dev: bell, body: {} });
-  assert.deepEqual(me.j, { id: bell.id, kind: "bell", name: "A", enabled: true, proto: PROTO, want: { soon: false, rang: false } });
+  assert.deepEqual(me.j, { id: bell.id, kind: "bell", name: "A", enabled: true, proto: PROTO, want: { soon: false, rang: false }, need: true });
   const noDb = await worker.fetch(new Request("https://api.test/v1/remote/ping"), { BUCKET: new FakeBucket() }, {});
   assert.equal(noDb.status, 503);
 });
@@ -188,7 +188,7 @@ test("máy chuông giao thức cũ thì báo cần cập nhật, không nhận l
   assert.equal(r.j.update, true);
 });
 
-test("trạng thái, đổi tên, xóa máy: máy chủ xóa hẳn, máy phụ chỉ bỏ ghép", async () => {
+test("trạng thái, đổi tên, xóa máy: máy chủ xóa thì ẩn mọi nơi, máy phụ chỉ ẩn ở mình", async () => {
   const { e, bell, bell2, master, other } = await setup();
   await call(e, "POST", "me", { dev: bell, body: { status: { next: { at: 1, name: "Hành thiền" }, battery: 80 } } });
   const it = (await call(e, "GET", "devices", { dev: master })).j.items.find((x) => x.id === bell.id);
@@ -200,10 +200,92 @@ test("trạng thái, đổi tên, xóa máy: máy chủ xóa hẳn, máy phụ c
   await pair(e, bell2, other);
   await call(e, "DELETE", `devices/${bell2.id}`, { dev: other });
   assert.equal((await call(e, "GET", "devices", { dev: other })).j.items.length, 0);
-  assert.equal((await call(e, "GET", "devices", { dev: master })).j.items.length, 2, "máy phụ bỏ ghép không xóa máy");
+  assert.equal((await call(e, "GET", "devices", { dev: master })).j.items.length, 2, "máy phụ xóa không ảnh hưởng máy chủ");
   await call(e, "DELETE", `devices/${bell2.id}`, { dev: master });
   assert.equal((await call(e, "GET", "devices", { dev: master })).j.items.length, 1);
-  assert.equal((await call(e, "POST", "me", { dev: bell2, body: {} })).status, 401, "máy bị xóa phải đăng ký lại như máy mới");
+  // 1.6c (A10): máy đã xóa không bị 401 nên không tự đăng ký thành máy mới.
+  assert.equal((await call(e, "POST", "me", { dev: bell2, body: {} })).status, 200);
+  assert.equal((await call(e, "GET", "devices", { dev: master })).j.items.length, 1);
+});
+
+const ids = async (e, dev, k = "items") => (await call(e, "GET", "devices", { dev })).j[k].map((x) => x.id);
+
+test("1.6c: máy phụ xóa máy chuông rồi lấy lại, không phải ghép lại; chủ máy chuông đã bỏ ghép thì hết", async () => {
+  const { e, bell, master, other } = await setup();
+  await pair(e, bell, other);
+  await call(e, "DELETE", "devices/" + bell.id, { dev: other });
+  assert.deepEqual([await ids(e, other), await ids(e, other, "gone")], [[], [bell.id]]);
+  assert.deepEqual(await ids(e, master, "gone"), [], "máy chủ không thấy việc xóa của máy phụ");
+  assert.equal((await call(e, "POST", "devices/" + bell.id + "/commands", { dev: other, body: { type: "status" } })).status, 404);
+  assert.equal((await call(e, "POST", "gone/" + bell.id, { dev: other })).status, 200);
+  assert.deepEqual([await ids(e, other), await ids(e, other, "gone")], [[bell.id], []]);
+  // chủ máy chuông bỏ ghép
+  await call(e, "DELETE", "devices/" + bell.id, { dev: other });
+  await call(e, "DELETE", "bell/remotes/" + other.id, { dev: bell });
+  assert.deepEqual(await ids(e, other, "gone"), []);
+  assert.equal((await call(e, "POST", "gone/" + bell.id, { dev: other })).status, 404);
+  // máy phụ xóa hẳn: chỉ mất ghép của nó
+  await pair(e, bell, other);
+  await call(e, "DELETE", "devices/" + bell.id, { dev: other });
+  assert.equal((await call(e, "DELETE", "gone/" + bell.id, { dev: other })).status, 200);
+  assert.deepEqual([await ids(e, other), await ids(e, other, "gone")], [[], []]);
+  assert.ok((await ids(e, master)).includes(bell.id));
+});
+
+test("1.6c: máy chủ xóa máy chuông: ẩn ở mọi nơi, hủy lệnh chờ, không báo; lấy lại nguyên tên và ghép", async () => {
+  const { e, fcm, clock, bell, master, other } = await setup();
+  await pair(e, bell, other);
+  await call(e, "PATCH", "devices/" + bell.id, { dev: master, body: { name: "Chánh điện", online: true } });
+  await call(e, "PUT", "bell/snapshot", { dev: bell, body: { rev: 3, data: "goi" } });
+  await call(e, "POST", "devices/" + bell.id + "/commands", { dev: other, body: { type: "apply", body: { data: "x" } } });
+  await call(e, "DELETE", "devices/" + bell.id, { dev: master });
+  assert.deepEqual([await ids(e, other), await ids(e, other, "gone")], [[], []]);
+  assert.deepEqual((await call(e, "GET", "devices", { dev: master })).j.gone.map((x) => x.name), ["Chánh điện"]);
+  assert.deepEqual((await call(e, "GET", "bell/commands", { dev: bell })).j.items, []);
+  fcm.sent.length = 0;
+  assert.equal((await call(e, "POST", "bell/events", { dev: bell, body: { items: [{ type: "missed", at: 1 }] } })).j.saved, 0);
+  clock.t += 3 * 3600 * 1000;
+  assert.equal((await tick(e, {})).lost, 0);
+  assert.equal(fcm.sent.length, 0);
+  assert.equal((await call(e, "POST", "gone/" + bell.id, { dev: other })).status, 404, "máy phụ không lấy lại được máy do máy chủ xóa");
+  await call(e, "POST", "gone/" + bell.id, { dev: master });
+  assert.deepEqual(await ids(e, other), [bell.id]);
+  const it = (await call(e, "GET", "devices", { dev: master })).j.items.find((x) => x.id === bell.id);
+  assert.deepEqual([it.name, it.rev, it.online], ["Chánh điện", 3, true]);
+});
+
+test("1.6c: máy chủ xóa hẳn: nhiều tháng sau máy có mạng lại vẫn không hiện; ghép lại ở máy chuông thì dùng lại được", async () => {
+  const { e, clock, bell, master, other } = await setup();
+  await pair(e, bell, other);
+  await call(e, "PUT", "bell/snapshot", { dev: bell, body: { rev: 3, data: "goi" } });
+  assert.equal((await call(e, "DELETE", "gone/" + bell.id, { dev: master })).status, 404, "phải xóa khỏi danh sách trước");
+  await call(e, "DELETE", "devices/" + bell.id, { dev: master });
+  assert.equal((await call(e, "DELETE", "gone/" + bell.id, { dev: master })).status, 200);
+  assert.deepEqual([(await ids(e, master)).includes(bell.id), await ids(e, master, "gone"), await ids(e, other)], [false, [], []]);
+  clock.t += 200 * 86400000;
+  const me = await call(e, "POST", "me", { dev: bell, body: { name: "Máy A", status: { battery: 5 } } });
+  assert.equal(me.status, 200); assert.equal(me.j.need, undefined);
+  assert.equal((await call(e, "PUT", "bell/snapshot", { dev: bell, body: { rev: 4, data: "goi" } })).status, 200);
+  assert.equal(e.DB.db.prepare("SELECT COUNT(*) AS n FROM snapshot").get().n, 0);
+  assert.equal(e.DB.db.prepare("SELECT status FROM device WHERE id = ?").get(bell.id).status, null);
+  assert.equal((await ids(e, master)).includes(bell.id), false);
+  await pair(e, bell, other);
+  assert.deepEqual(await ids(e, other), [bell.id]);
+  assert.equal((await ids(e, master)).includes(bell.id), true);
+  assert.equal((await call(e, "POST", "me", { dev: bell, body: {} })).j.need, true, "máy chuông phải gửi lại gói dữ liệu");
+});
+
+test("1.6c: hỏi mã PIN: lệnh sống 60 giây, chỉ máy hỏi đọc được kết quả", async () => {
+  const { e, clock, bell, master, other } = await setup();
+  await pair(e, bell, other);
+  const c = (await call(e, "POST", "devices/" + bell.id + "/commands", { dev: other, body: { type: "pin_get", body: { key: "k" } } })).j;
+  assert.equal((await call(e, "GET", "bell/commands", { dev: bell })).j.items[0].left, 60000);
+  await call(e, "POST", "bell/commands/" + c.id, { dev: bell, body: { ok: true, result: { enc: "abc" } } });
+  assert.equal((await call(e, "GET", "devices/" + bell.id + "/commands/" + c.id, { dev: other })).j.result.enc, "abc");
+  assert.equal((await call(e, "GET", "devices/" + bell.id + "/commands/" + c.id, { dev: master })).status, 404);
+  await call(e, "POST", "devices/" + bell.id + "/commands", { dev: other, body: { type: "pin_get", body: { key: "k" } } });
+  clock.t += 60001;
+  assert.deepEqual((await call(e, "GET", "bell/commands", { dev: bell })).j.items, []);
 });
 
 test("nhạc từ xa: Bell Remote tải lên, máy chuông tải về, tên lạ hay quá lớn bị từ chối", async () => {

@@ -123,6 +123,7 @@ object ProgramOps {
 
     suspend fun delete(ctx: Context, p: Program) {
         val db = AppDb.get(ctx)
+        Plan.keepAnchor(ctx)
         db.withTransaction {
             db.bells().deleteProgram(p.id)
             db.programs().delete(p)
@@ -262,10 +263,23 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
     /** Chương trình đang mở menu giữ lâu, kèm số lần mở (mỗi lần mở là một phiên mới). */
     var menu by remember { mutableStateOf<Pair<Long, Int>?>(null) }
     var opens by remember { mutableIntStateOf(0) }
+    var tool by remember { mutableStateOf<Pair<Long, ProgramTool>?>(null) }
+    val gate = rememberGate()
     // Bản 1.6b (mục B, Mẫu 19.1–19.2): danh sách 8 mẫu có sẵn thu gọn ở cuối, bấm Hiện mới xổ ra.
     var presetsOpen by rememberSaveable { mutableStateOf(false) }
     val presets = remember { Presets.all(ctx) }
-    val existingNames = remember(programs) { programs.map { it.name }.toSet() }
+    val owned = remember(programs) { Presets.installed(programs, presets) }
+    var again by remember { mutableStateOf<Presets.Template?>(null) }
+    fun addPreset(t: Presets.Template) {
+        scope.launch(UiMain) {
+            val (newId, savedName) = Presets.install(ctx, t.id)
+            Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+            // B9: thiếu nhạc thì hỏi tải; bảng đóng rồi mới hiện Hoàn tác.
+            SoundAsk.ask(ctx, newId, added = true) {
+                undo?.offer(UndoState.Item(tr("Đã thêm %s", "Added %s").format(Names.program(savedName)), undo = { Courses.dropProgram(db, newId) }))
+            }
+        }
+    }
 
     Scaffold(
         containerColor = pal.bg,
@@ -280,7 +294,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
             // Mockup C1 (anh duyệt 16/12): bỏ dòng chữ mờ, giải thích chỉ còn ở dấu ? trên thanh tiêu đề.
             items(programs, key = { it.id }) { p ->
                 val isDefault = p.id == defaultId
-                Box {
+                Column { Box {
                     SoftCard(highlight = isDefault || p.id == runningId, onClick = { onOpen(p.id) }, onLongClick = { menu = p.id to ++opens }) {
                         Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f).padding(end = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -290,16 +304,14 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
                             KindBadges(p, isDefault, running = p.id == runningId)
                             IconBtn(Ico.More, tr("Tùy chọn chương trình", "Program options"), { menu = p.id to ++opens }, tint = pal.ink2, size = 18.dp)
                         }
-                        // Vạch 24 giờ của kiểu ngày có nhiều ngày nhất.
-                        val main = remember(bells, p) { DayGroups.of(p, bells.filter { it.programId == p.id }).maxByOrNull { it.days.size } }
-                        if (main != null && main.bells.isNotEmpty()) DayStrip(main.bells.map { it.hour * 60 + it.minute }, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp))
                     }
                     menu?.takeIf { it.first == p.id }?.let { (_, n) ->
                         key(n) {
-                            ProgramMenu(p, isDefault, onDismiss = { menu = null }, onDefaultChanged = { defaultId = it }, onDeleted = {}, onDuplicated = onOpen)
+                            ProgramMenu(p, isDefault, onDismiss = { menu = null }, onDefaultChanged = { defaultId = it }, onDeleted = {}, onDuplicated = onOpen, onTool = { tool = p.id to it })
                         }
                     }
                 }
+                NeedLine(p, bells) }
             }
             item(key = "presets-toggle") {
                 StatusLine(
@@ -310,11 +322,21 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
             }
             if (presetsOpen) {
                 item(key = "presets-list") {
+                    again?.let { t ->
+                        AppSheet(tr("Tải thêm một bản nữa?", "Add another copy?"), { again = null }, footer = {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlineButton(tr("Không", "No"), { again = null }, Modifier.weight(1f))
+                                PrimaryButton(tr("Tải thêm", "Add again"), { again = null; addPreset(t) }, Modifier.weight(1f))
+                            }
+                        }) {
+                            Muted(tr("Bạn đã có %s. Bản mới là bản gốc, mẫu bạn đang dùng giữ nguyên.", "You already have %s. The new copy is the original; the template you use stays the same.").format(t.shownName), size = 14)
+                        }
+                    }
                     SoftCard {
                         Column(Modifier.fillMaxWidth()) {
                             presets.forEachIndexed { idx, t ->
                                 if (idx > 0) HorizontalDivider(color = pal.line)
-                                val have = t.name in existingNames
+                                val have = t.id in owned
                                 Row(
                                     Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -322,29 +344,9 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
                                 ) {
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(t.shownName, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                        Muted(Presets.subtitle(t, have), size = 12)
+                                        Muted(Presets.subtitle(t, false), size = 12)
                                     }
-                                    Box(
-                                        Modifier.clip(RoundedCornerShape(18.dp))
-                                            .background(pal.chip)
-                                            .clickable(role = Role.Button) {
-                                                scope.launch(UiMain) {
-                                                    val (newId, savedName) = Presets.install(ctx, t.id)
-                                                    Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-                                                    undo?.offer(UndoState.Item(
-                                                        tr("Đã thêm %s", "Added %s").format(Names.program(savedName)),
-                                                        undo = {
-                                                            Courses.dropProgram(db, newId)
-                                                        },
-                                                    ))
-                                                }
-                                            }
-                                            .heightIn(min = 36.dp)
-                                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Text(tr("Tải về", "Add"), color = pal.onChip, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    }
+                                    PresetButton(have) { if (have) again = t else addPreset(t) }
                                 }
                             }
                         }
@@ -353,6 +355,11 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
             }
         }
     }
+    tool?.let { (id, t) ->
+        programs.firstOrNull { it.id == id }?.let { p -> ProgramToolSheet(t, p, bells.filter { it.programId == id }, gate, scope, onDismiss = { tool = null }) }
+    }
+    ProgramOps.clashMsg.collectAsState(UiMain).value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
+    GateDialog(gate)
 }
 
 /** Một mục menu: hiện trong menu sổ tại chỗ (giữ lâu) hoặc trong bảng tùy chọn (nút ⋮). */
@@ -384,8 +391,7 @@ private fun OptionsMenu(open: Boolean, title: String, subtitle: String?, items: 
 private fun ProgramMenu(
     p: Program, isDefault: Boolean, onDismiss: () -> Unit, onDefaultChanged: (Long) -> Unit,
     onDeleted: () -> Unit, onDuplicated: (Long) -> Unit,
-    onMergeSplit: (() -> Unit)? = null,
-    onDayCount: (() -> Unit)? = null,
+    onTool: (ProgramTool) -> Unit,
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -420,7 +426,7 @@ private fun ProgramMenu(
                     if (isDefault) askUnset = true
                     else scope.launch(UiMain) {
                         Plan.setDefault(ctx, p.id); onDefaultChanged(p.id)
-                        Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); onDismiss()
+                        Scheduler.reschedule(ctx, Scheduler.Mode.EDITED); SoundAsk.ask(ctx, p.id); onDismiss()
                     }
                 }
             }
@@ -428,10 +434,14 @@ private fun ProgramMenu(
         add(MenuItem(Ico.Edit, tr("Đổi tên chương trình", "Rename program")) { pick { guarded { rename = true } } })
         add(MenuItem(Ico.Copy, tr("Tạo bản sao chương trình", "Copy program"),
             sub = tr("Dùng làm mẫu cho chương trình khác", "Use it as a template for another program")) { pick { dup = true } })
-        if ((p.dayCount > 1 || p.isCourse) && onDayCount != null) add(MenuItem(Ico.Plus, tr("Thêm, bớt ngày", "Add or remove days"),
-            sub = tr("Đang có %d ngày", "%d days now").format(p.dayCount)) { pick { onDismiss(); onDayCount() } })
-        if (p.dayCount > 1 && onMergeSplit != null) add(MenuItem(Ico.Cal, tr("Gộp, tách ngày", "Merge or split days"),
-            sub = tr("App tự nhóm các ngày giống nhau", "The app groups matching days automatically")) { pick { onDismiss(); onMergeSplit() } })
+        if (p.dayCount > 1 || p.isCourse) add(MenuItem(Ico.Plus, tr("Thêm, bớt ngày", "Add or remove days"),
+            sub = tr("Đang có %d ngày", "%d days now").format(p.dayCount)) { pick { onDismiss(); onTool(ProgramTool.DAYS) } })
+        // Mẫu 46 (B5): ngày cuối chỉ chọn trong ⋮, không hiện ở đầu màn.
+        if (p.isCourse && p.dayCount > 1) add(MenuItem(Ico.Hist, tr("Ngày cuối của khóa", "Last day of the course"),
+            sub = Presets.lastDayCut(p)?.let { tr("Từ %s về chuông ngày thường", "Everyday bells from %s").format(Courses.hhmm(it)) }
+                ?: tr("Cả ngày theo khóa", "Course bells all day")) { pick { onDismiss(); onTool(ProgramTool.LAST_DAY) } })
+        if (p.dayCount > 1) add(MenuItem(Ico.Cal, tr("Gộp, tách ngày", "Merge or split days"),
+            sub = tr("App tự nhóm các ngày giống nhau", "The app groups matching days automatically")) { pick { onDismiss(); onTool(ProgramTool.GROUPS) } })
         // Bản 1.4 (R6): trên Bell Remote, gửi chương trình này sang máy chuông khác (Bell Remote hiện hộp chọn máy).
         if (vn.chuongthien.app.BuildConfig.REMOTE) add(MenuItem(Ico.Upload, tr("Gửi sang máy khác", "Send to other devices")) {
             pick { vn.chuongthien.app.data.Effects.sendProgram.value = p.id to p.label; onDismiss() }
@@ -466,7 +476,8 @@ private fun ProgramMenu(
     GateDialog(gate)
     if (rename) {
         TextDialog(tr("Đổi tên chương trình", "Rename program"), tr("Tên chương trình", "Program name"), p.label, onDismiss = { rename = false; onDismiss() }) {
-            scope.launch(UiMain) { ProgramOps.rename(ctx, p, it) }; rename = false; onDismiss()
+            rename = false
+            scope.launch(UiMain) { ProgramOps.rename(ctx, p, it); onDismiss() }
         }
     }
     if (dup) {
@@ -621,7 +632,7 @@ fun ProgramScreen(
     var groupMenu by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var splitGroup by remember { mutableStateOf<List<Int>?>(null) }
     var joinGroup by remember { mutableStateOf<List<Int>?>(null) }
-    var mergeSplitOpen by remember { mutableStateOf(false) }
+    var tool by remember { mutableStateOf<ProgramTool?>(null) }
     var opens by remember { mutableIntStateOf(0) }
     var defaultId by remember { mutableLongStateOf(Prefs(ctx).defaultProgramId) }
     var todayIdx by remember { mutableIntStateOf(-1) }
@@ -649,10 +660,7 @@ fun ProgramScreen(
         val c = runCopy
         pending = if (p != null && i != null && c != null) Courses.pendingEdit(ctx, i, p, c) else null
     }
-    var countOpen by remember { mutableStateOf(false) }
-    var lastDayOpen by remember { mutableStateOf(false) }
     var askApply by remember { mutableStateOf(false) }
-    var dropDay by remember { mutableStateOf(false) }
     var daysOpen by rememberSaveable { mutableStateOf(false) }
     val undo = LocalUndo.current
     val groups = remember(p, bells) { p?.let { DayGroups.of(it, bells) }.orEmpty() }
@@ -670,8 +678,7 @@ fun ProgramScreen(
                             onDefaultChanged = { defaultId = it },
                             onDeleted = onBack,
                             onDuplicated = onOpenProgram,
-                            onMergeSplit = if (p.dayCount > 1) ({ mergeSplitOpen = true }) else null,
-                            onDayCount = { countOpen = true },
+                            onTool = { tool = it },
                         )
                     }
                 }
@@ -694,12 +701,6 @@ fun ProgramScreen(
                         }, Modifier.weight(1f), size = 13,
                     )
                     KindBadges(p, isDefault, short = true, running = running?.live == true)
-                }
-                // Mẫu 24.1: Ngày cuối về chuông ngày thường (mục G).
-                if (p.isCourse && p.dayCount > 1) SettingGroup(null, bg = pal.card) {
-                    SettingRow(Ico.Flag, tr("Ngày cuối", "Last day"),
-                        sub = vn.chuongthien.app.data.Presets.lastDayCut(p)?.let { tr("Từ %s về chuông ngày thường", "Everyday bells from %s").format(Courses.hhmm(it)) }
-                            ?: tr("Cả ngày theo khóa", "Course bells all day"), onClick = { lastDayOpen = true })
                 }
                 running?.let { i -> pending?.let { m -> PendingEditCard(i, onSkip = { Courses.skipEdit(ctx, i.run.id, m); pending = null }) { askApply = true } } }
             }
@@ -770,7 +771,6 @@ fun ProgramScreen(
                                         size = 18.dp,
                                     )
                                 }
-                                if (g.bells.isNotEmpty()) DayStrip(g.bells.map { it.hour * 60 + it.minute }, Modifier.padding(end = 10.dp))
                             }
                         }
                         groupMenu?.takeIf { it.first == g.first }?.let { (_, n) ->
@@ -845,38 +845,6 @@ fun ProgramScreen(
             }
         }
     }
-    if (countOpen && p != null) AppSheet(tr("Thêm, bớt ngày", "Add or remove days"), { countOpen = false }) {
-        Stepper(tr("%d ngày", "%d days").format(p.dayCount), { d ->
-            if (d > 0) gate.requireProgram(p, programReason(p)) { scope.launch(UiMain) { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); tick++ } }
-            else if (p.dayCount > 1) { countOpen = false; dropDay = true }
-        }, tr("Bớt ngày cuối", "Remove the last day"), tr("Thêm ngày", "Add day"),
-            sub = if (p.numbered) tr("%s đến %s", "%s to %s").format(p.dayName(0), p.dayName(p.dayCount - 1)) else null, prev = "−1", next = "+1")
-        Muted(tr("Thêm hoặc bớt ở cuối. Muốn chèn vào giữa: bấm ⋮ của từng ngày.", "Adds or removes at the end. To insert in between, tap ⋮ on a day."), size = 13)
-    }
-    if (lastDayOpen && p != null) LastDaySheet(p, bells.filter { it.day == p.dayCount - 1 }, onDismiss = { lastDayOpen = false }) { min ->
-        lastDayOpen = false
-        gate.requireProgram(p, programReason(p)) {
-            scope.launch(UiMain) {
-                val snap = Undo.snapProgram(ctx, p)
-                ProgramOps.setLastDayCut(ctx, p.id, min)
-                undo?.offer(UndoState.Item(tr("Đã đổi ngày cuối", "Last day changed"), undo = { Undo.restoreProgramState(ctx, snap) }))
-                tick++
-            }
-        }
-    }
-    if (dropDay && p != null) AppDialog(tr("Bớt %s?", "Remove %s?").format(p.dayName(p.dayCount - 1)), { dropDay = false }, confirm = tr("Bớt ngày", "Remove day"), danger = true, onConfirm = {
-        dropDay = false
-        gate.requireProgram(p, programReason(p)) {
-            scope.launch(UiMain) {
-                val snap = Undo.snapProgram(ctx, p)
-                val name = p.dayName(p.dayCount - 1)
-                ProgramOps.deleteDay(ctx, p, p.dayCount - 1)
-                undo?.offer(UndoState.Item(tr("Đã xóa %s", "%s deleted").format(name), undo = { Undo.restoreProgramState(ctx, snap) }))
-                tick++
-            }
-        }
-    }) { Muted(tr("Các chuông của ngày này cũng bị xóa. Bấm Hoàn tác ngay sau đó để lấy lại.", "Its bells are deleted too. Tap Undo right after to get them back.")) }
-
     val i = running
     val rc = runCopy
     if (askApply && p != null && i != null && rc != null) {
@@ -899,9 +867,9 @@ fun ProgramScreen(
         }
     }
     if (p != null) {
-        splitGroup?.let { ds -> SplitDaySheet(p, ds, gate, onDismiss = { splitGroup = null }) }
-        joinGroup?.let { ds -> JoinDaysSheet(p, bells, ds, gate, onDismiss = { joinGroup = null }) }
-        if (mergeSplitOpen) MergeSplitSheet(p, bells, gate, onDismiss = { mergeSplitOpen = false })
+        splitGroup?.let { ds -> SplitDaySheet(p, ds, gate, scope, onDismiss = { splitGroup = null }) }
+        joinGroup?.let { ds -> JoinDaysSheet(p, bells, ds, gate, scope, onDismiss = { joinGroup = null }) }
+        tool?.let { ProgramToolSheet(it, p, bells, gate, scope, onDismiss = { tool = null }) { tick++ } }
     }
     GateDialog(gate)
 }
@@ -960,6 +928,7 @@ fun ProgramDayScreen(
     /** Vừa tách ngày này ra riêng: mở luôn ngày đó. */
     onSplit: ((Int) -> Unit)? = null,
 ) {
+    val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     // Mục 6 (bản 1.3.1): thêm, xóa ngày, đổi ngày bắt đầu làm hai khóa trùng nhau thì không lưu, báo ở đây.
     ProgramOps.clashMsg.collectAsState(UiMain).value?.let { m -> InfoDialog(m) { ProgramOps.clashMsg.value = null } }
@@ -1021,8 +990,8 @@ fun ProgramDayScreen(
         varLastSheet?.let { v ->
             VariableLastBellSheet(p, v, onDismiss = { varLastSheet = null }) { bellId -> onEdit(bellId) }
         }
-        if (split) SplitDaySheet(p, days, gate, onDismiss = { split = false }) { d -> onSplit?.invoke(d) }
-        if (joinOpen) JoinDaysSheet(p, bells, days, gate, onDismiss = { joinOpen = false })
+        if (split) SplitDaySheet(p, days, gate, scope, onDismiss = { split = false }) { d -> onSplit?.invoke(d) }
+        if (joinOpen) JoinDaysSheet(p, bells, days, gate, scope, onDismiss = { joinOpen = false })
     }
     GateDialog(gate)
 }
@@ -1136,7 +1105,7 @@ fun TextDialog(title: String, label: String, initial: String, allowEmpty: Boolea
 private fun oldPassword(ctx: Context) = Prefs(ctx).askPassword && !vn.chuongthien.app.data.Pin.isSet(ctx)
 
 /** Lý do hỏi mật khẩu khi sửa chương trình [p] đang bật Bảo vệ bằng mật khẩu. */
-private fun programReason(@Suppress("UNUSED_PARAMETER") p: Program?) =
+internal fun programReason(@Suppress("UNUSED_PARAMETER") p: Program?) =
     tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa.", "This program is password protected. Enter the password to edit it.")
 
 private fun defaultReason() = tr("Đổi Chế độ mặc định cần mật khẩu.", "Changing the default mode needs the password.")

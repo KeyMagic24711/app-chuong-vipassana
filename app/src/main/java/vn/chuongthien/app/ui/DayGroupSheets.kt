@@ -1,5 +1,6 @@
 package vn.chuongthien.app.ui
 
+import vn.chuongthien.app.data.Undo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.data.Bell
@@ -72,11 +74,12 @@ internal fun SplitDaySheet(
     p: Program,
     days: List<Int>,
     gate: Gate,
+    /** Scope của màn cha: bảng đóng ngay khi bấm, dùng scope của chính bảng thì việc ghi bị hủy (lỗi A1 của 1.6b). */
+    scope: CoroutineScope,
     onDismiss: () -> Unit,
     onSplitDone: (Int) -> Unit = {},
 ) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
     val undo = LocalUndo.current
     AppSheet(tr("Tách ngày nào?", "Which day?"), onDismiss) {
         SheetGroup {
@@ -115,11 +118,11 @@ internal fun JoinDaysSheet(
     bells: List<Bell>,
     myDays: List<Int>,
     gate: Gate,
+    scope: CoroutineScope,
     onDismiss: () -> Unit,
     onMerged: (List<Int>) -> Unit = {},
 ) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
     val undo = LocalUndo.current
     val groups = remember(p, bells) { DayGroups.of(p, bells) }
     val byDay = remember(bells) { bells.groupBy { it.day } }
@@ -160,7 +163,7 @@ internal fun JoinDaysSheet(
 
     val chosen = chooseTarget
     if (chosen != null) {
-        ChooseSideSheet(p, bells, chosen, gate, onDismiss = onDismiss, onMerged = onMerged)
+        ChooseSideSheet(p, bells, chosen, gate, scope, onDismiss = onDismiss, onMerged = onMerged)
         return
     }
 
@@ -228,11 +231,11 @@ internal fun ChooseSideSheet(
     bells: List<Bell>,
     targetDays: List<Int>,
     gate: Gate,
+    scope: CoroutineScope,
     onDismiss: () -> Unit,
     onMerged: (List<Int>) -> Unit = {},
 ) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
     val undo = LocalUndo.current
     val byDay = remember(bells) { bells.groupBy { it.day } }
     val sideList = remember(targetDays, bells) { DayGroups.sides(targetDays, bells) }
@@ -312,10 +315,10 @@ internal fun MergeSplitSheet(
     p: Program,
     bells: List<Bell>,
     gate: Gate,
+    scope: CoroutineScope,
     onDismiss: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
     val undo = LocalUndo.current
     val groups = remember(p, bells) { DayGroups.of(p, bells) }
     val groupByDay = remember(groups) {
@@ -329,7 +332,7 @@ internal fun MergeSplitSheet(
 
     val chosen = chooseTarget
     if (chosen != null) {
-        ChooseSideSheet(p, bells, chosen, gate, onDismiss = onDismiss)
+        ChooseSideSheet(p, bells, chosen, gate, scope, onDismiss = onDismiss)
         return
     }
 
@@ -459,6 +462,52 @@ internal fun MergeSplitSheet(
                     },
                 )
             }
+        }
+    }
+}
+
+/** Việc trong ⋮ của một chương trình cần bảng riêng; mở được từ danh sách mẫu lẫn trong màn của mẫu (A6). */
+internal enum class ProgramTool { DAYS, GROUPS, LAST_DAY }
+
+@Composable
+internal fun ProgramToolSheet(tool: ProgramTool, p: Program, bells: List<Bell>, gate: Gate, scope: CoroutineScope, onDismiss: () -> Unit, onChanged: () -> Unit = {}) {
+    val ctx = LocalContext.current
+    val undo = LocalUndo.current
+    val reason = programReason(p)
+    when (tool) {
+        ProgramTool.GROUPS -> MergeSplitSheet(p, bells, gate, scope, onDismiss = onDismiss)
+        ProgramTool.LAST_DAY -> LastDaySheet(p, bells.filter { it.day == p.dayCount - 1 }, onDismiss = onDismiss) { min ->
+            onDismiss()
+            gate.requireProgram(p, reason) {
+                scope.launch(UiMain) {
+                    val snap = Undo.snapProgram(ctx, p)
+                    ProgramOps.setLastDayCut(ctx, p.id, min)
+                    undo?.offer(UndoState.Item(tr("Đã đổi ngày cuối", "Last day changed"), undo = { Undo.restoreProgramState(ctx, snap) }))
+                    onChanged()
+                }
+            }
+        }
+        ProgramTool.DAYS -> {
+            var drop by remember { mutableStateOf(false) }
+            if (!drop) AppSheet(tr("Thêm, bớt ngày", "Add or remove days"), onDismiss) {
+                Stepper(tr("%d ngày", "%d days").format(p.dayCount), { d ->
+                    if (d > 0) gate.requireProgram(p, reason) { scope.launch(UiMain) { ProgramOps.insertDay(ctx, p, Int.MAX_VALUE); onChanged() } }
+                    else if (p.dayCount > 1) drop = true
+                }, tr("Bớt ngày cuối", "Remove the last day"), tr("Thêm ngày", "Add day"),
+                    sub = if (p.numbered) tr("%s đến %s", "%s to %s").format(p.dayName(0), p.dayName(p.dayCount - 1)) else null, prev = "−1", next = "+1")
+                Muted(tr("Thêm hoặc bớt ở cuối. Muốn chèn vào giữa: bấm ⋮ của từng ngày.", "Adds or removes at the end. To insert in between, tap ⋮ on a day."), size = 13)
+            } else AppDialog(tr("Bớt %s?", "Remove %s?").format(p.dayName(p.dayCount - 1)), onDismiss, confirm = tr("Bớt ngày", "Remove day"), danger = true, onConfirm = {
+                onDismiss()
+                gate.requireProgram(p, reason) {
+                    scope.launch(UiMain) {
+                        val snap = Undo.snapProgram(ctx, p)
+                        val name = p.dayName(p.dayCount - 1)
+                        ProgramOps.deleteDay(ctx, p, p.dayCount - 1)
+                        undo?.offer(UndoState.Item(tr("Đã xóa %s", "%s deleted").format(name), undo = { Undo.restoreProgramState(ctx, snap) }))
+                        onChanged()
+                    }
+                }
+            }) { Muted(tr("Các chuông của ngày này cũng bị xóa. Bấm Hoàn tác ngay sau đó để lấy lại.", "Its bells are deleted too. Tap Undo right after to get them back.")) }
         }
     }
 }

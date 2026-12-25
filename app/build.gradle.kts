@@ -178,6 +178,7 @@ android {
                 it.systemProperty("roborazzi.test.record", "true")
                 it.systemProperty("shots.dir", System.getenv("SHOTS_DIR") ?: layout.buildDirectory.dir("shots").get().asFile.path)
                 it.maxHeapSize = "2g"
+                it.jvmArgs("--add-opens=java.base/java.net=ALL-UNNAMED") // FakeServer cho gọi PATCH
                 // Bản 1.4: test của Bell Remote nằm trong gói vn.chuongthien.app.remote. App chuông chạy mọi test khác (như cũ),
                 // Bell Remote chỉ chạy test của nó (không chạy đôi gần 400 test).
                 if (it.name.startsWith("testRemote")) it.filter.includeTestsMatching("vn.chuongthien.app.remote.*")

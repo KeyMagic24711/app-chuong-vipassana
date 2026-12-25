@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 117, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 118, BẢN 1.6c ĐÃ DUYỆT, MÃ ĐÃ XONG, ĐANG KIỂM VÀ PHÁT HÀNH)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -996,3 +996,17 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 
 - Chủ dự án muốn xem có bao nhiêu lệnh gửi và từng lệnh là gì. Mẫu 73 vẽ mục B3: danh sách thay đổi cũ thành mới, bỏ từng cái, bỏ tất cả, kết quả sau khi gửi. Đổi thiền chung chiều 14:30 sang 14:00 tính là 1. Chờ duyệt.
 - Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.
+
+## Lần 118, 25/12/2026: bản 1.6c, viết xong toàn bộ mã
+
+- Chủ dự án duyệt làm bản 1.6c, giao toàn quyền tới khi ra file APK. Kế hoạch và thứ tự làm: `KE-HOACH-v1.6c.md`. Làm: A1 đến A10, B1 đến B19, C5 đến C12, C14, C15, C17. Không làm: C1, C2, C18 (đổi cách chuông kêu, cần chủ dự án chọn riêng), C3, C4.
+- **Bước 1:** 6 nút gộp, tách ngày và các bảng cùng kiểu chạy xong việc rồi mới đóng bảng (`DayGroupSheets.kt`, `ProgramScreens.kt`); `Plan.keepAnchor` giữ mốc ngày khi xóa khóa đã qua; đổi thiền chung Ngày 1 gặp trùng phút thì báo (`CourseOpt.SameMinute`).
+- **Bước 2:** mẫu khóa bỏ thanh 24 giờ, Ngày cuối vào ⋮, lịch tháng thu gọn, thẻ khóa đang chạy đứng yên, Đã tải ở Mẫu có sẵn, báo thiếu nhạc và tải ngay (`ui/SoundNeed.kt` mới).
+- **Bước 3:** Sửa chuông theo Mẫu 62 đến 71 (`EditBellScreen.kt`, `ExtraSong.kt`).
+- **Bước 4:** Worker: xóa tạm và lấy lại máy (bảng `gone`, `k_xoa`), xem PIN (`pin_get`, mã hóa cho đúng máy hỏi), tải nhạc từ xa (`sounds_get`), app tự đặt mật khẩu vào. Đường dẫn cũ giữ nguyên. 50 test Worker xanh.
+- **Bước 5:** Bell Remote: danh sách thay đổi chưa gửi (`Changes.kt`, `ChangesUi.kt`), khung Sau đó, Máy đã xóa, xem và đổi PIN, xử lý âm lượng và thiếu nhạc ngay ở Kiểm tra máy, khóa app chờ 30 giây sau 5 lần sai.
+- **Bước 6:** Tạm tắt qua nửa đêm hỏi lại, Hoàn tác khi đổi ngày khóa, tìm không dấu trong Hướng dẫn, Tải hết cả nhóm, lọc Lịch sử chuông.
+- **Test:** thêm `ChangesTest`, `Ban16cTest` và test bấm thật cho gộp tách ngày. Test Sửa chuông và khóa app sửa theo bố cục mới đã duyệt, không bỏ test nào.
+- Hướng dẫn mới `huong-dan/*-v1.6c*.md`, khớp nguyên văn với app.
+- **Test tại chỗ:** 636 test App chuông, 78 test Bell Remote, 50 test Worker, tất cả xanh. `GopTachUiTest` mới bấm thật cả các nút gộp, tách, có mã PIN. `FakeServer` cho Java trên máy tính gửi được PATCH như Android, nên test lưu tên chạy thật.
+- **Worker đã triển khai** (25/12/2026): sửa đúng phần khác trên mã đang chạy, SHA-256 cả ba file khớp kho (`index.js` fba2d032…, `khoa.js` afc81c76…, `remote.js` 55d31fbb…) rồi mới tải; giữ đủ 7 binding, cron 15 phút, ngày tương thích 2025-11-01.

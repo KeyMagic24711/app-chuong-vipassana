@@ -1,5 +1,7 @@
 package vn.chuongthien.app.remote
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -50,6 +52,8 @@ class ChuTest {
     private fun app(id: String, code: String, kind: String, name: String) = JSONObject().put("id", id).put("code", code).put("kind", kind).put("model", "Samsung A14").put("name", name)
         .put("app", "1.6").put("seen", System.currentTimeMillis()).put("active", id in active).put("khoa", JSONArray(khoaOf[id].orEmpty())).put("vao", vao != null).put("blocked", false)
 
+    private val gone = Collections.synchronizedSet(LinkedHashSet<String>())
+    private val names = Collections.synchronizedMap(HashMap<String, String>())
     private var isChu = false; private var granted = false; private var activated = false
 
     @Before fun up() {
@@ -74,7 +78,11 @@ class ChuTest {
                     else if (granted) json(JSONObject().put("state", if (activated) "on" else "wait").put("khoa", JSONArray().put(course))) else json(JSONObject().put("state", "none"))
                 p == "khoa/activate" -> { activated = true; json(JSONObject().put("state", "on").put("khoa", JSONArray().put(course))) }
                 r.headers["authorization"] != "Device $me." + "r".repeat(43) -> json(JSONObject(), 404)
-                p == "khoa/chu/app" -> json(JSONObject().put("items", JSONArray().put(app(a1, "K7M2", "bell", "")).put(app(a2, "QX39", "remote", "Người B"))))
+                p == "khoa/chu/app" -> json(JSONObject().put("goneDays", 30).put("items", JSONArray().apply { if (a1 !in gone) put(app(a1, "K7M2", "bell", names[a1].orEmpty())); if (a2 !in gone) put(app(a2, "QX39", "remote", names[a2] ?: "Người B")) })
+                    .put("gone", JSONArray().apply { gone.forEach { put(app(it, if (it == a1) "K7M2" else "QX39", "remote", names[it] ?: "Người B").put("at", System.currentTimeMillis())) } }))
+                p == "khoa/chu/app/$a1" || p == "khoa/chu/app/$a2" -> { val id = p.substringAfterLast('/'); if (r.method == "DELETE") gone += id else if (b.has("name")) names[id] = b.getString("name"); json(JSONObject()) }
+                p.endsWith("/lai") -> { gone -= p.split("/")[3]; json(JSONObject()) }
+                p.endsWith("/han") -> { gone -= p.split("/")[3]; json(JSONObject()) }
                 p == "khoa/chu/khoa" && r.method == "GET" -> json(JSONObject().put("items", JSONArray().put(course)))
                 p.endsWith("/quyen") -> {
                     val id = p.split("/")[3]; val l = b.getJSONArray("khoa").let { x -> List(x.length()) { x.getString(it) } }
@@ -106,7 +114,8 @@ class ChuTest {
     private fun shot(n: String) { repeat(3) { rule.waitForIdle(); Thread.sleep(60) }; @OptIn(ExperimentalRoborazziApi::class) captureScreenRoboImage((System.getProperty("shots.dir") ?: "build/shots") + "/khoa/chu-$n.png") }
 
     @Test fun asksCodeThenGrantsAndRevokes() {
-        rule.setContent { ChuongTheme(1) { MasterScreen {} } }
+        // 1.6c, Mẫu 53.3: nhập đúng mã thì về Cài đặt; danh sách máy mở từ một dòng riêng.
+        rule.setContent { ChuongTheme(1) { var ok by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }; if (ok) ChuApp {} else MasterScreen { ok = true } } }
         assertFalse("tiêu đề không nói đây là gì", sees("Máy chủ") || sees("hướng dẫn"))
         rule.onNodeWithContentDescription("Mã").performTextInput("sai")
         rule.onNodeWithText("Tiếp").tap()
@@ -125,20 +134,54 @@ class ChuTest {
         wait("Được dùng khóa nào")
         rule.onNodeWithText("Khóa thử").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         wait("482 915")
-        wait("Chưa đặt mật khẩu")
+        wait("Chưa có mật khẩu")
         rule.onNodeWithContentDescription("Lần nào vào cũng phải nhập, chữ và số").performTextInput("Anicca08")
         rule.onNodeWithText("Lưu mật khẩu").performScrollTo().tap()
-        rule.waitMain { vao != null && !sees("Chưa đặt mật khẩu") }
+        rule.waitMain { vao != null && !sees("Chưa có mật khẩu") }
         // Chỉ gửi dạng băm, app chuông so đúng với cách băm này.
         assertFalse("Anicca08" in vao.toString())
         assertEquals(vao!!.getString("hash"), Khoa.derive("anicca08", vao!!.getString("salt"), vao!!.getInt("iter")))
         shot("app")
-        rule.onNodeWithText("Tạo mã khác").performScrollTo().tap(); wait("730 264")
+        rule.onNodeWithText("Tạo mã khác").performScrollTo().tap(); wait("730 264"); wait("Đã tạo mã mới")
         rule.onAllNodesWithText("Khóa thử")[0].performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         wait("Thu hồi Khóa thử?")
         rule.onNodeWithText("Thu hồi").tap()
         rule.waitMain { khoaOf[a1].orEmpty().isEmpty() && sees("Bật một khóa") }
         assertNull(Chu.ma(ctx, a1))
+    }
+
+    /** 1.6c, B14 đến B16, A3: lưu tên, thu hồi, xóa rồi lấy lại, xóa hẳn. */
+    @Test fun namesRemovesAndRestores() {
+        RemoteCore.Conf(ctx).master = true
+        khoaOf[a2] = listOf("khoa-thu"); active += a2
+        rule.setContent { ChuongTheme(1) { ChuApp {} } }
+        wait("Người B"); assertFalse(sees("Máy đã xóa"))
+        rule.onNodeWithTag("app-QX39").tap(); wait("Lưu tên")
+        rule.onAllNodes(hasSetTextAction())[0].performTextReplacement("Người Bê")
+        rule.onNodeWithText("Lưu tên").tap(); wait("Đã lưu tên Người Bê"); assertEquals("Người Bê", names[a2])
+        rule.onNodeWithTag("app-QX39").performSemanticsAction(SemanticsActions.OnLongClick); wait("Vẫn giữ tên và lịch riêng"); shot("nhan-giu")
+        rule.onNodeWithText("Xóa máy này").tap(); wait("Xóa máy Người Bê?"); shot("hoi-xoa")
+        rule.onNodeWithText("Xóa máy này").tap(); wait("Đã xóa máy Người Bê"); assertTrue(a2 in gone)
+        rule.onNodeWithTag("gone").performScrollTo().tap(); wait("Giữ 30 ngày rồi tự xóa hẳn."); shot("da-xoa")
+        rule.onAllNodesWithText("Lấy lại").onFirst().tap()
+        rule.waitMain { a2 !in gone && !sees("Máy đã xóa") }
+        rule.onNodeWithTag("app-QX39").performSemanticsAction(SemanticsActions.OnLongClick); wait("Thu hồi quyền")
+        rule.onNodeWithText("Thu hồi quyền").tap(); wait("Thu hồi quyền của Người Bê?")
+        rule.onNodeWithText("Thu hồi quyền").tap()
+        rule.waitMain { khoaOf[a2].orEmpty().isEmpty() }
+    }
+
+    /** 1.6c, B3: Soạn khóa cũng ghi rõ từng thay đổi và bỏ riêng được. */
+    @Test fun courseChangesAreListed() {
+        fun m(t: Int, b: String) = Muc(t, b)
+        val k = Khoa.read(course)
+        val t = k.tkb[0]
+        val moved = listOf(t.copy(lich = listOf(listOf(m(545, b1), m(560, b2), m(600, b2)))))
+        val l = courseChanges(k, "Tên mới", k.days, moved, k.bai)
+        assertEquals(listOf("Tên khóa", "Bài mở đầu", "Bài giữa"), l.map { it.title })
+        assertEquals("09:00" to "09:05", l[1].old to l[1].new); assertEquals(Change.Tag.ADD, l[2].tag)
+        val back = l.fold(Triple("Tên mới", k.days, moved)) { a, c -> (c as CourseChange).back(a) }
+        assertTrue(courseChanges(k, back.first, back.second, back.third, k.bai).isEmpty())
     }
 
     @Test fun editsCourse() {
@@ -216,7 +259,7 @@ class ChuTest {
     @Test fun masterSeesShortCoursesOnTop() {
         runBlocking { RemoteCore.ensure(ctx) }
         RemoteCore.Conf(ctx).master = true; isChu = true
-        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaHost { RemoteSettingsScreen(null, 1, {}, {}) {} } } }
+        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaHost { RemoteSettingsScreen(null, 1, {}, onBack = {}) {} } } }
         wait("Khóa ngắn ngày"); assertFalse(sees("Xem thêm"))
         assertTrue(Khoa.chu(ctx))
         shot("chu-cai-dat")
@@ -231,7 +274,7 @@ class ChuTest {
     @Test fun activatedPhoneFindsItUnderMore() {
         granted = true
         runBlocking { RemoteCore.ensure(ctx); Khoa.hello(ctx) }
-        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaHost { RemoteSettingsScreen(null, 1, {}, {}) {} } } }
+        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaHost { RemoteSettingsScreen(null, 1, {}, onBack = {}) {} } } }
         wait("Khóa Bell Remote")
         assertFalse("chưa kích hoạt thì không có dấu hiệu gì", sees("Xem thêm") || sees("Khóa ngắn ngày"))
         runBlocking { Khoa.activate(ctx, "123456") }

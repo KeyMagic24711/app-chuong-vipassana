@@ -93,6 +93,17 @@ object Plan {
         else Courses.lastDay(r, prog) + if (prog.isCourse && Presets.lastDayCut(prog) != null) 0 else 1
     }
 
+    /**
+     * A5: gọi trước khi xóa lịch khóa. Vòng ngày thường đếm lại từ sau khóa gần nhất; xóa khóa đó thì mốc mất, hôm nay nhảy
+     * sang ngày khác. Ghi mốc đang dùng vào cài đặt để giữ nguyên.
+     */
+    suspend fun keepAnchor(ctx: Context) {
+        val p = Prefs(ctx)
+        if (p.defaultProgramId <= 0) return
+        val a = anchor(p.defaultAnchor, runRestarts(AppDb.get(ctx)), LocalDate.now().toEpochDay())
+        if (a != p.defaultAnchor) p.defaultAnchor = a
+    }
+
     /** "Đổi ngày đang ở" cho Chế độ mặc định chạy vòng: từ hôm nay chạy theo ngày thứ [index] (từ 0). */
     suspend fun changeDefaultDay(ctx: Context, count: Int, index: Int) {
         val today = LocalDate.now().toEpochDay()

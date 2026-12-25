@@ -1,15 +1,15 @@
-# Câu lệnh tiếp quản bản 1.6b
+# Câu lệnh tiếp quản bản 1.6c
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 117, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 118, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
-Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.6b.
+Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) đang làm dở bản 1.6c.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.4. Đang phát hành: 1.6b (release v1.6b, versionCode 148). Bản sau từ 149 trở lên.
 
-=== TÌNH TRẠNG: BẢN 1.6b ĐÃ PHÁT HÀNH, PHÊ DUYỆT CỦA BẢN 1.6b ĐÃ HẾT, VIỆC MỚI PHẢI HỎI TÔI TRƯỚC ===
-Bản 1.6b đã ra ngày 25/12/2026 (versionCode 148), có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44, tất cả đã duyệt; mục 5 ghi thứ tự làm, mục 9 ghi bản cuối của từng màn, mục 10 ghi kết quả rà lại kế hoạch.
-- Xong cả 7 bước. Việc cho bản sau (lỗi gộp tách ngày, yêu cầu mới, đề xuất) gom ở ban-giao/KE-HOACH-BAN-SAU.md: đọc trước tiên, CHƯA ĐƯỢC SỬA MÃ cho tới khi tôi duyệt.
+=== TÌNH TRẠNG: TÔI ĐÃ DUYỆT BẢN 1.6c VÀ GIAO TOÀN QUYỀN TỚI KHI RA FILE APK 1.6c. PHÁT HÀNH XONG THÌ HẾT QUYỀN ===
+- Kế hoạch, phạm vi và thứ tự: ban-giao/KE-HOACH-v1.6c.md (đọc trước tiên, ô nào chưa đánh dấu thì làm tiếp từ đó). Mã đã xong các bước 1 đến 6. Test tại chỗ xanh, Worker đã lên. Còn 7d: Kiểm thử xanh cả 6 việc, chạy build.yml phien_ban 1.6c, kiểm 2 APK.
+- Không làm trong 1.6c: C1, C2, C3, C4, C18.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
 Các bước:

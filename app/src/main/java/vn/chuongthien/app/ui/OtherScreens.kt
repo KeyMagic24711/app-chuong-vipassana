@@ -115,6 +115,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     val active by Library.active.collectAsState(UiMain)
     var openGroups by remember { mutableStateOf(setOf<String>()) }
     var askMetered by remember { mutableStateOf<Library.Item?>(null) }
+    var askAll by remember { mutableStateOf<List<Library.Item>?>(null) }
     val libRows = list.filter { it.remoteKey != null && !it.remoteKey.startsWith(Library.OWN_PREFIX) && Library.downloaded(ctx, it) }
     val libCount = libRows.size
     val libBytes = remember(libRows) { libRows.sumOf { BellOps.musicFile(ctx, it)?.length() ?: 0L } }
@@ -245,7 +246,8 @@ fun RingtonesScreen(onBack: () -> Unit) {
             }
             message?.let { m -> item(key = "msg") { InfoCard(m, icon = Ico.Music) } }
             val q = query.trim()
-            val match = { t: String -> q.isEmpty() || t.contains(q, ignoreCase = true) }
+            val fq = Guide.fold(q)
+            val match = { t: String -> q.isEmpty() || Guide.fold(t).contains(fq) }
             val byKey = list.filter { it.remoteKey != null }.associateBy { it.remoteKey!! }
             // Bản 1.3 (việc 12, 13): chia nhóm Chuông, 4 nhóm kho âm thanh, Tự thêm; nhóm trống thì ẩn.
             listing?.takeIf { it.offline }?.let { l ->
@@ -290,6 +292,15 @@ fun RingtonesScreen(onBack: () -> Unit) {
                                 right = tr("đã tải %d/%d", "%d/%d downloaded").format(have, total) + if (open) "  ▴" else "  ▾")
                         }
                     }
+                    // Tải hết cả nhóm một lần (1.6c, C9). Chỉ hiện khi đang mở nhóm và còn bài chưa có.
+                    val lack = fromList.filter { i -> byKey[i.key]?.let { Library.downloaded(ctx, it) } != true }
+                    if (open && q.isEmpty() && lack.size > 1) item(key = "all$gid") {
+                        val run = lack.count { active[it.key]?.error == null && it.key in active }
+                        if (run == lack.size) Muted(tr("Đang tải %d bài…", "Downloading %d sounds…").format(run), Modifier.padding(horizontal = 6.dp))
+                        else OutlineButton(tr("Tải hết %d bài, %s", "Download all %d, %s").format(lack.size, Library.size(lack.sumOf { it.size })), {
+                            if (Library.metered(ctx)) askAll = lack else lack.forEach { Library.start(ctx, it) }
+                        }, icon = Ico.Download)
+                    }
                     if (open) {
                         items(showList, key = { "k" + it.key }) { item ->
                             val r = byKey[item.key]
@@ -302,6 +313,12 @@ fun RingtonesScreen(onBack: () -> Unit) {
         }
     }
 
+    askAll?.let { l ->
+        AppDialog(tr("Đang dùng dữ liệu di động", "Using mobile data"), { askAll = null }, confirm = tr("Vẫn tải", "Download anyway"),
+            dismiss = tr("Để sau", "Later"), onConfirm = { askAll = null; l.forEach { Library.start(ctx, it) } }) {
+            Muted(tr("%d bài, khoảng %s. Tải bằng dữ liệu di động có thể tốn phí.", "%d sounds, about %s. Downloading over mobile data may cost money.").format(l.size, Library.size(l.sumOf { it.size })))
+        }
+    }
     askMetered?.let { item ->
         AppDialog(tr("Đang dùng dữ liệu di động", "Using mobile data"), { askMetered = null }, confirm = tr("Vẫn tải", "Download anyway"),
             dismiss = tr("Để sau", "Later"), onConfirm = { askMetered = null; Library.start(ctx, item) }) {
@@ -661,8 +678,10 @@ fun HistoryScreen(onBack: () -> Unit) {
     val db = remember { AppDb.get(ctx) }
     val list by db.history().observeRecent().collectAsState(null, UiMain)
     val today = remember { java.time.LocalDate.now() }
+    // Chỉ xem chuông lỡ, không kêu, bị ngắt (1.6c, C11).
+    var onlyBad by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     Scaffold(containerColor = pal.bg, topBar = { TopBar(tr("Lịch sử chuông", "Bell history"), onBack = onBack) }) { pad ->
-        val sorted = list.orEmpty().sortedByDescending { it.scheduledAt }
+        val sorted = list.orEmpty().filter { !onlyBad || statusBadge(it).second == Tone.BAD }.sortedByDescending { it.scheduledAt }
         val groups = sorted.groupBy { Instant.ofEpochMilli(it.scheduledAt).atZone(ZoneId.systemDefault()).toLocalDate() }
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
@@ -672,7 +691,10 @@ fun HistoryScreen(onBack: () -> Unit) {
             item(key = "intro") {
                 Muted(tr("Ghi lại 30 ngày gần nhất: chuông đã kêu, bị lỡ hay bị dừng, phát ra loa nào.", "Keeps the last 30 days: bells that rang, were missed or stopped, and which speaker played them."), size = 13)
             }
-            if (list != null && sorted.isEmpty()) item(key = "empty") { Muted(tr("Chưa có chuông nào kêu.", "No bells have rung yet."), Modifier.padding(vertical = 24.dp)) }
+            if (!list.isNullOrEmpty()) item(key = "loc") {
+                Box(Modifier.padding(top = 10.dp)) { Segmented(listOf(tr("Tất cả", "All"), tr("Lỡ, không kêu, bị ngắt", "Missed, failed, cut off")), if (onlyBad) 1 else 0) { onlyBad = it == 1 } }
+            }
+            if (list != null && sorted.isEmpty()) item(key = "empty") { Muted(if (onlyBad && !list.isNullOrEmpty()) tr("Không có chuông nào bị lỡ, không kêu hay bị ngắt.", "No bells were missed, failed or cut off.") else tr("Chưa có chuông nào kêu.", "No bells have rung yet."), Modifier.padding(vertical = 24.dp)) }
             groups.forEach { (day, entries) ->
                 item(key = "d$day") {
                     SectionLabel(Lang.shortDate(day))

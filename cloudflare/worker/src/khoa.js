@@ -8,6 +8,8 @@
  * khóa đã có bài, không cần cấp. Một khóa có nhiều thời khóa biểu: cái đầu tiên (mã "0") vẫn là k_khoa.lich và k_lich nên app 1.6a
  * chạy như cũ; các cái thêm vào ở k_tkb, lịch riêng của từng app theo từng cái (và cái người dùng tự thêm) ở k_rieng.
  * App chủ (máy đang giữ quyền chủ của remote.js) dùng các đường /v1/khoa/chu/... bằng khóa Device như điều khiển từ xa.
+ * Bản 1.6c: xóa app là xóa tạm (bảng k_xoa giữ các khóa đã cấp và trạng thái kích hoạt), lấy lại được trong 30 ngày rồi cron xóa hẳn.
+ * App chuông chưa có mật khẩu vào thì tự đặt được (PUT vao); mật khẩu máy chủ đặt luôn thay mật khẩu tự đặt.
  */
 
 import { auth, body, clean, err, fcmSend, init as initRemote, json, masterId, now, randomHex, sameText, sha256Hex } from "./remote.js";
@@ -18,6 +20,7 @@ export const K = {
   blockMin: 15,
   data: 128 * 1024,
   file: 95 * 1024 * 1024,
+  goneDays: 30, // app đã xóa giữ bao lâu để lấy lại
   tkb: 20, // số thời khóa biểu của một khóa, và số cái một app tự thêm cho một khóa
 };
 
@@ -43,6 +46,7 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS k_lich(app TEXT NOT NULL, khoa TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(app, khoa))",
   "CREATE TABLE IF NOT EXISTS k_tkb(khoa TEXT NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL, lich TEXT, sort INTEGER NOT NULL DEFAULT 0, ver INTEGER NOT NULL DEFAULT 1, at INTEGER NOT NULL, PRIMARY KEY(khoa, id))",
   "CREATE TABLE IF NOT EXISTS k_rieng(app TEXT NOT NULL, khoa TEXT NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', data TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(app, khoa, id))",
+  "CREATE TABLE IF NOT EXISTS k_xoa(app TEXT PRIMARY KEY, at INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 0, khoa TEXT NOT NULL)",
 ];
 
 const ready = new WeakSet();
@@ -230,6 +234,21 @@ async function putRieng(request, env, me, khoa, id) {
   return json({ lich: l, name });
 }
 
+const vaoOk = (v) => !!v && typeof v.salt === "string" && typeof v.hash === "string" && Number.isInteger(v.iter) && v.iter >= 10000;
+
+/** App chuông tự đặt mật khẩu vào (B14): chỉ khi máy chủ chưa đặt. Máy chủ đã đặt thì trả 409 kèm mật khẩu (đã băm) đang dùng. */
+async function putVao(request, env, me) {
+  const o = await body(request, 2048);
+  if (!(await first(env, "SELECT 1 AS x FROM k_app a JOIN k_quyen q ON q.app = a.id WHERE a.id = ? AND a.active = 1 AND a.kind = 'bell'", me.id))) return err(404, "Không có");
+  const v = o.vao;
+  if (!vaoOk(v)) return err(400, "Mật khẩu hỏng");
+  const data = JSON.stringify({ salt: v.salt, hash: v.hash, iter: v.iter, tu: 1 });
+  // Một câu lệnh, để máy chủ đặt cùng lúc thì không bị ghi đè.
+  await run(env, "INSERT INTO k_vao(app, data, at) VALUES(?, ?, ?) ON CONFLICT(app) DO UPDATE SET data = excluded.data, at = excluded.at WHERE json_extract(k_vao.data, '$.tu') = 1", me.id, data, now(env));
+  const cur = await first(env, "SELECT data FROM k_vao WHERE app = ?", me.id);
+  return cur.data === data ? json({ vao: parse(data, null) }) : err(409, "Đã có mật khẩu", { vao: parse(cur.data, null) });
+}
+
 async function getBai(request, env, me, id) {
   if (!env.KHOA) return err(503, "Chưa gắn kho");
   const b = BID.test(id) ? await first(env, "SELECT * FROM k_bai WHERE id = ?", id) : null;
@@ -254,17 +273,60 @@ async function newMa(env, app) {
 }
 
 async function listApps(env) {
-  const out = [];
+  const out = [], gone = [];
+  const del = new Map((await rows(env, "SELECT * FROM k_xoa")).map((x) => [x.app, x]));
   for (const a of await rows(env, "SELECT * FROM k_app ORDER BY created DESC LIMIT 1000")) {
+    const x = del.get(a.id);
+    if (x) {
+      gone.push({ id: a.id, code: a.code, kind: a.kind, model: a.model || "", name: a.name || "", app: a.app || "", seen: a.seen || null, at: x.at, khoa: parse(x.khoa, []) });
+      continue;
+    }
     const q = await rows(env, "SELECT khoa FROM k_quyen WHERE app = ?", a.id);
     const m = await first(env, "SELECT used, until FROM k_ma WHERE app = ?", a.id);
-    const v = await first(env, "SELECT 1 AS x FROM k_vao WHERE app = ?", a.id);
+    const v = await first(env, "SELECT data FROM k_vao WHERE app = ?", a.id);
     out.push({
       id: a.id, code: a.code, kind: a.kind, model: a.model || "", name: a.name || "", app: a.app || "", seen: a.seen || null, active: !!a.active,
-      khoa: q.map((x) => x.khoa), vao: !!v, blocked: !!(m && m.until && m.until > now(env)),
+      khoa: q.map((x) => x.khoa), vao: !!v, tu: !!(v && (parse(v.data, null) || {}).tu), blocked: !!(m && m.until && m.until > now(env)),
     });
   }
-  return json({ items: out });
+  return json({ items: out, gone: gone.sort((p, q) => q.at - p.at), goneDays: K.goneDays });
+}
+
+/** Xóa tạm: mất quyền ngay, giữ tên, mật khẩu vào, lịch riêng và mã kích hoạt để lấy lại nguyên như cũ. */
+async function hideApp(env, ctx, a) {
+  const q = (await rows(env, "SELECT khoa FROM k_quyen WHERE app = ?", a.id)).map((x) => x.khoa);
+  const p = (sql, ...v) => env.DB.prepare(sql).bind(...v);
+  await env.DB.batch([
+    p("INSERT OR REPLACE INTO k_xoa(app, at, active, khoa) VALUES(?, ?, ?, ?)", a.id, now(env), a.active ? 1 : 0, JSON.stringify(q)),
+    p("DELETE FROM k_quyen WHERE app = ?", a.id),
+    p("UPDATE k_app SET active = 0 WHERE id = ?", a.id),
+  ]);
+  await wakeApp(env, ctx, [a.id]);
+  return json({ removed: a.id });
+}
+
+async function restoreApp(env, ctx, a, x) {
+  const have = new Set((await rows(env, "SELECT id FROM k_khoa")).map((k) => k.id));
+  const back = parse(x.khoa, []).filter((k) => have.has(k)), t = now(env);
+  const p = (sql, ...v) => env.DB.prepare(sql).bind(...v);
+  await env.DB.batch([p("DELETE FROM k_xoa WHERE app = ?", a.id), p("DELETE FROM k_quyen WHERE app = ?", a.id)]
+    .concat(back.map((k) => p("INSERT INTO k_quyen(app, khoa, at) VALUES(?, ?, ?)", a.id, k, t)))
+    .concat(p("UPDATE k_app SET active = ? WHERE id = ?", back.length && x.active ? 1 : 0, a.id)));
+  await wakeApp(env, ctx, [a.id]);
+  return json({ khoa: back });
+}
+
+/** Xóa hẳn. App còn cài thì lần sau liên lạc hiện lại như máy mới, không có quyền. */
+const wipeApp = (env, id) => env.DB.batch(["k_quyen", "k_ma", "k_vao", "k_lich", "k_rieng", "k_xoa"].map((t) => env.DB.prepare("DELETE FROM " + t + " WHERE app = ?").bind(id))
+  .concat(env.DB.prepare("DELETE FROM k_app WHERE id = ?").bind(id)));
+
+/** Cron: app đã xóa quá 30 ngày thì xóa hẳn. */
+export async function khoaTick(env) {
+  if (!env.DB) return { wiped: 0 };
+  await init(env.DB);
+  const l = await rows(env, "SELECT app FROM k_xoa WHERE at < ?", now(env) - K.goneDays * 24 * HOUR);
+  for (const x of l) await wipeApp(env, x.app);
+  return { wiped: l.length };
 }
 
 async function setQuyen(request, env, ctx, a) {
@@ -372,6 +434,14 @@ async function chu(request, env, ctx, p) {
     if (m === "GET" && p.length === 1) return await listApps(env);
     const x = SUM.test(b || "") ? await first(env, "SELECT * FROM k_app WHERE id = ?", b) : null;
     if (!x) return err(404, "Không có app này");
+    const del = await first(env, "SELECT * FROM k_xoa WHERE app = ?", x.id);
+    if (m === "POST" && c === "lai" && p.length === 3) return del ? await restoreApp(env, ctx, x, del) : json({ khoa: (await rows(env, "SELECT khoa FROM k_quyen WHERE app = ?", x.id)).map((k) => k.khoa) });
+    if (m === "DELETE" && c === "han" && p.length === 3) {
+      if (!del) return err(409, "Phải xóa khỏi danh sách trước");
+      await wipeApp(env, x.id);
+      return json({ removed: x.id });
+    }
+    if (del) return err(404, "Không có app này");
     if (m === "PATCH" && p.length === 2) {
       const o = await body(request, 1024);
       const name = clean(o.name, 60) || "";
@@ -379,9 +449,7 @@ async function chu(request, env, ctx, p) {
       return json({ name });
     }
     if (m === "DELETE" && p.length === 2) {
-      await env.DB.batch(["k_quyen", "k_ma", "k_vao", "k_lich", "k_rieng"].map((t) => env.DB.prepare("DELETE FROM " + t + " WHERE app = ?").bind(x.id))
-        .concat(env.DB.prepare("DELETE FROM k_app WHERE id = ?").bind(x.id)));
-      return json({ removed: x.id });
+      return await hideApp(env, ctx, x);
     }
     if (m === "PUT" && c === "quyen" && p.length === 3) return await setQuyen(request, env, ctx, x);
     if (m === "POST" && c === "ma" && p.length === 3) {
@@ -394,7 +462,7 @@ async function chu(request, env, ctx, p) {
       const v = o.vao;
       if (v === null) await run(env, "DELETE FROM k_vao WHERE app = ?", x.id);
       else {
-        if (!v || typeof v.salt !== "string" || typeof v.hash !== "string" || !Number.isInteger(v.iter) || v.iter < 10000) return err(400, "Mật khẩu hỏng");
+        if (!vaoOk(v)) return err(400, "Mật khẩu hỏng");
         await run(env, "INSERT OR REPLACE INTO k_vao(app, data, at) VALUES(?, ?, ?)", x.id, JSON.stringify({ salt: v.salt, hash: v.hash, iter: v.iter }), now(env));
       }
       await wakeApp(env, ctx, [x.id]);
@@ -468,6 +536,7 @@ export async function khoa(request, env, ctx, p) {
     if (me.err) return me.err;
     if (a === "hello" && m === "POST" && p.length === 1) return await hello(request, env, me);
     if (a === "activate" && m === "POST" && p.length === 1) return await activate(request, env, me);
+    if (a === "vao" && m === "PUT" && p.length === 1) return await putVao(request, env, me);
     if (a === "lich" && p.length === 2) {
       if (m === "PUT") return await putLich(request, env, me, b);
       if (m === "DELETE") {

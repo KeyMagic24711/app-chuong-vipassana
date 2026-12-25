@@ -106,6 +106,7 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: 
                     val day1 = o.optLong("day1") == now.toLocalDate().toEpochDay()
                     CourseOptBlock(s, s.early, s.doha, today = day1, dohaPassed = day1 && now.hour * 60 + now.minute >= s.dohaAt, { c.setOpt(early = it) }, { c.setOpt(doha = it) })
                 }
+                LaterCard(c, beat, ((this@BoxWithConstraints.maxHeight - 580.dp) / 4).coerceIn(48.dp, 66.dp))
               }
               Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (net.away) {
@@ -311,6 +312,40 @@ private fun NextCard(c: Ctl, net: Net, beat: Int) {
     }
 }
 
+/** Các chuông sau chuông đang hiện ở ô trên, máy chuông đã gửi sẵn (Mẫu 72). Không có thì ẩn cả thẻ. */
+@Composable
+private fun LaterCard(c: Ctl, beat: Int, row: androidx.compose.ui.unit.Dp) {
+    val list = remember(c.status, c.ring?.at, beat / 20) { laterBells(c.status, c.ring != null, System.currentTimeMillis()) }
+    if (list.isEmpty()) return
+    val now = System.currentTimeMillis()
+    val tomorrow = list.none { sameDay(it.at, now) }
+    val shape = RoundedCornerShape(24.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(pal.surface).border(1.dp, pal.edge, shape).padding(horizontal = 16.dp, vertical = 10.dp).testTag("later")) {
+        Muted(if (tomorrow) tr("Sau đó, ngày mai", "After that, tomorrow") else tr("Sau đó", "After that"), size = 13)
+        list.forEachIndexed { i, b ->
+            if (i > 0) HorizontalDivider(color = pal.line)
+            Row(Modifier.fillMaxWidth().heightIn(min = row).padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(Scheduler.hhmm(b.at), Modifier.widthIn(min = 58.dp), color = pal.title, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, style = TextStyle(fontFeatureSettings = "tnum"))
+                Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                    val day = if (!tomorrow && !sameDay(b.at, now)) tr("Ngày mai", "Tomorrow") + " · " else ""
+                    Text(day + vn.chuongthien.app.data.Names.bell(b.name), color = pal.ink, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+                    if (b.sound.isNotBlank()) Muted("♪ " + b.sound, size = 12)
+                }
+            }
+        }
+    }
+}
+
+data class LaterBell(val at: Long, val name: String, val sound: String)
+
+/** Tối đa 4 chuông còn ở phía trước, bỏ chuông đang hiện ở ô chuông kế tiếp; máy đang kêu thì bắt đầu từ chính chuông kế tiếp. */
+internal fun laterBells(s: org.json.JSONObject, ringing: Boolean, now: Long): List<LaterBell> {
+    val a = s.optJSONArray("later")
+    val l = (listOfNotNull(s.optJSONObject("next")) + (if (a == null) emptyList() else List(a.length()) { a.getJSONObject(it) }))
+        .map { LaterBell(it.optLong("at"), it.optString("name"), it.optString("sound")) }.filter { it.at > now }.distinctBy { it.at to it.name }.sortedBy { it.at }
+    return (if (ringing) l else l.drop(1)).take(4)
+}
+
 private fun sameDay(a: Long, b: Long): Boolean {
     val x = Calendar.getInstance().apply { timeInMillis = a }; val y = Calendar.getInstance().apply { timeInMillis = b }
     return x.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR) && x.get(Calendar.YEAR) == y.get(Calendar.YEAR)
@@ -369,7 +404,7 @@ private fun LinkButton(icon: ImageVector, text: String, modifier: Modifier, badg
         Icon(icon, null, tint = pal.ink2, modifier = Modifier.size(19.dp))
         Text(text, Modifier.padding(start = 8.dp), color = pal.ink2, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         if (badge > 0) Box(Modifier.padding(start = 8.dp).clip(CircleShape).background(pal.primary).padding(horizontal = 8.dp, vertical = 2.dp)
-            .semantics { contentDescription = tr("%d chỗ chưa gửi", "%d unsent changes").format(badge) }) { Text("$badge", color = pal.onPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            .semantics { contentDescription = unsentText(badge) }) { Text("$badge", color = pal.onPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -396,7 +431,10 @@ fun DevicesSheet(current: String, onDismiss: () -> Unit, onPick: (RemoteCore.Dev
     var renaming by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf<String?>(null) }
-    MainEffect(Unit) { list = RemoteCore.devices(ctx).items }
+    var gone by remember { mutableStateOf(RemoteCore.cached(ctx).gone) }
+    var showGone by remember { mutableStateOf(false) }
+    suspend fun load() { val l = RemoteCore.devices(ctx); list = l.items; gone = l.gone }
+    MainEffect(Unit) { load() }
     val d = opt
     AppSheet(d?.label ?: tr("Chọn máy chuông", "Choose a bell device"), onDismiss, footer = if (d != null) null else { {
         OutlineButton(tr("Thêm máy bằng mã hoặc QR", "Add device by code or QR"), onAdd, icon = Ico.Qr)
@@ -418,18 +456,26 @@ fun DevicesSheet(current: String, onDismiss: () -> Unit, onPick: (RemoteCore.Dev
                 }
             }
         }
+        if (d == null) {
+            if (gone.isNotEmpty()) GoneBar(gone.size, showGone) { showGone = !showGone }
+            if (showGone && gone.isNotEmpty()) {
+                Muted(tr("Lấy lại thì điều khiển tiếp như trước, không phải ghép lại. Máy nằm ở đây đến khi bạn xóa hẳn.", "Restore it to control it as before, without pairing again. It stays here until you delete it for good."), Modifier.padding(horizontal = 6.dp), size = 13)
+                GoneBells(gone) { load() }
+            }
+        }
         else if (renaming) {
             var name by remember(d.id) { mutableStateOf(d.name) }
             OutlinedTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Tên máy", "Device name")) })
             err?.let { ErrorText(it) }
-            PrimaryButton(tr("Lưu", "Save"), { scope.launch(UiMain) { if (RemoteCore.rename(ctx, d.id, name)) { list = RemoteCore.devices(ctx).items; opt = null } else err = noContact() } }, enabled = name.isNotBlank())
+            PrimaryButton(tr("Lưu", "Save"), { scope.launch(UiMain) { if (RemoteCore.rename(ctx, d.id, name)) { load(); opt = null } else err = noContact() } }, enabled = name.isNotBlank())
         } else if (removing) {
-            Muted(tr("Máy vẫn chạy bình thường. Muốn điều khiển lại thì ghép lại.", "The device keeps working. Pair it again to control it."), Modifier.padding(horizontal = 6.dp))
+            Muted(tr("Máy vẫn kêu chuông bình thường, chỉ là Bell Remote không thấy và không điều khiển nữa.", "The phone keeps ringing as usual; Bell Remote just stops seeing and controlling it."), Modifier.padding(horizontal = 6.dp))
+            Muted(tr("Đổi ý thì vào Máy đã xóa ở cuối bảng Chọn máy chuông, bấm Lấy lại, không phải ghép lại.", "If you change your mind, open Removed phones at the end of the device list and tap Restore; no pairing needed."), Modifier.padding(horizontal = 6.dp))
             err?.let { ErrorText(it) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlineButton(tr("Không xóa", "Keep it"), { removing = false }, Modifier.weight(1f))
                 PrimaryButton(tr("Xóa máy", "Remove"), { scope.launch(UiMain) {
-                    if (RemoteCore.remove(ctx, d.id)) { list = RemoteCore.devices(ctx).items; opt = null; if (d.id == current) onGone() } else err = noContact()
+                    if (RemoteCore.remove(ctx, d.id)) { load(); showGone = false; opt = null; if (d.id == current) onGone() } else err = noContact()
                 } }, Modifier.weight(1f), danger = true)
             }
         } else SheetGroup {
@@ -448,7 +494,7 @@ private fun devLine(d: RemoteCore.Dev, on: Boolean): String {
 }
 
 @Composable
-private fun VolumeSheet(c: Ctl, onDismiss: () -> Unit) {
+fun VolumeSheet(c: Ctl, onDismiss: () -> Unit) {
     var v by remember { mutableFloatStateOf(c.status.optInt("volume", 80).toFloat()) }
     AppSheet(tr("Âm lượng máy %s", "Volume of %s").format(c.dev.label), onDismiss, footer = { OutlineButton(tr("Kêu thử 1 tiếng", "Test one strike"), { c.tryBell() }, icon = Ico.Play, enabled = !c.busy) }) {
         SheetGroup { VolumeSlider(v, { v = it }) { c.volume(v.toInt()) } }
@@ -483,6 +529,17 @@ private fun RemoteShiftSheet(c: Ctl, onDismiss: () -> Unit) {
     }
 }
 
+/** "Bỏ qua 3 chuông, từ 09:00 đến 11:00" (1.6c, C14). App chuông cũ chưa gửi giờ các chuông thì null. */
+internal fun skippedText(s: org.json.JSONObject, now: Long, until: Long): String? {
+    val a = s.optJSONArray("todayAt") ?: return null
+    val l = List(a.length()) { a.getLong(it) }.filter { it in now until until }
+    return when (l.size) {
+        0 -> tr("Không có chuông nào trong lúc này", "No bells in this time")
+        1 -> tr("Bỏ qua chuông %s", "Skips the %s bell").format(Scheduler.hhmm(l[0]))
+        else -> tr("Bỏ qua %d chuông, từ %s đến %s", "Skips %d bells, %s to %s").format(l.size, Scheduler.hhmm(l.first()), Scheduler.hhmm(l.last()))
+    }
+}
+
 @Composable
 private fun RemotePauseSheet(c: Ctl, onDismiss: () -> Unit) {
     val now = remember { System.currentTimeMillis() }
@@ -492,8 +549,14 @@ private fun RemotePauseSheet(c: Ctl, onDismiss: () -> Unit) {
     var custom by remember { mutableLongStateOf((now + 90 * 60_000L) / quarter * quarter) }
     val opts = listOf(tr("1 giờ", "1 hour") to minOf(now + 3600_000L, midnight), tr("2 giờ", "2 hours") to minOf(now + 2 * 3600_000L, midnight), tr("Đến hết ngày", "Until the end of the day") to midnight)
     val until = opts.getOrNull(sel)?.second ?: custom
+    var confirm by remember { mutableStateOf(false) }
+    val course = c.status.optBoolean("course")
+    val skips = remember(c.status, until) { skippedText(c.status, now, until) }
+    if (confirm) return Confirm2Dialog(tr("Tạm tắt chuông khi đang có khóa thiền?", "Pause bells during a course?"), tr("Đến %s", "Until %s").format(untilText(until)) + (skips?.let { " · $it" } ?: ""),
+        tr("Hết giờ thì chuông tự bật lại.", "Bells come back on by themselves."), confirm = tr("Tạm tắt", "Pause"), onBack = { confirm = false }) { c.pause(until); onDismiss() }
     AppSheet(tr("Tạm tắt chuông", "Pause bells"), onDismiss, footer = {
-        PrimaryButton(tr("Tạm tắt đến %s", "Pause until %s").format(untilText(until)), { c.pause(until); onDismiss() }, enabled = !c.busy)
+        skips?.let { Text(it, Modifier.fillMaxWidth().padding(horizontal = 6.dp).testTag("skips"), color = pal.ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold) }
+        PrimaryButton(tr("Tạm tắt đến %s", "Pause until %s").format(untilText(until)), { if (course) confirm = true else { c.pause(until); onDismiss() } }, enabled = !c.busy)
     }) {
         Muted(tr("Không chuông nào kêu trong lúc tạm tắt. Hết giờ thì chuông tự bật lại.", "No bell rings while paused. They come back on by themselves."), Modifier.padding(horizontal = 6.dp), size = 13)
         opts.forEachIndexed { i, o -> RadioCard(sel == i, o.first, if (i < 2) tr("Đến %s", "Until %s").format(untilText(o.second)) else null) { sel = i } }

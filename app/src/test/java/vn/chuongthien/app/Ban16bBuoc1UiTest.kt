@@ -54,6 +54,7 @@ class Ban16bBuoc1UiTest {
                     Box {
                         ProgramsScreen({}, {}, {})
                         UndoHost(undo)
+                        SoundAskHost()
                     }
                 }
             }
@@ -66,11 +67,17 @@ class Ban16bBuoc1UiTest {
         rule.waitForIdle()
         rule.onNodeWithText("Khóa Satipatthana").assertExists()
         rule.onNodeWithText("Nhạc thiền chung").assertExists()
-        // Bấm Tải về ở Khóa 10 ngày → tạo bản "Khóa 10 ngày (2)"
-        val downloadButtons = rule.onAllNodesWithText("Tải về")
-        assertEquals(8, downloadButtons.fetchSemanticsNodes().size)
-        downloadButtons[1].performSemanticsAction(SemanticsActions.OnClick)
+        // 1.6c, B8: hai mẫu máy đã có thì ghi Đã tải; bấm lại ở Khóa 10 ngày thì hỏi rồi mới tạo bản "Khóa 10 ngày (2)"
+        rule.onAllNodesWithText("Tải về").assertCountEquals(6)
+        rule.onAllNodesWithText("Đã tải").assertCountEquals(2)
+        rule.onAllNodesWithText("Đã tải")[1].performSemanticsAction(SemanticsActions.OnClick)
+        rule.waitMain(5_000) { rule.onAllNodesWithText("Tải thêm một bản nữa?").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue("chưa đồng ý thì chưa thêm", runBlocking { db.programs().all().none { it.name == "Khóa 10 ngày (2)" } })
+        rule.onNodeWithText("Tải thêm").performSemanticsAction(SemanticsActions.OnClick)
         rule.waitMain(5_000) { runBlocking { db.programs().all().any { it.name == "Khóa 10 ngày (2)" } } }
+        // 1.6c, B9: máy chưa có nhạc của mẫu thì hỏi tải; để sau thì mẫu vẫn ở lại và có Hoàn tác.
+        rule.waitMain(5_000) { rule.onAllNodesWithText("Tải nhạc cho mẫu này?").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Để sau").performSemanticsAction(SemanticsActions.OnClick)
         // Hoàn tác xóa bản vừa thêm và chờ việc hẹn lại trong UndoState xong hẳn.
         rule.waitMain(5_000) { rule.onAllNodesWithText("Hoàn tác").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Hoàn tác").performSemanticsAction(SemanticsActions.OnClick)

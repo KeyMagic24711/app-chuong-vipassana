@@ -140,6 +140,7 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
         Box(Modifier.fillMaxSize()) {
             AppScreens(firstRun, themeMode, onThemeChange, openRequest, onOpenHandled, homePress, onNavigate = undo::navigated)
             // Nằm trên thanh dưới (cao 82), không che nút + và các mục.
+            SoundAskHost()
             UndoHost(undo, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = if (LocalRemoteNav.current?.barShown?.invoke() == true) 144.dp else 82.dp))
         }
     }

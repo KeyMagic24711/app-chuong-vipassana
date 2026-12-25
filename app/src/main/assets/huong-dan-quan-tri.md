@@ -1,4 +1,4 @@
-# Hướng dẫn quản trị Vipassana Bell 1.6b
+# Hướng dẫn quản trị Vipassana Bell 1.6c
 
 ## 1. Màn hình chính
 

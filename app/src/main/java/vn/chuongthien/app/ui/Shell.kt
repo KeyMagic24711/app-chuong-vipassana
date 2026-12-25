@@ -94,7 +94,7 @@ fun BottomNav(items: List<NavItem>, add: AddSlot.Action?) {
  * Bắt đầu khóa thiền, Tạo mẫu khóa. Chạm ra ngoài, bấm ✕ hay Quay lại đều gọi [onClose] (màn nào đang sửa dở thì tự hỏi).
  */
 @Composable
-fun SheetPage(title: String, onClose: () -> Unit, footer: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun SheetPage(title: String, onClose: () -> Unit, footer: (@Composable ColumnScope.() -> Unit)? = null, back: Boolean = false, tools: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).statusBarsPadding(), contentAlignment = Alignment.BottomCenter) {
         Box(Modifier.fillMaxSize().pointerInput(onClose) { detectTapGestures { onClose() } })
@@ -104,9 +104,11 @@ fun SheetPage(title: String, onClose: () -> Unit, footer: (@Composable ColumnSco
                 .pointerInput(Unit) { detectTapGestures { } }
                 .navigationBarsPadding().imePadding(),
         ) {
-            Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(start = if (back) 6.dp else 18.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (back) IconBtn(Ico.Back, tr("Quay lại", "Back"), onClose, tint = pal.title)
                 Text(title, Modifier.weight(1f), color = pal.title, fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.ExtraBold)
-                IconBtn(Ico.X, tr("Quay lại", "Back"), onClose, tint = pal.ink2)
+                tools()
+                if (!back) IconBtn(Ico.X, tr("Quay lại", "Back"), onClose, tint = pal.ink2)
             }
             Column(
                 Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, bottom = 14.dp),

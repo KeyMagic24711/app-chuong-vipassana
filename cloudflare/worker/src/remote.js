@@ -10,6 +10,10 @@
  *
  * Bản 1.6: hạn lệnh do app gửi kèm (lấy số nhỏ hơn), Dừng hủy lệnh đánh chuông còn chờ, máy chuông báo sự kiện (events) để
  * Worker gõ cửa các Bell Remote, máy đặt "luôn có mạng" mà im quá 60 phút thì báo một lần (cron, hàm tick).
+ *
+ * Bản 1.6c: xóa máy khỏi danh sách là xóa tạm (bảng gone), lấy lại được. Máy chủ xóa (remote = "") thì ẩn ở mọi Bell Remote;
+ * máy phụ xóa thì chỉ ẩn ghép của nó. Máy chủ xóa hẳn: xóa dữ liệu, ghép, tên, nhưng giữ dòng device kèm dấu ignored để máy
+ * chuông không bị 401 rồi tự đăng ký thành máy mới. Ghép lại ở máy chuông thì bỏ dấu.
  */
 
 export const PROTO = 1;
@@ -54,6 +58,9 @@ export const TTL = {
   undo: 60 * 1000,
   pin: null,
   missed: 60 * 1000,
+  // Bản 1.6c: xem mã PIN đang dùng; mã trả về đã mã hóa cho đúng máy hỏi
+  pin_get: 60 * 1000,
+  sounds_get: 10 * 60 * 1000,
 };
 
 /** Lệnh làm máy chuông kêu: lệnh Dừng tới thì các lệnh này còn chờ bị hủy. */
@@ -84,6 +91,7 @@ const SCHEMA = [
   "CREATE INDEX IF NOT EXISTS event_bell ON event(bell, id)",
   "CREATE TABLE IF NOT EXISTS bell_opt(bell TEXT PRIMARY KEY, online INTEGER NOT NULL DEFAULT 0, alerted INTEGER NOT NULL DEFAULT 0)",
   "CREATE TABLE IF NOT EXISTS remote_opt(remote TEXT PRIMARY KEY, soon INTEGER NOT NULL DEFAULT 0, rang INTEGER NOT NULL DEFAULT 0)",
+  "CREATE TABLE IF NOT EXISTS gone(bell TEXT NOT NULL, remote TEXT NOT NULL, at INTEGER NOT NULL, ignored INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(bell, remote))",
 ];
 
 const ready = new WeakSet();
@@ -206,12 +214,16 @@ export async function masterId(env) {
   return r ? r.remote : null;
 }
 
+/** Dấu máy chủ đã xóa máy chuông này (tạm hay hẳn), hoặc null. */
+const goneOf = (env, bellId, remote = "") => env.DB.prepare("SELECT * FROM gone WHERE bell = ? AND remote = ?").bind(bellId, remote).first();
+
 /** Máy Bell Remote "me" có điều khiển được máy chuông "bellId" không. */
 async function canControl(env, me, bellId) {
   if (me.kind !== "remote" || !ID.test(bellId || "")) return null;
   const bell = await env.DB.prepare("SELECT * FROM device WHERE id = ? AND kind = 'bell'").bind(bellId).first();
-  if (!bell || !bell.enabled) return null;
+  if (!bell || !bell.enabled || (await goneOf(env, bellId))) return null;
   if ((await masterId(env)) === me.id) return bell;
+  if (await goneOf(env, bellId, me.id)) return null;
   const p = await env.DB.prepare("SELECT 1 AS x FROM pair WHERE bell = ? AND remote = ?").bind(bellId, me.id).first();
   return p ? bell : null;
 }
@@ -256,6 +268,8 @@ async function me(request, env, d) {
   if (typeof o.token === "string" || o.token === null) { sets.push("token = ?"); args.push(clean(o.token, 400) || null); }
   if (typeof o.app === "string") { sets.push("app = ?"); args.push(clean(o.app, 20)); }
   if (Number.isInteger(o.proto)) { sets.push("proto = ?"); args.push(o.proto); }
+  const g = d.kind === "bell" ? await goneOf(env, d.id) : null;
+  const off = !!(g && g.ignored);
   if (typeof o.name === "string" && !d.name) { sets.push("name = ?"); args.push(clean(o.name, 60)); }
   if (d.kind === "bell") {
     if (typeof o.enabled === "boolean") { sets.push("enabled = ?"); args.push(o.enabled ? 1 : 0); }
@@ -263,7 +277,7 @@ async function me(request, env, d) {
       await env.DB.prepare("UPDATE command SET state = 'cancelled', done = ? WHERE bell = ? AND state = 'pending'").bind(now(env), d.id).run();
       await env.DB.prepare("DELETE FROM pair_code WHERE bell = ?").bind(d.id).run();
     }
-    if (o.status && typeof o.status === "object") {
+    if (o.status && typeof o.status === "object" && !off) {
       const s = JSON.stringify(o.status);
       if (s.length > R.status) return err(413, "Trạng thái quá lớn");
       sets.push("status = ?"); args.push(s);
@@ -278,7 +292,13 @@ async function me(request, env, d) {
     return json({ id: d.id, kind: "remote", master: (await masterId(env)) === d.id, proto: PROTO });
   }
   await env.DB.prepare("UPDATE bell_opt SET alerted = 0 WHERE bell = ? AND alerted = 1").bind(d.id).run();
-  return json({ id: d.id, kind: "bell", name: cur.name || "", enabled: !!cur.enabled, proto: PROTO, want: await wanted(env, d.id) });
+  return json({ id: d.id, kind: "bell", name: cur.name || "", enabled: !!cur.enabled, proto: PROTO, want: g ? { soon: false, rang: false } : await wanted(env, d.id), ...(await lacks(env, d.id, off)) });
+}
+
+/** Máy chủ đã xóa hẳn rồi máy chuông được ghép lại: bảo máy gửi lại gói dữ liệu (máy tưởng đã gửi rồi). */
+async function lacks(env, bellId, off) {
+  if (off || (await env.DB.prepare("SELECT 1 AS x FROM snapshot WHERE bell = ?").bind(bellId).first())) return {};
+  return { need: true };
 }
 
 /** Có Bell Remote nào của máy này muốn được báo "sắp kêu", "vừa kêu xong" không (máy chuông chỉ gửi khi có người cần). */
@@ -290,7 +310,7 @@ async function wanted(env, bellId) {
 
 /** Gõ cửa mọi Bell Remote điều khiển được máy này: các máy đã ghép và máy chủ. */
 async function wakeRemotes(env, ctx, bellId, type) {
-  const r = await env.DB.prepare("SELECT remote AS id FROM pair WHERE bell = ? UNION SELECT remote AS id FROM master").bind(bellId).all();
+  const r = await env.DB.prepare("SELECT remote AS id FROM pair WHERE bell = ? AND remote NOT IN (SELECT remote FROM gone WHERE bell = ?) UNION SELECT remote AS id FROM master").bind(bellId, bellId).all();
   for (const x of r.results || []) await wake(env, ctx, x.id, type);
 }
 
@@ -306,11 +326,12 @@ async function bellEvents(request, env, ctx, d) {
     if (data && data.length > 1024) continue;
     list.push(env.DB.prepare("INSERT INTO event(bell, type, at, data, created) VALUES(?, ?, ?, ?, ?)").bind(d.id, x.type, Number.isFinite(x.at) ? Math.round(x.at) : t, data, t));
   }
-  if (list.length && d.enabled) {
+  const on = d.enabled && !(await goneOf(env, d.id));
+  if (list.length && on) {
     await env.DB.batch(list);
     await wakeRemotes(env, ctx, d.id, "event");
   }
-  return json({ saved: d.enabled ? list.length : 0 });
+  return json({ saved: on ? list.length : 0 });
 }
 
 /** Sự kiện của các máy mà Bell Remote này điều khiển được, sau số [after]. Lần đầu (after = -1) chỉ trả số mới nhất. */
@@ -320,8 +341,8 @@ async function remoteEvents(url, env, d) {
   const top = await env.DB.prepare("SELECT COALESCE(MAX(id), 0) AS n FROM event").first();
   if (!Number.isInteger(after) || after < 0) return json({ last: Number(top.n), items: [] });
   const isMaster = (await masterId(env)) === d.id;
-  const sql = "SELECT e.*, d.name AS name FROM event e JOIN device d ON d.id = e.bell WHERE e.id > ? AND d.enabled = 1" +
-    (isMaster ? "" : " AND e.bell IN (SELECT bell FROM pair WHERE remote = ?)") + " ORDER BY e.id LIMIT 100";
+  const sql = "SELECT e.*, d.name AS name FROM event e JOIN device d ON d.id = e.bell WHERE e.id > ? AND d.enabled = 1 AND e.bell NOT IN (SELECT bell FROM gone WHERE remote = '')" +
+    (isMaster ? "" : " AND e.bell IN (SELECT p.bell FROM pair p WHERE p.remote = ? AND p.bell NOT IN (SELECT g.bell FROM gone g WHERE g.remote = p.remote))") + " ORDER BY e.id LIMIT 100";
   const r = await (isMaster ? env.DB.prepare(sql).bind(after) : env.DB.prepare(sql).bind(after, d.id)).all();
   const l = r.results || [];
   const t = now(env);
@@ -336,7 +357,7 @@ export async function tick(env, ctx) {
   if (!env.DB) return { lost: 0 };
   await init(env.DB);
   const t = now(env);
-  const r = await env.DB.prepare("SELECT d.id AS id, d.seen AS seen FROM bell_opt o JOIN device d ON d.id = o.bell WHERE o.online = 1 AND o.alerted = 0 AND d.enabled = 1 AND d.seen < ?")
+  const r = await env.DB.prepare("SELECT d.id AS id, d.seen AS seen FROM bell_opt o JOIN device d ON d.id = o.bell WHERE o.online = 1 AND o.alerted = 0 AND d.enabled = 1 AND d.seen < ? AND d.id NOT IN (SELECT bell FROM gone WHERE remote = '')")
     .bind(t - R.lostMin * 60000).all();
   let lost = 0;
   for (const x of r.results || []) {
@@ -429,6 +450,8 @@ async function pairConfirm(request, env, ctx, d) {
   if (!c || c.state !== "claimed" || c.expires < now(env)) return err(404, "Không có yêu cầu ghép");
   if (o.ok === true) {
     await env.DB.prepare("INSERT OR REPLACE INTO pair(bell, remote, at) VALUES(?, ?, ?)").bind(d.id, c.remote, now(env)).run();
+    // Ghép lại ở máy chuông là muốn dùng lại: bỏ dấu đã xóa của máy chủ và của đúng Bell Remote này.
+    await env.DB.prepare("DELETE FROM gone WHERE bell = ? AND remote IN ('', ?)").bind(d.id, c.remote).run();
   }
   await env.DB.prepare("UPDATE pair_code SET state = ? WHERE code = ?").bind(o.ok === true ? "done" : "denied", c.code).run();
   await wake(env, ctx, c.remote, "pair");
@@ -452,8 +475,8 @@ async function bellRemotes(env, d) {
 async function devices(env, d) {
   const isMaster = (await masterId(env)) === d.id;
   const rows = isMaster
-    ? await env.DB.prepare("SELECT * FROM device WHERE kind = 'bell' AND enabled = 1 ORDER BY name, created").all()
-    : await env.DB.prepare("SELECT d.* FROM device d JOIN pair p ON p.bell = d.id WHERE p.remote = ? AND d.enabled = 1 ORDER BY d.name, d.created").bind(d.id).all();
+    ? await env.DB.prepare("SELECT * FROM device WHERE kind = 'bell' AND enabled = 1 AND id NOT IN (SELECT bell FROM gone WHERE remote = '') ORDER BY name, created").all()
+    : await env.DB.prepare("SELECT d.* FROM device d JOIN pair p ON p.bell = d.id WHERE p.remote = ? AND d.enabled = 1 AND d.id NOT IN (SELECT bell FROM gone WHERE remote IN ('', p.remote)) ORDER BY d.name, d.created").bind(d.id).all();
   const items = [];
   for (const b of rows.results || []) {
     if (isMaster && EMULATOR.test(b.name || "") && !(await env.DB.prepare("SELECT 1 AS x FROM pair WHERE bell = ? AND remote = ?").bind(b.id, d.id).first())) continue;
@@ -466,13 +489,47 @@ async function devices(env, d) {
     }
     items.push(deviceView(b, extra));
   }
-  return json({ master: isMaster, proto: PROTO, now: now(env), items });
+  return json({ master: isMaster, proto: PROTO, now: now(env), items, gone: await goneList(env, d, isMaster) });
 }
 
-async function forget(env, bellId) {
-  for (const t of ["pair", "pair_code", "snapshot", "command", "event", "bell_opt"]) await env.DB.prepare("DELETE FROM " + t + " WHERE bell = ?").bind(bellId).run();
-  await env.DB.prepare("DELETE FROM device WHERE id = ?").bind(bellId).run();
+/** Máy đã xóa tạm mà Bell Remote này lấy lại được. Máy chuông đã bỏ ghép hay đã tắt điều khiển từ xa thì không hiện. */
+async function goneList(env, d, isMaster) {
+  const r = isMaster
+    ? await env.DB.prepare("SELECT d.id AS id, d.name AS name, g.at AS at FROM gone g JOIN device d ON d.id = g.bell WHERE g.remote = '' AND g.ignored = 0 AND d.enabled = 1 ORDER BY g.at DESC").all()
+    : await env.DB.prepare("SELECT d.id AS id, d.name AS name, g.at AS at FROM gone g JOIN device d ON d.id = g.bell JOIN pair p ON p.bell = g.bell AND p.remote = g.remote WHERE g.remote = ? AND d.enabled = 1 AND d.id NOT IN (SELECT bell FROM gone WHERE remote = '') ORDER BY g.at DESC").bind(d.id).all();
+  return (r.results || []).map((x) => ({ id: x.id, name: x.name || "", at: x.at }));
 }
+
+/** Xóa tạm: máy chủ thì ẩn ở mọi nơi và hủy lệnh đang chờ; máy phụ thì chỉ ẩn ở máy phụ đó. */
+async function hide(env, d, isMaster, bellId) {
+  const t = now(env);
+  const l = [env.DB.prepare("INSERT OR REPLACE INTO gone(bell, remote, at, ignored) VALUES(?, ?, ?, 0)").bind(bellId, isMaster ? "" : d.id, t)];
+  if (isMaster) l.push(env.DB.prepare("UPDATE command SET state = 'cancelled', done = ? WHERE bell = ? AND state = 'pending'").bind(t, bellId));
+  await env.DB.batch(l);
+}
+
+/** Lấy lại (POST) hay xóa hẳn (DELETE) một máy trong danh sách đã xóa. */
+async function goneAct(env, d, m, bellId) {
+  const isMaster = (await masterId(env)) === d.id;
+  if (!(await goneList(env, d, isMaster)).some((x) => x.id === bellId)) return err(404, "Không có máy này");
+  const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
+  if (m === "POST") {
+    await q("DELETE FROM gone WHERE bell = ? AND remote = ?", bellId, isMaster ? "" : d.id).run();
+    return json({ restored: bellId });
+  }
+  if (isMaster) {
+    await env.DB.batch(["pair", "pair_code", "snapshot", "command", "event", "bell_opt", "gone"].map((t) => q("DELETE FROM " + t + " WHERE bell = ?", bellId)).concat(
+      q("UPDATE device SET name = '', status = NULL WHERE id = ?", bellId),
+      q("INSERT INTO gone(bell, remote, at, ignored) VALUES(?, '', ?, 1)", bellId, now(env)),
+    ));
+  } else {
+    await env.DB.batch([q("DELETE FROM pair WHERE bell = ? AND remote = ?", bellId, d.id), q("DELETE FROM gone WHERE bell = ? AND remote = ?", bellId, d.id)]);
+  }
+  return json({ removed: bellId });
+}
+
+/** Bỏ ghép thật (chủ máy chuông hay máy chủ bỏ): không còn gì để lấy lại. */
+const unpair = (env, bellId, remoteId) => env.DB.batch(["pair", "gone"].map((t) => env.DB.prepare("DELETE FROM " + t + " WHERE bell = ? AND remote = ?").bind(bellId, remoteId)));
 
 async function addCommand(request, env, ctx, d, bell) {
   const o = await body(request, R.snapshot + 4096);
@@ -540,6 +597,8 @@ async function putSnapshot(request, env, d) {
   const o = await body(request, R.snapshot + 1024);
   if (!Number.isInteger(o.rev) || typeof o.data !== "string" || !o.data) return err(400, "Thiếu rev hoặc data");
   if (o.data.length > R.snapshot) return err(413, "Gói dữ liệu quá lớn");
+  const g = await goneOf(env, d.id);
+  if (g && g.ignored) return json({ rev: o.rev });
   await env.DB.prepare("INSERT OR REPLACE INTO snapshot(bell, rev, data, at) VALUES(?, ?, ?, ?)").bind(d.id, o.rev, o.data, now(env)).run();
   return json({ rev: o.rev });
 }
@@ -611,7 +670,7 @@ export async function remote(request, env, ctx, p, isApkKey) {
     if (a === "bell") {
       if (m === "GET" && b === "remotes" && p.length === 2) return bellRemotes(env, d);
       if (m === "DELETE" && b === "remotes" && p.length === 3 && d.kind === "bell") {
-        await env.DB.prepare("DELETE FROM pair WHERE bell = ? AND remote = ?").bind(d.id, c).run();
+        if (c) await unpair(env, d.id, c);
         return json({ removed: c });
       }
       if (m === "GET" && b === "commands" && p.length === 2) return bellCommands(env, d);
@@ -620,6 +679,7 @@ export async function remote(request, env, ctx, p, isApkKey) {
       if (m === "POST" && b === "events" && p.length === 2) return bellEvents(request, env, ctx, d);
     }
     if (a === "events" && m === "GET" && p.length === 1) return remoteEvents(url, env, d);
+    if (a === "gone" && d.kind === "remote" && p.length === 2 && (m === "POST" || m === "DELETE")) return await goneAct(env, d, m, b);
     if (a === "devices" && d.kind === "remote") {
       if (m === "GET" && p.length === 1) return devices(env, d);
       const bell = await canControl(env, d, b);
@@ -638,8 +698,7 @@ export async function remote(request, env, ctx, p, isApkKey) {
         return json({ name });
       }
       if (p.length === 2 && m === "DELETE") {
-        if (isMaster) await forget(env, bell.id);
-        else await env.DB.prepare("DELETE FROM pair WHERE bell = ? AND remote = ?").bind(bell.id, d.id).run();
+        await hide(env, d, isMaster, bell.id);
         return json({ removed: bell.id });
       }
       if (p.length === 3 && c === "snapshot" && m === "GET") {
@@ -653,7 +712,7 @@ export async function remote(request, env, ctx, p, isApkKey) {
       }
       if (p.length === 4 && c === "remotes" && m === "DELETE") {
         if (!isMaster) return err(403, "Chỉ máy chủ");
-        await env.DB.prepare("DELETE FROM pair WHERE bell = ? AND remote = ?").bind(bell.id, e).run();
+        await unpair(env, bell.id, e);
         return json({ removed: e });
       }
     }

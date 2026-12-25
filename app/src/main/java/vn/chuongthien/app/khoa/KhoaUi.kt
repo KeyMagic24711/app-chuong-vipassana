@@ -197,7 +197,7 @@ fun KhoaScreen(door: Khoa.Door, onExit: () -> Unit) {
         v = if (miss.isNotEmpty() && x.bai.none { KhoaFile.playable(ctx, it.id) }) V.LOAD else V.LICH
     }
     /** Đã vào được: một khóa thì mở luôn, nhiều khóa thì chọn. */
-    fun inside() { val l = Khoa.list(ctx); if (l.size == 1) enter(l[0]) else v = V.TWO }
+    fun inside() { askWakeOnce(ctx); val l = Khoa.list(ctx); if (l.size == 1) enter(l[0]) else v = V.TWO }
 
     LaunchedEffect(Unit) {
         if (door == Khoa.Door.IN) inside()
@@ -216,7 +216,7 @@ fun KhoaScreen(door: Khoa.Door, onExit: () -> Unit) {
         if (fix) FixView(r, k, undo) { fix = false }
         else MainView(r, k, now, undo, onFix = { fix = true }, onDay = { ran = false; KhoaRun.leaveDay(ctx); day = it; v = V.LICH }) { KhoaRun.finish(ctx) }
     } else when (v) {
-        V.ACT -> ActivateView(onBack = onExit, onOpen = { told = BuildConfig.REMOTE; inside() }, onGone = onExit)
+        V.ACT -> ActivateView(onBack = onExit, onOpen = { told = BuildConfig.REMOTE; if (!BuildConfig.REMOTE && !Khoa.hasVao(ctx)) v = V.PASS else inside() }, onGone = onExit)
         V.PASS -> PasswordView(onBack = onExit, onOpen = ::inside)
         V.NET -> Message(tr("Cần nối mạng", "Internet needed"), tr("Bật Wi-Fi hoặc 4G một lát rồi thử lại", "Turn on Wi-Fi or mobile data for a moment, then try again"), onExit) {
             if (k != null) v = V.LOAD
@@ -332,10 +332,42 @@ internal fun PasswordView(onBack: () -> Unit, onOpen: () -> Unit) {
             if (ok) onOpen() else err = if (m > 0) blocked(m) else tr("Mật khẩu chưa đúng, còn %d lần.", "Wrong password, %d tries left.").format(Khoa.vaoLeft(ctx))
         }
     }
-    val has = remember { Khoa.hasVao(ctx) }
+    if (!remember { Khoa.hasVao(ctx) }) return SetPasswordView(onBack, onOpen)
     Entry(tr("Mật khẩu vào", "Entry password"), tr("Mật khẩu", "Password"),
-        if (has) tr("Chữ hoa hay chữ thường đều được.", "Upper or lower case does not matter.") else tr("Chưa có mật khẩu vào. Hỏi người đã cho bạn mã kích hoạt.", "No entry password yet. Ask the person who gave you the activation code."),
-        err, tr("Vào", "Enter"), has && pw.length >= 4 && !busy, pw, { pw = it.take(60) }, false, onBack, !has || busy, ::go)
+        tr("Chữ hoa hay chữ thường đều được.", "Upper or lower case does not matter."),
+        err, tr("Vào", "Enter"), pw.length >= Khoa.VAO_MIN && !busy, pw, { pw = it.take(60) }, false, onBack, busy, ::go)
+}
+
+/** Máy chủ chưa đặt mật khẩu vào thì người dùng tự đặt (Mẫu 53.2). */
+@Composable
+private fun SetPasswordView(onBack: () -> Unit, onOpen: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var a by remember { mutableStateOf("") }
+    var b by remember { mutableStateOf("") }
+    var show by remember { mutableStateOf(false) }
+    var bad by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    fun go() {
+        if (busy || a.trim().length < Khoa.VAO_MIN || b.isBlank()) return
+        if (Khoa.norm(a) != Khoa.norm(b)) { bad = true; return }
+        busy = true
+        scope.launch(UiMain) { Khoa.setVao(ctx, a); busy = false; onOpen() }
+    }
+    Column(Modifier.fillMaxSize().imePadding()) {
+        KTop(Ico.Back, tr("Quay lại", "Back"), onBack, tr("Đặt mật khẩu vào", "Set an entry password"))
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(tr("Đã kích hoạt xong. Đặt mật khẩu để lần sau chỉ mình bạn vào được.", "Activated. Set a password so that only you can enter next time."), Modifier.padding(horizontal = 6.dp), color = pal.ink2, fontSize = 14.5.sp, lineHeight = 20.sp)
+            KField(tr("Mật khẩu, từ 4 ký tự", "Password, at least 4 characters"), a, { a = it.take(60); bad = false }, secret = !show, enabled = !busy, big = true)
+            KField(tr("Nhập lại", "Repeat"), b, { b = it.take(60); bad = false }, secret = !show, wrong = bad, enabled = !busy, big = true, onDone = ::go)
+            if (bad) Text(tr("Hai lần nhập chưa giống nhau.", "The two entries do not match."), Modifier.padding(horizontal = 6.dp), color = pal.danger, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
+            Text(if (show) tr("Ẩn mật khẩu", "Hide password") else tr("Hiện mật khẩu", "Show password"), Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { show = !show }.heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 14.dp),
+                color = pal.primary, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+            PrimaryButton(tr("Lưu và vào", "Save and enter"), ::go, enabled = a.trim().length >= Khoa.VAO_MIN && b.isNotBlank() && !busy)
+            Text(tr("Chữ hoa hay chữ thường đều được. Quên mật khẩu thì nhờ người đã cho mã kích hoạt đặt lại.", "Upper or lower case does not matter. If you forget it, ask the person who gave you the activation code to reset it."),
+                Modifier.padding(horizontal = 6.dp), color = pal.ink2, fontSize = 13.5.sp, lineHeight = 19.sp)
+        }
+    }
 }
 
 @Composable
@@ -377,6 +409,7 @@ private fun TwoView(list: List<KhoaHoc>, onExit: () -> Unit, onPick: (KhoaHoc) -
     Column(Modifier.fillMaxSize()) {
         KTop(Ico.Back, tr("Quay lại", "Back"), onExit, tr("Chọn khóa thiền", "Choose a course"))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            WakeNote()
             val shape = RoundedCornerShape(24.dp)
             list.forEach { k ->
                 Column(Modifier.fillMaxWidth().clip(shape).background(pal.surface).border(1.dp, pal.edge, shape).clickable(role = Role.Button) { onPick(k) }.heightIn(min = 74.dp).padding(horizontal = 18.dp, vertical = 14.dp),
@@ -434,10 +467,32 @@ internal fun ResetDialog(k: KhoaHoc, onDone: () -> Unit) {
 
 /** Tự động thì điện thoại phải được phép thức: chỉ hỏi lúc này, và chỉ khi máy chưa cho. */
 internal fun awake(ctx: Context) {
-    val pm = ctx.getSystemService(PowerManager::class.java)
-    if (pm.isIgnoringBatteryOptimizations(ctx.packageName)) return
+    if (canWake(ctx)) return
     @Suppress("BatteryLife")
     runCatching { ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+internal fun canWake(ctx: Context): Boolean = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
+
+/** Bell Remote (bản 1.6c, B1): lần đầu vào sau khi được bật thì xin quyền không bị cho ngủ, chỉ tự hỏi một lần. App chuông đã xin từ đầu. */
+private fun askWakeOnce(ctx: Context) {
+    val s = Khoa.sp(ctx)
+    if (!BuildConfig.REMOTE || s.getBoolean("askWake", false)) return
+    s.edit().putBoolean("askWake", true).apply()
+    awake(ctx)
+}
+
+/** Còn chưa cho thì có dòng nhắc, bấm là hỏi lại. */
+@Composable
+internal fun WakeNote() {
+    val ctx = LocalContext.current
+    val t = rememberResumeTick()
+    if (!BuildConfig.REMOTE || remember(t) { canWake(ctx) }) return
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.chip).clickable(role = Role.Button) { awake(ctx) }.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp).testTag("wake"), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Ico.Warn, null, tint = pal.onChip, modifier = Modifier.size(18.dp))
+        Text(tr("Điện thoại có thể cho app ngủ giữa buổi, bài sau không tự phát.", "The phone may put the app to sleep, and the next track will not start."), Modifier.weight(1f).padding(horizontal = 10.dp), color = pal.onChip, fontSize = 13.sp, lineHeight = 18.sp)
+        Text(tr("Cho phép", "Allow"), color = pal.onChip, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold)
+    }
 }
 
 internal tailrec fun Context.activity(): Activity? = this as? Activity ?: (this as? android.content.ContextWrapper)?.baseContext?.activity()
