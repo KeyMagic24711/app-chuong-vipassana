@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -29,8 +29,9 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | P | Bỏ khung cộng trừ ngày, chuyển vào ⋮ | Bớt | 19.4, 19.5 | [ ] chờ duyệt |
 | Q | Lịch chỉ tô đậm từ Ngày 0; gõ được ngày nhập khóa, có năm | Sửa cái đang có | 21.1 đến 21.3 | [ ] chờ duyệt |
 | R | Sửa chuông ở Hôm nay: bấm Lưu thì hỏi đổi cho ngày nào, chỉ đổi khóa đang chạy | Sửa cái đang có | 22.4 đến 22.6 | [ ] chờ duyệt |
+| S | Đổi icon nhạc hình sóng âm thành nốt nhạc | Sửa cái đang có | 23.1 đến 23.5 | [ ] chờ chọn kiểu |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã S trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã T trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -76,6 +77,8 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Bài Doha của từng ngày giữ nguyên khi chỉ đổi giờ. Trùng phút với chuông khác thì bỏ qua ngày đó và báo như hiện nay. Có Hoàn tác.
 - Bell Remote dùng chung màn này. Máy vẫn hiểu lệnh cũ từ Bell Remote 1.6a. Không đổi cơ sở dữ liệu, bản sao lưu.
 - Test: sửa ở Ngày 5 chọn Ngày 5–10 thì Ngày 1–4 và mẫu khóa không đổi; chuông chỉ có một ngày thì không hỏi; xóa, hoàn tác về đúng như cũ.
+
+**S. Icon nhạc.** Góp ý ngày 25/12/2026: icon nhạc hình sóng âm không đẹp, muốn nốt nhạc. Icon khai báo một chỗ, `ui/Ico.kt` `Music`, dùng ở nút Phát thêm bài, Cài đặt › Nhạc chuông, Chọn file khác, Bài ghép thêm, các ô báo tải nhạc; đổi nét vẽ là mọi nơi đổi theo, cả Bell Remote. Ba kiểu ở Mẫu 23: một nốt (23.1), hai nốt nối nhau (23.2, đề xuất), nốt có dấu cộng chỉ cho nút Thêm bài 2 (23.3). Không đổi dữ liệu.
 
 **C, D. Tên hai thứ tiếng.** Dịch lúc hiện, dữ liệu vẫn lưu tiếng Việt. `Db.kt` `Program.label` và `shownLabel` mới dịch 2 tên chương trình và 3 nhãn; tên chuông chưa dịch. Bảng dịch lấy ở `banDich`, tách giờ ở cuối tên chuông, bỏ qua đuôi "(2)". Tên người dùng tự đặt giữ nguyên. Phải tra được hai chiều: hiện nay `ProgramOps.duplicate` và ô đổi tên lấy tên đã dịch, máy để tiếng Anh sẽ ghi tên tiếng Anh vào dữ liệu. "Departure day" ở `Db.kt` dòng 98.
 
@@ -138,7 +141,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M, N, P, Q, R và màn mẫu khóa.
+2. B, G, M, N, P, Q, R, S và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
