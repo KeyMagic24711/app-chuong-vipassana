@@ -181,7 +181,7 @@ object RemoteCore {
     suspend fun activate(ctx: Context, code: String): Activate {
         val r = call(ctx, "POST", "master/activate", JSONObject().put("code", code.trim()))
         return when {
-            r.ok -> { Conf(ctx.applicationContext).master = true; Activate.Ok }
+            r.ok -> { Conf(ctx.applicationContext).master = true; vn.chuongthien.app.khoa.Khoa.hello(ctx); Activate.Ok }
             r.code == 403 -> Activate.Wrong(r.json.optInt("left", 0))
             r.code == 429 -> Activate.Blocked(r.json.optInt("minutes", 15))
             else -> Activate.Net
@@ -190,7 +190,7 @@ object RemoteCore {
 
     suspend fun release(ctx: Context): Boolean {
         val r = call(ctx, "POST", "master/release")
-        if (r.ok) Conf(ctx.applicationContext).master = false
+        if (r.ok) { Conf(ctx.applicationContext).master = false; vn.chuongthien.app.khoa.Khoa.hello(ctx) }
         return r.ok
     }
 

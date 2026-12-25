@@ -136,10 +136,10 @@ class RemoteUiTest {
     /** Mở app là vào thẳng màn điều khiển; không có chữ kỹ thuật. */
     @Test fun opensStraightToControl() {
         open()
-        waitText("Máy có mạng, vừa trả lời")
-        for (t in listOf("Pin 76%, đang sạc · Âm lượng 80%", "Chuông kế tiếp", "Thiền chung", "Đánh chuông", "Dừng chuông", "3 tiếng chuông", "Muộn 5 phút", "Muộn 10 phút", "Bỏ qua",
-            "Dời cả buổi", "Tạm tắt", "Âm lượng", "Sửa app chuông", "Cài đặt", "Kiểm tra")) assertTrue(t, rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty())
-        listOf("Máy chủ", "Máy phụ", "Quản trị", "hướng dẫn thiền").forEach(::none)
+        waitText("Máy vừa trả lời"); waitText("Có mạng")
+        for (t in listOf("Pin 76%, đang sạc · Âm lượng 80%", "Chuông kế tiếp", "Thiền chung", "Đánh chuông", "Dừng chuông", "3 tiếng chuông", "Bỏ qua",
+            "Dời giờ", "Tạm tắt", "Âm lượng", "Sửa app chuông", "Cài đặt", "Kiểm tra")) assertTrue(t, rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty())
+        listOf("Muộn 5 phút", "Dời cả buổi", "Máy chủ", "Máy phụ", "Quản trị", "Khóa ngắn ngày", "hướng dẫn thiền").forEach(::none)
         assertEquals(bell, Store.deviceId)
     }
 
@@ -200,7 +200,7 @@ class RemoteUiTest {
         seen = System.currentTimeMillis() - 5 * 24 * 3600_000L
         answer["ping"] = "expired" to JSONObject()
         open()
-        waitText("Máy không có mạng từ")
+        waitText("Liên lạc lần cuối"); waitText("Không có mạng")
         rule.onNodeWithText("Máy đang tự chạy").assertExists()
         rule.onNodeWithText("Chuông kế tiếp, theo lịch đã lưu").assertExists()
         none("Mất liên lạc")
@@ -229,11 +229,13 @@ class RemoteUiTest {
         assertEquals(7, c.getInt("id")); assertEquals("ring", c.getString("do"))
     }
 
-    /** Muộn 5 phút gửi đúng chuông đang thấy, và hoàn tác được. */
+    /** Bản 1.6b (Mẫu 44, 43.7): Dời giờ chỉ dời chuông đang thấy, từng nấc 5 phút, và hoàn tác được. */
     @Test fun lateThenUndo() {
         answer["shift"] = "done" to JSONObject().put("n", 1).put("undo", "u1").put("status", status)
         open(); waitText("vừa trả lời")
-        rule.onNodeWithText("Muộn 5 phút").performClick()
+        rule.onNodeWithText("Dời giờ").performClick()
+        waitText("Muộn hơn"); none("Đến hết ngày")
+        rule.onAllNodesWithText("Dời giờ").onLast().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         val b = waitSent("shift").getJSONObject("body")
         assertEquals(5, b.getInt("delta")); assertFalse(b.getBoolean("all")); assertEquals(status.getJSONObject("next").getLong("at"), b.getLong("at"))
         waitText("Hoàn tác")
@@ -242,9 +244,9 @@ class RemoteUiTest {
     }
 
     @Test fun oldBellAppAsksForUpdate() {
-        answer["shift"] = "failed" to JSONObject().put("error", "unsupported")
+        answer["skip"] = "failed" to JSONObject().put("error", "unsupported")
         open(); waitText("vừa trả lời")
-        rule.onNodeWithText("Muộn 10 phút").performClick()
+        rule.onNodeWithText("Bỏ qua").performClick()
         waitText("Cần cập nhật app chuông")
     }
 
@@ -281,7 +283,7 @@ class RemoteUiTest {
         openSettings()
         for (t in listOf("Chuông không kêu", "Máy chuông yếu pin", "Chuông sắp kêu", "Chuông vừa kêu xong", "Chỉ rung, không phát tiếng", "Kiểm tra máy", "Người ở gần máy", "Khóa Bell Remote", "Cập nhật Bell Remote", "Cổ điển", "Hiện đại"))
             assertTrue(t, rule.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty())
-        listOf("Máy chủ", "hướng dẫn thiền").forEach(::none)
+        listOf("Máy chủ", "hướng dẫn thiền", "Khóa ngắn ngày", "Xem thêm").forEach(::none)
         rule.onNodeWithText("Máy này luôn có mạng").performClick()
         // Java trên máy tính không gửi được PATCH (Android thì được): dùng luôn để thử lúc gửi không được, phải báo và trả công tắc về cũ.
         waitText("Không có liên lạc. Thử lại sau.")

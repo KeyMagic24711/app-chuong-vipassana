@@ -1,6 +1,6 @@
 # Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 77, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 78, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6b.
@@ -9,7 +9,7 @@ Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode
 
 === TÌNH TRẠNG: BẢN 1.6b ĐANG LÀM, TÔI ĐÃ PHÊ DUYỆT HẾT ĐẾN KHI RA APK 1.6b ===
 Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44, tất cả đã duyệt; mục 5 ghi thứ tự làm, mục 9 ghi bản cuối của từng màn, mục 10 ghi kết quả rà lại kế hoạch.
-- Xong bước 1, 2, 3, 6. Làm tiếp theo đợt: bước 4 (triển khai Worker trước app), bước 5, rồi bước 7 đến khi phát hành 1.6b, gồm cả triển khai Worker; bước nào xong xem ở "Đang ở đâu" và ô trong kế hoạch.
+- Xong bước 1, 2, 3, 4, 6, Worker đã triển khai. Làm tiếp: bước 5, rồi bước 7 đến khi phát hành 1.6b; bước nào xong xem ở "Đang ở đâu" và ô trong kế hoạch.
 - Trước khi dựng bản phát hành: tôi phải tự thêm secret OPEN_GS_KEY trên GitHub. Thiếu thì nhắc tôi, không hỏi giá trị.
 
 Các bước:

@@ -88,8 +88,8 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: 
     val alert = c.alert
     Box(Modifier.fillMaxSize().background(pal.bg)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            Header(c, beat) { sheet = Sh.DEVS }
-            // Màn cao thì hai nút vuông nằm giữa, các nút nhỏ sát đáy (Mẫu 13.6); màn thấp hay chữ to thì cuộn.
+            Header(c) { sheet = Sh.DEVS }
+            // Màn cao thì các nút nằm sát đáy (Mẫu 44); màn thấp hay chữ to thì cuộn.
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) { Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 14.dp).padding(bottom = 10.dp),
                 verticalArrangement = Arrangement.SpaceBetween) {
@@ -98,14 +98,14 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: 
                     alert != null -> AlertCard(c, alert, near != null, strikes, ::call)
                     net.away -> AwayCard(c, net)
                 }
-                NextCard(c, net, alert != null, beat)
+                NextCard(c, net, beat)
               }
-              if (!net.away) Box(Modifier.padding(vertical = 12.dp)) { Squares(c, strikes, beat) }
-              Column(Modifier.padding(top = if (net.away) 12.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+              Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (net.away) {
                     OutlineButton(if (net == Net.PHONE || net == Net.DOWN) tr("Thử lại", "Try again") else tr("Cần điều khiển máy này?", "Need to control this device?"),
                         { if (net == Net.PHONE || net == Net.DOWN) c.ping() else sheet = Sh.NEED })
                 } else {
+                    Squares(c, strikes, beat)
                     Segmented(listOf(1, 3, 6, 9).map { tr("%d tiếng", "%d×").format(it) }, listOf(1, 3, 6, 9).indexOf(strikes).coerceAtLeast(0)) {
                         strikes = listOf(1, 3, 6, 9)[it]; RemoteCore.Conf(ctx).strikes = strikes
                     }
@@ -115,7 +115,11 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: 
                         if (c.ring != null) {
                             Act(Ico.Vol, tr("Nhỏ lại", "Softer"), !c.busy) { c.volume(vol - 10) }
                             Act(Ico.Vol, tr("To lên", "Louder"), !c.busy) { c.volume(vol + 10) }
-                        } else Act(Ico.Hist, tr("Dời cả buổi", "Shift bells"), !c.busy && c.status.has("next")) { sheet = Sh.SHIFT }
+                        } else {
+                            val has = !c.busy && c.nextAt > System.currentTimeMillis()
+                            Act(Ico.Hist, tr("Dời giờ", "Shift"), has) { sheet = Sh.SHIFT }
+                            Act(Ico.Next, tr("Bỏ qua", "Skip"), has) { c.skipNext() }
+                        }
                         if (paused) Act(Ico.Play, tr("Bật lại", "Resume"), !c.busy) { c.resume() }
                         else Act(Ico.Pause, tr("Tạm tắt", "Pause"), !c.busy) { sheet = Sh.PAUSE }
                         if (c.ring == null) Act(Ico.Vol, tr("Âm lượng", "Volume"), !c.busy) { sheet = Sh.VOLUME }
@@ -160,44 +164,31 @@ private fun Step(n: Int, t: String) = Row(verticalAlignment = Alignment.CenterVe
     Text(t, Modifier.padding(start = 12.dp), color = pal.ink, fontSize = 14.5.sp, lineHeight = 20.sp)
 }
 
-/** Tên máy (chạm để đổi máy), dòng pin và âm lượng, rồi dòng tình trạng liên lạc có nút Kiểm tra. */
+/** Tên máy, chạm để đổi máy. Liên lạc, pin và âm lượng nằm trong ô chuông kế tiếp (Mẫu 44). */
 @Composable
-private fun Header(c: Ctl, beat: Int, onDevices: () -> Unit) {
+private fun Header(c: Ctl, onDevices: () -> Unit) {
+    Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClickLabel = tr("Đổi máy", "Switch device"), onClick = onDevices)
+        .testTag("dev-pick").heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(c.dev.label, Modifier.weight(1f, fill = false), color = pal.title, fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
+        Icon(Ico.Down, null, tint = pal.ink2, modifier = Modifier.padding(start = 4.dp).size(20.dp))
+    }
+}
+
+/** Nửa dưới của ô chuông kế tiếp: liên lạc, pin và âm lượng. Chạm là hỏi lại máy. */
+@Composable
+private fun Contact(c: Ctl, net: Net, beat: Int, ink: Color, soft: Color) {
     val s = c.status
-    val net = c.net
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClickLabel = tr("Đổi máy", "Switch device"), onClick = onDevices)
-            .testTag("dev-pick").padding(horizontal = 6.dp, vertical = 4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(c.dev.label, Modifier.weight(1f, fill = false), color = pal.title, fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
-                Icon(Ico.Down, null, tint = pal.ink2, modifier = Modifier.padding(start = 4.dp).size(20.dp))
-            }
-            val sub = when {
-                net.away -> tr("Chuông vẫn theo lịch đã lưu trong máy", "Bells still follow the schedule saved on the device")
-                s.has("battery") -> tr("Pin %d%%", "Battery %d%%").format(s.optInt("battery")) + (if (s.optBoolean("charging")) tr(", đang sạc", ", charging") else "") +
-                    " · " + tr("Âm lượng %d%%", "Volume %d%%").format(s.optInt("volume", 80))
-                else -> null
-            }
-            if (sub != null) Muted(sub, size = 13)
+    // beat: chữ "liên lạc 1 phút trước" tự chạy.
+    val text = remember(net, c.dev.seen, beat / 20) { c.netLine() }
+    HorizontalDivider(color = ink.copy(alpha = .2f))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClickLabel = tr("Kiểm tra", "Check"), onClick = { c.ping() }).testTag("net")
+        .heightIn(min = 44.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(text, color = ink, fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
+            if (s.has("battery")) Text(tr("Pin %d%%", "Battery %d%%").format(s.optInt("battery")) + (if (s.optBoolean("charging")) tr(", đang sạc", ", charging") else "") +
+                " · " + tr("Âm lượng %d%%", "Volume %d%%").format(s.optInt("volume", 80)), color = soft, fontSize = 13.sp, lineHeight = 18.sp)
         }
-        // beat: chữ "liên lạc 1 phút trước" tự chạy.
-        val text = remember(net, c.dev.seen, beat / 20) { c.netLine() }
-        val (dot, ink) = when (net) {
-            Net.OK -> pal.ok to pal.ink
-            Net.BUSY -> pal.gold to pal.ink
-            Net.OFF -> pal.ink3 to pal.ink2
-            else -> pal.danger to pal.danger
-        }
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (net == Net.PHONE || net == Net.DOWN) pal.dangerBg else pal.surface)
-                .clickable(role = Role.Button, onClick = { c.ping() }).testTag("net").heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 6.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(9.dp).clip(CircleShape).background(dot))
-            Text(text, Modifier.weight(1f).padding(horizontal = 10.dp), color = ink, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-            if (net != Net.BUSY) Text(tr("Kiểm tra", "Check"), color = pal.ink2, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        }
+        if (net != Net.BUSY && !net.away) Text(tr("Kiểm tra", "Check"), Modifier.padding(start = 10.dp), color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -266,7 +257,7 @@ private fun AwayCard(c: Ctl, net: Net) {
 
 /** Khối chuông kế tiếp, hoặc chuông đang kêu. Bộ Hiện đại: nền đổi theo giờ của chuông. */
 @Composable
-private fun NextCard(c: Ctl, net: Net, hasAlert: Boolean, beat: Int) {
+private fun NextCard(c: Ctl, net: Net, beat: Int) {
     val r = c.ring
     val now = System.currentTimeMillis()
     val next = c.status.optJSONObject("next")?.takeIf { it.optString("name").isNotEmpty() || it.has("sound") }
@@ -276,7 +267,8 @@ private fun NextCard(c: Ctl, net: Net, hasAlert: Boolean, beat: Int) {
     if (at == null) {
         SoftCard { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(if (c.status.has("at")) tr("Không còn chuông nào sắp tới", "No upcoming bells") else tr("Chưa có thông tin của máy", "No information from the device yet"), color = pal.title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Muted(tr("Bấm Kiểm tra để hỏi lại máy.", "Tap Check to ask the device again."), size = 13)
+            Box(Modifier.height(6.dp))
+            Contact(c, net, beat, pal.ink, pal.ink2)
         } }
         return
     }
@@ -287,9 +279,10 @@ private fun NextCard(c: Ctl, net: Net, hasAlert: Boolean, beat: Int) {
     val cal = Calendar.getInstance().apply { timeInMillis = at }
     val sky = Sky.at(cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
     Column(Modifier.fillMaxWidth().clip(shape).then(if (modern) Modifier.background(sky.row()) else Modifier.background(pal.next)).padding(16.dp).testTag("next"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(
             when { r != null -> tr("Máy đang kêu", "The device is ringing"); net.away -> tr("Chuông kế tiếp, theo lịch đã lưu", "Next bell, from the saved schedule"); else -> tr("Chuông kế tiếp", "Next bell") },
-            color = soft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Modifier.weight(1f), color = soft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            netMark(net)?.let { Text(it, Modifier.padding(start = 8.dp), color = soft, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(Scheduler.hhmm(at), color = ink, fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.ExtraBold, style = TextStyle(fontFeatureSettings = "tnum"))
             Column(Modifier.weight(1f).padding(start = 14.dp)) {
@@ -306,14 +299,8 @@ private fun NextCard(c: Ctl, net: Net, hasAlert: Boolean, beat: Int) {
                 LinearProgressIndicator(progress = { 1f - left.toFloat() / r.total.coerceAtLeast(1) }, Modifier.weight(1f).height(6.dp).clip(CircleShape), color = ink, trackColor = ink.copy(alpha = .28f), gapSize = 0.dp, drawStopIndicator = {})
                 Text(mmss(left), Modifier.padding(start = 12.dp), color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, style = TextStyle(fontFeatureSettings = "tnum"))
             }
-        } else if (!net.away && !hasAlert) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            @Composable fun b(t: String, w: Float, go: () -> Unit) = Box(
-                Modifier.weight(w).fillMaxHeight().heightIn(min = 44.dp).clip(RoundedCornerShape(16.dp)).background(ink.copy(alpha = .16f)).clickable(enabled = !c.busy, role = Role.Button, onClick = go).padding(horizontal = 6.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center) { Text(t, color = ink, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
-            b(tr("Muộn 5 phút", "5 min later"), 1.15f) { c.shift(5, false) }
-            b(tr("Muộn 10 phút", "10 min later"), 1.2f) { c.shift(10, false) }
-            b(tr("Bỏ qua", "Skip"), .8f) { c.skipNext() }
         }
+        Contact(c, net, beat, ink, soft)
     }
 }
 
@@ -322,11 +309,11 @@ private fun sameDay(a: Long, b: Long): Boolean {
     return x.get(Calendar.DAY_OF_YEAR) == y.get(Calendar.DAY_OF_YEAR) && x.get(Calendar.YEAR) == y.get(Calendar.YEAR)
 }
 
-/** Hai nút vuông cạnh nhau, bấm một lần là làm. Dừng bấm được cả khi lệnh đánh đang gửi. */
+/** Hai nút Đánh, Dừng cạnh nhau, bấm một lần là làm. Dừng bấm được cả khi lệnh đánh đang gửi. */
 @Composable
 private fun Squares(c: Ctl, strikes: Int, beat: Int) {
     val r = c.ring
-    BoxWithConstraints { val side = ((maxWidth - 10.dp) / 2).coerceAtMost(200.dp)
+    val side = 88.dp
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val left = if (r != null) remember(r, beat) { mmss(r.endAt - android.os.SystemClock.elapsedRealtime()) } else ""
         val off = r != null || c.sending
@@ -334,25 +321,27 @@ private fun Squares(c: Ctl, strikes: Int, beat: Int) {
             when { r != null -> tr("Đang kêu", "Ringing"); c.sending -> tr("Đang gửi…", "Sending…"); else -> tr("Đánh chuông", "Ring the bell") },
             when { r != null -> tr("Còn %s", "%s left").format(left); c.sending -> tr("Quá 15 giây thì hủy", "Cancels after 15 s"); else -> tr("%d tiếng chuông", "%d strikes").format(strikes) },
             if (off) pal.surface2 else pal.primary, if (off) pal.ink2 else pal.onPrimary, !off, "ring", side,
-            { Icon(Ico.Bell, null, tint = if (off) pal.ink2 else pal.onPrimary, modifier = Modifier.size(38.dp)) }) { c.ringNow(strikes) }
+            { Icon(Ico.Bell, null, tint = if (off) pal.ink2 else pal.onPrimary, modifier = Modifier.size(28.dp)) }) { c.ringNow(strikes) }
         val stopInk = pal.bg
         Square(
             tr("Dừng chuông", "Stop the bell"), when { c.sending && r == null -> tr("Hủy lệnh vừa gửi", "Cancel the last command"); r != null -> tr("Dừng ngay", "Stop now"); else -> "" },
             pal.danger, stopInk, true, "stop", side,
-            { Box(Modifier.size(32.dp).clip(RoundedCornerShape(7.dp)).background(stopInk)) }) { c.stop() }
-    } }
+            { Box(Modifier.size(22.dp).clip(RoundedCornerShape(5.dp)).background(stopInk)) }) { c.stop() }
+    }
 }
 
 @Composable
 private fun RowScope.Square(title: String, sub: String, bg: Color, fg: Color, enabled: Boolean, tag: String, side: androidx.compose.ui.unit.Dp, icon: @Composable () -> Unit, onClick: () -> Unit) {
-    Column(
-        Modifier.weight(1f).fillMaxHeight().heightIn(min = side).clip(RoundedCornerShape(30.dp)).background(bg).testTag(tag)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    Row(
+        Modifier.weight(1f).fillMaxHeight().heightIn(min = side).clip(RoundedCornerShape(24.dp)).background(bg).testTag(tag)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        Box(Modifier.height(42.dp), contentAlignment = Alignment.Center) { icon() }
-        Text(title, Modifier.padding(top = 8.dp), color = fg, fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-        Text(sub, color = fg, fontSize = 12.5.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
+        icon()
+        Column(Modifier.weight(1f, fill = false).padding(start = 10.dp)) {
+            Text(title, color = fg, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold)
+            if (sub.isNotEmpty()) Text(sub, color = fg, fontSize = 12.5.sp, lineHeight = 17.sp)
+        }
     }
 }
 
@@ -461,38 +450,28 @@ private fun VolumeSheet(c: Ctl, onDismiss: () -> Unit) {
     }
 }
 
+/** Dời riêng chuông kế tiếp, mỗi nấc 5 phút (Mẫu 43.7). */
 @Composable
 private fun RemoteShiftSheet(c: Ctl, onDismiss: () -> Unit) {
-    var delta by remember { mutableIntStateOf(10) }
-    var all by remember { mutableStateOf(true) }
-    val list = remember(c.dev) {
-        val s = c.status; val now = System.currentTimeMillis()
-        val a = s.optJSONArray("later")
-        (listOfNotNull(s.optJSONObject("next")) + (if (a == null) emptyList() else List(a.length()) { a.getJSONObject(it) })).filter { it.optLong("at") > now && sameDay(it.optLong("at"), now) }
-    }
-    val n = if (all) c.status.optInt("left", list.size).coerceAtLeast(list.size) else minOf(1, list.size)
-    val shown = if (all) list else list.take(1)
-    val bad = shown.any { !sameDay(it.optLong("at") + delta * 60_000L, it.optLong("at")) || it.optLong("at") + delta * 60_000L <= System.currentTimeMillis() }
-    AppSheet(tr("Dời giờ chuông", "Shift the bells"), onDismiss, footer = {
-        PrimaryButton(tr("Dời %d chuông", "Shift %d bells").format(n), { c.shift(delta, all); onDismiss() }, enabled = n > 0 && !bad && !c.busy)
+    var delta by remember { mutableIntStateOf(5) }
+    val b = c.status.optJSONObject("next")
+    val at = b?.optLong("at") ?: 0L
+    val to = at + delta * 60_000L
+    val past = to <= System.currentTimeMillis()
+    val bad = b == null || past || !sameDay(at, to)
+    AppSheet(tr("Dời giờ", "Shift"), onDismiss, footer = {
+        PrimaryButton(tr("Dời giờ", "Shift"), { c.shift(delta); onDismiss() }, enabled = !bad && !c.busy)
     }) {
+        if (b == null) { Muted(tr("Không còn chuông nào sắp tới", "No upcoming bells")); return@AppSheet }
+        SheetGroup { Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(Scheduler.hhmm(at), color = pal.ink2, fontSize = 15.sp, style = TextStyle(fontFeatureSettings = "tnum"))
+            Text("  →  ", color = pal.ink3, fontSize = 15.sp)
+            Text(Scheduler.hhmm(to), color = pal.title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, style = TextStyle(fontFeatureSettings = "tnum"))
+            Text(vn.chuongthien.app.data.Names.bell(b.optString("name")), Modifier.weight(1f).padding(start = 12.dp), color = pal.ink, fontSize = 14.5.sp)
+        } }
         Stepper(tr("%d phút", "%d min").format(kotlin.math.abs(delta)), { d -> delta = (delta + d * 5).let { if (it == 0) d * 5 else it }.coerceIn(-120, 120) },
             tr("Bớt 5 phút", "5 min less"), tr("Thêm 5 phút", "5 min more"), sub = if (delta > 0) tr("Muộn hơn", "Later") else tr("Sớm hơn", "Earlier"), prev = "−5", next = "+5")
-        Segmented(listOf(tr("Chỉ chuông kế tiếp", "Next bell only"), tr("Đến hết ngày", "To the end of the day")), if (all) 1 else 0) { all = it == 1 }
-        if (shown.isEmpty()) Muted(tr("Hôm nay không còn chuông nào để dời.", "No bells left to shift today."))
-        else SheetGroup { Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            shown.forEach { b ->
-                val at = b.optLong("at")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(Scheduler.hhmm(at), color = pal.ink2, fontSize = 14.sp, style = TextStyle(fontFeatureSettings = "tnum"))
-                    Text("  →  ", color = pal.ink3, fontSize = 14.sp)
-                    Text(Scheduler.hhmm(at + delta * 60_000L), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, style = TextStyle(fontFeatureSettings = "tnum"))
-                    Text(vn.chuongthien.app.data.Names.bell(b.optString("name")), Modifier.weight(1f).padding(start = 12.dp), color = pal.ink, fontSize = 14.sp)
-                }
-            }
-            if (n > shown.size) Muted(tr("và %d chuông nữa", "and %d more").format(n - shown.size), size = 13)
-        } }
-        if (bad) ErrorText(if (delta > 0) tr("Có chuông bị sang ngày hôm sau. Dời ít hơn.", "A bell would move to the next day. Shift by less.") else tr("Có chuông bị dời về giờ đã qua. Dời ít hơn.", "A bell would move into the past. Shift by less."))
+        if (bad) ErrorText(if (past) tr("Giờ mới đã qua. Dời ít hơn.", "The new time has passed. Shift by less.") else tr("Chuông bị sang ngày hôm sau. Dời ít hơn.", "The bell would move to the next day. Shift by less."))
         Muted(tr("Chỉ đổi hôm nay. Ngày mai về giờ cũ.", "Only today changes. Tomorrow goes back to the usual times."), Modifier.padding(horizontal = 6.dp), size = 13)
     }
 }

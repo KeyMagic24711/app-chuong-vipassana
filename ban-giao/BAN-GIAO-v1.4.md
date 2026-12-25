@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 77, XONG ĐỢT 1 BẢN 1.6b (BƯỚC 1, 2, 3, 6), ĐANG LÀM TIẾP ĐẾN KHI RA APK 1.6b)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 78, XONG ĐỢT 2 BẢN 1.6b (BƯỚC 1, 2, 3, 4, 6), ĐANG LÀM TIẾP ĐẾN KHI RA APK 1.6b)
 
-**Bản 1.6b: xong bước 1, 2 và đợt 1 (bước 3: E, M, N app chuông, R, S, AH, AL, AM, AO, AP, BB; bước 6: F). Làm tiếp đợt 2 (bước 4: Quản trị, Bell Remote, Worker), đợt 3 (bước 5: Khóa ngắn ngày), đợt 4 (bước 7: hướng dẫn, phát hành).** Mã Worker cho X, AX đã viết và có test, CHƯA triển khai. Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Mẫu 43, 44 đã duyệt. Mục AG giữ như 1.6a. Test tại chỗ cả hai app: 628 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
+**Bản 1.6b: xong bước 1, 2, 3, 4, 6. Làm tiếp đợt 3 (bước 5: Khóa ngắn ngày, gồm cả phần app của AX) rồi đợt 4 (bước 7: hướng dẫn, phát hành).** Worker mới (X, AX) ĐÃ triển khai ngày 25/12/2026. Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Mẫu 43, 44 đã duyệt. Mục AG: âm lượng bằng nút của điện thoại. Test tại chỗ cả hai app: 671 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 77 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 78 ở cuối file này.
 
 Các bản trước:
 
@@ -792,3 +792,11 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Worker (`cloudflare/worker/src/khoa.js`): X (header `X-Device`), AX (bảng `k_tkb`, `k_rieng`; đường `lich/<khóa>/<mã>`, `chu/khoa/<khóa>/tkb`). 44 test xanh. Chưa triển khai.
 - Test mới: `Ban16bBuoc3Test` (9), `Ban16bBuoc3UiTest` (10, có ảnh), `tkb.test.mjs` (4). Chạy cả bộ tại chỗ hai app: trượt 10, đều do chữ và bố cục đã đổi hoặc test để lại dữ liệu cho nhau; sửa xong chạy lại các lớp đó đều xanh.
 - Hướng dẫn trong app chưa sửa theo, làm ở đợt 4.
+
+## Lần 78, 25/12/2026: bản 1.6b, đợt 2 (bước 4 Quản trị, Bell Remote, Worker)
+
+- **Worker đã triển khai:** thay đúng `khoa.js`, giữ đủ 7 binding, cron 15 phút, ngày tương thích 2025-11-01; SHA-256 của ba file trên máy chủ khớp kho mã. Đường cũ của app 1.6a không đổi.
+- **V:** `data/Pin.kt`, `Prefs.pinEnc`: PIN lưu thêm một bản mã hóa để xem lại ở Quản trị; không vào bản sao lưu. PIN đặt từ bản cũ thì đặt lại một lần mới xem được.
+- **X, Y:** `Khoa.device`, header `X-Device`: máy chủ có mục Khóa ngắn ngày ở đầu Cài đặt, máy được cấp thì nằm trong Xem thêm, máy khác không thấy gì. **AT:** báo chỗ vào một lần sau khi kích hoạt.
+- **BA, N:** màn điều khiển: liên lạc, pin, âm lượng vào trong ô chuông kế tiếp; hai nút Đánh, Dừng thấp lại; hàng nút Dời giờ, Bỏ qua, Tạm tắt, Âm lượng; Dời giờ chỉ dời chuông kế tiếp.
+- Test mới: `XemPinTest` (2), `ChuTest` thêm 3, `RemoteUiTest` sửa theo bố cục mới. Chạy cả bộ tại chỗ: 671 bài, không trượt.

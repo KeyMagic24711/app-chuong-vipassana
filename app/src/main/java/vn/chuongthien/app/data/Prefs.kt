@@ -305,6 +305,11 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putString("pinHash", v).apply()
 
     /** Mật khẩu quản trị đặt trên máy, mã hóa bằng khóa Android Keystore của máy (để Quản trị ẩn xem lại được). */
+    /** PIN đang dùng, mã hóa bằng khóa trong máy, để xem lại ở Quản trị › Mã PIN (bản 1.6b). Không có trong bản sao lưu. */
+    var pinEnc: String
+        get() = sp.getString("pinEnc", "").orEmpty()
+        set(v) = sp.edit().putString("pinEnc", v).apply()
+
     var adminEnc: String
         get() = sp.getString("adminEnc", "").orEmpty()
         set(v) = sp.edit().putString("adminEnc", v).apply()

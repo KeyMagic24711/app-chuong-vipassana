@@ -130,7 +130,7 @@ object KhoaFile {
             val s = vault.unwrap(o!!.getString("k"))
             var at = if (p.exists()) p.length() else 0L
             if (at < b.size) {
-                val c = Khoa.open("bai/${b.id}", "Khoa " + Khoa.key(ctx)).apply { if (at > 0) setRequestProperty("Range", "bytes=$at-") }
+                val c = Khoa.open("bai/${b.id}", "Khoa " + Khoa.key(ctx), Khoa.device(ctx)).apply { if (at > 0) setRequestProperty("Range", "bytes=$at-") }
                 try {
                     val code = c.responseCode
                     if (code != 200 && code != 206) return@withContext false
