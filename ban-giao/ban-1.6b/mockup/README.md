@@ -36,9 +36,15 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Bấm thử: [`mau-19.html`](mau-
 
 <a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
 
+## Mẫu 28: màn chạy của Khóa ngắn ngày
+
+Mục AB, AC, AD, AE. Dưới mỗi máy có nút cho thời gian chạy nhanh. Bấm thử: [`mau-28.html`](mau-28.html).
+
+<a href="anh/mau-28.jpg"><img src="anh/mau-28.jpg" width="780" alt="Mẫu 28, tám màn chạy khóa trên nền tối"></a>
+
 ## Mẫu 27: lịch và màn chạy của Khóa ngắn ngày
 
-Mục Z, AA, AB. Màn đang phát 27.6 giữ bố cục bản 1.6a, thêm nút xoay. Bấm thử: [`mau-27.html`](mau-27.html).
+Mục Z, AA. Màn 27.6 và 27.9 đã được thay bằng Mẫu 28. Bấm thử: [`mau-27.html`](mau-27.html).
 
 <a href="anh/mau-27.jpg"><img src="anh/mau-27.jpg" width="780" alt="Mẫu 27, chín màn Khóa ngắn ngày"></a>
 
