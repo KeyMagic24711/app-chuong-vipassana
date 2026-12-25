@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 75, XONG BƯỚC 1 BẢN 1.6b, ĐANG LÀM TIẾP ĐẾN KHI RA APK 1.6b)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 76, XONG BƯỚC 1, 2 BẢN 1.6b, ĐANG LÀM TIẾP ĐẾN KHI RA APK 1.6b)
 
-**Bản 1.6b: xong bước 1 (A, B, C, D, I, AN, K), đang làm bước 2 đến 7.** Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Mẫu 43, 44 đã duyệt. Mục AG giữ như 1.6a. Test tại chỗ cả hai app: 628 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
+**Bản 1.6b: xong bước 1 (A, B, C, D, I, AN, K) và bước 2 (G, P, Q, T, U, AK), làm tiếp theo 4 đợt ghi ở mục 5 của kế hoạch.** Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Mẫu 43, 44 đã duyệt. Mục AG giữ như 1.6a. Test tại chỗ cả hai app: 628 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 75 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 76 ở cuối file này.
 
 Các bản trước:
 
@@ -769,3 +769,14 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - **Cách test đổi từ sau bước 1:** chạy bộ test chính trong môi trường làm việc của AI, xanh rồi mới đẩy; GitHub kiểm lại đủ 5 việc trước khi phát hành (mục 5 của kế hoạch).
 - Chủ dự án phê duyệt hết, làm liền đến APK 1.6b (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé".
 - Thêm mục BB (giờ 12 giờ AM/PM hoặc 24 giờ trong Cài đặt), làm ở bước 3; nhắc lại nút chọn 14:30 hoặc 14:00 ở Hôm nay của Ngày 1 (mục E).
+
+## Lần 76, 25/12/2026: bản 1.6b, bước 2 (lịch và mẫu khóa)
+
+- **G:** `Presets.lastDayCut` đọc, ghi giờ về chuông ngày thường trong `Program.meta`; `Plan.of` chia ngày cuối thành hai phần (`DayPlan.backFrom`). Có khóa khác bắt đầu đúng ngày đó thì theo khóa đó. Chế độ mặc định nhiều ngày bắt đầu lại từ chính ngày đó. Chuông thêm ở Hôm nay sau giờ chuyển được ghi vào chuông ngày thường; dời chuông qua giờ chuyển thì báo, không lưu (`BellSaver.submit`).
+- **T:** `Courses.Info.live` (từ Ngày 0) và `prep` (ngày chuẩn bị). Ngày chuẩn bị trống chuông thì chạy ngày thường và chưa tạo bản riêng.
+- **Q:** ô gõ ngày `ui/DateInput.kt`; lịch và danh sách tính từ `Info.shownFirst`; bỏ hộp lịch thứ hai.
+- **U:** dấu nội dung mẫu theo từng khóa trong Prefs (`runMark`), `Courses.pendingEdit`; nút dài của `InfoCard` nằm dưới chữ.
+- **AK:** `Courses.cuts`, `cutOf`, `withCut`; mốc cắt ghi vào `course_run.meta` (`catNgay`, `catTu`), chỉ có hiệu lực đúng ngày đã hỏi. Bảng hỏi `CutSheet`.
+- **P:** ⋮ › Thêm, bớt ngày.
+- Test mới: `Ban16bBuoc2Test` (15), `Ban16bBuoc2UiTest` (4, có ảnh). Test sửa theo bố cục mới: `ScheduleListTest`, `SuaGiaoDienTest`, `RaSoatThu5Test`. Cả bộ chạy tại chỗ trượt 7 (6 do chữ, bố cục đã đổi, 1 lỗi thật: ô ngày để trống), sửa xong chạy lại các lớp đó đều xanh.
+- Hướng dẫn trong app chưa sửa theo, làm ở bước 7. Mẫu đã cài từ 1.6a chưa có giờ ngày cuối: bật ở Ngày cuối của mẫu, hoặc tải lại mẫu.

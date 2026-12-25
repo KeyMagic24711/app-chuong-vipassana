@@ -179,7 +179,7 @@ fun TodayScreen(
         plan = Plan.of(ctx, today)
         bells = Plan.allBellsOn(ctx, today)
         tomorrow = Plan.bellsOn(ctx, today.plusDays(1))
-        upcoming = Courses.list(ctx).filter { it.state == Courses.UPCOMING && it.first - today.toEpochDay() in 1..3 }.minByOrNull { it.first }
+        upcoming = Courses.list(ctx).filter { (it.state == Courses.UPCOMING || it.prep) && it.zero - today.toEpochDay() in 1..3 && it.run.id != plan?.main?.run?.id }.minByOrNull { it.zero }
         defaultLabel = Plan.defaultProgram(ctx)?.label
     }
     val main = plan?.main
@@ -344,9 +344,9 @@ fun TodayScreen(
                     if (!viewing) {
                         todayMark?.let { Muted(it, size = 13, color = pal.gold) }
                         upcoming?.let { u ->
-                            val d = LocalDate.ofEpochDay(u.first)
+                            val d = LocalDate.ofEpochDay(u.zero)
                             Muted(tr("%s bắt đầu %s", "%s starts %s").format(Courses.runLabel(u.name),
-                                if (u.first == today.toEpochDay() + 1) tr("ngày mai", "tomorrow") else Lang.shortDate(d)), size = 13)
+                                if (u.zero == today.toEpochDay() + 1) tr("ngày mai", "tomorrow") else Lang.shortDate(d)), size = 13)
                         }
                     }
                 }
@@ -416,7 +416,7 @@ fun TodayScreen(
                     }
                     if (d.run == null && idx > 0 && shown[idx - 1].second.run != null && !restShown) {
                         restShown = true
-                        item(key = "rest") { Muted(tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + d.label,
+                        item(key = "rest") { Muted(plan?.backFrom?.let { m -> tr("Từ %s theo %s", "From %s: %s").format(Courses.hhmm(m), d.label) } ?: (tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + d.label),
                             Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), size = 13) }
                     }
                     item(key = b.id) {

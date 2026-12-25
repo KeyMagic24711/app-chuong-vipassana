@@ -46,6 +46,8 @@ object Plan {
     /** [main]: chương trình chính của ngày. Ngày dừng khóa giữa chừng có thêm phần Chế độ mặc định. */
     data class DayPlan(val main: Day, val slots: List<Slot>) {
         /** Mục 6 (bản 1.3.1): ngày chung hai khóa (khóa trước kêu đến hết chuông cuối, khóa sau kêu từ chuông đầu). */
+        /** Mục G (1.6b): ngày cuối của khóa, từ phút này về chuông ngày thường; null là không có. */
+        val backFrom: Int? get() = slots.getOrNull(1)?.takeIf { main.run != null && it.day.run == null }?.fromMin
         val shared: Boolean get() = slots.size == 2 && slots.all { it.day.run != null }
         /** Phần Chế độ mặc định sau khi dừng khóa giữa chừng (ngày chung hai khóa thì không có). */
         val rest: Day? get() = if (shared) null else slots.getOrNull(1)?.day
@@ -87,7 +89,8 @@ object Plan {
     private suspend fun runRestarts(db: AppDb): List<Long> = db.runs().all().mapNotNull { r ->
         val prog = Courses.programOf(db, r) ?: return@mapNotNull null
         if (r.endedAt > 0) dateOf(r.endedAt).toEpochDay().coerceAtMost(Courses.lastDay(r, prog) + 1)
-        else Courses.lastDay(r, prog) + 1
+        // Mục G: ngày cuối về chuông ngày thường giữa chừng thì vòng ngày thường bắt đầu lại từ chính ngày đó.
+        else Courses.lastDay(r, prog) + if (prog.isCourse && Presets.lastDayCut(prog) != null) 0 else 1
     }
 
     /** "Đổi ngày đang ở" cho Chế độ mặc định chạy vòng: từ hôm nay chạy theo ngày thứ [index] (từ 0). */
@@ -128,17 +131,28 @@ object Plan {
             val prog = Courses.programOf(db, r) ?: continue
             val i = Courses.info(r, prog, d)
             val course = Day(prog, (d - i.first).toInt(), date, run = r)
+            // Mục T (1.6b): ngày chuẩn bị (trước Ngày 0) không có chuông thì không chiếm ngày, chuông ngày thường vẫn kêu.
+            if (d in i.first until i.zero && db.bells().day(prog.id, course.day).isEmpty()) continue
             // Khóa đang chạy phủ trọn ngày; ngày cuối khóa (hết tự nhiên) cả ngày vẫn thuộc khóa, Chế độ mặc định chạy từ sáng hôm sau.
             if (i.state == Courses.RUNNING) running += course to i
             if (stopped == null && r.endedAt > 0 && dateOf(r.endedAt).toEpochDay() == d && d in i.first..Courses.lastDay(r, prog)) stopped = course
         }
-        if (running.size == 1) return running[0].first.let { DayPlan(it, listOf(Slot(it, 0, 24 * 60))) }
+        // Mục G (1.6b): ngày cuối của khóa có giờ về chuông ngày thường thì từ giờ đó chạy Chế độ mặc định.
+        fun backAt(x: Pair<Day, Courses.Info>): Int? = Presets.lastDayCut(x.first.program)?.takeIf { d == Courses.lastDay(x.second.run, x.first.program) }
+        if (running.size == 1) {
+            val it = running[0].first
+            val back = backAt(running[0]) ?: return DayPlan(it, listOf(Slot(it, 0, 24 * 60)))
+            return DayPlan(it, listOf(Slot(it, 0, back), Slot(rest, back, 24 * 60)))
+        }
         if (running.size >= 2) {
             // Mục 6 (bản 1.3.1): ngày chung hai khóa ở chỗ nối. Khóa trước kêu các chuông trước giờ chuông đầu của khóa sau,
             // khóa sau kêu từ đó. Ngày chính là khóa sau (khóa còn chạy tiếp từ mai).
-            val (e, l) = running.sortedBy { it.second.first }.let { it[0].first to it[1].first }
-            val cut = db.bells().day(l.program.id, l.day).minOfOrNull { it.hour * 60 + it.minute } ?: 24 * 60
-            return DayPlan(l, listOf(Slot(e, 0, cut), Slot(l, cut, 24 * 60)))
+            // Mục AK (1.6b): khóa sau đã đồng ý bỏ các chuông đầu thì chỉ kêu từ mốc cắt. Khóa trước thôi kêu từ giờ về ngày thường.
+            val two = running.sortedBy { it.second.first }
+            val (e, l) = two[0].first to two[1].first
+            val from = Courses.cutOf(two[1].second.run, two[1].second.first)
+            val cut = db.bells().day(l.program.id, l.day).map { it.minuteOfDay }.filter { it >= from }.minOrNull() ?: 24 * 60
+            return DayPlan(l, listOf(Slot(e, 0, minOf(cut, backAt(two[0]) ?: cut)), Slot(l, cut, 24 * 60)))
         }
         // Ngày bấm Dừng khóa (kể cả ngày cuối): chuông trước lúc dừng vẫn thuộc khóa, từ phút kế tiếp là Chế độ mặc định
         // (hoặc không có chuông nếu chưa đặt), và hôm nay hiện ngay như Chế độ mặc định.

@@ -93,8 +93,10 @@ class SuaGiaoDienTest {
         rule.onNodeWithText("cài app lúc khóa đã bắt đầu", substring = true).assertExists()
         rule.onNodeWithText("Đã hiểu").performClick()
         rule.onNodeWithTag("other-day").tap()
+        // Bản 1.6b (mục T): không có ngày trước Ngày 0.
+        rule.onAllNodesWithText("Ngày -1").assertCountEquals(0)
         rule.onNodeWithText("Ngày 3").tap()
-        rule.onNodeWithText("Ngày hiện tại là Ngày 3 của khóa", substring = true).assertExists()
+        rule.onNodeWithText("là Ngày 3. Ngày nhập khóa", substring = true).assertExists()
         rule.onNodeWithTag("other-day").tap()
         rule.onAllNodesWithText("Ngày 3").assertCountEquals(0)
     }

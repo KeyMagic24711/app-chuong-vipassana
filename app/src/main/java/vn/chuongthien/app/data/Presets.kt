@@ -129,6 +129,19 @@ object Presets {
     /** Giờ mở khóa (phút trong ngày) cho khóa 1 ngày / trẻ em (vd 530 = 08:50, 565 = 09:25). */
     fun openMin(p: Program): Int? = metaObj(p)?.takeIf { it.has("openMin") }?.optInt("openMin")
 
+    /** Mục G (1.6b): phút trong ngày mà ngày cuối của khóa chuyển về chuông ngày thường (480 = 8:00); null: cả ngày theo khóa. */
+    fun lastDayCut(p: Program): Int? = metaObj(p)?.optString("lastDayCut")?.split(":")?.let { t ->
+        val h = t.getOrNull(0)?.toIntOrNull() ?: return null
+        val m = t.getOrNull(1)?.toIntOrNull() ?: return null
+        (h * 60 + m).takeIf { it in 1 until 24 * 60 }
+    }
+
+    fun withLastDayCut(p: Program, min: Int?): Program {
+        val o = metaObj(p) ?: JSONObject()
+        if (min == null) o.remove("lastDayCut") else o.put("lastDayCut", "%02d:%02d".format(java.util.Locale.US, min / 60, min % 60))
+        return p.copy(meta = if (o.length() == 0) "" else o.toString())
+    }
+
     private fun metaObj(p: Program): JSONObject? =
         if (p.meta.isBlank()) null else runCatching { JSONObject(p.meta) }.getOrNull()
 

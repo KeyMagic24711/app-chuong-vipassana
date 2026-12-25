@@ -248,6 +248,24 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
     suspend fun submit(old: Bell?, new: Bell?, date: LocalDate?, done: () -> Unit, deleted: (Bell) -> Unit = {}, wide: Wide? = null) {
         val pid = (new ?: old)?.programId ?: return
         val p = AppDb.get(ctx).programs().get(pid) ?: return
+        // Mục G (1.6b): ngày cuối của khóa có hai phần. Chuông mới sau giờ chuyển thì ghi vào chuông ngày thường của hôm đó;
+        // chuông đang có mà dời qua giờ chuyển thì báo, vì sang phần kia nó sẽ không kêu.
+        if (date != null && new != null) {
+            val plan = vn.chuongthien.app.data.Plan.of(ctx, date)
+            val back = plan.backFrom
+            if (back != null) {
+                val rest = plan.slots[1].day
+                val late = new.hour * 60 + new.minute >= back
+                val inCourse = pid == plan.main.program.id
+                if (old == null && late && inCourse && !rest.none) return submit(null, new.copy(programId = rest.program.id, day = rest.day), date, done, deleted)
+                if (late == inCourse) {
+                    clash.value = tr("Ngày cuối của khóa: trước %s kêu theo khóa, từ %s theo chuông ngày thường. Chuông này đổi sang giờ đó thì sẽ không kêu.",
+                        "Last day of the course: before %s the course's bells ring, from %s the everyday bells. At that time this bell would not ring.")
+                        .let { it.format(vn.chuongthien.app.data.Courses.hhmm(back), vn.chuongthien.app.data.Courses.hhmm(back)) }
+                    return
+                }
+            }
+        }
         withContext(Dispatchers.Main) {
             when {
                 // Bản 1.6: đổi cho nhiều ngày một lúc (đến hết khóa, cả khóa sau, mọi ngày cùng kiểu).

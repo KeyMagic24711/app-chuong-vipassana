@@ -1,5 +1,8 @@
 package vn.chuongthien.app.ui
 
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import vn.chuongthien.app.data.Undo
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.draw.clip
@@ -73,8 +76,9 @@ fun ScheduleScreen(
         floatingActionButton = { AddFab(tr("Xếp khóa thiền", "Schedule a course"), onAdd) },
     ) { pad ->
         val past = infos.filter { it.state == Courses.DONE }.reversed()
-        val running = infos.firstOrNull { it.state == Courses.RUNNING }
-        val rest = infos.filter { it.state == Courses.UPCOMING }
+        val running = infos.firstOrNull { it.live }
+        // Mục T (1.6b): ngày chuẩn bị (trước Ngày 0) chưa tính là đang chạy.
+        val rest = infos.filter { it.state == Courses.UPCOMING || it.prep }
         LazyColumn(
             Modifier.fillMaxSize().padding(pad),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 96.dp),
@@ -86,12 +90,12 @@ fun ScheduleScreen(
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(running.name, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                                Muted(tr("Hôm nay là %s · %s → %s", "Today is %s · %s → %s").format(Lang.dayName(running.dayNow), Courses.dm(running.first), Courses.dm(running.last)), size = 13)
+                                Muted(tr("Hôm nay là %s · %s → %s", "Today is %s · %s → %s").format(Lang.dayName(running.dayNow), Courses.dmy(running.shownFirst), Courses.dmy(running.last)), size = 13)
                             }
                             Badge(tr("Đang diễn ra", "Running now"), good = true)
                         }
-                        val totalDays = (running.last - running.first + 1).toInt().coerceAtLeast(1)
-                        RunSegments(totalDays, (Courses.today() - running.first).toInt().coerceIn(0, totalDays - 1), Modifier.padding(end = 8.dp))
+                        val totalDays = (running.last - running.shownFirst + 1).toInt().coerceAtLeast(1)
+                        RunSegments(totalDays, (Courses.today() - running.shownFirst).toInt().coerceIn(0, totalDays - 1), Modifier.padding(end = 8.dp))
                         // Mẫu 12.3: hai nút, đều mở bảng hỏi lại nên bấm nhầm không đổi gì.
                         Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             OutlineButton(tr("Đổi ngày", "Change day"), { changeDay = running }, Modifier.weight(1f))
@@ -108,12 +112,12 @@ fun ScheduleScreen(
                 )
             }
             item(key = "cal") {
-                MonthCalendar(infos.map { CalRun(it.first, it.last, it.state == Courses.RUNNING) }, onPick = { d ->
-                    val hit = infos.firstOrNull { d in it.first..it.last }
+                MonthCalendar(infos.map { CalRun(it.shownFirst, it.last, it.live) }, onPick = { d ->
+                    val hit = infos.firstOrNull { d in it.shownFirst..it.last }
                     when {
                         hit == null -> if (d >= Courses.today()) (onPickDay ?: { onAdd() })(d)
-                        hit.state == Courses.UPCOMING -> onOpen(hit.run.id)
-                        hit.state == Courses.RUNNING -> changeDay = hit
+                        hit.state == Courses.UPCOMING || hit.prep -> onOpen(hit.run.id)
+                        hit.live -> changeDay = hit
                     }
                 }, modifier = Modifier.padding(top = 4.dp))
             }
@@ -129,7 +133,7 @@ fun ScheduleScreen(
             }
             var lastMonth = ""
             rest.forEach { i ->
-                val d = LocalDate.ofEpochDay(i.first)
+                val d = LocalDate.ofEpochDay(i.shownFirst)
                 val month = tr("Tháng %d/%d", "%d/%d").format(d.monthValue, d.year)
                 if (month != lastMonth) {
                     lastMonth = month
@@ -190,7 +194,7 @@ private fun CourseRow(i: Courses.Info, past: Boolean, onOpen: () -> Unit, onDele
             Column(Modifier.weight(1f)) {
                 Text(i.name, color = if (past) pal.ink2 else pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.5.sp)
                 Muted(
-                    tr("%s → %s · %d ngày", "%s → %s · %d days").format(Courses.dm(i.first), Courses.dm(i.last), i.days) +
+                    tr("%s → %s · %d ngày", "%s → %s · %d days").format(Courses.dmy(i.shownFirst), Courses.dmy(i.last), i.last - i.shownFirst + 1) +
                         (if (i.run.endedAt > 0) tr(" · đã dừng sớm", " · stopped early") else ""), size = 13,
                 )
             }
@@ -314,8 +318,12 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
     var start by remember { mutableLongStateOf(if (startDay > 0) startDay else Courses.today() + 1) }
     var remind by remember { mutableStateOf(true) }
     var loaded by remember { mutableStateOf(runId == 0L) }
+    // Mục Q (1.6b): ô gõ ngày, bắt buộc có năm; chạm lịch thì ô đổi theo.
+    var dateText by remember { mutableStateOf(TextFieldValue(Lang.dmyNum(LocalDate.ofEpochDay(start)))) }
+    val typed = DateInput.parse(dateText.text)
+    fun setDay(d: Long) { start = d; dateText = Lang.dmyNum(LocalDate.ofEpochDay(d)).let { TextFieldValue(it, TextRange(it.length)) } }
     MainEffect(runId) {
-        if (runId > 0) db.runs().get(runId)?.let { r -> run = r; programId = r.programId; start = r.startDay; remind = r.remind }
+        if (runId > 0) db.runs().get(runId)?.let { r -> run = r; programId = r.programId; setDay(r.startDay); remind = r.remind }
         loaded = true
     }
     MainEffect(courses) { if (programId == 0L) courses.firstOrNull()?.let { programId = it.id } }
@@ -326,9 +334,16 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
     val today = Courses.today()
     // Mục 6 (bản 1.3.1): chung một ngày ở chỗ nối với khóa khác thì được nếu chuông không trùng.
     var clash by remember { mutableStateOf<Courses.Clash?>(null) }
-    MainEffect(programId, start, prog) { clash = Courses.clash(ctx, prog, first, last, exceptId = runId) }
-    val overlap = clash?.takeIf { it.kind != Courses.SHARE }
-    var pickDate by remember { mutableStateOf(false) }
+    // Mục AK (1.6b): trùng chuông ở ngày nối thì đề nghị bỏ các chuông đầu của khóa sau, bấm Lưu mới hỏi.
+    var offers by remember { mutableStateOf<List<Courses.Cut>>(emptyList()) }
+    var askCut by remember { mutableStateOf(false) }
+    MainEffect(programId, start, prog, run) {
+        val own = run?.takeIf { it.programId == programId }?.let { Courses.cutOf(it, first) } ?: 0
+        val c = Courses.clash(ctx, prog, first, last, exceptId = runId, cut = own)
+        offers = if (c?.kind == Courses.BELLS && prog != null) Courses.cuts(ctx, prog, first, last, exceptId = runId, cut = own).orEmpty() else emptyList()
+        clash = c
+    }
+    val overlap = clash?.takeIf { it.kind != Courses.SHARE && offers.isEmpty() }
     var pickProg by remember { mutableStateOf(false) }
     var askDelete by remember { mutableStateOf(false) }
     var askPast by remember { mutableStateOf(false) }
@@ -348,19 +363,24 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
     val undo = LocalUndo.current
     fun saveNow() = scope.launch(UiMain) {
         val r = run
-        if (r == null) Courses.add(ctx, programId, start, remind)
-        else Courses.update(ctx, r.copy(programId = programId, name = prog!!.name, startDay = start, remind = remind, remindSent = false))
+        // Mốc bỏ chuông đầu (mục AK) ghi vào lịch của khóa sau; đổi sang mẫu khác thì mốc cũ hết hiệu lực.
+        val base = (r ?: CourseRun(programId = programId, name = "", startDay = start)).let { if (it.programId == programId) it else Courses.withCut(it, first, 0) }
+        val mine = offers.firstOrNull { it.otherRun == null }?.let { Courses.withCut(base, first, it.from) } ?: base
+        Courses.applyCuts(ctx, offers)
+        if (r == null) Courses.add(ctx, programId, start, remind, mine.meta)
+        else Courses.update(ctx, mine.copy(programId = programId, name = prog!!.name, startDay = start, remind = remind, remindSent = false))
         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
         onBack()
     }
     fun save() = gate.require(Act.COURSE_SCHEDULE, tr("Xếp lịch hoặc sửa lịch khóa thiền cần mật khẩu.", "Scheduling or editing a course needs the password.")) { saveNow() }
 
     var others by remember { mutableStateOf<List<CalRun>>(emptyList()) }
-    MainEffect(runId) { others = Courses.list(ctx).filter { it.run.id != runId && it.state != Courses.DONE }.map { CalRun(it.first, it.last, false) } }
+    MainEffect(runId) { others = Courses.list(ctx).filter { it.run.id != runId && it.state != Courses.DONE }.map { CalRun(it.shownFirst, it.last, false) } }
+    val next = { if (first <= today) askPast = true else save() }
     SheetPage(if (runId > 0) tr("Sửa lịch khóa thiền", "Edit course") else tr("Xếp khóa thiền", "Schedule a course"), { leave() }, footer = {
         if (loaded && courses.isNotEmpty()) {
             if (run != null) PrimaryButton(tr("Xóa lịch này", "Delete this course"), { askDelete = true }, danger = true)
-            PrimaryButton(tr("Lưu", "Save"), { if (first <= today) askPast = true else save() }, enabled = prog != null && overlap == null && last >= today)
+            PrimaryButton(tr("Lưu", "Save"), { if (offers.isNotEmpty()) askCut = true else next() }, enabled = prog != null && typed is DateInput.Ok && overlap == null && last >= today)
         }
     }) {
         if (!loaded) return@SheetPage
@@ -372,14 +392,29 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
         }
         PickCard(prog?.label ?: tr("Chọn khóa thiền", "Choose a course"), prog?.let { courseLine(it) }) { pickProg = true }
 
-        FieldTitle(tr("Ngày nhập khóa (Ngày 0)", "Arrival day (Day 0)"))
-        PickCard(Courses.longDate(start), null) { pickDate = true }
-        MonthCalendar(others + CalRun(first, last, now = false, preview = true), onPick = { start = it }, start = LocalDate.ofEpochDay(start), key = loaded)
-        if (prog != null && first < start) Muted(
+        DateField(if (prog?.dayCount == 1) tr("Ngày nhập khóa", "Arrival day") else tr("Ngày nhập khóa (Ngày 0)", "Arrival day (Day 0)"), dateText,
+            onChange = { v ->
+                val t = DateInput.format(dateText.text, v.text)
+                dateText = if (t == v.text) v else TextFieldValue(t, TextRange(t.length))
+                (DateInput.parse(t) as? DateInput.Ok)?.let { start = it.day.toEpochDay() }
+            },
+            onDone = { (DateInput.parse(dateText.text) as? DateInput.Ok)?.let { setDay(it.day.toEpochDay()) } })
+        val dateMsg = DateInput.message(typed)
+        if (dateMsg != null) Text(dateMsg, Modifier.padding(horizontal = 4.dp), color = pal.danger, fontSize = 14.sp)
+        else Text(
+            Lang.longWeekDate(LocalDate.ofEpochDay(start)) + if (last > start) tr(", xong khóa %s", ", ends %s").format(Lang.dmyNum(LocalDate.ofEpochDay(last))) else tr(", xong trong ngày", ", ends the same day"),
+            Modifier.padding(horizontal = 4.dp), color = pal.ink, fontSize = 14.sp,
+        )
+        if (dateMsg == null) offers.forEach { InfoCard(offerText(it, tr("Lưu", "Save")), icon = Ico.Info) }
+        MonthCalendar(
+            if (dateMsg == null) others + CalRun(start, last, now = false, preview = true, shareOk = overlap == null) else others,
+            onPick = { setDay(it) }, start = LocalDate.ofEpochDay(start), key = LocalDate.ofEpochDay(start).let { it.year * 12 + it.monthValue },
+        )
+        if (dateMsg == null && prog != null && first < start) Muted(
             tr("Bắt đầu chuông: %s (%s)", "Bells start: %s (%s)").format(Lang.shortWeekDate(java.time.LocalDate.ofEpochDay(first)), prog.dayName(0)), size = 13,
         )
-        clash?.let { ClashCard(it) }
-        if (last < today) ErrorCard(tr("Khóa này đã kết thúc. Chọn ngày khác.", "This course has ended. Choose another date."))
+        if (dateMsg == null) clash?.takeIf { offers.isEmpty() }?.let { ClashCard(it) }
+        if (dateMsg == null && last < today) ErrorCard(tr("Khóa này đã kết thúc. Chọn ngày khác.", "This course has ended. Choose another date."))
         SettingGroup(null, bg = pal.card) {
             SettingRow(
                 Ico.Bell, tr("Nhắc trước khi khóa bắt đầu", "Remind before the course starts"),
@@ -402,6 +437,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
         confirm = tr("Bỏ thay đổi", "Discard"), dismiss = tr("Ở lại sửa", "Keep editing"), danger = true,
         onConfirm = { askLeave = false; val go = leaveTo; leaveTo = null; (go ?: onBack)() },
     ) { Muted(tr("Lịch khóa thiền chưa được lưu.", "The course has not been saved.")) }
+    if (askCut && offers.isNotEmpty()) CutSheet(offers, tr("Bỏ %d chuông và lưu", "Skip %d bells and save"), onDismiss = { askCut = false }) { askCut = false; next() }
     if (askPast && prog != null) {
         val n = Lang.dayName(prog.num((today - first).toInt()))
         AppDialog(
@@ -416,19 +452,6 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
             )
             Muted(tr("Chuông theo %s ngay từ chuông kế tiếp. Các chuông đã qua sẽ không kêu lại.", "Bells follow %s from the next bell. Past bells do not ring again.").format(n))
         }
-    }
-    if (pickDate) {
-        val st = rememberDatePickerState(initialSelectedDateMillis = LocalDate.ofEpochDay(start).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-        DatePickerDialog(
-            onDismissRequest = { pickDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    st.selectedDateMillis?.let { start = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay() }
-                    pickDate = false
-                }) { Text(tr("Chọn", "Choose")) }
-            },
-            dismissButton = { TextButton(onClick = { pickDate = false }) { Text(tr("Hủy", "Cancel")) } },
-        ) { DatePicker(state = st, title = { Text(tr("Chọn ngày nhập khóa", "Choose the arrival day"), Modifier.padding(start = 24.dp, top = 16.dp)) }) }
     }
     if (askDelete) {
         val r = run
@@ -497,6 +520,61 @@ internal fun ClashCard(c: Courses.Clash) {
     }
 }
 
+/** Mục AK (mẫu 29.1): báo trước rằng bấm [button] thì app hỏi bỏ các chuông đầu bị trùng. */
+private fun offerText(c: Courses.Cut, button: String) =
+    tr("Ngày %s cũng là %s của %s. Bấm %s, app hỏi bỏ %d chuông đầu bị trùng của %s.", "%s is also %s of %s. Tap %s and the app asks to skip the first %d overlapping bells of %s.")
+        .format(Courses.dm(c.day), c.earlierDay, c.earlierName, button, c.dropped.size, c.laterName)
+
+/** Mục AK (mẫu 29.2): hỏi bỏ các chuông đầu bị trùng của khóa sau; mẫu khóa giữ nguyên. [button] có chỗ điền số chuông. */
+@Composable
+internal fun CutSheet(cuts: List<Courses.Cut>, button: String, onDismiss: () -> Unit, onOk: () -> Unit) {
+    val n = cuts.sumOf { it.dropped.size }
+    AppSheet(tr("Bỏ %d chuông đầu bị trùng?", "Skip the first %d overlapping bells?").format(n), onDismiss, footer = {
+        PrimaryButton(button.format(n), onOk)
+        OutlineButton(tr("Chọn ngày khác", "Choose another date"), onDismiss)
+    }) {
+        cuts.forEach { c ->
+            Muted(
+                tr("%s cũng là %s của %s, đã có chuông %s.", "%s is also %s of %s, which already has bells at %s.")
+                    .format(Lang.longWeekDate(LocalDate.ofEpochDay(c.day)), c.earlierDay, c.earlierName, c.earlierBells.joinToString(", ") { it.hhmm() }), size = 14,
+            )
+            SectionLabel(tr("%s sẽ bỏ", "%s will skip").format(c.laterName))
+            SoftCard {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    c.dropped.forEach { b ->
+                        Row(Modifier.padding(vertical = 7.dp)) {
+                            Text(b.hhmm(), Modifier.width(70.dp), color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text(b.shownName, color = pal.ink, fontSize = 15.sp)
+                        }
+                    }
+                }
+            }
+            Muted(tr("%s kêu từ %s. Chỉ bỏ ở lần xếp này, mẫu khóa giữ nguyên.", "%s rings from %s. This applies to this course only; the template stays the same.")
+                .format(c.laterName, Courses.hhmm(c.from)), size = 14)
+        }
+    }
+}
+
+/** Ô gõ ngày nhập khóa (mẫu 21.2): bàn phím số, rời ô hoặc bấm Xong thì viết lại đủ dd/MM/yyyy. */
+@Composable
+private fun DateField(label: String, value: TextFieldValue, onChange: (TextFieldValue) -> Unit, onDone: () -> Unit) {
+    var had by remember { mutableStateOf(false) }
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    SoftCard {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Muted(label, size = 13)
+            androidx.compose.foundation.text.BasicTextField(
+                value, onChange,
+                Modifier.fillMaxWidth().padding(top = 2.dp).testTag("start-date").onFocusChanged { if (had && !it.isFocused) onDone(); had = it.isFocused },
+                textStyle = androidx.compose.ui.text.TextStyle(color = pal.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                singleLine = true, cursorBrush = androidx.compose.ui.graphics.SolidColor(pal.primary),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number, imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { onDone(); focus.clearFocus() }),
+            )
+        }
+    }
+}
+
 /** Thẻ lỗi đỏ, luôn hiện thẳng (không giấu sau nút ?). */
 @Composable
 private fun ErrorCard(text: String) {
@@ -542,20 +620,30 @@ fun StartCourseScreen(onBack: () -> Unit) {
     var index by rememberSaveable { mutableIntStateOf(-1) }
     MainEffect(courses) { if (courses.none { it.id == programId }) courses.firstOrNull()?.let { programId = it.id; index = -1 } }
     val p = courses.firstOrNull { it.id == programId }
-    val idx = if (p == null) 0 else (if (index < 0) p.startIndex else index).coerceIn(0, p.dayCount - 1)
+    // Mục T (1.6b): bắt đầu hôm nay thì luôn từ Ngày 0 trở đi, không có ngày chuẩn bị.
+    val idx = if (p == null) 0 else (if (index < 0) p.startIndex else index).coerceIn(p.startIndex.coerceAtMost(p.dayCount - 1), p.dayCount - 1)
     val today = Courses.today()
     val first = today - idx
     val last = first + (p?.dayCount ?: 1) - 1
     val zero = first + (p?.startIndex ?: 0)
     var clash by remember { mutableStateOf<Courses.Clash?>(null) }
-    MainEffect(programId, idx, p) { clash = if (p == null) null else Courses.clash(ctx, p, first, last) }
-    val overlap = clash?.takeIf { it.kind != Courses.SHARE }
+    var offers by remember { mutableStateOf<List<Courses.Cut>>(emptyList()) }
+    var askCut by remember { mutableStateOf(false) }
+    MainEffect(programId, idx, p) {
+        val c = if (p == null) null else Courses.clash(ctx, p, first, last)
+        offers = if (c?.kind == Courses.BELLS && p != null) Courses.cuts(ctx, p, first, last).orEmpty() else emptyList()
+        clash = c
+    }
+    val overlap = clash?.takeIf { it.kind != Courses.SHARE && offers.isEmpty() }
+    // Mục AK: bắt đầu ngay thì chỉ hỏi các chuông chưa tới giờ.
+    val nowMin = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+    val ask = offers.map { o -> if (o.day > today) o else o.copy(dropped = o.dropped.filter { it.hour * 60 + it.minute > nowMin }) }.filter { it.dropped.isNotEmpty() }
     var pickProg by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     var otherDay by rememberSaveable { mutableStateOf(false) }
 
     SheetPage(tr("Bắt đầu khóa thiền", "Start a course"), onBack, footer = {
-        if (p != null) PrimaryButton(tr("Bắt đầu khóa", "Start course"), { confirm = true }, enabled = overlap == null)
+        if (p != null) PrimaryButton(tr("Bắt đầu khóa", "Start course"), { if (ask.isNotEmpty()) askCut = true else confirm = true }, enabled = overlap == null)
     }) {
         if (courses.isEmpty()) {
             WarnCard(tr("Chưa có chương trình nào bật Dùng cho khóa thiền. Vào Khóa thiền › Mẫu khóa, mở một mẫu và bật mục này.",
@@ -568,9 +656,8 @@ fun StartCourseScreen(onBack: () -> Unit) {
             // Mockup B1, B1a, B1b (anh duyệt 16/12): mặc định hôm nay là ngày bắt đầu khóa; chọn ngày khác thu gọn
             // thành một dòng chữ nhỏ có dấu ?, bấm mới xổ ra các ngày.
             Text(
-                if (idx == p.startIndex) tr("Ngày hiện tại là %s (ngày nhập khóa): %s.", "The current day is %s (the arrival day): %s.").format(p.dayName(idx), Courses.longDate(today))
-                else tr("Ngày hiện tại là %s của khóa. Ngày nhập khóa (%s): %s", "The current day is %s of the course. Arrival day (%s): %s").format(p.dayName(idx), Lang.dayName(0), Courses.longDate(zero)) +
-                    when { zero == today + 1 -> tr(", ngày mai.", ", tomorrow."); else -> "." },
+                if (idx == p.startIndex) tr("Hôm nay, %s, là %s (ngày nhập khóa).", "Today, %s, is %s (the arrival day).").format(Courses.dm(today), p.dayName(idx))
+                else tr("Hôm nay, %s, là %s. Ngày nhập khóa: %s.", "Today, %s, is %s. Arrival day: %s.").format(Courses.dm(today), p.dayName(idx), Courses.dmy(zero)),
                 color = pal.ink, fontSize = 14.sp,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -586,14 +673,15 @@ fun StartCourseScreen(onBack: () -> Unit) {
                     "Use this when the course has already started, for example the app is installed on day 3.\nChoose which day of the course the current day is; the app works out the arrival day and rings from there."), guide = 4)
             }
             if (otherDay) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                (0 until p.dayCount).forEach { d ->
+                (p.startIndex until p.dayCount).forEach { d ->
                     FilterChip(selected = d == idx, onClick = { index = d }, label = { Text(p.dayName(d)) },
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = pal.primary, selectedLabelColor = pal.onPrimary))
                 }
             }
-            clash?.let { ClashCard(it) }
+            if (offers.isEmpty()) clash?.let { ClashCard(it) } else ask.forEach { InfoCard(offerText(it, tr("Bắt đầu khóa", "Start course")), icon = Ico.Info) }
         }
     }
+    if (askCut && ask.isNotEmpty()) CutSheet(ask, tr("Bỏ %d chuông và bắt đầu", "Skip %d bells and start"), onDismiss = { askCut = false }) { askCut = false; confirm = true }
     if (pickProg) {
         var sel by remember { mutableLongStateOf(programId) }
         AppDialog(tr("Chọn khóa thiền", "Choose a course"), { pickProg = false }, confirm = tr("Chọn", "Choose"), onConfirm = { programId = sel; index = -1; pickProg = false }) {
@@ -608,7 +696,9 @@ fun StartCourseScreen(onBack: () -> Unit) {
             confirm = false
             gate.require(Act.COURSE_SCHEDULE, tr("Bắt đầu khóa cần mật khẩu.", "Starting a course needs the password.")) {
                 scope.launch(UiMain) {
-                    Courses.startNow(ctx, p.id, p.num(idx))
+                    Courses.applyCuts(ctx, offers)
+                    Courses.startNow(ctx, p.id, p.num(idx), offers.firstOrNull { it.otherRun == null }
+                        ?.let { Courses.withCut(CourseRun(programId = p.id, name = "", startDay = zero), first, it.from).meta }.orEmpty())
                     Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                     onBack()
                 }
