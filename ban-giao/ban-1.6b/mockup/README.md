@@ -153,6 +153,12 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 
 ## Mẫu 37: một khóa, nhiều bộ giờ
 
-**Chờ duyệt, chưa code.** Mục AX. Người dùng chọn bộ giờ ở đầu màn lịch (37.1 đến 37.4); máy chủ thêm bộ giờ trong Soạn khóa (37.5, 37.6). Giờ 8:30 và 9:30 là ví dụ. Bấm thử: [`mau-37.html`](mau-37.html).
+**Đã thay bằng Mẫu 38 (đổi tên gọi).** Mục AX. Người dùng chọn bộ giờ ở đầu màn lịch (37.1 đến 37.4); máy chủ thêm bộ giờ trong Soạn khóa (37.5, 37.6). Giờ 8:30 và 9:30 là ví dụ. Bấm thử: [`mau-37.html`](mau-37.html).
 
 <a href="anh/mau-37.jpg"><img src="anh/mau-37.jpg" width="780" alt="Mẫu 37, sáu màn chọn và thêm bộ giờ"></a>
+
+## Mẫu 38: một khóa, nhiều thời khóa biểu
+
+**Chờ duyệt, chưa code.** Mục AX, AA. Thay Mẫu 37: "Bộ giờ" đổi thành "Thời khóa biểu", "Bài của khóa" đổi thành "File âm thanh" (38.5). Bấm thử: [`mau-38.html`](mau-38.html).
+
+<a href="anh/mau-38.jpg"><img src="anh/mau-38.jpg" width="780" alt="Mẫu 38, bảy màn thời khóa biểu và file âm thanh"></a>
