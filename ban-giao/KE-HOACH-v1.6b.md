@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 15**, 15 màn, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -13,15 +13,15 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 
 | Mã | Việc | Cách làm | Mẫu | Trạng thái |
 |---|---|---|---|---|
-| A | 8 mẫu máy chuông, 6 mẫu máy thiền đường | Dữ liệu mới, đặt vào chỗ có sẵn | 15.12 | [ ] chờ duyệt |
-| B | Mẫu có sẵn trong Tạo mẫu khóa (7.6) | Bổ sung | 15.12 | [ ] chờ duyệt |
-| C | Tên chuông, tên mẫu, nhãn ngày có tiếng Anh (2.4) | Bổ sung | 15.14, 15.15 | [ ] chờ duyệt |
-| D | "Departure day" thành "Last day" | Sửa một chữ | 15.15 | [ ] chờ duyệt |
-| E | Chọn nhanh khóa 10 ngày (7.1) | Bổ sung | 15.1 đến 15.5 | [ ] chờ duyệt |
-| F | Bài Mở đầu thiền chung, mã hóa (7.2) | Bổ sung | 15.13 | [ ] chờ duyệt |
-| G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 15.6, 15.10, 15.11 | [ ] chờ duyệt |
-| H | Tự tính chuông thiền ngắn (7.5) | Bổ sung | 15.7, 15.8 | [ ] chờ duyệt |
-| I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau | Bổ sung, AI đề xuất | 15.9 | [ ] chờ duyệt |
+| A | 8 mẫu máy chuông, 6 mẫu máy thiền đường | Dữ liệu mới, đặt vào chỗ có sẵn | 16.11 | [ ] chờ duyệt |
+| B | Mẫu có sẵn trong Tạo mẫu khóa (7.6) | Bổ sung | 16.11 | [ ] chờ duyệt |
+| C | Tên chuông, tên mẫu, nhãn ngày có tiếng Anh (2.4) | Bổ sung | 16.13, 16.14 | [ ] chờ duyệt |
+| D | "Departure day" thành "Last day" | Sửa một chữ | 16.14 | [ ] chờ duyệt |
+| E | Chọn nhanh khóa 10 ngày (7.1) | Bổ sung | 16.1 đến 16.5 | [ ] chờ duyệt |
+| F | Bài Mở đầu thiền chung, mã hóa (7.2) | Bổ sung | 16.12 | [ ] chờ duyệt |
+| G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 16.6, 16.9, 16.10 | [ ] chờ duyệt |
+| H | Tự tính chuông thiền ngắn (7.5) | Bỏ, giờ ghi sẵn trong mẫu | không | KHÔNG LÀM |
+| I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau | Bổ sung, AI đề xuất | 16.7, 16.8 | [ ] chờ duyệt |
 | K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính, AI đề xuất | không | [ ] chờ duyệt |
 | L | Xếp khóa một lần cho hai máy (7.4) | Để bản sau | chưa vẽ | [ ] chờ duyệt |
 
@@ -31,7 +31,7 @@ Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã M trở đi.
 
 - Khóa 10 ngày mặc định phát Doha lúc 6:34 sau chuông ăn sáng, có nút tắt.
 - Khóa 1 ngày bắt đầu 9:00, có thời thiền 13:30 (chuông 13:20).
-- Chuông thiền ngắn tính theo độ dài pháp thoại từng ngày.
+- Chuông thiền ngắn mỗi ngày một giờ, tính sẵn theo độ dài pháp thoại rồi ghi vào mẫu. App không có tính năng tự tính.
 - Mọi mẫu đều sửa được, tên chuông có tiếng Việt và tiếng Anh.
 - "Ngày về" tiếng Anh là "Last day".
 - Mở đầu thiền chung là nhạc cloud đã mã hóa, nằm trong nhóm Group Sittings. Dùng đúng khóa đã có, không tạo khóa mới.
@@ -68,9 +68,9 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 
 **G. Ngày cuối.** Thêm vào mẫu khóa ô "từ mấy giờ về chuông ngày thường". `data/Plan.kt` `of` đã chia được một ngày cho hai chương trình nên dùng lại. Khóa 10 ngày và nhạc thiền đường của khóa này để 8:00. Có khóa khác bắt đầu đúng ngày đó thì theo khóa đó. Khóa người dùng đang có: để trống, chạy như cũ.
 
-**H. Thiền ngắn.** Màn Pháp thoại tối trong mẫu khóa: giờ bắt đầu, phút nghỉ, độ dài từng ngày; giờ chuông = bắt đầu + độ dài + nghỉ, làm tròn lên phút. Giờ trong tên chuông đổi theo. Chuông đã tự sửa giờ thì giữ, muốn tính lại phải bấm. Để trống độ dài thì không có chuông. **Bỏ nút "Pháp thoại bắt đầu lúc này"** của tài liệu: sau 19:05 chỉ còn một chuông, "Dời giờ các chuông còn lại" đang có làm đúng việc đó.
+**H. Tự tính thiền ngắn: KHÔNG LÀM.** Chủ dự án quyết ngày 25/12/2026 (nguyên văn): "app tự tính tức là tự tính rồi cài giwof pahts chuông vào máy chứ không ần app vipassan bell có ti nhs nawg tự tính nahcj chuông giwof cuối đâu". Giờ thiền ngắn từng ngày tính sẵn trong tài liệu (Ngày 1 là 20:27, Ngày 2 là 20:28…) và ghi thẳng vào mẫu như chuông thường, sửa tay được. App không có màn Pháp thoại tối, không giữ độ dài pháp thoại, không có nút "Pháp thoại bắt đầu lúc này". Hôm nào pháp thoại kéo dài thì dùng Dời giờ các chuông còn lại.
 
-**I. Gom kiểu ngày.** Tài liệu ghi đúng là Ngày 1 đến 9 sẽ không gom được nữa, vì giờ thiền ngắn và bài Doha khác nhau: mẫu 13 ngày thành 13 dòng, mất tiện ích "sửa một lần đổi mọi ngày". Cách sửa: chuông phát thêm có kiểu "bài theo số ngày của khóa" (danh sách giống nhau ở mọi ngày), và `DayGroups.key` bỏ qua giờ của chuông do app tự tính. Còn 6 dòng. Kiểu "Mỗi ngày một bài" đang có không dùng thay được, vì mỗi ngày của khóa là một chuông riêng nên ngày nào cũng ra bài 1.
+**I. Gom kiểu ngày.** Giờ thiền ngắn và bài Doha khác nhau làm Ngày 1 đến 9 không gom được nữa: mẫu 13 ngày thành 13 dòng, mất tiện ích "sửa một lần đổi mọi ngày". Cách sửa: (1) chuông phát thêm có kiểu "bài theo số ngày của khóa", danh sách giống nhau ở mọi ngày; (2) `DayGroups` coi hai ngày là cùng kiểu khi chúng chỉ khác nhau giờ của chuông cuối ngày. Còn 6 dòng. Chạm chuông cuối ngày trong kiểu ngày thì hiện giờ từng ngày để sửa riêng. Quy tắc này so chuông, không dò theo tên. Kiểu "Mỗi ngày một bài" đang có không dùng thay được, vì mỗi ngày của khóa là một chuông riêng nên ngày nào cũng ra bài 1.
 
 **K. Tải nhạc.** `Library.missingUsed` đang tính mọi chuông của mọi chương trình, nên chỉ cần tạo mẫu là máy tải (Doha khoảng 470 MB, nhạc thiền đường hơn 600 MB). Đổi thành: Chế độ mặc định, khóa đang chạy và khóa đã xếp lịch.
 
@@ -78,7 +78,7 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 
 ## 4. Ảnh hưởng tới dữ liệu và các máy
 
-- **Cơ sở dữ liệu:** phiên bản 9 lên 10, chỉ thêm 2 cột chữ có giá trị mặc định rỗng: ở chương trình (ngày cuối, pháp thoại, lựa chọn) và ở lịch khóa (lựa chọn của khóa đó). "Bài theo số ngày" và "tắt phần phát thêm" nằm trong JSON của chuông. Không xóa, không đổi dữ liệu cũ.
+- **Cơ sở dữ liệu:** phiên bản 9 lên 10, chỉ thêm 2 cột chữ có giá trị mặc định rỗng: ở chương trình (ngày cuối, lựa chọn) và ở lịch khóa (lựa chọn của khóa đó). "Bài theo số ngày" và "tắt phần phát thêm" nằm trong JSON của chuông. Không xóa, không đổi dữ liệu cũ.
 - **Bản sao lưu:** gói số 9 lên 10. App mới đọc được gói 8 và 9. App cũ không đọc gói 10, báo cần cập nhật.
 - **Bell Remote:** phải ra cùng lúc. Một bên 1.6b, một bên 1.6a thì sửa lịch từ xa báo cần cập nhật; đánh và dừng chuông vẫn chạy.
 - **Máy đang dùng:** cài đè, giữ nguyên chương trình, lịch, nhạc. Muốn giờ mới thì tự tạo từ mẫu.
@@ -87,12 +87,12 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, H và màn mẫu khóa.
+2. B, G và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
 
-Test phải có: 14 mẫu, 445 chuông không trùng phút, không đè giờ; số ngày và Ngày 0 đúng; tụng sáng xong 6:35 kể cả thiếu bài mở đầu; khóa 1 ngày xếp được vào Ngày 11 khi có Doha; đổi 14:00 rồi đổi lại về đúng như cũ; tắt rồi bật Doha về đúng như cũ; giờ thiền ngắn khớp bảng của tài liệu; mọi tên trong mẫu có tiếng Anh; đổi ngôn ngữ không ghi tên dịch vào dữ liệu; tạo mẫu không tự tải nhạc.
+Test phải có: 14 mẫu, 445 chuông không trùng phút, không đè giờ; số ngày và Ngày 0 đúng; tụng sáng xong 6:35 kể cả thiếu bài mở đầu; khóa 1 ngày xếp được vào Ngày 11 khi có Doha; đổi 14:00 rồi đổi lại về đúng như cũ; tắt rồi bật Doha về đúng như cũ; giờ thiền ngắn trong mẫu đúng bảng của tài liệu; mọi tên trong mẫu có tiếng Anh; đổi ngôn ngữ không ghi tên dịch vào dữ liệu; tạo mẫu không tự tải nhạc.
 
 Dữ liệu phần 6 của tài liệu đã được kiểm bằng máy ngày 25/12/2026: 445 chuông, không trùng, không đè, giờ thiền ngắn khớp công thức, đủ bản dịch.
 
