@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 69, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 70, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
 
 **Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 44). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Mẫu 36, 40, 41, 42 (mục AV đến AZ) đã duyệt giao diện; mục N, AH (Mẫu 43) và BA (Mẫu 44) đang chờ duyệt; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
 
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 69 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 70 ở cuối file này.
 
 Các bản trước:
 
@@ -714,3 +714,9 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 69, 25/12/2026: canh thẳng ô thông tin Bell Remote (chỉ tài liệu)
 
 - Theo góp ý của chủ dự án, ô chuông kế tiếp trong màn điều khiển Bell Remote canh lại: mọi dòng thẳng một mép trái, một mép phải. Mẫu 44 (3 màn) thay 43.6 và 43.8; 43.1 đến 43.5 và 43.7 giữ nguyên. Chờ duyệt. Chưa sửa mã, chưa có lệnh viết mã.
+
+## Lần 70, 25/12/2026: thêm bài pháp thoại tiếng Việt trên máy chủ (dữ liệu và tài liệu)
+
+- Chủ dự án tải file pháp thoại tiếng Việt lên kho `vipassana-khoa-rieng`. Theo yêu cầu, đổi tên file thành `khoa-1-ngay/D01_1610_Disc_vie_1d.mp3` (chép, so mã khớp rồi mới bỏ tên cũ).
+- Chủ dự án đồng ý, thêm một dòng vào bảng `k_bai`: "Pháp thoại khóa 1 ngày (tiếng Việt)", 1197000 ms, 23944387 byte, không xếp vào lịch; bài đang có đổi tên từ "Pháp thoại" thành "Pháp thoại khóa 1 ngày (song ngữ Anh - Việt)". Lịch, Worker và 7 bài còn lại không đổi. Mục AZ của kế hoạch đã cập nhật.
+- Chưa thử trên điện thoại thật. Mẫu 43, 44 vẫn chờ duyệt. Chưa sửa mã, chưa có lệnh viết mã.

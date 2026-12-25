@@ -340,8 +340,10 @@ Theo Mẫu 43, khi được bảo viết mã:
 - Test: máy chủ thấy dòng Soạn khóa, máy được cấp không thấy; mất quyền chủ thì dòng mất và Worker từ chối; sửa chưa lưu mà quay lại thì hỏi như trang đang có.
 
 **AZ. Tên bài pháp thoại.** Góp ý ngày 25/12/2026 (nguyên văn): "Cái pahsp thoại khi pahir ghi rõ là pháp thoại kahso 1 nagyf nhé. Sẽ có pahsp thoại chỉ có tiếng việt tôi sẽ thêm sau còn hiện đó alf bản pahsp lại song nhữu". Làm như sau:
-- Bài đang có (`D01_1610_Disc_eng-vie_1d.mp3`) đổi tên thành "Pháp thoại khóa 1 ngày (song ngữ Anh - Việt)". Bản chủ dự án thêm sau đặt là "Pháp thoại khóa 1 ngày (tiếng Việt)". Ngôn ngữ nằm trong tên bài, không thêm trường mới.
-- Tên bài là dữ liệu trên máy chủ (`k_bai.title`), không nằm trong mã. Chủ dự án tự đổi trong Soạn khóa, bấm vào bài, ô Tên bài; làm được ngay từ bản 1.6a. AI không tự sửa dữ liệu trên máy chủ.
+- **Dữ liệu trên máy chủ đã làm xong ngày 25/12/2026** (chủ dự án tải file lên và đồng ý), không cần làm lại khi viết mã:
+  - `D01_1610_Disc_eng-vie_1d.mp3` đổi tên bài thành "Pháp thoại khóa 1 ngày (song ngữ Anh - Việt)", 34:17.
+  - `D01_1610_Disc_vie_1d.mp3` là bài mới, tên "Pháp thoại khóa 1 ngày (tiếng Việt)", 19:57, 23,9 MB. File nằm ở kho `vipassana-khoa-rieng`, thư mục `khoa-1-ngay`. Bài chỉ có trong danh sách file, chưa xếp vào lịch; lịch 16:10 vẫn dùng bản song ngữ.
+- Ngôn ngữ nằm trong tên bài, không thêm trường mới. Tên bài là dữ liệu trên máy chủ (`k_bai.title`), không nằm trong mã; đổi trong Soạn khóa, bấm vào bài, ô Tên bài. AI chỉ sửa dữ liệu trên máy chủ khi chủ dự án đồng ý.
 - Tên dài thì xuống dòng ở lịch của khóa, bảng Chọn bài, File âm thanh, màn chạy cả hai khung và danh sách bài; không cắt, không bị nút che (42.1, 42.2).
 - Có đủ hai bản thì bấm bài 16:10, Bài phát, chọn bản muốn dùng (42.3, 42.4). Mỗi thời khóa biểu chọn riêng được; độ dài và giờ kết thúc tính theo bản đang chọn.
 - Bản 1.6a tự xếp file tải lên vào lịch theo giờ trong tên file (`Chu.placeOf`), nên file `D01_1610_...` thứ hai sẽ bị xếp chồng vào 16:10. Sửa: giờ đó đã có bài thì chỉ đưa vào File âm thanh, không xếp vào lịch, và báo "Đã thêm vào File âm thanh, chưa xếp vào lịch". Áp dụng cho mọi bài.
