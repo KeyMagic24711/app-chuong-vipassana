@@ -38,6 +38,24 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Mẫu này còn ghi 9 mẫu có s
 
 <a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
 
+## Mẫu 32: gộp ngày trong mẫu khóa
+
+**Chờ duyệt.** Mục AN, I. Màn 32.1 đến 32.5 là khi đang mở một ngày hay một nhóm, 32.6 đến 32.8 là màn sửa mẫu khóa. Vẽ sẵn bộ màu Hiện đại. Bấm thử: [`mau-32.html`](mau-32.html).
+
+<a href="anh/mau-32.jpg"><img src="anh/mau-32.jpg" width="780" alt="Mẫu 32, tám màn gộp ngày trong mẫu khóa"></a>
+
+## Mẫu 31: sửa chuông đã kêu
+
+**Chờ duyệt.** Mục AM, R. Bấm thử: [`mau-31.html`](mau-31.html).
+
+<a href="anh/mau-31.jpg"><img src="anh/mau-31.jpg" width="780" alt="Mẫu 31, năm màn sửa và bật tắt chuông đã kêu"></a>
+
+## Mẫu 30: chiều cao ô chuông
+
+**Chủ dự án đã chọn mức 58 (màn 30.3), 25/12/2026.** Mục AL. Màn Hôm nay với ba chiều cao ô: 50 (như 1.6a), 54, 58. Bấm xem: [`mau-30.html`](mau-30.html).
+
+<a href="anh/mau-30.jpg"><img src="anh/mau-30.jpg" width="780" alt="Mẫu 30, ba mức chiều cao ô chuông trên nền sáng và nền tối"></a>
+
 ## Mẫu 29: khóa nối vào ngày cuối khóa trước
 
 Mục AK. Xếp Khóa 1 ngày vào đúng Ngày 11 của khóa 10 ngày thì app hỏi rồi bỏ ba chuông đầu. Bấm thử: [`mau-29.html`](mau-29.html).
