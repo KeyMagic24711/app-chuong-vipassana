@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, và **Mẫu 19**, 5 màn mẫu khóa bản gọn, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 20**, 3 màn gõ ngày khi xếp khóa, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -27,8 +27,9 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [ ] chờ duyệt |
 | N | Bỏ Dời giờ ở App chuông; Bell Remote chỉ lùi chuông kế tiếp | Bớt | chưa vẽ | [ ] chờ duyệt |
 | P | Bỏ khung cộng trừ ngày, chuyển vào ⋮ | Bớt | 19.4, 19.5 | [ ] chờ duyệt |
+| Q | Lịch chỉ tô đậm từ Ngày 0; gõ được ngày nhập khóa | Sửa cái đang có | 20.1 đến 20.3 | [ ] chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã Q trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã R trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -55,6 +56,14 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Bell Remote dùng chung hai màn này nên có luôn.
 
 **P. Khung cộng trừ ngày.** Góp ý (nguyên văn): "khoogn cần thiết ở màn các nagyf của kháo thiwenf có cái coongjt rừ thêm nagyf như vậy vì rất ít dùng". Bỏ khung −1/+1 ở đầu màn mẫu khóa, chuyển vào ⋮ › Thêm, bớt ngày. Cách thêm, bớt ngày và Hoàn tác giữ nguyên.
+
+**Q. Chọn ngày khi xếp khóa.** Góp ý ngày 25/12/2026 (nguyên văn): "với chọn lịch kháo thiền thì chỉ cần chọn nagyf không tjhooi chứ nagyf -1 tức cac nagyf trức đó sẽ khoogn hiện đậm ở bảng lịch nhé . Vối liệu gõ nagyf thì ẽ nhanh hơn chọn nagyf theo hình lịch không?". Lịch tháng đã có từ bản 1.6a (`ui/CoursesScreen.kt` `MonthCalendar`). Làm như sau:
+- Dải đậm trên lịch tính từ Ngày 0 (`Info.zero`) tới ngày cuối, ở cả màn Lịch và màn Xếp khóa. Dòng của khóa trong danh sách cũng ghi từ Ngày 0. Chạm vào Ngày -1 thì coi như ngày trống.
+- Ngày -1 vẫn kêu chuông như cũ và vẫn được tính khi kiểm tra trùng khóa. Màn Xếp khóa giữ dòng "Bắt đầu chuông: … (Ngày -1)". Lịch nhắc trước khi khóa bắt đầu không đổi.
+- Ô Ngày nhập khóa thành ô gõ số: `0601`, `6/1`, `06/01/2027`. Gõ liền thì app tự thêm dấu gạch. Không ghi năm thì lấy lần tới gần nhất. Dưới ô hiện thứ, ngày đủ năm và ngày xong khóa; lịch nhảy theo. Gõ sai thì báo và không cho lưu.
+- Chạm một ngày trên lịch vẫn được, ô ngày đổi theo. Bỏ hộp lịch thứ hai (`DatePickerDialog`) đang mở ra khi chạm ô ngày.
+- Bell Remote dùng chung màn này. Không đổi cơ sở dữ liệu, bản sao lưu.
+- Test: gõ `0601`, `6/1`, `290228`, `31/2`, chữ, ngày đã qua; Ngày -1 không tô nhưng vẫn báo trùng với khóa khác; khóa không có Ngày -1 hiện như cũ.
 
 **C, D. Tên hai thứ tiếng.** Dịch lúc hiện, dữ liệu vẫn lưu tiếng Việt. `Db.kt` `Program.label` và `shownLabel` mới dịch 2 tên chương trình và 3 nhãn; tên chuông chưa dịch. Bảng dịch lấy ở `banDich`, tách giờ ở cuối tên chuông, bỏ qua đuôi "(2)". Tên người dùng tự đặt giữ nguyên. Phải tra được hai chiều: hiện nay `ProgramOps.duplicate` và ô đổi tên lấy tên đã dịch, máy để tiếng Anh sẽ ghi tên tiếng Anh vào dữ liệu. "Departure day" ở `Db.kt` dòng 98.
 
@@ -117,7 +126,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M, N P và màn mẫu khóa.
+2. B, G, M, N, P, Q và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.

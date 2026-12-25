@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 32, ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 33, ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ DUYỆT, CHƯA CODE)
 
-**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 19). Mục H đã bỏ, các mục khác "chờ duyệt". Chủ dự án còn gửi thêm góp ý; duyệt mục nào mới code mục đó.
+**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 20). Mục H đã bỏ, các mục khác "chờ duyệt". Chủ dự án còn gửi thêm góp ý; duyệt mục nào mới code mục đó.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 32 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 33 ở cuối file này.
 
 Các bản trước:
 
@@ -549,3 +549,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 
 - Theo góp ý của chủ dự án: mẫu có sẵn ẩn ở cuối danh sách, bấm mới xổ ra; nhạc chỉ còn một mẫu Nhạc thiền chung, không tách máy chuông và máy thiền đường (bỏ mục L); Tạo mẫu khóa chỉ còn tên, số ngày, Dùng cho khóa thiền; khung cộng trừ ngày chuyển vào ⋮ (mục P). Vẽ Mẫu 19 (5 màn). Chờ duyệt, chưa sửa mã.
 - Đang chờ chủ dự án trả lời: máy phát nhạc thiền chung có im khi có khóa không; có bỏ Màn trực không.
+
+## Lần 33, 25/12/2026: gõ ngày khi xếp khóa (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án, thêm mục Q: lịch chỉ tô đậm từ Ngày 0, ô Ngày nhập khóa gõ được (`0601`), bỏ hộp lịch thứ hai. Vẽ Mẫu 20 (3 màn). Chờ duyệt, chưa sửa mã. Hai câu hỏi ở Lần 32 vẫn chờ trả lời.
