@@ -111,7 +111,10 @@ class UiFlowTest {
     @Test fun walkEveryMainScreen() {
         launch().use {
             waitText("Ngày không có khóa thiền")
-            menu("Lịch khóa thiền"); waitText("xếp khóa từ ngày đó")
+            menu("Lịch khóa thiền"); waitText("Lịch tháng")
+            // 1.6c, B6: lịch tháng thu gọn, bấm dòng Lịch tháng mới xổ ra.
+            rule.onAllNodesWithText("xếp khóa từ ngày đó", substring = true).assertCountEquals(0)
+            rule.onNode(hasText("Hiện") and hasAnyAncestor(hasTestTag("cal-toggle"))).performClick(); waitText("Ẩn")
             menu("Mẫu khóa"); waitText("Khóa 10 ngày")
             rule.onNodeWithText("Khóa 10 ngày").performClick(); waitText("Kiểu ngày")
             rule.onNodeWithContentDescription("Quay lại").performClick()
@@ -157,7 +160,7 @@ class UiFlowTest {
             menu("Templates")
             waitText("10-day course")
             menu("Course schedule")
-            waitText("schedule a course")
+            waitText("Month calendar")
             menu("Settings")
             settingsRow("Language")
             inDialog("Tiếng Việt")
@@ -196,7 +199,7 @@ class UiFlowTest {
             val alarm = ctx.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime
             rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
             waitText("Tên chuông")
-            rule.onNodeWithText("Phát thử chuông này").performClick()
+            rule.onNodeWithText("Phát thử").performClick()
             waitText("DỪNG")
             assertTrue(RingService.state.value?.preview == true)
             screencap("phat-thu-tu-sua-chuong")
@@ -270,7 +273,7 @@ class UiFlowTest {
                     }
                 }
                 while (rule.onAllNodesWithContentDescription("Quay lại").fetchSemanticsNodes().isNotEmpty()) { rule.onAllNodesWithContentDescription("Quay lại")[0].performClick(); rule.waitForIdle() }
-                menu("Lịch khóa thiền"); waitText("xếp khóa từ ngày đó")
+                menu("Lịch khóa thiền"); waitText("Lịch tháng")
                 rule.onNodeWithTag("nav-add").performClick()
                 // Màn thêm lịch chọn sẵn một khóa; chạm ô chương trình để đổi sang khóa vừa tạo.
                 waitText("Xếp khóa thiền")

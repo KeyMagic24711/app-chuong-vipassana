@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 118, BẢN 1.6c ĐÃ DUYỆT, MÃ ĐÃ XONG, ĐANG KIỂM VÀ PHÁT HÀNH)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 119, BẢN 1.6c ĐÃ DUYỆT, MÃ ĐÃ XONG, ĐANG KIỂM VÀ PHÁT HÀNH)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1010,3 +1010,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Hướng dẫn mới `huong-dan/*-v1.6c*.md`, khớp nguyên văn với app.
 - **Test tại chỗ:** 636 test App chuông, 78 test Bell Remote, 50 test Worker, tất cả xanh. `GopTachUiTest` mới bấm thật cả các nút gộp, tách, có mã PIN. `FakeServer` cho Java trên máy tính gửi được PATCH như Android, nên test lưu tên chạy thật.
 - **Worker đã triển khai** (25/12/2026): sửa đúng phần khác trên mã đang chạy, SHA-256 cả ba file khớp kho (`index.js` fba2d032…, `khoa.js` afc81c76…, `remote.js` 55d31fbb…) rồi mới tải; giữ đủ 7 binding, cron 15 phút, ngày tương thích 2025-11-01.
+
+## Lần 119, 25/12/2026: sửa test máy ảo theo bố cục 1.6c
+
+- Kiểm thử run 51822046823 (mã `f01898e`): 5 việc xanh, "Test giao diện trên máy ảo" đỏ 4 trên 13 test vì tìm chữ của bố cục cũ. `UiFlowTest` sửa theo mẫu đã duyệt: lịch tháng thu gọn (kiểm cả lúc bấm Hiện thì xổ ra), nút "Phát thử chuông này" nay là "Phát thử". Mã app không đổi, không bỏ test nào.
