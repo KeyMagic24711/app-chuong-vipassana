@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 119, BẢN 1.6c ĐÃ DUYỆT, MÃ ĐÃ XONG, ĐANG KIỂM VÀ PHÁT HÀNH)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 120, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1014,3 +1014,11 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 119, 25/12/2026: sửa test máy ảo theo bố cục 1.6c
 
 - Kiểm thử run 51822046823 (mã `f01898e`): 5 việc xanh, "Test giao diện trên máy ảo" đỏ 4 trên 13 test vì tìm chữ của bố cục cũ. `UiFlowTest` sửa theo mẫu đã duyệt: lịch tháng thu gọn (kiểm cả lúc bấm Hiện thì xổ ra), nút "Phát thử chuông này" nay là "Phát thử". Mã app không đổi, không bỏ test nào.
+
+## Lần 120, 25/12/2026: phát hành 1.6c
+
+- Kiểm thử run 51823677961 (mã `d1cdcdf`): xanh cả 6 việc. Dựng APK run 51825102719, số 49, versionCode 149. Release `v1.6c`, chính thức.
+- **Đã kiểm hai APK tải từ release:** versionCode 149, 1.6c, đúng mã gói, cùng chứng chỉ ký với 1.6b (`5b541fdcb0d2…`), SHA-256 App chuông `4e3a20900c4c…`, Bell Remote `567b9d2ac484…`, khớp log bước dựng. Bốn kênh cập nhật, cả link chính lẫn dự phòng, đều trả 149.
+- Chưa thử trên điện thoại thật: gộp tách ngày, xem PIN từ xa, tải nhạc từ xa, lấy lại máy đã xóa. Nhờ chủ dự án thử.
+- Để lại cho bản sau: C1, C2, C18 (đổi cách chuông kêu, chủ dự án chọn), C3, C4.
+- Phê duyệt của bản 1.6c hết từ đây.

@@ -13,7 +13,7 @@ Chi tiết từng mục nằm ở `KE-HOACH-BAN-SAU.md`; bản cuối của từ
 - [x] Bước 7a: sửa và thêm test, chạy hết một lượt rồi sửa một lượt (khi giao diện không đổi nữa)
 - [x] Bước 7b: hướng dẫn tiếng Việt, tiếng Anh, theo màn đã chốt
 - [x] Bước 7c: triển khai Worker mới (phải lên trước app; app 1.6b vẫn chạy được)
-- [ ] Bước 7d: đẩy mã, chờ "Kiểm thử" xanh, dựng, phát hành (versionCode từ 149), kiểm tra hai file APK
+- [x] Bước 7d: đẩy mã, chờ "Kiểm thử" xanh, dựng, phát hành (versionCode từ 149), kiểm tra hai file APK
 
 Thứ tự này do phần nào phần khác cần dùng thì làm trước: lỗi gộp tách ngày (1) là gốc của lịch (2) và Sửa chuông (3); Worker (4) phải có trước Bell Remote (5); các chỗ nhỏ (6) không phần nào phụ thuộc; test và hướng dẫn chờ giao diện chốt.
 
