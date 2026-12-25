@@ -25,8 +25,9 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính, AI đề xuất | không | [ ] chờ duyệt |
 | L | Xếp khóa một lần cho hai máy (7.4) | Để bản sau | chưa vẽ | [ ] chờ duyệt |
 | M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [ ] chờ duyệt |
+| N | Bỏ Dời giờ ở App chuông; Bell Remote chỉ lùi chuông kế tiếp | Bớt | chưa vẽ | [ ] chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã N trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã P trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -69,7 +70,7 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 
 **G. Ngày cuối.** Thêm vào mẫu khóa ô "từ mấy giờ về chuông ngày thường". `data/Plan.kt` `of` đã chia được một ngày cho hai chương trình nên dùng lại. Khóa 10 ngày và nhạc thiền đường của khóa này để 8:00. Có khóa khác bắt đầu đúng ngày đó thì theo khóa đó. Khóa người dùng đang có: để trống, chạy như cũ.
 
-**H. Tự tính thiền ngắn: KHÔNG LÀM.** Chủ dự án quyết ngày 25/12/2026 (nguyên văn): "app tự tính tức là tự tính rồi cài giwof pahts chuông vào máy chứ không ần app vipassan bell có ti nhs nawg tự tính nahcj chuông giwof cuối đâu". Giờ thiền ngắn từng ngày tính sẵn trong tài liệu (Ngày 1 là 20:27, Ngày 2 là 20:28…) và ghi thẳng vào mẫu như chuông thường, sửa tay được. App không có màn Pháp thoại tối, không giữ độ dài pháp thoại, không có nút "Pháp thoại bắt đầu lúc này". Hôm nào pháp thoại kéo dài thì dùng Dời giờ các chuông còn lại.
+**H. Tự tính thiền ngắn: KHÔNG LÀM.** Chủ dự án quyết ngày 25/12/2026 (nguyên văn): "app tự tính tức là tự tính rồi cài giwof pahts chuông vào máy chứ không ần app vipassan bell có ti nhs nawg tự tính nahcj chuông giwof cuối đâu". Giờ thiền ngắn từng ngày tính sẵn trong tài liệu (Ngày 1 là 20:27, Ngày 2 là 20:28…) và ghi thẳng vào mẫu như chuông thường, sửa tay được. App không có màn Pháp thoại tối, không giữ độ dài pháp thoại, không có nút "Pháp thoại bắt đầu lúc này". Hôm nào pháp thoại kéo dài thì sửa chuông kế tiếp, chọn Chỉ hôm nay (mục N).
 
 **I. Gom kiểu ngày.** Giờ thiền ngắn và bài Doha khác nhau làm Ngày 1 đến 9 không gom được nữa: mẫu 13 ngày thành 13 dòng, mất tiện ích "sửa một lần đổi mọi ngày". Cách sửa: (1) chuông phát thêm có kiểu "bài theo số ngày của khóa", danh sách giống nhau ở mọi ngày; (2) `DayGroups` coi hai ngày là cùng kiểu khi chúng chỉ khác nhau giờ của chuông cuối ngày. Còn 6 dòng. Chạm chuông cuối ngày trong kiểu ngày thì hiện giờ từng ngày để sửa riêng. Quy tắc này so chuông, không dò theo tên. Kiểu "Mỗi ngày một bài" đang có không dùng thay được, vì mỗi ngày của khóa là một chuông riêng nên ngày nào cũng ra bài 1.
 
@@ -84,6 +85,12 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Lưu bằng `Ext` ONE, COMBO, ROTATE và `Part.END` đang có, nên không đổi cơ sở dữ liệu, bản sao lưu hay cách chuông kêu. Khung cũ chỉ còn dùng cho chuông 3 phần trở lên. Bell Remote dùng chung màn này.
 - Test: tạo mới được cả 3 kiểu trong Mẫu 17; mở chuông cũ cùng kiểu thì ra đúng màn mới và lưu lại không đổi gì; đủ 11 bài đều hết đúng 6:35.
 
+**N. Dời giờ.** Chủ dự án nêu (nguyên văn): "pháp thoại chieuf kéo dài thì cũng chỉ ảnh hownsg nagy giwof kế tiế ị nagwns đi thoi chứu không được swuar ccas giwof sau đó nên tính nag rời chuông còn cần không nhỉ?". Giờ phía sau cố định nên không có lúc nào cần dời cả loạt. Đề nghị:
+- App chuông: bỏ dòng "Dời giờ các chuông còn lại" trong ⋮ và bảng của nó (`ui/TodaySheets.kt` `ShiftSheet`). Cần lùi thì chạm chuông, đổi giờ, chọn Chỉ hôm nay. Mẫu 16.5 còn vẽ dòng này, coi như bỏ.
+- Bell Remote: giữ nút dời giờ nhưng chỉ cho chuông kế tiếp, bỏ lựa chọn Đến hết ngày.
+- App chuông vẫn hiểu lệnh dời cả ngày từ Bell Remote 1.6a để không báo lỗi. Không đổi cơ sở dữ liệu, bản sao lưu.
+- Sửa hướng dẫn Việt, Anh cho khớp; test của phần bị bỏ thay bằng test cách mới, ghi rõ lý do.
+
 ## 4. Ảnh hưởng tới dữ liệu và các máy
 
 - **Cơ sở dữ liệu:** phiên bản 9 lên 10, chỉ thêm 2 cột chữ có giá trị mặc định rỗng: ở chương trình (ngày cuối, lựa chọn) và ở lịch khóa (lựa chọn của khóa đó). "Bài theo số ngày" và "tắt phần phát thêm" nằm trong JSON của chuông. Không xóa, không đổi dữ liệu cũ.
@@ -95,7 +102,7 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M và màn mẫu khóa.
+2. B, G, M, N và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
