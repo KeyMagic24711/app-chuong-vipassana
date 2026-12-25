@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 57, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 58, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
 
-**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 34). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Mục N còn chờ duyệt, mục AH chưa vẽ mẫu; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
+**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 35). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Mục N còn chờ duyệt, mục AH chưa vẽ mẫu; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 57 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 58 ở cuối file này.
 
 Các bản trước:
 
@@ -661,3 +661,8 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 
 - Theo góp ý của chủ dự án, sửa mục X và Y: Bell Remote của máy chủ hiện thẳng mục Khóa ngắn ngày ở đầu Cài đặt, không cần giữ 7 giây. Máy được cấp vẫn để trong Xem thêm, máy chưa được cấp không thấy gì, App chuông như cũ. Vẽ Mẫu 34 (4 màn).
 - Sửa ba chỗ ghi chép cũ: mã góp ý tiếp theo là AP, danh sách mẫu có Mẫu 33, đầu sổ không còn ghi Mẫu 31, 32 chờ duyệt. Chưa sửa mã, chưa có lệnh viết mã.
+
+## Lần 58, 25/12/2026: sửa năm chỗ dễ bấm nhầm (chỉ tài liệu)
+
+- Chủ dự án duyệt 5 ý, thêm mục AP đến AT và Mẫu 35 (8 màn): hai câu hỏi sửa chuông cùng thứ tự; bỏ Giữ để dừng; nút Về chỗ cũ; Bỏ qua bài vào ⋮, nút 10 giây to hơn; kích hoạt xong báo chỗ vào. Các mục AB, AC, AM sửa theo.
+- Chủ dự án không chọn ý rung khi đến giờ: Tự bấm thì chỉ hiện trên màn hình. Chưa sửa mã, chưa có lệnh viết mã.
