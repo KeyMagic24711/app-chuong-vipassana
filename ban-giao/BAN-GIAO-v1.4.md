@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 86, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 87, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -855,3 +855,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 
 - Soát tiếp các chỗ bấm mà không có tác dụng, chỉ đọc mã: thêm A6, A7, A8 vào `KE-HOACH-BAN-SAU.md`. Chủ dự án dặn giai đoạn này chỉ ghi nhận lỗi, không chạy thử; bài thử bấm tự động đã dừng giữa chừng và gỡ khỏi kho.
 - Yêu cầu mới B4: bỏ thanh 24 giờ ở mẫu khóa. Đã vẽ Mẫu 45 (3 kiểu, 6 màn), chờ chọn. Chưa sửa mã.
+
+## Lần 87, 25/12/2026: chọn kiểu 1 của Mẫu 45
+
+- Chủ dự án chọn kiểu 1 (chỉ còn chữ) cho thẻ mẫu khóa. Thêm đề xuất C5 về dòng "Ngày cuối", chờ duyệt. Chưa sửa mã.
