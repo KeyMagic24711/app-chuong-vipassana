@@ -150,3 +150,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục AV, AW. Màn 36.1 bấm được liền mạch: chọn khóa, Bắt đầu khóa thiền, màn chạy. Khung dọc thay 28.1 đến 28.6 và 35.3 đến 35.6. Bấm thử: [`mau-36.html`](mau-36.html).
 
 <a href="anh/mau-36.jpg"><img src="anh/mau-36.jpg" width="780" alt="Mẫu 36, chín màn bắt đầu khóa và màn chạy rút gọn"></a>
+
+## Mẫu 37: một khóa, nhiều bộ giờ
+
+**Chờ duyệt, chưa code.** Mục AX. Người dùng chọn bộ giờ ở đầu màn lịch (37.1 đến 37.4); máy chủ thêm bộ giờ trong Soạn khóa (37.5, 37.6). Giờ 8:30 và 9:30 là ví dụ. Bấm thử: [`mau-37.html`](mau-37.html).
+
+<a href="anh/mau-37.jpg"><img src="anh/mau-37.jpg" width="780" alt="Mẫu 37, sáu màn chọn và thêm bộ giờ"></a>
