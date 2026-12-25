@@ -38,9 +38,9 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Bấm thử: [`mau-19.html`](mau-
 
 ## Mẫu 28: màn chạy của Khóa ngắn ngày
 
-Mục AB, AC, AD, AE. Dưới mỗi máy có nút cho thời gian chạy nhanh. Bấm thử: [`mau-28.html`](mau-28.html).
+Mục Z, AB, AC, AD, AE, AF. Dưới mỗi máy có nút cho thời gian chạy nhanh. Bấm thử: [`mau-28.html`](mau-28.html).
 
-<a href="anh/mau-28.jpg"><img src="anh/mau-28.jpg" width="780" alt="Mẫu 28, tám màn chạy khóa trên nền tối"></a>
+<a href="anh/mau-28.jpg"><img src="anh/mau-28.jpg" width="780" alt="Mẫu 28, mười màn chạy khóa trên nền tối"></a>
 
 ## Mẫu 27: lịch và màn chạy của Khóa ngắn ngày
 
