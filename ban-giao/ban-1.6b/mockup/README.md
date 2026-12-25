@@ -38,6 +38,12 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Mẫu này còn ghi 9 mẫu có s
 
 <a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
 
+## Mẫu 33: màn Hôm nay gọn hơn
+
+**Đã chốt, chưa code.** Mục AO. Ngày không có khóa cũng căn giữa; bỏ chữ "Máy sẵn sàng", còn dòng "Kêu ra: tên loa" có hình loa, màu xanh. Loa Bluetooth bị ngắt thì dòng này tự đổi, không báo đỏ (33.3). Bấm thử: [`mau-33.html`](mau-33.html).
+
+<a href="anh/mau-33.jpg"><img src="anh/mau-33.jpg" width="780" alt="Mẫu 33, bốn màn Hôm nay"></a>
+
 ## Mẫu 32: gộp ngày trong mẫu khóa
 
 **Đã chốt, chưa code.** Mục AN, I. Màn 32.1 đến 32.5 là khi đang mở một ngày hay một nhóm, 32.6 đến 32.8 là màn sửa mẫu khóa. Vẽ sẵn bộ màu Hiện đại. Bấm thử: [`mau-32.html`](mau-32.html).
@@ -46,9 +52,9 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Mẫu này còn ghi 9 mẫu có s
 
 ## Mẫu 31: sửa chuông đã kêu
 
-**Đã chốt, chưa code.** Mục AM, R. Chuông đã kêu: gạt công tắc thì hỏi cho ngày nào. Chuông chưa kêu: tắt ngay, chỉ hôm nay. Bấm thử: [`mau-31.html`](mau-31.html).
+**Đã chốt, chưa code.** Mục AM, R. Chuông đã kêu không có công tắc, chạm vào để sửa, giờ mới có từ ngày mai. Chuông chưa kêu: gạt là tắt ngay, chỉ hôm nay. Bấm thử: [`mau-31.html`](mau-31.html).
 
-<a href="anh/mau-31.jpg"><img src="anh/mau-31.jpg" width="780" alt="Mẫu 31, năm màn sửa và bật tắt chuông đã kêu"></a>
+<a href="anh/mau-31.jpg"><img src="anh/mau-31.jpg" width="780" alt="Mẫu 31, bảy màn sửa chuông đã kêu"></a>
 
 ## Mẫu 30: chiều cao ô chuông
 
