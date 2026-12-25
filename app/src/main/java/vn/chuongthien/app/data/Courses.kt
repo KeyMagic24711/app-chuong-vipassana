@@ -226,7 +226,7 @@ object Courses {
         val bell = if (editedEarlier) l else e
         val course = (if (editedEarlier) later else earlier)?.name.orEmpty()
         return tr("Giờ này trùng chuông %s %s của khóa %s ở ngày chung %s.", "This time overlaps the %s %s bell of the %s course on the shared day %s.")
-            .format(hhmm(bell.hour * 60 + bell.minute), bell.name, course, dm(c.day))
+            .format(hhmm(bell.hour * 60 + bell.minute), bell.shownName, course, dm(c.day))
     }
 
     /** Chương trình có đang nằm trong Lịch khai giảng (sắp tới hoặc đang chạy bằng chính nó) không. */

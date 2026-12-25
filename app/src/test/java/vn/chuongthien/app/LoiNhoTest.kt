@@ -163,8 +163,8 @@ class LoiNhoTest {
      */
     @Test fun changeDayKeepsTheCourseCopy() = runBlocking<Unit> {
         val today = LocalDate.now().toEpochDay()
-        // Khóa xếp cho ngày mai: chưa có bản chạy riêng. Màn hình giữ bản khóa này.
-        val runId = Courses.add(ctx, 2, today + 1, remind = false)
+        // Khóa xếp trước 5 ngày (mẫu có Ngày -1): chưa có bản chạy riêng. Màn hình giữ bản khóa này.
+        val runId = Courses.add(ctx, 2, today + 5, remind = false)
         val stale = db.runs().get(runId)!!
         assertEquals(0L, stale.copyId)
         // Khóa bắt đầu (như qua 0 giờ): bản chạy riêng được tạo trong cơ sở dữ liệu.

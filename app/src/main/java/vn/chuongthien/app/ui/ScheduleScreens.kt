@@ -484,8 +484,8 @@ internal fun ClashCard(c: Courses.Clash) {
                 tr("Trùng chuông với %s (%s) ở ngày %s: chuông %s %s của %s chưa xong thì chuông %s %s của %s đã kêu. Hai khóa chỉ được chung một ngày khi chuông của khóa trước xong trước chuông đầu tiên của khóa sau.",
                     "Overlaps the bells of %s (%s) on %s: %s %s %s bell is not over when %s %s %s bell rings. Two courses can share a day only if the earlier course's bells end before the later course's first bell.")
                     .let { f ->
-                        if (vn.chuongthien.app.Lang.en) f.format(o.name, range, Courses.dm(c.day), eOwner, e.hhmm(), e.name, lOwner, l.hhmm(), l.name)
-                        else f.format(o.name, range, Courses.dm(c.day), e.hhmm(), e.name, eOwner, l.hhmm(), l.name, lOwner)
+                        if (vn.chuongthien.app.Lang.en) f.format(o.name, range, Courses.dm(c.day), eOwner, e.hhmm(), e.shownName, lOwner, l.hhmm(), l.shownName)
+                        else f.format(o.name, range, Courses.dm(c.day), e.hhmm(), e.shownName, eOwner, l.hhmm(), l.shownName, lOwner)
                     },
             )
         }

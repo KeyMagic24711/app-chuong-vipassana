@@ -95,7 +95,7 @@ object BellActs {
         val (b, day) = Plan.bellsOn(ctx, date).firstOrNull { it.first.id == bell.id } ?: return no("none")
         val snap = EditUndo.today(ctx, date)
         DayShift.writeToday(ctx, date.toEpochDay(), day, b, b.copy(enabled = false))
-        return done(ctx, cid, snap, both { tr("Bỏ qua chuông %s %s", "Skipped the %s %s bell").format(b.hhmm(), b.name) }, JSONObject().put("name", b.name).put("time", b.hhmm()))
+        return done(ctx, cid, snap, both { tr("Bỏ qua chuông %s %s", "Skipped the %s %s bell").format(b.hhmm(), b.shownName) }, JSONObject().put("name", b.name).put("time", b.hhmm()))
     }
 
     /** Hoàn tác việc vừa làm từ xa. Từ lúc đó máy đã bị sửa thêm thì thôi, không ghi đè. */
