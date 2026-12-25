@@ -40,3 +40,23 @@ Phải thêm test bấm thật cho cả 6 nút của A1, gồm trường hợp c
 - C2. Chuông bị máy cho chạy trễ quá 10 phút thì không kêu, ghi là chuông lỡ.
 - C3. Dòng "Kêu ra" ở Hôm nay: tên loa dài thì xuống dòng, không cắt bằng "…".
 - C4. Dọn mã không dùng (danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`).
+
+Rà thêm cả hai app ngày 25/12/2026, chỉ đọc mã, chưa chạy thử:
+
+Vipassana Bell
+- C5. Tạm tắt, Chọn giờ: giờ đã qua thì app hiểu là ngày mai mà nhãn chỉ ghi "Đến 09:00", dễ tắt chuông gần cả ngày. Ghi rõ "09:00 ngày mai" và hỏi lại (`PauseSheet.kt`).
+- C6. Ngày cuối khóa: dòng "Hết khóa · sáng mai bắt đầu …" vẫn hiện khi lịch thường đã chạy lại trong ngày (`plan.backFrom`), trái với dòng "Từ 08:00 theo …". Có `backFrom` thì bỏ dòng này (`TodayScreen.kt`, mục "end").
+- C7. Tự sao lưu bị lỗi: Cài đặt vẫn ghi "Tự động lúc 0:00", phải mở vào trong mới thấy lỗi. Báo đỏ ngay ở dòng Sao lưu và đổi máy.
+- C8. Đổi ngày hiện tại của khóa: thêm Hoàn tác như Dừng khóa và Xóa lịch (`ChangeDayDialog`).
+- C9. Nhạc chuông: mỗi nhóm kho có nút Tải hết, ghi số bài và dung lượng; hiện phải tải từng bài.
+- C10. Tìm nhạc chuông không cần gõ dấu, như ô tìm trong Hướng dẫn.
+- C11. Lịch sử chuông: thêm nút chỉ xem chuông lỡ, không kêu, bị ngắt.
+- C12. Chữ bấm ở các dòng nhắc trên Hôm nay (Tải ngay, Đánh bù, Bỏ qua, Bật lại) cao khoảng 34dp: tăng vùng bấm lên 48dp (`StatusLine`).
+
+Bell Remote
+- C13. Đổi mã PIN máy chuông: mã bị che và chỉ gõ một lần, gõ nhầm là không biết mã. Bắt nhập lại lần hai (`BellPinScreen`).
+- C14. Tạm tắt từ xa: ghi các chuông sẽ bị bỏ, đang có khóa thì xác nhận lần hai, như app chuông (`RemotePauseSheet`).
+- C15. Kiểm tra máy: dòng có lỗi bấm được để xử lý (chỉnh âm lượng, tải nhạc còn thiếu); chưa cắm sạc chỉ tính là lỗi khi đang có khóa hoặc pin yếu; máy chưa liên lạc được thì không ghi là cần cập nhật (`RemoteCheckScreen`, `checkRows`).
+- C16. Chạm ô chuông kế tiếp để xem các chuông sau đó; máy đã gửi sẵn tối đa 4 chuông (`later`).
+- C17. Khóa Bell Remote: tắt khóa phải nhập mật mã; sai 5 lần thì chờ 30 giây.
+- C18. Xem Lịch sử chuông của máy từ Bell Remote. Cần thêm lệnh mới ở cả hai app.
