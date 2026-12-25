@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 99, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 100, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -907,3 +907,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 99, 25/12/2026: đặt tên máy, nhấn giữ để thu hồi hoặc xóa (Mẫu 55)
 
 - Chủ dự án muốn bấm vào máy là đặt được tên để biết của ai, và nhấn giữ thì hiện Thu hồi quyền, Xóa máy. Ghi vào B15, vẽ Mẫu 55 (4 màn) thay Mẫu 54 và màn 53.4, chờ duyệt. Ô tên đã có ở bản 1.6b nhưng có lỗi A3 (bấm quay lại có thể không lưu). Chưa sửa mã.
+
+## Lần 100, 25/12/2026: lỗi Tạo mã khác và lấy lại máy đã xóa (Mẫu 56)
+
+- Chủ dự án báo bấm Tạo mã khác không thấy mã mới: ghi lỗi A9 (tìm bằng đọc mã, chưa test). Hỏi cách lấy lại máy đã xóa: đề xuất B16, mục Máy đã xóa giữ 30 ngày. Vẽ Mẫu 56 (4 màn), chờ duyệt. Chưa sửa mã.
