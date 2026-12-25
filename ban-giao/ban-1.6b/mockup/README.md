@@ -185,7 +185,7 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 
 ## Mẫu 42: Pháp thoại khóa 1 ngày, bản song ngữ và bản tiếng Việt
 
-**Đã duyệt giao diện, chưa code.** Mục AZ. Bản tiếng Việt chưa có file; tên file và độ dài của bản này trong mẫu là ví dụ. Bấm thử: [`mau-42.html`](mau-42.html).
+**Đã duyệt giao diện, chưa code.** Mục AZ. Bản tiếng Việt đã có trên máy chủ từ 25/12/2026 (`D01_1610_Disc_vie_1d.mp3`, 19:57); độ dài của bản này trong mẫu là ví dụ vẽ trước. Bấm thử: [`mau-42.html`](mau-42.html).
 
 <a href="anh/mau-42.jpg"><img src="anh/mau-42.jpg" width="780" alt="Mẫu 42, bốn màn tên bài pháp thoại khóa 1 ngày"></a>
 
