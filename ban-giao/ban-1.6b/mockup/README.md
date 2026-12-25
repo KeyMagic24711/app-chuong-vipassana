@@ -159,6 +159,12 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 
 ## Mẫu 38: một khóa, nhiều thời khóa biểu
 
-**Chờ duyệt, chưa code.** Mục AX, AA. Thay Mẫu 37: "Bộ giờ" đổi thành "Thời khóa biểu", "Bài của khóa" đổi thành "File âm thanh" (38.5). Bấm thử: [`mau-38.html`](mau-38.html).
+**Đã thay bằng Mẫu 39.** Mục AX, AA. Thay Mẫu 37: "Bộ giờ" đổi thành "Thời khóa biểu", "Bài của khóa" đổi thành "File âm thanh" (38.5). Bấm thử: [`mau-38.html`](mau-38.html).
 
 <a href="anh/mau-38.jpg"><img src="anh/mau-38.jpg" width="780" alt="Mẫu 38, bảy màn thời khóa biểu và file âm thanh"></a>
+
+## Mẫu 39: một khóa, nhiều thời khóa biểu
+
+**Chờ duyệt, chưa code.** Mục AX, AA. Như Mẫu 38, riêng phần File âm thanh ghi tên file mp3 nguyên bản (39.5, 39.6). Bấm thử: [`mau-39.html`](mau-39.html).
+
+<a href="anh/mau-39.jpg"><img src="anh/mau-39.jpg" width="780" alt="Mẫu 39, bảy màn thời khóa biểu và file âm thanh"></a>
