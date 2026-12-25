@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch, màn chạy và khung ngang của Khóa ngắn ngày, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -35,8 +35,11 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [ ] chờ duyệt |
 | X | Bell Remote đang là máy chủ thì giữ chữ Cài đặt 7 giây là vào, không cần tự cấp quyền | Sửa cái đang có | không đổi màn | [ ] chờ duyệt |
 | Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt | Bổ sung | 26.1 đến 26.4 | [ ] chờ duyệt (tên đã chốt) |
+| Z | Khóa ngắn ngày đang chạy thì mở lại app là về thẳng màn đó, tới khi Kết thúc khóa | Sửa cái đang có | 27.6, 27.7 | [ ] chờ duyệt |
+| AA | Lịch của Khóa ngắn ngày dùng kiểu danh sách chuông của ngày; chỉ đặt giờ và chọn bài; phần Bài của khóa xổ ra để tải bài thiếu | Sửa cái đang có | 27.1 đến 27.5, 27.8 | [ ] chờ duyệt |
+| AB | Màn đang phát có nút chuyển khung ngang để dễ tua | Bổ sung | 27.6, 27.9 | [ ] chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã Z trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AC trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -123,6 +126,24 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - App chuông: đề xuất giữ như cũ, không có mục, giữ 7 giây rồi nhập mật khẩu vào. Chờ chủ dự án trả lời.
 - Test: chưa cấp thì không có "Xem thêm" và không có chữ "Khóa ngắn ngày"; kích hoạt thì có và mặc định thu gọn; thu hồi thì mất.
 
+**Z. Giữ màn khóa đang chạy.** Góp ý ngày 25/12/2026 (nguyên văn): "neus bắt đàu kahos thiền rồi thì trử khi kết thúc kháo thiền không thù thoát app ra khi vào lại thì vẫn ở ggiao diện cảu kháo nagawns nagyf này nhé". Bản 1.6a: `KhoaRun` đã lưu buổi đang chạy, nhưng `KhoaHost` luôn mở màn thường nên phải giữ 7 giây và nhập mật khẩu lại. Làm như sau:
+- `KhoaHost`: lúc mở app hoặc quay lại app, `KhoaRun.restore` có buổi đang chạy thì mở thẳng màn khóa, không hỏi mật khẩu vào. Khóa Bell Remote bằng mật mã, vân tay vẫn hỏi trước.
+- App chuông: đang chạy thì bỏ nút Thoát ở góc, nút Quay lại của máy đưa app xuống nền. Bell Remote giữ nút Thoát để còn đánh chuông cho máy khác; mở lại app là về màn khóa.
+- Hết khi bấm Kết thúc khóa, sang hôm sau, hoặc bị thu hồi quyền. Bài đang phát dở lúc app bị tắt hẳn thì mở lại ở trạng thái tạm dừng, đúng chỗ cũ, như bản 1.6a.
+- Test: bắt đầu rồi tạo lại màn thì vào thẳng; kết thúc thì về màn thường; qua 0:00 thì về màn thường; chưa bắt đầu thì App chuông vẫn hỏi mật khẩu.
+
+**AA. Lịch của Khóa ngắn ngày.** Góp ý (nguyên văn): "cái thiết kế chuống kahso thwnf thì nên gióng như giao diện thiết kế kiểu caaif chuông cảu nagyf áy chứ giao diện mưới kacs quá . Sẽ có set giwof và chọn chuông thôi". Làm như sau:
+- Gộp `ChooseView` và `ListView` thành một màn: khối chuông có giờ, tên bài, độ dài, công tắc, nút + tròn, dùng lại thành phần của danh sách chuông trong ngày. Khóa nhiều ngày vẫn đổi ngày bằng mũi tên như cũ.
+- Bảng Sửa chuông: −5, −1, +1, +5, chọn bài, Nghe thử, Xóa chuông, Lưu. Giờ chồng lên bài khác thì báo một dòng, vẫn lưu được.
+- Bỏ: Các bài sau dời theo, Riêng bài này (Tự bấm, Tự động), Dời còn lại +5, Dời cho vừa. Đổi giờ bắt đầu cả khóa và Đặt về lịch mặc định chuyển vào ⋮.
+- Tự bấm hay Tự động chọn ở bảng Bắt đầu khóa thiền; đang chạy vẫn đổi được như cũ.
+- Công tắc tắt một bài: lưu trên máy cùng chỗ với cách phát riêng từng bài (`m-<khóa>`), không đổi Worker. Bài tắt thì bỏ qua khi chạy.
+- Dòng "Bài của khóa" ở cuối danh sách, mặc định thu gọn. Thiếu bài thì ghi "thiếu N bài", xổ ra có nút Tải về từng bài; bảng Chọn bài cũng có nút này. Lần đầu vào khóa app vẫn tự tải đủ (`LoadView`), phần này phòng khi lỗi. Còn thiếu bài đang dùng trong lịch thì chưa bắt đầu được.
+- Màn soạn khóa của app chủ (`CoursePage`) dùng chung khối và bảng này.
+- Test: thêm, sửa, xóa, hoàn tác, tắt một bài; xóa file bài thì báo thiếu và tải lại được; lịch đã sửa ở bản 1.6a đọc đúng.
+
+**AB. Khung ngang.** Góp ý (nguyên văn): "Có thể xoay nga lúc giao dienj đang pahts kháo thiền đẻ dễ tia nhé sẽ có nút chuển khung ngang". Màn đang phát có nút xoay ở góc trên. Khung ngang có thanh tua dài, −10 giây, +10 giây, âm lượng, Giữ để dừng, nút Khung dọc. Đổi bằng `requestedOrientation` lúc đang ở màn này, rời màn thì trả về như cũ. Xoay không được làm ngắt bài đang phát. Kết thúc khóa chỉ có ở khung dọc để khỏi bấm nhầm. Test: xoay lúc đang phát, tua, xoay về, vẫn đúng chỗ.
+
 **C, D. Tên hai thứ tiếng.** Dịch lúc hiện, dữ liệu vẫn lưu tiếng Việt. `Db.kt` `Program.label` và `shownLabel` mới dịch 2 tên chương trình và 3 nhãn; tên chuông chưa dịch. Bảng dịch lấy ở `banDich`, tách giờ ở cuối tên chuông, bỏ qua đuôi "(2)". Tên người dùng tự đặt giữ nguyên. Phải tra được hai chiều: hiện nay `ProgramOps.duplicate` và ô đổi tên lấy tên đã dịch, máy để tiếng Anh sẽ ghi tên tiếng Anh vào dữ liệu. "Departure day" ở `Db.kt` dòng 98.
 
 **E. Chọn nhanh.**
@@ -184,7 +205,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M, N, P, Q, R, S, T, U, V, X, Y và màn mẫu khóa.
+2. B, G, M, N, P, Q, R, S, T, U, V, X, Y, Z, AA, AB và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
