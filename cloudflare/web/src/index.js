@@ -1,6 +1,6 @@
 /**
  * Worker "vipassana-bell-web": trang giới thiệu bell.nguyenanhviet.ap.vn.
- *  - /, /a/...              trang và ảnh, đọc từ R2 dưới web/
+ *  - /, /en, /a/...         trang tiếng Việt, tiếng Anh và ảnh, đọc từ R2 dưới web/
  *  - /tai/vipassana-bell    APK Vipassana Bell mới nhất (apk/latest.json)
  *  - /tai/bell-remote       APK Bell Remote mới nhất (apk/remote/latest.json)
  * Bản dựng chính thức ghi latest.json sau khi đã tải APK lên, nên link tải tự đổi theo, không phải sửa trang.
@@ -11,8 +11,9 @@ const APPS = {
   remote: { prefix: "apk/remote/", name: /^BellRemote-[0-9A-Za-z.\-]{1,40}\.apk$/ },
 };
 const DOWNLOADS = { "/tai/vipassana-bell": "bell", "/tai/bell-remote": "remote" };
-const TYPES = { webp: "image/webp", png: "image/png", svg: "image/svg+xml", woff2: "font/woff2" };
-const ASSET = /^\/a\/[a-z0-9\-]{1,40}\.(webp|png|svg|woff2)$/;
+const PAGES = { "/": ["web/index.html", "Bản mới nhất", "vi"], "/en": ["web/en.html", "Latest version", "en"] };
+const TYPES = { css: "text/css; charset=utf-8", webp: "image/webp", png: "image/png", svg: "image/svg+xml", woff2: "font/woff2" };
+const ASSET = /^\/a\/[a-z0-9\-]{1,40}\.(webp|png|svg|woff2|css)$/;
 
 async function latest(env, app) {
   const o = await env.BUCKET.get(APPS[app].prefix + "latest.json");
@@ -27,11 +28,15 @@ async function latest(env, app) {
 }
 
 /** Ví dụ: "Bản 1.6a · 13,2 MB · 25/12/2026" (giờ Việt Nam). */
-export function label(v) {
+export function label(v, lang) {
   const d = new Date(v.date.getTime() + 7 * 3600e3);
   const two = (n) => String(n).padStart(2, "0");
-  const mb = (v.size / 1e6).toFixed(1).replace(".", ",");
-  return "Bản " + v.version + " · " + mb + " MB · " + two(d.getUTCDate()) + "/" + two(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear();
+  const mb = (v.size / 1e6).toFixed(1);
+  if (lang === "en") {
+    const month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()];
+    return "Version " + v.version + " · " + mb + " MB · " + d.getUTCDate() + " " + month + " " + d.getUTCFullYear();
+  }
+  return "Bản " + v.version + " · " + mb.replace(".", ",") + " MB · " + two(d.getUTCDate()) + "/" + two(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear();
 }
 
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -40,12 +45,12 @@ function text(status, message) {
   return new Response(message, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
-async function page(env) {
-  const [o, bell, remote] = await Promise.all([env.BUCKET.get("web/index.html"), latest(env, "bell"), latest(env, "remote")]);
+async function page(env, [key, blank, lang]) {
+  const [o, bell, remote] = await Promise.all([env.BUCKET.get(key), latest(env, "bell"), latest(env, "remote")]);
   if (!o) return text(503, "Trang đang được cập nhật, thử lại sau ít phút.");
   let html = await o.text();
   for (const [id, v] of [["bell", bell], ["remote", remote]]) {
-    if (v) html = html.replaceAll('data-ban="' + id + '">Bản mới nhất<', () => 'data-ban="' + id + '">' + escapeHtml(label(v)) + "<");
+    if (v) html = html.replaceAll('data-ban="' + id + '">' + blank + "<", () => 'data-ban="' + id + '">' + escapeHtml(label(v, lang)) + "<");
   }
   return new Response(html, {
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Content-Type-Options": "nosniff" },
@@ -90,12 +95,13 @@ export default {
   async fetch(request, env) {
     if (request.method !== "GET" && request.method !== "HEAD") return text(405, "Không hỗ trợ");
     const path = new URL(request.url).pathname;
-    if (path === "/") return page(env);
+    if (Object.hasOwn(PAGES, path)) return page(env, PAGES[path]);
+    if (path === "/en/") return Response.redirect(new URL("/en", request.url).toString(), 301);
     if (Object.hasOwn(DOWNLOADS, path)) return download(request, env, DOWNLOADS[path]);
     const a = ASSET.exec(path);
     if (a) {
       const o = await env.BUCKET.get("web" + path);
-      if (o) return new Response(o.body, { headers: { "Content-Type": TYPES[a[1]], "Cache-Control": "public, max-age=86400", ETag: o.httpEtag } });
+      if (o) return new Response(o.body, { headers: { "Content-Type": TYPES[a[1]], "Cache-Control": a[1] === "css" ? "no-cache" : "public, max-age=86400", ETag: o.httpEtag } });
     }
     return text(404, "Không có trang này");
   },
