@@ -75,7 +75,7 @@ Có hai máy, mỗi máy cài app và chạy chương trình của mình:
 | | Máy chuông | Máy thiền đường |
 |---|---|---|
 | Nối với | Loa chuông của trung tâm | Loa trong thiền đường |
-| Phát | Chuông; thêm Doha nếu chọn (mục 1.6) | **Chỉ** nhạc thiền, không có chuông |
+| Phát | Chuông; khóa 10 ngày có thêm Doha, tắt được (mục 1.6) | **Chỉ** nhạc thiền, không có chuông |
 | Ngày không có khóa | "Ngày không có khóa thiền" | "Nhạc thiền đường" |
 | Trong khóa 10 ngày | "Khóa 10 ngày" | "Nhạc thiền đường: khóa 10 ngày" |
 
@@ -182,12 +182,12 @@ Pháp thoại Satipatthana Ngày 6 và Ngày 7 rất dài, gần như không cò
 - **Ngày về** (Ngày 11): sau chuông ăn sáng 6:30 chuyển sang chuông ngày thường (cách làm ở mục 2.1).
 - **Chuông ăn**: trung tâm chỉ báo khi bài tụng trên thiền đường đã xong và bếp đã sẵn sàng. App kêu theo giờ cố định, nên người trực dùng "Dời giờ các chuông còn lại" khi cần.
 
-### 1.6. Doha sau chuông ăn sáng (khóa 10 ngày, tùy chọn)
+### 1.6. Doha sau chuông ăn sáng (khóa 10 ngày, mặc định bật, tắt được)
 
 - Chuông ăn sáng 6:30 kêu xong lúc 6:30:32. Khoảng 3 phút sau, lúc **6:34**, phát Doha.
 - Ngày 1 đến Ngày 11, mỗi ngày đúng bài của ngày đó (Doha D1 cho Ngày 1, …, D11 cho Ngày 11). Bài dài nhất 48:15, hết lúc 7:22, không chạm chuông 7:50.
 - Doha là **phần 2 của chuông ăn sáng**, không phải một chuông riêng. Bếp chậm, người trực dời chuông ăn 10 phút thì Doha tự dời theo. Nếu tách thành chuông riêng, Doha sẽ kêu trước cả chuông ăn.
-- Mỗi khóa chọn **có** hoặc **không**. Mặc định đề xuất là **không**: trong khóa im lặng, thiếu Doha đỡ phiền hơn tự nhiên phát 45 phút nhạc.
+- **Mặc định có phát.** Khóa nào không cần thì tắt bằng một nút (mục 7.1); tắt rồi thì chuông 6:30 chỉ còn 3 tiếng.
 - App chỉ có một mức âm lượng chung cho cả máy, nên Doha to bằng chuông. App cũ để chanting nhỏ bằng nửa chuông. Cần nghe thử tại chỗ.
 
 ---
@@ -202,7 +202,7 @@ Pháp thoại Satipatthana Ngày 6 và Ngày 7 rất dài, gần như không cò
 | Hai chuông chồng giờ phát thì chuông sau **cắt** chuông trước | Đã kiểm bằng độ dài bài dài nhất, kể cả khi bật Doha và khi đổi giờ Ngày 1 |
 | Mỗi máy chỉ có **một** Chế độ mặc định | Nhạc thiền đường phải chạy trên **máy khác** với máy chuông, đúng như cách dùng ở mục 1.3 |
 | Ngày thuộc khóa thì **cả ngày** thuộc khóa, Chế độ mặc định chạy lại từ sáng hôm sau (`Plan.of`) | Xem mục 2.1 |
-| Hai khóa nối nhau chung một ngày chỉ xếp được khi **mọi** chuông của khóa trước xong trước chuông đầu của khóa sau (`Courses.fit`) | Ngày 11 chỉ có chuông đến 6:30, không thêm chuông chiều. Khóa 1 ngày tổ chức vào Ngày 11 dùng bản "nối Ngày 11", chuông đầu 8:20 |
+| Hai khóa nối nhau chung một ngày chỉ xếp được khi **mọi** chuông của khóa trước xong trước chuông đầu của khóa sau (`Courses.fit`) | Ngày 11 chỉ có chuông đến 6:30, không thêm chuông chiều. Khóa 1 ngày tổ chức vào Ngày 11 dùng bản "nối Ngày 11", chuông đầu 8:50 |
 | `startIndex`: vị trí của Ngày 0 trong danh sách | Khóa có Ngày -1 thì `startIndex = 1` |
 | `Program.dayGroups` tự gom ngày có chuông giống nhau | Vì chuông thiền ngắn khác nhau, các ngày 1–9 sẽ **không gom được** thành một kiểu ngày như trước |
 
@@ -228,7 +228,7 @@ Hướng dẫn của trung tâm: sau chuông ăn sáng Ngày 11 thì chuyển sa
 | Ngày 0, ăn tối | 17:30 | 17:00 |
 | Ngày 0, họp định hướng | 18:45 | 18:50 |
 | Ngày -1 | không có | có |
-| Doha sau ăn sáng | không có | có, tùy chọn |
+| Doha sau ăn sáng, khóa 10 ngày | không có | có, tắt được |
 | Nhạc thiền đường | không có | hai chương trình riêng |
 
 ### 2.3. Mẫu là chương trình thường, sửa được mọi phần
@@ -368,11 +368,12 @@ Ngày 0: nhận thiền sinh từ 13:00; 17:00 ăn nhẹ; 19:00 họp định h�
 ### 3.4. Khóa 3 ngày tự tu (bản 2020)
 Ngày 0, 1, 2 như khóa 10 ngày, nghỉ lúc 21:00, Vipassana vào Ngày 2 (9:00–10:00). Ngày Metta: 8:00–9:00 và 9:00–10:00 thiền chung; 10:00 Metta; 11:00 ăn trưa; 14:00–15:00 thiền chung; 15:00–16:30 pháp thoại, Metta.
 
-### 3.5. Khóa 1 ngày (bản mới 15/3/2026)
-8:00–8:30 ghi tên · 8:30–9:20 khai khóa, Anapana · nghỉ · 9:30–10:20 thiền chung · nghỉ · 10:30–11:30 Vipassana · 11:30–13:00 ăn trưa, tham vấn · 13:00–14:00 thiền chung · nghỉ · 14:10–15:10 thiền chung · nghỉ · 15:20–16:20 pháp thoại, kết thúc.
+### 3.5. Khóa 1 ngày
+**Bản mẫu dùng (bắt đầu 9:00)**, theo giờ các bài hướng dẫn ở mục 4.9: 9:00 khai khóa, Anapana · 10:00–11:00 thiền chung · 11:10–12:00 Vipassana · 12:00 ăn trưa · 13:00 thiền · 14:30–15:30 thiền chung · 15:40 Metta · 16:10–16:45 pháp thoại.
 
-Còn hai bản khác đang lưu hành:
+Ba bản khác đang lưu hành, **không dùng**:
 
+- **Bản 15/3/2026**: 8:00–8:30 ghi tên · 8:30–9:20 khai khóa, Anapana · nghỉ · 9:30–10:20 thiền chung · nghỉ · 10:30–11:30 Vipassana · 11:30–13:00 ăn trưa, tham vấn · 13:00–14:00 thiền chung · nghỉ · 14:10–15:10 thiền chung · nghỉ · 15:20–16:20 pháp thoại, kết thúc.
 - **Bản song ngữ**: 8:30 ghi tên · 9:00 Anapana · 10:00 thiền chung · 11:00 Vipassana · 12:00 ăn trưa · 13:00 thiền chung · 14:00–15:30 pháp thoại, Metta.
 - **Bản cũ**: 8:30–9:15 khai khóa · 9:25–10:25 · 10:35–11:25 Vipassana · 11:25 ăn trưa · 12:30–13:30 · 13:40–14:40 · 14:50–15:50 · 16:00–17:00 Metta, pháp thoại · 17:00–17:30 dọn.
 
@@ -460,7 +461,7 @@ Không làm chương trình riêng cho hai ngày này. Quy tắc:
 
 ### 4.3. Khóa 10 ngày [TT]
 
-Nếu chọn phát Doha, chuông 6:30 của Ngày 1 đến Ngày 11 có thêm phần Doha lúc 6:34.
+Từ Ngày 1 đến Ngày 11, chuông 6:30 mặc định phát tiếp Doha của ngày đó lúc 6:34. Ngày 1 là bài D1, Ngày 2 là D2, cứ thế đến Ngày 11.
 
 **Ngày 1, 2, 3, 5, 6, 7, 8, 9.** Bảng dưới là Ngày 1. Các ngày khác chỉ đổi chuông cuối: Ngày 2 20:28 · Ngày 3 20:26 · Ngày 5 20:30 · Ngày 6 20:26 · Ngày 7 20:31 · Ngày 8 20:27 · Ngày 9 20:32.
 
@@ -468,7 +469,7 @@ Nếu chọn phát Doha, chuông 6:30 của Ngày 1 đến Ngày 11 có thêm ph
 |---|---|---|---|
 | 04:00 | Dậy 4:00 | Wake up 4:00 | 9 tiếng |
 | 04:20 | Thiền 4:30 | Meditation 4:30 | 9 tiếng |
-| 06:30 | Ăn sáng 6:30 | Breakfast 6:30 | 3 tiếng |
+| 06:30 | Ăn sáng 6:30 | Breakfast 6:30 | 3 tiếng, rồi ♪ Doha D1 lúc 6:34 |
 | 07:50 | Thiền chung 8:00 | Group sitting 8:00 | 9 tiếng |
 | 09:05 | Thiền theo hướng dẫn 9:10 | Meditation as instructed 9:10 | 3 tiếng |
 | 11:00 | Ăn trưa 11:00 | Lunch 11:00 | 3 tiếng |
@@ -487,7 +488,7 @@ Nếu chọn phát Doha, chuông 6:30 của Ngày 1 đến Ngày 11 có thêm ph
 |---|---|---|---|
 | 04:00 | Dậy 4:00 | Wake up 4:00 | 9 tiếng |
 | 04:20 | Thiền 4:30 | Meditation 4:30 | 9 tiếng |
-| 06:30 | Ăn sáng 6:30 | Breakfast 6:30 | 3 tiếng |
+| 06:30 | Ăn sáng 6:30 | Breakfast 6:30 | 3 tiếng, rồi ♪ Doha D4 lúc 6:34 |
 | 07:50 | Thiền chung 8:00 | Group sitting 8:00 | 9 tiếng |
 | 09:05 | Thiền theo hướng dẫn 9:10 | Meditation as instructed 9:10 | 3 tiếng |
 | 11:00 | Ăn trưa 11:00 | Lunch 11:00 | 3 tiếng |
@@ -506,7 +507,7 @@ Nếu chọn phát Doha, chuông 6:30 của Ngày 1 đến Ngày 11 có thêm ph
 |---|---|---|---|
 | 04:00 | Dậy 4:00 | Wake up 4:00 | 9 tiếng |
 | 04:20 | Thiền 4:30 | Meditation 4:30 | 9 tiếng |
-| 06:30 | Ăn sáng 6:30 | Breakfast 6:30 | 3 tiếng |
+| 06:30 | Ăn sáng 6:30 | Breakfast 6:30 | 3 tiếng, rồi ♪ Doha D10 lúc 6:34 |
 | 07:50 | Thiền chung 8:00 | Group sitting 8:00 | 9 tiếng |
 | 09:05 | Metta 9:10 | Metta 9:10 | 3 tiếng |
 | 11:00 | Ăn trưa 11:00 | Lunch 11:00 | 3 tiếng |
@@ -523,7 +524,7 @@ Nếu chọn phát Doha, chuông 6:30 của Ngày 1 đến Ngày 11 có thêm ph
 |---|---|---|---|
 | 04:00 | Dậy 4:00 | Wake up 4:00 | 9 tiếng |
 | 04:20 | Thiền 4:30 | Meditation 4:30 | 9 tiếng |
-| 06:30 | Ăn sáng 6:30 | Breakfast 6:30 | 3 tiếng |
+| 06:30 | Ăn sáng 6:30 | Breakfast 6:30 | 3 tiếng, rồi ♪ Doha D11 lúc 6:34 |
 
 ### 4.4. Khóa 3 ngày [SUY]
 
@@ -584,7 +585,9 @@ Ngày -1, Ngày 0 như mục 4.2. Ngày 1 và 2 như Ngày 1 khóa 10 ngày, nh�
 | 17:30 | Ăn tối 17:30 | Evening meal 17:30 | 3 tiếng |
 | 18:50 | Thiền chung 19:00 | Group sitting 19:00 | 3 tiếng |
 
-### 4.6. Khóa 1 ngày [SUY]
+### 4.6. Khóa 1 ngày, bắt đầu 9:00 [SUY]
+
+Chuông khớp giờ các bài hướng dẫn (mục 4.9), không chuông nào kêu khi bài đang phát. Riêng thời thiền 13:00 lấy từ bản song ngữ, vì các bài hướng dẫn không có gì từ 12:00 đến 14:30.
 
 **Bản tổ chức riêng** (kèm chuông sáng và tối cho người phục vụ ở lại trung tâm):
 
@@ -593,17 +596,18 @@ Ngày -1, Ngày 0 như mục 4.2. Ngày 1 và 2 như Ngày 1 khóa 10 ngày, nh�
 | 05:00 | Dậy 5:00 | Wake up 5:00 | 9 tiếng |
 | 05:20 | Thiền chung 5:30 | Group sitting 5:30 | 9 tiếng |
 | 07:00 | Ăn sáng 7:00 | Breakfast 7:00 | 3 tiếng |
-| 08:20 | Khai khóa, Anapana 8:30 | Opening, Anapana 8:30 | 9 tiếng |
-| 09:25 | Thiền chung 9:30 | Group sitting 9:30 | 3 tiếng |
-| 10:25 | Vipassana 10:30 | Vipassana 10:30 | 3 tiếng |
-| 11:30 | Ăn trưa 11:30 | Lunch 11:30 | 3 tiếng |
-| 12:50 | Thiền chung 13:00 | Group sitting 13:00 | 9 tiếng |
-| 14:05 | Thiền chung 14:10 | Group sitting 14:10 | 3 tiếng |
-| 15:15 | Pháp thoại 15:20 | Discourse 15:20 | 3 tiếng |
+| 08:50 | Khai khóa, Anapana 9:00 | Opening, Anapana 9:00 | 9 tiếng |
+| 09:55 | Thiền chung 10:00 | Group sitting 10:00 | 3 tiếng |
+| 11:05 | Vipassana 11:10 | Vipassana 11:10 | 3 tiếng |
+| 12:00 | Ăn trưa 12:00 | Lunch 12:00 | 3 tiếng |
+| 12:50 | Thiền 13:00 | Meditation 13:00 | 9 tiếng |
+| 14:20 | Thiền chung 14:30 | Group sitting 14:30 | 3 tiếng |
+| 15:35 | Metta 15:40 | Metta 15:40 | 3 tiếng |
+| 16:05 | Pháp thoại 16:10 | Discourse 16:10 | 3 tiếng |
 | 17:30 | Ăn tối 17:30 | Evening meal 17:30 | 3 tiếng |
 | 18:50 | Thiền chung 19:00 | Group sitting 19:00 | 3 tiếng |
 
-**Bản nối Ngày 11 của khóa 10 ngày**: giống hệt nhưng bỏ 3 chuông trước 8:20, vì buổi sáng đã có chuông 4:00, 4:20, 6:30 của Ngày 11. Doha xong lúc 7:22 nên không vướng. Từ 8:20 app tự chuyển sang khóa 1 ngày.
+**Bản nối Ngày 11 của khóa 10 ngày**: giống hệt nhưng bỏ 3 chuông trước 8:50, vì buổi sáng đã có chuông 4:00, 4:20, 6:30 của Ngày 11. Doha xong lúc 7:22 nên không vướng. Từ 8:50 app tự chuyển sang khóa 1 ngày.
 
 ### 4.7. Khóa Satipatthana [SUY]
 
@@ -659,7 +663,7 @@ Chuông 12:05 kêu trước 10 phút với 6 tiếng, vì trẻ vừa ăn trưa 
 | Khóa | File | Ở đâu |
 |---|---|---|
 | Mọi khóa | 1, 3, 6, 9 tiếng chuông | Có sẵn trong app |
-| 10 ngày, khi bật Doha | 11 bài Doha D1–D11, khoảng 470 MB | Kho nhạc, nhóm Dohas |
+| 10 ngày (mặc định có Doha) | 11 bài Doha D1–D11, khoảng 470 MB | Kho nhạc, nhóm Dohas |
 
 **File cho máy thiền đường**
 
@@ -686,7 +690,7 @@ Máy thiền đường chỉ cần tải một lần: các khóa đều dùng l�
 | 15:40 | Metta | 24:35 | `D01_1540_Metta_eng-vie_1d.mp3` |
 | 16:10 | Pháp thoại | 34:17 | `D01_1610_Disc_eng-vie_1d.mp3` |
 
-⚠ Giờ ở bảng này khác chuông mẫu mục 4.6 (theo thời khóa biểu 15/3/2026). Nếu khóa 1 ngày chạy bằng màn bí mật thì phải chọn một bản giờ. Kế hoạch 1.6 cũng ghi: bắt đầu khóa bằng màn bí mật trên máy nào thì mọi chuông của máy đó dừng.
+Chuông mẫu mục 4.6 đã theo đúng giờ bảng này. Lưu ý từ kế hoạch 1.6: bắt đầu khóa bằng màn bí mật trên máy nào thì mọi chuông của máy đó dừng. Muốn vừa phát bài vừa có chuông thì phát bài trên máy khác.
 
 Chưa có file hướng dẫn trong kho cho khóa trẻ em, khóa 3 ngày, khóa 10 ngày và khóa Satipatthana.
 
@@ -699,23 +703,24 @@ Chưa có file hướng dẫn trong kho cho khóa trẻ em, khóa 3 ngày, khóa
 | 1 | Pháp thoại khóa 10 ngày: trung tâm phát bản nào, dài bao nhiêu? | Bản tiếng Việt 2012, độ dài ước tính |
 | 2 | Khóa Satipatthana, Ngày 3: thiền chung chiều 14:00 (bảng thông báo) hay 14:30 (thời khóa biểu)? | 14:00, giống ngày Vipassana khóa 10 ngày |
 | 3 | Khóa Satipatthana, Ngày 6 và 7: có thiền ngắn sau pháp thoại không? Chỉ còn 10 và 5 phút | Vẫn có chuông 20:50 và 20:55 |
-| 4 | Khóa 1 ngày: dùng bản nào trong ba bản? | Bản 15/3/2026. Bài trong màn bí mật theo giờ khác, xem mục 4.9 |
+| 4 | Khóa 1 ngày: dùng bản nào? | **Đã chốt: bản 9:00.** Còn hỏi: 13:00 có thời thiền không? Mẫu đang có, chuông 12:50 |
 | 5 | Khóa trẻ em: bắt đầu 9:00 hay 10:00? Một tài liệu phân công ghi đăng ký 9:00–9:45, khóa bắt đầu 10:00 | 9:00 |
 | 6 | Ngày 10: có cần chuông 9:05 (Metta) và 12:50 (xem phim) không? | Có |
-| 7 | Khóa 10 ngày: mặc định có Doha không? | Không, chọn cho từng khóa |
+| 7 | Khóa 10 ngày: mặc định có Doha không? | **Đã chốt: có**, kèm nút tắt |
 | 8 | Doha có dùng cho khóa Satipatthana và khóa 3 ngày không? | Chỉ khóa 10 ngày |
 | 9 | Ngày không có khóa, 13:20: app cũ để 3 tiếng, trong khi 12:50 trong khóa là 9 tiếng. Có cần tăng để đánh thức người ngủ trưa không? | 3 tiếng |
-| 10 | Khóa 3 ngày: trung tâm phát bản pháp thoại nào? Khóa tự tu có dùng cùng bộ không? | Bản tiếng Việt 9/2020, khóa tự tu dùng chung |
+| 10 | Khóa 3 ngày (chưa chắc, cứ làm theo mẫu rồi sửa sau): trung tâm phát bản pháp thoại nào? Khóa tự tu có dùng cùng bộ không? | Bản tiếng Việt 9/2020, khóa tự tu dùng chung |
 
 ---
 
 ## 6. Dữ liệu cho app
 
-Mỗi chuông là `[giờ kêu, tên, phát]`. `phát` là một trong ba loại:
+Mỗi chuông là `[giờ kêu, tên, phát]`. `phát` là một trong bốn loại:
 
 | `phát` | Nghĩa | Lưu trong app |
 |---|---|---|
 | Số 1, 3, 6, 9 | Nhạc chuông có sẵn | `ringtoneId` = nhạc có `uri` `raw:bell_N`, `parts = null` |
+| `3+DOHA#n` | 3 tiếng lúc 6:30, rồi Doha bài thứ n lúc 6:34. Tên file ở `tuyChon.doha.baiTheoNgay` | `Ext(COMBO, [Part([[bell_3]], timing = START), Part([[dohaN]], timing = START, sec = 23640)])` |
 | `THIEN_CHUNG_A`, `THIEN_CHUNG_B` | Danh sách đổi theo ngày | `Ext(ROTATE, [Part(items = [[id1],[id2],…], rotate = true, timing = START)])` |
 | `SANG_THIEN_DUONG` | Hai phần: Open GS, rồi chanting đổi theo ngày, kết thúc 6:35 | `Ext(COMBO, [Part([[openGs]], timing = START), Part([[c1],…,[c11]], rotate = true, timing = END, sec = 23700)])` |
 
@@ -725,24 +730,24 @@ Mỗi chuông là `[giờ kêu, tên, phát]`. `phát` là một trong ba loại
 
 `banDich` là bảng dịch ở mục 2.4.
 
-Tổng cộng 443 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan` ghép vào `dayLabels`. `may` cho biết chương trình dành cho máy nào.
+Tổng cộng 445 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan` ghép vào `dayLabels`. `may` cho biết chương trình dành cho máy nào.
 
 `tuyChon` của khóa 10 ngày chứa hai lựa chọn nhanh ở mục 7.1:
 
 - `thienChungNgay1`: bảng đổi giờ từng chuông của Ngày 1.
-- `doha`: khi bật, chuông 6:30 của từng ngày thành `Ext(COMBO, [Part([[bell_3]], timing = START), Part([[dohaN]], timing = START, sec = 23640)])`. Khi tắt, `parts = null`.
+- `doha`: mặc định bật. Tắt thì chuông 6:30 của 11 ngày về còn 3 tiếng, `parts = null`.
 
 **Lưu ý cho người viết code:**
 
 - Tạo dòng nhạc trước khi tải xong là được: `Library.ensureRemoteEntry` tạo dòng kèm độ dài lấy từ `list.json`, đủ để tính giờ "Kết thúc lúc", rồi `MissingSounds` tự tải khi có Wi-Fi. Trong lúc chưa tải xong, app đánh 1 tiếng chuông thay.
-- Vì vậy **chỉ tạo mẫu nhạc thiền đường trên máy thiền đường**. App tự tải mọi bài mà một chuông bất kỳ đang dùng, kể cả chương trình không chạy. Tạo sẵn trên máy chuông là máy đó tải thừa hơn 600 MB. Doha cũng vậy: chỉ gắn bài khi người dùng bật.
-- Cài mới: tạo sẵn 8 chương trình của máy chuông, không cần tải gì. Máy đang dùng: không ghi đè, xem mục 7.6.
+- Vì vậy **chỉ tạo mẫu nhạc thiền đường trên máy thiền đường**. App tự tải mọi bài mà một chuông bất kỳ đang dùng, kể cả chương trình không chạy. Tạo sẵn trên máy chuông là máy đó tải thừa hơn 600 MB. Riêng Doha mặc định bật, nên máy chuông tải 11 bài (khoảng 470 MB) ngay khi có mẫu khóa 10 ngày. Phải tải xong **trước Ngày 1**: thiếu bài thì lúc 6:34 app đánh 1 tiếng chuông thay.
+- Cài mới: tạo sẵn 8 chương trình của máy chuông. Chuông có sẵn trong app, chỉ Doha phải tải. Máy đang dùng: không ghi đè, xem mục 7.6.
 - `OPEN_GS` xem mục 7.2. Chưa làm 7.2 thì mục 5:30 chỉ có phần chanting: một bài, giờ chuông 6:35, kết thúc lúc giờ chuông.
-- Test nên có: không trùng phút, không chồng giờ (`Overlap.pairs` với `conservative = true`), đúng số ngày, `startIndex` trỏ vào Ngày 0; cả 11 bài chanting đều kết thúc 6:35; xếp được khóa 1 ngày vào Ngày 11 khi Doha bật; mọi tên có bản dịch.
+- Test nên có: không trùng phút, không chồng giờ (`Overlap.pairs` với `conservative = true`), đúng số ngày, `startIndex` trỏ vào Ngày 0; cả 11 bài chanting đều kết thúc 6:35; xếp được khóa 1 ngày vào Ngày 11 khi Doha bật; tắt Doha thì cả 11 chuông 6:30 chỉ còn 3 tiếng, bật lại thì đúng bài từng ngày; mọi tên có bản dịch.
 
 ```json
 {
- "phienBan": 4,
+ "phienBan": 5,
  "loai": "chuong-trinh-chuong-mau",
  "nhacCoSan": {
   "1": "raw:bell_1",
@@ -962,20 +967,20 @@ Tổng cộng 443 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
   {"ten": "Ngày không có khóa thiền", "dungChoKhoaThien": false, "startIndex": 0, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
    {"ten": "Ngày 1", "nhan": "", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["13:20", "Thiền chung 13:30", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
   ]},
-  {"ten": "Khóa 10 ngày", "dungChoKhoaThien": true, "startIndex": 1, "may": "chuong", "hienThanhThoiGian": false, "tuyChon": {"thienChungNgay1": {"ngay": "Ngày 1", "macDinh": "14:30", "khac": "14:00", "doi": [["14:10", "13:40", "Sắp thiền chung 14:00"], ["14:20", "13:50", "Thiền chung 14:00"], ["15:35", "15:07", "Thiền theo hướng dẫn 15:10"]]}, "doha": {"macDinh": false, "sauChuong": "06:30", "phatLuc": "06:34", "baiTheoNgay": {"Ngày 1": "audio/dohas/01 Hindi Dohas 1.mp3", "Ngày 2": "audio/dohas/02 Hindi Dohas 2.mp3", "Ngày 3": "audio/dohas/03 Rajasthani Dohas 1.mp3", "Ngày 4": "audio/dohas/04 Rajasthani Dohas 2.mp3", "Ngày 5": "audio/dohas/05 Anicca Dohas.mp3", "Ngày 6": "audio/dohas/06 Samatha Dohas.mp3", "Ngày 7": "audio/dohas/07 Jo Dhare So Paya 1.mp3", "Ngày 8": "audio/dohas/08 Jo Dhare So Paya 2.mp3", "Ngày 9": "audio/dohas/09 Hindi Dohas 1.mp3", "Ngày 10": "audio/dohas/10 Awakening & Inspiring Dohas.mp3", "Ngày 11": "audio/dohas/11 Homage Dohas.mp3"}}}, "ngay": [
+  {"ten": "Khóa 10 ngày", "dungChoKhoaThien": true, "startIndex": 1, "may": "chuong", "hienThanhThoiGian": false, "tuyChon": {"thienChungNgay1": {"ngay": "Ngày 1", "macDinh": "14:30", "khac": "14:00", "doi": [["14:10", "13:40", "Sắp thiền chung 14:00"], ["14:20", "13:50", "Thiền chung 14:00"], ["15:35", "15:07", "Thiền theo hướng dẫn 15:10"]]}, "doha": {"macDinh": true, "khiTat": "phát 3, không có Doha", "sauChuong": "06:30", "phatLuc": "06:34", "baiTheoNgay": {"Ngày 1": "audio/dohas/01 Hindi Dohas 1.mp3", "Ngày 2": "audio/dohas/02 Hindi Dohas 2.mp3", "Ngày 3": "audio/dohas/03 Rajasthani Dohas 1.mp3", "Ngày 4": "audio/dohas/04 Rajasthani Dohas 2.mp3", "Ngày 5": "audio/dohas/05 Anicca Dohas.mp3", "Ngày 6": "audio/dohas/06 Samatha Dohas.mp3", "Ngày 7": "audio/dohas/07 Jo Dhare So Paya 1.mp3", "Ngày 8": "audio/dohas/08 Jo Dhare So Paya 2.mp3", "Ngày 9": "audio/dohas/09 Hindi Dohas 1.mp3", "Ngày 10": "audio/dohas/10 Awakening & Inspiring Dohas.mp3", "Ngày 11": "audio/dohas/11 Homage Dohas.mp3"}}}, "ngay": [
    {"ten": "Ngày -1", "nhan": "Chuẩn bị", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["13:20", "Thiền chung 13:30", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6]]},
    {"ten": "Ngày 0", "nhan": "Ngày đến", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["17:00", "Ăn tối 17:00", 3], ["18:50", "Họp định hướng 19:00", 3], ["19:45", "Lên thiền đường 20:00", 3]]},
-   {"ten": "Ngày 1", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:27", "Thiền ngắn cuối ngày 20:32", 3]]},
-   {"ten": "Ngày 2", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:28", "Thiền ngắn cuối ngày 20:33", 3]]},
-   {"ten": "Ngày 3", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:26", "Thiền ngắn cuối ngày 20:31", 3]]},
-   {"ten": "Ngày 4", "nhan": "Vipassana", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["13:40", "Sắp thiền chung 14:00", 1], ["13:50", "Thiền chung 14:00", 3], ["15:07", "Hướng dẫn Vipassana 15:10", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:22", "Thiền ngắn cuối ngày 20:27", 3]]},
-   {"ten": "Ngày 5", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:30", "Thiền ngắn cuối ngày 20:35", 3]]},
-   {"ten": "Ngày 6", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:26", "Thiền ngắn cuối ngày 20:31", 3]]},
-   {"ten": "Ngày 7", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:31", "Thiền ngắn cuối ngày 20:36", 3]]},
-   {"ten": "Ngày 8", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:27", "Thiền ngắn cuối ngày 20:32", 3]]},
-   {"ten": "Ngày 9", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:32", "Thiền ngắn cuối ngày 20:37", 3]]},
-   {"ten": "Ngày 10", "nhan": "Metta", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Metta 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Xem phim 13:00", 9], ["14:20", "Thiền chung 14:30", 3], ["15:50", "Họp cuối khóa 16:00", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3]]},
-   {"ten": "Ngày 11", "nhan": "Ngày về", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3]]}
+   {"ten": "Ngày 1", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#1"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:27", "Thiền ngắn cuối ngày 20:32", 3]]},
+   {"ten": "Ngày 2", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#2"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:28", "Thiền ngắn cuối ngày 20:33", 3]]},
+   {"ten": "Ngày 3", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#3"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:26", "Thiền ngắn cuối ngày 20:31", 3]]},
+   {"ten": "Ngày 4", "nhan": "Vipassana", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#4"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["13:40", "Sắp thiền chung 14:00", 1], ["13:50", "Thiền chung 14:00", 3], ["15:07", "Hướng dẫn Vipassana 15:10", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:22", "Thiền ngắn cuối ngày 20:27", 3]]},
+   {"ten": "Ngày 5", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#5"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:30", "Thiền ngắn cuối ngày 20:35", 3]]},
+   {"ten": "Ngày 6", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#6"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:26", "Thiền ngắn cuối ngày 20:31", 3]]},
+   {"ten": "Ngày 7", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#7"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:31", "Thiền ngắn cuối ngày 20:36", 3]]},
+   {"ten": "Ngày 8", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#8"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:27", "Thiền ngắn cuối ngày 20:32", 3]]},
+   {"ten": "Ngày 9", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#9"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:32", "Thiền ngắn cuối ngày 20:37", 3]]},
+   {"ten": "Ngày 10", "nhan": "Metta", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#10"], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Metta 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Xem phim 13:00", 9], ["14:20", "Thiền chung 14:30", 3], ["15:50", "Họp cuối khóa 16:00", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3]]},
+   {"ten": "Ngày 11", "nhan": "Ngày về", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", "3+DOHA#11"]]}
   ]},
   {"ten": "Khóa 3 ngày", "dungChoKhoaThien": true, "startIndex": 1, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
    {"ten": "Ngày -1", "nhan": "Chuẩn bị", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["13:20", "Thiền chung 13:30", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6]]},
@@ -992,10 +997,10 @@ Tổng cộng 443 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
    {"ten": "Ngày 3", "nhan": "Metta, ngày về", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền chung 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["13:50", "Thiền chung 14:00", 9], ["15:05", "Pháp thoại và Metta 15:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
   ]},
   {"ten": "Khóa 1 ngày", "dungChoKhoaThien": true, "startIndex": 0, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
-   {"ten": "Ngày 1", "nhan": "", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["08:20", "Khai khóa, Anapana 8:30", 9], ["09:25", "Thiền chung 9:30", 3], ["10:25", "Vipassana 10:30", 3], ["11:30", "Ăn trưa 11:30", 3], ["12:50", "Thiền chung 13:00", 9], ["14:05", "Thiền chung 14:10", 3], ["15:15", "Pháp thoại 15:20", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
+   {"ten": "Ngày 1", "nhan": "", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["08:50", "Khai khóa, Anapana 9:00", 9], ["09:55", "Thiền chung 10:00", 3], ["11:05", "Vipassana 11:10", 3], ["12:00", "Ăn trưa 12:00", 3], ["12:50", "Thiền 13:00", 9], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Metta 15:40", 3], ["16:05", "Pháp thoại 16:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
   ]},
   {"ten": "Khóa 1 ngày (nối Ngày 11)", "dungChoKhoaThien": true, "startIndex": 0, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
-   {"ten": "Ngày 1", "nhan": "", "chuong": [["08:20", "Khai khóa, Anapana 8:30", 9], ["09:25", "Thiền chung 9:30", 3], ["10:25", "Vipassana 10:30", 3], ["11:30", "Ăn trưa 11:30", 3], ["12:50", "Thiền chung 13:00", 9], ["14:05", "Thiền chung 14:10", 3], ["15:15", "Pháp thoại 15:20", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
+   {"ten": "Ngày 1", "nhan": "", "chuong": [["08:50", "Khai khóa, Anapana 9:00", 9], ["09:55", "Thiền chung 10:00", 3], ["11:05", "Vipassana 11:10", 3], ["12:00", "Ăn trưa 12:00", 3], ["12:50", "Thiền 13:00", 9], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Metta 15:40", 3], ["16:05", "Pháp thoại 16:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
   ]},
   {"ten": "Khóa Satipatthana", "dungChoKhoaThien": true, "startIndex": 1, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
    {"ten": "Ngày -1", "nhan": "Chuẩn bị", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["13:20", "Thiền chung 13:30", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6]]},
@@ -1070,7 +1075,7 @@ Hai lựa chọn thay đổi theo từng khóa, hiện phải sửa tay từng c
 | Lựa chọn | Mặc định | Tác dụng |
 |---|---|---|
 | Thiền chung chiều Ngày 1 | 14:30 | Chọn 14:00 thì ba chuông Ngày 1 đổi: 14:10→13:40, 14:20→13:50, 15:35→15:07 |
-| Phát Doha sau ăn sáng | Không | Chọn Có thì Ngày 1–11 phát Doha lúc 6:34 |
+| Phát Doha sau ăn sáng | **Có** | Ngày 1–11 phát Doha lúc 6:34. Chọn Không thì chỉ còn 3 tiếng chuông |
 
 **Hiện ở hai chỗ:**
 
@@ -1081,7 +1086,7 @@ Hai lựa chọn thay đổi theo từng khóa, hiện phải sửa tay từng c
 ┌──────────────────────────────────────────┐
 │ Khóa 10 ngày · Ngày 1                    │
 │ Thiền chung chiều nay  [ 14:30 ] [ 14:00 ]│
-│ Doha sau ăn sáng       [ Không ] [  Có  ]│
+│ Doha sau ăn sáng       [  Có  ] [ Không ]│
 └──────────────────────────────────────────┘
 ```
 
@@ -1092,8 +1097,8 @@ Hiện từ Ngày 0 vì Doha Ngày 1 phát lúc 6:34 sáng, và người trực 
 - Chỉ đổi khóa đang chạy, không đổi mẫu gốc. Khóa đang chạy đã có bản riêng (`Courses.ensureCopies`), nên ghi vào bản đó.
 - Khóa chưa chạy thì chưa có bản riêng. Cần lưu lựa chọn vào lịch khóa (thêm cột ở `course_run`, ví dụ `options`), rồi áp vào lúc tạo bản riêng. Thêm cột phải kèm nâng phiên bản CSDL và sao lưu.
 - Sau 13:40 Ngày 1 thì khóa nút đổi sang 14:00, vì chuông đầu đã qua giờ. Đã chọn 14:00 và chuông 13:40 đã kêu thì cũng không đổi ngược.
-- Bật Doha sau 6:30 thì có tác dụng từ sáng hôm sau, và ghi rõ điều đó. Tắt khi Doha đang phát thì hỏi có dừng luôn không.
-- Bật Doha mà chưa tải đủ 11 bài thì hỏi tải trước.
+- Tắt Doha trước 6:30 thì có tác dụng ngay sáng đó. Tắt khi Doha đang phát thì hỏi có dừng luôn không. Bật lại sau 6:30 thì có tác dụng từ sáng hôm sau, và ghi rõ điều đó.
+- Lúc xếp khóa mà chưa tải đủ 11 bài Doha thì báo còn thiếu mấy bài, có nút tải ngay.
 - Người dùng đã sửa hoặc xóa chuông liên quan thì không tự ghi đè: hỏi lại, hoặc ẩn lựa chọn đó.
 - Có Hoàn tác. Khóa có "Bảo vệ bằng mật khẩu" thì vẫn hỏi như khi sửa chuông.
 - Bell Remote có cùng hai lựa chọn.
@@ -1109,12 +1114,21 @@ Open GS chỉ là **một bài nhạc trên cloud** như các bài Group Sitting
 | Bài mã hóa | Kho `vipassana-bell-data`, `audio/group-sittings/00 GS Opening.enc`, 4.761.308 byte |
 | SHA-256 của file mã hóa | `7be51bda45e655e9591960937f8110a14fdc732ce0f43ddc6c9df6c978a5f01a` |
 | Kiểu mã hóa | AES-256-GCM. File gồm: 12 byte IV, bản mã, 16 byte tag |
-| Khóa giải | Kho **riêng** `vipassana-khoa-rieng`, `khoa-giai/open-gs.json`, trường `khoaBase64` |
+| Khóa giải | Không ghi ở bản này vì kho GitHub công khai. Lấy ở file bàn giao riêng của chủ dự án, hoặc kho **riêng** `vipassana-khoa-rieng`, `khoa-giai/open-gs.json`, trường `khoaBase64` |
 | Bản gốc | Giữ nguyên ở kho riêng: `khoa-1-ngay/D01_1430_GS_eng-vie_1d.mp3`, dài 4:56 |
 
 **Việc còn lại trong app:**
 
-1. **Đưa khóa vào app lúc build.** Chép `khoaBase64` vào GitHub Secrets rồi đưa vào `BuildConfig`. **Không ghi khóa vào mã nguồn, tài liệu hay log build**, vì kho GitHub đang công khai. App chính chủ ký có khóa; bản build thiếu khóa thì ẩn bài này.
+1. **Đưa khóa vào app lúc build.** Thêm khóa vào GitHub Secrets, tên `OPEN_GS_KEY`; thêm vào `env:` của bước build trong `build.yml`; đọc trong `app/build.gradle.kts` bằng `System.getenv` rồi `buildConfigField`, giống cách đang làm với `ADMIN_DEFAULT_PASSWORD`. **Không ghi khóa vào mã nguồn hay log build**, vì kho GitHub đang công khai. Bản build thiếu khóa thì ẩn bài này. Giải mã:
+
+   ```kotlin
+   val b = file.readBytes()
+   val key = SecretKeySpec(Base64.decode(BuildConfig.OPEN_GS_KEY, Base64.NO_WRAP), "AES")
+   val c = Cipher.getInstance("AES/GCM/NoPadding")
+   c.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, b, 0, 12))
+   val mp3 = c.doFinal(b, 12, b.size - 12)   // SHA-256: a0fa0355…aed7, 4.761.280 byte
+   ```
+
 2. **Khai bài trong `list.json`** ở một khóa mới, ví dụ `"protected"`, không đưa vào `groups`: app bản cũ chỉ đọc `groups`, thấy bài này sẽ tải về mà không phát được. Phải khai `duration` là `4:56`, vì không đọc được độ dài từ file mã hóa.
 3. **Hiện trong nhóm Group Sittings**, tên "Mở đầu thiền chung" (Group sitting opening).
 4. **Lúc phát thì giải mã trong bộ nhớ** (file dưới 5 MB) rồi đưa cho máy phát qua `MediaDataSource`. Không ghi bản đã giải ra bộ nhớ máy. Chỗ mở file để phát là `RingService.play`; chỗ đọc độ dài là `Maint.playableDuration`.
