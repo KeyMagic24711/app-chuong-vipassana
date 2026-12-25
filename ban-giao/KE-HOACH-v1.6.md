@@ -176,7 +176,7 @@ Theo mục 5.
 
 - [x] Viết lại Hướng dẫn trong app và `ban-giao/huong-dan/` (Việt, Anh). Không nhắc Hướng dẫn thiền, app chủ.
 - [x] Dịch tiếng Anh cho câu chữ mới, chụp lại ảnh trong `docs/anh/`.
-- [ ] Thử nâng cấp thật: 1.4.1 lên 1.6 và 1.5 lên 1.6, giữ đủ dữ liệu.
+- [x] Thử nâng cấp thật: 1.4.1 lên 1.6 và 1.5 lên 1.6, giữ đủ dữ liệu.
 - [x] Sửa lỗi chủ dự án báo từ 2 bản thử. (Không làm bản thử: chủ dự án bảo ra thẳng bản chính thức 1.6a.)
 - **Lượt kiểm thử 3.** Chủ dự án đồng ý mới dựng bản 1.6 chính thức (`phien_ban=1.6`, versionCode từ 147).
 
