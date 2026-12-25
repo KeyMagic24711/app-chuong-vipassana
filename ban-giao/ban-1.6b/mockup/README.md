@@ -254,3 +254,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục B2, B13, B14, B15 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-53.html`](mau-53.html).
 
 <a href="anh/mau-53.jpg"><img src="anh/mau-53.jpg" width="780" alt="Mẫu 53, bốn màn mã PIN, đặt mật khẩu, cấp quyền"></a>
+
+## Mẫu 54: xem và thu hồi quyền ngay trong danh sách máy
+
+**Chờ duyệt, chưa code.** Mục B2, B15 của `KE-HOACH-BAN-SAU.md`. Thay màn danh sách của Mẫu 53. Bấm thử: [`mau-54.html`](mau-54.html).
+
+<a href="anh/mau-54.jpg"><img src="anh/mau-54.jpg" width="780" alt="Mẫu 54, ba màn danh sách máy và thu hồi quyền"></a>

@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 97, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 98, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -899,3 +899,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 97, 25/12/2026: mục cấp quyền hiện ngay sau khi kích hoạt máy chủ
 
 - Chủ dự án nói rõ thêm B2: kích hoạt máy chủ xong là mục xem và cho phép các app dùng khóa ngắn ngày hiện luôn ở ngoài Cài đặt. Đã ghi cách làm vào B2, dùng Mẫu 53.3, không vẽ mẫu mới. Chưa sửa mã.
+
+## Lần 98, 25/12/2026: thu hồi quyền ngay trong danh sách máy (Mẫu 54)
+
+- Chủ dự án muốn xem và thu hồi ngay tại danh sách máy đã cho phép. Ghi thêm vào B15, vẽ Mẫu 54 (3 màn) thay màn danh sách của Mẫu 53, chờ duyệt. Chưa sửa mã.
