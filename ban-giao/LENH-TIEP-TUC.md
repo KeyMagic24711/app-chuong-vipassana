@@ -1,23 +1,23 @@
-# Câu lệnh tiếp quản bản 1.6
+# Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 26, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 27, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
-Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6.
+Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6b.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode 147). Bản sau từ 148 trở lên.
 
-=== TÌNH TRẠNG: ĐÃ PHÁT HÀNH BẢN 1.6a, ỦY QUYỀN ĐÃ HẾT, CHỜ TÔI GIAO VIỆC MỚI ===
-Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Trước mọi việc mới, kể cả đẩy mã, phải hỏi tôi. Tình trạng đầy đủ xem "Đang ở đâu" và "Lần" mới nhất trong BAN-GIAO-v1.4.md.
+=== TÌNH TRẠNG: ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ TÔI DUYỆT, CHƯA ĐƯỢC CODE ===
+Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b mới có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 15. Tôi còn gửi thêm góp ý: ghi vào kế hoạch, vẽ mẫu số mới nếu đổi giao diện. Tôi duyệt mục nào thì chỉ code mục đó. Tình trạng đầy đủ xem "Đang ở đâu" và "Lần" mới nhất trong BAN-GIAO-v1.4.md.
 
 Các bước:
-1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ô [ ] đầu tiên trong kế hoạch là việc tiếp theo. Đọc mã liên quan trước khi sửa.
+1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ô [ ] ghi "chờ duyệt" thì không được làm. Đọc mã liên quan trước khi sửa.
 2. Kiểm thực tế: git log nhánh ban-1.4, lượt Kiểm thử mới nhất, release mới nhất. Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
-3. Kiểm thử trên GitHub phải xanh cả 5 việc (kể cả 2 việc nâng cấp từ 1.4.1 và 1.5) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
+3. Kiểm thử trên GitHub phải xanh cả 5 việc (kể cả các việc nâng cấp từ bản cũ) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
 4. Mỗi lần đẩy: chỉ nhánh ban-1.4, một lượt, sau khi lượt Kiểm thử trước đã xong hẳn. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.
 5. Cloudflare: dùng công cụ API Cloudflare (connector) nếu có. Triển khai Worker phải giữ mọi binding cũ (APK_KEY_SHA256, BUCKET, FCM_SERVICE_ACCOUNT, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256) D1 binding DB (vipassana-bell-remote, uuid ff728a69-e838-4888-a848-fc1d8b6378da) và R2 binding KHOA (vipassana-khoa-rieng), cron */15 * * * *; xong đọc lại binding và gọi /v1/ping. Không đổi, không đọc giá trị secret. Không xóa hay đổi đường dẫn cũ của Worker (app 1.3.1 đang dùng).
-6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 147, cùng chứng chỉ ký với 1.5, SHA-256 khớp latest.json.
-7. Bản 1.6a đã phát hành. Bản sau: versionCode từ 148, chỉ dựng khi tôi bảo.
+6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 148, cùng chứng chỉ ký với 1.6a, SHA-256 khớp latest.json.
+7. Bản 1.6b: versionCode từ 148, chỉ dựng khi tôi bảo. Bài Mở đầu thiền chung cần secret OPEN_GS_KEY do tôi tự thêm; không tạo khóa mới, không hỏi khóa qua chat, không ghi khóa vào mã, tài liệu hay log, không commit bản tài liệu có khóa. Chưa sửa list.json trên cloud.
 8. Giữ kín: Hướng dẫn thiền và app chủ (kế hoạch, mục 4 và 5) không được nhắc ở README của kho, Hướng dẫn trong app, ghi chú phát hành hay màn thường. Không đưa file nhạc của phần này lên GitHub. Code xong tôi sẽ chuyển kho sang riêng tư.
 
 Mẹo kỹ thuật đã gặp (chi tiết trong các mục "Lần" của BAN-GIAO-v1.3.1.md và v1.4):
@@ -30,7 +30,7 @@ Mẹo kỹ thuật đã gặp (chi tiết trong các mục "Lần" của BAN-GIA
 Quy tắc chung:
 - Trả lời tôi bằng tiếng Việt, ngắn gọn, gọi tôi là "bạn". Tôi không phải lập trình viên: tôi đặt yêu cầu và duyệt. Tôi hỏi thì trả lời câu hỏi trước rồi mới làm.
 - Báo tiến độ ngắn mỗi khi xong một việc hoặc có kết quả Kiểm thử. Cần tôi làm gì thì báo ngay.
-- Giao diện đúng mẫu ở ban-giao/ban-1.6/mockup/. Màn mới hoặc đổi bố cục phải vẽ mẫu cho tôi duyệt trước; mẫu đánh số, không ghi đè mẫu cũ. Tính năng mới thì đề xuất riêng.
+- Giao diện đúng mẫu ở ban-giao/ban-1.6/mockup/ và, phần đã duyệt, ban-giao/ban-1.6b/mockup/. Màn mới hoặc đổi bố cục phải vẽ mẫu cho tôi duyệt trước; mẫu đánh số, không ghi đè mẫu cũ. Tính năng mới thì đề xuất riêng.
 - Quản trị của app chuông không bao giờ hỏi mật khẩu; chỉ mở bằng chạm 10 lần dòng Phiên bản.
 - Không tự tạo khóa ký; dùng khóa trong secret của kho; 2 app ký cùng khóa. Không bao giờ hỏi khóa, mật khẩu, token hay mã chủ qua chat, không in giá trị khóa.
 - Đổi cấu trúc dữ liệu phải có migration Room, không xóa dữ liệu cũ; versionCode phải tăng.
