@@ -36,6 +36,12 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Bấm thử: [`mau-19.html`](mau-
 
 <a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
 
+## Mẫu 24: khung báo áp dụng, bắt đầu từ Ngày 0
+
+Mục T, U. Bấm thử: [`mau-24.html`](mau-24.html).
+
+<a href="anh/mau-24.jpg"><img src="anh/mau-24.jpg" width="780" alt="Mẫu 24, năm màn khung báo áp dụng và bắt đầu khóa"></a>
+
 ## Mẫu 23: icon nốt nhạc
 
 Mục S, chọn một kiểu. Bấm xem: [`mau-23.html`](mau-23.html).
