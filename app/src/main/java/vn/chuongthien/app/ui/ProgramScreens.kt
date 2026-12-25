@@ -375,7 +375,7 @@ private fun ProgramMenu(
         SettingRow(Ico.ListI, tr("Đánh số ngày tự động", "Number days automatically"),
             sub = tr("Tắt để tự đặt tên từng ngày. Bật lại thì tên đã đặt giữ làm nhãn.", "Off: name each day yourself. Turned back on, those names stay as labels."),
             trailing = { AppSwitch(p.numbered, { on -> guarded { scope.launch(UiMain) { ProgramOps.update(ctx, p.copy(numbered = on)) } } }) })
-        SettingRow(Ico.Lock, tr("Bảo vệ bằng mật khẩu", "Password protect"),
+        if (oldPassword(ctx)) SettingRow(Ico.Lock, tr("Bảo vệ bằng mật khẩu", "Password protect"),
             trailing = { AppSwitch(p.protect, { on -> guarded { scope.launch(UiMain) { ProgramOps.update(ctx, p.copy(protect = on)) } } }) })
         SettingRow(Ico.Play, tr("Hiện thanh thời gian khi phát", "Show time bar while ringing"),
             trailing = { AppSwitch(p.showSeek, { on -> guarded { scope.launch(UiMain) { ProgramOps.update(ctx, p.copy(showSeek = on)) } } }) })
@@ -919,6 +919,9 @@ fun TextDialog(title: String, label: String, initial: String, allowEmpty: Boolea
     }
 }
 
+/** Bản 1.6: công tắc Bảo vệ bằng mật khẩu chỉ còn tác dụng ở máy đang khóa bằng mật khẩu cũ (đã đặt PIN thì mọi việc sửa đều hỏi PIN). */
+private fun oldPassword(ctx: Context) = Prefs(ctx).askPassword && !vn.chuongthien.app.data.Pin.isSet(ctx)
+
 /** Lý do hỏi mật khẩu khi sửa chương trình [p] đang bật Bảo vệ bằng mật khẩu. */
 private fun programReason(@Suppress("UNUSED_PARAMETER") p: Program?) =
     tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa.", "This program is password protected. Enter the password to edit it.")
@@ -968,7 +971,7 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
         if (from == 0L) Column {
             SwitchLine(tr("Dùng cho khóa thiền", "Use for courses"), help = courseHelp(), guide = 3, checked = isCourse) { isCourse = it; protect = it }
             SwitchLine(tr("Đánh số ngày tự động", "Number days automatically"), help = numberedHelp(), guide = 3, checked = numbered) { numbered = it }
-            SwitchLine(tr("Bảo vệ bằng mật khẩu", "Password protect"), help = protectHelp(), guide = 3, checked = protect) { protect = it }
+            if (oldPassword(ctx)) SwitchLine(tr("Bảo vệ bằng mật khẩu", "Password protect"), help = protectHelp(), guide = 3, checked = protect) { protect = it }
             SwitchLine(tr("Hiện thanh thời gian khi phát", "Show time bar while ringing"), help = seekHelp(), guide = 3, checked = showSeek) { showSeek = it }
         }
     }

@@ -214,7 +214,7 @@ data class TimeMsg(val text: String, val error: Boolean)
 
 /** Dòng nhắc / báo lỗi của ô giờ nhỏ, vẽ đủ bề ngang dưới hàng giờ phát. */
 @Composable
-private fun TimeMsgLine(m: TimeMsg?) {
+internal fun TimeMsgLine(m: TimeMsg?) {
     if (m == null) return
     Text(m.text, Modifier.fillMaxWidth(), color = if (m.error) pal.danger else pal.ink2, fontSize = 12.5.sp, textAlign = TextAlign.Center)
 }
@@ -274,7 +274,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
 
     var askDelete by remember { mutableStateOf(false) }
     var extOpen by remember(target) { mutableStateOf(false) }
-    MainEffect(loaded) { if (loaded && ext != null) extOpen = true }
+    // Bản 1.6 (Mẫu 12.3): sửa bằng Phát thêm bài. Chuông cũ có cách phát khác (3 phần trở lên, đổi bài theo ngày, kết thúc
+    // đúng giờ chuông) vẫn sửa bằng khung Cài đặt mở rộng như trước.
+    var legacy by remember(target) { mutableStateOf(false) }
+    MainEffect(loaded) { if (loaded) { legacy = !ext.isExtraSong(); if (ext != null) extOpen = true } }
 
     DisposableEffect(Unit) {
         onDispose { if (RingService.state.value?.preview == true) RingService.stop(ctx) }
@@ -450,7 +453,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                     StepKey("+5", Ico.Next, tr("Muộn hơn 5 phút", "5 min later"), 44.dp) { nudge(5) }
                 }
                 // Luôn hiện khi mở Cài đặt mở rộng (anh dặn: chữ thật, ngắn, không giấu sau biểu tượng).
-                if (extOpen) Text(
+                if (if (legacy) extOpen else ext != null) Text(
                     tr("Nhập giờ mới để dời tất cả các phần", "Enter a new time to move all parts"),
                     Modifier.testTag("shift-note"), color = pal.ink2, fontSize = 12.5.sp, textAlign = TextAlign.Center,
                 )
@@ -493,14 +496,29 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 )
             }
 
-            if (ext == null || ext?.mode == Ext.ONE) FieldLabel(tr("Nhạc chuông", "Bell sound")) {
+            if (!legacy) FieldLabel(tr("Nhạc chuông", "Bell sound")) {
+                RingtonePicker(ringtones, ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull() ?: ringtoneId) { id ->
+                    ringtoneId = id
+                    ext = ext?.let { e -> e.copy(parts = listOf(e.parts.first().copy(items = listOf(listOf(id)))) + e.parts.drop(1)) }
+                }
+            } else if (ext == null || ext?.mode == Ext.ONE) FieldLabel(tr("Nhạc chuông", "Bell sound")) {
                 RingtonePicker(ringtones, ringtoneId) { id ->
                     ringtoneId = id
                     ext = ext?.let { e -> e.copy(parts = listOf(e.parts.first().copy(items = listOf(listOf(id))))) }
                 }
             }
 
-            ExtEditor(
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val tile = Modifier.weight(1f).fillMaxHeight()
+                if (!legacy) ActTile(tr("Phát thêm bài", "Add a sound"), Ico.Music, { extOpen = !extOpen }, tile, on = extOpen)
+                if (original != null) {
+                    ActTile(tr("Tạo bản sao", "Copy"), Ico.Copy, { onDuplicate(target.bellId) }, tile)
+                    ActTile(tr("Xóa chuông", "Delete bell"), Ico.Trash, { askDelete = true }, tile, danger = true)
+                }
+            }
+
+            if (!legacy) { if (extOpen) ExtraSong(ext, draft, ringtones, today, durOf, timeline) { ext = it } }
+            else ExtEditor(
                 open = extOpen, onToggleOpen = { extOpen = !extOpen },
                 ext = ext, ringtoneId = ringtoneId, ringtones = ringtones, today = today,
                 timeline = timeline, overlapPart = overlapAny, onChange = { ext = it },
@@ -508,19 +526,20 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             )
 
             if (overlapAny != null) Text(
-                tr("Phần %d trùng giờ với phần trước. Sửa giờ phần %d để lưu.", "Part %d overlaps the previous part. Change the time of part %d before saving.")
+                if (!legacy) tr("Bài phát thêm trùng giờ với tiếng chuông.", "The added sound overlaps the bell.") + (ext?.let { e ->
+                    val sec = Timeline.earliestSec(draft, e, durOf, today, overlapAny, e.parts[overlapAny].timing)
+                    tr(" Sớm nhất: %d:%02d.", " Earliest: %d:%02d.").format(sec / 3600, sec / 60 % 60)
+                } ?: "")
+                else tr("Phần %d trùng giờ với phần trước. Sửa giờ phần %d để lưu.", "Part %d overlaps the previous part. Change the time of part %d before saving.")
                     .format(overlapAny + 1, overlapAny + 1) + (ext?.let { e ->
                         val sec = Timeline.earliestSec(draft, e, durOf, today, overlapAny, e.parts[overlapAny].timing)
                         tr(" Sớm nhất: %d:%02d.", " Earliest: %d:%02d.").format(sec / 3600, sec / 60 % 60)
                     } ?: ""),
                 color = pal.danger, fontWeight = FontWeight.Medium,
             )
-            if (emptyPart) Text(tr("Có phần hoặc ngày chưa chọn bài nào.", "A part or day has no sound chosen."), color = pal.danger)
+            if (emptyPart && !legacy) Muted(tr("Chọn bài phát thêm rồi mới lưu được.", "Choose the sound to add before saving."), Modifier.padding(horizontal = 6.dp), size = 13)
+            else if (emptyPart) Text(tr("Có phần hoặc ngày chưa chọn bài nào.", "A part or day has no sound chosen."), color = pal.danger)
 
-            if (original != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlineButton(tr("Tạo bản sao", "Copy"), { onDuplicate(target.bellId) }, Modifier.weight(1f), icon = Ico.Copy)
-                OutlineButton(tr("Xóa chuông", "Delete bell"), { askDelete = true }, Modifier.weight(1f), danger = true, icon = Ico.Trash)
-            }
     }
 
     homeGo?.let { go ->
@@ -1043,7 +1062,7 @@ private fun BellTimeBox(hour: Int?, minute: Int, onBellTime: ((Int, Int) -> Unit
 
 /** Các bài của một phần (hộp chọn bài): một bài hay nối tiếp, hoặc danh sách đổi theo ngày. */
 @Composable
-private fun PartSounds(
+internal fun PartSounds(
     p: Part,
     names: Map<Long, String>,
     ringtones: List<Ringtone>,

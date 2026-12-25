@@ -40,7 +40,9 @@ object BellActs {
     /** Chuông lỡ [body].id: `do` = "ring" đánh bù, còn lại chỉ thôi nhắc. */
     suspend fun missed(ctx: Context, body: JSONObject): BellLink.Out {
         val db = AppDb.get(ctx)
-        val h = db.history().get(body.optLong("id")) ?: return no("gone")
+        // Đã biết nhiều chuông lỡ cùng lúc (máy vừa có mạng lại).
+        body.optJSONArray("ids")?.let { a -> repeat(a.length()) { db.history().markHandled(a.optLong(it)) }; return BellLink.Out(true) }
+        val h = (if (body.has("id")) db.history().get(body.optLong("id")) else db.history().missed(body.optLong("at")).firstOrNull { it.scheduledAt == body.optLong("at") }) ?: return no("gone")
         if (body.optString("do") != "ring") { db.history().markHandled(h.id); return BellLink.Out(true) }
         if (Prefs(ctx).held(System.currentTimeMillis())) return no("held")
         if (RingService.ringing) return no("ringing")

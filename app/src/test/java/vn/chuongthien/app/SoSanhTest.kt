@@ -37,7 +37,23 @@ class SoSanhTest {
         captureScreenRoboImage("$dir/$name.png")
     }
 
-    private fun course() = runBlocking { if (Courses.list(ctx).none { it.state == Courses.RUNNING }) Courses.startNow(ctx, 2, 3) }
+    /** Giữ lâu một dòng; danh sách đọc từ cơ sở dữ liệu nên chờ dòng đó hiện ra đã. */
+    private fun hold(text: String) {
+        val row = hasText(text, substring = true) and hasClickAction()
+        // Dòng có thể nằm dưới màn (đang có khóa chạy thì phía trên thêm một khung), danh sách chưa vẽ dòng đó: vừa chờ vừa cuộn tới.
+        fun reach() = runCatching { rule.onAllNodes(hasScrollToIndexAction())[0].performScrollToNode(row) }.isSuccess
+        rule.waitMain { reach() }
+        repeat(3) { rule.waitForIdle(); Thread.sleep(150) }
+        rule.waitMain { reach() }
+        rule.onAllNodes(row)[0].performTouchInput { longClick() }
+    }
+
+    private fun course() = runBlocking {
+        if (Courses.list(ctx).any { it.state == Courses.RUNNING }) return@runBlocking
+        // Test khác chạy trước có thể để lại khóa xếp vào ngày mai: khóa đó trùng ngày thì khóa ở đây không bắt đầu được.
+        Courses.list(ctx).forEach { Courses.delete(ctx, it.run) }
+        Courses.startNow(ctx, 2, 3)
+    }
 
     @Test fun todayCourse() { course(); shot("hom-nay-khoa") { TodayScreen(n, {}, n, n, n, n, {}) } }
     @Test fun menu() = shot("menu") { AppRoot(false, 1, {}) }
@@ -54,10 +70,10 @@ class SoSanhTest {
             rule.onNodeWithText("Đổi ngày").performClick()
         }) { ScheduleScreen(n, n, {}) }
     }
-    @Test fun holdDay() = shot("giu-lau-ngay", { rule.onAllNodes(hasText("Ngày 1", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {
+    @Test fun holdDay() = shot("giu-lau-ngay", { hold("Ngày 1") }) {
         ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {})
     }
-    @Test fun holdProgram() = shot("giu-lau-chuong-trinh", { rule.onAllNodes(hasText("Khóa 10 ngày", substring = true) and hasClickAction())[0].performTouchInput { longClick() } }) {
+    @Test fun holdProgram() = shot("giu-lau-chuong-trinh", { hold("Khóa 10 ngày") }) {
         ProgramsScreen(n, {}, n)
     }
     @Test fun programOptions() = shot("tuy-chon-chuong-trinh", { rule.onNodeWithContentDescription("Tùy chọn chương trình").performClick() }) {

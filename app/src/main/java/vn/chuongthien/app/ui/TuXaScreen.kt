@@ -47,7 +47,7 @@ private fun online(ctx: android.content.Context): Boolean =
     runCatching { ctx.getSystemService(ConnectivityManager::class.java).activeNetwork != null }.getOrDefault(true)
 
 private fun netError(ctx: android.content.Context) =
-    if (!online(ctx)) tr("Không có mạng.", "No internet connection.") else tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+    if (!online(ctx)) tr("Không có mạng.", "No internet connection.") else tr("Không có liên lạc. Thử lại sau.", "No contact. Try again later.")
 
 /**
  * Bản 1.4, mockup R7, R7b: Quản trị › Điều khiển từ xa. Công tắc "Cho phép điều khiển từ xa" (mặc định bật, phương án B),
@@ -98,8 +98,8 @@ fun RemoteControlScreen(onBack: () -> Unit) {
                 tr("Cho phép điều khiển từ xa", "Allow remote control"),
                 sub = tr("Tắt thì không máy nào điều khiển được máy này", "When off, no phone can control this device"),
                 help = tr(
-                    "Bật (mặc định): máy chủ Bell Remote thấy và điều khiển được máy này khi có mạng; máy điều khiển phụ phải ghép bằng mã và được bạn cho phép.\nTắt: không máy nào điều khiển được, lệnh đang chờ bị hủy. Chuông vẫn kêu như thường.",
-                    "On (default): the master Bell Remote can see and control this device when it is online; secondary phones must pair with a code and be allowed by you.\nOff: no phone can control it and waiting commands are cancelled. Bells ring as usual."),
+                    "Bật (mặc định): điện thoại được phép dùng Bell Remote thấy và điều khiển được máy này khi có mạng. Muốn thêm điện thoại thì tạo mã ghép rồi bấm Cho phép.\nTắt: không máy nào điều khiển được, lệnh đang chờ bị hủy. Chuông vẫn kêu như thường.",
+                    "On (default): phones allowed to use Bell Remote can see and control this device when it is online. To add a phone, create a pairing code, then tap Allow.\nOff: no phone can control it and waiting commands are cancelled. Bells ring as usual."),
                 checked = on,
                 onChange = { v ->
                     on = v; err = null
@@ -141,7 +141,7 @@ fun RemoteControlScreen(onBack: () -> Unit) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.surface).padding(horizontal = 14.dp, vertical = 6.dp),
         ) {
-            Text(tr("Máy điều khiển phụ", "Secondary controllers"), Modifier.padding(start = 4.dp, top = 10.dp, bottom = 6.dp),
+            Text(tr("Điện thoại đã ghép", "Paired phones"), Modifier.padding(start = 4.dp, top = 10.dp, bottom = 6.dp),
                 color = pal.title, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             HorizontalDivider(color = pal.line)
             val list = remotes

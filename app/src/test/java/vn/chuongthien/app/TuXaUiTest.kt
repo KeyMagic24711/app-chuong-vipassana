@@ -70,7 +70,7 @@ class TuXaUiTest {
         rule.onNodeWithText("Cho phép điều khiển từ xa").assertExists()
         rule.onNodeWithText("Tắt thì không máy nào điều khiển được máy này").assertExists()
         rule.onNodeWithText("Chưa ghép máy nào").assertExists()
-        rule.onNodeWithText("Máy điều khiển phụ").assertExists()
+        rule.onNodeWithText("Điện thoại đã ghép").assertExists()
         rule.waitForIdle()
         assertTrue("Chưa đăng ký thì mở màn không gọi mạng", calls.isEmpty())
     }

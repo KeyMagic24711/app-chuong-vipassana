@@ -37,9 +37,9 @@ class GuideEnTest {
     /** Lời tiếng Anh trong app đúng nguyên văn bản anh đã duyệt ở ban-giao/huong-dan. */
     @Test fun englishAssetsAreTheApprovedText() {
         for ((approved, inApp) in listOf(
-            "huong-dan-su-dung-v1.3.1-en.md" to "huong-dan-su-dung-en.md",
-            "huong-dan-quan-tri-v1.4-en.md" to "huong-dan-quan-tri-en.md",
-            "huong-dan-quan-tri-v1.4.md" to "huong-dan-quan-tri.md",
+            "huong-dan-su-dung-v1.6-en.md" to "huong-dan-su-dung-en.md",
+            "huong-dan-quan-tri-v1.6-en.md" to "huong-dan-quan-tri-en.md",
+            "huong-dan-quan-tri-v1.6.md" to "huong-dan-quan-tri.md",
         )) assertEquals(approved, File("../ban-giao/huong-dan/$approved").readText(), File("src/main/assets/$inApp").readText())
     }
 
@@ -51,10 +51,10 @@ class GuideEnTest {
         assertEquals("Home screen", Guide.load(ctx, Guide.ADMIN, en = true)[0].title)
     }
 
-    /** Bản 1.4: mục 6 Điều khiển từ xa có ở cả hai thứ tiếng (Bell Remote mở thẳng mục này). */
+    /** Bản 1.4: mục Điều khiển từ xa có ở cả hai thứ tiếng (bản 1.6 là mục 5). */
     @Test fun remoteControlSection() {
-        assertEquals("Điều khiển từ xa", Guide.load(ctx, Guide.ADMIN, en = false).single { it.num == 6 }.title)
-        assertEquals("Remote control", Guide.load(ctx, Guide.ADMIN, en = true).single { it.num == 6 }.title)
+        assertEquals("Điều khiển từ xa", Guide.load(ctx, Guide.ADMIN, en = false).single { it.num == 5 }.title)
+        assertEquals("Remote control", Guide.load(ctx, Guide.ADMIN, en = true).single { it.num == 5 }.title)
     }
 
     /** Thẻ hãng máy giữ nguyên như bản tiếng Việt: cùng hãng, máy lạ mở thẻ Other brands. */

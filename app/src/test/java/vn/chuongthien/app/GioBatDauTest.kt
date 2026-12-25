@@ -133,7 +133,7 @@ class GioBatDauTest {
     /** Chuông kết hợp: gõ ô to thì cả bộ dời, Phần 2 cũng dời; qua 0 giờ đêm thì báo đỏ, giữ giờ cũ. */
     @Test fun typingBigTimeMovesTheWholeBell() {
         open(Bell(hour = 17, minute = 50, name = "Thiền chung", ringtoneId = 902, programId = 1, day = 0,
-            parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.END, sec = sec(18, 0)))).toJson()),
+            parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.END, sec = sec(18, 0)), Part(listOf(listOf(902L)), timing = Part.AFTER))).toJson()),
             nine, five)
         waitTime("bell-time", "17:50")
         val big = rule.onNodeWithTag("bell-time")
@@ -152,20 +152,97 @@ class GioBatDauTest {
         rule.onNodeWithTag("part-time-1").assert(hasText("19:00"))
     }
 
-    /** Dòng ghi chú chỉ hiện khi mở Cài đặt mở rộng. */
+    /** Dòng ghi chú chỉ hiện khi chuông có phần phát thêm (bản 1.6: Phát thêm bài thay cho Cài đặt mở rộng). */
     @Test fun noteShowsWithAdvancedSettings() {
         open(Bell(hour = 6, minute = 0, name = "Thường", ringtoneId = 902, programId = 1, day = 0), nine)
         waitTime("bell-time", "06:00")
         rule.onAllNodesWithTag("shift-note").assertCountEquals(0)
-        rule.onNodeWithText("Cài đặt mở rộng").performScrollTo().tap()
+        rule.onAllNodesWithText("Cài đặt mở rộng").assertCountEquals(0)
+        rule.onNodeWithText("Phát thêm bài").performScrollTo().tap()
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("shift-note").assertCountEquals(0)
+        rule.onNodeWithText("Một bài").performScrollTo().tap()
         rule.waitForIdle()
         rule.onNodeWithTag("shift-note").assertExists()
+    }
+
+    /** Bản 1.6 (Mẫu 12.3): tiếng chuông rồi phát thêm một bài, lưu đúng cách cũ (Kết hợp 2 phần); chọn Không thì về chuông thường. */
+    @Test fun addOneSongThenRemoveIt() {
+        val id = open(Bell(hour = 7, minute = 0, name = "Thêm bài", ringtoneId = 902, programId = 1, day = 0), nine, five)
+        waitTime("bell-time", "07:00")
+        rule.onNodeWithText("Phát thêm bài").performScrollTo().tap()
+        rule.onNodeWithText("Một bài").performScrollTo().tap()
+        rule.waitForIdle()
+        // Gợi ý sau giờ chuông 10 phút; chưa chọn bài thì chưa lưu được.
+        waitTime("part-time-1", "07:10")
+        rule.onNodeWithText("Chọn bài phát thêm rồi mới lưu được.").assertExists()
+        rule.onNodeWithText("Lưu").assertIsNotEnabled()
+        rule.onNodeWithText("Chọn bài").performScrollTo().tap()
+        rule.waitForIdle()
+        rule.onNode(hasText("Bài 5 phút · 5:00") and hasAnyAncestor(hasTestTag("tone-menu"))).tap()
+        rule.waitForIdle()
+        rule.onNodeWithText("Bài phát 07:10 đến 07:15.").assertExists()
+        // Đổi sang Kết thúc lúc: bài vẫn ở chỗ cũ. Lùi giờ chuông thì bài lùi theo.
+        rule.onNodeWithText("Kết thúc lúc").performScrollTo().tap()
+        waitTime("part-time-1", "07:15")
+        rule.onNodeWithContentDescription("Muộn hơn 5 phút").tap()
+        waitTime("part-time-1", "07:20")
+        rule.onNodeWithContentDescription("Bài phát thêm muộn hơn 5 phút").performScrollTo().tap()
+        waitTime("part-time-1", "07:25")
+        rule.onNodeWithText("Lưu").tap()
+        val db = AppDb.get(app)
+        rule.waitMain { runBlocking { db.bells().get(id)!!.parts != null } }
+        val b = runBlocking { db.bells().get(id)!! }
+        assertEquals(7 to 5, b.hour to b.minute)
+        val e = Ext.parse(b.parts)!!
+        assertEquals(Ext.COMBO, e.mode)
+        assertEquals(listOf(listOf(listOf(902L)), listOf(listOf(903L))), e.parts.map { it.items })
+        assertEquals(listOf(Part.START, Part.END), e.parts.map { it.timing })
+        assertEquals(sec(7, 25), e.parts[1].sec)
+    }
+
+    /** Chọn Không thì bỏ bài phát thêm; đổi tiếng chuông thì bài phát thêm vẫn còn. */
+    @Test fun noneRemovesTheSong() {
+        val id = open(Bell(hour = 8, minute = 0, name = "Bỏ bài", ringtoneId = 902, programId = 1, day = 0,
+            parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.AFTER))).toJson()), nine, five)
+        waitTime("part-time-1", "08:01")
+        rule.onNodeWithText("Không").performScrollTo().tap()
+        rule.waitForIdle()
+        rule.onNodeWithText("Lưu").tap()
+        rule.waitMain { runBlocking { AppDb.get(app).bells().get(id)!!.parts == null } }
+        assertEquals(902L, runBlocking { AppDb.get(app).bells().get(id)!!.ringtoneId })
+    }
+
+    /** Bài phát thêm trùng tiếng chuông: báo giờ sớm nhất, chưa lưu được. */
+    @Test fun addedSongOverlapTellsEarliest() {
+        open(Bell(hour = 17, minute = 50, name = "Chồng 2", ringtoneId = 902, programId = 1, day = 0,
+            parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.START, sec = sec(17, 50)))).toJson()), nine, five)
+        waitTime("part-time-1", "17:50")
+        rule.onNodeWithText("Bài phát thêm trùng giờ với tiếng chuông. Sớm nhất: 17:52.").assertExists()
+        rule.onNodeWithText("Lưu").assertIsNotEnabled()
+    }
+
+    /** Mỗi ngày một bài: thêm ngày, chọn lại bài của hôm nay. */
+    @Test fun oneSongPerDay() {
+        val id = open(Bell(hour = 9, minute = 0, name = "Mỗi ngày", ringtoneId = 902, programId = 1, day = 0,
+            parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.START, sec = sec(9, 10)))).toJson()), nine, five)
+        waitTime("part-time-1", "09:10")
+        rule.onNodeWithText("Mỗi ngày một bài").performScrollTo().tap()
+        rule.waitForIdle()
+        rule.onNodeWithText("Hôm nay: bài 1 trong 1 bài").performScrollTo().tap()
+        rule.waitForIdle()
+        rule.onNodeWithText("+ Thêm ngày").performScrollTo().tap()
+        rule.onNodeWithText("Xong").tap()
+        rule.waitForIdle()
+        rule.onNodeWithText("Hôm nay: bài 1 trong 2 bài").assertExists()
+        rule.onNodeWithText("Lưu").tap()
+        rule.waitMain { runBlocking { Ext.parse(AppDb.get(app).bells().get(id)!!.parts)!!.parts[1].let { it.rotate && it.items.size == 2 } } }
     }
 
     /** Phần 2 chồng Phần 1: câu báo lỗi có giờ sớm nhất. */
     @Test fun overlapMessageTellsEarliestTime() {
         open(Bell(hour = 17, minute = 50, name = "Chồng", ringtoneId = 902, programId = 1, day = 0,
-            parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.START, sec = sec(17, 50)))).toJson()),
+            parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.START, sec = sec(17, 50)), Part(listOf(listOf(902L)), timing = Part.AFTER))).toJson()),
             nine, five)
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Sớm nhất: 17:52.", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("Phần 2 trùng giờ với phần trước", substring = true).assertExists()

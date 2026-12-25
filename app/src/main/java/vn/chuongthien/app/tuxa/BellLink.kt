@@ -3,6 +3,8 @@ package vn.chuongthien.app.tuxa
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
@@ -148,6 +150,8 @@ object BellLink {
             }
             val out = try { handle(app, c, cmd) } catch (e: Exception) { Out(false, JSONObject().put("error", e.message ?: e.javaClass.simpleName)) }
             if (out == null) { waiting = true; continue } // đang reo: để lệnh chờ, làm sau
+            // Kèm trạng thái mới ngay trong lời đáp để Bell Remote hiện đúng liền, không phải hỏi lại.
+            if (type != "apply" && type != "status" && type != "ping" && type != "unsupported") runCatching { out.result.put("status", status(app, c)) }
             val r = Link.call("POST", "bell/commands/" + cmd.optString("id"), JSONObject().put("ok", out.ok).put("result", out.result), c.auth)
             // Bấm Dừng đúng lúc máy vừa nhận lệnh đánh: máy chủ đã hủy lệnh đó thì chuông vừa đánh phải im.
             if (out.ok && type in RINGS && r.json.optString("state") == "cancelled") RingService.stop(app)
@@ -196,7 +200,15 @@ object BellLink {
                 if (ringing()) return null
                 apply(ctx, c, body, if (cmd.isNull("baseRev")) -1L else cmd.optLong("baseRev", -1L))
             }
-            "stop" -> { if (RingService.state.value != null) RingService.stop(ctx); Out(true) }
+            "stop" -> {
+                val was = RingService.state.value != null
+                if (was) {
+                    RingService.stop(ctx)
+                    // Chờ dịch vụ dừng hẳn (thường dưới nửa giây) để trạng thái gửi kèm không còn "đang kêu".
+                    withTimeoutOrNull(1_500) { RingService.state.first { it == null } }
+                }
+                Out(true, JSONObject().put("was", was))
+            }
             "pause" -> {
                 val now = System.currentTimeMillis()
                 val until = body.optLong("until", 0L)
@@ -218,6 +230,7 @@ object BellLink {
                 Out(true, JSONObject().put("pct", p.volumePct))
             }
             "test_bell" -> {
+                if (p.held(System.currentTimeMillis())) return Out(false, JSONObject().put("error", "held"))
                 if (ringing()) return Out(false, JSONObject().put("error", "ringing"))
                 val all = AppDb.get(ctx).ringtones().all()
                 // Bản 1.5: hỗ trợ chọn trực tiếp 1, 3, 6, 9 tiếng (uri = raw:bell_1/3/6/9) hoặc ringtoneIds.
@@ -301,8 +314,12 @@ object BellLink {
         val now = System.currentTimeMillis()
         runCatching { Scheduler.computeNext(ctx, now) }.getOrNull()?.let { n -> o.put("next", BellActs.next(ctx, n)) }
         // Các chuông sau chuông kế tiếp, để màn chính của Bell Remote hiện cả khi máy đã tắt mạng.
-        runCatching { Scheduler.between(ctx, now, now + 24 * 3600_000L).filter { !it.paused && it.bell != null }.drop(1).take(4) }.getOrNull()
-            ?.takeIf { it.isNotEmpty() }?.let { l -> o.put("later", JSONArray(l.map { BellActs.next(ctx, it) })) }
+        runCatching { Scheduler.between(ctx, now, now + 24 * 3600_000L).filter { !it.paused && it.bell != null } }.getOrNull()?.let { l ->
+            val today = java.time.LocalDate.now().toEpochDay()
+            o.put("left", l.count { it.day == today })
+            if (l.size > 1) o.put("later", JSONArray(l.drop(1).take(4).map { BellActs.next(ctx, it) }))
+        }
+        if (p.held(now)) o.put("held", true)
         val until = p.pauseUntil
         if (until > now) o.put("pauseUntil", until)
         RingService.state.value?.let { s -> if (!s.preview) {

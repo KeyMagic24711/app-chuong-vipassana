@@ -213,7 +213,7 @@ object Maint {
                     "From ${Lang.shortDate(tomorrow)} (${Lang.dayName(num)}) the bells follow $name.$firstText Keep the phone charging and the speaker connected.",
                 ),
                 listOf(
-                    tr("Khắc phục sự cố", "Troubleshooting") to openApp(ctx, 301, "CHECK"),
+                    tr("Kiểm tra máy", "Phone check") to openApp(ctx, 301, "CHECK"),
                     tr("Xem lịch", "View schedule") to openApp(ctx, 302, "SCHEDULE"),
                 ),
                 openApp(ctx, 302, "SCHEDULE"),

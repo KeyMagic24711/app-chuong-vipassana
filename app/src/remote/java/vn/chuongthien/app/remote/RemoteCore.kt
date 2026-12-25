@@ -18,6 +18,10 @@ import vn.chuongthien.app.data.Store
 import vn.chuongthien.app.dps
 import vn.chuongthien.app.tuxa.Link
 
+/** Câu báo chung. Không nhắc "máy chủ" ở màn thường. */
+fun noContact() = tr("Không có liên lạc. Thử lại sau.", "No connection. Try again later.")
+fun needUpdate() = tr("Cần cập nhật app chuông trên máy đó.", "Update the bell app on that phone first.")
+
 /**
  * Bản 1.4, Bước 7 (KE-HOACH-v1.4.md mục 4.4, 4.5, 4.7): lõi của Bell Remote. Danh tính riêng của app (id/khóa), máy chủ,
  * ghép máy phụ, danh sách máy chuông, tải gói dữ liệu của một máy vào bản riêng của máy đó ([Store]), gửi gói và lệnh.
@@ -43,6 +47,42 @@ object RemoteCore {
         var primaryId: String
             get() = sp.getString("primary", "").orEmpty()
             set(v) = sp.edit().putString("primary", v).apply()
+        /** Đồng hồ máy chủ trừ đồng hồ điện thoại này, để "liên lạc 1 phút trước" đúng cả khi máy chỉnh sai giờ. */
+        var skew: Long
+            get() = sp.getLong("skew", 0L)
+            set(v) = sp.edit().putLong("skew", v).apply()
+        var lastEvent: Long
+            get() = sp.getLong("lastEvent", -1L)
+            set(v) = sp.edit().putLong("lastEvent", v).apply()
+
+        // Báo về điện thoại này khi (Mẫu 13.6). Chuông không kêu thì luôn báo.
+        var battery: Boolean
+            get() = sp.getBoolean("n-battery", true)
+            set(v) = sp.edit().putBoolean("n-battery", v).apply()
+        var soon: Boolean
+            get() = sp.getBoolean("n-soon", false)
+            set(v) = sp.edit().putBoolean("n-soon", v).apply()
+        var rang: Boolean
+            get() = sp.getBoolean("n-rang", false)
+            set(v) = sp.edit().putBoolean("n-rang", v).apply()
+        var vibrateOnly: Boolean
+            get() = sp.getBoolean("n-vibrate", true)
+            set(v) = sp.edit().putBoolean("n-vibrate", v).apply()
+
+        /** Người ở gần máy [dev]: tên và số điện thoại, chỉ giữ trên điện thoại này. */
+        fun near(dev: String): Pair<String, String>? =
+            sp.getString("near-$dev", null)?.let { v -> runCatching { JSONObject(v) }.getOrNull() }?.let { it.optString("name") to it.optString("phone") }?.takeIf { it.second.isNotBlank() }
+        fun setNear(dev: String, name: String, phone: String) {
+            if (phone.isBlank()) sp.edit().remove("near-$dev").apply()
+            else sp.edit().putString("near-$dev", JSONObject().put("name", name.trim()).put("phone", phone.trim()).toString()).apply()
+        }
+        /** Đã bấm "Đã nhắc cắm sạc" cho lần pin yếu này của máy [dev]; cắm sạc lại thì quên. */
+        fun lowSeen(dev: String) = sp.getBoolean("low-$dev", false)
+        fun setLowSeen(dev: String, v: Boolean) = sp.edit().putBoolean("low-$dev", v).apply()
+        /** Số tiếng chuông chọn lần trước (1, 3, 6, 9). */
+        var strikes: Int
+            get() = sp.getInt("strikes", 3)
+            set(v) = sp.edit().putInt("strikes", v).apply()
         val auth get() = Link.auth(id, key)
         fun forgetId() = sp.edit().remove("id").remove("key").putBoolean("master", false).apply()
     }
@@ -51,7 +91,10 @@ object RemoteCore {
     data class Dev(
         val id: String, val name: String, val seen: Long, val app: String, val proto: Int, val status: JSONObject, val rev: Long?,
         val remotes: List<String> = emptyList(),
+        /** Máy này luôn có mạng: mất liên lạc thì báo (người dùng bật ở Cài đặt). */
+        val online: Boolean = false,
     ) {
+        val label get() = name.ifBlank { tr("Máy chuông", "Bell device") }
         val needsUpdate get() = proto < Link.PROTO
     }
 
@@ -61,6 +104,7 @@ object RemoteCore {
         o.optString("id"), o.optString("name"), o.optLong("seen", 0L), o.optString("app"), o.optInt("proto", 0),
         o.optJSONObject("status") ?: JSONObject(), if (o.isNull("rev") || !o.has("rev")) null else o.optLong("rev"),
         (o.optJSONArray("remotes") ?: JSONArray()).let { a -> List(a.length()) { a.getJSONObject(it).optString("name") } },
+        o.optBoolean("online"),
     )
 
     /** Đăng ký Bell Remote với Worker nếu chưa có. */
@@ -99,9 +143,31 @@ object RemoteCore {
         val c = Conf(ctx.applicationContext)
         c.master = r.json.optBoolean("master")
         val a = r.json.optJSONArray("items") ?: JSONArray()
+        if (r.json.has("now")) c.skew = r.json.optLong("now") - System.currentTimeMillis()
         c.devicesJson = a.toString()
         return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) })
     }
+
+    /** Lưu trạng thái mới của máy [id] vào danh sách giữ trên điện thoại, để mở app khi mất mạng vẫn thấy lần cuối. */
+    fun remember(ctx: Context, d: Dev) {
+        val c = Conf(ctx.applicationContext)
+        val a = runCatching { JSONArray(c.devicesJson) }.getOrNull() ?: return
+        for (i in 0 until a.length()) a.getJSONObject(i).let { if (it.optString("id") == d.id) it.put("status", d.status).put("seen", d.seen) }
+        c.devicesJson = a.toString()
+    }
+
+    /**
+     * Gửi mã nhận tin và các mục muốn báo cho máy chủ, để có việc là báo ngay về điện thoại này. Gọi khi mở app và khi đổi mục báo.
+     */
+    suspend fun sendMe(ctx: Context): Boolean {
+        val c = Conf(ctx.applicationContext)
+        val o = JSONObject().put("name", Cloud.deviceName(ctx)).put("app", BuildConfig.VERSION_NAME).put("proto", Link.PROTO)
+            .put("want", JSONObject().put("soon", c.soon).put("rang", c.rang))
+        vn.chuongthien.app.tuxa.Wake.token(ctx)?.let { o.put("token", it) }
+        return call(ctx, "POST", "me", o).ok
+    }
+
+    suspend fun setOnline(ctx: Context, id: String, on: Boolean): Boolean = call(ctx, "PATCH", "devices/$id", JSONObject().put("online", on)).ok
 
     // ───────── Máy chủ (R4) ─────────
 
@@ -177,6 +243,8 @@ object RemoteCore {
     sealed interface Load {
         data object Ok : Load
         data object NoData : Load
+        /** Gói của app chuông mới hơn Bell Remote này. */
+        data object NeedApp : Load
         data object Net : Load
     }
 
@@ -193,13 +261,46 @@ object RemoteCore {
                 Backup.applySnapshot(ctx, Backup.unpack(packed))
                 val p = Prefs(ctx)
                 p.remoteBaseRev = r.json.optLong("rev", -1L)
-                p.remoteBaseHash = Backup.snapshotHash(Backup.snapshot(ctx))
+                p.remoteBaseHash = keepBase(ctx)
                 p.remoteDirtyAt = 0
                 Load.Ok
             } catch (e: Exception) {
-                Load.NoData
+                if (e.message == "schema") Load.NeedApp else Load.NoData
             }
         }
+    }
+
+    // Bản đã tải (hay đã gửi xong) của máy đang chọn, để đếm số chỗ chưa gửi.
+    private fun baseFile(ctx: Context) = java.io.File(ctx.dps().filesDir, "goc-${Store.deviceId}.json")
+
+    private fun keepBase(ctx: Context): String {
+        val s = Backup.snapshot(ctx)
+        runCatching { baseFile(ctx).writeText(s.toString()) }
+        return Backup.snapshotHash(s)
+    }
+
+    /** Số chỗ đã sửa mà chưa gửi của máy đang chọn; 0 là chưa sửa gì. */
+    suspend fun changes(ctx: Context): Int = withContext(Dispatchers.IO) {
+        if (Store.deviceId.isEmpty()) return@withContext 0
+        val p = Prefs(ctx)
+        if (p.remoteBaseRev < 0) return@withContext 0
+        val cur = Backup.snapshot(ctx)
+        if (Backup.snapshotHash(cur) == p.remoteBaseHash) return@withContext 0
+        val base = runCatching { JSONObject(baseFile(ctx).readText()) }.getOrNull() ?: return@withContext 1
+        countChanges(base, cur).coerceAtLeast(1)
+    }
+
+    /** Đếm dòng thêm, xóa, đổi của từng bảng và số cài đặt đổi giữa hai gói. */
+    fun countChanges(a: JSONObject, b: JSONObject): Int {
+        var n = 0
+        for (t in listOf("program", "bell", "course_run", "ringtone")) {
+            fun rows(o: JSONObject) = (o.optJSONArray(t) ?: JSONArray()).let { l -> (0 until l.length()).associate { i -> l.getJSONObject(i).let { it.opt("id").toString() to it.toString() } } }
+            val x = rows(a); val y = rows(b)
+            n += (x.keys + y.keys).count { x[it] != y[it] }
+        }
+        val x = a.optJSONObject("prefs") ?: JSONObject(); val y = b.optJSONObject("prefs") ?: JSONObject()
+        n += (x.keys().asSequence().toSet() + y.keys().asSequence().toSet()).count { x.opt(it)?.toString() != y.opt(it)?.toString() }
+        return n
     }
 
     /** Có thay đổi chưa gửi ở máy đang chọn (so dấu dữ liệu với gói đã tải). */
@@ -210,7 +311,8 @@ object RemoteCore {
     }
 
     sealed interface Send {
-        data class Sent(val cid: String) : Send
+        /** [cancelled]: số lệnh đánh chuông còn chờ vừa bị lệnh Dừng này hủy. */
+        data class Sent(val cid: String, val cancelled: Int = 0) : Send
         data object NeedsUpdate : Send
         data object Net : Send
         /** Không gửi được vì lỗi ở Bell Remote (vd tải nhạc lên cloud lỗi); [message] là lời báo cho người dùng. */
@@ -218,13 +320,14 @@ object RemoteCore {
     }
 
     /** Gửi lệnh tới máy đang chọn. */
-    suspend fun command(ctx: Context, id: String, type: String, body: JSONObject? = null, baseRev: Long? = null): Send {
+    suspend fun command(ctx: Context, id: String, type: String, body: JSONObject? = null, baseRev: Long? = null, ttl: Long? = null): Send {
         val o = JSONObject().put("type", type).put("proto", Link.PROTO)
         if (body != null) o.put("body", body)
         if (baseRev != null) o.put("baseRev", baseRev)
+        if (ttl != null) o.put("ttl", ttl)
         val r = call(ctx, "POST", "devices/$id/commands", o)
         return when {
-            r.ok -> Send.Sent(r.json.optString("id"))
+            r.ok -> Send.Sent(r.json.optString("id"), r.json.optInt("cancelled", 0))
             r.code == 409 -> Send.NeedsUpdate
             else -> Send.Net
         }
@@ -248,6 +351,7 @@ object RemoteCore {
         data class Done(val result: JSONObject) : State
         data class Failed(val result: JSONObject) : State
         data object Expired : State
+        data object Cancelled : State
         data object Gone : State
         data object Net : State
     }
@@ -261,7 +365,8 @@ object RemoteCore {
             "pending" -> State.Pending
             "done" -> State.Done(res)
             "failed" -> State.Failed(res)
-            "expired", "cancelled" -> State.Expired
+            "expired" -> State.Expired
+            "cancelled" -> State.Cancelled
             else -> State.Gone
         }
     }
@@ -287,13 +392,13 @@ object RemoteCore {
             is State.Done -> {
                 p.remotePendingCmd = ""
                 p.remoteBaseRev = s.result.optLong("rev", p.remoteBaseRev)
-                p.remoteBaseHash = withContext(Dispatchers.IO) { Backup.snapshotHash(Backup.snapshot(ctx)) }
+                p.remoteBaseHash = withContext(Dispatchers.IO) { keepBase(ctx) }
             }
             is State.Failed -> {
                 p.remotePendingCmd = ""
                 if (s.result.optBoolean("conflict")) load(ctx, Store.deviceId)
             }
-            is State.Expired, is State.Gone -> p.remotePendingCmd = ""
+            is State.Expired, is State.Cancelled, is State.Gone -> p.remotePendingCmd = ""
             else -> {}
         }
         return s
@@ -318,8 +423,8 @@ object RemoteCore {
                         else tr("Máy báo lỗi: %s", "The device reported an error: %s").format(st.result.optString("error"))
                     else -> tr("Máy chưa nhận. Máy sẽ nhận khi có mạng.", "Not received yet. The device will get it when online.")
                 }
-                Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
-                Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                Send.NeedsUpdate -> needUpdate()
+                Send.Net -> noContact()
                 is Send.Error -> s.message
             }
             toast(t)
@@ -338,17 +443,17 @@ object RemoteCore {
         val src = withContext(Dispatchers.IO) { Backup.snapshot(ctx) }
         return targets.map { t ->
             t to run {
-                if (t.needsUpdate) return@run tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
+                if (t.needsUpdate) return@run needUpdate()
                 val r = call(ctx, "GET", "devices/${t.id}/snapshot")
                 if (r.code == 404) return@run tr("Máy chưa gửi dữ liệu. Mở app chuông trên máy đó khi có mạng.", "The device has not sent its data yet. Open the bell app on it while online.")
-                if (!r.ok) return@run tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                if (!r.ok) return@run noContact()
                 val packed = try {
                     withContext(Dispatchers.IO) { Backup.pack(ProgramCopy.merge(src, programId, Backup.unpack(r.json.optString("data"))).data) }
                 } catch (e: Exception) { return@run tr("Dữ liệu của máy này lỗi, chưa gửi được.", "This device's data is damaged; nothing was sent.") }
                 when (val s = command(ctx, t.id, "apply", JSONObject().put("data", packed), r.json.optLong("rev", -1L))) {
                     is Send.Sent -> stateText(await(ctx, t.id, s.cid, waitMs = 10_000))
-                    Send.NeedsUpdate -> tr("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", "The device must be updated to 1.4 before it can be controlled.")
-                    Send.Net -> tr("Không liên lạc được máy chủ. Thử lại sau.", "Cannot reach the server. Try again later.")
+                    Send.NeedsUpdate -> needUpdate()
+                    Send.Net -> noContact()
                     is Send.Error -> s.message
                 }
             }

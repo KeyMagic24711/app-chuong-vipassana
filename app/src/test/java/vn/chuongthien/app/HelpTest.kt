@@ -87,7 +87,7 @@ class HelpTest {
         listOf(
             "Chương trình chuông là bộ giờ chuông theo từng ngày.",
             // Bản 1.3.1 (mục 13): tự sao lưu giữ 30 bản mới nhất (bản 1.3 không giới hạn).
-            "Giữ 30 bản mới nhất; xóa bớt ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
+            "Giữ 30 bản mới nhất; xóa bớt ở Cài đặt › Sao lưu và đổi máy › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
             "Bật thì mọi thao tác sửa chuông, lịch khóa, cài đặt đều hỏi mã PIN một lần, dùng tới khi rời app.",
         ).forEachIndexed { i, line ->
             rule.runOnIdle { screen.intValue = i }

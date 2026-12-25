@@ -150,7 +150,8 @@ fun DutySettingsScreen(onBack: () -> Unit, onOpenPin: () -> Unit) {
                     "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.\n- Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).\n- Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.\nBỏ ghim: giữ nút Quay lại (máy có 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã mở máy. Khi ghim, máy cũng hướng dẫn cách bỏ ghim.",
                     "Screen pinning keeps Vipassana Bell on the screen, so others cannot switch to another app.\n- Turn on screen pinning in the phone settings (the button on the next screen opens it).\n- Open Vipassana Bell, go to recent apps, hold the app icon and choose Pin.\nTo unpin: hold Back (on phones with 3 buttons, hold Back and Recents together), then enter the phone's unlock code. The phone also shows how to unpin when you pin."), guide = 8)
         }
-        HomeBlock()
+        // Hướng dẫn sử dụng không có mục Màn hình chính, nên ô ? ở đây không kèm link.
+        CompositionLocalProvider(LocalOpenGuide provides null) { HomeBlock() }
         Muted(tr("Đặt máy nằm ngang thì đồng hồ to hơn.", "Lay the phone sideways for a larger clock."), Modifier.padding(horizontal = 6.dp), size = 13)
     }
     if (make) {

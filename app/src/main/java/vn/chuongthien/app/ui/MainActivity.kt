@@ -122,14 +122,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             var themeMode by remember { mutableIntStateOf(prefs.themeMode) }
             ChuongTheme(themeMode) {
-                AppRoot(
+                vn.chuongthien.app.khoa.KhoaHost { AppRoot(
                     firstRun = firstRun,
                     themeMode = themeMode,
                     onThemeChange = { prefs.themeMode = it; themeMode = it },
                     openRequest = openRequest.value,
                     onOpenHandled = { openRequest.value = null },
                     homePress = homePress.intValue,
-                )
+                ) }
             }
         }
     }
@@ -142,7 +142,7 @@ fun AppRoot(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -> Unit, ope
         Box(Modifier.fillMaxSize()) {
             AppScreens(firstRun, themeMode, onThemeChange, openRequest, onOpenHandled, homePress, onNavigate = undo::navigated)
             // Nằm trên thanh dưới (cao 82), không che nút + và các mục.
-            UndoHost(undo, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 82.dp))
+            UndoHost(undo, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = if (LocalRemoteNav.current?.barShown?.invoke() == true) 144.dp else 82.dp))
         }
     }
 }
@@ -254,6 +254,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                         }
                     }
                 }
+                LocalRemoteNav.current?.let { if (!keyboardOpen()) it.bar() }
                 if (!firstRunTop && !keyboardOpen()) BottomNav(navItems(screen) { s ->
                     val go = { stack.clear(); screen = s }
                     HomeMode.guard.value?.invoke(go) ?: go()
@@ -283,7 +284,9 @@ private fun keyboardOpen(): Boolean = WindowInsets.ime.getBottom(androidx.compos
 /** Ba mục của thanh dưới; trong Bell Remote không có Cài đặt của máy chuông. */
 @Composable
 private fun navItems(screen: Screen, onPick: (Screen) -> Unit): List<NavItem> = buildList {
-    add(NavItem(Ico.Bell, tr("Hôm nay", "Today"), "nav-today", screen == Screen.TODAY) { onPick(Screen.TODAY) })
+    val r = LocalRemoteNav.current
+    if (r != null) add(NavItem(Ico.Bell, tr("Điều khiển", "Control"), "nav-control", false, r.onControl))
+    add(NavItem(if (r != null) Ico.ListI else Ico.Bell, tr("Hôm nay", "Today"), "nav-today", screen == Screen.TODAY) { onPick(Screen.TODAY) })
     add(NavItem(Ico.Cal, tr("Khóa thiền", "Courses"), "nav-courses", screen == Screen.COURSES) { onPick(Screen.COURSES) })
     if (!vn.chuongthien.app.BuildConfig.REMOTE) add(NavItem(Ico.Sliders, tr("Cài đặt", "Settings"), "nav-settings", screen == Screen.SETTINGS) { onPick(Screen.SETTINGS) })
 }

@@ -54,7 +54,7 @@ val LocalGoHome = compositionLocalOf<(() -> Unit)?> { null }
 
 /** Thanh tiêu đề: nút menu hoặc quay lại, tiêu đề, biểu tượng nhà (trừ Hôm nay), các nút bên phải. */
 @Composable
-fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, help: String? = null, guide: Int? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, help: String? = null, guide: Int? = null, titleMod: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
     val home = LocalGoHome.current
     Row(
         Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 56.dp).padding(horizontal = 4.dp),
@@ -66,9 +66,11 @@ fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)
             else -> Spacer(Modifier.width(12.dp))
         }
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            // Tiêu đề dài thì thu nhỏ dần cho vừa một dòng, vẫn dài quá mới xuống dòng; không cắt bằng "…".
+            var fit by remember(title) { mutableIntStateOf(21) }
             Text(
-                title, Modifier.weight(1f, fill = false).padding(start = 4.dp), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold,
-                color = pal.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                title, titleMod.weight(1f, fill = false).padding(start = 4.dp), fontSize = fit.sp, fontWeight = FontWeight.ExtraBold,
+                color = pal.title, maxLines = if (fit > 15) 1 else 2, overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow && fit > 15) fit-- },
             )
             if (help != null) HelpButton(title, help, guide)
         }

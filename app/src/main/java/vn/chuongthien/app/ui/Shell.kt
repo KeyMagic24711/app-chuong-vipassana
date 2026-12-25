@@ -50,6 +50,13 @@ fun AddFab(label: String, onClick: () -> Unit) {
     }
 }
 
+/**
+ * Bell Remote dùng lại các màn sửa của app chuông: thanh dưới có thêm mục "Điều khiển", và một dòng ngay trên thanh dưới
+ * ("3 chỗ chưa gửi · Gửi sang máy"). App chuông không đặt nên không có gì.
+ */
+class RemoteNav(val onControl: () -> Unit, val barShown: () -> Boolean, val bar: @Composable () -> Unit)
+val LocalRemoteNav = staticCompositionLocalOf<RemoteNav?> { null }
+
 data class NavItem(val icon: ImageVector, val label: String, val tag: String, val on: Boolean, val onClick: () -> Unit)
 
 /** Thanh dưới (Mẫu 12.3): viên thuốc các mục và nút + tròn. Dùng cho cả hai app. */
@@ -60,17 +67,17 @@ fun BottomNav(items: List<NavItem>, add: AddSlot.Action?) {
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.weight(1f).height(62.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(pal.tab).border(1.dp, pal.edge, CircleShape).padding(5.dp),
+            Modifier.weight(1f).height(62.dp).shadow(6.dp, CircleShape).clip(CircleShape).background(pal.nav).border(1.dp, pal.line, CircleShape).padding(5.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             items.forEach { n ->
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().testTag(n.tag).clip(CircleShape).background(if (n.on) pal.surface2 else Color.Transparent)
+                    Modifier.weight(1f).fillMaxHeight().testTag(n.tag).clip(CircleShape).background(if (n.on) pal.chip else Color.Transparent)
                         .clickable(role = Role.Tab, onClick = n.onClick),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(n.icon, null, tint = if (n.on) pal.accent else pal.ink2, modifier = Modifier.size(21.dp))
-                    Text(n.label, color = if (n.on) pal.accent else pal.ink2, fontSize = 11.5.sp, lineHeight = 15.sp, fontWeight = if (n.on) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1)
+                    Icon(n.icon, null, tint = if (n.on) pal.onChip else pal.ink2, modifier = Modifier.size(21.dp))
+                    Text(n.label, color = if (n.on) pal.onChip else pal.ink2, fontSize = 11.5.sp, lineHeight = 15.sp, fontWeight = if (n.on) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }

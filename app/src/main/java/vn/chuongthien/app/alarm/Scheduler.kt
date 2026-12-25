@@ -324,7 +324,7 @@ object Scheduler {
                 p.externalOnly -> tr("Chưa có tai nghe hay loa Bluetooth. Chuông sẽ kêu ở loa điện thoại.", "No headphones or Bluetooth speaker. The bell will ring on the phone speaker.")
                 else -> tr("Sẽ phát ở loa điện thoại", "Will play on the phone speaker")
             }
-            val pause = Prefs(ctx).pauseUntil.takeIf { it > System.currentTimeMillis() }
+            val pause = if (p.held(System.currentTimeMillis())) tr("Đang tạm tắt chuông", "Bells are paused") + "\n" else Prefs(ctx).pauseUntil.takeIf { it > System.currentTimeMillis() }
                 ?.let { tr("Đang tạm tắt chuông đến ", "Bells paused until ") + hhmm(it) + (if (dateOf(it) != today) tr(" ngày ", " on ") + dayText(it) else "") + "\n" }.orEmpty()
             text = pause + (if (next.plan.isNotEmpty()) "${next.plan}\n$out" else out)
         }

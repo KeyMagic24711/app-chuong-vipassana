@@ -96,7 +96,12 @@ fun soundLabel(b: Bell, tones: Map<Long, Ringtone>): String {
     val e = Ext.parse(b.parts) ?: return tones[b.ringtoneId]?.label ?: one
     return when (e.mode) {
         Ext.ROTATE -> tr("Đổi theo ngày", "By day") + " · " + (e.parts.firstOrNull()?.items?.size ?: 0)
-        Ext.COMBO -> tr("Kết hợp ${e.parts.size} phần", "${e.parts.size} parts")
+        Ext.COMBO -> if (e.isExtraSong()) {
+            // Phát thêm bài: ghi tên cả hai, "9 tiếng chuông + Bài tụng".
+            val extra = e.parts[1]
+            val name = if (extra.rotate) tr("mỗi ngày một bài", "one per day") else extra.items.firstOrNull()?.firstOrNull()?.let { tones[it]?.label } ?: one
+            (tones[e.parts[0].items[0][0]]?.label ?: one) + " + " + name
+        } else tr("Kết hợp ${e.parts.size} phần", "${e.parts.size} parts")
         else -> tones[e.parts.firstOrNull()?.items?.firstOrNull()?.firstOrNull() ?: b.ringtoneId]?.label ?: one
     }
 }
@@ -150,6 +155,7 @@ fun TodayScreen(
     }
     var pauseTick by remember { mutableIntStateOf(0) }
     val pauseUntil = remember(pauseTick, now, resume) { prefs.pauseUntil.takeIf { it > System.currentTimeMillis() } ?: 0L }
+    val held = remember(pauseTick, now, resume) { prefs.held(System.currentTimeMillis()) }
 
     /** Xem ngày khác của chương trình đang chạy (số ngày lệch so với hôm nay); chuông vẫn kêu theo hôm nay. */
     var offset by rememberSaveable { mutableIntStateOf(0) }
@@ -305,7 +311,8 @@ fun TodayScreen(
                         remote || main == null -> {}
                         else -> {
                             val lost = missed.lastOrNull()
-                            if (pauseUntil > 0) StatusLine(
+                            if (held) StatusLine(tr("Đang tạm tắt chuông", "Bells are paused"))
+                            else if (pauseUntil > 0) StatusLine(
                                 tr("Đang tạm tắt chuông đến %s", "Bells paused until %s").format(untilText(pauseUntil, today)), tr("Bật lại", "Resume"),
                             ) { resumePaused(ctx, saver.gate) { pauseTick++ } }
                             if (lost != null) StatusLine(
@@ -321,7 +328,7 @@ fun TodayScreen(
                                     if (vn.chuongthien.app.data.Library.metered(ctx)) askMetered = true else startMissing(ctx)
                                 }
                             }
-                            if (pauseUntil <= 0 && lost == null && !restricted && missingTones.isEmpty())
+                            if (!held && pauseUntil <= 0 && lost == null && !restricted && missingTones.isEmpty())
                                 StatusLine(tr("Máy sẵn sàng", "Phone is ready") + " · " + outputText, tr("Màn trực", "Duty screen"), ok = true) { openDuty(ctx) }
                         }
                     }
