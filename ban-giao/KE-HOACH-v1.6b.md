@@ -33,8 +33,9 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | T | Khóa bắt đầu từ Ngày 0; ngày chuẩn bị để trống thì chuông ngày thường vẫn kêu | Sửa cái đang có | 24.4, 24.5 | [ ] chờ duyệt |
 | U | Khung "Áp dụng cho khóa đang chạy": có sửa mẫu mới hiện, chữ ngắn, nút nằm dưới | Sửa cái đang có | 24.1 đến 24.3 | [ ] chờ duyệt |
 | V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [ ] chờ duyệt |
+| X | Bell Remote đang là máy chủ thì giữ chữ Cài đặt 7 giây là vào, không cần tự cấp quyền | Sửa cái đang có | không đổi màn | [ ] chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã X trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã Y trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -104,6 +105,14 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Vào Quản trị vẫn chỉ chạm 10 lần dòng Phiên bản, không hỏi mật khẩu. Người vào được đây vốn đã bỏ hay đặt lại được PIN.
 - Test: đặt rồi xem đúng số; PIN cũ chưa có bản mã hóa thì không hiện số sai; bỏ PIN thì mất cả hai; bản sao lưu không có PIN.
 
+**X. Máy chủ luôn vào được.** Góp ý ngày 25/12/2026 (nguyên văn): "Máy chủ thì luôn ấn cài đặt 7 s để vao đưuọc chứ nhỉ". Bản 1.6a: quyền tính theo `k_quyen` cho từng app, máy chủ không được tính riêng (`cloudflare/worker/src/khoa.js` `stateOf`), nên Bell Remote của máy chủ cũng phải tự cấp và nhập mã kích hoạt. Làm như sau:
+- `Khoa.hello` ở Bell Remote gửi kèm danh tính đăng ký điều khiển từ xa. Worker xác thực danh tính đó và so với `masterId`; đúng là máy chủ thì trả trạng thái đã kích hoạt với mọi khóa đã có bài. Không tin cờ `master` do app tự báo.
+- Tải bài và lưu lịch riêng cũng kiểm quyền theo cách trên.
+- Bỏ quyền chủ, hoặc máy khác thành máy chủ, thì máy cũ mất quyền này như khi bị thu hồi. Quyền đã cấp riêng thì giữ.
+- Chỉ áp dụng cho Bell Remote. App chuông, kể cả trên cùng điện thoại, vẫn cấp riêng và vẫn hỏi mật khẩu vào.
+- Worker phải nhận được cả app 1.6a (không gửi danh tính thì chạy như cũ). Triển khai Worker trước khi ra app, giữ mọi binding.
+- Test: máy chủ vào được khi chưa cấp; app khác tự báo là máy chủ thì bị từ chối; mất quyền chủ thì hết vào.
+
 **C, D. Tên hai thứ tiếng.** Dịch lúc hiện, dữ liệu vẫn lưu tiếng Việt. `Db.kt` `Program.label` và `shownLabel` mới dịch 2 tên chương trình và 3 nhãn; tên chuông chưa dịch. Bảng dịch lấy ở `banDich`, tách giờ ở cuối tên chuông, bỏ qua đuôi "(2)". Tên người dùng tự đặt giữ nguyên. Phải tra được hai chiều: hiện nay `ProgramOps.duplicate` và ô đổi tên lấy tên đã dịch, máy để tiếng Anh sẽ ghi tên tiếng Anh vào dữ liệu. "Departure day" ở `Db.kt` dòng 98.
 
 **E. Chọn nhanh.**
@@ -165,7 +174,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M, N, P, Q, R, S, T, U, V và màn mẫu khóa.
+2. B, G, M, N, P, Q, R, S, T, U, V, X và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
