@@ -1,6 +1,6 @@
 # Mẫu 16: phần giao diện đổi ở bản 1.6b
 
-**Chủ dự án đã duyệt giao diện theo bản vẽ cuối của từng màn (25/12/2026), chưa có lệnh viết mã.** Màn nào là bản cuối, màn nào bỏ: xem bảng ở mục 9 của kế hoạch. Trong các file mẫu còn ghi "Chờ duyệt" vì vẽ trước lúc duyệt.
+**Chủ dự án đã duyệt giao diện theo bản vẽ cuối của từng màn (25/12/2026). Được viết mã bước 1 (mục 5 của kế hoạch), các bước khác chưa.** Màn nào là bản cuối, màn nào bỏ: xem bảng ở mục 9 của kế hoạch. Trong các file mẫu còn ghi "Chờ duyệt" vì vẽ trước lúc duyệt.
 
 **Mẫu đang dùng:** [16](mau-16.html), [17](mau-17.html), [18](mau-18.html), [19](mau-19.html), [21](mau-21.html), [22](mau-22.html), [23](mau-23.html), [24](mau-24.html), [25](mau-25.html), [26](mau-26.html), [27](mau-27.html), [28](mau-28.html), [29](mau-29.html), [30](mau-30.html), [31](mau-31.html), [32](mau-32.html), [33](mau-33.html), [34](mau-34.html), [35](mau-35.html), [36](mau-36.html), [40](mau-40.html), [41](mau-41.html), [42](mau-42.html), [43](mau-43.html), [44](mau-44.html) (43 và 44 chờ duyệt). Nhiều mẫu chỉ dùng một phần, màn nào dùng xem bảng ở mục 9. **Mẫu bỏ hẳn:** 15, 20, 37, 38, 39.
 

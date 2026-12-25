@@ -1,20 +1,29 @@
 # Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 72, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 73, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6b.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode 147). Bản sau từ 148 trở lên.
 
-=== TÌNH TRẠNG: KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI, CHƯA ĐƯỢC CODE ===
-Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b mới có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44 (Mẫu 43, 44 chờ duyệt). Tôi còn gửi thêm góp ý: ghi vào kế hoạch, vẽ mẫu số mới nếu đổi giao diện. Mục 9 của kế hoạch ghi bản cuối của từng màn và các câu đã chốt; mục 5 ghi thứ tự làm từng bước. Duyệt giao diện chưa phải lệnh viết mã; ngày 25/12/2026 tôi dặn "Chưa code gì", nên đừng làm và đừng hỏi giục, chờ tôi tự bảo. Tôi bảo viết mã mục nào thì chỉ code mục đó. Tình trạng đầy đủ xem "Đang ở đâu" và "Lần" mới nhất trong BAN-GIAO-v1.4.md.
+=== TÌNH TRẠNG: ĐƯỢC VIẾT MÃ BƯỚC 1 CỦA BẢN 1.6b, CÁC BƯỚC KHÁC CHƯA ===
+Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44; mục 9 của kế hoạch ghi bản cuối của từng màn, mục 5 ghi thứ tự làm.
+Việc được giao lần này: CHỈ bước 1 ở mục 5, "Nền dữ liệu và mẫu có sẵn", gồm các mục A, B, C, D, I, AN, K. Bước 2 đến 7 chưa được làm. Mẫu 43, 44 chưa duyệt. Làm xong bước 1 thì dừng, báo tôi, chờ tôi bảo mới sang bước 2. Không dựng bản phát hành, không đổi versionCode, không triển khai Worker, không sửa dữ liệu trên Cloudflare.
+
+Bước 1 làm thế nào:
+a. Đọc kỹ phần cách làm của A, B, C, D, I, AN, K, mục 6, mục 7 và mục 9 trong KE-HOACH-v1.6b.md, rồi xem các màn mẫu ghi ở từng mục (mở file .html trong ban-giao/ban-1.6b/mockup/).
+b. Dữ liệu 8 mẫu lấy ở phần 6 của tài liệu đề xuất, nằm ở nhánh khác: git show origin/claude/de-xuat-chuong-trinh-chuong-mau:ban-giao/CHUONG-TRINH-CHUONG-MAU.md. Chỗ nào kế hoạch nói khác tài liệu thì theo kế hoạch.
+c. Đổi cấu trúc dữ liệu phải có migration Room 9 sang 10, gói sao lưu lên 10, có test nâng CSDL từ 1 lên 10. Không ghi đè chương trình chuông người dùng đang có.
+d. Bài Mở đầu thiền chung (mục F) thuộc bước 6, chưa làm. Thiếu bài đó thì giờ các chuông vẫn phải đúng.
+e. Trước khi sửa, viết cho tôi vài dòng: sẽ sửa gì, chỗ nào chưa rõ. Chỗ chưa rõ mà ảnh hưởng tới người dùng thì hỏi tôi, đừng tự đoán.
 
 Các bước:
-1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ô [ ] thì không được làm khi tôi chưa bảo viết mã. Đọc mã liên quan trước khi sửa.
+1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ngoài các mục của bước 1, ô [ ] thì không được làm khi tôi chưa bảo viết mã. Đọc mã liên quan trước khi sửa.
 2. Kiểm thực tế: git log nhánh ban-1.4, lượt Kiểm thử mới nhất, release mới nhất. Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
-3. Kiểm thử trên GitHub phải xanh cả 5 việc (kể cả các việc nâng cấp từ bản cũ) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
-4. Mỗi lần đẩy: chỉ nhánh ban-1.4, một lượt, sau khi lượt Kiểm thử trước đã xong hẳn. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.
+3. Cách test, làm sao cho ít tốn token: viết xong cả bước mới kiểm; tại chỗ chỉ dựng thử cho hết lỗi dịch, không chạy bộ test; đẩy lên GitHub một lần cho mỗi bước để Kiểm thử chạy toàn bộ; chỉ đọc dòng báo lỗi. Dựng tại chỗ cần JDK 17, Android SDK 35, Gradle 8.11.1: ./gradlew assembleChuongDebug assembleRemoteDebug (Windows không có sẵn gradlew.bat: dùng Android Studio hoặc Gradle đã cài). Không dựng được tại chỗ thì đẩy lên cho GitHub dựng.
+   Kiểm thử trên GitHub phải xanh cả 5 việc (kể cả các việc nâng cấp từ bản cũ) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
+4. Mỗi lúc chỉ một AI làm trên nhánh ban-1.4: git fetch trước khi bắt đầu và ngay trước khi đẩy, nhánh trên GitHub có commit lạ thì dừng lại hỏi tôi. Không force-push. Mỗi lần đẩy: chỉ nhánh ban-1.4, một lượt, sau khi lượt Kiểm thử trước đã xong hẳn. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.
 5. Cloudflare: dùng công cụ API Cloudflare (connector) nếu có. Triển khai Worker phải giữ mọi binding cũ (APK_KEY_SHA256, BUCKET, FCM_SERVICE_ACCOUNT, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256) D1 binding DB (vipassana-bell-remote, uuid ff728a69-e838-4888-a848-fc1d8b6378da) và R2 binding KHOA (vipassana-khoa-rieng), cron */15 * * * *; xong đọc lại binding và gọi /v1/ping. Không đổi, không đọc giá trị secret. Không xóa hay đổi đường dẫn cũ của Worker (app 1.3.1 đang dùng).
 6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 148, cùng chứng chỉ ký với 1.6a, SHA-256 khớp latest.json.
 7. Bản 1.6b: versionCode từ 148, chỉ dựng khi tôi bảo. Bài Mở đầu thiền chung cần secret OPEN_GS_KEY do tôi tự thêm; không tạo khóa mới, không hỏi khóa qua chat, không ghi khóa vào mã, tài liệu hay log, không commit bản tài liệu có khóa. Chưa sửa list.json trên cloud.
