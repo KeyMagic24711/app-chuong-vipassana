@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI (mục 9), CHƯA CÓ LỆNH VIẾT MÃ. Chưa code dòng nào.** Chủ dự án dặn lại ngày 25/12/2026, 12:33: "Chưa code gì". AI không tự làm và không hỏi giục bước 1, chờ chủ dự án tự bảo. Chủ dự án bảo viết mã mục nào thì chỉ code mục đó; mục khác không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, **Mẫu 33**, màn Hôm nay gọn hơn, **Mẫu 34**, Khóa ngắn ngày trên máy chủ, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -34,8 +34,8 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | T | Khóa bắt đầu từ Ngày 0; ngày chuẩn bị để trống thì chuông ngày thường vẫn kêu | Sửa cái đang có | 24.4, 24.5 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | U | Khung "Áp dụng cho khóa đang chạy": có sửa mẫu mới hiện, chữ ngắn, nút nằm dưới | Sửa cái đang có | 24.1 đến 24.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| X | Bell Remote đang là máy chủ thì giữ chữ Cài đặt 7 giây là vào, không cần tự cấp quyền | Sửa cái đang có | không đổi màn | [ ] chờ duyệt |
-| Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt | Bổ sung | 26.1 đến 26.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| X | Bell Remote đang là máy chủ thì hiện thẳng mục Khóa ngắn ngày ở đầu Cài đặt, không cần giữ 7 giây, không cần tự cấp quyền | Sửa cái đang có | 34.1, 34.2 | [ ] cách làm đã đồng ý, chờ lệnh viết mã |
+| Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt (máy chủ theo mục X) | Bổ sung | 26.1 đến 26.4, 34.3, 34.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | Z | Bắt đầu khóa thì app khóa ở màn phát; mở lại app vẫn ở đó; Kết thúc khóa chỉ có trong ⋮ | Sửa cái đang có | 27.7, 28.9 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AA | Lịch của Khóa ngắn ngày dùng kiểu danh sách chuông của ngày; chỉ đặt giờ và chọn bài; phần Bài của khóa xổ ra để tải bài thiếu | Sửa cái đang có | 27.1 đến 27.5, 27.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AB | Màn đang phát có nút chuyển khung ngang để dễ tua | Bổ sung | 28.10 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
@@ -50,7 +50,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | AN | Mẫu khóa: Tách và Gộp có ở cả màn danh sách ngày (⋮ hoặc giữ lâu vào ô) lẫn màn đang mở một ngày, một nhóm; khác chuông thì hỏi lấy theo mẫu chung hay theo ngày vừa gộp | Bổ sung | 32.1 đến 32.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AO | Màn Hôm nay: ngày không có khóa cũng căn giữa; bỏ chữ "Máy sẵn sàng", chỉ giữ dòng "Kêu ra: tên loa" có hình loa, màu xanh | Sửa cái đang có | 33.1 đến 33.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AO trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AP trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -124,17 +124,19 @@ Góp ý thêm về cách chọn (nguyên văn): "vừa gõ được nagyf vùa c
 - Vào Quản trị vẫn chỉ chạm 10 lần dòng Phiên bản, không hỏi mật khẩu. Người vào được đây vốn đã bỏ hay đặt lại được PIN.
 - Test: đặt rồi xem đúng số; PIN cũ chưa có bản mã hóa thì không hiện số sai; bỏ PIN thì mất cả hai; bản sao lưu không có PIN.
 
-**X. Máy chủ luôn vào được.** Góp ý ngày 25/12/2026 (nguyên văn): "Máy chủ thì luôn ấn cài đặt 7 s để vao đưuọc chứ nhỉ". Bản 1.6a: quyền tính theo `k_quyen` cho từng app, máy chủ không được tính riêng (`cloudflare/worker/src/khoa.js` `stateOf`), nên Bell Remote của máy chủ cũng phải tự cấp và nhập mã kích hoạt. Làm như sau:
+**X. Máy chủ luôn vào được.** Góp ý ngày 25/12/2026 (nguyên văn): "Máy chủ thì luôn ấn cài đặt 7 s để vao đưuọc chứ nhỉ". Góp ý sau, cùng ngày, thay ý trên: "Máy chủ thì hiện luôn chứ đâu cần 7s nhỉ?"; chủ dự án đã đồng ý cách làm dưới đây. Bản 1.6a: quyền tính theo `k_quyen` cho từng app, máy chủ không được tính riêng (`cloudflare/worker/src/khoa.js` `stateOf`), nên Bell Remote của máy chủ cũng phải tự cấp và nhập mã kích hoạt. Làm như sau:
+- `RemoteSettingsScreen`: máy chủ có dòng "Khóa ngắn ngày" ở trên cùng, bấm là vào, không có "Xem thêm" (34.1). Đang chạy khóa thì vào thẳng màn phát (mục Z). Chỉ một khóa có bài thì bỏ qua màn chọn khóa 34.2, như 1.6a. Giữ chữ Cài đặt 7 giây vẫn vào được, không cần nhắc trong app.
+- Máy chủ đã xác nhận rồi thì mất mạng vẫn hiện và vào được, trong hạn ngoại tuyến như máy được cấp.
 - `Khoa.hello` ở Bell Remote gửi kèm danh tính đăng ký điều khiển từ xa. Worker xác thực danh tính đó và so với `masterId`; đúng là máy chủ thì trả trạng thái đã kích hoạt với mọi khóa đã có bài. Không tin cờ `master` do app tự báo.
 - Tải bài và lưu lịch riêng cũng kiểm quyền theo cách trên.
 - Bỏ quyền chủ, hoặc máy khác thành máy chủ, thì máy cũ mất quyền này như khi bị thu hồi. Quyền đã cấp riêng thì giữ.
 - Chỉ áp dụng cho Bell Remote. App chuông, kể cả trên cùng điện thoại, vẫn cấp riêng và vẫn hỏi mật khẩu vào.
 - Worker phải nhận được cả app 1.6a (không gửi danh tính thì chạy như cũ). Triển khai Worker trước khi ra app, giữ mọi binding.
-- Test: máy chủ vào được khi chưa cấp; app khác tự báo là máy chủ thì bị từ chối; mất quyền chủ thì hết vào.
+- Test: máy chủ thấy mục ngay, không có Xem thêm; máy chủ vào được khi chưa cấp; app khác tự báo là máy chủ thì bị từ chối; mất quyền chủ thì hết vào.
 
 **Y. Khóa ngắn ngày.** Tên chủ dự án đã chọn ngày 25/12/2026, tiếng Anh "Short courses", thay cho "Hướng dẫn thiền". Chỗ đặt (nguyên văn): "pahanf này thì ở menu hay chỗ nào phù hợp ấy nó cũng ẩn đi xổ ra mưới thấy". Làm như sau:
 - `RemoteSettingsScreen`: nhóm Khác có thêm dòng "Xem thêm" ở cuối, bấm mới xổ ra mục "Khóa ngắn ngày". Rời màn Cài đặt là tự thu lại. Bấm mục này vào thẳng như giữ chữ Cài đặt 7 giây (`Khoa.knock`).
-- Dòng "Xem thêm" chỉ có khi app đã kích hoạt, hoặc đang là máy chủ (mục X). App chưa được cấp thì màn Cài đặt như cũ, không có dấu hiệu gì. Bị thu hồi thì dòng này mất.
+- Dòng "Xem thêm" chỉ có khi app đã kích hoạt. Máy chủ không dùng dòng này, mục hiện thẳng (mục X). App chưa được cấp thì màn Cài đặt như cũ, không có dấu hiệu gì. Bị thu hồi thì dòng này mất.
 - Giữ chữ Cài đặt 7 giây vẫn dùng được; lần đầu nhập mã kích hoạt vẫn vào bằng cách này.
 - `TwoView` có tiêu đề "Khóa ngắn ngày" và câu "Hôm nay dùng khóa nào?".
 - Phần chủ đổi chữ: "Quyền dùng khóa ngắn ngày", "App được dùng khóa ngắn ngày". Chưa đổi tên trong mã, đường Worker và bảng D1.
@@ -403,7 +405,7 @@ Tuyệt đối không commit bản tài liệu có khóa, không ghi khóa vào 
 | Icon nhạc | 23.2, 23.5 | hình sóng âm còn vẽ ở Mẫu 17, 22, 24; 23.1, 23.3, 23.4 |
 | Khung áp dụng, bắt đầu khóa | 24.2 đến 24.5 | |
 | Mã PIN | 25.1 đến 25.3 | |
-| Khóa ngắn ngày trong Bell Remote | 26.1 đến 26.4 | |
+| Khóa ngắn ngày trong Bell Remote | 26.1 đến 26.4; máy chủ theo 34.1, 34.2 | |
 | Lịch của Khóa ngắn ngày | 27.1 đến 27.5, 27.7, 27.8 | |
 | Màn chạy Khóa ngắn ngày | 28.1 đến 28.13 | 27.6, 27.9 |
 
@@ -430,7 +432,7 @@ Câu 9 (số liệu trong mẫu) không cần trả lời để làm: theo cột
 | 3. Tải nhạc (K) | Chỉ tải nhạc của chương trình đang dùng hoặc đã xếp lịch |
 | 4. Đẩy mẫu và kế hoạch lên GitHub | Đẩy, chỉ tài liệu |
 
-Không còn câu mở. Lần trả lời này không gồm lệnh viết mã. Mục X và N không có mẫu riêng nên chưa được duyệt; 16.5 còn vẽ dòng "Dời giờ các chuông còn lại" mà mục N đề nghị bỏ, hỏi lại lúc xin lệnh viết mã.
+Không còn câu mở. Lần trả lời này không gồm lệnh viết mã. Mục N không có mẫu riêng nên chưa được duyệt (mục X đã đồng ý ở Lần 57); 16.5 còn vẽ dòng "Dời giờ các chuông còn lại" mà mục N đề nghị bỏ, hỏi lại lúc xin lệnh viết mã.
 
 **Đối chiếu từng yêu cầu** (42 yêu cầu). Tin 10:10 chỉ hỏi cách vào phần khóa trên bản 1.6a, không phải yêu cầu sửa.
 
@@ -462,7 +464,7 @@ Không còn câu mở. Lần trả lời này không gồm lệnh viết mã. M�
 | 09:55 | Bấm bắt đầu hôm nay là Ngày 0 | T | thiếu lời gốc, vừa thêm |
 | 09:55 | Khung áp dụng có sửa mới hiện, gọn lại, nút ở dưới | U | thiếu lời gốc, vừa thêm |
 | 09:57 | Quản trị xem được PIN đang dùng | V | thiếu lời gốc, vừa thêm |
-| 10:17 | Máy chủ giữ 7 giây là vào | X | đủ |
+| 10:17 | Máy chủ giữ 7 giây là vào | X | đủ, sau đổi thành hiện thẳng (Lần 57) |
 | 10:27, 10:33 | Thành một mục riêng, ẩn, bấm xổ ra mới thấy | Y | đủ |
 | 10:28 đến 10:33 | Đổi tên "Hướng dẫn thiền", chốt "Khóa ngắn ngày" | Y | thiếu lời gốc, vừa thêm |
 | 10:36 | Bắt đầu khóa rồi thì mở lại app vẫn ở màn khóa | Z | đủ |
