@@ -36,6 +36,12 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Bấm thử: [`mau-19.html`](mau-
 
 <a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
 
+## Mẫu 27: lịch và màn chạy của Khóa ngắn ngày
+
+Mục Z, AA, AB. Màn đang phát 27.6 giữ bố cục bản 1.6a, thêm nút xoay. Bấm thử: [`mau-27.html`](mau-27.html).
+
+<a href="anh/mau-27.jpg"><img src="anh/mau-27.jpg" width="780" alt="Mẫu 27, chín màn Khóa ngắn ngày"></a>
+
 ## Mẫu 26: Khóa ngắn ngày trong Bell Remote
 
 Mục Y. Tên người và mã app trong mẫu là ví dụ. Bấm thử: [`mau-26.html`](mau-26.html).
