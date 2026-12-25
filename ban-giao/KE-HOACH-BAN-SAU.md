@@ -1,0 +1,29 @@
+# Danh sách việc cho bản sau 1.6b
+
+Lập 25/12/2026, sau khi phát hành 1.6b (mã `278d696`, versionCode 148). **Trạng thái: ĐANG GOM VIỆC, CHƯA ĐƯỢC SỬA MÃ.** Chủ dự án: tổng hợp hết lại rồi mới code ở phiên bản mới. Đủ danh sách và chủ dự án duyệt thì mới làm.
+
+## A. Lỗi
+
+| Mã | Lỗi | Nguyên nhân | Cách sửa | Kiểm chứng |
+|---|---|---|---|---|
+| A1 | **Gộp, tách ngày bấm xong không đổi gì, cũng không báo gì** (chủ dự án báo; nặng nhất) | `ui/DayGroupSheets.kt`: 6 nút ở `SplitDaySheet`, `JoinDaysSheet`, `ChooseSideSheet`, `MergeSplitSheet` gọi `onDismiss()` rồi mới `scope.launch`, mà `scope` là `rememberCoroutineScope()` của chính bảng đó. Bảng đóng thì việc bị hủy, giao dịch Room quay lại như cũ. Có hỏi PIN thì chắc chắn không chạy | Chạy bằng scope của màn cha (truyền vào), không dùng scope của bảng | Test bấm thật: 3 thao tác đều không đổi gì. Sửa thử thì tách, gộp giống, gộp khác, tách rồi gộp lại đều đúng |
+| A2 | Đổi tên chương trình ở ⋮ có thể không lưu | `ProgramMenu` (`ProgramScreens.kt:469`): cùng kiểu với A1 | Như A1 | Mới thấy khi đọc mã |
+| A3 | Đặt tên cho app ở máy chủ rồi bấm quay lại: tên có thể không lưu, hoặc danh sách còn tên cũ | `AppPage` (`ChuScreens.kt:201`): cùng kiểu với A1 | Lưu xong mới tải lại danh sách | Mới thấy khi đọc mã |
+| A4 | Ngày cuối Khóa 10 ngày, dời chuông 6:30 từ Bell Remote từ 90 phút trở lên thì báo đã dời nhưng không kêu | `DayShift.preview` không xét `backFrom` | Báo không dời được | Test tạm |
+| A5 | Chương trình ngày thường nhiều ngày: xóa khóa đã qua thì hôm nay nhảy sang ngày khác | `Plan.runRestarts` tính từ các khóa còn trong máy | Lưu mốc trước khi xóa | Test tạm |
+
+Phải thêm test bấm thật cho cả 6 nút của A1, gồm trường hợp có mã PIN: bản 1.6b chỉ test phần dữ liệu nên không lộ lỗi. Bell Remote dùng chung màn này nên cũng bị.
+
+## B. Yêu cầu mới của chủ dự án
+
+| Mã | Yêu cầu | Hiện trạng | Việc cần làm |
+|---|---|---|---|
+| B1 | Bell Remote: máy đã bật được khóa thiền thì xin quyền không bị cho ngủ, như Vipassana Bell | Chỉ hỏi khi chọn cách phát Tự động (`awake()` trong `khoa/KhoaUi.kt`); quyền đã có trong manifest | Hỏi ngay lần đầu vào sau khi được bật; từ chối thì còn dòng nhắc để bật sau |
+| B2 | Máy chủ: mục cho app khác được bật hướng dẫn nằm ngay ở Cài đặt. Chạm 10 lần dòng Phiên bản chỉ để nhập mã và kích hoạt máy chủ | Mục này nằm sau dòng Phiên bản, lần nào cũng nhập mã (`MasterScreen`) | Vẽ mẫu cho duyệt trước. Máy thường không thấy dòng này |
+
+## C. Đề xuất, chờ duyệt
+
+- C1. Bài phát thêm (Doha) chưa tải về thì im, không đánh 1 tiếng chuông thay lúc 6:34.
+- C2. Chuông bị máy cho chạy trễ quá 10 phút thì không kêu, ghi là chuông lỡ.
+- C3. Dòng "Kêu ra" ở Hôm nay: tên loa dài thì xuống dòng, không cắt bằng "…".
+- C4. Dọn mã không dùng (danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`).

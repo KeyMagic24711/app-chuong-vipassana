@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 82, ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b, ỦY QUYỀN 1.6b ĐÃ HẾT)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 83, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
-**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. Việc đang chờ duyệt: xem Lần 82.
+**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -836,3 +836,9 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
   2. `Plan.runRestarts` tính vòng ngày thường từ các lịch khóa còn trong máy: chương trình ngày thường nhiều ngày mà xóa một khóa đã qua (hay tự dọn sau 6 tháng) thì hôm nay nhảy sang ngày khác. Chương trình một ngày không bị.
 - **Đề xuất, chờ chủ dự án duyệt:** bài phát thêm (Doha) chưa tải về thì im thay vì đánh 1 tiếng lúc 6:34; chuông trễ quá lâu thì không kêu nữa mà ghi là lỡ (hiện trễ bao lâu vẫn kêu); dòng "Kêu ra" ở Hôm nay đang cắt tên loa dài bằng "…".
 - **Dọn mã đầu bản sau (không ai gọi):** `durText`, `duty`, `wakeHelp`, `noCourseDay`, `unhandle`, `usesActive`, `dismissRingFailed`. Chỉ test gọi: `openFromNotification`, `numberedHelp`, `protectHelp`, `seekHelp`, `Updater.reset`, `Updater.setState`, `Prefs.hidePause`.
+
+## Lần 83, 25/12/2026: lỗi gộp, tách ngày của 1.6b, gom việc cho bản sau
+
+- Chủ dự án báo gộp, tách ngày không có tác dụng. Đã tái hiện bằng test bấm thật và tìm ra nguyên nhân (mục A1 của `KE-HOACH-BAN-SAU.md`). Chưa sửa mã theo yêu cầu: gom hết rồi code ở bản mới.
+- Soát cả app tìm chỗ viết cùng kiểu: thêm A2, A3. Ghi hai yêu cầu mới B1, B2.
+- Quy tắc từ nay: việc ghi dữ liệu bấm từ bảng kéo lên hay hộp thoại không được chạy bằng scope của chính bảng đó nếu bảng đóng trước khi ghi xong.
