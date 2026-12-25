@@ -88,7 +88,7 @@ class RemoteAppTest {
 
     /** Hướng dẫn trong app là đúng bản để ở ban-giao/huong-dan, cả hai thứ tiếng. */
     @Test fun guideIsTheApprovedText() {
-        for ((asset, doc) in listOf("huong-dan-bell-remote.md" to "huong-dan-bell-remote-v1.6.md", "huong-dan-bell-remote-en.md" to "huong-dan-bell-remote-v1.6-en.md")) {
+        for ((asset, doc) in listOf("huong-dan-bell-remote.md" to "huong-dan-bell-remote-v1.6b.md", "huong-dan-bell-remote-en.md" to "huong-dan-bell-remote-v1.6b-en.md")) {
             assertEquals(java.io.File("../ban-giao/huong-dan/$doc").readText(), java.io.File("src/remote/assets/$asset").readText())
         }
     }

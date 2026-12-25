@@ -122,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cu: [v1.4.1, v1.5]
+        cu: [v1.4.1, v1.5, v1.6a]
     steps:
       - uses: actions/checkout@v6
         with:

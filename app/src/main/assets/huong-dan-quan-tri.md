@@ -1,4 +1,4 @@
-# Hướng dẫn quản trị Vipassana Bell 1.6
+# Hướng dẫn quản trị Vipassana Bell 1.6b
 
 ## 1. Màn hình chính
 
@@ -6,14 +6,14 @@ Khi Vipassana Bell là màn hình chính, nút Home luôn mở màn hình **"Hô
 
 ### Cài làm màn hình chính
 
-1. Vào **Cài đặt › Màn trực**, xuống khối **Màn hình chính**.
-2. Bấm **Chọn ứng dụng màn hình chính**.
+1. Vào **Cài đặt**, xuống nhóm **Máy đặt cố định**.
+2. Bật **Dùng app làm màn hình chính**.
 3. Máy hỏi: chọn **Vipassana Bell**, rồi bấm **Đặt làm mặc định** hoặc **Luôn luôn**.
 4. Bấm Home để thử, rồi khởi động lại máy một lần: phải vào thẳng màn hình **"Hôm nay"**.
 
 Ảnh: hộp chọn ứng dụng màn hình chính.
 
-**Không thấy máy hỏi:** bấm **Mở Cài đặt điện thoại**, rồi chạm vào hãng máy bên dưới để xem cách làm. Tên mục có thể khác vài chữ tùy máy.
+**Không thấy máy hỏi:** mở Cài đặt của điện thoại, rồi chạm vào hãng máy bên dưới để xem cách làm. Tên mục có thể khác vài chữ tùy máy.
 
 <details data-brand="samsung">
 <summary><b>Samsung</b></summary>
@@ -91,7 +91,7 @@ Thôi dùng: màn hình chính cũ thường có tên chứa chữ Launcher, Hom
 
 ### Thôi dùng
 
-1. Vào **Cài đặt › Màn trực**, bấm **Thôi dùng** ở dòng **Dùng app làm màn hình chính**.
+1. Vào **Cài đặt › Máy đặt cố định**, tắt **Dùng app làm màn hình chính**.
 2. Máy hỏi: chọn màn hình chính cũ (tên ghi ở thẻ hãng máy phía trên), có nút **Luôn luôn** thì bấm.
 3. Bấm Home để thử: phải về màn hình chính cũ.
 
@@ -117,9 +117,9 @@ Ghi chú:
 
 ### Mã PIN
 
-Mã PIN 4 số dùng cho **Chống bấm nhầm** và cho việc thoát **Màn trực** (Hướng dẫn sử dụng, mục 8). Bật hay tắt ở **Cài đặt › Chống bấm nhầm**.
+Mã PIN 4 số dùng cho **Chống bấm nhầm** (Hướng dẫn sử dụng, mục 8). Bật hay tắt ở **Cài đặt › Chống bấm nhầm**.
 
-- **Người dùng quên mã:** vào **Quản trị › Mã PIN**, bấm **Đặt mã PIN khác**. Không cần mã cũ.
+- **Người dùng quên mã:** vào **Quản trị › Mã PIN**, bấm hình con mắt để xem **PIN đang dùng**, hoặc bấm **Đặt mã PIN khác**. Không cần mã cũ. PIN đặt từ bản trước thì nhập đúng một lần rồi mới xem được.
 - **Thôi dùng mã:** bấm **Bỏ mã PIN**. Chống bấm nhầm tắt theo.
 - Đã đặt mã PIN thì mọi việc sửa đều hỏi mã, một lần cho tới khi rời app. Xem lịch và nút **DỪNG** không bao giờ hỏi.
 - File sao lưu không chứa mã PIN. Nhập file sang máy khác không đổi mã của máy đó.
@@ -176,7 +176,7 @@ Cài đặt riêng của máy, mã PIN, mật khẩu và danh sách việc cần
 
 ## 5. Điều khiển từ xa
 
-Một điện thoại cài app **Bell Remote** đánh, dừng, dời giờ và sửa được chuông của máy này qua mạng. Máy chuông cần có mạng để nhận; mất mạng thì chuông vẫn kêu đúng giờ như cũ.
+Một điện thoại cài app **Bell Remote** đánh, dừng, dời giờ, sửa được chuông và chọn được thiền chung chiều Ngày 1, Doha buổi sáng của máy này qua mạng. Máy chuông cần có mạng để nhận; mất mạng thì chuông vẫn kêu đúng giờ như cũ.
 
 Vào **Quản trị › Điều khiển từ xa**:
 

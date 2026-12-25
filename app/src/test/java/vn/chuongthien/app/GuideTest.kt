@@ -32,7 +32,7 @@ class GuideTest {
 
     /** Lời trong app phải đúng nguyên văn bản ở ban-giao/huong-dan (bản 1.3: AI soạn thêm theo ủy quyền 17/12, anh soát trên bản thử). */
     @Test fun assetIsTheApprovedTextVerbatim() {
-        val approved = File("../ban-giao/huong-dan/huong-dan-su-dung-v1.6.md")
+        val approved = File("../ban-giao/huong-dan/huong-dan-su-dung-v1.6b.md")
         val inApp = File("src/main/assets/huong-dan-su-dung.md")
         assertTrue(approved.absolutePath, approved.exists())
         assertEquals(approved.readText(), inApp.readText())
@@ -48,7 +48,7 @@ class GuideTest {
         assertEquals("Chương trình chuông", s[2].title)
         assertTrue(s[2].lines.contains("### Chương trình nhiều ngày"))
         assertEquals("Lịch khóa thiền", s[3].title)
-        assertEquals("Màn trực và chống bấm nhầm", s[7].title)
+        assertEquals("Máy đặt cố định và chống bấm nhầm", s[7].title)
         assertTrue(s[7].lines.contains("### Ghim màn hình"))
         assertEquals("Khi chuông không kêu", s[8].title)
         // Các mục của Hướng dẫn quản trị không có ở đây (anh chốt 15/12)
@@ -70,7 +70,7 @@ class GuideTest {
             "ProgramScreens.kt" to (user to setOf("Chương trình chuông")),
             "ScheduleScreens.kt" to (user to setOf("Lịch khóa thiền")),
             "SettingsScreens.kt" to (user to setOf("Sao lưu và đổi máy", "Chuông kêu ở đâu")),
-            "SetupScreens.kt" to (user to setOf("Màn trực và chống bấm nhầm")),
+            "SetupScreens.kt" to (user to setOf("Máy đặt cố định và chống bấm nhầm")),
         )
         for ((file, pair) in expected) {
             val (titles, want) = pair
@@ -96,8 +96,8 @@ class GuideTest {
         rule.setContent { ChuongTheme(1) { GuideScreen(Guide.USER, "Hướng dẫn sử dụng", section.intValue, onBack = {}, onOpen = { section.intValue = it }) } }
         rule.onNodeWithText("Bắt đầu nhanh").assertExists()
         // Hướng dẫn là một danh sách cuộn (F1): chủ đề ở xa chưa được vẽ, phải cuộn tới rồi mới bấm.
-        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Màn trực và chống bấm nhầm"))
-        rule.onNodeWithText("Màn trực và chống bấm nhầm").performClick()
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Máy đặt cố định và chống bấm nhầm"))
+        rule.onNodeWithText("Máy đặt cố định và chống bấm nhầm").performClick()
         rule.waitForIdle()
         rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Giữ biểu tượng Vipassana Bell, chọn Ghim."))
         rule.onNodeWithText("Giữ biểu tượng Vipassana Bell, chọn Ghim.").assertExists()
