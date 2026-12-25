@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI (mục 9), CHƯA CÓ LỆNH VIẾT MÃ. Chưa code dòng nào.** Chủ dự án dặn lại ngày 25/12/2026, 12:33: "Chưa code gì". AI không tự làm và không hỏi giục bước 1, chờ chủ dự án tự bảo. Chủ dự án bảo viết mã mục nào thì chỉ code mục đó; mục khác không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, **Mẫu 33**, màn Hôm nay gọn hơn, **Mẫu 34**, Khóa ngắn ngày trên máy chủ, **Mẫu 35**, 8 màn sửa chỗ dễ bấm nhầm, **Mẫu 36**, 9 màn bắt đầu khóa và màn chạy rút gọn, **Mẫu 40**, 7 màn một khóa nhiều thời khóa biểu (thay Mẫu 37, 38, 39), **Mẫu 41**, 8 màn tự thêm thời khóa biểu và lối vào Soạn khóa, **Mẫu 42**, 4 màn tên bài pháp thoại khóa 1 ngày, **Mẫu 43**, 8 màn bỏ Màn trực, bỏ Dời giờ hàng loạt và màn điều khiển Bell Remote gọn lại (chờ duyệt), xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, **Mẫu 33**, màn Hôm nay gọn hơn, **Mẫu 34**, Khóa ngắn ngày trên máy chủ, **Mẫu 35**, 8 màn sửa chỗ dễ bấm nhầm, **Mẫu 36**, 9 màn bắt đầu khóa và màn chạy rút gọn, **Mẫu 40**, 7 màn một khóa nhiều thời khóa biểu (thay Mẫu 37, 38, 39), **Mẫu 41**, 8 màn tự thêm thời khóa biểu và lối vào Soạn khóa, **Mẫu 42**, 4 màn tên bài pháp thoại khóa 1 ngày, **Mẫu 43**, 8 màn bỏ Màn trực, bỏ Dời giờ hàng loạt và màn điều khiển Bell Remote gọn lại (chờ duyệt), **Mẫu 44**, 3 màn ô thông tin Bell Remote canh thẳng hàng, thay 43.6 và 43.8 (chờ duyệt), xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -60,7 +60,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | AX | Khóa ngắn ngày: một khóa có nhiều thời khóa biểu (8:30, 9:00, 9:30...), dùng chung một bộ file âm thanh; người dùng tự thêm được | Bổ sung | 40.1 đến 40.7, 41.1 đến 41.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AY | Máy chủ vào Soạn khóa từ nút ba chấm trong lịch của khóa | Sửa cái đang có | 41.5 đến 41.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AZ | Bài pháp thoại của khóa ghi rõ "Pháp thoại khóa 1 ngày" và là bản song ngữ hay bản tiếng Việt | Sửa cái đang có | 42.1 đến 42.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| BA | Bell Remote, màn điều khiển: liên lạc, pin, âm lượng nằm trong ô chuông kế tiếp; bỏ Muộn 5 phút, Muộn 10 phút; Bỏ qua xuống hàng nút; nút Đánh chuông, Dừng chuông nhỏ lại | Sửa cái đang có | 43.6, 43.8 | [ ] chủ dự án nêu, Mẫu 43 chờ duyệt, chưa có lệnh viết mã |
+| BA | Bell Remote, màn điều khiển: liên lạc, pin, âm lượng nằm trong ô chuông kế tiếp; bỏ Muộn 5 phút, Muộn 10 phút; Bỏ qua xuống hàng nút; nút Đánh chuông, Dừng chuông nhỏ lại | Sửa cái đang có | 44.1 đến 44.3 | [ ] chủ dự án nêu, Mẫu 44 chờ duyệt, chưa có lệnh viết mã |
 
 Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã BB trở đi.
 
@@ -396,8 +396,9 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 - App chuông vẫn hiểu lệnh dời cả ngày từ Bell Remote 1.6a để không báo lỗi. Không đổi cơ sở dữ liệu, bản sao lưu.
 - Sửa hướng dẫn Việt, Anh cho khớp; test của phần bị bỏ thay bằng test cách mới, ghi rõ lý do.
 
-**BA. Bell Remote, màn điều khiển gọn lại.** Góp ý ngày 25/12/2026 (nguyên văn), kèm ảnh màn điều khiển bản 1.6a: "các thoont in như liên lakc hay gì sso nên cho vào o tỏng tiin bên sduois ấy", "cái muộn 5 phút 10 phút hay bỏ qua thì có vẻ không cần đâu", "haojc chuorn xuongs các nút bên dưới.", "Nút đánh chugng và dừng đang to quá". Làm như sau (`remote/ControlScreen.kt`), theo 43.6 và 43.8:
+**BA. Bell Remote, màn điều khiển gọn lại.** Góp ý ngày 25/12/2026 (nguyên văn), kèm ảnh màn điều khiển bản 1.6a: "các thoont in như liên lakc hay gì sso nên cho vào o tỏng tiin bên sduois ấy", "cái muộn 5 phút 10 phút hay bỏ qua thì có vẻ không cần đâu", "haojc chuorn xuongs các nút bên dưới.", "Nút đánh chugng và dừng đang to quá". Làm như sau (`remote/ControlScreen.kt`), theo 44.1 đến 44.3:
 - Đầu màn chỉ còn tên máy. Dòng liên lạc, pin, âm lượng và chữ Kiểm tra chuyển vào phần dưới của ô chuông kế tiếp, cách bằng một vạch mảnh; chạm vào đó để hỏi lại máy. Không còn ô liên lạc riêng.
+- Góp ý tiếp cho 43.6 (nguyên văn): "Nên cân đối vào nehs cảm giác cứ lệnh ấy các dòng cùng nahuc ứ lệnh ấy". Trong ô, mọi dòng thẳng một mép trái, tên máy ở trên cũng thẳng mép đó. Dấu có mạng nằm góc phải, cùng hàng chữ "Chuông kế tiếp"; Kiểm tra thẳng mép phải đó. Tên chuông và nhạc chuông nằm giữa theo chiều cao của giờ. Dòng dưới ghi "Liên lạc 1 phút trước", rồi pin và âm lượng; máy tắt mạng thì ghi "Liên lạc lần cuối" kèm giờ.
 - Bỏ Muộn 5 phút, Muộn 10 phút vì Dời giờ làm được. Bỏ qua chuyển xuống hàng nút dưới: Dời giờ, Bỏ qua, Tạm tắt, Âm lượng. Bấm Bỏ qua vẫn có Hoàn tác như bản 1.6a. Lúc máy đang kêu, hàng nút là Nhỏ lại, To lên, Tạm tắt như bản 1.6a.
 - Nút Đánh chuông, Dừng chuông không còn hình vuông, cao 88 dp, nằm ngay trên hàng chọn số tiếng.
 - Các khung báo (chuông không kêu, mất liên lạc, pin yếu, máy tắt mạng) giữ như bản 1.6a, nằm trên ô chuông kế tiếp. Ô không có chuông nào sắp tới vẫn có dòng liên lạc.
@@ -492,7 +493,7 @@ Tuyệt đối không commit bản tài liệu có khóa, không ghi khóa vào 
 | Màn Hôm nay | 33.1 đến 33.4 | |
 | ⋮ ở Hôm nay | 43.1, chờ duyệt | bảng ⋮ ở 16.5 |
 | Cài đặt App chuông, Ghim màn hình, màn hình chính | 43.2 đến 43.5, chờ duyệt | chữ Màn trực ở 16.3 đến 16.5 |
-| Bell Remote, màn điều khiển và dời giờ | 43.6 đến 43.8, chờ duyệt | màn cũ của bản 1.6a |
+| Bell Remote, màn điều khiển và dời giờ | 44.1 đến 44.3, dời giờ 43.7, chờ duyệt | 43.6, 43.8; màn cũ của bản 1.6a |
 | Ô chuông trong danh sách | 30.3 | 30.1, 30.2 |
 | Chuông đã kêu ở Hôm nay | 31.1 đến 31.3, 31.5 đến 31.7; bấm Lưu theo 35.2 | 31.4 |
 | Tách, gộp ngày trong mẫu khóa | 32.1 đến 32.8 | |
@@ -535,7 +536,7 @@ Câu 9 (số liệu trong mẫu) không cần trả lời để làm: theo cột
 | 3. Tải nhạc (K) | Chỉ tải nhạc của chương trình đang dùng hoặc đã xếp lịch |
 | 4. Đẩy mẫu và kế hoạch lên GitHub | Đẩy, chỉ tài liệu |
 
-Không còn câu mở. Lần trả lời này không gồm lệnh viết mã. Mục X đã đồng ý ở Lần 57, mục N chốt ở Lần 68. Mẫu 43 (mục N, AH, BA) đang chờ duyệt.
+Không còn câu mở. Lần trả lời này không gồm lệnh viết mã. Mục X đã đồng ý ở Lần 57, mục N chốt ở Lần 68. Mẫu 43 (mục N, AH) và Mẫu 44 (mục BA) đang chờ duyệt.
 
 **Đối chiếu từng yêu cầu** (42 yêu cầu). Tin 10:10 chỉ hỏi cách vào phần khóa trên bản 1.6a, không phải yêu cầu sửa.
 

@@ -2,7 +2,7 @@
 
 **Chủ dự án đã duyệt giao diện theo bản vẽ cuối của từng màn (25/12/2026), chưa có lệnh viết mã.** Màn nào là bản cuối, màn nào bỏ: xem bảng ở mục 9 của kế hoạch. Trong các file mẫu còn ghi "Chờ duyệt" vì vẽ trước lúc duyệt.
 
-**Mẫu đang dùng:** [16](mau-16.html), [17](mau-17.html), [18](mau-18.html), [19](mau-19.html), [21](mau-21.html), [22](mau-22.html), [23](mau-23.html), [24](mau-24.html), [25](mau-25.html), [26](mau-26.html), [27](mau-27.html), [28](mau-28.html), [29](mau-29.html), [30](mau-30.html), [31](mau-31.html), [32](mau-32.html), [33](mau-33.html), [34](mau-34.html), [35](mau-35.html), [36](mau-36.html), [40](mau-40.html), [41](mau-41.html), [42](mau-42.html), [43](mau-43.html) (chờ duyệt). Nhiều mẫu chỉ dùng một phần, màn nào dùng xem bảng ở mục 9. **Mẫu bỏ hẳn:** 15, 20, 37, 38, 39.
+**Mẫu đang dùng:** [16](mau-16.html), [17](mau-17.html), [18](mau-18.html), [19](mau-19.html), [21](mau-21.html), [22](mau-22.html), [23](mau-23.html), [24](mau-24.html), [25](mau-25.html), [26](mau-26.html), [27](mau-27.html), [28](mau-28.html), [29](mau-29.html), [30](mau-30.html), [31](mau-31.html), [32](mau-32.html), [33](mau-33.html), [34](mau-34.html), [35](mau-35.html), [36](mau-36.html), [40](mau-40.html), [41](mau-41.html), [42](mau-42.html), [43](mau-43.html), [44](mau-44.html) (43 và 44 chờ duyệt). Nhiều mẫu chỉ dùng một phần, màn nào dùng xem bảng ở mục 9. **Mẫu bỏ hẳn:** 15, 20, 37, 38, 39.
 
 Chỉ vẽ màn có thay đổi so với bản 1.6a. Ngày và khóa trong mẫu là ví dụ. Kế hoạch: [`../../KE-HOACH-v1.6b.md`](../../KE-HOACH-v1.6b.md).
 
@@ -194,3 +194,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục N, AH, BA. App chuông: nút ba chấm ở Hôm nay và Cài đặt sau khi bỏ Màn trực (43.1 đến 43.5). Bell Remote: liên lạc, pin, âm lượng nằm trong ô chuông kế tiếp, nút Đánh chuông và Dừng chuông nhỏ lại, chỉ dời chuông kế tiếp (43.6 đến 43.8). Bấm thử: [`mau-43.html`](mau-43.html).
 
 <a href="anh/mau-43.jpg"><img src="anh/mau-43.jpg" width="780" alt="Mẫu 43, tám màn Cài đặt App chuông và màn điều khiển Bell Remote"></a>
+
+## Mẫu 44: ô thông tin Bell Remote canh thẳng hàng
+
+**Chờ duyệt, chưa code.** Mục BA. Thay 43.6 và 43.8. Mọi dòng trong ô chuông kế tiếp thẳng một mép trái, một mép phải; thêm màn lúc máy đang kêu. Bấm thử: [`mau-44.html`](mau-44.html).
+
+<a href="anh/mau-44.jpg"><img src="anh/mau-44.jpg" width="780" alt="Mẫu 44, ba màn điều khiển Bell Remote"></a>
