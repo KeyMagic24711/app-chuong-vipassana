@@ -203,6 +203,6 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 
 ## Mẫu 45: mẫu khóa bỏ thanh vạch chuông
 
-**Chờ chọn, chưa code.** Cho bản sau 1.6b, mục B4 của `KE-HOACH-BAN-SAU.md`. Ba kiểu thay thanh 24 giờ: chỉ còn chữ (45.1, 45.2); đếm chuông theo buổi (45.3, 45.4); ghi giờ thiền chung (45.5, 45.6). Bấm thử: [`mau-45.html`](mau-45.html).
+**Đã chọn kiểu 1 (45.1, 45.2), chưa code.** Cho bản sau 1.6b, mục B4 của `KE-HOACH-BAN-SAU.md`. Ba kiểu thay thanh 24 giờ: chỉ còn chữ (45.1, 45.2); đếm chuông theo buổi (45.3, 45.4); ghi giờ thiền chung (45.5, 45.6). Bấm thử: [`mau-45.html`](mau-45.html).
 
 <a href="anh/mau-45.jpg"><img src="anh/mau-45.jpg" width="780" alt="Mẫu 45, sáu màn mẫu khóa không còn thanh vạch chuông"></a>
