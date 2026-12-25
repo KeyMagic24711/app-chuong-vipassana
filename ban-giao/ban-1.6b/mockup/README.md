@@ -24,6 +24,12 @@ Bổ sung cho Mẫu 16, mục M. Bấm thử: [`mau-17.html`](mau-17.html).
 
 <a href="anh/mau-17.jpg"><img src="anh/mau-17.jpg" width="780" alt="Mẫu 17, ba màn Sửa chuông"></a>
 
+## Mẫu 18: nhóm ngày
+
+Mục I, thay màn 16.6 (phần Kiểu ngày) và 16.7. Bấm thử: [`mau-18.html`](mau-18.html).
+
+<a href="anh/mau-18.jpg"><img src="anh/mau-18.jpg" width="780" alt="Mẫu 18, bốn màn nhóm ngày"></a>
+
 ## Ảnh Mẫu 16
 
 Bell Remote dùng chung các màn này trong "Sửa app chuông".

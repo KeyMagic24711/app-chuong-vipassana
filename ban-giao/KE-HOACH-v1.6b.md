@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), và **Mẫu 17**, 3 màn Sửa chuông, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, và **Mẫu 18**, 4 màn nhóm ngày, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -21,7 +21,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | F | Bài Mở đầu thiền chung, mã hóa (7.2) | Bổ sung | 16.12 | [ ] chờ duyệt |
 | G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 16.6, 16.9, 16.10 | [ ] chờ duyệt |
 | H | Tự tính chuông thiền ngắn (7.5) | Bỏ, giờ ghi sẵn trong mẫu | không | KHÔNG LÀM |
-| I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau | Bổ sung, AI đề xuất | 16.7, 16.8 | [ ] chờ duyệt |
+| I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau; Ngày 1 để riêng; gõ ngày muốn nhóm | Bổ sung | 18.1 đến 18.4, 16.8 | [ ] chờ duyệt |
 | K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính, AI đề xuất | không | [ ] chờ duyệt |
 | L | Xếp khóa một lần cho hai máy (7.4) | Để bản sau | chưa vẽ | [ ] chờ duyệt |
 | M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [ ] chờ duyệt |
@@ -72,7 +72,16 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 
 **H. Tự tính thiền ngắn: KHÔNG LÀM.** Chủ dự án quyết ngày 25/12/2026 (nguyên văn): "app tự tính tức là tự tính rồi cài giwof pahts chuông vào máy chứ không ần app vipassan bell có ti nhs nawg tự tính nahcj chuông giwof cuối đâu". Giờ thiền ngắn từng ngày tính sẵn trong tài liệu (Ngày 1 là 20:27, Ngày 2 là 20:28…) và ghi thẳng vào mẫu như chuông thường, sửa tay được. App không có màn Pháp thoại tối, không giữ độ dài pháp thoại, không có nút "Pháp thoại bắt đầu lúc này". Hôm nào pháp thoại kéo dài thì sửa chuông kế tiếp, chọn Chỉ hôm nay (mục N).
 
-**I. Gom kiểu ngày.** Giờ thiền ngắn và bài Doha khác nhau làm Ngày 1 đến 9 không gom được nữa: mẫu 13 ngày thành 13 dòng, mất tiện ích "sửa một lần đổi mọi ngày". Cách sửa: (1) chuông phát thêm có kiểu "bài theo số ngày của khóa", danh sách giống nhau ở mọi ngày; (2) `DayGroups` coi hai ngày là cùng kiểu khi chúng chỉ khác nhau giờ của chuông cuối ngày. Còn 6 dòng. Chạm chuông cuối ngày trong kiểu ngày thì hiện giờ từng ngày để sửa riêng. Quy tắc này so chuông, không dò theo tên. Kiểu "Mỗi ngày một bài" đang có không dùng thay được, vì mỗi ngày của khóa là một chuông riêng nên ngày nào cũng ra bài 1.
+**I. Gom kiểu ngày.** Giờ thiền ngắn và bài Doha khác nhau làm Ngày 1 đến 9 không gom được nữa: mẫu 13 ngày thành 13 dòng, mất tiện ích "sửa một lần đổi mọi ngày". Cách sửa: (1) chuông phát thêm có kiểu "bài theo số ngày của khóa", danh sách giống nhau ở mọi ngày; (2) `DayGroups` coi hai ngày là cùng kiểu khi chúng chỉ khác nhau giờ của chuông cuối ngày. Khóa 10 ngày còn 7 dòng (có Ngày 1 riêng). Chạm chuông cuối ngày trong kiểu ngày thì hiện giờ từng ngày để sửa riêng. Quy tắc này so chuông, không dò theo tên. Kiểu "Mỗi ngày một bài" đang có không dùng thay được, vì mỗi ngày của khóa là một chuông riêng nên ngày nào cũng ra bài 1.
+
+Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì nó có chế độ chọn đổi thiền chung buổi chiều mà?" và "Với các khóa thiwenf khác ấy cũng tự động có cái đổi chuông nhiều nagyf giống nhau bạn tự nhận biết nagyf nhé , ahojc cho thêm nwguof dùng gõ nagyf muốn nhóm nếu có , có thể 1,2,3 để tách nagyf gọc gõ 6-12 để biết alf liên tieeos các nagyf ấy". Làm như sau:
+- **Khóa 10 ngày:** Ngày 1 để riêng (ghi sẵn trong `dayGroups` của mẫu). Nhóm chính là Ngày 2–3, 5–9. Ngày 4 vẫn riêng vì là ngày Vipassana, giờ thiền chung chiều và chuông 15:07 khác hẳn.
+- **Khóa khác:** app tự nhận ngày giống nhau (`DayGroups.of` đang có). Đã thử với 14 mẫu: Khóa 3 ngày ra Ngày 1–2; Satipatthana ra Ngày 1–2, 4–7.
+- **Nút Nhóm ngày** cạnh chữ Kiểu ngày: gõ `1, 2, 3` hoặc `6-12`, ghép được cả hai (`2, 3, 5-9`). Dấu phẩy tách từng ngày, dấu gạch là các ngày liên tiếp. Nhận cả Ngày -1. Hiện ngay kết quả bên dưới; gõ sai hoặc quá số ngày của khóa thì báo và không cho lưu.
+- Gõ một số thì tách riêng ngày đó. Gõ một phần của nhóm thì thành nhóm mới, phần còn lại app tự gom.
+- Các ngày đang khác chuông thì hỏi lấy theo ngày nào rồi mới đổi. Nhãn ngày, giờ chuông cuối ngày và bài Doha của từng ngày giữ nguyên. Có Hoàn tác, hỏi mật khẩu như khi sửa chuông.
+- `dayGroups` hiện chỉ ghi ngày tách riêng, ví dụ `1,3`. Nhóm nhiều ngày ghi thêm dạng `5+6+7`, vẫn trong cột cũ. Chèn, xóa ngày (`inserted`, `deleted`) phải đổi số cả trong nhóm.
+- Test: gõ `1,2,3`, `6-12`, `2, 3, 5-9`, `-1-0`, chữ, số quá khóa; nhóm ngày khác chuông rồi hoàn tác về đúng như cũ; chèn, xóa ngày giữa nhóm; dữ liệu `dayGroups` của bản 1.6a đọc đúng.
 
 **K. Tải nhạc.** `Library.missingUsed` đang tính mọi chuông của mọi chương trình, nên chỉ cần tạo mẫu là máy tải (Doha khoảng 470 MB, nhạc thiền đường hơn 600 MB). Đổi thành: Chế độ mặc định, khóa đang chạy và khóa đã xếp lịch.
 
