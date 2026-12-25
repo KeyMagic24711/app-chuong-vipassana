@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 49, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 53, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
 
-**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 29). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Không còn câu mở; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
+**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 32). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Mẫu 31 (mục AM) và 32 (mục AN) còn chờ duyệt; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 49 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 53 ở cuối file này.
 
 Các bản trước:
 
@@ -625,3 +625,20 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Chủ dự án trả lời "Theo đề xuất, đẩy luôn": bỏ Màn trực, giữ Ghim màn hình và Dùng app làm màn hình chính; Nhạc thiền chung là chương trình thường, đặt làm mặc định mới phát, không xếp vào lịch khóa, máy có khóa đang chạy thì tự im (mã 1.6a đã vậy); chỉ tải nhạc của chương trình đang dùng hoặc đã xếp lịch.
 - Mục 5 của kế hoạch viết lại thành 7 bước, làm lần lượt. Mục X, N chưa có lời đồng ý riêng; AH phải vẽ mẫu Cài đặt; F chờ secret `OPEN_GS_KEY`.
 - Đẩy Lần 44 đến 49 một lượt theo lời đồng ý trên. Chưa sửa mã, chưa có lệnh viết mã.
+
+## Lần 50, 25/12/2026: chiều cao ô chuông (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án, thêm mục AL và Mẫu 30: màn Hôm nay với ô chuông cao 50 (như 1.6a), 54 và 58 dp. Chủ dự án chọn 58, dùng cho mọi danh sách chuông. Chưa sửa mã.
+
+## Lần 51, 25/12/2026: chuông đã kêu vẫn sửa được (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án, thêm mục AM và Mẫu 31: chuông đã kêu vẫn bật tắt, sửa được, thay đổi có từ các ngày sau. Mục R đổi theo: gạt công tắc ở Hôm nay cũng hỏi cho ngày nào. Chờ duyệt, chưa sửa mã.
+
+## Lần 52, 25/12/2026: gộp ngày trong mẫu khóa (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án, thêm mục AN và Mẫu 32: ⋮ của ngày có Gộp với ngày khác, cạnh Tách; khác chuông thì hỏi lấy theo mẫu chung hay theo ngày vừa gộp. Chờ duyệt, chưa sửa mã.
+
+## Lần 53, 25/12/2026: Gộp, Tách ở màn sửa mẫu khóa (chỉ tài liệu)
+
+- Theo góp ý và ảnh chụp của chủ dự án, mục AN thêm chỗ Gộp, Tách ở danh sách Kiểu ngày (⋮ hoặc giữ lâu vào ô) và ⋮ của cả mẫu. Mẫu 32 nay có 8 màn. Chờ duyệt, chưa sửa mã.
+- Theo lời chủ dự án, đẩy Lần 50 đến 53 một lượt, chỉ tài liệu. Còn chờ: chốt Mẫu 31 (gạt công tắc ở chuông chưa kêu thì hỏi hay tắt ngay), chốt Mẫu 32, lệnh viết mã bước 1.
