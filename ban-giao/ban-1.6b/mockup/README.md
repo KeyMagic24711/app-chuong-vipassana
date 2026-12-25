@@ -272,3 +272,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục A9, B16 của `KE-HOACH-BAN-SAU.md`. Bổ sung cho Mẫu 55. Bấm thử: [`mau-56.html`](mau-56.html).
 
 <a href="anh/mau-56.jpg"><img src="anh/mau-56.jpg" width="780" alt="Mẫu 56, bốn màn tạo mã khác và máy đã xóa"></a>
+
+## Mẫu 57: Máy đã xóa nằm dưới cùng, luôn thu gọn
+
+**Chờ duyệt, chưa code.** Mục B16 của `KE-HOACH-BAN-SAU.md`. Thay màn 56.3 và 56.4. Bấm thử: [`mau-57.html`](mau-57.html).
+
+<a href="anh/mau-57.jpg"><img src="anh/mau-57.jpg" width="780" alt="Mẫu 57, ba màn Máy đã xóa thu gọn ở dưới cùng"></a>
