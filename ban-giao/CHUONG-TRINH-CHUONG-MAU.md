@@ -269,10 +269,12 @@ App đổi ngôn ngữ thì mọi tên trong mẫu phải đổi theo. Hiện ap
 |---|---|
 | Chuẩn bị | Preparation |
 | Ngày đến | Arrival day |
-| Ngày về | Final day |
-| Metta, ngày về | Metta, final day |
+| Ngày về | Last day |
+| Metta, ngày về | Metta, last day |
 | Metta | Metta |
 | Vipassana | Vipassana |
+
+**Không dùng "Departure day".** App đang có chữ này ở `Db.kt:98` (bản dịch của "Ngày về"), đổi thành "Last day" cho khớp với hướng dẫn tiếng Anh trong app.
 
 **Tên chuông** (phần giờ ở cuối giữ nguyên: "Thiền chung 14:30" thành "Group sitting 14:30")
 
@@ -814,8 +816,8 @@ Tổng cộng 445 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
   "nhanNgay": {
    "Chuẩn bị": "Preparation",
    "Ngày đến": "Arrival day",
-   "Ngày về": "Final day",
-   "Metta, ngày về": "Metta, final day",
+   "Ngày về": "Last day",
+   "Metta, ngày về": "Metta, last day",
    "Metta": "Metta",
    "Vipassana": "Vipassana"
   },
