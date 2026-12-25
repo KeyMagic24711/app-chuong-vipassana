@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 64, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 65, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
 
-**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 40). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Mẫu 36 (mục AV, AW), Mẫu 40 (mục AX) và mục N còn chờ duyệt, mục AH chưa vẽ mẫu; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
+**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 41). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Mẫu 36 (mục AV, AW), Mẫu 40, 41 (mục AX, AY) và mục N còn chờ duyệt, mục AH chưa vẽ mẫu; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 64 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 65 ở cuối file này.
 
 Các bản trước:
 
@@ -691,3 +691,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 64, 25/12/2026: File âm thanh hai dòng (chỉ tài liệu)
 
 - Chủ dự án chốt phần File âm thanh ghi hai dòng: tên bài ở trên, tên file mp3 chữ nhỏ bên dưới. Mẫu 40 (7 màn) thay Mẫu 39. Các màn còn lại của Mẫu 40 chờ duyệt. Chưa sửa mã, chưa có lệnh viết mã.
+
+## Lần 65, 25/12/2026: tự thêm thời khóa biểu, lối vào Soạn khóa (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án: người dùng tự thêm được thời khóa biểu trên máy mình (bổ sung mục AX); máy chủ vào Soạn khóa từ nút ba chấm trong lịch của khóa (mục AY). Mẫu 41 (8 màn) bổ sung cho Mẫu 40, chờ duyệt. Chưa sửa mã, chưa có lệnh viết mã.
