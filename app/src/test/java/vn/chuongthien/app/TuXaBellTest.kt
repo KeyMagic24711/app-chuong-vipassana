@@ -181,16 +181,16 @@ class TuXaBellTest {
     @Test fun adminFromRemoteAndStatusShowsAskPassword() = runBlocking {
         queue = JSONArray()
             .put(cmd("a1", "admin", JSONObject().put("password", "12")))
-            .put(cmd("a2", "admin", JSONObject().put("password", "4321").put("askPassword", false)))
+            .put(cmd("a2", "admin", JSONObject().put("password", "ab4321z").put("askPassword", false)))
         BellLink.sync(ctx)
         assertFalse("mật khẩu dưới 4 ký tự thì từ chối", results.single { it.first == "a1" }.second.getBoolean("ok"))
         assertTrue(results.single { it.first == "a2" }.second.getBoolean("ok"))
-        assertTrue(vn.chuongthien.app.data.Admin.verify(ctx, "4321"))
+        assertTrue(vn.chuongthien.app.data.Admin.verify(ctx, "ab4321z"))
         assertFalse(Prefs(ctx).askPassword)
         BellLink.sync(ctx)
         val st = calls.last { it.first == "POST me" }.second.getJSONObject("status")
         assertFalse(st.getBoolean("askPassword"))
-        assertFalse("không gửi mật khẩu đi", st.toString().contains("4321"))
+        assertFalse("không gửi mật khẩu đi", st.toString().contains("ab4321z"))
     }
 
     @Test fun testBellPlaysTheSoundsBellRemoteAsked() = runBlocking {

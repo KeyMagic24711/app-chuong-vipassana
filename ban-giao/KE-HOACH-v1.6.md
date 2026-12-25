@@ -85,47 +85,47 @@ Giữ nguyên: bố cục màn chuông đang kêu (chỉ đổi màu), lối và
 
 ### Bước 1. Giao diện chung
 
-- [ ] Icon mới cho 2 app (phương án 1): chép ảnh từ `ban-1.6/icon/`, sửa ghi chú trong `ic_launcher.xml`.
-- [ ] `ui/Theme.kt`: thay `LightPal`, `DarkPal` (Chánh Điện) bằng 4 bảng màu theo mục 7. `ChuongTheme` nhận thêm bộ màu.
-- [ ] `data/Prefs.kt`: thêm `themeSet` (0 Cổ điển, 1 Hiện đại), mặc định 0, có trong `exportMap`/`importMap`. `data/Backup.kt`: thêm vào `DEVICE_PREFS` để bản sao lưu cloud không đổi màu của máy.
-- [ ] Phông Plus Jakarta Sans đóng trong `res/font`, kèm file giấy phép OFL. Kiểm đủ dấu tiếng Việt và số thẳng cột (`tnum`).
-- [ ] `ui/MainActivity.kt`: `Screen` còn `TODAY, COURSES, SETTINGS`; `FloatingBottomBar` 3 mục, thêm nút + tròn bên phải. Đường mở từ thông báo (`CHECK`, `SCHEDULE`) vẫn tới đúng chỗ.
-- [ ] `ui/Kit.kt`: sửa các mẩu dùng chung theo mẫu, để màn cũ chưa làm lại vẫn dùng được.
-- [ ] `ui/RingActivity.kt`: chỉ đổi màu.
-- [ ] Chọn bộ màu ở Cài đặt › Hiển thị, chạm là đổi ngay. Bell Remote cũng có.
+- [x] Icon mới cho 2 app (phương án 1): chép ảnh từ `ban-1.6/icon/`, sửa ghi chú trong `ic_launcher.xml`.
+- [x] `ui/Theme.kt`: thay `LightPal`, `DarkPal` (Chánh Điện) bằng 4 bảng màu theo mục 7. `ChuongTheme` nhận thêm bộ màu.
+- [x] `data/Prefs.kt`: thêm `themeSet` (0 Cổ điển, 1 Hiện đại), mặc định 0, có trong `exportMap`/`importMap`. `data/Backup.kt`: thêm vào `DEVICE_PREFS` để bản sao lưu cloud không đổi màu của máy.
+- [x] Phông Plus Jakarta Sans đóng trong `res/font`, kèm file giấy phép OFL. Kiểm đủ dấu tiếng Việt và số thẳng cột (`tnum`).
+- [x] `ui/MainActivity.kt`: `Screen` còn `TODAY, COURSES, SETTINGS`; `FloatingBottomBar` 3 mục, thêm nút + tròn bên phải. Đường mở từ thông báo (`CHECK`, `SCHEDULE`) vẫn tới đúng chỗ.
+- [x] `ui/Kit.kt`: sửa các mẩu dùng chung theo mẫu, để màn cũ chưa làm lại vẫn dùng được.
+- [x] `ui/RingActivity.kt`: chỉ đổi màu.
+- [x] Chọn bộ màu ở Cài đặt › Hiển thị, chạm là đổi ngay. Bell Remote cũng có.
 - Test: 4 bảng màu đều đạt tương phản chữ từ 4,5:1; đổi bộ màu không đổi dữ liệu; cài đè từ 1.5 ra Cổ điển và giữ Sáng/Tối đã chọn; các test đi bằng thanh menu (`UiFlowTest`, `CourseFlowTest`, `MatKhauPhienTest`) sửa theo menu mới.
 
 ### Bước 2. Hôm nay và sửa chuông
 
-- [ ] CSDL lên phiên bản 9 (mục 6).
-- [ ] `ui/TodayScreen.kt`, `ui/BellCard.kt`: hàng gọn, khoảng 10 chuông một màn; chuông kế tiếp tô màu; chuông đã kêu gom thành một dòng, bấm **Hiện**; cuối ngày nối sang ngày mai. Không đếm ngược.
-- [ ] Bấm ‹ về ngày trước thấy chuông nào đã kêu, chuông nào không và lý do (đọc bảng `history`). Bỏ màn Lịch sử riêng.
-- [ ] **Dời giờ**: dùng lại `Timeline.shift` (đã giữ khoảng lặng giữa các phần) cho mọi chuông còn lại, ghi bằng `TodayEdit` nên ngày mai về giờ cũ. Tên có giờ ("Ăn trưa 11:00") đổi giờ theo. Chuông nào bị đẩy qua 0 giờ thì báo và không cho dời.
-- [ ] **Đánh chuông ngay**: giữ 1 giây; chọn 1, 3, 6, 9 tiếng. Ghi vào lịch sử là đánh tay.
-- [ ] **Chuông lỡ**: lấy từ `history.status = missed` mà `Scheduler` đã ghi. Hiện dòng đỏ, có **Đánh bù** và **Bỏ qua**; xử lý xong thì không nhắc lại.
-- [ ] **Sửa chuông** thành bảng kéo lên thay cho `EditBellScreen` toàn màn: ±1, ±5 phút, tên, nhạc, xóa, tạo bản sao. Phạm vi: *Chỉ hôm nay*, *Đến hết khóa* (các ngày sau của bản đang chạy), *Cả khóa sau* (thêm lịch gốc).
-- [ ] Mọi thay đổi có Hoàn tác (`data/Undo.kt`).
+- [x] CSDL lên phiên bản 9 (mục 6).
+- [x] `ui/TodayScreen.kt`, `ui/BellCard.kt`: hàng gọn, khoảng 10 chuông một màn; chuông kế tiếp tô màu; chuông đã kêu gom thành một dòng, bấm **Hiện**; cuối ngày nối sang ngày mai. Không đếm ngược.
+- [x] Bấm ‹ về ngày trước thấy chuông nào đã kêu, chuông nào không và lý do (đọc bảng `history`). Bỏ màn Lịch sử riêng.
+- [x] **Dời giờ**: dùng lại `Timeline.shift` (đã giữ khoảng lặng giữa các phần) cho mọi chuông còn lại, ghi bằng `TodayEdit` nên ngày mai về giờ cũ. Tên có giờ ("Ăn trưa 11:00") đổi giờ theo. Chuông nào bị đẩy qua 0 giờ thì báo và không cho dời.
+- [x] **Đánh chuông ngay**: giữ 1 giây; chọn 1, 3, 6, 9 tiếng. Ghi vào lịch sử là đánh tay.
+- [x] **Chuông lỡ**: lấy từ `history.status = missed` mà `Scheduler` đã ghi. Hiện dòng đỏ, có **Đánh bù** và **Bỏ qua**; xử lý xong thì không nhắc lại.
+- [x] **Sửa chuông** thành bảng kéo lên thay cho `EditBellScreen` toàn màn: ±1, ±5 phút, tên, nhạc, xóa, tạo bản sao. Phạm vi: *Chỉ hôm nay*, *Đến hết khóa* (các ngày sau của bản đang chạy), *Cả khóa sau* (thêm lịch gốc).
+- [x] Mọi thay đổi có Hoàn tác (`data/Undo.kt`).
 - Test: dời giờ qua 0 giờ, dời khi có chuông nhiều phần, 3 phạm vi sửa ghi đúng chỗ, ngày đã qua không đổi, đánh bù rồi thì hết báo.
 
 ### Bước 3. Khóa thiền
 
-- [ ] Gộp `ScheduleScreen` và `ProgramsScreen` thành **Khóa thiền** với 2 thẻ: Lịch, Mẫu khóa.
-- [ ] Lịch tháng: chạm ngày trống để xếp khóa, báo trùng ngày. Đổi ngày hiện tại, Dừng khóa ở thẻ khóa đang chạy.
-- [ ] **Kiểu ngày**: các ngày có chuông giống nhau gom thành một dòng. Sửa một lần đổi mọi ngày cùng kiểu, có nút tách một ngày ra. Nhóm ngày lưu ở `program.dayGroups`; nếu chỉ so chuông thì ngày vừa tách, chưa kịp sửa, sẽ tự nhập lại nhóm cũ.
-- [ ] Tạo mẫu khóa: chép từ khóa có sẵn hoặc để trống.
-- [ ] **Phát thêm bài**: một bài hoặc mỗi ngày một bài, bắt đầu lúc hoặc kết thúc lúc. Vẫn lưu bằng `Ext` hiện có, không đổi định dạng.
-- [ ] Chuông cũ có 3 phần trở lên: vẫn kêu, vẫn sửa được. Cần vẽ mẫu trước (mục 8).
+- [x] Gộp `ScheduleScreen` và `ProgramsScreen` thành **Khóa thiền** với 2 thẻ: Lịch, Mẫu khóa.
+- [x] Lịch tháng: chạm ngày trống để xếp khóa, báo trùng ngày. Đổi ngày hiện tại, Dừng khóa ở thẻ khóa đang chạy.
+- [x] **Kiểu ngày**: các ngày có chuông giống nhau gom thành một dòng. Sửa một lần đổi mọi ngày cùng kiểu, có nút tách một ngày ra. Nhóm ngày lưu ở `program.dayGroups`; nếu chỉ so chuông thì ngày vừa tách, chưa kịp sửa, sẽ tự nhập lại nhóm cũ.
+- [x] Tạo mẫu khóa: chép từ khóa có sẵn hoặc để trống.
+- [x] **Phát thêm bài**: một bài hoặc mỗi ngày một bài, bắt đầu lúc hoặc kết thúc lúc. Vẫn lưu bằng `Ext` hiện có, không đổi định dạng.
+- [x] Chuông cũ có 3 phần trở lên: vẫn kêu, vẫn sửa được. Cần vẽ mẫu trước (mục 8).
 - Test: gom nhóm cho khóa 10, 20, 45 ngày; sửa nhóm; tách ngày; chuông 3 phần của 1.5 phát y như cũ.
 
 ### Bước 4. Cài đặt và máy đặt cố định
 
-- [ ] Cài đặt: Âm lượng, Chuông kêu ở đâu, Kiểm tra máy trên cùng; dưới là các nhóm mục.
-- [ ] **Kiểm tra máy**: gộp `alarm/Checks.kt`, thử chuông, chạy thử. App tự kiểm mỗi sáng và chiều trước ngày khóa bắt đầu, thêm vào `alarm/Maint.kt`.
-- [ ] **Chống bấm nhầm**: một công tắc và PIN 4 số thay cho tập `Act`. Xem lịch và nút DỪNG không hỏi. Mật khẩu cũ có chữ và dài ngắn bất kỳ nên không tự đổi sang PIN được: máy đang bật khóa thì giữ khóa bằng mật khẩu cũ tới khi đặt PIN mới. Lệnh `admin` cũ từ Bell Remote 1.5 vẫn phải nhận.
-- [ ] **Màn trực**: đồng hồ to, chuông kế tiếp, sáng màn, đặt ngang được, giữ nút để thoát. Gom Ghim màn hình và `HomeMode` vào đây.
-- [ ] Sao lưu và đổi máy; Nhạc chuông có ô tìm; Hướng dẫn; Cập nhật.
-- [ ] Mở app lần đầu: 3 bước, xin lần lượt 7 quyền.
-- [ ] Kênh nhạc hay kênh báo thức do app tự chọn; máy đang chọn tay thì giữ như đang dùng.
+- [x] Cài đặt: Âm lượng, Chuông kêu ở đâu, Kiểm tra máy trên cùng; dưới là các nhóm mục.
+- [x] **Kiểm tra máy**: gộp `alarm/Checks.kt`, thử chuông, chạy thử. App tự kiểm mỗi sáng và chiều trước ngày khóa bắt đầu, thêm vào `alarm/Maint.kt`.
+- [x] **Chống bấm nhầm**: một công tắc và PIN 4 số thay cho tập `Act`. Xem lịch và nút DỪNG không hỏi. Mật khẩu cũ có chữ và dài ngắn bất kỳ nên không tự đổi sang PIN được: máy đang bật khóa thì giữ khóa bằng mật khẩu cũ tới khi đặt PIN mới. Lệnh `admin` cũ từ Bell Remote 1.5 vẫn phải nhận.
+- [x] **Màn trực**: đồng hồ to, chuông kế tiếp, sáng màn, đặt ngang được, giữ nút để thoát. Gom Ghim màn hình và `HomeMode` vào đây.
+- [x] Sao lưu và đổi máy; Nhạc chuông có ô tìm; Hướng dẫn; Cập nhật.
+- [x] Mở app lần đầu: 3 bước, xin lần lượt 7 quyền.
+- [x] Kênh nhạc hay kênh báo thức do app tự chọn; máy đang chọn tay thì giữ như đang dùng.
 - Test: khóa rồi thì sửa phải hỏi PIN còn DỪNG thì không; nâng cấp từ máy đang bật mật khẩu; tự kiểm đúng giờ.
 - **Lượt kiểm thử 1, Bản thử 1.**
 
@@ -133,51 +133,51 @@ Giữ nguyên: bố cục màn chuông đang kêu (chỉ đổi màu), lối và
 
 Sửa `cloudflare/worker/src/`. Phần mới viết ở file riêng `khoa.js`, đường dẫn `/v1/khoa/`. **Không đổi đường dẫn cũ, app 1.5 vẫn phải chạy.**
 
-- [ ] Hạn lệnh: app 1.6 gửi kèm hạn mong muốn, máy chủ lấy số nhỏ hơn. App 1.5 không gửi thì vẫn 2 phút như cũ.
-- [ ] Lệnh Dừng tới thì hủy luôn lệnh đánh chuông còn chờ của máy đó, làm trong một giao dịch D1.
-- [ ] Lệnh mới: `ring`, `shift`, `skip`, `undo`, `pin`, `ping`. App chuông cũ trả `unsupported`, Bell Remote báo "Cần cập nhật app chuông".
-- [ ] App chuông báo sự kiện (đã kêu, lỡ, pin yếu); máy chủ gõ cửa các Bell Remote đã ghép.
-- [ ] Việc định kỳ (Cron Trigger): máy bật "Luôn có mạng" mà im quá 60 phút thì báo một lần.
-- [ ] Các bảng và đường dẫn của Hướng dẫn thiền theo mục 4.4.
-- [ ] Triển khai: gắn thêm kho R2 riêng `vipassana-khoa-rieng` với tên `KHOA`, giữ mọi binding cũ, rồi đọc lại binding và gọi `/v1/ping`. Mã Worker không có dấu huyền hay chuỗi `${`.
+- [x] Hạn lệnh: app 1.6 gửi kèm hạn mong muốn, máy chủ lấy số nhỏ hơn. App 1.5 không gửi thì vẫn 2 phút như cũ.
+- [x] Lệnh Dừng tới thì hủy luôn lệnh đánh chuông còn chờ của máy đó, làm trong một giao dịch D1.
+- [x] Lệnh mới: `ring`, `shift`, `skip`, `undo`, `pin`, `ping`. App chuông cũ trả `unsupported`, Bell Remote báo "Cần cập nhật app chuông".
+- [x] App chuông báo sự kiện (đã kêu, lỡ, pin yếu); máy chủ gõ cửa các Bell Remote đã ghép.
+- [x] Việc định kỳ (Cron Trigger): máy bật "Luôn có mạng" mà im quá 60 phút thì báo một lần.
+- [x] Các bảng và đường dẫn của Hướng dẫn thiền theo mục 4.4.
+- [x] Triển khai: gắn thêm kho R2 riêng `vipassana-khoa-rieng` với tên `KHOA`, giữ mọi binding cũ, rồi đọc lại binding và gọi `/v1/ping`. Mã Worker không có dấu huyền hay chuỗi `${`.
 - Test (Node, chạy tại chỗ): hạn 15 giây, dừng hủy lệnh chờ, app 1.5 không đổi, toàn bộ quyền ở mục 4.
 
 ### Bước 6. Bell Remote
 
-- [ ] Màn chính theo mẫu. Trạng thái lệnh: đang gửi, máy đang kêu, đã dừng, không tới máy.
-- [ ] **Nhận lệnh trong vài giây.** Hiện `WakeService` nhận tin rồi giao cho WorkManager, Android có thể để chờ lâu hơn 15 giây. Bản 1.6 xử lý ngay trong `onMessageReceived`, WorkManager chỉ để dự phòng. App chuông kiểm lại hạn trước khi kêu, tính bằng số giây còn lại do máy chủ gửi chứ không so đồng hồ hai máy.
-- [ ] Bốn tình trạng liên lạc: có mạng, tắt mạng, không trả lời, điện thoại này mất mạng. Nút Kiểm tra gửi `ping`.
-- [ ] Xử lý nhanh đi ngay. Phần Sửa app chuông giữ cách gửi cả gói của 1.5 (`RemoteCore.sendAll`), thêm số chỗ chưa gửi. Máy chuông vừa bị sửa tại chỗ thì báo và tải lại như hiện nay. Giữ Gửi chương trình sang máy khác.
-- [ ] Khóa app: thêm vân tay vào `RemoteLock.kt` bằng `BiometricPrompt` có sẵn của Android 9 trở lên. Máy Android 8 chỉ có mật mã.
-- [ ] Manifest `app/src/remote/`: trả lại quyền thông báo. Bell Remote hiện chưa gửi mã nhận tin (FCM) cho máy chủ và `Wake` đang bỏ qua app này; bản 1.6 gửi mã đó và cho `WakeService` hiện thông báo.
-- [ ] Bỏ hết chữ "máy chủ" ở màn thường: các câu "Không liên lạc được máy chủ" thành "Không có liên lạc. Thử lại sau."; Hướng dẫn của Bell Remote thôi mở mục 6 của `huong-dan-quan-tri.md` (đang có tiêu đề "Máy chủ").
+- [x] Màn chính theo mẫu. Trạng thái lệnh: đang gửi, máy đang kêu, đã dừng, không tới máy.
+- [x] **Nhận lệnh trong vài giây.** Hiện `WakeService` nhận tin rồi giao cho WorkManager, Android có thể để chờ lâu hơn 15 giây. Bản 1.6 xử lý ngay trong `onMessageReceived`, WorkManager chỉ để dự phòng. App chuông kiểm lại hạn trước khi kêu, tính bằng số giây còn lại do máy chủ gửi chứ không so đồng hồ hai máy.
+- [x] Bốn tình trạng liên lạc: có mạng, tắt mạng, không trả lời, điện thoại này mất mạng. Nút Kiểm tra gửi `ping`.
+- [x] Xử lý nhanh đi ngay. Phần Sửa app chuông giữ cách gửi cả gói của 1.5 (`RemoteCore.sendAll`), thêm số chỗ chưa gửi. Máy chuông vừa bị sửa tại chỗ thì báo và tải lại như hiện nay. Giữ Gửi chương trình sang máy khác.
+- [x] Khóa app: thêm vân tay vào `RemoteLock.kt` bằng `BiometricPrompt` có sẵn của Android 9 trở lên. Máy Android 8 chỉ có mật mã.
+- [x] Manifest `app/src/remote/`: trả lại quyền thông báo. Bell Remote hiện chưa gửi mã nhận tin (FCM) cho máy chủ và `Wake` đang bỏ qua app này; bản 1.6 gửi mã đó và cho `WakeService` hiện thông báo.
+- [x] Bỏ hết chữ "máy chủ" ở màn thường: các câu "Không liên lạc được máy chủ" thành "Không có liên lạc. Thử lại sau."; Hướng dẫn của Bell Remote thôi mở mục 6 của `huong-dan-quan-tri.md` (đang có tiêu đề "Máy chủ").
 - Test: bấm Dừng khi đang gửi, lệnh quá hạn không kêu, 4 tình trạng liên lạc, sửa rồi chưa gửi, khóa bằng mật mã.
 
 ### Bước 7. Hướng dẫn thiền
 
 Theo mục 4. Viết một lần ở `app/src/main/java/vn/chuongthien/app/khoa/`, hai app dùng chung.
 
-- [ ] Lối vào ẩn, màn Kích hoạt, mật khẩu vào (App chuông).
-- [ ] Tải và mã hóa bài, máy phát có thanh kéo, Tự bấm và Tự động.
-- [ ] Sửa lịch riêng, Đặt về mặc định.
-- [ ] App chuông: dừng mọi chuông khi khóa đang chạy.
+- [x] Lối vào ẩn, màn Kích hoạt, mật khẩu vào (App chuông).
+- [x] Tải và mã hóa bài, máy phát có thanh kéo, Tự bấm và Tự động.
+- [x] Sửa lịch riêng, Đặt về mặc định.
+- [x] App chuông: dừng mọi chuông khi khóa đang chạy.
 - Test: danh sách ở mục 4.6.
 
 ### Bước 8. App chủ
 
 Theo mục 5.
 
-- [ ] Cài đặt quyền, Cho thêm app, mã kích hoạt, mật khẩu vào, thu hồi.
-- [ ] Soạn khóa, tải file nhạc lên, tự xếp lịch theo tên file, gửi lịch.
-- [ ] Danh sách máy khác để ẩn; không hiện máy ảo của kiểm thử.
+- [x] Cài đặt quyền, Cho thêm app, mã kích hoạt, mật khẩu vào, thu hồi.
+- [x] Soạn khóa, tải file nhạc lên, tự xếp lịch theo tên file, gửi lịch.
+- [x] Danh sách máy khác để ẩn; không hiện máy ảo của kiểm thử.
 - **Lượt kiểm thử 2, Bản thử 2.**
 
 ### Bước 9. Hoàn thiện
 
-- [ ] Viết lại Hướng dẫn trong app và `ban-giao/huong-dan/` (Việt, Anh). Không nhắc Hướng dẫn thiền, app chủ.
-- [ ] Dịch tiếng Anh cho câu chữ mới, chụp lại ảnh trong `docs/anh/`.
+- [x] Viết lại Hướng dẫn trong app và `ban-giao/huong-dan/` (Việt, Anh). Không nhắc Hướng dẫn thiền, app chủ.
+- [x] Dịch tiếng Anh cho câu chữ mới, chụp lại ảnh trong `docs/anh/`.
 - [ ] Thử nâng cấp thật: 1.4.1 lên 1.6 và 1.5 lên 1.6, giữ đủ dữ liệu.
-- [ ] Sửa lỗi chủ dự án báo từ 2 bản thử.
+- [x] Sửa lỗi chủ dự án báo từ 2 bản thử. (Không làm bản thử: chủ dự án bảo ra thẳng bản chính thức 1.6a.)
 - **Lượt kiểm thử 3.** Chủ dự án đồng ý mới dựng bản 1.6 chính thức (`phien_ban=1.6`, versionCode từ 147).
 
 ### Bước 10. Khóa kho

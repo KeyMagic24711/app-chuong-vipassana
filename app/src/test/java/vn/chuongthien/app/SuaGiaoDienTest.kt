@@ -182,14 +182,14 @@ class SuaGiaoDienTest {
         rule.setContent { ChuongTheme(1) { GuideScreen(Guide.USER, "Hướng dẫn sử dụng", 0, onBack = {}) } }
         rule.onNodeWithText("Bắt đầu nhanh").assertExists()
         rule.onAllNodesWithText(body).assertCountEquals(0)
-        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Ghim màn hình"))
-        rule.onNodeWithText("Ghim màn hình").performClick()
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Màn trực và chống bấm nhầm"))
+        rule.onNodeWithText("Màn trực và chống bấm nhầm").performClick()
         rule.waitForIdle()
         rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(body))
         rule.onNodeWithText(body).assertExists()
         // Vẫn là trang cũ: không có thanh tiêu đề mới, các chủ đề khác vẫn còn.
         rule.onNodeWithText("Hướng dẫn sử dụng").assertExists()
-        rule.onNodeWithText("Ghim màn hình").performScrollTo().performClick()
+        rule.onNodeWithText("Màn trực và chống bấm nhầm").performScrollTo().performClick()
         rule.waitForIdle()
         rule.onAllNodesWithText(body).assertCountEquals(0)
         rule.onNode(hasScrollToIndexAction()).performScrollToIndex(0)

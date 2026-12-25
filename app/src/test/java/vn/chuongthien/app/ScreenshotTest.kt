@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
@@ -41,7 +42,7 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
 
     private val dir = System.getProperty("shots.dir") ?: "build/shots"
 
-    private fun shot(name: String, content: @Composable () -> Unit) {
+    private fun shot(name: String, ready: String? = null, content: @Composable () -> Unit) {
         Lang.set(ApplicationProvider.getApplicationContext(), if (en) Lang.EN else Lang.VI)
         TextSize.set(ApplicationProvider.getApplicationContext(), size)
         rule.setContent {
@@ -50,13 +51,15 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
                 ChuongTheme(if (dark) 2 else 1) { content() }
             }
         }
+        // Danh sách đọc từ cơ sở dữ liệu xong mới chụp, không thì ảnh trống.
+        if (ready != null) rule.waitMain { rule.onAllNodesWithText(ready, substring = true).fetchSemanticsNodes().isNotEmpty() }
         repeat(4) { rule.waitForIdle(); Thread.sleep(150) }
         rule.onRoot().captureRoboImage("$dir/$name-$variant.png")
     }
 
     private val n = {}
 
-    @Test fun today() = shot("01-hom-nay") { TodayScreen(n, {}, n, n, n, n, {}) }
+    @Test fun today() = shot("01-hom-nay", ready = "05:00") { TodayScreen(n, {}, n, n, n, n, {}) }
     @Test fun programs() = shot("02-chuong-trinh") { ProgramsScreen(n, {}, n) }
     @Test fun program10() = shot("03-khoa-10-ngay") { ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {}) }
     @Test fun programDefault() = shot("04-ngay-thuong") { ProgramScreen(1, n, {}, {}, { _, _ -> }, {}, {}) }

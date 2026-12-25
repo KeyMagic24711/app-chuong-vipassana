@@ -20,14 +20,15 @@ class FakeServer(val handle: (Req) -> Resp) {
     val port get() = socket.localPort
     val base get() = "http://127.0.0.1:$port"
 
-    init {
-        Thread {
-            while (!socket.isClosed) {
-                val c = runCatching { socket.accept() }.getOrNull() ?: break
-                Thread { runCatching { serve(c) }; runCatching { c.close() } }.apply { isDaemon = true }.start()
-            }
-        }.apply { isDaemon = true }.start()
-    }
+    /** Đã gọi [stop]: kết nối nào lọt vào lúc cổng đang đóng thì bỏ, để test "mất mạng" luôn ra mất mạng. */
+    @Volatile private var stopped = false
+    private val accepting = Thread {
+        while (!stopped) {
+            val c = runCatching { socket.accept() }.getOrNull() ?: break
+            if (stopped) { runCatching { c.close() }; break }
+            Thread { runCatching { serve(c) }; runCatching { c.close() } }.apply { isDaemon = true }.start()
+        }
+    }.apply { isDaemon = true; start() }
 
     private fun line(input: InputStream): String? {
         val b = ByteArrayOutputStream()
@@ -69,6 +70,8 @@ class FakeServer(val handle: (Req) -> Resp) {
     }
 
     fun stop(@Suppress("UNUSED_PARAMETER") delay: Int = 0) {
+        stopped = true
         runCatching { socket.close() }
+        accepting.join(2000)
     }
 }

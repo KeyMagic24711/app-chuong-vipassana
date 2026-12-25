@@ -2,13 +2,13 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 24, ĐANG CODE BẢN 1.6a)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 25, CODE XONG BẢN 1.6a, ĐANG KIỂM THỬ)
 
 **Bản 1.6a: chủ dự án đã cho toàn quyền** (24/12/2026, nguyên văn): "OK code đi nhé và sẽ ra kết quả là file apk cuối cùng banr 1.6a chính thưc snhes / toàn qiueefn dến khi ra apk thì thôi". Nghĩa là được đẩy `ban-1.4`, triển khai Worker/D1, chạy kiểm thử và phát hành bản chính thức `phien_ban=1.6a`, `ban_thu=false`, không phải hỏi từng lần. Ủy quyền hết khi đã gửi 2 file APK. Màn chưa có mẫu được tự quyết nhưng phải báo lại chủ dự án.
 
 Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi mục "Lần 22" ở cuối file này.
 
-**Đã viết:** Bước 1 đến 4 (App chuông), test cũ đã theo bố cục mới và xanh; Bước 5 (Worker) có test; App chuông nhận lệnh mới (`tuxa/BellActs.kt`, `tuxa/Events.kt`). **Việc tiếp theo:** triển khai Worker, màn mới của Bell Remote (Bước 6), test mới của Bước 1 đến 4.
+**Đã viết xong Bước 1 đến 9.** Worker và D1 đã triển khai (Lần 25). **Việc tiếp theo:** Kiểm thử trên GitHub xanh cả 5 việc (2 việc `nang-cap` cài đè từ 1.4.1 và 1.5), rồi chạy "Dựng APK" với `phien_ban=1.6a`, `ban_thu=false`, kiểm 2 APK, gửi link và DỪNG. Sau đó nhắc chủ dự án chuyển kho sang riêng tư (Bước 10).
 
 Bản đang phát hành vẫn là 1.5:
 
@@ -468,3 +468,32 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - `BellLink.quick()`: `WakeService` lấy và làm lệnh ngay khi có tin gõ cửa, WorkManager chỉ là đường dự phòng. Lệnh có `left` mà đã quá hạn thì bỏ, không kêu trễ. Dừng đúng lúc máy vừa nhận lệnh đánh thì chuông vừa đánh cũng im.
 - `Prefs.held(at)`: máy đang được giữ yên cho một khóa đang hướng dẫn (dùng ở Bước 7). `paused(at)` đã tính cả phần này.
 - Worker: thêm lệnh `missed` (hạn 60 giây).
+
+## Lần 25, 25/12/2026: bản 1.6a, Bell Remote, phần giữ kín, app chủ, hướng dẫn
+
+**Máy chủ (đã triển khai, mã của commit `e1f81d3`)**
+- Worker `vipassana-bell-api`: giữ mọi binding cũ, thêm R2 `KHOA` = `vipassana-khoa-rieng`, cron `*/15 * * * *`. Bảng của `/v1/khoa/` đã có trong D1; khóa 1 ngày đủ bài và lịch, khóa trẻ em và khóa 3 ngày để trống chờ soạn trong app chủ.
+- Từ đó tới nay không sửa mã Worker. Sửa `remote.js` hay `khoa.js` thì phải triển khai lại.
+
+**Bell Remote** (`app/src/remote/java/.../remote/`)
+- `ControlScreen.kt`, `Control.kt`: màn chính 2 nút vuông Đánh chuông và Dừng chuông, dòng liên lạc có Kiểm tra. `RemoteScreens.kt`: Cài đặt, Xử lý nhanh, Hướng dẫn riêng (`src/remote/assets/huong-dan-bell-remote*.md`). `RemoteLock.kt`: khóa bằng mật mã hoặc vân tay. `Notify.kt`: thông báo lỡ chuông, pin yếu, mất liên lạc.
+- Số trên nút sửa lịch là số chỗ chưa gửi (`RemoteCore.changes`).
+- Khác bản nhau: Bell Remote 1.6 đọc được gói của app chuông 1.5 (gói số 8). Gửi gói mới sang app chuông 1.5, hoặc Bell Remote 1.5 mở app chuông 1.6, thì báo cần cập nhật. Nên cập nhật cả hai app.
+
+**Phần giữ kín** (`app/src/main/java/vn/chuongthien/app/khoa/`, dùng chung 2 app)
+- `Khoa.kt` quyền và mã, `KhoaFile.kt` tải và mã hóa bài, `KhoaRun.kt` và `KhoaService.kt` chạy khóa, `Lich.kt` lịch, `KhoaUi.kt` các màn. Mã PendingIntent 120 đến 122, thông báo số 9.
+- App chủ: `remote/Chu.kt`, `remote/ChuScreens.kt`. Vào bằng 10 lần chạm dòng Phiên bản, lần thứ 10 giữ tay, rồi nhập mã.
+
+**App chuông**
+- Sửa chuông có **Phát thêm bài** (`ui/ExtraSong.kt`, Mẫu 12.3), vẫn lưu bằng `Ext` kiểu 2 phần. Chuông có cách phát khác (3 phần trở lên, đổi bài theo ngày, kết thúc đúng giờ chuông) vẫn sửa bằng khung Cài đặt mở rộng, chỉ không tạo mới.
+- Công tắc Bảo vệ bằng mật khẩu chỉ còn hiện ở máy đang khóa bằng mật khẩu cũ. Màn Khắc phục sự cố đổi tên thành Kiểm tra máy. Lịch sử chuông chỉ còn mở từ Kiểm tra máy.
+- Tiêu đề màn dài thì tự thu nhỏ rồi xuống dòng, không cắt chữ.
+
+**Màn chưa có mẫu, tự quyết, cần báo chủ dự án:** đường "Kết thúc khóa" ở màn chọn bài; màn Nhập mã, chi tiết một app, tải file lên, "Bỏ quyền chủ trên điện thoại này" nằm trong Các máy khác; bảng Xếp khóa, Bắt đầu, Tạo mẫu giữ nội dung cũ theo kiểu bảng kéo lên.
+
+**Hướng dẫn:** `ban-giao/huong-dan/*-v1.6*.md` (App chuông, Quản trị, Bell Remote; Việt và Anh), khớp từng chữ với bản trong app. Hướng dẫn quản trị còn 5 mục (bỏ mục công tắc ở menu vì không còn menu ☰).
+
+**Test**
+- Mới: `KhoaTest`, `ChuTest`, `BanMoiTest`, `RemoteLockTest`, nâng CSDL từ phiên bản 1 lên 9, DỪNG không hỏi PIN, số chỗ chưa gửi, Phát thêm bài. Test cũ đổi theo chữ và bố cục mới, không bỏ test nào.
+- `SoSanhTest.changeDay` từng đỏ vì khóa do test khác để lại trùng ngày; nay test tự dọn trước khi tạo khóa.
+- Việc mới `nang-cap` trong `kiem-thu.yml` và `.github/nang-cap.sh`: dựng bản 1.4.1 và 1.5 thật, ghi dữ liệu mẫu trên máy ảo, cài đè bản mới rồi so từng dòng.

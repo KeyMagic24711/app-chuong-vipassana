@@ -59,22 +59,22 @@ object Guide {
     val IMAGES = linkedMapOf(
         "Ảnh: màn Thiết lập ban đầu." to "guide/thiet-lap-ban-dau.jpg",
         "Ảnh: màn Hôm nay có chuông kế tiếp." to "guide/hom-nay.jpg",
-        "Ảnh: màn Tạo chương trình với 4 công tắc." to "guide/tao-chuong-trinh.jpg",
+        "Ảnh: màn Tạo mẫu khóa." to "guide/tao-chuong-trinh.jpg",
         "Ảnh: danh sách 3 ngày." to "guide/danh-sach-ngay.jpg",
-        "Ảnh: màn Thêm lịch khóa thiền." to "guide/them-lich.jpg",
-        "Ảnh: chuông kết hợp 2 phần." to "guide/chuong-ket-hop.jpg",
-        "Ảnh: màn Khắc phục sự cố." to "guide/khac-phuc.jpg",
+        "Ảnh: màn Xếp khóa thiền." to "guide/them-lich.jpg",
+        "Ảnh: chuông có bài phát thêm." to "guide/chuong-ket-hop.jpg",
+        "Ảnh: màn Kiểm tra máy." to "guide/khac-phuc.jpg",
     )
 
     /** Ảnh của bản tiếng Anh: chụp giao diện tiếng Anh (anh chốt 16/12), cùng tên file trong guide/en. */
     val IMAGES_EN = linkedMapOf(
         "Image: the First setup screen." to "guide/en/thiet-lap-ban-dau.jpg",
         "Image: the Today screen with the next bell." to "guide/en/hom-nay.jpg",
-        "Image: the New program screen with 4 switches." to "guide/en/tao-chuong-trinh.jpg",
+        "Image: the New template screen." to "guide/en/tao-chuong-trinh.jpg",
         "Image: a list of 3 days." to "guide/en/danh-sach-ngay.jpg",
-        "Image: the New course screen." to "guide/en/them-lich.jpg",
-        "Image: a combined bell with 2 parts." to "guide/en/chuong-ket-hop.jpg",
-        "Image: the Troubleshooting screen." to "guide/en/khac-phuc.jpg",
+        "Image: the Schedule a course screen." to "guide/en/them-lich.jpg",
+        "Image: a bell with an added sound." to "guide/en/chuong-ket-hop.jpg",
+        "Image: the Phone check screen." to "guide/en/khac-phuc.jpg",
     )
 
     /** Dòng ảnh của bản tiếng Việt ("Ảnh: ") hoặc tiếng Anh ("Image: "). */

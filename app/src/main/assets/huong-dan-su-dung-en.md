@@ -1,68 +1,97 @@
-# Vipassana Bell 1.3 User guide
+# Vipassana Bell 1.6 User guide
 
 ## 1. Quick start
 
-Do this once after installing the app. After that the bells ring at the set times by themselves, even when the screen is locked.
+Do this once after installing the app. After that the bells ring by themselves at the set times, even when the phone is locked.
 
-1. Open the app. On the **First setup** screen, tap **Allow** on each item until every item shows **Done**.
-2. Tap **Test a bell in 2 minutes**, turn the screen off and put the phone down. After 2 minutes the bell will ring and the screen will light up. If it does not ring: see section 9.
-3. Tap **Done**. The app opens the **"Today"** screen and the bells ring according to the **default mode** (the program that runs every day when there is no course).
-4. If a course is coming up, schedule it in ☰ › **Course schedule** (section 4).
+The first time you open the app there are 3 steps, and each one has **Later**:
 
-Before the first bell: plug in the charger and connect the speaker.
+1. **Let the app ring on time:** tap **Allow** on each item until every item says **Done**.
+2. **Listen to one bell:** put the phone where it will be used and listen. Turn it up if it is too quiet.
+3. **Is a course running now?** If so, tap **Yes, choose the course** and choose which day today is. If not, tap **No, open the app**.
+
+In the app, the bells follow the **default mode** (the program that runs every day when there is no course). For an upcoming course, schedule it under **Courses** (section 4).
+
+Before the first bell: plug in the charger, connect the speaker, then run **Test a bell in 2 minutes** in **Settings › Phone check**.
 
 Image: the First setup screen.
 
-- If an item was not allowed, do it again in **Settings › Troubleshooting**.
-- Language (Tiếng Việt, English) and light or dark theme: change them at the bottom of the ☰ menu.
-- Some actions may ask for the password, depending on how the phone is set up.
+- The bar at the bottom has 3 items: **Today**, **Courses**, **Settings**. The round **+** button next to it adds a bell, a course or a template, depending on where you are.
+- Colours: **Settings › Display** has 2 sets, **Classic** and **Modern**, each with **Light**, **Dark** and **Auto**. Text size and language (Tiếng Việt, English) are there too.
 
 ## 2. The "Today" screen
 
-The main screen. It shows the bells for the day: the course bells if a course is running, otherwise the bells of the default mode. The next bell has a highlighted border and a **Next** line. When the day's bells are over, the **Next** line shows the first bell of tomorrow.
+The main screen lists the bells of the day: the course's bells when a course is running, otherwise those of the default mode. The next bell is coloured. Bells already passed are gathered in one line; tap **Show** to see them. When the day's bells are over, tomorrow's bells follow.
 
-> **Changes on the "Today" screen apply to the current day only. From tomorrow the bells follow the original program again.**
+> **Changes on the "Today" screen apply to the current day only. From tomorrow, bells follow the original program again.**
 
-- **Change a bell's time, name or sound:** tap the bell. With the name left empty the bell is named **Bell**. Tapping Back (or a notification) before saving asks **Stay**, **Don't save** or **Save**. If you opened the bell before 0:00 and tap Save after 0:00, the app asks: Save applies the change to today; the day before has passed, so it stays as it was.
-  *Example: the evening sitting moves from 18:50 to 19:15 for the day. Tap the 18:50 bell, enter 1915, tap Save. Tomorrow the bell still rings at 18:50.*
-- **Turn a bell off or on:** use the switch on the bell.
-- **Copy or delete:** long-press the bell, choose **Copy** or **Delete**.
-- **Add a bell:** tap **+**.
-- **Keep the changes for the following days:** ⋮ › **Save this day to the original program**.
-- **Undo the changes for the day:** ⋮ › **Restore this day from the original program**.
-- **Learn how changing bells works:** ⋮ › **ⓘ About changing bells for the day**.
-- **See the previous or next day** (multi-day programs): tap the arrows on each side of the title, tap **Back to the current day** to return. The bells still ring for the current day. Changing bells while viewing another day: in the default mode this changes the original program; in a running course it changes the running course only.
-- **Pause the bells:** ⋮ › **Pause bells**, choose 1 hour, **Until the end of the day**, or **Pick a time…** and enter the time. When the time is over, the bells turn back on by themselves.
-- **Resume the bells earlier:** tap **Resume** on the **Bells paused until …** line, or ⋮ › **Resume bells**, or the **Resume bells** button on the notification.
-- **Run a course starting on the current day:** tap **Start a course** (section 4).
+- **Change time, name, sound:** tap the bell. The **±1** and **±5** minute buttons shift it quickly, or tap the time to type it (1850 is 18:50). A bell with an empty name is called **Bell**.
+  *Example: the evening sitting moves from 18:50 to 19:15 for one day. Tap the 18:50 bell, type 1915, tap Save. Tomorrow the bell still rings at 18:50.*
+- **Which days the change applies to:** choose it right there, on the **Change for** line. While a course runs, choose **Today only**, **To course end** or **Later courses too**. On ordinary days, choose **Today only** or **Every ordinary day**.
+- **Turn a bell on or off:** use the switch on the bell.
+- **Copy, delete:** long-press the bell, choose **Copy** or **Delete**.
+- **Add a bell:** tap the round **+** button.
+- **Tapped by mistake:** tap **Undo** on the line that appears at the bottom.
+- **See earlier or later days:** tap the arrows on both sides of the title, tap **Back to today** to return. Past days show which bells rang, which did not, and why.
 
 Image: the Today screen with the next bell.
 
-Lines that can appear:
+### Shift the remaining bells
 
-- **"Changed for this day"** (under the title): the current day differs from the original program.
-- **"The phone is restricting the app. Bells may ring late or not at all."**: tap **Fix** (section 9).
-- **Last day of a course:** shows after which bell the course ends and which program runs from tomorrow morning.
-- **"… sounds are not on this phone yet"**: a bell uses a sound that is not on the phone (usually after a restore or a cloud backup install). Tap **Download now** (section 5, Online sound library). If a sound is still not downloaded at bell time, the app plays "1 bell strike" instead.
+For when a sitting or discourse runs long.
+
+1. Tap ⋮ › **Shift the remaining bells**.
+2. Choose **Later** or **Earlier** and the number of minutes.
+3. Choose **Next bell only** or **To the end of the day**. The app shows the old and new time of each bell.
+4. Tap **Shift … bells**.
+
+Tomorrow the bells go back to the usual times. Bells cannot be shifted past 0:00.
+
+### Ring now
+
+Tap ⋮ › **Ring now**, choose 1, 3, 6 or 9 strikes, then hold the button for 1 second. Holding keeps anyone from ringing by mistake during a sitting.
+
+### Pause bells
+
+- Tap ⋮ › **Pause bells**, choose 1 hour, **Until the end of the day**, or **Pick a time…** and enter the time. The app says which bells will not ring. Afterwards the bells come back on by themselves.
+- **Resume earlier:** tap **Resume** on the **Bells paused until …** line, or ⋮ › **Resume bells**, or **Resume bells** in the notification.
+
+### Also in the ⋮ menu
+
+- **Open the duty screen:** large clock, next bell, screen stays on (section 8).
+- **Start a course now:** runs a course from today (section 4). While a course runs it reads **See the running course**.
+- **Save this day to the original program:** keeps the day's changes for later days.
+- **Restore this day from the original program:** discards the day's changes.
+
+### Lines you may see
+
+- **"The … bell did not ring"** (red): a bell was missed. Tap **Ring it now**, or **Skip**. Once handled it does not come back.
+- **"The phone restricts the app; bells may be late"**: tap **Fix** (section 9).
+- **"Editing is locked"**: the edit lock is on. Tap **Unlock** and enter the PIN (section 8).
+- **"Changed for this day"**: the day differs from the original program.
+- **"Course over · tomorrow morning starts …"**: today is the last day of the course.
+- **"… sounds are not on this phone yet"**: some bells use sounds that are not on the phone (usually after a restore). Tap **Download now** (section 5, Online sound library). If a sound is not downloaded by bell time, the app plays "1 bell strike" instead.
 
 ## 3. Bell programs
 
 A bell program is a set of bell times, divided by day. It can be used in two ways:
 
 - **Default mode:** rings every day when there is no course.
-- **Use for courses:** rings only when placed in the Course schedule.
+- **Use for courses:** rings only when scheduled as a course.
 
 ### Create a program
 
-1. ☰ › **Bell programs** › **New program**.
-2. Type a name, turn on the switches you need, tap **Create**.
-   - **Use for courses:** rings only when placed in the Course schedule.
-   - **Number days automatically:** the app numbers the days; a course starts from Day 0 (the arrival day). Turn it off to name each day yourself.
-   - **Password protect:** every change to the program needs the password.
-   - **Show time bar while ringing:** while the bell rings, a slider lets you skip forward or back.
-3. Tap **+ Add bell**, type the time (1850 is 18:50), choose a sound, tap **Save**.
+All programs are under **Courses › Templates**, including the one for ordinary days.
 
-Image: the New program screen with 4 switches.
+1. Open **Courses › Templates**, tap the round **+** button.
+2. Type a name. Under **Start from**, choose an existing program to copy all its days and bells, or choose **Empty**.
+3. If you chose **Empty**, turn on the switches you need. Tap **Create**.
+   - **Use for courses:** rings only when scheduled as a course.
+   - **Number days automatically:** the app numbers the days; a course starts from Day 0 (the arrival day). Turn it off to name each day yourself.
+   - **Show time bar while ringing:** while the bell rings, a slider lets you skip forward or back.
+4. Tap **+ Add bell**, type the time (1850 is 18:50), choose a sound, tap **Save**.
+
+Image: the New template screen.
 
 One-day program: tap **+ Add bell** to add more bells to that day. The program becomes a multi-day program only when you tap **Add day**.
 
@@ -80,7 +109,7 @@ Each day has its own bells. As the default mode, the program runs Day 1, Day 2�
 
 Open the program, then:
 
-- **Add a day:** tap **Add day** at the end of the list, tap the new day to add bells.
+- **Add a day:** tap **Add day**, tap the new day to add bells.
 - **Insert a day in the middle:** ⋮ on a day › **Insert day before** or **Insert day after**.
 - **Add a note to a day:** ⋮ › **Add label**.
 - **Name a day** (Number days automatically off): ⋮ › **Rename day**.
@@ -92,20 +121,28 @@ Image: a list of 3 days.
 - Deleting a day deletes its bells, and the following days are renumbered. If it was a mistake, tap **Undo** right away.
 - Adding or deleting days does not make the current day jump to another day.
 
+### Day types
+
+In a multi-day program, days with the same bells are gathered in one line under **Day types**, for example **Day 1 to Day 3**. Edit once and every day of that type changes.
+
+- **One day must differ:** open that day type, tap **Split off one day to edit it alone**, choose the day.
+- **Join again:** ⋮ on the split day › **Join with matching days**.
+- **Work on single days** (label, insert, copy, delete): tap **Show** on the **Day by day** line.
+
 ### Overlapping bells
 
 A bell's real playing time includes **Ends at** and the length of the sound. If two bells on the same day overlap, the one that plays later cuts off the earlier one.
 
 - Both bells have a red **⚠** next to their switch, on the program screen and on the "Today" screen. Tap it to read, for example: *Plays 04:55–05:10, overlaps Morning sitting (05:00) — the bell that plays later will cut off the earlier one.* A sound shorter than 1 minute shows only its start time. If a bell overlaps several bells, each one gets its own line.
 - When you tap **Save** on a bell that overlaps another, the app asks, for example: *This bell plays 04:55–05:10 and overlaps Morning sitting (05:00). When two bells overlap, the bell that plays later will cut off the earlier one.* Tap **Change time** to go back and edit, **Save anyway** to keep it.
-- Bell history says which bell cut it off: *Cut off by the 05:00 Morning sitting bell at 05:00*.
+- **Bell history** says which bell cut it off: *Cut off by the 05:00 Morning sitting bell at 05:00*.
 - The app also compares with the bells of the day before and the day after: a last sound that runs past 0:00 into the next morning's bell also gets the **⚠** mark, with *(day before)* or *(next day)* after the other bell's name.
 - A bell that was turned off or deleted does not cut off the bell that is ringing.
 
 ### When the app does not allow it
 
 - **Use for courses cannot be turned on:** the program is the default mode. Remove the default mode first.
-- **The program cannot be deleted or stop being used for courses:** it is in the Course schedule. Remove that course from the schedule first.
+- **The program cannot be deleted or stop being used for courses:** it is scheduled. Remove that course from the schedule first.
 - **The bell cannot be saved:** same minute as another bell on the same day.
 - **No course, yet no bell rings:** no program is set as the default mode.
 
@@ -115,26 +152,28 @@ Schedule a course once. On the arrival day the app runs the course bells by itse
 
 ### Add a course to the schedule
 
-1. ☰ › **Course schedule** › **New course**.
+1. Open **Courses › Schedule**, tap a free day on the month calendar (or tap the round **+** button).
 2. Choose the course (only programs with **Use for courses** on).
-3. Choose the **Arrival day** (Day 0). The app shows the start and end days.
+3. Check the **Arrival day** (Day 0). The app shows the start and end days.
 4. Turn **Remind before the course starts** on or off (reminder at 20:00 the evening before), tap **Save**.
 
 *Example: a 10-day course arriving on 03/02/2027 runs from 03/02 to 14/02 (Day 0 to Day 11). The app reminds you at 20:00 on 02/02. On the morning of 15/02 the app goes back to Between courses.*
 
-Image: the New course screen.
+Image: the Schedule a course screen.
 
 ### Start a course on the current day
 
-On the **"Today"** screen, tap **Start a course**, choose the course, tap **Start course**. By default the current day is Day 0.
+On the **"Today"** screen, tap ⋮ › **Start a course now** (or, below the calendar, **Start a course today**), choose the course, tap **Start course**. By default the current day is Day 0.
 
 If the app is installed after the course has started (for example on Day 3): tap **Choose another day of the course** and choose the right day. The app works out the arrival day and runs from the next bell.
 
 ### While a course is running
 
-- **Change current day:** the app runs the wrong day, for example the course is on Day 5 but the bells follow Day 4. Tap it and choose the right day.
+The running course is at the top of **Courses › Schedule**, with two buttons:
+
+- **Change day:** the app runs the wrong day, for example the course is on Day 5 but the bells follow Day 4. Tap it and choose the right day.
 - **Stop course:** ends the course early. The app goes back to the default mode from the next bell. Tapped by mistake: tap **Undo** right away.
-- **Change the bells of the running course:** edit them on the "Today" screen (tap the arrows to go to later days). The running course uses its own copy: changes in **Bell programs** apply to later courses only. To bring them into the running course, tap **Apply to the running course** at the top of the program screen (copies the days from tomorrow on).
+- **Change the bells of the running course:** edit them on the "Today" screen (tap the arrows to go to later days), then choose **Today only**, **To course end** or **Later courses too**. The running course uses its own copy: changes in **Templates** apply to later courses only. To bring them into the running course, tap **Apply to the running course** at the top of the program screen (copies the days from tomorrow on).
 
 ### Notes
 
@@ -144,40 +183,42 @@ If the app is installed after the course has started (for example on Day 3): tap
 - Finished courses go to **Past courses** and are removed after 6 months.
 - Keep the phone on the charger for the whole course.
 
-## 5. Advanced bell settings
+## 5. Added sounds and bell sounds
 
-Use these when a bell plays several sounds in a row, changes sound by day, or must end at an exact time.
+Use this when another sound should play after the bell, for example a chanting before a group sitting.
 
-To open: on the **Add bell** or **Edit bell** screen, tap **Open ▾** on the **Advanced settings** line.
+### Add a sound
 
-**Sound type:** **One sound**, **By day** or **Combine several parts**.
+1. In the **Add bell** or **Edit bell** sheet, tap **Add a sound**.
+2. Choose **One sound** or **One per day**.
+3. Tap **Choose a sound** to pick it.
+4. Choose **Starts at** or **Ends at**, then set the time. With Ends at the app works out the start from the length of the sound.
+5. Tap **Save**. To remove the added sound, choose **None**.
 
-**Play time:** the **Plays at ▾** box (the sound starts at the bell time) or **Ends at ▾** (the sound ends at the bell time; the app works out the start time). The time box next to it is the bell time: tap it to enter the numbers. The big time above is when the sound starts: with Plays at it is the same as this box, with Ends at it is earlier by exactly the length of the sound. Type the big time to move the whole bell; the gaps between parts stay the same.
+*Example for an 18:00 group sitting: the 17:50 bell is 9 bell strikes, with a chanting that ends at 18:00. In between the app waits in silence.*
 
-### By day
+Image: a bell with an added sound.
 
-Choose a sound for Day 1, Day 2… After 0:00 the app moves to the next sound (only if the bell rang that day). At the end of the list it goes back to the first sound. To choose the sound for the current day again: tap **Change**.
+- When you change the big time above, the added sound moves with it and the gap stays the same.
+- While ringing, the bell and the added sound count as one: the time bar includes the silence, and skipping plays from exactly that point.
 
-### Combine several parts
+### One per day
 
-1. Choose **Combine several parts**.
-2. Choose the sound for Part 1. Tap **+ Add part** to add Part 2, Part 3…
-3. For each later part, choose **Right after the previous part**, **Plays at…** or **Ends at…**. If you choose a time, the app fills in the earliest time that does not overlap the previous part and the time box opens. To add a silence, enter a later time (1945 is 19:45), tap **Done**. A time earlier than that shows in red and cannot be saved.
-4. Check each part's time in the **Play order for the day** box, tap **Save**.
+Choose a sound for Day 1, Day 2… If a downloaded group is available, tap **Use all of** to fill the whole list at once. After 0:00 the app moves to the next sound (only if the bell rang that day). At the end of the list it goes back to the first sound. To choose today's sound again: tap **Change**.
 
-*Example for an 18:00 group sitting bell: Part 1 is 9 bell strikes, playing at 17:50. Part 2 is a chanting, ending at 18:00. Between the two parts the app waits in silence.*
+### Bells with several parts from earlier versions
 
-Image: a combined bell with 2 parts.
-
-While ringing, the whole set counts as one sound: the time bar includes the silences, and skipping plays from exactly that point.
+Bells with 3 or more parts, bells that change sound by day and bells that end at an exact time ring as before. Open such a bell to see the **Advanced settings** box and edit each part there. Later parts have 3 kinds of time: **Right after the previous part**, **Plays at…**, **Ends at…**.
 
 ### Preview and add sounds
 
-- **Preview:** tap **Preview this bell**. A combined bell previews exactly as it rings, silences included.
+- **Preview:** tap **Preview this bell**. A bell with an added sound previews exactly as it rings, silences included.
 - **Add your own sound:** **Settings › Bell sounds › Add sound**. The app keeps a copy of the file, so the bell still rings if the original file is deleted. The first tap in the **Display name** box selects the whole name; type to replace it.
 - The 4 built-in sounds (1, 3, 6, 9 bell strikes) cannot be renamed or deleted.
 
 ### Online sound library
+
+To find a sound, type a few letters in **Search sounds** at the top.
 
 **Settings › Bell sounds** is split into groups: **Bells** (the 4 built-in sounds), the 4 groups of the online library (**Morning Chantings**, **Dohas**, **Special Chantings**, **Group Sittings**) and **Added by you**.
 
@@ -192,39 +233,40 @@ While ringing, the whole set counts as one sound: the time bar includes the sile
 
 ### Cannot save
 
-- **Shown in red:** a later part overlaps the part before. Change the times until they no longer overlap.
-- A part or a day has no sound chosen.
+- **Shown in red:** the added sound overlaps the bell. The app shows the earliest time you can use.
+- The added sound or one of the days has no sound chosen.
 
 If a bell's sound is deleted or damaged, the app plays 1 bell strike instead.
 
-## 6. Speakers and headphones
+## 6. Where bells play
 
-Choose which speaker the bell plays through: **Settings › Speakers and headphones**.
+Choose which speaker the bell plays through: **Settings › Where bells play**.
 
-1. Connect a Bluetooth speaker, or plug in headphones or a speaker cable.
-2. Check the **Bluetooth** line (**Wired headphones** when plugged in): the right side must show the speaker's name. **Not connected** means it is not connected.
-3. **Mute phone speaker:**
-   - **On:** the bell plays only through the connected headphones or speaker. If the connection is lost, it switches to the phone speaker so the bell is not missed.
-   - Right under the switch there are 2 lines, each chosen from a drop-down box. They are only used when **Mute phone speaker** is on (when it is off they are dimmed).
-   - **Headphone channel:** **Media channel** (default) plays like music: sound comes only from the headphones or Bluetooth speaker, and the phone speaker stays completely silent. **Alarm channel** plays like an alarm clock: it still rings with Do Not Disturb on, but some phones also ring on the phone speaker at the same time. When **Mute phone speaker** is off, the bell always plays on the phone speaker using the alarm channel.
-   - **Wake Bluetooth speaker:** plays a short silence before the bell so the Bluetooth speaker is ready and the start is not lost. Default 1 second; if a speaker still loses the start, choose 2 seconds.
-   - **Off:** the bell plays through the phone speaker; with headphones connected it plays through both.
-4. Tap **Play 1 bell strike** to listen. Try each channel, listen to which speaker rings, then choose the channel that suits.
-5. Set the **Bell volume** with the slider at the top of Settings. The bell rings at this level even when the phone is on silent.
+1. Connect a Bluetooth speaker in the phone settings, or plug in headphones or a speaker cable.
+2. Choose one of the two:
+   - **Phone speaker:** with a Bluetooth speaker or headphones connected, both play.
+   - **Bluetooth speaker or headphones only:** the phone speaker stays silent. If the connection is lost, the bell goes back to the phone speaker so it is not missed.
+3. Check the **Bluetooth** line (**Wired headphones** when plugged in): the right side must show the speaker's name. **Not connected** means it is not connected.
+4. Tap **Play 1 bell strike** to listen.
+5. Set the **Bell volume** with the slider at the top of **Settings**. The bell rings at this level even when the phone is on silent.
+
+**Bluetooth speaker misses the first strike:** under the item of that name, choose **1 s** or **2 s**. The app plays a short silence before the bell to wake the speaker.
+
+**Headphone channel** only shows on phones where **Alarm channel** was chosen in an earlier version. **Media channel** plays like music, only through the headphones or Bluetooth speaker. **Alarm channel** still rings with Do Not Disturb on, but some phones also ring on the phone speaker at the same time.
 
 Notes:
 
 - The notification bar always shows the next bell and the speaker it will use.
 - If the Bluetooth speaker is not connected at bell time, the bell rings on the phone speaker. **Bell history** records when the connection was lost.
-- If the phone limits the volume below the one set: connect the headphones or speaker as at bell time, press the volume up key, choose OK on the high volume warning. **Troubleshooting** also reminds you of this.
+- If the phone limits the volume below the one set: connect the headphones or speaker as at bell time, press the volume up key, choose OK on the high volume warning. **Phone check** also reminds you of this.
 
-## 7. Backup and restore
+## 7. Backup and new phone
 
-A backup file contains the bell programs, course schedule, added sounds and settings. It does not contain the password or the phone's permissions. Sounds from the online library are listed by name only, not copied into the file: after a restore, download the missing ones again (the "Today" screen has a **Download now** button).
+A backup file contains the bell programs, course schedule, added sounds and settings. It does not contain the PIN, the password or the phone's permissions. Sounds from the online library are listed by name only, not copied into the file: after a restore, download the missing ones again (the "Today" screen has a **Download now** button).
 
 > **Note:** importing a file or restoring replaces all the data on the phone. Before that, the app keeps a copy of the current data in **Restore an auto backup** (marked **Before a restore**); if it was a mistake, restore that copy.
 
-Go to **Settings › Backup and restore**:
+Go to **Settings › Backup and new phone**:
 
 - **Daily backup:** turn on **Daily auto backup**, choose a folder. Every day after 0:00 the app saves a new copy only when the data has changed, keeping the 30 newest.
 - **Save a file now:** **Export backup file**, choose where to save it.
@@ -234,27 +276,45 @@ Go to **Settings › Backup and restore**:
 ### Move to a new phone
 
 1. Old phone: **Export backup file**, send the file to the new phone (Zalo, email).
-2. New phone: install Vipassana Bell, go to **Backup and restore** › **Import from file**.
-3. Go through the items in **Troubleshooting** again (the phone's permissions do not come with the file).
+2. New phone: install Vipassana Bell, go to **Backup and new phone** › **Import from file**.
+3. Go through the items in **Phone check** again (the phone's permissions do not come with the file).
 
 ### If you see
 
 - **File from a newer version of the app:** update the app, then import again.
 - **Cannot write to the backup folder:** choose the folder again on the **Backup folder** line.
 
-## 8. Screen pinning
+## 8. Duty screen and edit lock
 
-Keeps the phone on Vipassana Bell while it stays in the meditation hall or office, so nobody opens another app or turns the bells off by mistake. The bells ring as usual.
+For a phone left in the meditation hall or office, where many people pass by.
 
-1. **Settings › Screen pinning** › **Open screen pinning settings**.
+### Duty screen
+
+**Settings › Duty screen › Open the duty screen** (or ⋮ on the "Today" screen). The screen stays on with the time and the next bell, and stray touches do nothing. Lay the phone sideways for a larger clock.
+
+**To leave:** hold **Hold to leave**. For more safety, turn on **PIN needed to leave**.
+
+### Edit lock
+
+**Settings › Edit lock.** The first time you turn it on, set a 4-digit PIN. After that, changing bells, courses or settings needs the PIN, entered once until you leave the app.
+
+- Viewing the schedule and the **STOP** button while a bell rings never ask for the PIN.
+- **Change the PIN:** tap the **Edit lock** line, enter the current PIN, then set a new one.
+- **Forgot the PIN:** ask the person who looks after the phone.
+- A phone updated from an older version and locked with a password keeps using that password until a PIN is set.
+
+### Screen pinning
+
+Keeps the phone on Vipassana Bell so nobody can open another app. The bells ring as usual.
+
+1. **Settings › Duty screen › Screen pinning** › **Open screen pinning settings**.
 2. Turn on **Screen pinning** in the phone settings, go back to the app.
 3. Open recent apps (swipe up from the bottom and hold, or tap the square button).
 4. Long-press the Vipassana Bell icon and choose **Pin**.
 
 **Unpin:** touch and hold **Back** (3-button phones: hold **Back** and **Recents** together), then enter the phone's unlock code.
 
-- The Screen pinning item may have a slightly different name depending on the phone brand.
-- The **Screen pinning** line in the app's Settings shows whether the phone has this feature on or off.
+The Screen pinning item may have a slightly different name depending on the phone brand.
 
 ## 9. When the bell does not ring
 
@@ -262,21 +322,21 @@ A bell that rings late or not at all is usually because the phone restricts the 
 
 ### Fix
 
-1. Tap **Fix**, or go to **Settings › Troubleshooting**.
+1. Tap **Fix**, or go to **Settings › Phone check**.
 2. Go through each item until every item shows **Done**. Xiaomi, Oppo, Vivo, Huawei and Samsung phones have extra items: tap **Open settings** and turn on exactly the item named.
 3. Tap **Test a bell in 2 minutes**, turn the screen off, put the phone down. After 2 minutes the bell will ring and the screen will light up.
 
-Image: the Troubleshooting screen.
+Image: the Phone check screen.
 
 ### Find the cause
 
-**Settings › Bell history** records each bell of the last 30 days: **Rang**, **Missed**, **Stopped**, **Failed** or **Off**, with the speaker it played through.
+**Settings › Phone check › Bell history** records each bell of the last 30 days: **Rang**, **Missed**, **Stopped**, **Failed** or **Off**, with the speaker it played through.
 
 *Example: the 4:00 bell shows Missed, with a line saying the phone came back on at 4:12: the battery ran out. Charge the phone overnight and do Test a bell in 2 minutes again.*
 
 ### Check before the arrival day
 
-**Troubleshooting** › **Quick test of one day**: the app plays every bell of one day in turn, 5 seconds each, in the right order and through the right speaker.
+**Settings › Phone check** › **Quick test of one day**: the app plays every bell of one day in turn, 5 seconds each, in the right order and through the right speaker.
 
 ### More checks
 

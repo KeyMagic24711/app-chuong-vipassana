@@ -45,16 +45,22 @@ class RemoteAppTest {
         val pm = ctx.packageManager
         val info = pm.getPackageInfo(ctx.packageName, PackageManager.GET_PERMISSIONS or PackageManager.GET_RECEIVERS or PackageManager.GET_SERVICES or PackageManager.GET_ACTIVITIES)
         val perms = info.requestedPermissions?.toSet() ?: emptySet()
-        for (p in listOf("SCHEDULE_EXACT_ALARM", "USE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED", "SYSTEM_ALERT_WINDOW", "USE_FULL_SCREEN_INTENT",
-            "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", "ACCESS_NOTIFICATION_POLICY", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "POST_NOTIFICATIONS")) {
+        for (p in listOf("SYSTEM_ALERT_WINDOW", "USE_FULL_SCREEN_INTENT", "ACCESS_NOTIFICATION_POLICY", "MODIFY_AUDIO_SETTINGS")) {
             assertFalse("Bell Remote không được xin quyền $p", "android.permission.$p" in perms)
         }
         assertTrue("android.permission.INTERNET" in perms)
+        // Bản 1.6: phát hướng dẫn đúng giờ cả khi điện thoại đang ngủ.
+        for (p in listOf("USE_EXACT_ALARM", "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "RECEIVE_BOOT_COMPLETED")) assertTrue(p, "android.permission.$p" in perms)
+        // Bản 1.6: báo chuông không kêu, pin yếu; mở app bằng vân tay.
+        assertTrue("android.permission.POST_NOTIFICATIONS" in perms)
+        assertTrue("android.permission.USE_BIOMETRIC" in perms)
         val names = info.receivers.orEmpty().map { it.name } + info.services.orEmpty().map { it.name } + info.activities.orEmpty().map { it.name }
         for (c in listOf("vn.chuongthien.app.alarm.AlarmReceiver", "vn.chuongthien.app.alarm.BootReceiver", "vn.chuongthien.app.alarm.MaintReceiver",
-            "vn.chuongthien.app.alarm.RingService", "vn.chuongthien.app.ui.RingActivity", "vn.chuongthien.app.ui.MainActivity")) {
+            "vn.chuongthien.app.alarm.RingService", "vn.chuongthien.app.ui.RingActivity", "vn.chuongthien.app.ui.DutyActivity", "vn.chuongthien.app.ui.MainActivity",
+            "vn.chuongthien.app.tuxa.WakeService")) {
             assertFalse("Bell Remote không được có $c", c in names)
         }
+        assertTrue(RemoteWakeService::class.java.name in names)
         val launcher = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(ctx.packageName), 0)
         assertEquals(listOf(RemoteActivity::class.java.name), launcher.map { it.activityInfo.name })
     }
@@ -76,7 +82,14 @@ class RemoteAppTest {
     }
 
     @Test fun homeShowsTitle() {
-        rule.setContent { ChuongTheme { RemoteHome() } }
+        rule.setContent { ChuongTheme { RemoteApp() } }
         rule.onNodeWithText("Bell Remote").assertExists()
+    }
+
+    /** Hướng dẫn trong app là đúng bản để ở ban-giao/huong-dan, cả hai thứ tiếng. */
+    @Test fun guideIsTheApprovedText() {
+        for ((asset, doc) in listOf("huong-dan-bell-remote.md" to "huong-dan-bell-remote-v1.6.md", "huong-dan-bell-remote-en.md" to "huong-dan-bell-remote-v1.6-en.md")) {
+            assertEquals(java.io.File("../ban-giao/huong-dan/$doc").readText(), java.io.File("src/remote/assets/$asset").readText())
+        }
     }
 }

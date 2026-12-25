@@ -414,7 +414,7 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false, onHistory: (() ->
     val doneCount = items.size - todo
     val pendingItems = items.filter { !it.ok }
     val okItems = items.filter { it.ok }
-    Scaffold(containerColor = pal.bg, topBar = { TopBar(if (firstRun) tr("Thiết lập ban đầu", "First setup") else tr("Khắc phục sự cố", "Troubleshooting"), onBack = if (firstRun) null else onBack) }) { pad ->
+    Scaffold(containerColor = pal.bg, topBar = { TopBar(if (firstRun) tr("Thiết lập ban đầu", "First setup") else tr("Kiểm tra máy", "Phone check"), onBack = if (firstRun) null else onBack) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -536,7 +536,7 @@ fun CheckScreen(onBack: () -> Unit, firstRun: Boolean = false, onHistory: (() ->
             }
             if (firstRun) {
                 PrimaryButton(tr("Xong", "Done"), onBack)
-                Muted(tr("Mục nào chưa cho phép vẫn xem lại được ở Cài đặt › Khắc phục sự cố.", "Anything left can be done later in Settings › Troubleshooting."), size = 12)
+                Muted(tr("Mục nào chưa cho phép vẫn xem lại được ở Cài đặt › Kiểm tra máy.", "Anything left can be done later in Settings › Phone check."), size = 12)
             }
         }
     }

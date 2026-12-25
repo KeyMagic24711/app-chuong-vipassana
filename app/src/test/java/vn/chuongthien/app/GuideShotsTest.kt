@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
@@ -43,15 +44,22 @@ class GuideShotsTest {
     private val out = File(System.getenv("GUIDE_DIR") ?: "build/guide-shots")
     private val n = {}
 
-    private fun shot(asset: String, content: @Composable () -> Unit) {
+    private fun shot(asset: String, ready: String? = null, content: @Composable () -> Unit) {
         // Mỗi test chụp tiếng Việt rồi tiếng Anh; setContent chỉ gọi được một lần nên nội dung đổi theo Lang.
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         val en = Guide.IMAGES_EN.entries.first { it.value.substringAfterLast('/') == asset.substringAfterLast('/') }.value
         Lang.set(ctx, Lang.VI)
         TextSize.set(ctx, 1)
+        // Như máy cài mới: chưa bật Chống bấm nhầm.
+        vn.chuongthien.app.data.Prefs(ctx).askPassword = false
         rule.setContent { ChuongTheme(1) { key(Lang.en) { content() } } }
+        // Danh sách đọc từ cơ sở dữ liệu xong mới chụp, cả hai thứ tiếng.
+        fun ready() { if (ready != null) rule.waitMain { rule.onAllNodesWithText(ready, substring = true).fetchSemanticsNodes().isNotEmpty() } }
+        ready()
         capture(asset)
         Lang.set(ctx, Lang.EN)
+        rule.waitForIdle()
+        ready()
         capture(en)
         Lang.set(ctx, Lang.VI)
         rule.waitForIdle()
@@ -84,30 +92,24 @@ class GuideShotsTest {
 
     private fun asset(caption: String) = Guide.IMAGES.getValue(caption)
 
-    @Test fun firstSetup() = shot(asset("Ảnh: màn Thiết lập ban đầu.")) { CheckScreen(n, true) }
-    @Test fun today() = shot(asset("Ảnh: màn Hôm nay có chuông kế tiếp.")) { TodayScreen(n, {}, n, n, n, n, {}) }
-    @Test fun create() = shot(asset("Ảnh: màn Tạo chương trình với 4 công tắc.")) { CreateProgramScreen(n, {}) }
+    @Test fun firstSetup() = shot(asset("Ảnh: màn Thiết lập ban đầu.")) { WizardScreen(onDone = n, onStartCourse = n) }
+    @Test fun today() = shot(asset("Ảnh: màn Hôm nay có chuông kế tiếp."), ready = "05:00") { TodayScreen(n, {}, n, n, n, n, {}) }
+    @Test fun create() = shot(asset("Ảnh: màn Tạo mẫu khóa.")) { CreateProgramScreen(n, {}) }
     @Test fun days() = shot(asset("Ảnh: danh sách 3 ngày.")) { ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {}) }
-    @Test fun addRun() = shot(asset("Ảnh: màn Thêm lịch khóa thiền.")) { AddRunScreen(0, n) }
-    @Test fun check() = shot(asset("Ảnh: màn Khắc phục sự cố.")) { CheckScreen(n, false) }
+    @Test fun addRun() = shot(asset("Ảnh: màn Xếp khóa thiền.")) { AddRunScreen(0, n) }
+    @Test fun check() = shot(asset("Ảnh: màn Kiểm tra máy.")) { CheckScreen(n, false) }
 
-    /** Ví dụ trong hướng dẫn: Phần 1 là 9 tiếng chuông phát lúc 17:50, Phần 2 là bài tụng kết thúc lúc 18:00. */
-    @Test fun combo() = shot(asset("Ảnh: chuông kết hợp 2 phần.")) {
-        val bell = Ringtone(id = 1, name = "9 tiếng chuông", uri = "raw:a", durationMs = 180_000)
-        val chant = Ringtone(id = 2, name = "Bài tụng mở đầu", uri = "raw:b", durationMs = 420_000)
-        val ext = Ext(Ext.COMBO, listOf(
-            Part(listOf(listOf(1L)), timing = Part.START),
-            Part(listOf(listOf(2L)), timing = Part.END, sec = 18 * 3600),
-        ))
-        val at = (17 * 60 + 50) * 60_000L
-        val tl = Timeline.Result(listOf(
-            Timeline.Seg(at, 1, 180_000, 0, 0),
-            Timeline.Seg(18 * 3600_000L - 420_000, 2, 420_000, 1, 180_000),
-        ), null)
-        Column(Modifier.fillMaxSize().background(pal.bg).padding(16.dp)) {
-            ExtEditor(open = true, onToggleOpen = {}, ext = ext, ringtoneId = 1, ringtones = listOf(bell, chant),
-                today = 0, timeline = tl, overlapPart = null, onChange = {})
+    /** Ví dụ trong hướng dẫn: 9 tiếng chuông lúc 17:50, phát thêm bài tụng kết thúc lúc 18:00. */
+    @Test fun combo() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val id = kotlinx.coroutines.runBlocking {
+            val db = vn.chuongthien.app.data.AppDb.get(ctx)
+            val chant = db.ringtones().insert(Ringtone(name = "Bài tụng mở đầu", uri = "raw:b", durationMs = 420_000))
+            val nine = db.ringtones().all().first { it.uri == "raw:bell_9" }.id
+            db.bells().insert(vn.chuongthien.app.data.Bell(hour = 17, minute = 50, name = "Thiền chung", ringtoneId = nine, programId = 1, day = 0,
+                parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(nine))), Part(listOf(listOf(chant)), timing = Part.END, sec = 18 * 3600))).toJson()))
         }
+        shot(asset("Ảnh: chuông có bài phát thêm.")) { EditBellScreen(EditTarget(bellId = id), n, {}) }
     }
 
     /** Đủ ảnh cho mọi dòng trong bảng, không quá 8 ảnh mỗi thứ tiếng, tổng mỗi thứ tiếng nhỏ (APK không tăng quá nhiều). */

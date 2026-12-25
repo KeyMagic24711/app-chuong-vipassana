@@ -1,5 +1,7 @@
 package vn.chuongthien.app.ui
 
+import vn.chuongthien.app.khoa.LocalTitleHold
+import vn.chuongthien.app.khoa.titleHold
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -42,18 +44,20 @@ import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Backup
 import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.tr
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Màn có cột cuộn, nền be (hoặc [bg], vd. nền trắng như mockup), thanh tiêu đề có nút quay lại. */
+/** Màn có cột cuộn, nền [bg] (mặc định là nền của bảng màu, bộ Cổ điển là trắng), thanh tiêu đề có nút quay lại. */
 @Composable
 fun PageScaffold(
-    title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, bg: Color = pal.surface2,
-    help: String? = null, guide: Int? = null,
+    title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, bg: Color = pal.bg,
+    help: String? = null, guide: Int? = null, titleMod: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Scaffold(containerColor = bg, topBar = { TopBar(title, openDrawer = openDrawer, onBack = onBack, help = help, guide = guide) }) { pad ->
+    Scaffold(containerColor = bg, topBar = { TopBar(title, openDrawer = openDrawer, onBack = onBack, help = help, guide = guide, titleMod = titleMod) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp), content = content,
@@ -84,12 +88,18 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     val music by AppDb.get(ctx).ringtones().observeAll().collectAsState(emptyList(), UiMain)
     val gate = rememberGate()
     val (outText, outExt) = rememberOutputLine()
+    val scope = rememberCoroutineScope()
+    val ringing = RingService.state.collectAsState(UiMain).value != null
+    // Phát thử ở đúng mức âm lượng đang đặt.
+    fun playOne() = scope.launch(UiMain) {
+        AppDb.get(ctx).ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }?.let { RingService.preview(ctx, listOf(it.id)) }
+    }
 
     GateDialog(gate)
-    PageScaffold(tr("Cài đặt", "Settings")) {
+    PageScaffold(tr("Cài đặt", "Settings"), titleMod = Modifier.titleHold(LocalTitleHold.current)) {
         // 3 ô quan trọng nhất trên cùng (bố cục đã duyệt): Âm lượng ngang rộng + 2 ô song song Loa và tai nghe | Khắc phục sự cố.
         SettingGroup(null) {
-            VolumeSlider(volume, { volume = it }) {
+            VolumeSlider(volume, { volume = it }, onPlay = { if (ringing) RingService.stop(ctx) else playOne() }, playing = ringing) {
                 val v = volume
                 volume = prefs.volumePct.toFloat()
                 gate.require(Act.SOUND, soundSettingReason()) { prefs.volumePct = v.toInt(); volume = v }
@@ -102,7 +112,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         }
         SettingGroup(null) {
             SettingRow(Ico.Music, tr("Nhạc chuông", "Bell sounds"), tr("${music.size} nhạc", "${music.size} sounds"), { open(Sub.Ringtones) })
-            SettingRow(Ico.Eye, tr("Màn trực", "Duty screen"), onClick = { open(Sub.Duty) })
+            SettingRow(Ico.Eye, tr("Màn trực", "Duty screen"), onClick = { open(Sub.Duty) }, sub = tr("Cho máy đặt cố định ở thiền đường", "For a phone that stays in the meditation hall"))
             LockSwitchRow(gate)
         }
         SectionLabel(tr("Hiển thị", "Display"))
@@ -126,7 +136,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         var taps by remember { mutableIntStateOf(0) }
         var lastTap by remember { mutableLongStateOf(0L) }
         Text(
-            "Vipassana Bell · " + tr("Phiên bản ", "Version ") + BuildConfig.VERSION_NAME,
+            "Vipassana Bell · " + tr("Phiên bản ", "Version ") + BuildConfig.VERSION_NAME + " · " + vn.chuongthien.app.khoa.Khoa.code(ctx),
             Modifier.fillMaxWidth().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                 val now = System.currentTimeMillis()
                 taps = if (now - lastTap < 1500) taps + 1 else 1
@@ -149,8 +159,8 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
 /** Thanh âm lượng chuông (10–100%); buông tay mới lưu ([onSave]). */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-internal fun VolumeSlider(value: Float, onChange: (Float) -> Unit, onSave: () -> Unit) {
-    Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+internal fun VolumeSlider(value: Float, onChange: (Float) -> Unit, onPlay: (() -> Unit)? = null, playing: Boolean = false, onSave: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Ico.Vol, null, tint = pal.accent, modifier = Modifier.size(20.dp))
             Text(tr("Âm lượng chuông", "Bell volume"), Modifier.weight(1f).padding(start = 10.dp), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
@@ -163,6 +173,11 @@ internal fun VolumeSlider(value: Float, onChange: (Float) -> Unit, onSave: () ->
         )
         Muted(tr("Vẫn kêu khi máy để chế độ im lặng", "Rings even in silent mode"), size = 12)
     }
+    if (onPlay != null) Box(
+        Modifier.padding(end = 14.dp).size(48.dp).clip(CircleShape).background(pal.chip).testTag("volume-play").clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onPlay)
+            .semantics { contentDescription = if (playing) tr("Dừng", "Stop") else tr("Phát thử 1 tiếng chuông", "Play 1 bell strike") },
+        contentAlignment = Alignment.Center,
+    ) { Icon(if (playing) Ico.Stop else Ico.Play, null, tint = pal.onChip, modifier = Modifier.size(20.dp)) }
 }
 
 @Composable
@@ -287,14 +302,14 @@ internal fun wakeLabel(ms: Int) = when (ms) {
 
 /** Lời nút ? của Kênh phát qua tai nghe (bản chữ mới, mục Q18, anh duyệt 17/12/2026). */
 internal fun channelHelp() = tr(
-    "Chỉ có tác dụng khi bật Tắt loa ngoài và điện thoại đang kết nối tai nghe hoặc loa Bluetooth. Chọn cách phát chuông ra tai nghe hoặc loa đó.\n- Kênh nhạc (mặc định): chuông phát giống như khi nghe nhạc. Âm thanh chỉ ra tai nghe hoặc loa Bluetooth, loa điện thoại im hoàn toàn.\n- Kênh báo thức: chuông phát giống như đồng hồ báo thức. Chuông vẫn kêu khi máy bật Không làm phiền. Tuy vậy, một số máy sẽ kêu cùng lúc cả ở loa điện thoại.\nNên bấm Phát thử với từng kênh, nghe xem loa nào kêu rồi chọn kênh phù hợp.\nKhi tắt Tắt loa ngoài, hoặc khi không có tai nghe hay loa Bluetooth, chuông luôn phát ra loa điện thoại theo kênh báo thức.",
-    "Works only when Mute phone speaker is on and headphones or a Bluetooth speaker are connected. Chooses how the bell plays through them.\n- Media channel (default): the bell plays like music. Sound comes only from the headphones or Bluetooth speaker; the phone speaker stays completely silent.\n- Alarm channel: the bell plays like an alarm clock. It still rings with Do Not Disturb on. However, some phones also ring on the phone speaker at the same time.\nTap Play test with each channel, listen to which speaker rings, then choose.\nWhen Mute phone speaker is off, or no headphones or Bluetooth speaker are connected, the bell always plays on the phone speaker using the alarm channel.",
+    "Chỉ có tác dụng khi chọn Chỉ loa Bluetooth, tai nghe và điện thoại đang kết nối tai nghe hoặc loa Bluetooth. Chọn cách phát chuông ra tai nghe hoặc loa đó.\n- Kênh nhạc (mặc định): chuông phát giống như khi nghe nhạc. Âm thanh chỉ ra tai nghe hoặc loa Bluetooth, loa điện thoại im hoàn toàn.\n- Kênh báo thức: chuông phát giống như đồng hồ báo thức. Chuông vẫn kêu khi máy bật Không làm phiền. Tuy vậy, một số máy sẽ kêu cùng lúc cả ở loa điện thoại.\nNên bấm Phát thử với từng kênh, nghe xem loa nào kêu rồi chọn kênh phù hợp.\nKhi chọn Loa điện thoại, hoặc khi không có tai nghe hay loa Bluetooth, chuông luôn phát ra loa điện thoại theo kênh báo thức.",
+    "Works only when Bluetooth speaker or headphones only is chosen and headphones or a Bluetooth speaker are connected. Chooses how the bell plays through them.\n- Media channel (default): the bell plays like music. Sound comes only from the headphones or Bluetooth speaker; the phone speaker stays completely silent.\n- Alarm channel: the bell plays like an alarm clock. It still rings with Do Not Disturb on. However, some phones also ring on the phone speaker at the same time.\nTap Play test with each channel, listen to which speaker rings, then choose.\nWhen Phone speaker is chosen, or no headphones or Bluetooth speaker are connected, the bell always plays on the phone speaker using the alarm channel.",
 )
 
 /** Lời nút ? của Đánh thức loa Bluetooth (bản chữ mới, mục Q6). */
 internal fun wakeHelp() = tr(
-    "Phát một khoảng lặng ngắn trước chuông để loa Bluetooth sẵn sàng, không mất tiếng đầu. Mặc định 1 giây; loa nào vẫn mất tiếng đầu thì chọn 2 giây.\nChỉ có tác dụng khi bật Tắt loa ngoài và đang phát ra loa Bluetooth.",
-    "Plays a short silence before the bell so the Bluetooth speaker is ready and the start is not lost. Default 1 second; if a speaker still loses the start, choose 2 seconds.\nWorks only when Mute phone speaker is on and the bell plays on a Bluetooth speaker.",
+    "Phát một khoảng lặng ngắn trước chuông để loa Bluetooth sẵn sàng, không mất tiếng đầu. Mặc định 1 giây; loa nào vẫn mất tiếng đầu thì chọn 2 giây.\nChỉ có tác dụng khi chọn Chỉ loa Bluetooth, tai nghe và đang phát ra loa Bluetooth.",
+    "Plays a short silence before the bell so the Bluetooth speaker is ready and the start is not lost. Default 1 second; if a speaker still loses the start, choose 2 seconds.\nWorks only when Bluetooth speaker or headphones only is chosen and the bell plays on a Bluetooth speaker.",
 )
 
 /** Dòng phụ thụt vào dưới Tắt loa ngoài (mockup M7b, M7c): tên ngắn, nút ?, ô sổ xuống bên phải; mờ và không bấm được khi [enabled] = false. */
@@ -314,7 +329,7 @@ internal fun SubDropRow(
                 Text(title, Modifier.weight(1f, fill = false), color = pal.ink, fontSize = 15.sp)
                 HelpButton(title, help, guide)
             }
-            if (!enabled) Muted(tr("Chỉ dùng khi bật Tắt loa ngoài.", "Only used when Mute phone speaker is on."), size = 12)
+            if (!enabled) Muted(tr("Chỉ dùng khi chọn Chỉ loa Bluetooth, tai nghe.", "Only used when Bluetooth speaker or headphones only is chosen."), size = 12)
         }
         Box {
             Row(
@@ -406,8 +421,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
                 Ico.Save, tr("Tự sao lưu mỗi ngày", "Daily auto backup"),
                 sub = if (lastAt > 0) tr("Bản mới nhất ", "Latest ") + backupFmt.format(Date(lastAt)) else null,
                 help = tr(
-                    "Mỗi ngày sau 0:00, nếu dữ liệu có thay đổi, app lưu một bản vào thư mục đã chọn.\nGiữ 30 bản mới nhất; xóa bớt ở Cài đặt › Sao lưu và khôi phục › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
-                    "Every day after midnight, if something changed, the app saves a copy to the chosen folder.\nThe 30 newest copies are kept; delete some in Settings › Backup and restore › Restore an auto backup. Backups do not contain the password."),
+                    "Mỗi ngày sau 0:00, nếu dữ liệu có thay đổi, app lưu một bản vào thư mục đã chọn.\nGiữ 30 bản mới nhất; xóa bớt ở Cài đặt › Sao lưu và đổi máy › Khôi phục bản tự sao lưu. File sao lưu không chứa mật khẩu.",
+                    "Every day after midnight, if something changed, the app saves a copy to the chosen folder.\nThe 30 newest copies are kept; delete some in Settings › Backup and new phone › Restore an auto backup. Backups do not contain the password."),
                 guide = 7,
                 trailing = {
                     AppSwitch(auto, {

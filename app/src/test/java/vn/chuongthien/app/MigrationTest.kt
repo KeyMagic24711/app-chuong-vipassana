@@ -49,6 +49,34 @@ class MigrationTest {
         db.close()
     }
 
+    /** Bản đầu tiên (CSDL phiên bản 1) đi hết mọi lần nâng tới phiên bản 9: chuông hằng ngày vào chương trình mặc định, có thêm khóa 10 ngày mẫu. */
+    @Test fun upgradeFromVersion1ToNow() = runBlocking {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val file = ctx.getDatabasePath("mig1.db").also { it.parentFile?.mkdirs(); it.delete() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            listOf(
+                "CREATE TABLE ringtone (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, uri TEXT NOT NULL, durationMs INTEGER NOT NULL, builtIn INTEGER NOT NULL, createdAt INTEGER NOT NULL)",
+                "CREATE TABLE bell (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, hour INTEGER NOT NULL, minute INTEGER NOT NULL, name TEXT NOT NULL, ringtoneId INTEGER NOT NULL, enabled INTEGER NOT NULL)",
+                "CREATE TABLE history (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, bellName TEXT NOT NULL, scheduledAt INTEGER NOT NULL, status TEXT NOT NULL, output TEXT NOT NULL, detail TEXT NOT NULL, at INTEGER NOT NULL)",
+                "CREATE INDEX index_history_at ON history (at)",
+                "INSERT INTO ringtone VALUES (1, '1 tiếng chuông', 'raw:bell_1', 0, 1, 0)",
+                "INSERT INTO bell VALUES (7, 3, 21, 'Chuông của tôi', 1, 0)",
+                "INSERT INTO history VALUES (1, 'Thức dậy', 5, 'missed', 'Loa ngoài', 'Máy tắt nguồn', 0)",
+                "PRAGMA user_version = 1",
+            ).forEach { db.execSQL(it) }
+        }
+        val db = Room.databaseBuilder(ctx, AppDb::class.java, "mig1.db").addMigrations(*AppDb.migrations(ctx)).allowMainThreadQueries().build()
+        try {
+            val mine = db.bells().all().single { it.name == "Chuông của tôi" }
+            assertEquals(listOf<Any>(7L, 3, 21, false, 1L, 0), listOf<Any>(mine.id, mine.hour, mine.minute, mine.enabled, mine.programId, mine.day))
+            val p = db.programs().all()
+            assertEquals("Ngày không có khóa thiền", p.single { it.id == 1L }.name)
+            assertTrue(p.any { it.isCourse && it.dayCount == 12 })
+            assertTrue(p.all { it.dayGroups.isEmpty() })
+            assertEquals(9, db.openHelper.readableDatabase.version)
+        } finally { db.close() }
+    }
+
     /**
      * Bản 1.1a (CSDL phiên bản 4) lên 1.2: Thiền chung thành Hiện thanh thời gian khi phát, Bảo vệ bằng mật khẩu lấy
      * theo 2 quyền "Sửa chương trình" cũ, mọi chương trình đánh số ngày; nhãn ngày giữ nguyên.

@@ -12,7 +12,7 @@ import org.robolectric.annotation.Config
 import vn.chuongthien.app.Lang
 import vn.chuongthien.app.ui.ChuongTheme
 
-/** Bản 1.4 (R5): khóa Bell Remote bằng mật khẩu, mặc định tắt. */
+/** Khóa Bell Remote bằng mật mã hoặc vân tay, mặc định tắt. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = android.app.Application::class)
 class RemoteLockTest {
@@ -35,14 +35,37 @@ class RemoteLockTest {
         RemoteLock.set(ctx, "1357")
         var opened = false
         rule.setContent { ChuongTheme(1) { UnlockScreen(onOpen = { opened = true }) } }
-        rule.onNodeWithText("Nhập mật khẩu để mở Bell Remote").assertExists()
+        rule.onNodeWithText("Bell Remote đang khóa").assertExists()
         rule.onNode(hasSetTextAction()).performTextInput("0000")
         rule.onNodeWithText("Mở").performClick()
-        rule.onNodeWithText("Mật khẩu không đúng.").assertExists()
+        rule.onNodeWithText("Mật mã chưa đúng").assertExists()
         assertFalse(opened)
         rule.onNode(hasSetTextAction()).performTextClearance()
         rule.onNode(hasSetTextAction()).performTextInput("1357")
         rule.onNodeWithText("Mở").performClick()
         assertTrue(opened)
+    }
+
+    /** Đặt mật mã: ít nhất 4 ký tự, nhập hai lần giống nhau; tắt khóa thì vân tay cũng tắt. */
+    @Test fun setUpPasscode() {
+        Lang.set(ctx, Lang.VI)
+        RemoteLock.clear(ctx)
+        rule.setContent { ChuongTheme(1) { RemoteLockScreen(onBack = {}) } }
+        rule.onNodeWithText("Khóa khi mở app").performClick()
+        val f = rule.onAllNodes(hasSetTextAction())
+        f[0].performTextInput("12a"); f[1].performTextInput("12a")
+        rule.onNodeWithText("Lưu").performClick()
+        rule.onNodeWithText("Mật mã cần ít nhất 4 ký tự.").assertExists()
+        assertFalse(RemoteLock.enabled(ctx))
+        f[0].performTextInput("bc"); f[1].performTextInput("bd")
+        rule.onNodeWithText("Lưu").performClick()
+        rule.onNodeWithText("Hai lần nhập chưa giống nhau.").assertExists()
+        f[1].performTextClearance(); f[1].performTextInput("12abc")
+        rule.onNodeWithText("Lưu").performClick()
+        assertTrue(RemoteLock.check(ctx, "12abc"))
+        rule.onNodeWithText("Đổi mật mã").assertExists()
+        RemoteLock.setBio(ctx, true)
+        RemoteLock.clear(ctx)
+        assertFalse(RemoteLock.bio(ctx))
     }
 }

@@ -20,7 +20,11 @@ fun ComposeTestRule.waitMain(timeoutMs: Long = 10_000, cond: () -> Boolean) {
     while (true) {
         waitForIdle()
         if (cond()) return
-        if (System.currentTimeMillis() > end) throw AssertionError("Quá ${timeoutMs / 1000} giây điều kiện vẫn chưa đạt")
+        if (System.currentTimeMillis() > end) {
+            // Ghi luôn chữ đang có trên màn để lần sau biết màn kẹt ở đâu.
+            val seen = runCatching { onAllNodes(androidx.compose.ui.test.SemanticsMatcher("có chữ") { androidx.compose.ui.semantics.SemanticsProperties.Text in it.config }).fetchSemanticsNodes().flatMap { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text] }.joinToString(" | ") }.getOrDefault("?")
+            throw AssertionError("Quá ${timeoutMs / 1000} giây điều kiện vẫn chưa đạt. Trên màn: $seen")
+        }
         Thread.sleep(20)
     }
 }

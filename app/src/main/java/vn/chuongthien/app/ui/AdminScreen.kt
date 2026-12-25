@@ -149,7 +149,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
             }
         }
         "cloud" -> PageScaffold(tr("Sao lưu cloud", "Cloud backup"), { sub = null }, bg = pal.bg) {
-            AdminBlock(Ico.Save, tr("Sao lưu", "Backup"), guide = 5, help = tr(
+            AdminBlock(Ico.Save, tr("Sao lưu", "Backup"), guide = 4, help = tr(
                 "- Tải bản sao lưu lên cloud: dùng ở máy đã soạn chương trình; cloud giữ 7 bản mới nhất.\n- Tải bản sao lưu từ cloud: máy khác chọn một bản để cài; cài đặt riêng của máy và mật khẩu giữ nguyên.\n- Các bản tự sao lưu trên máy này: khôi phục bản trước khi cài nhầm.",
                 "- Upload a backup to the cloud: use it on the phone with the programs; the cloud keeps the 7 latest copies.\n- Download a backup from the cloud: another phone picks a copy to install; its own settings and the password stay.\n- Auto backups on this phone: go back to the copy saved before a wrong install.")) {
                 SettingRow(Ico.Upload, tr("Tải bản sao lưu lên cloud", "Upload a backup to the cloud"),
@@ -195,7 +195,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AdminTile(Ico.Upload, tr("Sao lưu cloud", "Cloud backup"),
                     if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) else tr("Chưa tải lên", "Not uploaded"), Modifier.weight(1f)) { sub = "cloud" }
-                AdminTile(Ico.Info, tr("Hướng dẫn quản trị", "Admin guide"), tr("6 mục", "6 sections"), Modifier.weight(1f)) { onGuide?.invoke(0) }
+                AdminTile(Ico.Info, tr("Hướng dẫn quản trị", "Admin guide"), tr("5 mục", "5 sections"), Modifier.weight(1f)) { onGuide?.invoke(0) }
             }
         }
     }

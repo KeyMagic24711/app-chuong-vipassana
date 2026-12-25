@@ -154,6 +154,41 @@ class RemoteCoreTest {
         assertFalse("gửi xong thì hết thay đổi chưa gửi", RemoteCore.dirty(ctx))
     }
 
+    /** Bản 1.6: con số trên nút Sửa lịch là số chỗ đã sửa mà chưa gửi, gửi xong về 0. */
+    @Test fun badgeCountsUnsentEdits() = runBlocking {
+        snapshot = bellSnapshot(3, "Chuông thiền đường")
+        RemoteCore.load(ctx, bell)
+        assertEquals(0, RemoteCore.changes(ctx))
+        val db = AppDb.get(ctx)
+        val id = db.ringtones().insert(Ringtone(name = "Thêm từ xa", uri = "file:y.mp3", durationMs = 1))
+        assertEquals(1, RemoteCore.changes(ctx))
+        val b = db.bells().all().first()
+        db.bells().update(b.copy(enabled = !b.enabled))
+        assertEquals(2, RemoteCore.changes(ctx))
+        // Trả về như cũ thì không còn tính là đã sửa.
+        db.bells().update(b); db.ringtones().delete(db.ringtones().all().first { it.id == id })
+        assertEquals(0, RemoteCore.changes(ctx))
+        db.bells().update(b.copy(enabled = !b.enabled))
+        RemoteCore.sendAll(ctx)
+        RemoteCore.settle(ctx, RemoteCore.await(ctx, bell, "c1"))
+        assertEquals(0, RemoteCore.changes(ctx))
+    }
+
+    /** Máy chuông còn bản 1.5 (gói số 8, chưa có cột mới) vẫn mở lịch được; gói mới hơn app thì báo cần cập nhật. */
+    @Test fun oldSnapshotOpensNewerAsksForUpdate() = runBlocking {
+        val now = bellSnapshot(3, "Máy bản cũ")
+        fun remake(change: (JSONObject) -> Unit) = JSONObject(now.toString()).put("data", Backup.pack(Backup.unpack(now.getString("data")).also(change)))
+        snapshot = remake { d ->
+            d.put("schema", 8)
+            d.getJSONArray("program").let { a -> for (i in 0 until a.length()) a.getJSONObject(i).remove("dayGroups") }
+        }
+        assertEquals(RemoteCore.Load.Ok, RemoteCore.load(ctx, bell))
+        assertTrue("Máy bản cũ" in songs())
+        assertTrue(AppDb.get(ctx).programs().all().all { it.dayGroups.isEmpty() })
+        snapshot = remake { it.put("schema", 10) }
+        assertEquals(RemoteCore.Load.NeedApp, RemoteCore.load(ctx, bell))
+    }
+
     @Test fun conflictReloadsFreshData() = runBlocking {
         snapshot = bellSnapshot(3, "Bản cũ")
         RemoteCore.load(ctx, bell)

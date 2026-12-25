@@ -20,44 +20,43 @@
 | | |
 |---|---|
 | 🕰️ **Chuông đúng giờ** | Hẹn bằng đồng hồ báo thức của Android, kêu cả khi máy khóa màn hình, để im lặng hay để yên cả đêm. |
-| 📅 **Lịch khóa thiền** | Xếp trước các khóa (Khóa 10 ngày…); tới ngày app tự chạy chương trình chuông của khóa, hết khóa tự về **Chế độ mặc định**. |
-| ▶️ **Bắt đầu khóa ngay** | Khóa đã bắt đầu mà chưa xếp lịch: chọn chương trình và "hôm nay là Ngày mấy" là xong. |
-| 🔁 **Chương trình nhiều ngày chạy vòng** | Chế độ mặc định có thể có nhiều ngày, chạy vòng; sau mỗi khóa bắt đầu lại từ Ngày 1. |
-| ⏸️ **Tạm tắt chuông** | 1 giờ, đến một chuông, hết hôm nay hoặc chọn giờ — báo rõ những chuông sẽ bị bỏ. |
-| 🎵 **Nhạc chuông & bài tụng** | 1/3/6/9 tiếng chuông có sẵn, thêm file nhạc riêng; chương trình *Thiền chung* có thanh tua bài tụng. |
-| 🎧 **Loa và tai nghe** | Chọn phát ra loa ngoài hay chỉ ra tai nghe/loa Bluetooth; mất kết nối thì tự quay về loa máy để không lỡ chuông. |
-| 🛡️ **Khắc phục sự cố** | Kiểm tra quyền, pin, tự khởi động… và mở đúng chỗ cài đặt để sửa. |
-| 💾 **Sao lưu tự động** | 0h mỗi ngày, chỉ khi dữ liệu thay đổi, giữ 7 bản; xuất/nhập file khi đổi máy. |
-| 🔐 **Quản trị** | Mật khẩu bảo vệ khóa đang chạy; chế độ *Sửa nhanh* cho người trực. |
-| 🌗 **Sáng / Tối** | Theo máy hoặc chọn tay. |
-| 🌐 **Tiếng Việt / English / Theo máy** | Đổi ngay trong Cài đặt hoặc menu, không cần cài lại; Android 13+ còn đổi được ở *Cài đặt máy › Ứng dụng › Ngôn ngữ*. Thông báo, ngày tháng, tên nhạc có sẵn đổi theo. |
-| 📡 **Điều khiển từ xa (1.4)** | App riêng **Bell Remote** trên điện thoại xem và sửa chương trình, chuông, lịch khóa thiền của các máy chuông qua mạng; dừng chuông, thử chuông, tạm dừng, cập nhật từ xa. Máy chuông tắt được ở *Quản trị › Điều khiển từ xa*. |
+| 📋 **Hôm nay** | Khoảng 10 chuông trên một màn, chuông kế tiếp tô màu. Dời giờ các chuông còn lại, đánh chuông ngay, đánh bù chuông lỡ, có Hoàn tác. |
+| 📅 **Khóa thiền** | Xếp trước các khóa trên lịch tháng; tới ngày app tự chạy, hết khóa tự về **Chế độ mặc định**. Các ngày giống nhau gom thành một kiểu ngày, sửa một lần là đổi hết. |
+| 🎵 **Nhạc chuông và bài tụng** | 1, 3, 6, 9 tiếng chuông có sẵn, kho âm thanh trên mạng, thêm file riêng. Chuông xong phát thêm một bài, hoặc mỗi ngày một bài. |
+| 🎧 **Chuông kêu ở đâu** | Loa điện thoại, hoặc chỉ loa Bluetooth và tai nghe; mất kết nối thì tự về loa máy để không lỡ chuông. |
+| 🛡️ **Kiểm tra máy** | Kiểm quyền, pin, âm lượng, nhạc và mở đúng chỗ để sửa. App tự kiểm mỗi sáng và chiều hôm trước khóa. |
+| 🕯️ **Màn trực** | Đồng hồ to và chuông kế tiếp, cho máy đặt cố định ở thiền đường. |
+| 🔐 **Chống bấm nhầm** | Một mã PIN 4 số khi sửa. Xem lịch và nút DỪNG không bao giờ hỏi. |
+| 💾 **Sao lưu và đổi máy** | Tự lưu mỗi ngày khi có thay đổi, xuất và nhập file, sao lưu cloud. |
+| 🎨 **2 bộ màu** | Cổ điển và Hiện đại, mỗi bộ có Sáng, Tối, Theo máy. |
+| 🌐 **Tiếng Việt / English** | Đổi ngay trong Cài đặt, không cần cài lại. |
+| 📡 **Bell Remote** | App riêng trên điện thoại mang theo người: đánh và dừng chuông, dời giờ, sửa lịch, nhận báo khi máy chuông lỡ chuông hay yếu pin. |
 
 ## 📲 Cài đặt
 
 1. Vào mục [**Releases**](../../releases), tải file `VipassanaBell-….apk` mới nhất về điện thoại. Điện thoại dùng để điều khiển từ xa thì tải thêm `BellRemote-….apk` (từ bản 1.4).
 2. Mở file APK. Nếu Android báo chặn, bấm **Cài đặt** → bật **Cho phép từ nguồn này** (cài ứng dụng không rõ nguồn gốc) → quay lại bấm **Cài đặt**.
-3. Mở app lần đầu: màn **Thiết lập ban đầu** hướng dẫn cho phép thông báo, báo thức chính xác, bỏ tối ưu pin… Làm hết để chuông kêu đúng giờ.
+3. Mở app lần đầu: làm theo 3 bước để cho phép thông báo, báo thức chính xác, bỏ tối ưu pin… Làm hết để chuông kêu đúng giờ.
 
 > Bản mới ký cùng khóa với bản cũ nên **cài đè được, giữ nguyên dữ liệu**.
 
 ## 🧭 Các màn chính
 
-| Hôm nay | Chương trình chuông | Cài đặt | Chế độ tối |
+| Hôm nay | Khóa thiền | Cài đặt | Chế độ tối |
 |---|---|---|---|
 | <img src="docs/anh/01-hom-nay-sang.jpg" width="180"> | <img src="docs/anh/02-chuong-trinh-sang.jpg" width="180"> | <img src="docs/anh/08-cai-dat-sang.jpg" width="180"> | <img src="docs/anh/01-hom-nay-toi.jpg" width="180"> |
 
 ## 🔒 Quyền riêng tư
 
-Không quảng cáo, không theo dõi, không gửi dữ liệu đi đâu. Mọi chương trình chuông, lịch và nhạc nằm trên máy (và trong file sao lưu do anh chọn chỗ lưu). App không cần quyền Internet.
+Không quảng cáo, không theo dõi, không cần tài khoản. Chương trình chuông, lịch và nhạc nằm trên máy. App chỉ dùng mạng để tải nhạc, cập nhật, sao lưu cloud và nhận lệnh từ Bell Remote (tắt được); không có mạng chuông vẫn kêu đúng giờ.
 
 ## 🛠️ Dựng từ mã nguồn
 
 ```bash
 # Cần JDK 17 và Android SDK 35
-./gradlew assembleDebug          # APK debug: app/build/outputs/apk/debug/
-./gradlew lintDebug testDebugUnitTest   # lint, test Robolectric và ảnh chụp Roborazzi (app/build/shots/)
-./gradlew connectedDebugAndroidTest     # test giao diện trên máy thật hoặc máy ảo
+gradle assembleChuongDebug assembleRemoteDebug   # APK debug: app/build/outputs/apk/
+gradle lintChuongDebug testChuongDebugUnitTest testRemoteDebugUnitTest   # lint, test Robolectric và ảnh chụp Roborazzi (app/build/shots/)
+gradle connectedChuongDebugAndroidTest     # test giao diện trên máy thật hoặc máy ảo
 ```
 
 - **Kotlin + Jetpack Compose (Material 3)**, dữ liệu Room, hẹn giờ bằng `AlarmManager.setAlarmClock`, phát chuông bằng foreground service.

@@ -1,10 +1,12 @@
 package vn.chuongthien.app.remote
 
+import android.app.NotificationManager
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import org.json.JSONArray
 import org.json.JSONObject
+import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -12,49 +14,70 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import vn.chuongthien.app.FakeServer
 import vn.chuongthien.app.Lang
 import vn.chuongthien.app.data.Cloud
+import vn.chuongthien.app.data.Prefs
 import vn.chuongthien.app.data.Store
 import vn.chuongthien.app.tuxa.Link
 import vn.chuongthien.app.ui.ChuongTheme
 
-/**
- * Bản 1.4, mockup R1, R2, R4: các màn của Bell Remote với Worker giả. Không màn nào hỏi mạng lặp lại khi chỉ mở ra
- * (vòng hỏi duy nhất là lúc chờ máy chuông xác nhận ghép), nên test không treo.
- */
+/** Bản 1.6 (Mẫu 13.6): màn điều khiển, các bảng, cài đặt của Bell Remote với Worker giả. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = android.app.Application::class)
+@Config(sdk = [34], application = android.app.Application::class, qualifiers = "w400dp-h1600dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RemoteUiTest {
     @get:Rule val rule = createComposeRule()
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
     private lateinit var server: FakeServer
     private val bell = "00000000000000aa"
 
-    private val sentCmds = java.util.Collections.synchronizedList(ArrayList<JSONObject>())
+    private val sent = java.util.Collections.synchronizedList(ArrayList<JSONObject>())
+    /** Trả lời của máy chuông cho từng loại lệnh; không có là đã làm xong. */
+    private val answer = java.util.concurrent.ConcurrentHashMap<String, Pair<String, JSONObject>>()
+    private val types = java.util.concurrent.ConcurrentHashMap<String, String>()
+    @Volatile private var status = JSONObject()
+    @Volatile private var seen = 0L
+    @Volatile private var online = false
+    @Volatile private var hasDevices = true
+    @Volatile private var cancelled = 0
+
+    private fun st() = JSONObject().put("at", System.currentTimeMillis()).put("battery", 76).put("charging", true).put("volume", 80)
+        .put("next", JSONObject().put("at", System.currentTimeMillis() + 90 * 60_000L).put("name", "Thiền chung").put("sound", "3 tiếng chuông"))
 
     @Before fun up() {
         Lang.set(ctx, Lang.VI)
         RemoteCore.Conf(ctx).primaryId = ""
-        sentCmds.clear()
+        // Máy ảo của Robolectric không khai mạng nào có Internet: khai cho giống điện thoại đang bật Wi-Fi.
+        phoneNet(true)
+        sent.clear(); answer.clear(); types.clear(); hasDevices = true; online = false; cancelled = 0
+        status = st(); seen = System.currentTimeMillis()
         server = FakeServer { req ->
             val p = req.path.removePrefix("/v1/remote/")
             val body = runCatching { JSONObject(String(req.body, Charsets.UTF_8)) }.getOrDefault(JSONObject())
             fun j(code: Int, o: JSONObject) = FakeServer.Resp(code, o.toString())
             when {
                 p == "register" -> j(200, JSONObject().put("id", "0123456789abcdef").put("key", "r".repeat(43)))
-                p == "devices" -> j(200, JSONObject().put("master", false).put("items", JSONArray()
-                    .put(JSONObject().put("id", bell).put("name", "Thiền đường").put("seen", System.currentTimeMillis()).put("proto", 1)
-                        .put("status", JSONObject().put("battery", 76).put("at", 1).put("ringing", "Chuông sáng")))
+                p == "me" -> j(200, JSONObject())
+                p.startsWith("events") -> j(200, JSONObject().put("last", 1).put("items", JSONArray()))
+                p == "devices" -> j(200, JSONObject().put("master", false).put("now", System.currentTimeMillis()).put("items", if (!hasDevices) JSONArray() else JSONArray()
+                    .put(JSONObject().put("id", bell).put("name", "Thiền đường").put("seen", seen).put("proto", 1).put("online", online).put("app", "1.6").put("status", status))
                     .put(JSONObject().put("id", "00000000000000bb").put("name", "Máy cũ").put("proto", 0).put("status", JSONObject()))))
                 p == "master/activate" -> j(403, JSONObject().put("error", "sai").put("left", 2))
+                p == "devices/$bell" -> { if (body.has("online")) online = body.getBoolean("online"); j(200, JSONObject()) }
                 p == "devices/$bell/snapshot" -> j(404, JSONObject().put("error", "chưa có"))
                 p == "devices/$bell/commands" && req.method == "POST" -> {
-                    sentCmds += body
-                    j(200, JSONObject().put("id", "cmd-1").put("state", "done").put("result", JSONObject()))
+                    sent += body
+                    val id = "cmd-${sent.size}"; types[id] = body.getString("type")
+                    j(200, JSONObject().put("id", id).put("state", "pending").put("cancelled", if (body.getString("type") == "stop") cancelled else 0))
                 }
-                p == "devices/$bell/commands/cmd-1" -> j(200, JSONObject().put("state", "done").put("result", JSONObject()))
+                p.startsWith("devices/$bell/commands/") -> {
+                    val a = answer[types[p.substringAfterLast('/')]] ?: ("done" to JSONObject().put("status", status))
+                    j(200, JSONObject().put("state", a.first).put("result", a.second))
+                }
                 else -> j(404, JSONObject())
             }
         }
@@ -67,73 +90,222 @@ class RemoteUiTest {
         Store.select(ctx, null)
     }
 
-    private fun waitText(t: String) = rule.waitUntil(10_000) { rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty() }
-
-    @Test fun listShowsDevicesAndWhichNeedUpdate() {
-        rule.setContent { ChuongTheme(1) { RemoteApp() } }
-        waitText("Thiền đường")
-        rule.onNodeWithText("Liên lạc vừa xong", substring = true).assertExists()
-        rule.onNodeWithText("Pin 76%").assertExists()
-        rule.onNodeWithText("Máy cũ").assertExists()
-        rule.onNodeWithText("Máy cần cập nhật").assertExists()
-        // Bản 1.5: không để lộ chữ "Máy phụ" hay "Máy chủ" trên giao diện thường.
-        rule.onAllNodesWithText("Máy phụ", substring = true, ignoreCase = true).assertCountEquals(0)
-        rule.onAllNodesWithText("Máy chủ", substring = true, ignoreCase = true).assertCountEquals(0)
-        rule.onAllNodesWithText("Đang kêu", substring = true).assertCountEquals(0)
-        rule.onNodeWithText("Thêm máy bằng mã hoặc QR").assertExists()
+    private fun phoneNet(on: Boolean) {
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = org.robolectric.shadows.ShadowNetworkCapabilities.newInstance()
+        if (on) shadowOf(caps).addCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        shadowOf(cm).setNetworkCapabilities(cm.activeNetwork, caps)
     }
 
-    @Test fun openingDeviceShowsBannerAndNoDataNote() {
-        rule.setContent { ChuongTheme(1) { RemoteApp() } }
-        waitText("Thiền đường")
-        rule.onNodeWithText("Thiền đường").performClick()
-        rule.onNodeWithText("Đang điều khiển: Thiền đường").assertExists()
-        waitText("Máy chưa gửi dữ liệu")
-        rule.onNodeWithText("1 tiếng").assertExists()
-        rule.onNodeWithText("3 tiếng").assertExists()
-        rule.onNodeWithText("6 tiếng").assertExists()
-        rule.onNodeWithText("9 tiếng").assertExists()
-        rule.onNodeWithText("Dừng chuông").assertExists()
-        rule.onNodeWithText("Thử chuông").assertExists()
-        rule.onNodeWithText("Âm lượng").assertExists()
-        rule.onNodeWithText("Cập nhật app chuông").assertExists()
-        rule.onNodeWithText("Mật khẩu máy chuông").assertExists()
-        rule.onNodeWithText("Đổi mật khẩu máy chuông").assertExists()
-        rule.onAllNodesWithText("Đang kêu", substring = true).assertCountEquals(0)
-        rule.onAllNodesWithText("Quản trị", substring = true, ignoreCase = true).assertCountEquals(0)
+    /** Điện thoại đang cầm mất mạng: nói rõ là do điện thoại này, máy chuông vẫn chạy. */
+    @Test fun phoneOffline() {
+        open(); waitText("vừa trả lời")
+        phoneNet(false)
+        rule.onNodeWithTag("net").performClick()
+        waitText("Điện thoại này chưa có mạng")
+        rule.onNodeWithText("Chưa đánh, dừng được").assertExists()
+        rule.onAllNodesWithTag("ring").assertCountEquals(0)
+        phoneNet(true)
+        rule.onNodeWithText("Thử lại").performClick()
+        waitText("vừa trả lời")
+        rule.onNodeWithTag("ring").assertExists()
+    }
+
+    private fun waitText(t: String) = rule.waitUntil(15_000) { rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitSent(type: String): JSONObject { rule.waitUntil(10_000) { synchronized(sent) { sent.any { it.getString("type") == type } } }; return synchronized(sent) { sent.last { it.getString("type") == type } } }
+    private fun none(t: String) = rule.onAllNodesWithText(t, substring = true, ignoreCase = true).assertCountEquals(0)
+    private fun open() { rule.setContent { ChuongTheme(1) { RemoteApp() } }; waitText("Thiền đường") }
+
+    /** Ảnh màn chính và Cài đặt ở cả 4 bảng màu, để soát bằng mắt (build/shots/bell-remote). */
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    @OptIn(com.github.takahirom.roborazzi.ExperimentalRoborazziApi::class)
+    @Test fun shotsInFourPalettes() {
+        val set = androidx.compose.runtime.mutableIntStateOf(0); val mode = androidx.compose.runtime.mutableIntStateOf(1)
+        rule.setContent { ChuongTheme(mode.intValue, set.intValue) { RemoteApp() } }
+        waitText("vừa trả lời")
+        for (page in listOf("chinh", "cai-dat")) {
+            if (page == "cai-dat") { rule.onNodeWithText("Cài đặt").performClick(); waitText("Báo về điện thoại này khi") }
+            for ((s, m, n) in listOf(Triple(0, 1, "co-dien-sang"), Triple(0, 2, "co-dien-toi"), Triple(1, 1, "hien-dai-sang"), Triple(1, 2, "hien-dai-toi"))) {
+                set.intValue = s; mode.intValue = m
+                repeat(3) { rule.waitForIdle(); Thread.sleep(100) }
+                rule.onRoot().captureRoboImage((System.getProperty("shots.dir") ?: "build/shots") + "/bell-remote/$page-$n.png")
+            }
+        }
+    }
+
+    /** Mở app là vào thẳng màn điều khiển; không có chữ kỹ thuật. */
+    @Test fun opensStraightToControl() {
+        open()
+        waitText("Máy có mạng, vừa trả lời")
+        for (t in listOf("Pin 76%, đang sạc · Âm lượng 80%", "Chuông kế tiếp", "Thiền chung", "Đánh chuông", "Dừng chuông", "3 tiếng chuông", "Muộn 5 phút", "Muộn 10 phút", "Bỏ qua",
+            "Dời cả buổi", "Tạm tắt", "Âm lượng", "Sửa app chuông", "Cài đặt", "Kiểm tra")) assertTrue(t, rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty())
+        listOf("Máy chủ", "Máy phụ", "Quản trị", "hướng dẫn thiền").forEach(::none)
         assertEquals(bell, Store.deviceId)
-        assertEquals(bell, RemoteCore.Conf(ctx).primaryId)
     }
 
-    /** Bản 1.5: chọn số tiếng chuông (1/3/6/9 tiếng) và gửi uri đúng định dạng raw:bell_<n>. */
-    @Test fun testBellSendsSelectedStrikesUri() {
+    @Test fun noDeviceYet() {
+        hasDevices = false
         rule.setContent { ChuongTheme(1) { RemoteApp() } }
-        waitText("Thiền đường")
-        rule.onNodeWithText("Thiền đường").performClick()
-        waitText("Thử chuông")
-        rule.onNodeWithText("6 tiếng").performScrollTo().performClick()
-        rule.onNodeWithText("Thử chuông").performScrollTo().performClick()
-        rule.waitUntil(5_000) { sentCmds.isNotEmpty() }
-        val sent = sentCmds.last()
-        assertEquals("test_bell", sent.getString("type"))
-        assertEquals("raw:bell_6", sent.getJSONObject("body").getString("uri"))
+        waitText("Chưa có máy chuông nào")
+        rule.onNodeWithText("Thêm máy bằng mã hoặc QR").performClick()
+        waitText("Ở máy chuông: mở Quản trị, Điều khiển từ xa, bấm Tạo mã ghép.")
     }
 
-    @Test fun tenTapsOnVersionOpenMasterScreen() {
-        rule.setContent { ChuongTheme(1) { RemoteApp() } }
-        waitText("Thiền đường")
-        val v = rule.onNodeWithText("Phiên bản", substring = true)
+    /** Một chạm là đánh, gửi đúng số tiếng và hạn 15 giây. */
+    @Test fun ringOnceWithChosenStrikes() {
+        answer["ring"] = "done" to JSONObject().put("name", "6 tiếng").put("ms", 40_000).put("status", status)
+        open(); waitText("vừa trả lời")
+        rule.onNodeWithText("6 tiếng").performClick()
+        rule.onNodeWithTag("ring").performClick()
+        val c = waitSent("ring")
+        assertEquals("raw:bell_6", c.getJSONObject("body").getString("uri"))
+        assertEquals(15_000L, c.getLong("ttl"))
+        waitText("Đang kêu")
+        rule.onNodeWithText("Máy đang kêu").assertExists()
+        rule.onNodeWithText("Bạn vừa đánh").assertExists()
+        rule.onNodeWithText("Nhỏ lại").assertExists()
+        rule.onNodeWithTag("stop").performClick()
+        waitSent("stop")
+        waitText("Đã dừng chuông. Máy đã nhận")
+    }
+
+    /** Bấm Dừng khi lệnh đánh còn đang gửi: lệnh đánh bị hủy, không báo lỗi. */
+    @Test fun stopWhileSendingCancelsRing() {
+        answer["ring"] = "pending" to JSONObject()
+        open(); waitText("vừa trả lời")
+        rule.onNodeWithTag("ring").performClick()
+        waitText("Đang gửi…")
+        rule.onNodeWithText("Hủy lệnh vừa gửi").assertExists()
+        waitSent("ring")
+        cancelled = 1
+        rule.onNodeWithTag("stop").performClick()
+        waitText("Đã hủy, chuông không kêu.")
+        rule.onNodeWithText("Đánh chuông").assertExists()
+        none("Chưa đánh được chuông")
+    }
+
+    /** Quá 15 giây không trả lời: lệnh hết hạn, báo rõ chuông không kêu trễ. */
+    @Test fun ringExpires() {
+        answer["ring"] = "expired" to JSONObject()
+        open(); waitText("vừa trả lời")
+        rule.onNodeWithTag("ring").performClick()
+        waitText("Chưa đánh được chuông")
+        waitText("Chuông sẽ không kêu trễ.")
+        rule.onNodeWithText("Thêm số gọi").assertExists()
+        none("Máy đang kêu")
+    }
+
+    /** Máy tắt mạng nhiều ngày là chuyện bình thường: không báo động. */
+    @Test fun offlineBellIsCalm() {
+        seen = System.currentTimeMillis() - 5 * 24 * 3600_000L
+        answer["ping"] = "expired" to JSONObject()
+        open()
+        waitText("Máy không có mạng từ")
+        rule.onNodeWithText("Máy đang tự chạy").assertExists()
+        rule.onNodeWithText("Chuông kế tiếp, theo lịch đã lưu").assertExists()
+        none("Mất liên lạc")
+        rule.onAllNodesWithTag("ring").assertCountEquals(0)
+        rule.onNodeWithText("Cần điều khiển máy này?").performClick()
+        waitText("Nhờ người trực bật Wi-Fi hoặc 4G ở máy chuông.")
+    }
+
+    /** Máy đặt "luôn có mạng" mà mất liên lạc thì mới báo. */
+    @Test fun alwaysOnlineBellRaisesAlert() {
+        online = true
+        seen = System.currentTimeMillis() - 5 * 24 * 3600_000L
+        answer["ping"] = "expired" to JSONObject()
+        open()
+        waitText("Mất liên lạc từ")
+        rule.onNodeWithText("Thử lại").assertExists()
+    }
+
+    @Test fun missedBellCanBeMadeUp() {
+        val at = System.currentTimeMillis() - 10 * 60_000L
+        status = st().put("missed", JSONArray().put(JSONObject().put("id", 7).put("at", at).put("name", "Thiền chung").put("why", "Máy tắt nguồn")))
+        open()
+        waitText("không kêu")
+        rule.onNodeWithText("Đánh bù ngay").performClick()
+        val c = waitSent("missed").getJSONObject("body")
+        assertEquals(7, c.getInt("id")); assertEquals("ring", c.getString("do"))
+    }
+
+    /** Muộn 5 phút gửi đúng chuông đang thấy, và hoàn tác được. */
+    @Test fun lateThenUndo() {
+        answer["shift"] = "done" to JSONObject().put("n", 1).put("undo", "u1").put("status", status)
+        open(); waitText("vừa trả lời")
+        rule.onNodeWithText("Muộn 5 phút").performClick()
+        val b = waitSent("shift").getJSONObject("body")
+        assertEquals(5, b.getInt("delta")); assertFalse(b.getBoolean("all")); assertEquals(status.getJSONObject("next").getLong("at"), b.getLong("at"))
+        waitText("Hoàn tác")
+        rule.onNodeWithText("Hoàn tác").performClick()
+        assertEquals("u1", waitSent("undo").getJSONObject("body").getString("id"))
+    }
+
+    @Test fun oldBellAppAsksForUpdate() {
+        answer["shift"] = "failed" to JSONObject().put("error", "unsupported")
+        open(); waitText("vừa trả lời")
+        rule.onNodeWithText("Muộn 10 phút").performClick()
+        waitText("Cần cập nhật app chuông")
+    }
+
+    @Test fun pauseSheet() {
+        open(); waitText("vừa trả lời")
+        rule.onNodeWithText("Tạm tắt").performClick()
+        waitText("Đến hết ngày")
+        rule.onNodeWithText("Đến hết ngày").performClick()
+        rule.onNodeWithText("Tạm tắt đến hết ngày").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        assertTrue(waitSent("pause").getJSONObject("body").getLong("until") > System.currentTimeMillis())
+    }
+
+    /** Khóa đang chạy ở máy chuông: chỉ thấy "Đang tạm tắt chuông", không bật lại được từ xa. */
+    @Test fun heldShowsOnlyPausedLine() {
+        status = st().put("held", true)
+        open(); waitText("Đang tạm tắt chuông")
+        none("Bật lại chuông"); none("khóa thiền")
+    }
+
+    @Test fun deviceSheetSwitchesAndRenames() {
+        open()
+        rule.onNodeWithTag("dev-pick").performClick()
+        waitText("Chọn máy chuông")
+        rule.onNodeWithText("Máy cũ").assertExists()
+        rule.onAllNodesWithText("Cần cập nhật app chuông").onFirst().assertExists()
+        rule.onNodeWithContentDescription("Đổi tên hoặc xóa máy Máy cũ").performClick()
+        waitText("Xóa máy khỏi danh sách")
+        rule.onNodeWithText("Đổi tên máy").assertExists()
+    }
+
+    private fun openSettings() { open(); rule.onNodeWithText("Cài đặt").performClick(); waitText("Báo về điện thoại này khi") }
+
+    @Test fun settingsListAndFailedSwitch() {
+        openSettings()
+        for (t in listOf("Chuông không kêu", "Máy chuông yếu pin", "Chuông sắp kêu", "Chuông vừa kêu xong", "Chỉ rung, không phát tiếng", "Kiểm tra máy", "Người ở gần máy", "Khóa Bell Remote", "Cập nhật Bell Remote", "Cổ điển", "Hiện đại"))
+            assertTrue(t, rule.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty())
+        listOf("Máy chủ", "hướng dẫn thiền").forEach(::none)
+        rule.onNodeWithText("Máy này luôn có mạng").performClick()
+        // Java trên máy tính không gửi được PATCH (Android thì được): dùng luôn để thử lúc gửi không được, phải báo và trả công tắc về cũ.
+        waitText("Không có liên lạc. Thử lại sau.")
+    }
+
+    /** Chạm 10 lần thường thì không có gì; giữ ở lần thứ mười mới mở. */
+    @Test fun tenthTapMustBeHeld() {
+        openSettings()
+        val v = rule.onNodeWithTag("version")
         v.performScrollTo()
+        repeat(10) { v.performClick() }
+        rule.mainClock.advanceTimeBy(3_000)
+        none("Nhập mã"); none("Kích hoạt")
         repeat(9) { v.performClick() }
-        rule.onNodeWithText("Kích hoạt máy chủ").assertDoesNotExist()
-        v.performClick()
-        rule.onNodeWithText("Kích hoạt máy chủ").assertExists()
+        v.performTouchInput { down(center) }
+        rule.mainClock.advanceTimeBy(HOLD_TENTH_MS + 100)
+        waitText("Nhập mã")
         rule.onNode(hasSetTextAction()).performTextInput("sai-ma")
-        rule.onNodeWithText("Kích hoạt").performClick()
-        waitText("Mã chủ không đúng. Còn 2 lần thử.")
+        // Ngón tay của lần giữ vẫn coi như chưa nhấc (dòng Phiên bản đã khuất), nên bấm bằng thao tác trợ năng.
+        rule.onNodeWithText("Tiếp").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        waitText("còn 2 lần")
     }
 
-    /** Bản 1.4.2: phải chạm 10 lần liền nhau; ngừng quá 1,5 giây thì đếm lại từ đầu. */
+    /** Phải chạm 10 lần liền nhau; ngừng quá 1,5 giây thì đếm lại từ đầu. */
     @Test fun versionTapsMustBeQuick() {
         val t = SecretTaps()
         var now = 100_000L
@@ -144,6 +316,45 @@ class RemoteUiTest {
         assertFalse("mở xong thì đếm lại", t.tap(now + 300))
     }
 
+    @Test fun editWithoutData() {
+        open()
+        rule.onNodeWithText("Sửa app chuông").performClick()
+        waitText("Máy chưa gửi lịch sang.")
+    }
+
+    @Test fun guideOpens() {
+        openSettings()
+        rule.onNodeWithText("Hướng dẫn").performScrollTo().performClick()
+        waitText("Ghép máy chuông")
+        waitText("Khóa Bell Remote")
+    }
+
+    @Test fun fourConnectionStates() {
+        val old = 5 * 3600_000L
+        assertEquals(Net.OK, netState(phone = true, down = false, busy = false, noReply = false, silentFor = 0, alwaysOnline = false))
+        assertEquals(Net.SILENT, netState(true, false, false, true, 5 * 60_000L, true))
+        assertEquals(Net.OFF, netState(true, false, false, true, old, false))
+        assertEquals(Net.LOST, netState(true, false, false, true, old, true))
+        assertEquals(Net.PHONE, netState(false, false, true, true, old, true))
+        assertEquals(Net.DOWN, netState(true, true, false, false, 0, false))
+        assertEquals(Net.BUSY, netState(true, false, true, false, 0, false))
+        // Máy vẫn còn trả lời gần đây thì không đổi sang kiểu "tự chạy".
+        assertFalse(Net.SILENT.away); assertTrue(Net.OFF.away)
+    }
+
+    @Test fun alertOrder() {
+        val now = System.currentTimeMillis()
+        val s = JSONObject().put("battery", 12).put("pauseUntil", now + 3600_000)
+        assertEquals(Alert.RingFailed, alertOf(s, Net.OK, false, true, false, now))
+        assertEquals(Alert.Low(12), alertOf(s, Net.OK, false, false, false, now))
+        assertEquals("đã nhắc cắm sạc thì thôi", Alert.Paused(now + 3600_000), alertOf(s, Net.OK, false, false, true, now))
+        s.put("held", true)
+        assertEquals(Alert.Held, alertOf(s, Net.OK, false, false, true, now))
+        s.put("missed", JSONArray().put(JSONObject().put("id", 1).put("at", now - 5 * 3600_000).put("name", "A")))
+        assertTrue("quá 2 giờ thì không mời đánh bù", alertOf(s, Net.OK, false, false, true, now) is Alert.MissedBefore)
+        assertNull("máy tắt mạng thì yên", alertOf(s, Net.OFF, false, false, true, now))
+    }
+
     @Test fun updateWording() {
         assertEquals("Máy đang dùng bản mới nhất (1.4).", updateText(RemoteCore.State.Done(JSONObject().put("latest", true).put("version", "1.4"))))
         assertEquals("Máy đã tải bản 1.4.1. Ở máy chuông, bấm thông báo để cài.", updateText(RemoteCore.State.Done(JSONObject().put("ready", true).put("version", "1.4.1"))))
@@ -152,9 +363,44 @@ class RemoteUiTest {
 
     @Test fun resultWording() {
         assertEquals("Máy đã nhận ✓", stateText(RemoteCore.State.Done(JSONObject())))
-        assertEquals("Máy chưa nhận. Máy sẽ nhận khi có mạng.", stateText(RemoteCore.State.Pending))
+        assertEquals("Đã gửi. Máy sẽ nhận khi có mạng.", stateText(RemoteCore.State.Pending))
         assertEquals("Máy không nhận kịp, lệnh đã hủy.", stateText(RemoteCore.State.Expired))
-        assertEquals("Máy vừa bị sửa tại chỗ. Đã tải lại bản mới, bạn sửa lại giúp.", stateText(RemoteCore.State.Failed(JSONObject().put("conflict", true))))
-        assertEquals("Máy cần cập nhật lên bản 1.4 mới điều khiển được.", stateText(RemoteCore.State.Failed(JSONObject().put("update", true))))
+        assertEquals("Máy chuông vừa bị sửa tại chỗ. Đã tải lại bản mới, bạn sửa lại giúp.", stateText(RemoteCore.State.Failed(JSONObject().put("conflict", true))))
+        assertEquals("Cần cập nhật app chuông trên máy đó.", stateText(RemoteCore.State.Failed(JSONObject().put("update", true))))
+        assertEquals("Không có liên lạc. Thử lại sau.", noContact())
+    }
+
+    /* ── Thông báo ── */
+
+    private fun ev(type: String, at: Long, data: JSONObject = JSONObject()) = JSONObject().put("bell", bell).put("name", "Thiền đường").put("type", type).put("at", at).put("age", 0).put("data", data)
+
+    @Test fun notificationsFollowSettings() {
+        val c = RemoteCore.Conf(ctx); val now = System.currentTimeMillis()
+        assertEquals(listOf("Đánh bù", "Bỏ qua"), Notify.note(ctx, ev("missed", now - 60_000, JSONObject().put("name", "A")))!!.buttons.map { it.label })
+        assertTrue("quá 2 giờ thì không có nút đánh bù", Notify.note(ctx, ev("missed", now - 3 * 3600_000L))!!.buttons.isEmpty())
+        assertNull("sắp kêu tắt sẵn", Notify.note(ctx, ev("soon", now + 60_000)))
+        c.soon = true
+        val soon = Notify.note(ctx, ev("soon", now + 60_000, JSONObject().put("name", "Thiền chung")))!!
+        assertEquals(listOf("shift", "skip"), soon.buttons.map { it.type })
+        assertEquals(now + 60_000, soon.buttons[1].body!!.getLong("at"))
+        assertNull("đã qua giờ thì không báo sắp kêu", Notify.note(ctx, ev("soon", now - 1)))
+        assertNull(Notify.note(ctx, ev("rang", now)))
+        assertNotNull(Notify.note(ctx, ev("battery", now, JSONObject().put("pct", 12))))
+        c.battery = false
+        assertNull(Notify.note(ctx, ev("battery", now, JSONObject().put("pct", 12))))
+        assertTrue(Notify.note(ctx, ev("lost", now))!!.buttons.isEmpty())
+        c.setNear(bell, "Cô Lan", "0900000000")
+        assertEquals("Gọi Cô Lan", Notify.note(ctx, ev("lost", now))!!.buttons.single().label)
+    }
+
+    @Test fun ringingNotificationHasStop() {
+        shadowOf(ctx as android.app.Application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        Notify.ringing(ctx, RemoteCore.Dev(bell, "Thiền đường", 0, "1.6", 1, st(), 1), "3 tiếng", 20_000)
+        val nm = shadowOf(ctx.getSystemService(NotificationManager::class.java))
+        val n = nm.allNotifications.single()
+        assertEquals(listOf("DỪNG", "Nhỏ lại"), n.actions.map { it.title.toString() })
+        assertEquals(20_000L, n.timeoutAfter)
+        Notify.clearRinging(ctx)
+        assertTrue(nm.allNotifications.isEmpty())
     }
 }

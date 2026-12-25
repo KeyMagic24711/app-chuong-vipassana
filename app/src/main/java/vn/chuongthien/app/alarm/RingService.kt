@@ -159,6 +159,10 @@ class RingService : Service() {
         /** Đánh ngay các bài [ids] nối tiếp nhau (chuông có Cài đặt mở rộng thì kèm [whole]). [note]: ghi thêm vào Lịch sử. */
         fun ringNow(ctx: Context, ids: List<Long>, title: String, note: String = "", whole: Timeline.Whole? = null, bellId: Long = 0) {
             if (BuildConfig.REMOTE) return
+            if (vn.chuongthien.app.data.Prefs(ctx).held(System.currentTimeMillis())) {
+                android.widget.Toast.makeText(ctx.applicationContext, tr("Đang tạm tắt chuông", "Bells are paused"), android.widget.Toast.LENGTH_SHORT).show()
+                return
+            }
             val i = Intent(ctx, RingService::class.java).setAction(ACTION_NOW).putExtra(EXTRA_RINGTONE_IDS, ids.toLongArray())
                 .putExtra(EXTRA_NAME, title).putExtra(EXTRA_NOTE, note).putExtra(Scheduler.EXTRA_BELL_ID, bellId)
             if (whole != null && whole.rel.size == ids.size) i.putExtra(EXTRA_REL, whole.rel.toLongArray()).putExtra(EXTRA_DUR, whole.dur.toLongArray())

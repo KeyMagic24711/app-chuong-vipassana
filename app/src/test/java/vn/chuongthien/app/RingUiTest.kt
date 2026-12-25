@@ -43,6 +43,21 @@ class RingUiTest {
         rule.onNodeWithText("còn", substring = true).assertDoesNotExist()
     }
 
+    /** Bản 1.6: đang bật Chống bấm nhầm thì nút DỪNG vẫn dừng ngay, không hỏi mã PIN. */
+    @Test fun stopNeverAsksForPin() {
+        val p = vn.chuongthien.app.data.Prefs(ctx)
+        vn.chuongthien.app.data.Pin.set(ctx, "2468"); p.askPassword = true; vn.chuongthien.app.data.Pin.open.value = false
+        try {
+            assertTrue(vn.chuongthien.app.data.Pin.locked(ctx))
+            val stops = IntArray(1)
+            show(state(false), stops)
+            rule.onNodeWithText("DỪNG").performClick()
+            rule.waitForIdle()
+            assertEquals(1, stops[0])
+            rule.onNodeWithText("Nhập mã PIN").assertDoesNotExist()
+        } finally { vn.chuongthien.app.data.Pin.clear(ctx); p.askPassword = false }
+    }
+
     @Test fun normalBellShowsCountdownNotSeekBar() {
         show(state(false))
         rule.onAllNodes(seekBar).assertCountEquals(0)

@@ -74,6 +74,21 @@
             android:exported="false"
             android:launchMode="singleTask" />
 
+        <!-- Bản 1.6: phát hướng dẫn thiền (dùng chung cho hai app). -->
+        <service
+            android:name=".khoa.KhoaService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <receiver
+            android:name=".khoa.KhoaAlarm"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <service
             android:name=".alarm.RingService"
             android:directBootAware="true"

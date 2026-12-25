@@ -62,6 +62,8 @@ data class Pal(
     val segOn: Color,
 ) {
     val tab get() = surface2
+    /** Nền viên thuốc của thanh dưới (Mẫu 12.3), mục đang mở tô [chip]. */
+    val nav get() = if (dark) (if (modern) Color(0xFF1E1E24) else Color(0xFF1C2340)) else Color(0xFFFFFFFF)
     val card get() = surface
     val accent get() = primary
     val dangerLine get() = dangerBg
@@ -96,7 +98,7 @@ val ModernLight = Pal(
     ink = Color(0xFF111114), ink2 = Color(0xFF55555F), ink3 = Color(0xFF6B6B76), title = Color(0xFF111114),
     primary = Color(0xFF0B7A62), onPrimary = Color(0xFFFFFFFF), chip = Color(0xFFD3F2E8), onChip = Color(0xFF053D30),
     gold = Color(0xFF0B7A62), fab = Color(0xFF0B7A62), onFab = Color(0xFFFFFFFF),
-    danger = Color(0xFFC62828), dangerBg = Color(0xFFFCE4E2), ok = Color(0xFF0B7A62), okBg = Color(0xFFD3F2E8),
+    danger = Color(0xFFC62828), dangerBg = Color(0xFFFCE4E2), ok = Color(0xFF09705A), okBg = Color(0xFFD3F2E8),
     swOff = Color(0xFF9A9AA5), next = Color(0xFF24659A), onNext = Color(0xFFFFFFFF), segOn = Color(0xFFFFFFFF),
 )
 

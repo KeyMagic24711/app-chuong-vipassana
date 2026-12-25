@@ -102,6 +102,7 @@ class WakeService : FirebaseMessagingService() {
      * có thể bị máy hoãn. Không liên lạc được thì mới nhờ việc nền; việc nền cũng gửi trạng thái đầy đủ sau đó.
      */
     override fun onMessageReceived(message: RemoteMessage) {
+        if (message.data["t"] == "khoa") { vn.chuongthien.app.khoa.KhoaFile.work(applicationContext); return }
         val r = try {
             kotlinx.coroutines.runBlocking { withTimeoutOrNull(18_000) { BellLink.quick(applicationContext) } }
         } catch (e: Exception) { null }
