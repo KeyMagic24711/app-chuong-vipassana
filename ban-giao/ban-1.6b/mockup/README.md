@@ -284,3 +284,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục A10, B17 của `KE-HOACH-BAN-SAU.md`. Bổ sung cho Mẫu 57. Bấm thử: [`mau-58.html`](mau-58.html).
 
 <a href="anh/mau-58.jpg"><img src="anh/mau-58.jpg" width="780" alt="Mẫu 58, bốn màn xóa và lấy lại máy chuông"></a>
+
+## Mẫu 59: xóa hẳn máy chuông thì không tự hiện lại
+
+**Đã đồng ý cách làm 25/12, chưa code.** Mục B17 của `KE-HOACH-BAN-SAU.md`. Đổi câu chữ của Mẫu 58, các màn khác giữ như Mẫu 58. Bấm thử: [`mau-59.html`](mau-59.html).
+
+<a href="anh/mau-59.jpg"><img src="anh/mau-59.jpg" width="780" alt="Mẫu 59, ba màn xóa hẳn máy chuông"></a>
