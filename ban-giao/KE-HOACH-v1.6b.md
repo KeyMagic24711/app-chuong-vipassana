@@ -418,6 +418,12 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 
 Đề xuất làm từng bước, xong và Kiểm thử xanh mới sang bước sau. Chủ dự án bảo làm bước nào thì làm bước đó.
 
+**Cách test** (chủ dự án nêu ngày 25/12/2026, nguyên văn: "tôi thấy bạn tets nhất ròi sử loic rồi mưới đảy test cuối lên github ấy"), như đã làm ở bản 1.6a:
+- Dựng và test trong môi trường làm việc của AI trước, sửa hết lỗi, rồi mới đẩy lên GitHub chạy Kiểm thử lượt cuối của bước đó. Không đẩy lên GitHub để dò lỗi.
+- Trong lúc sửa chỉ chạy test của phần vừa sửa; trước khi đẩy chạy đủ test một lượt.
+- Để đỡ tốn token: chỉ đọc dòng báo lỗi, gộp ảnh màn hình lại xem một lần. AI đề xuất thêm, chủ dự án chưa trả lời: mỗi bước viết mã mở một cuộc trò chuyện mới, làm tiếp theo sổ bàn giao.
+- Máy ảo Android và thử cài đè chỉ chạy được trên GitHub.
+
 1. **Nền dữ liệu và mẫu có sẵn:** A, B, C, D, I, AN, K. File mẫu, migration 9→10, gói sao lưu 10; có test nâng CSDL từ 1 lên 10.
 2. **Lịch và mẫu khóa:** G, P, Q, T, U, AK.
 3. **Hôm nay và Sửa chuông:** E, M, N, R, S, AH, AL, AM, AO, AP. N, AH theo Mẫu 43, chờ chủ dự án duyệt mẫu.
