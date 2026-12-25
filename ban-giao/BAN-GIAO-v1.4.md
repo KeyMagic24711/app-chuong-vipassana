@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 54, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 56, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
 
 **Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 32). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Mẫu 31 (mục AM) và 32 (mục AN) còn chờ duyệt; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
 
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 54 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 56 ở cuối file này.
 
 Các bản trước:
 
@@ -647,3 +647,12 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 
 - Chủ dự án chọn "Tắt ngay" cho công tắc của chuông chưa kêu: chỉ đổi hôm nay, không hỏi. Chuông đã kêu vẫn hỏi cho ngày nào. Mẫu 31 sửa theo. Mẫu 31, 32 không còn góp ý nên lấy bản vẽ cuối, theo cách chủ dự án đã chốt ở Lần 48.
 - Chủ dự án bảo đẩy các mẫu và phương án cải tiến lên, và dặn "Chưa code gì". Đã soát: đủ Mẫu 16 đến 32 bản cuối. Còn chưa có lời đồng ý riêng: mục N, X. Chưa vẽ: mẫu Cài đặt cho AH. Chưa sửa mã.
+
+## Lần 55, 25/12/2026: chuông đã kêu bỏ công tắc, chạm vào để sửa (chỉ tài liệu)
+
+- Chủ dự án đổi chốt mục AM: chuông đã kêu không có công tắc, chạm vào mở bảng Sửa chuông như chuông thường, Lưu thì hỏi "Đổi từ khi nào?". Mẫu 31 vẽ lại, nay 7 màn, lời trong màn không nhắc số ngày của khóa. Mục R sửa theo: công tắc không hỏi, đổi ngay. Chưa sửa mã, chưa có lệnh viết mã.
+
+## Lần 56, 25/12/2026: màn Hôm nay gọn hơn (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án, thêm mục AO và Mẫu 33 (4 màn): ngày không có khóa căn giữa, bỏ chữ "Máy sẵn sàng", giữ dòng loa kèm hình loa. Mẫu 31 đổi theo dòng loa mới. Dòng loa màu xanh; loa Bluetooth bị ngắt thì dòng tự đổi, không báo đỏ. Chưa sửa mã, chưa có lệnh viết mã.
+- Theo lời chủ dự án, đẩy Lần 55 và 56 một lượt, chỉ tài liệu.
