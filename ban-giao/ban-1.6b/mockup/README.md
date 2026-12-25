@@ -144,3 +144,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Đã duyệt cách làm, chưa code.** Mục AP đến AT. Khác Mẫu 22, 28, 31 chỗ nào thì theo mẫu này. Bấm thử: [`mau-35.html`](mau-35.html).
 
 <a href="anh/mau-35.jpg"><img src="anh/mau-35.jpg" width="780" alt="Mẫu 35, tám màn sửa chỗ dễ bấm nhầm"></a>
+
+## Mẫu 36: bắt đầu khóa và màn chạy rút gọn
+
+**Chờ duyệt, chưa code.** Mục AV, AW. Màn 36.1 bấm được liền mạch: chọn khóa, Bắt đầu khóa thiền, màn chạy. Khung dọc thay 28.1 đến 28.6 và 35.3 đến 35.6. Bấm thử: [`mau-36.html`](mau-36.html).
+
+<a href="anh/mau-36.jpg"><img src="anh/mau-36.jpg" width="780" alt="Mẫu 36, chín màn bắt đầu khóa và màn chạy rút gọn"></a>
