@@ -218,3 +218,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Cho bản sau 1.6b, mục B6 của `KE-HOACH-BAN-SAU.md`. Màn Lịch khóa thiền. Bấm thử: [`mau-47.html`](mau-47.html).
 
 <a href="anh/mau-47.jpg"><img src="anh/mau-47.jpg" width="780" alt="Mẫu 47, ba màn lịch khóa thiền với lịch tháng thu gọn"></a>
+
+## Mẫu 48: lịch tháng nằm giữa khóa đang chạy và danh sách
+
+**Chờ duyệt, chưa code.** Thay Mẫu 47, mục B6 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-48.html`](mau-48.html).
+
+<a href="anh/mau-48.jpg"><img src="anh/mau-48.jpg" width="780" alt="Mẫu 48, ba màn lịch khóa thiền"></a>
