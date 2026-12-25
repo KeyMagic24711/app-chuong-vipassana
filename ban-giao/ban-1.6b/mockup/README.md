@@ -302,3 +302,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Thay cho Mẫu 60. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-61.html`](mau-61.html).
 
 <a href="anh/mau-61.jpg"><img src="anh/mau-61.jpg" width="780" alt="Mẫu 61, bốn màn Sửa chuông có ô lớn hiện thời gian phát"></a>
+
+## Mẫu 62: Sửa chuông, chỉnh giờ ngay trong ô lớn
+
+**Chờ duyệt, chưa code.** Thay cho Mẫu 60 và 61. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-62.html`](mau-62.html).
+
+<a href="anh/mau-62.jpg"><img src="anh/mau-62.jpg" width="780" alt="Mẫu 62, bốn màn Sửa chuông chỉnh giờ trong ô lớn"></a>
