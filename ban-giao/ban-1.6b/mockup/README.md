@@ -138,3 +138,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chưa code.** Mục X, Y. Máy chủ thấy mục Khóa ngắn ngày ngay đầu Cài đặt (34.1); máy được cấp vẫn để trong Xem thêm (34.3); máy chưa được cấp không thấy gì (34.4). Bấm thử: [`mau-34.html`](mau-34.html).
 
 <a href="anh/mau-34.jpg"><img src="anh/mau-34.jpg" width="780" alt="Mẫu 34, bốn màn Cài đặt của Bell Remote"></a>
+
+## Mẫu 35: năm chỗ dễ bấm nhầm, đã sửa
+
+**Đã duyệt cách làm, chưa code.** Mục AP đến AT. Khác Mẫu 22, 28, 31 chỗ nào thì theo mẫu này. Bấm thử: [`mau-35.html`](mau-35.html).
+
+<a href="anh/mau-35.jpg"><img src="anh/mau-35.jpg" width="780" alt="Mẫu 35, tám màn sửa chỗ dễ bấm nhầm"></a>
