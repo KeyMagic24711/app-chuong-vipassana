@@ -2,7 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 26, ĐÃ PHÁT HÀNH BẢN 1.6a, ỦY QUYỀN ĐÃ HẾT)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 27, ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ DUYỆT, CHƯA CODE)
+
+**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 15). Mọi mục đều "chờ duyệt". Chủ dự án còn gửi thêm góp ý; duyệt mục nào mới code mục đó.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -12,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 26 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 27 ở cuối file này.
 
 Các bản trước:
 
@@ -511,3 +513,14 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Kiểm thử run 51704427024 (commit `12bd98e`) xanh cả 5 việc. Cài đè từ 1.4.1 và 1.5 đều giữ đủ 171 dòng dữ liệu, CSDL phiên bản 9.
 - Dựng APK run 51705579481, số 47, versionCode 147. SHA-256 App chuông `c0429209406cc95b58f2b82bd5372804adf3de0481a88b3535a0380de19ade97`, Bell Remote `945b3fed114b8241155da9382f47dcb2d55695954befadef3f4b6ad769a0ec19`, khớp `latest.json` trên kênh cập nhật.
 - Chưa thử trên điện thoại thật: vân tay, giữ 7 giây, kích hoạt với máy chủ thật, tải và nghe bài qua loa ngoài.
+
+## Lần 27, 25/12/2026: kế hoạch bản 1.6b (chỉ tài liệu, chờ duyệt)
+
+Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … chưa làm nhé, tôi sẽ báo thêm các phần gips ý tiếp theo thì bao giwor t duyệt ok thì mưới chạy được", kèm tài liệu chương trình chuông mẫu phiên bản 7 và lệnh "Tôi duyệt mục nào thì mới code mục đó."
+
+- Đã đối chiếu tài liệu với mã `12bd98e`, ghi 11 mục (A đến L) vào `KE-HOACH-v1.6b.md`, tất cả chờ duyệt. Vẽ Mẫu 15 (15 màn, 4 kiểu màu) ở `ban-1.6b/mockup/`.
+- Dữ liệu trong tài liệu đã kiểm bằng máy: 14 chương trình, 445 chuông, không trùng phút, không đè giờ.
+- Không sửa mã app, Worker, `list.json`; không dựng bản.
+- Bản đọc được là bản không có khóa, ở nhánh `claude/de-xuat-chuong-trinh-chuong-mau`. File đính kèm có khóa không tới máy AI; nếu nhận được cũng không được commit.
+- Secret `OPEN_GS_KEY`: máy AI không xem được danh sách secret (proxy chặn), chủ dự án tự thêm. Chưa có xác nhận.
+- Việc tiếp theo: ghi thêm góp ý của chủ dự án vào mục 1 của kế hoạch, sửa mẫu nếu cần (số mới, không ghi đè Mẫu 15), rồi chờ duyệt.
