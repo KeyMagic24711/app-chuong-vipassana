@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 108, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 109, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -950,4 +950,9 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 108, 25/12/2026: Mẫu 64, độ dài cùng dòng tên bài
 
 - Chủ dự án góp ý Mẫu 63: độ dài bài để cùng dòng với tên bài, không xuống dòng. Mẫu 64 sửa đúng chỗ đó, còn lại như Mẫu 63. Cập nhật B18. Chờ duyệt.
+- Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.
+
+## Lần 109, 25/12/2026: Mẫu 65, giờ to nằm chính giữa
+
+- Chủ dự án góp ý Mẫu 64: giờ to phải căn giữa, không lệch phải. Mẫu 65 căn giữa giờ to, chỗ xổ Bắt đầu lúc / Kết thúc lúc nằm ngay trên giờ. Cập nhật B18. Chờ duyệt.
 - Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.
