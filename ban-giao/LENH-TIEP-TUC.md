@@ -5,7 +5,7 @@ Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên kh�
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
-Nhánh làm việc: ban-1.4. Đang phát hành: 1.5 (release v1.5, versionCode 146). Bản sau từ 147 trở lên.
+Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode 147). Bản sau từ 148 trở lên.
 
 === TÌNH TRẠNG: ĐÃ PHÁT HÀNH BẢN 1.6a, ỦY QUYỀN ĐÃ HẾT, CHỜ TÔI GIAO VIỆC MỚI ===
 Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Trước mọi việc mới, kể cả đẩy mã, phải hỏi tôi. Tình trạng đầy đủ xem "Đang ở đâu" và "Lần" mới nhất trong BAN-GIAO-v1.4.md.
