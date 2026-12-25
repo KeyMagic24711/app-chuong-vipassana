@@ -129,8 +129,10 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         }
         SectionLabel(tr("Khác", "More"))
         SettingGroup(null) {
+            val broken = prefs.autoBackup && remember(resume) { prefs.lastBackupError }.isNotEmpty()
             SettingRow(Ico.Save, tr("Sao lưu và đổi máy", "Backup and new phone"),
-                if (prefs.autoBackup) tr("Tự động lúc 0:00", "Daily at 0:00") else tr("Đang tắt", "Off"), { open(Sub.Backup) })
+                if (broken) "" else if (prefs.autoBackup) tr("Tự động lúc 0:00", "Daily at 0:00") else tr("Đang tắt", "Off"), { open(Sub.Backup) },
+                sub = if (broken) tr("Tự sao lưu đang lỗi, bấm để xem", "Auto backup is failing, tap to see") else null, danger = broken)
             SettingRow(Ico.Info, tr("Hướng dẫn sử dụng", "User guide"), onClick = { open(Sub.Guide()) })
             // Bản 1.3 (Q7, mockup M5a): cập nhật ứng dụng; có bản mới thì có chấm đỏ và chữ "Có bản mới".
             val upd by vn.chuongthien.app.data.Updater.available.collectAsState(UiMain)

@@ -30,6 +30,33 @@ class RemoteLockTest {
         assertFalse(RemoteLock.enabled(ctx))
     }
 
+    /** 1.6c, C17: sai 5 lần thì chờ 30 giây, đúng mật mã cũng chưa mở. */
+    @Test fun fiveWrongTriesMeanWaiting() {
+        RemoteLock.set(ctx, "1357")
+        repeat(4) { assertFalse(RemoteLock.check(ctx, "0000")) }
+        assertEquals(0, RemoteLock.wait(ctx))
+        assertFalse(RemoteLock.check(ctx, "0000"))
+        assertTrue(RemoteLock.wait(ctx) in 28..30)
+        assertFalse(RemoteLock.check(ctx, "1357"))
+        assertEquals(0, RemoteLock.wait(ctx, System.currentTimeMillis() + RemoteLock.WAIT_MS))
+        RemoteLock.clear(ctx)
+    }
+
+    /** Tắt khóa phải nhập đúng mật mã. */
+    @Test fun turningOffNeedsThePasscode() {
+        Lang.set(ctx, Lang.VI)
+        RemoteLock.clear(ctx); RemoteLock.set(ctx, "1357")
+        rule.setContent { ChuongTheme(1) { RemoteLockScreen(onBack = {}) } }
+        rule.onNodeWithText("Khóa khi mở app").performClick()
+        assertTrue(RemoteLock.enabled(ctx))
+        rule.onNode(hasSetTextAction()).performTextInput("9999")
+        rule.onNode(hasText("Tắt khóa") and hasClickAction()).performClick()
+        rule.onNodeWithText("Mật mã chưa đúng").assertExists(); assertTrue(RemoteLock.enabled(ctx))
+        rule.onNode(hasSetTextAction()).performTextInput("1357")
+        rule.onNode(hasText("Tắt khóa") and hasClickAction()).performClick()
+        rule.waitForIdle(); assertFalse(RemoteLock.enabled(ctx))
+    }
+
     @Test fun unlockScreen() {
         Lang.set(ctx, Lang.VI)
         RemoteLock.set(ctx, "1357")
@@ -40,7 +67,6 @@ class RemoteLockTest {
         rule.onNodeWithText("Mở").performClick()
         rule.onNodeWithText("Mật mã chưa đúng").assertExists()
         assertFalse(opened)
-        rule.onNode(hasSetTextAction()).performTextClearance()
         rule.onNode(hasSetTextAction()).performTextInput("1357")
         rule.onNodeWithText("Mở").performClick()
         assertTrue(opened)

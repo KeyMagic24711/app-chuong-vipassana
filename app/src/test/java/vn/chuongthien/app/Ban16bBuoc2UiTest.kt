@@ -56,21 +56,24 @@ class Ban16bBuoc2UiTest {
 
     @Test fun templateScreenLastDay() {
         show { ProgramScreen(2, {}, {}, {}, { _, _ -> }, {}, {}) }
-        wait("Từ 08:00 về chuông ngày thường")
+        wait("Kiểu ngày")
+        assertFalse("1.6c, B5: ngày cuối không hiện ở đầu màn", has("về chuông ngày thường"))
         rule.onNodeWithText("Bắt đầu").assertExists()
         assertFalse(has("Ngày bắt đầu khóa"))
         rule.onAllNodesWithContentDescription("Bớt ngày cuối").assertCountEquals(0)
         shot("mau-khoa")
-        rule.onNodeWithText("Ngày cuối").performClick()
+        rule.onNodeWithContentDescription("Tùy chọn chương trình").click()
+        wait("Từ 08:00 về chuông ngày thường")
+        rule.onNodeWithText("Ngày cuối của khóa").performScrollTo().click()
         wait("Cả ngày theo khóa")
         shot("ngay-cuoi")
         rule.onNodeWithContentDescription("Muộn hơn 15 phút").click()
         wait("Từ 08:15 chạy lại ngày thường")
         rule.onNodeWithText("Lưu").click()
         rule.waitMain(10_000) { runBlocking { Presets.lastDayCut(db.programs().get(2)!!) == 495 } }
-        wait("Từ 08:15 về chuông ngày thường")
         // Thêm, bớt ngày nằm trong ⋮.
         rule.onNodeWithContentDescription("Tùy chọn chương trình").click()
+        wait("Từ 08:15 về chuông ngày thường")
         wait("Thêm, bớt ngày")
         rule.onNodeWithText("Thêm, bớt ngày").performScrollTo().performClick()
         rule.waitMain(10_000) { rule.onAllNodesWithContentDescription("Bớt ngày cuối").fetchSemanticsNodes().isNotEmpty() }

@@ -100,6 +100,7 @@ internal fun LichView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, undo: UndoStat
     Column(Modifier.fillMaxSize()) {
         KTop(Ico.Back, tr("Quay lại", "Back"), onBack, k.name) { IconBtn(Ico.More, tr("Tùy chọn của khóa", "Course options"), { sheet = Sh.MENU }, tint = pal.ink) }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            item(key = "wake") { WakeNote() }
             item(key = "tkb") {
                 Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(18.dp)).background(pal.surface2).clickable(role = Role.Button) { sheet = Sh.PICK }.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag("tkb"),
                     verticalAlignment = Alignment.CenterVertically) {

@@ -33,6 +33,29 @@ object MissingSounds {
     /** Tải ngay với mạng đang có (người dùng đã đồng ý nếu là dữ liệu di động). */
     fun startNow(ctx: Context) = enqueue(ctx, NOW, NetworkType.CONNECTED)
 
+    private fun sp(ctx: Context) = ctx.applicationContext.getSharedPreferences("nhac-mau", Context.MODE_PRIVATE)
+
+    /** Mẫu mà người dùng đã bấm Tải nhạc (1.6c, B9): tải cả khi chưa xếp lịch, chưa là mặc định. */
+    fun wanted(ctx: Context): Set<Long> = sp(ctx).getStringSet("mau", emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
+
+    private fun setWanted(ctx: Context, s: Set<Long>) = sp(ctx).edit().putStringSet("mau", s.map { "$it" }.toSet()).apply()
+
+    fun want(ctx: Context, programId: Long) {
+        setWanted(ctx, wanted(ctx) + programId)
+        startNow(ctx)
+    }
+
+    /** Mọi bài cần tải: đang dùng, và của các mẫu đã bấm Tải nhạc. Mẫu đã đủ hoặc đã xóa thì thôi theo dõi. */
+    suspend fun todo(ctx: Context): List<Ringtone> {
+        val db = AppDb.get(ctx)
+        val more = LinkedHashMap<Long, Ringtone>()
+        Library.missingUsed(ctx).forEach { more[it.id] = it }
+        val want = wanted(ctx)
+        val done = want.filter { id -> val p = db.programs().get(id); val m = p?.let { Need.of(ctx, it).missing }.orEmpty(); m.forEach { more[it.id] = it }; m.isEmpty() }
+        if (done.isNotEmpty()) setWanted(ctx, wanted(ctx) - done.toSet())
+        return more.values.toList()
+    }
+
     private fun enqueue(ctx: Context, name: String, network: NetworkType) {
         // WorkManager chưa sẵn (máy chưa mở khóa lần đầu, test không dựng WorkManager) thì bỏ qua: lần mở app sau hẹn lại.
         runCatching { WorkManager.getInstance(ctx.applicationContext).enqueueUniqueWork(name, ExistingWorkPolicy.KEEP, request(network)) }
@@ -47,7 +70,7 @@ class MissingSoundsWorker(ctx: Context, params: WorkerParameters) : CoroutineWor
         var failed = false
         // Đọc lại danh sách sau mỗi lượt: trong lúc tải có thể vừa cài thêm bản cloud có bài thiếu mới.
         while (true) {
-            val todo = Library.missingUsed(ctx).mapNotNull { Library.itemFor(ctx, it) }.filter { it.key !in tried }
+            val todo = MissingSounds.todo(ctx).mapNotNull { Library.itemFor(ctx, it) }.filter { it.key !in tried }
             if (todo.isEmpty()) break
             for (item in todo) {
                 tried += item.key

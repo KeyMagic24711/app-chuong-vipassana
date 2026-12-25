@@ -1,0 +1,188 @@
+# Hướng dẫn quản trị Vipassana Bell 1.6c
+
+## 1. Màn hình chính
+
+Khi Vipassana Bell là màn hình chính, nút Home luôn mở màn hình **"Hôm nay"** và nút Quay lại không thoát app. Phù hợp với máy chỉ dùng để báo chuông ở thiền đường.
+
+### Cài làm màn hình chính
+
+1. Vào **Cài đặt**, xuống nhóm **Máy đặt cố định**.
+2. Bật **Dùng app làm màn hình chính**.
+3. Máy hỏi: chọn **Vipassana Bell**, rồi bấm **Đặt làm mặc định** hoặc **Luôn luôn**.
+4. Bấm Home để thử, rồi khởi động lại máy một lần: phải vào thẳng màn hình **"Hôm nay"**.
+
+Ảnh: hộp chọn ứng dụng màn hình chính.
+
+**Không thấy máy hỏi:** mở Cài đặt của điện thoại, rồi chạm vào hãng máy bên dưới để xem cách làm. Tên mục có thể khác vài chữ tùy máy.
+
+<details data-brand="samsung">
+<summary><b>Samsung</b></summary>
+
+Ứng dụng › Chọn ứng dụng mặc định › Ứng dụng màn hình chờ › **Vipassana Bell**.
+
+Thôi dùng: chọn **One UI Home**.
+</details>
+
+<details data-brand="xiaomi,redmi,poco">
+<summary><b>Xiaomi, Redmi, Poco</b></summary>
+
+Cài đặt của Xiaomi không cho chọn thẳng. Làm thế này:
+
+1. Ứng dụng › Quản lý ứng dụng › ⋮ (góc trên phải) › Cài đặt khác › Ứng dụng mặc định › Màn hình chính › **Đặt lại mặc định**.
+2. Bấm Home, máy hỏi: chọn **Vipassana Bell**.
+
+- Máy tự chuyển sang thanh 3 nút, không dùng được cử chỉ vuốt. Đây là giới hạn của Xiaomi, không phải lỗi app.
+- Khởi động lại mà máy quay về màn hình của Xiaomi: làm lại, hoặc dùng Ghim màn hình (xem cuối mục này).
+
+Thôi dùng: làm bước 1, rồi bấm Home và chọn màn hình chính của Xiaomi.
+</details>
+
+<details data-brand="oppo,realme">
+<summary><b>Oppo, Realme</b></summary>
+
+Quản lý ứng dụng (hoặc Ứng dụng) › Ứng dụng mặc định › Ứng dụng màn hình chính › **Vipassana Bell**.
+
+Thôi dùng: chọn **System Launcher** (Realme bản Go: **Quickstep**).
+</details>
+
+<details data-brand="vivo,iqoo">
+<summary><b>Vivo, iQOO</b></summary>
+
+Ứng dụng › Ứng dụng mặc định › Ứng dụng màn hình chính › **Vipassana Bell**.
+Máy đời cũ: Cài đặt thêm › Quản lý quyền › Cài đặt ứng dụng mặc định › Màn hình chính.
+
+Có máy Vivo tự quay về màn hình của Vivo sau khi khởi động lại hoặc để yên lâu. Đặt xong, để máy yên khoảng 30 phút rồi bấm Home thử. Không giữ được thì dùng Ghim màn hình (xem cuối mục này).
+
+Thôi dùng: chọn màn hình chính của Vivo.
+</details>
+
+<details data-brand="huawei">
+<summary><b>Huawei</b></summary>
+
+Ứng dụng › Ứng dụng mặc định › Trình khởi chạy › **Vipassana Bell**.
+Máy hiện cảnh báo: bấm **Thay đổi**.
+
+Thôi dùng: chọn màn hình chính của Huawei.
+</details>
+
+<details data-brand="google,motorola">
+<summary><b>Google Pixel, Motorola</b></summary>
+
+Ứng dụng › Ứng dụng mặc định › Ứng dụng màn hình chính › **Vipassana Bell**.
+
+Thôi dùng: chọn **Pixel Launcher** (Pixel) hoặc **Moto App Launcher** (Motorola).
+</details>
+
+<details data-brand="tecno,infinix">
+<summary><b>Tecno, Infinix</b></summary>
+
+Quản lý ứng dụng › Ứng dụng mặc định › Ứng dụng màn hình chính › **Vipassana Bell**.
+
+Thôi dùng: chọn màn hình chính của hãng (HiOS hoặc XOS).
+</details>
+
+<details data-brand="other">
+<summary><b>Hãng khác</b></summary>
+
+Nhập "màn hình chính" hoặc "mặc định" vào ô tìm ở đầu Cài đặt, rồi chọn **Vipassana Bell**.
+
+Thôi dùng: màn hình chính cũ thường có tên chứa chữ Launcher, Home hoặc Hệ thống.
+</details>
+
+### Thôi dùng
+
+1. Vào **Cài đặt › Máy đặt cố định**, tắt **Dùng app làm màn hình chính**.
+2. Máy hỏi: chọn màn hình chính cũ (tên ghi ở thẻ hãng máy phía trên), có nút **Luôn luôn** thì bấm.
+3. Bấm Home để thử: phải về màn hình chính cũ.
+
+Không thấy máy hỏi: làm theo thẻ hãng máy phía trên, chọn màn hình chính cũ.
+
+> **Mục này không hỏi mã PIN, nên lúc nào cũng thôi dùng được.**
+
+### Màn hình chính hay Ghim màn hình
+
+Cả hai cách đều giữ máy ở Vipassana Bell. Chọn một trong hai.
+
+- **Màn hình chính:** nút Home mở màn hình "Hôm nay", không cần mã mở máy. Khóa lỏng hơn: vẫn kéo được thanh thông báo và vào được Cài đặt điện thoại. Phù hợp với máy chỉ dùng để báo chuông.
+- **Ghim màn hình** (Hướng dẫn sử dụng, mục 8): khóa chặt hơn, phải nhập mã mở máy mới bỏ ghim được. Phù hợp khi máy còn dùng việc khác, chỉ ghim lúc đặt ở thiền đường hoặc văn phòng.
+
+Ghi chú:
+
+- Đang là màn hình chính thì **Ghim màn hình** tự tắt.
+- Máy khởi động lại thì app tự mở lên màn hình **"Hôm nay"**.
+
+## 2. Vào Quản trị và mã PIN
+
+**Cách mở Quản trị:** chạm 10 lần vào dòng **Phiên bản** ở cuối **Cài đặt**. App không báo đếm số lần chạm và không hỏi mã.
+
+### Mã PIN
+
+Mã PIN 4 số dùng cho **Chống bấm nhầm** (Hướng dẫn sử dụng, mục 8). Bật hay tắt ở **Cài đặt › Chống bấm nhầm**.
+
+- **Người dùng quên mã:** vào **Quản trị › Mã PIN**, bấm hình con mắt để xem **PIN đang dùng**, hoặc bấm **Đặt mã PIN khác**. Không cần mã cũ. PIN đặt từ bản trước thì nhập đúng một lần rồi mới xem được.
+- **Thôi dùng mã:** bấm **Bỏ mã PIN**. Chống bấm nhầm tắt theo.
+- Đã đặt mã PIN thì mọi việc sửa đều hỏi mã, một lần cho tới khi rời app. Xem lịch và nút **DỪNG** không bao giờ hỏi.
+- File sao lưu không chứa mã PIN. Nhập file sang máy khác không đổi mã của máy đó.
+
+### Máy còn dùng mật khẩu cũ
+
+Máy cập nhật từ bản 1.5 trở về trước, đang bật **Yêu cầu mật khẩu**, vẫn khóa bằng mật khẩu cũ như trước. Đặt mã PIN là chuyển hẳn sang cách mới.
+
+- **Xem mật khẩu:** trong **Quản trị › Mã PIN**, bấm hình con mắt ở ô mật khẩu.
+- **Đổi mật khẩu:** nhập mật khẩu mới vào ô (ít nhất 4 ký tự), bấm **Lưu**.
+- **Danh sách thao tác cần mật khẩu:** việc được chọn thì phải nhập mật khẩu, bỏ chọn thì làm luôn. Bấm **Về mặc định** để trả danh sách về như ban đầu.
+- Công tắc **Bảo vệ bằng mật khẩu** của từng chương trình chỉ dùng cho máy khóa bằng mật khẩu cũ.
+
+## 3. Các bản tự sao lưu
+
+Khi bật **Tự sao lưu mỗi ngày** (Cài đặt › Sao lưu và đổi máy), mỗi ngày sau 0:00 app lưu một bản vào thư mục đã chọn, chỉ khi dữ liệu có thay đổi. App lưu bằng việc chạy nền của Android nên có thể trễ vài phút.
+
+- Giữ 30 bản mới nhất; có bản thứ 31 thì bản cũ nhất bị xóa. Lưu không được (chưa chọn thư mục, app mất quyền ghi vào thư mục) thì Cài đặt › Sao lưu và đổi máy ghi lỗi màu đỏ. Dòng **Các bản tự sao lưu trên máy này** trong Quản trị › Sao lưu cloud ghi số bản, dung lượng và thư mục.
+- **Xóa bớt bản cũ:** bấm vào dòng đó, hoặc vào Cài đặt › Sao lưu và đổi máy › **Khôi phục bản tự sao lưu**, bấm thùng rác ở bản cần xóa.
+- **Khôi phục một bản:** Cài đặt › Sao lưu và đổi máy › **Khôi phục bản tự sao lưu**.
+- Trước mỗi lần cài bản sao lưu từ cloud (mục 4), nhập file hay khôi phục, máy tự lưu một bản trong bộ nhớ riêng của app (giữ 3 bản mới nhất). Nếu làm nhầm, khôi phục bản đó.
+
+## 4. Sao lưu trên cloud
+
+Dùng khi soạn chương trình chuông trên một máy rồi cài sang các máy khác, ở đâu cũng được (cần mạng). Bản trên cloud là một bản sao lưu như **Xuất file sao lưu**, nhưng nhạc tự thêm được tải lên riêng từng bài.
+
+### Tải bản sao lưu lên cloud (máy đã soạn chương trình)
+
+1. Vào **Quản trị › Sao lưu cloud › Tải bản sao lưu lên cloud**.
+2. Kiểm tra số chương trình, chuông, lịch khóa thiền và bài nhạc tự thêm, bấm **Tải lên**.
+3. Bài nhạc tự thêm nào chưa có trên cloud được tải lên trước, có phần trăm; bấm **✕** để hủy. Mất mạng giữa chừng thì tải lên lại: bài đã lên không phải tải lại.
+4. Xong, app ghi **Đã tải lên cloud lúc …**. Dòng **Tải bản sao lưu lên cloud** ghi lần tải lên cuối của máy này.
+
+- Cloud giữ 7 bản mới nhất. Tải lên bản thứ 8 thì bản cũ nhất bị xóa.
+- Mỗi bài nhạc tự thêm tối đa 95 MB. Bài có dung lượng lớn hơn thì app báo, không tải lên gì; thay bằng file nhỏ hơn rồi tải lên lại.
+- Bản tải lên gồm: chương trình chuông, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và danh sách việc cần mật khẩu. Không gồm: mã PIN, mật khẩu, thư mục tự sao lưu, cài đặt riêng của máy (ngôn ngữ, cỡ chữ, màu sắc, loa và kênh phát, âm lượng). Bài trong kho âm thanh chỉ ghi tên.
+
+### Tải bản sao lưu từ cloud (máy cần cài)
+
+1. Nên bật **Tự sao lưu mỗi ngày** và chọn thư mục trước (Cài đặt › Sao lưu và đổi máy), để máy lưu được bản đang có trước khi cài.
+2. Vào **Quản trị › Sao lưu cloud › Tải bản sao lưu từ cloud**. Mỗi bản ghi ngày giờ, tên máy đã tải lên, số chương trình, chuông, bài tự thêm.
+3. Bấm **Cài** ở bản cần dùng, rồi **Cài bản này**.
+4. App tự lưu bản đang có, cài bản đã chọn, rồi báo **Đã cài bản …**.
+5. Bài nhạc chưa có trên máy: đang dùng Wi-Fi thì app tự tải; dữ liệu di động thì app hỏi trước. Chưa tải xong thì màn hình "Hôm nay" ghi **Còn … bài nhạc chưa tải về máy**, bấm **Tải ngay**. Nếu đến giờ mà bài chưa tải xong, app phát 1 tiếng chuông thay thế.
+
+Cài đặt riêng của máy, mã PIN, mật khẩu và danh sách việc cần mật khẩu giữ nguyên sau khi cài.
+
+### Nếu gặp
+
+- **Cài nhầm bản:** Quản trị › **Các bản tự sao lưu trên máy này**, khôi phục bản lưu trước giờ cài.
+- **"Không kết nối được cloud"**, **"Không tải được danh sách"**: kiểm tra mạng rồi thử lại.
+- **"Mã truy cập cloud của bản app này không đúng"**: cài bản app mới nhất (Cài đặt › Cập nhật ứng dụng) rồi tải lên lại.
+- **"Máy chưa chọn thư mục tự sao lưu…"**: vẫn cài được nhưng không có bản để quay lại. Nên chọn thư mục trước.
+
+## 5. Điều khiển từ xa
+
+Một điện thoại cài app **Bell Remote** đánh, dừng, dời giờ, sửa được chuông và chọn được thiền chung chiều Ngày 1, Doha buổi sáng của máy này qua mạng. Máy chuông cần có mạng để nhận; mất mạng thì chuông vẫn kêu đúng giờ như cũ.
+
+Vào **Quản trị › Điều khiển từ xa**:
+
+- **Cho phép điều khiển từ xa:** bật sẵn. Tắt thì không điện thoại nào điều khiển được máy này, lệnh đang chờ bị hủy.
+- **Tên máy:** tên hiện trong Bell Remote.
+- **Tạo mã ghép:** hiện mã 8 ký tự và mã QR, dùng một lần, hết hạn sau 10 phút. Điện thoại nhập mã hoặc quét QR thì máy này hỏi **Cho phép điều khiển máy này?**, bấm **Cho phép**.
+- **Điện thoại đã ghép:** bấm **Gỡ** để bỏ một điện thoại.
+
+Mỗi lần được sửa từ xa, **Lịch sử chuông** ghi **Đã đổi từ xa**. Cách dùng Bell Remote có trong mục **Hướng dẫn** của app đó.

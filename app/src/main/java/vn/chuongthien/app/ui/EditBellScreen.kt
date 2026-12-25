@@ -411,6 +411,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     // Mục 8 (bản 1.3.1, mockup M4): mở sửa từ Hôm nay trước 0:00, bấm Lưu sau 0:00 thì hỏi; Lưu là áp dụng cho hôm nay.
     var newDayAsk by remember { mutableStateOf<LocalDate?>(null) }
     var newDayOk by remember { mutableStateOf(false) }
+    // A8: sang ngày mới mà ngày đó không có lịch nào chạy thì báo, giữ nguyên bảng đang sửa.
+    var noDay by remember { mutableStateOf(false) }
+    if (noDay) InfoDialog(tr("Hôm nay không có lịch chuông nào đang chạy nên chưa lưu được. Đặt Chế độ mặc định hoặc xếp khóa trước.",
+        "No bell schedule is running today, so this was not saved. Set a default mode or schedule a course first.")) { noDay = false }
     MainEffect(pendingSave, hour, minute, aroundReady, ringtones.isEmpty()) {
         if (pendingSave && aroundReady && ringtones.isNotEmpty()) {
             pendingSave = false
@@ -424,7 +428,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 newDayOk = false
                 val then = afterSave ?: onDone
                 afterSave = null
-                val (o, n) = TodayRetarget.of(ctx, original, toSave, nowDay) ?: return@launch
+                val (o, n) = TodayRetarget.of(ctx, original, toSave, nowDay) ?: run { noDay = true; return@launch }
                 saver.launch(o, n, nowDay, then)
                 return@launch
             }
@@ -452,7 +456,30 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         return
     }
 
-    SheetPage(title, onClose = { leave() }, footer = {
+    // B11: "Tải thêm" mở màn Nhạc chuông đè lên, quay lại thì phần đang sửa còn nguyên.
+    var sounds by remember(target) { mutableStateOf(false) }
+    /** Đang mở danh sách mỗi ngày một bài của bài thứ mấy; -1 là đang ở bảng Sửa chuông. */
+    var listAt by remember(target) { mutableIntStateOf(-1) }
+    var moreOpen by remember(target) { mutableStateOf(false) }
+    var tools by remember { mutableStateOf(false) }
+    val del = { cs.launch(UiMain) { val a = scopeOf(null, onDone); if (a?.must == true) ask = a else { delOnly = a?.options?.first(); askDelete = true } }; Unit }
+    CompositionLocalProvider(LocalOpenSounds provides { focus.clearFocus(); sounds = true }) {
+    if (sounds) {
+        BackHandler { sounds = false }
+        CompositionLocalProvider(LocalAddSlot provides null) { Box(Modifier.fillMaxSize().background(pal.bg)) { RingtonesScreen(onBack = { sounds = false }) } }
+    } else if (listAt >= 0) DaySongs(ext?.parts?.getOrNull(listAt) ?: Part(listOf(listOf(ringtoneId)), rotate = true), ringtones, durOf, today, courseDay, onClose = { listAt = -1 }, onChange = { q ->
+        val e = ext
+        ext = if (e != null && e.parts.size == 2) e.copy(parts = e.parts.mapIndexed { i, o -> if (i == listAt) q else o }) else oneSong(q)
+        if (listAt == 0) q.items.firstOrNull()?.firstOrNull()?.let { ringtoneId = it }
+    }) else SheetPage(title, onClose = { leave() }, tools = {
+        if (loaded && original != null) Box {
+            IconBtn(Ico.More, tr("Tùy chọn chuông", "Bell options"), { focus.clearFocus(); tools = true }, tint = pal.title)
+            DropdownMenu(tools, { tools = false }, containerColor = pal.surface) {
+                DropdownMenuItem(text = { Text(tr("Tạo bản sao", "Copy")) }, leadingIcon = { Icon(Ico.Copy, null, Modifier.size(19.dp)) }, onClick = { tools = false; onDuplicate(target.bellId) })
+                DropdownMenuItem(text = { Text(tr("Xóa chuông", "Delete bell"), color = pal.danger) }, leadingIcon = { Icon(Ico.Trash, null, Modifier.size(19.dp), tint = pal.danger) }, onClick = { tools = false; del() })
+            }
+        }
+    }, footer = {
         if (loaded) {
             if (groupNote != null) Muted(groupNote!!, Modifier.padding(horizontal = 6.dp), size = 13)
             else if (where?.past == true) Muted(tr("Hôm nay chuông này đã kêu rồi, chỉ đổi từ ngày mai.", "This bell has already rung today; the change starts tomorrow."), Modifier.padding(horizontal = 6.dp), size = 13)
@@ -468,39 +495,28 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 // Kết thúc lúc: sớm hơn giờ chuông đúng bằng độ dài bài. Gõ ô to thì dời cả bộ chuông (Timeline.shift).
                 val startMin = (timeline.startMs / 60_000).toInt().coerceIn(0, 24 * 60 - 1)
                 val shiftTo = { h: Int, m: Int -> Timeline.shift(draft, ext, durOf, today, h * 60 + m - startMin) }
-                fun nudge(d: Int) {
-                    val t = startMin + d
-                    focus.clearFocus()
-                    if (t in 0 until 24 * 60) shiftTo(t / 60, t % 60)?.let { r -> hour = r.hour; minute = r.minute; ext = r.ext }
-                }
                 val box = RoundedCornerShape(26.dp)
-                Row(
-                    Modifier.fillMaxWidth().clip(box).background(pal.surface).border(1.dp, pal.edge, box).padding(horizontal = 6.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                Column(
+                    Modifier.fillMaxWidth().clip(box).background(pal.surface).border(1.dp, pal.edge, box).padding(horizontal = 14.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    StepKey("−5", Ico.Prev, tr("Sớm hơn 5 phút", "5 min earlier"), 44.dp) { nudge(-5) }
-                    Spacer(Modifier.width(4.dp))
-                    StepKey("−1", Ico.Prev, tr("Sớm hơn 1 phút", "1 min earlier"), 44.dp) { nudge(-1) }
-                    BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Text(tr("Bắt đầu phát lúc", "Starts playing at"), color = pal.ink2, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+                    Box(Modifier.clip(RoundedCornerShape(20.dp)).background(pal.bg).border(1.dp, pal.edge, RoundedCornerShape(20.dp)).padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
                         TimeField(
                             startMin / 60, startMin % 60,
                             { h, m -> shiftTo(h, m)?.let { r -> hour = r.hour; minute = r.minute; ext = r.ext } },
-                            fontSize = 40.sp, width = maxWidth,
+                            fontSize = 48.sp, width = 216.dp,
                             reject = { h, m ->
                                 if (shiftTo(h, m) == null) tr("Dời đến %s thì chuông kéo sang ngày hôm sau. Chọn giờ khác.", "Moving to %s takes the bell past midnight. Choose another time.").format(Hours.hm(h, m))
                                 else null
                             },
                         )
                     }
-                    StepKey("+1", Ico.Next, tr("Muộn hơn 1 phút", "1 min later"), 44.dp) { nudge(1) }
-                    Spacer(Modifier.width(4.dp))
-                    StepKey("+5", Ico.Next, tr("Muộn hơn 5 phút", "5 min later"), 44.dp) { nudge(5) }
+                    if (if (legacy) extOpen else two) Text(
+                        if (legacy) tr("Nhập giờ mới để dời tất cả các phần", "Enter a new time to move all parts") else tr("Đổi giờ này thì cả hai bài dời theo", "Changing this moves both sounds"),
+                        Modifier.testTag("shift-note"), color = pal.ink2, fontSize = 13.sp, textAlign = TextAlign.Center,
+                    )
                 }
-                // Luôn hiện khi mở Cài đặt mở rộng (anh dặn: chữ thật, ngắn, không giấu sau biểu tượng).
-                if (if (legacy) extOpen else two) Text(
-                    tr("Nhập giờ mới để dời tất cả các phần", "Enter a new time to move all parts"),
-                    Modifier.testTag("shift-note"), color = pal.ink2, fontSize = 12.5.sp, textAlign = TextAlign.Center,
-                )
             }
             clash?.let { c ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -514,9 +530,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                     }) { Text(tr("Dùng %s", "Use %s").format(Hours.hm(free)), color = pal.primary, fontWeight = FontWeight.Bold) }
                 }
             }
-            OutlineButton(
-                if (previewing) tr("Dừng phát thử", "Stop preview") else tr("Phát thử chuông này", "Preview this bell"),
-                {
+            val preview = {
                     if (previewing) RingService.stop(ctx)
                     else RingService.previewWithScreen(
                         ctx, timeline.segs.map { it.ringtoneId }.ifEmpty { listOf(ringtoneId) }, draft.name,
@@ -526,48 +540,53 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                         // Có Cài đặt mở rộng: phát thử theo đúng lịch các phần như chuông thật (khoảng lặng, cả bộ như một file).
                         whole = if (ext != null && timeline.segs.isNotEmpty()) timeline.whole() else null,
                     )
-                },
-                icon = if (previewing) Ico.Stop else Ico.Play,
-            )
-
-            FieldLabel(tr("Tên chuông", "Bell name")) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(60) },
-                    placeholder = { Text(tr("Để trống: Chuông", "Leave empty: Bell"), color = pal.ink3) },
-                    singleLine = true, shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            }
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val box = RoundedCornerShape(20.dp)
+                Column(Modifier.weight(1f).fillMaxHeight().clip(box).background(pal.surface).border(1.dp, pal.edge, box).padding(horizontal = 16.dp, vertical = 9.dp), verticalArrangement = Arrangement.Center) {
+                    Muted(tr("Tên chuông", "Bell name"), size = 12)
+                    BasicTextField(name, { name = it.take(60) }, Modifier.fillMaxWidth().testTag("bell-name"), singleLine = true, cursorBrush = SolidColor(pal.gold),
+                        textStyle = TextStyle(color = pal.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+                        decorationBox = { inner -> Box { if (name.isEmpty()) Text(tr("Để trống: Chuông", "Leave empty: Bell"), color = pal.ink3, fontSize = 15.sp); inner() } })
+                }
+                Column(Modifier.fillMaxHeight().widthIn(min = 82.dp).clip(box).background(pal.chip).clickable(role = androidx.compose.ui.semantics.Role.Button) { focus.clearFocus(); preview() }.padding(horizontal = 10.dp, vertical = 9.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
+                    Icon(if (previewing) Ico.Stop else Ico.Play, null, Modifier.size(19.dp), tint = pal.onChip)
+                    Text(if (previewing) tr("Dừng", "Stop") else tr("Phát thử", "Preview"), color = pal.onChip, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
             }
 
-            if (!legacy) FieldLabel(if (two) tr("Bài 1", "Sound 1") else tr("Nhạc chuông", "Bell sound")) {
-              Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val head = ext?.parts?.firstOrNull()
-                if (head?.rotate != true) RingtonePicker(ringtones, head?.items?.firstOrNull()?.firstOrNull() ?: ringtoneId) { id ->
-                    // "Kết thúc lúc": đổi bài khác vẫn hết đúng giờ đó, bài bắt đầu sớm hay muộn hơn.
-                    ringtoneId = id
-                    ext = ext?.let { e -> e.copy(parts = listOf(e.parts.first().copy(items = listOf(listOf(id)))) + e.parts.drop(1)) }
+            // Mẫu 70, 71: mặc định chỉ có nhạc chuông; đang dùng phần nào của Tùy chọn thêm thì mở sẵn.
+            val head = ext?.parts?.firstOrNull()
+            val used = two || head?.rotate == true || head?.byDay == true || head?.timing == Part.END
+            val more = used || moreOpen
+            if (!legacy) for (i in 0..(if (two) 1 else 0)) key(i) {
+                SongBox(i, two, more, ext, draft, ringtones, today, durOf, timeline, courseDay, onList = { focus.clearFocus(); listAt = i }) { r ->
+                    focus.clearFocus()
+                    // Vừa bỏ hết phần thêm thì vẫn để mở, không gập lại dưới tay người dùng.
+                    if (used) moreOpen = true
+                    hour = r.hour; minute = r.minute; ext = r.ext; r.ringtoneId?.let { ringtoneId = it }
                 }
-                MainSong(ext, draft, ringtones, today, durOf, timeline, courseDay) { r -> hour = r.hour; minute = r.minute; ext = r.ext; r.ringtoneId?.let { ringtoneId = it } }
-              }
             } else if (ext == null || ext?.mode == Ext.ONE) FieldLabel(tr("Nhạc chuông", "Bell sound")) {
                 RingtonePicker(ringtones, ringtoneId) { id ->
                     ringtoneId = id
                     ext = ext?.let { e -> e.copy(parts = listOf(e.parts.first().copy(items = listOf(listOf(id))))) }
                 }
             }
-
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val tile = Modifier.weight(1f).fillMaxHeight()
-                if (!legacy && !two) ActTile(tr("Thêm bài 2", "Add sound 2"), Ico.Music, { ext = secondSong(ext, draft, durOf, today) }, tile)
-                if (original != null) {
-                    ActTile(tr("Tạo bản sao", "Copy"), Ico.Copy, { onDuplicate(target.bellId) }, tile)
-                    ActTile(tr("Xóa chuông", "Delete bell"), Ico.Trash, { cs.launch(UiMain) { val a = scopeOf(null, onDone); if (a?.must == true) ask = a else { delOnly = a?.options?.first(); askDelete = true } } }, tile, danger = true)
+            if (!legacy && !two) Row(Modifier.fillMaxWidth(), horizontalArrangement = if (more) Arrangement.SpaceBetween else Arrangement.Center) {
+                @Composable fun act(t: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, after: Boolean, go: () -> Unit) = Row(
+                    Modifier.clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button) { focus.clearFocus(); go() }.heightIn(min = 44.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (icon != null && !after) Icon(icon, null, Modifier.padding(end = 8.dp).size(17.dp), tint = pal.title)
+                    Text(t, color = pal.title, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                    if (icon != null && after) Icon(icon, null, Modifier.padding(start = 6.dp).size(17.dp), tint = pal.title)
                 }
+                if (more) act(tr("Thêm bài 2", "Add sound 2"), Ico.Plus, false) { ext = secondSong(ext, draft, durOf, today) }
+                else act(tr("Tùy chọn thêm", "More options"), Ico.Down, true) { moreOpen = true }
+                if (more && !used) act(tr("Ẩn bớt", "Show less"), null, false) { moreOpen = false }
             }
 
-            if (!legacy) { if (two) ExtraSong(ext, draft, ringtones, today, durOf, timeline, courseDay) { ext = it } }
-            else ExtEditor(
+            if (legacy) ExtEditor(
                 open = extOpen, onToggleOpen = { extOpen = !extOpen },
                 ext = ext, ringtoneId = ringtoneId, ringtones = ringtones, today = today,
                 timeline = timeline, overlapPart = overlapAny, onChange = { ext = it },
@@ -588,7 +607,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             )
             if (emptyPart && !legacy) Muted(tr("Chọn bài rồi mới lưu được.", "Choose a sound before saving."), Modifier.padding(horizontal = 6.dp), size = 13)
             else if (emptyPart) Text(tr("Có phần hoặc ngày chưa chọn bài nào.", "A part or day has no sound chosen."), color = pal.danger)
-
+    }
     }
 
     homeGo?.let { go ->
@@ -713,43 +732,23 @@ internal fun ToneMenu(expanded: Boolean, onDismiss: () -> Unit, ringtones: List<
 internal fun GroupedRingtoneItems(ringtones: List<Ringtone>, selected: Long?, onSelectedAt: ((Int) -> Unit)? = null, onPick: (Long) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val isRemote = vn.chuongthien.app.BuildConfig.REMOTE
-    var cloud by remember { mutableStateOf<List<Library.Group>>(emptyList()) }
-    if (isRemote) {
-        MainEffect(Unit) { cloud = Library.load(ctx).groups }
-    }
-    val shown = if (isRemote) ringtones else ringtones.filter { it.id == selected || Library.downloaded(ctx, it) }
-    val existingKeys = remember(shown) { shown.mapNotNull { it.remoteKey }.toSet() }
-    val extraCloud = remember(cloud, existingKeys) {
-        if (!isRemote) emptyMap()
-        else cloud.associate { g -> g.id to g.items.filter { it.key !in existingKeys } }
-    }
-    (Library.ORDER + shown.map { Library.groupOf(it) } + extraCloud.keys).distinct().forEach { gid ->
-        val rs = shown.filter { Library.groupOf(it) == gid }.let { if (it.any { r -> r.remoteKey != null }) it.sortedBy { r -> r.remoteKey } else it }
-        val extras = extraCloud[gid].orEmpty()
-        if (rs.isEmpty() && extras.isEmpty()) return@forEach
-        Text(Library.groupName(gid), Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp), color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        rs.forEach { r ->
-            val on = r.id == selected
+    rememberToneGroups(ringtones, selected).forEach { g ->
+        Text(g.name, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp), color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        g.tones.forEach { t ->
+            val on = t.id != null && t.id == selected
             DropdownMenuItem(
-                text = { Text("${r.label} · ${Timeline.length(r.durationMs)}", fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal) },
-                onClick = { onPick(r.id) },
-                modifier = if (on) Modifier.background(pal.chip).onGloballyPositioned { c -> onSelectedAt?.invoke(c.positionInParent().y.toInt()) }
-                else Modifier,
-            )
-        }
-        extras.forEach { item ->
-            DropdownMenuItem(
-                text = { Text("${item.title} · ${Timeline.length(item.durationMs)} · Cloud") },
-                onClick = {
-                    scope.launch(UiMain) {
-                        val id = Library.ensureRemoteEntry(ctx, item)
-                        onPick(id)
-                    }
-                },
+                text = { Text("${t.label} · ${Timeline.length(t.ms)}" + if (t.id == null) " · Cloud" else "", fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal) },
+                onClick = { if (t.id != null) onPick(t.id) else scope.launch(UiMain) { onPick(Library.ensureRemoteEntry(ctx, t.item!!)) } },
+                modifier = if (on) Modifier.background(pal.chip).onGloballyPositioned { c -> onSelectedAt?.invoke(c.positionInParent().y.toInt()) } else Modifier,
             )
         }
     }
+    val left = rememberNotHere(ringtones)
+    val go = LocalOpenSounds.current
+    if (left > 0 && go != null) DropdownMenuItem(
+        text = { Text(tr("Còn %d bài chưa tải", "%d songs not downloaded").format(left), fontWeight = FontWeight.SemiBold) },
+        trailingIcon = { Text(tr("Tải thêm", "Get more"), color = pal.primary, fontWeight = FontWeight.Bold) }, onClick = go,
+    )
 }
 
 /** Nhãn mục màu vàng trong Cài đặt mở rộng. */

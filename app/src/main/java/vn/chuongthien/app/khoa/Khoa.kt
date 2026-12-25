@@ -5,6 +5,7 @@ import android.provider.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -245,8 +246,10 @@ object Khoa {
                 x.put("rieng", JSONArray(items(x, "rieng").filter { slot(id, it.getString("id")) !in wait } + keep))
             }
             e.putString("khoa", a.toString())
-            if (j.isNull("vao")) e.remove("vao") else e.putString("vao", j.getJSONObject("vao").toString())
-        } else e.remove("khoa").remove("vao")
+            // Mật khẩu tự đặt mà chưa gửi lên được thì giữ bản trên máy.
+            if (!j.isNull("vao")) e.putString("vao", j.getJSONObject("vao").toString()).remove("vaoGui")
+            else if (!sp(app).getBoolean("vaoGui", false)) e.remove("vao")
+        } else e.remove("khoa").remove("vao").remove("vaoGui")
         e.commit()
     }
 
@@ -305,6 +308,28 @@ object Khoa {
     /** Băm để app chủ đặt và App chuông so tại chỗ, không cần mạng. */
     fun derive(pw: String, salt: String, iter: Int): String = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
         .generateSecret(PBEKeySpec(norm(pw).toCharArray(), salt.toByteArray(), iter, 256)).encoded.joinToString("") { "%02x".format(it) }
+
+    const val VAO_MIN = 4
+    const val ITER = 60_000
+
+    fun salt(): String = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+
+    /** App chuông chưa có mật khẩu vào thì người dùng tự đặt: có ngay trên máy, gửi lên khi có mạng. Máy chủ đã đặt thì dùng của máy chủ. */
+    suspend fun setVao(ctx: Context, pw: String) {
+        val app = ctx.applicationContext
+        val v = withContext(Dispatchers.Default) { salt().let { JSONObject().put("salt", it).put("hash", derive(pw, it, ITER)).put("iter", ITER) } }
+        sp(app).edit().putString("vao", v.toString()).putBoolean("vaoGui", true).putInt("vaoFails", 0).commit()
+        vn.chuongthien.app.alarm.Scheduler.scope.launch { push(app) }
+    }
+
+    private suspend fun pushVao(ctx: Context) {
+        val s = sp(ctx)
+        if (!s.getBoolean("vaoGui", false)) return
+        val v = runCatching { JSONObject(s.getString("vao", "") ?: "") }.getOrNull() ?: return
+        val r = call(ctx, "PUT", "vao", JSONObject().put("vao", v))
+        if (r.ok) s.edit().remove("vaoGui").commit()
+        else if (r.code == 409) s.edit().remove("vaoGui").apply { r.json.optJSONObject("vao")?.let { putString("vao", it.toString()) } }.commit()
+    }
 
     /** Số phút còn khóa vì nhập sai nhiều lần; 0 là nhập được. */
     fun vaoBlocked(ctx: Context): Int {
@@ -418,6 +443,7 @@ object Khoa {
     }
 
     private suspend fun pushEdits(ctx: Context) {
+        pushVao(ctx)
         for (slot in sp(ctx).getStringSet("cho", emptySet()).orEmpty()) {
             val m = mine(ctx, slot)
             val r = if (m != null) call(ctx, "PUT", "lich/$slot", m) else call(ctx, "DELETE", "lich/$slot")

@@ -287,7 +287,7 @@ fun TodayScreen(
                 try { Courses.checked(ctx) { CourseOpt.change(ctx, run, early, doha) } } catch (e: Courses.ClashException) {
                     saver.clash.value = Courses.bellMessage(e.clash, main.program.id)
                     return@launch
-                }
+                } catch (e: CourseOpt.SameMinute) { saver.clash.value = e.text; return@launch }
                 Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                 val said = opt?.let { CourseOpt.said(it, early, doha) }.orEmpty()
                 undo?.offer(UndoState.Item(said, undo = {
@@ -531,7 +531,7 @@ fun TodayScreen(
                     Muted(tr("Hết chuông hôm nay.", "No more bells today.") + (far?.let { tr(" Chuông kế tiếp %s.", " Next bell %s.").format(nextWhen(it.at, today)) } ?: ""),
                         Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 8.dp), size = 14)
                 }
-                if (main?.run != null && main.day == count - 1 && list.isNotEmpty()) item(key = "end") {
+                if (main?.run != null && main.day == count - 1 && list.isNotEmpty() && plan?.backFrom == null) item(key = "end") {
                     Muted(tr("Hết khóa · sáng mai bắt đầu %s", "Course over · tomorrow morning starts %s").format(defaultLabel ?: tr("Chế độ mặc định", "the default mode")),
                         Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), size = 13)
                 }
@@ -608,7 +608,7 @@ fun StatusLine(
         if (i != null) Icon(i, null, tint = c, modifier = Modifier.padding(end = 6.dp).size(16.dp))
         Text(text, Modifier.weight(1f), color = c, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold)
         @Composable fun act(t: String, go: () -> Unit) = Text(
-            t, Modifier.clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = go).padding(horizontal = 10.dp, vertical = 8.dp),
+            t, Modifier.clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = go).heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 10.dp),
             color = pal.primary, fontSize = 13.sp, fontWeight = FontWeight.Bold,
         )
         if (second != null) act(second, onSecond)

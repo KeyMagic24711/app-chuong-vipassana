@@ -40,6 +40,8 @@ class RemoteCoreTest {
     @Volatile private var cmdResult = JSONObject().put("rev", 4)
     @Volatile private var pairState = "claimed"
 
+    @Volatile private var gone = true
+
     private fun json(code: Int, o: Any) = FakeServer.Resp(code, o.toString())
     private fun count(what: String) = calls.count { it.first == what }
 
@@ -58,7 +60,9 @@ class RemoteCoreTest {
                 p == "devices" -> json(200, JSONObject().put("master", true).put("proto", 1).put("items", JSONArray()
                     .put(JSONObject().put("id", bell).put("name", "Thiền đường").put("seen", System.currentTimeMillis()).put("app", "1.4")
                         .put("proto", 1).put("status", JSONObject().put("battery", 80)).put("rev", 3))
-                    .put(JSONObject().put("id", "00000000000000bb").put("name", "Máy cũ").put("proto", 0).put("status", JSONObject()))))
+                    .put(JSONObject().put("id", "00000000000000bb").put("name", "Máy cũ").put("proto", 0).put("status", JSONObject())))
+                    .put("gone", if (gone) JSONArray().put(JSONObject().put("id", "00000000000000dd").put("name", "Máy cũ xóa").put("at", 5L)) else JSONArray()))
+                p == "gone/00000000000000dd" -> { gone = false; json(200, JSONObject()) }
                 p == "pair/claim" ->
                     if (body.optString("code") == "ABCD2345") json(200, JSONObject().put("state", "claimed").put("bell", JSONObject().put("name", "Thiền đường")))
                     else json(404, JSONObject().put("error", "không có"))
@@ -105,6 +109,15 @@ class RemoteCoreTest {
         val off = RemoteCore.devices(ctx)
         assertTrue(off.offline)
         assertEquals(2, off.items.size)
+    }
+
+    /** 1.6c, B17: máy đã xóa nằm riêng, lấy lại hay xóa hẳn được. */
+    @Test fun removedBells() = runBlocking {
+        assertEquals(listOf("Máy cũ xóa"), RemoteCore.devices(ctx).gone.map { it.name })
+        assertEquals(1, RemoteCore.cached(ctx).gone.size)
+        assertTrue(RemoteCore.restore(ctx, "00000000000000dd")); assertEquals(1, count("POST gone/00000000000000dd"))
+        assertTrue(RemoteCore.devices(ctx).gone.isEmpty())
+        assertTrue(RemoteCore.wipe(ctx, "00000000000000dd")); assertEquals(1, count("DELETE gone/00000000000000dd"))
     }
 
     @Test fun masterActivation() = runBlocking {

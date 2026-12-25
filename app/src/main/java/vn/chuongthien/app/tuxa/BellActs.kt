@@ -122,6 +122,7 @@ object BellActs {
         val snap = EditUndo.around(ctx, m.program.id)
         if (doha == false) CourseOpt.stopIfPlaying(ctx, db.bells().program(m.program.id).filter(CourseOpt::isDoha), today, m.day)
         try { Courses.checked(ctx) { CourseOpt.change(ctx, run, early, doha) } } catch (e: Courses.ClashException) { return no("optclash") }
+        catch (e: CourseOpt.SameMinute) { return BellLink.Out(false, JSONObject().put("error", "shift").put("text", e.text)) }
         val what = both { CourseOpt.said(o, early, doha) }
         return done(ctx, cid, snap, what, more = { db.runs().get(run.id)?.let { db.runs().update(it.copy(meta = run.meta)) } })
     }
@@ -152,6 +153,13 @@ object BellActs {
         }
         vn.chuongthien.app.data.Session.lock()
         return BellLink.Out(true, JSONObject().put("askPassword", Prefs(ctx).askPassword).put("pin", Pin.isSet(ctx)))
+    }
+
+    /** Bell Remote xin xem mã PIN: mã hóa bằng khóa công khai `key` của lần hỏi đó, chỉ điện thoại đang hỏi mở được. */
+    fun pinGet(ctx: Context, body: JSONObject): BellLink.Out {
+        if (!Pin.isSet(ctx)) return no("nopin")
+        val pin = Pin.current(ctx) ?: return no("nopinview")
+        return try { BellLink.Out(true, JSONObject().put("enc", PinSeal.seal(pin, body.getString("key")))) } catch (e: Exception) { no("key") }
     }
 }
 

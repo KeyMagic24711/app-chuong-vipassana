@@ -11,7 +11,7 @@
  * Mọi đường khác trả 404. Đọc công khai âm thanh và APK vẫn đi thẳng R2 (audio.nguyenanhviet.ap.vn, r2.dev).
  */
 
-import { khoa } from "./khoa.js";
+import { khoa, khoaTick } from "./khoa.js";
 import { remote, tick } from "./remote.js";
 
 export const LIMITS = {
@@ -337,5 +337,6 @@ export default {
   /** Cron Trigger mỗi 15 phút (bản 1.6). */
   async scheduled(event, env, ctx) {
     await tick(env, ctx);
+    await khoaTick(env);
   },
 };

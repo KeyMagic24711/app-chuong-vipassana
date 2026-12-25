@@ -111,7 +111,15 @@ fun EditDeviceScreen(dev: RemoteCore.Dev, themeMode: Int, onThemeChange: (Int) -
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var load by remember { mutableStateOf<RemoteCore.Load?>(null) }
-    var unsent by remember { mutableIntStateOf(0) }
+    var list by remember { mutableStateOf<List<Change>>(emptyList()) }
+    val unsent = list.size
+    var view by remember { mutableStateOf(false) }
+    /** Lần gửi gần nhất: đã gửi những gì, máy nhận chưa. */
+    var sent by remember { mutableStateOf<Pair<List<Change>, RemoteCore.State>?>(null) }
+    var viewSent by remember { mutableStateOf(false) }
+    /** Thay đổi vừa bỏ và bản trước khi bỏ. */
+    var dropped by remember { mutableStateOf<Pair<String, JSONObject>?>(null) }
+    var dropping by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
     var gen by remember { mutableIntStateOf(0) }
@@ -128,20 +136,22 @@ fun EditDeviceScreen(dev: RemoteCore.Dev, themeMode: Int, onThemeChange: (Int) -
             val st = RemoteCore.settle(ctx, RemoteCore.state(ctx, dev.id, pending))
             if (st is RemoteCore.State.Failed) msg = stateText(st)
         }
-        unsent = RemoteCore.changes(ctx)
+        list = RemoteCore.changeList(ctx)
     }
-    MainEffect(changed, resume, gen) { if (load == RemoteCore.Load.Ok) unsent = RemoteCore.changes(ctx) }
+    MainEffect(changed, resume, gen) { if (load == RemoteCore.Load.Ok) list = RemoteCore.changeList(ctx) }
 
     fun send() {
         if (sending) return
         if (dev.needsUpdate) { msg = needUpdate(); return }
-        sending = true; msg = null
+        sending = true; msg = null; view = false; dropped = null
+        val what = list
         scope.launch(UiMain) {
             msg = when (val s = RemoteCore.sendAll(ctx)) {
                 is RemoteCore.Send.Sent -> {
                     val st = RemoteCore.settle(ctx, RemoteCore.await(ctx, dev.id, s.cid))
                     // Xung đột: đã tải lại bản mới, vẽ lại các màn trên bản mới.
                     if (st is RemoteCore.State.Failed && st.result.optBoolean("conflict")) gen++
+                    sent = if (st is RemoteCore.State.Done || st is RemoteCore.State.Pending || st is RemoteCore.State.Net) what to st else null
                     stateText(st)
                 }
                 RemoteCore.Send.NeedsUpdate -> needUpdate()
@@ -149,8 +159,13 @@ fun EditDeviceScreen(dev: RemoteCore.Dev, themeMode: Int, onThemeChange: (Int) -
                 is RemoteCore.Send.Error -> s.message
             }
             sending = false
-            unsent = RemoteCore.changes(ctx)
+            list = RemoteCore.changeList(ctx)
         }
+    }
+    fun edit(f: suspend () -> Unit) {
+        if (dropping || sending) return
+        dropping = true
+        scope.launch(UiMain) { f(); gen++; msg = null; list = RemoteCore.changeList(ctx); dropping = false }
     }
 
     // Menu mẫu khóa "Gửi sang máy khác" đặt yêu cầu; bảng chọn máy hiện ở đây.
@@ -179,16 +194,30 @@ fun EditDeviceScreen(dev: RemoteCore.Dev, themeMode: Int, onThemeChange: (Int) -
                 Modifier.padding(horizontal = 14.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(pal.surface2).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 44.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    when { sending -> tr("Đang gửi sang %s…", "Sending to %s…").format(dev.label); msg != null -> msg!!; else -> tr("%d chỗ chưa gửi", "%d unsent changes").format(unsent) },
-                    Modifier.weight(1f).padding(end = 8.dp), color = pal.ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold,
-                )
+                val mine = Modifier.weight(1f).padding(end = 8.dp)
+                when {
+                    sending -> Text(tr("Đang gửi sang %s…", "Sending to %s…").format(dev.label), mine, color = pal.ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+                    msg != null && sent != null -> UnsentLine(msg!!, mine) { viewSent = true }
+                    unsent > 0 -> UnsentLine(msg ?: unsentText(unsent), mine) { view = true }
+                    else -> Text(msg.orEmpty(), mine, color = pal.ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+                }
                 if (unsent > 0 && !sending) SmallPill(if (msg == null) tr("Gửi sang máy", "Send to device") else tr("Gửi lại", "Resend"), { send() })
                 else if (!sending) IconBtn(Ico.X, tr("Đóng", "Close"), { msg = null }, tint = pal.ink2, size = 18.dp)
             }
         }
     }
     CompositionLocalProvider(LocalRemoteNav provides nav) { key(gen) { AppRoot(firstRun = false, themeMode = themeMode, onThemeChange = onThemeChange) } }
+    if (view) ChangesSheet(list, tr("Gửi sang %s", "Send to %s").format(dev.label), dropping || sending, dropped?.first, { view = false; dropped = null },
+        onDrop = { c -> edit { RemoteCore.drop(ctx, c)?.let { dropped = c.title to it } } },
+        onUndo = { dropped?.second?.let { s -> edit { RemoteCore.putBack(ctx, s); dropped = null } } },
+        onDropAll = { edit { if (RemoteCore.dropAll(ctx)) { view = false; dropped = null } } }, send = { send() },
+        allText = tr("Lịch trên Bell Remote trở về đúng như đang có ở %s.", "The schedule on Bell Remote goes back to what %s has now.").format(dev.label))
+    sent?.takeIf { viewSent }?.let { (l, st) ->
+        val ok = st is RemoteCore.State.Done
+        ChangesSheet(l, "", sending, null, { viewSent = false }, {}, {}, {}, send = null, allText = "", title = tr("Đã gửi %d thay đổi", "%d changes sent").format(l.size),
+            note = { if (ok) SentNote(true, tr("Máy đã nhận", "The device got it"), "") else SentNote(false, tr("Đang chờ máy có mạng", "Waiting for the device to be online"), tr("%s có mạng lại là tự nhận.", "%s gets them by itself once online.").format(dev.label)) },
+            again = if (ok || unsent == 0) null else ({ viewSent = false; send() }))
+    }
 }
 
 /** Chọn các máy nhận mẫu khóa, gửi, rồi hiện kết quả từng máy. */

@@ -307,21 +307,26 @@ object Library {
             }
         }
         if (activeProgramIds.isEmpty()) return@withContext emptyList()
-        val used = HashSet<Long>()
-        for (pid in activeProgramIds) {
-            db.bells().program(pid).forEach { b ->
-                if (!b.enabled) return@forEach
-                val ext = Ext.parse(b.parts)
-                if (ext == null) {
-                    used += b.ringtoneId
-                } else {
-                    ext.parts.forEach { p ->
-                        if (!p.disabled) p.items.forEach { item -> used += item }
-                    }
-                }
-            }
-        }
+        val used = usedBy(db, activeProgramIds)
         db.ringtones().all().filter { it.remoteKey != null && it.id in used && !downloaded(ctx, it) }
+    }
+
+    /** B11: số bài kho (theo danh sách đã lưu, chưa có thì theo mẫu có sẵn) chưa có file trên máy. */
+    suspend fun notHere(ctx: Context): Int = withContext(Dispatchers.IO) {
+        val listed = runCatching { parse(cache(ctx).readText()) }.getOrNull().orEmpty().flatMap { it.items }.map { it.key }.ifEmpty { Presets.load(ctx).audio.values.map { it.key } }
+        (listed + AppDb.get(ctx).ringtones().all().mapNotNull { it.remoteKey }).toSet().count { !file(ctx, it).exists() }
+    }
+
+    /** Nhạc của các chuông đang bật trong [programs] (phần đang tắt thì không tính). */
+    internal suspend fun usedBy(db: AppDb, programs: Collection<Long>): Set<Long> {
+        val used = HashSet<Long>()
+        for (pid in programs) db.bells().program(pid).forEach { b ->
+            if (!b.enabled) return@forEach
+            val ext = Ext.parse(b.parts)
+            if (ext == null) used += b.ringtoneId
+            else ext.parts.forEach { p -> if (!p.disabled) p.items.forEach { used += it } }
+        }
+        return used
     }
 
     /** "31 MB", "850 KB". */
@@ -393,5 +398,33 @@ object Library {
     /** Bỏ dòng báo lỗi của một bài. */
     fun clearError(key: String) {
         if (_active.value[key]?.error != null) put(key, null)
+    }
+}
+
+/** Nhạc kho mà một mẫu dùng (1.6c, B9): [total] bài, [missing] chưa có trên máy, [bytes] dung lượng còn phải tải (0: chưa biết). */
+class Need(val total: Int, val missing: List<Ringtone>, val bytes: Long) {
+    /** Lúc cần bài thiếu đầu tiên khi khóa có ngày đầu là [first]: phút tính từ epoch theo giờ máy; null là không tới. */
+    suspend fun firstUse(ctx: Context, p: Program, first: Long): Long? {
+        if (missing.isEmpty()) return null
+        val ids = missing.map { it.id }.toSet()
+        val dur = vn.chuongthien.app.alarm.Scheduler.durations(ctx)
+        val now = java.time.LocalDate.now().toEpochDay() * 1440 + java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+        return AppDb.get(ctx).bells().program(p.id).filter { it.enabled }.flatMap { b ->
+            val day = first + b.day
+            Timeline.of(b, Ext.parse(b.parts), dur, day, courseDay = p.num(b.day)).segs.filter { it.ringtoneId in ids }.map { day * 1440 + it.startMs / 60_000 }
+        }.filter { it > now }.minOrNull()
+    }
+
+    companion object {
+        /** Bell Remote không giữ nhạc nên không bao giờ thiếu: máy chuông tự tải khi nhận gói. */
+        suspend fun of(ctx: Context, p: Program): Need = withContext(Dispatchers.IO) {
+            if (vn.chuongthien.app.BuildConfig.REMOTE) return@withContext Need(0, emptyList(), 0)
+            val db = AppDb.get(ctx)
+            val used = Library.usedBy(db, listOf(p.id))
+            val cloud = db.ringtones().all().filter { it.remoteKey != null && it.id in used }
+            val miss = cloud.filter { !Library.downloaded(ctx, it) }
+            val sizes = if (miss.isEmpty()) emptyMap() else Presets.load(ctx).audio.values.associate { it.key to it.size }
+            Need(cloud.size, miss, miss.sumOf { r -> sizes[r.remoteKey]?.takeIf { it > 0 } ?: Library.itemFor(ctx, r)?.size ?: 0L })
+        }
     }
 }

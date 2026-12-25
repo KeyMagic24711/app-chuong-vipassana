@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng Vipassana Bell 1.6b
+# Hướng dẫn sử dụng Vipassana Bell 1.6c
 
 ## 1. Bắt đầu nhanh
 
@@ -25,7 +25,7 @@ Màn chính, hiện các chuông trong ngày: của khóa thiền nếu đang c�
 
 > **Thay đổi trên màn hình "Hôm nay" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo lịch gốc.**
 
-- **Sửa giờ, tên, nhạc:** chạm vào chuông. Nút **±1**, **±5** phút dời nhanh, hoặc chạm vào giờ để nhập số (1850 là 18:50). Để trống tên thì chuông có tên **Chuông**.
+- **Sửa giờ, tên, nhạc:** chạm vào chuông, chạm vào giờ rồi nhập số (1850 là 18:50). Để trống tên thì chuông có tên **Chuông**.
   *Ví dụ: thiền tối dời từ 18:50 sang 19:15 trong ngày. Chạm chuông 18:50, nhập 1915, bấm Lưu. Ngày mai chuông vẫn kêu 18:50.*
 - **Sửa áp dụng cho những ngày nào:** bấm **Lưu** thì app hỏi. Có khóa đang chạy: **Chỉ hôm nay** hoặc **Hôm nay và các ngày sau** (tới hết khóa này). Ngày thường: **Chỉ hôm nay** hoặc **Mọi ngày thường**. Thêm chuông và xóa chuông cũng hỏi như vậy. Các khóa sau không đổi; muốn đổi cho khóa sau thì sửa trong **Mẫu khóa**.
 - **Chuông đã kêu:** chạm vào vẫn sửa được, giờ mới có từ ngày mai. App hỏi **Chỉ ngày mai** hoặc **Tất cả các ngày sau**.
@@ -52,7 +52,7 @@ Bấm ⋮ › **Đánh chuông ngay**, chọn 1, 3, 6 hoặc 9 tiếng, rồi gi
 
 ### Tạm tắt chuông
 
-- Bấm ⋮ › **Tạm tắt chuông**, chọn 1 giờ, **Đến hết ngày**, hoặc **Chọn giờ…** rồi nhập giờ. App ghi rõ những chuông sẽ không kêu. Hết thời gian chuông tự bật lại.
+- Bấm ⋮ › **Tạm tắt chuông**, chọn 1 giờ, **Đến hết ngày**, hoặc **Chọn giờ…** rồi nhập giờ. App ghi rõ những chuông sẽ không kêu. Giờ đã qua thì app hiểu là ngày mai và hỏi lại. Hết thời gian chuông tự bật lại.
 - **Bật lại sớm hơn:** bấm **Bật lại** ở dòng **Đang tạm tắt chuông đến …**, hoặc ⋮ › **Bật lại chuông**, hoặc nút **Bật lại chuông** trên thông báo.
 
 ### Việc khác trong menu ⋮
@@ -92,7 +92,9 @@ Mọi chương trình nằm ở **Khóa thiền › Mẫu khóa**, kể cả ch�
 
 Ở cuối danh sách **Mẫu khóa** có dòng **Mẫu có sẵn**, bấm **Hiện** để xem: Ngày không có khóa thiền, Khóa 10 ngày, Khóa 3 ngày, Khóa 3 ngày tự tu, Khóa 1 ngày, Khóa Satipatthana, Khóa thiền trẻ em 1 ngày và Nhạc thiền chung.
 
-Bấm **Tải về** thì mẫu được thêm vào danh sách của máy để dùng và sửa. Chương trình đang có không bị thay; trùng tên thì mẫu mới có thêm số ở cuối, ví dụ Khóa 10 ngày (2).
+Bấm **Tải về** thì mẫu được thêm vào danh sách của máy để dùng và sửa. Chương trình đang có không bị thay; trùng tên thì mẫu mới có thêm số ở cuối, ví dụ Khóa 10 ngày (2). Mẫu nào có trong máy rồi thì ghi **Đã tải**, bấm lần nữa app hỏi trước khi thêm bản thứ hai.
+
+Mẫu dùng bài nhạc chưa có trên máy thì app hỏi **Tải nhạc cho mẫu này?**. Để sau cũng được: ở mẫu khóa và ở lịch có dòng đỏ **Thiếu … bài nhạc**, bấm **Tải ngay** để tải, chạm vào dòng để xem từng bài và ngày nào cần.
 
 > **Máy cập nhật từ bản 1.6a:** các mẫu đang có trên máy giữ nguyên, vẫn chạy như cũ. Muốn có phần chọn thiền chung 14:30 hoặc 14:00, bật tắt Doha buổi sáng và ngày cuối tự về chuông ngày thường thì bấm **Tải về** ở Khóa 10 ngày trong Mẫu có sẵn, rồi xếp khóa mới bằng mẫu vừa tải.
 
@@ -129,7 +131,7 @@ Mở chương trình, rồi:
 Trong một chương trình nhiều ngày, app tự gom các ngày có chuông giống nhau thành một dòng ở **Kiểu ngày**, ví dụ **Ngày 1 đến Ngày 3**. Sửa một lần là đổi mọi ngày cùng kiểu.
 
 - **Một ngày cần khác đi:** ⋮ ở dòng đó › **Tách một ngày ra sửa riêng**, chọn ngày.
-- **Gộp lại:** ⋮ ở ngày cần gộp › **Gộp với ngày khác**, chọn ngày. Hai bên khác chuông thì app hỏi lấy chuông theo bên nào.
+- **Gộp lại:** ⋮ ở ngày cần gộp › **Gộp với ngày khác**, chọn ngày. Hai bên khác chuông thì app hỏi lấy chuông theo bên nào. Gộp hay tách nhầm thì bấm **Hoàn tác** ngay.
 - **Gộp, tách nhiều ngày một lúc:** ⋮ ở góc trên › **Gộp, tách ngày**, chạm các ngày hoặc gõ, ví dụ *2, 3 hoặc 5-9*. Bấm **Để app tự nhóm lại** để trở về cách nhóm của app.
 - **Thao tác từng ngày** (đặt nhãn, chèn, sao chép, xóa): bấm **Hiện** ở dòng **Từng ngày**.
 
@@ -181,7 +183,7 @@ Cài app lúc khóa đã bắt đầu (ví dụ đang ở Ngày 3): bấm **Ch�
 
 Khóa đang chạy hiện ở đầu **Khóa thiền › Lịch**, có hai nút:
 
-- **Đổi ngày:** app chạy sai ngày, ví dụ khóa đang ở Ngày 5 mà chuông theo Ngày 4. Bấm rồi chọn ngày đúng.
+- **Đổi ngày:** app chạy sai ngày, ví dụ khóa đang ở Ngày 5 mà chuông theo Ngày 4. Bấm rồi chọn ngày đúng. Bấm nhầm thì bấm **Hoàn tác** ngay.
 - **Dừng khóa:** kết thúc khóa sớm. App về Chế độ mặc định từ chuông kế tiếp. Bấm nhầm thì bấm **Hoàn tác** ngay.
 - **Sửa chuông của khóa đang chạy:** sửa trên màn hình "Hôm nay" (bấm mũi tên để sang các ngày sau), bấm Lưu rồi chọn **Chỉ hôm nay** hoặc **Hôm nay và các ngày sau**. Khóa đang chạy dùng bản riêng của khóa: sửa trong **Mẫu khóa** chỉ áp dụng cho các khóa sau. Vừa sửa mẫu xong thì đầu màn có khung **Bạn vừa sửa mẫu này**, bấm **Áp dụng cho khóa đang chạy** để chép các ngày từ ngày mai trở đi.
 
@@ -200,9 +202,9 @@ Dùng khi chuông xong thì phát thêm một bài, ví dụ bài tụng đầu 
 ### Bài 1 và bài 2
 
 1. Ở bảng **Thêm chuông** hoặc **Sửa chuông**, bấm ô **Nhạc chuông** để chọn bài.
-2. Bài dài hơn 2 phút có thêm hai lựa chọn: **Một bài** hoặc **Mỗi ngày một bài**, và **Bắt đầu lúc giờ trên** hoặc **Kết thúc lúc**. Chọn Kết thúc lúc thì app tự tính giờ bắt đầu theo độ dài bài; đổi bài khác vẫn hết đúng giờ đó.
-3. Muốn phát tiếp một bài nữa thì bấm **Thêm bài 2**, chọn bài, chọn **Bắt đầu lúc** hoặc **Kết thúc lúc** rồi chỉnh giờ.
-4. Bấm **Lưu**. Không cần bài 2 nữa thì bấm **Bỏ bài này**.
+2. Muốn chọn kỹ hơn thì bấm **Tùy chọn thêm**. Góc thẻ nhạc chọn **Một bài** hoặc **Mỗi ngày một bài**; dòng dưới chọn **Bắt đầu lúc** hoặc **Kết thúc lúc**. Chọn Kết thúc lúc thì app tự tính giờ bắt đầu theo độ dài bài; đổi bài khác vẫn hết đúng giờ đó.
+3. Muốn phát tiếp một bài nữa thì bấm **Thêm bài 2**, chọn bài, chọn **Bắt đầu lúc** hoặc **Kết thúc lúc** rồi nhập giờ.
+4. Bấm **Lưu**. Không cần bài 2 nữa thì bấm **✕** ở góc thẻ Bài 2.
 
 *Ví dụ thiền chung 18:00: chuông 17:50 là 9 tiếng chuông, bài 2 là bài tụng kết thúc lúc 18:00. Ở giữa app chờ im lặng.*
 
@@ -213,7 +215,7 @@ Dùng khi chuông xong thì phát thêm một bài, ví dụ bài tụng đầu 
 
 ### Mỗi ngày một bài
 
-Chọn bài cho Ngày 1, Ngày 2… Có nhóm nhạc đã tải thì bấm **Lấy cả nhóm** để xếp hết một lượt. Sau 0:00 app chuyển sang bài kế tiếp (chỉ khi hôm đó chuông đã kêu). Hết danh sách thì quay lại bài đầu. Chọn lại bài của hôm nay: bấm **Đổi**.
+Chọn **Mỗi ngày một bài** rồi chạm vào hàng bài để mở danh sách. Chạm từng ngày để chọn bài, bấm **Thêm Ngày …** để thêm ngày, hoặc bấm một nhóm ở **Lấy cả nhóm** để xếp hết một lượt. Sau 0:00 app chuyển sang bài kế tiếp (chỉ khi hôm đó chuông đã kêu). Hết danh sách thì quay lại bài đầu. Chọn lại bài của hôm nay: chạm vào ngày muốn phát, bấm **Phát bài này hôm nay**.
 
 ### Chuông nhiều phần từ bản trước
 
@@ -227,16 +229,16 @@ Chuông có 3 phần trở lên, chuông đổi bài theo ngày hoặc chuông k
 
 ### Kho âm thanh trên mạng
 
-Cần tìm một bài: gõ vài chữ vào ô **Tìm nhạc chuông** ở đầu màn.
+Cần tìm một bài: gõ vài chữ vào ô **Tìm nhạc chuông** ở đầu màn, không cần gõ dấu.
 
 **Cài đặt › Nhạc chuông** chia nhóm: **Chuông** (4 nhạc có sẵn), 4 nhóm của kho trên mạng (**Morning Chantings**, **Dohas**, **Special Chantings**, **Group Sittings**) và **Tự thêm**.
 
 1. Bấm tên nhóm để mở. Bên phải ghi số bài đã tải.
-2. Bấm **Tải về** ở bài cần dùng. Đang tải có phần trăm; bấm **✕** để hủy. Mất mạng giữa chừng thì bấm **Thử lại**, app tải tiếp từ chỗ dở.
+2. Bấm **Tải về** ở bài cần dùng. Đang tải có phần trăm; bấm **✕** để hủy. Mất mạng giữa chừng thì bấm **Thử lại**, app tải tiếp từ chỗ dở. Cần cả nhóm thì bấm **Tải hết** ở đầu nhóm, có ghi số bài và dung lượng.
 3. Tải xong, bài dùng như nhạc chuông khác: chọn ở ô nhạc khi thêm hoặc sửa chuông.
 
 - Đang dùng dữ liệu di động thì app hỏi trước khi tải. Có Wi-Fi thì không hỏi.
-- Ô chọn nhạc khi thêm, sửa chuông chỉ hiện bài đã tải. Danh sách nằm trong khung cao khoảng nửa màn hình, kéo lên xuống để chọn; mở ra tự cuộn tới bài đang chọn.
+- Ô chọn nhạc khi thêm, sửa chuông chỉ hiện bài đã tải; còn bài chưa tải thì cuối danh sách có nút **Tải thêm**. Danh sách nằm trong khung cao khoảng nửa màn hình, kéo lên xuống để chọn; mở ra tự cuộn tới bài đang chọn.
 - Dòng dưới nhóm Chuông ghi số bài đã tải và dung lượng. Máy đầy thì xóa bớt bài không dùng (thùng rác), cần thì tải lại.
 - Không có mạng: danh sách kho vẫn hiện theo lần tải trước, chỉ chưa tải được bài mới.
 
@@ -337,7 +339,7 @@ Chuông kêu trễ hoặc không kêu thường do máy hạn chế app để ti
 
 ### Tìm nguyên nhân
 
-**Cài đặt › Kiểm tra máy › Lịch sử chuông** ghi mỗi chuông trong 30 ngày: **Đã kêu**, **Bị lỡ**, **Đã dừng**, **Không kêu** hoặc **Đã tắt**, kèm loa đã phát.
+**Cài đặt › Kiểm tra máy › Lịch sử chuông** ghi mỗi chuông trong 30 ngày: **Đã kêu**, **Bị lỡ**, **Đã dừng**, **Không kêu** hoặc **Đã tắt**, kèm loa đã phát. Bấm **Lỡ, không kêu, bị ngắt** ở đầu màn để chỉ xem các chuông có lỗi.
 
 *Ví dụ: chuông 4:00 ghi Bị lỡ, kèm dòng máy mở lại lúc 4:12: máy hết pin. Cắm sạc qua đêm, làm lại Thử chuông sau 2 phút.*
 

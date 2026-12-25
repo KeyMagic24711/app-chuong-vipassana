@@ -728,7 +728,13 @@ class RingService : Service() {
         if (!ok) {
             mp.release()
             if (fallbackAllowed && uri != FALLBACK_URI) {
-                details += both { tr("File nhạc lỗi hoặc đã bị xóa, đã phát 1 tiếng chuông thay thế", "Sound file broken or deleted; 1 bell strike played instead") }
+                // B12: bài kho chưa tải về thì ghi đúng lý do, không báo là file lỗi.
+                val name = uri.removePrefix("file:")
+                val notYet = name != uri && vn.chuongthien.app.data.Library.isLibraryFile(name) && !java.io.File(musicDir(this), name).exists()
+                details += both {
+                    if (notYet) tr("Bài nhạc chưa tải về máy, đã phát 1 tiếng chuông thay thế", "The song is not on this phone yet; 1 bell strike played instead")
+                    else tr("File nhạc lỗi hoặc đã bị xóa, đã phát 1 tiếng chuông thay thế", "Sound file broken or deleted; 1 bell strike played instead")
+                }
                 play(FALLBACK_URI, fallback = false, forceSpeaker = forceSpeaker)
             } else {
                 details += both { tr("Không phát được nhạc chuông", "Could not play the bell sound") }

@@ -494,6 +494,13 @@ class KhoaTest {
         rule.waitMain { rule.onAllNodesWithText("Mã kích hoạt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Mã kích hoạt").performTextInput("482915")
         rule.onAllNodesWithText("Kích hoạt")[1].tap()
+        // 1.6c, B14: máy chủ chưa đặt mật khẩu vào thì tự đặt, gõ lệch hai lần thì không cho qua.
+        wait("Đặt mật khẩu vào")
+        rule.onNodeWithContentDescription("Mật khẩu, từ 4 ký tự").performTextInput("Metta10")
+        rule.onNodeWithContentDescription("Nhập lại").performTextInput("metta11")
+        rule.onNodeWithText("Lưu và vào").tap(); wait("Hai lần nhập chưa giống nhau.")
+        rule.onNodeWithContentDescription("Nhập lại").performTextReplacement("metta10")
+        rule.onNodeWithText("Lưu và vào").tap()
         // Lần đầu: tải bài rồi tới lịch của khóa (bản 1.6b: chọn cách phát ở bảng Bắt đầu).
         wait("Bắt đầu khóa thiền")
         rule.onNodeWithText("Bắt đầu khóa thiền").tap()
@@ -501,6 +508,8 @@ class KhoaTest {
         rule.onNodeWithText("Bắt đầu").tap()
         wait("Chưa đến giờ")
         assertTrue(Prefs(ctx).held(now))
+        assertTrue(runBlocking { Khoa.checkVao(ctx, "METTA10") }); assertFalse(runBlocking { Khoa.checkVao(ctx, "metta11") })
+        rule.waitMain { "PUT vao" in calls }
     }
 
     private fun sees(t: String) = rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty()

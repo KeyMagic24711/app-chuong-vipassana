@@ -1,6 +1,6 @@
 # Danh sách việc cho bản sau 1.6b
 
-Lập 25/12/2026, sau khi phát hành 1.6b (mã `278d696`, versionCode 148). **Trạng thái: ĐANG GOM VIỆC, CHƯA ĐƯỢC SỬA MÃ.** Chủ dự án: tổng hợp hết lại rồi mới code ở phiên bản mới. Đủ danh sách và chủ dự án duyệt thì mới làm.
+Lập 25/12/2026, sau khi phát hành 1.6b (mã `278d696`, versionCode 148). **Trạng thái: đã duyệt làm bản 1.6c (`KE-HOACH-v1.6c.md`), trừ C1, C2, C3, C4, C18 để lại cho bản sau.** Chủ dự án: tổng hợp hết lại rồi mới code ở phiên bản mới. Đủ danh sách và chủ dự án duyệt thì mới làm.
 
 ## A. Lỗi
 

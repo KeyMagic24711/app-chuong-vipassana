@@ -1,4 +1,4 @@
-# Vipassana Bell 1.6b User guide
+# Vipassana Bell 1.6c User guide
 
 ## 1. Quick start
 
@@ -25,7 +25,7 @@ The main screen lists the bells of the day: the course's bells when a course is 
 
 > **Changes on the "Today" screen apply to the current day only. From tomorrow, bells follow the original program again.**
 
-- **Change time, name, sound:** tap the bell. The **±1** and **±5** minute buttons shift it quickly, or tap the time to type it (1850 is 18:50). A bell with an empty name is called **Bell**.
+- **Change time, name, sound:** tap the bell, tap the time and type it (1850 is 18:50). A bell with an empty name is called **Bell**.
   *Example: the evening sitting moves from 18:50 to 19:15 for one day. Tap the 18:50 bell, type 1915, tap Save. Tomorrow the bell still rings at 18:50.*
 - **Which days the change applies to:** the app asks when you tap **Save**. While a course runs: **Today only** or **Today and later days** (to the end of this course). On ordinary days: **Today only** or **Every ordinary day**. Adding and deleting a bell ask the same. Later courses do not change; to change them, edit the program in **Templates**.
 - **A bell that has already rung:** you can still tap it to edit; the change starts tomorrow. The app asks **Tomorrow only** or **All later days**.
@@ -52,7 +52,7 @@ Tap ⋮ › **Ring now**, choose 1, 3, 6 or 9 strikes, then hold the button for 
 
 ### Pause bells
 
-- Tap ⋮ › **Pause bells**, choose 1 hour, **Until the end of the day**, or **Pick a time…** and enter the time. The app says which bells will not ring. Afterwards the bells come back on by themselves.
+- Tap ⋮ › **Pause bells**, choose 1 hour, **Until the end of the day**, or **Pick a time…** and enter the time. The app says which bells will not ring. A time that has already passed means tomorrow, and the app asks again. Afterwards the bells come back on by themselves.
 - **Resume earlier:** tap **Resume** on the **Bells paused until …** line, or ⋮ › **Resume bells**, or **Resume bells** in the notification.
 
 ### Also in the ⋮ menu
@@ -92,7 +92,9 @@ Image: the New template screen.
 
 At the end of the **Templates** list there is a **Built-in templates** line. Tap **Show** to see them: Between courses, 10-day course, 3-day course, 3-day self-course, 1-day course, Satipatthana course, 1-day children's course and Group sitting audio.
 
-Tap **Add** to put a template in your own list, ready to use and edit. Your existing programs are not replaced; if the name is taken, the new one gets a number at the end, for example 10-day course (2).
+Tap **Add** to put a template in your own list, ready to use and edit. Your existing programs are not replaced; if the name is taken, the new one gets a number at the end, for example 10-day course (2). A template already on the phone is marked **Added**; tapping it again asks before adding a second copy.
+
+If a template uses sounds that are not on the phone, the app offers to download them. You can do it later: the template and the schedule show a red **… missing** line; tap **Download now**, or tap the line to see each sound and the day it is needed.
 
 > **Phones updated from 1.6a:** the templates already on the phone stay as they are and ring as before. To get the 14:30 or 14:00 choice, the morning Doha switch and the last day going back to ordinary bells, tap **Add** on the 10-day course under Built-in templates and schedule new courses with it.
 
@@ -129,7 +131,7 @@ Image: a list of 3 days.
 In a multi-day program, the app gathers days with the same bells in one line under **Day types**, for example **Day 1 to Day 3**. Edit once and every day of that type changes.
 
 - **One day must differ:** ⋮ on that line › **Split off one day to edit it alone**, choose the day.
-- **Join again:** ⋮ on the day › **Merge with other days**, choose the days. If their bells differ, the app asks which bells to keep.
+- **Join again:** ⋮ on the day › **Merge with other days**, choose the days. If their bells differ, the app asks which bells to keep. Merged or split by mistake: tap **Undo** right away.
 - **Merge or split several days at once:** ⋮ at the top › **Merge or split days**, tap the days or type them, for example *2, 3 or 5-9*. Tap **Let the app group automatically** to go back to the app's own grouping.
 - **Work on single days** (label, insert, copy, delete): tap **Show** on the **Day by day** line.
 
@@ -181,7 +183,7 @@ If the app is installed after the course has started (for example on Day 3): tap
 
 The running course is at the top of **Courses › Schedule**, with two buttons:
 
-- **Change day:** the app runs the wrong day, for example the course is on Day 5 but the bells follow Day 4. Tap it and choose the right day.
+- **Change day:** the app runs the wrong day, for example the course is on Day 5 but the bells follow Day 4. Tap it and choose the right day. Tapped by mistake: tap **Undo** right away.
 - **Stop course:** ends the course early. The app goes back to the default mode from the next bell. Tapped by mistake: tap **Undo** right away.
 - **Change the bells of the running course:** edit them on the "Today" screen (tap the arrows to go to later days), tap Save, then choose **Today only** or **Today and later days**. The running course uses its own copy: changes in **Templates** apply to later courses only. Right after you edit a template, a **You changed this template** box appears at the top; tap **Apply to the running course** to copy the days from tomorrow on.
 
@@ -200,9 +202,9 @@ Use this when another sound should play after the bell, for example a chanting b
 ### Sound 1 and sound 2
 
 1. In the **Add bell** or **Edit bell** sheet, tap the **Bell sound** box to choose a sound.
-2. A sound longer than 2 minutes has two more choices: **One sound** or **One per day**, and **Starts at the time above** or **Ends at**. With Ends at the app works out the start from the length of the sound; another sound still ends at that time.
+2. For more choices tap **More options**. In the corner of the sound card choose **One sound** or **One per day**; on the line below choose **Starts at** or **Ends at**. With Ends at the app works out the start from the length of the sound; another sound still ends at that time.
 3. To play another sound afterwards, tap **Add sound 2**, choose it, choose **Starts at** or **Ends at**, then set the time.
-4. Tap **Save**. To drop sound 2, tap **Remove**.
+4. Tap **Save**. To drop sound 2, tap **✕** in the corner of its card.
 
 *Example for an 18:00 group sitting: the 17:50 bell is 9 bell strikes, and sound 2 is a chanting that ends at 18:00. In between the app waits in silence.*
 
@@ -213,7 +215,7 @@ Image: a bell with an added sound.
 
 ### One per day
 
-Choose a sound for Day 1, Day 2… If a downloaded group is available, tap **Use all of** to fill the whole list at once. After 0:00 the app moves to the next sound (only if the bell rang that day). At the end of the list it goes back to the first sound. To choose today's sound again: tap **Change**.
+Choose **One per day**, then tap the sound line to open the list. Tap a day to choose its sound, tap **Add Day …** to add a day, or tap a group under **Use a whole group** to fill the list at once. After 0:00 the app moves to the next sound (only if the bell rang that day). At the end of the list it goes back to the first sound. To choose today's sound again: tap the day you want, then **Play this today**.
 
 ### Bells with several parts from earlier versions
 
@@ -227,16 +229,16 @@ Bells with 3 or more parts, bells that change sound by day and bells that end at
 
 ### Online sound library
 
-To find a sound, type a few letters in **Search sounds** at the top.
+To find a sound, type a few letters in **Search sounds** at the top; accents are not needed.
 
 **Settings › Bell sounds** is split into groups: **Bells** (the 4 built-in sounds), the 4 groups of the online library (**Morning Chantings**, **Dohas**, **Special Chantings**, **Group Sittings**) and **Added by you**.
 
 1. Tap a group name to open it. The right side shows how many sounds are downloaded.
-2. Tap **Download** on the sound you need. While downloading it shows a percentage; tap **✕** to cancel. If the connection drops, tap **Try again** and the app continues where it stopped.
+2. Tap **Download** on the sound you need. While downloading it shows a percentage; tap **✕** to cancel. If the connection drops, tap **Try again** and the app continues where it stopped. For a whole group tap **Download all** at the top of the group; it shows the number of sounds and their size.
 3. Once downloaded, the sound works like any other: choose it in the sound box when adding or editing a bell.
 
 - On mobile data the app asks before downloading. On Wi-Fi it does not ask.
-- The sound box when adding or editing a bell only lists downloaded sounds. The list sits in a box about half the screen high; scroll it to choose. It opens scrolled to the selected sound.
+- The sound box when adding or editing a bell only lists downloaded sounds; if others are not downloaded, **Get more** is at the end. The list sits in a box about half the screen high; scroll it to choose. It opens scrolled to the selected sound.
 - The line under the Bells group shows how many sounds are downloaded and their size. If the phone is full, delete sounds you do not use (trash icon) and download them again when needed.
 - Without a connection the library list still shows as last loaded; only new downloads wait.
 
@@ -337,7 +339,7 @@ Image: the Phone check screen.
 
 ### Find the cause
 
-**Settings › Phone check › Bell history** records each bell of the last 30 days: **Rang**, **Missed**, **Stopped**, **Failed** or **Off**, with the speaker it played through.
+**Settings › Phone check › Bell history** records each bell of the last 30 days: **Rang**, **Missed**, **Stopped**, **Failed** or **Off**, with the speaker it played through. Tap **Missed, failed, cut off** at the top to see only bells with a problem.
 
 *Example: the 4:00 bell shows Missed, with a line saying the phone came back on at 4:12: the battery ran out. Charge the phone overnight and do Test a bell in 2 minutes again.*
 

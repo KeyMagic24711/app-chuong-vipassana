@@ -54,6 +54,8 @@ class Ban16bBuoc3UiTest {
         Lang.set(ctx, Lang.VI)
         rule.setContent { ChuongTheme(1) { Box(Modifier.fillMaxSize().background(pal.bg)) { c() } } }
     }
+    /** 1.6c, B18: không còn nút cộng trừ, gõ thẳng vào giờ. */
+    private fun type(t: String) { rule.onNodeWithTag("bell-time").let { it.performClick(); it.performTextInput(t); it.performImeAction() }; rule.waitForIdle() }
     private fun course(num: Int) = runBlocking { db.runs().get(Courses.startNow(ctx, 2, num))!! }
     private fun today(edit: (EditTarget) -> Unit = {}) = show { TodayScreen({}, edit, {}, {}, {}, {}, {}) }
 
@@ -101,9 +103,9 @@ class Ban16bBuoc3UiTest {
         var done = false
         show { EditBellScreen(EditTarget(bellId = b.id, date = today.toEpochDay()), { done = true }, {}) }
         wait("Lưu")
-        rule.waitMain(10_000) { rule.onAllNodesWithContentDescription("Muộn hơn 1 phút").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitMain(10_000) { rule.onAllNodesWithTag("bell-time").fetchSemanticsNodes().isNotEmpty() }
         assertFalse(has("Đến hết khóa")); assertFalse(has("Đổi cho ngày nào?"))
-        rule.onNodeWithContentDescription("Muộn hơn 1 phút").click()
+        type("2358")
         rule.onNodeWithText("Lưu").click()
         wait("Đổi cho ngày nào?")
         assertTrue(has("Chỉ hôm nay")); assertTrue(has("Các khóa sau không đổi."))
@@ -133,7 +135,7 @@ class Ban16bBuoc3UiTest {
         var done = false
         show { EditBellScreen(EditTarget(bellId = id, date = today.toEpochDay()), { done = true }, {}) }
         wait("chỉ đổi từ ngày mai")
-        rule.onNodeWithContentDescription("Muộn hơn 5 phút").click()
+        type("0005")
         rule.onNodeWithText("Lưu").click()
         wait("Đổi từ khi nào?")
         assertTrue(has("Hôm nay chuông này đã kêu rồi.")); assertTrue(has("Chỉ ngày mai")); assertTrue(has("3 ngày, từ"))
@@ -169,16 +171,19 @@ class Ban16bBuoc3UiTest {
         }
         var done = false
         show { EditBellScreen(EditTarget(bellId = id), { done = true }, {}) }
-        wait("Mỗi ngày một bài")
-        rule.onNodeWithText("Kết thúc lúc").click()
-        wait("Bài phát 03:01 đến 03:35. Đổi bài khác vẫn hết đúng 03:35.")
+        wait("Tùy chọn thêm"); assertFalse(has("Kết thúc lúc")); shot("mac-dinh")
+        rule.onNodeWithText("Tùy chọn thêm").performScrollTo().click()
+        wait("Bắt đầu lúc")
+        rule.onNodeWithTag("song-time-kind-0").click(); wait("Kết thúc lúc")
+        rule.onNodeWithTag("song-time-kind-0-1").click()
+        wait("Phát 03:01 đến 03:35")
         shot("ket-thuc-luc")
         rule.onNodeWithText("Thêm bài 2").performScrollTo().click()
-        wait("Bỏ bài này")
+        wait("Bài 2")
         assertTrue(has("Bài 1")); assertFalse(has("Thêm bài 2"))
         shot("hai-bai")
-        rule.onNodeWithText("Bỏ bài này").performScrollTo().click()
-        rule.waitMain(5_000) { !has("Bỏ bài này") }
+        rule.onNodeWithContentDescription("Bỏ bài 2").performScrollTo().click()
+        rule.waitMain(5_000) { !has("Bài 1") }
         rule.onNodeWithText("Lưu").click()
         rule.waitMain(10_000) { done }
         val b = runBlocking { db.bells().get(id)!! }
@@ -191,8 +196,8 @@ class Ban16bBuoc3UiTest {
         Hours.set(ctx, true)
         val id = runBlocking { db.bells().insert(Bell(hour = 14, minute = 31, name = "Chiều", ringtoneId = db.ringtones().all().first { it.uri == "raw:bell_3" }.id, programId = 2, day = 3)) }
         show { EditBellScreen(EditTarget(bellId = id), {}, {}) }
-        wait("Thêm bài 2")
-        assertFalse(has("Mỗi ngày một bài")); assertFalse(has("Kết thúc lúc"))
+        wait("Tùy chọn thêm")
+        assertFalse(has("Thêm bài 2")); assertFalse(has("Mỗi ngày một bài")); assertFalse(has("Kết thúc lúc"))
         rule.onNodeWithTag("bell-time").assertTextContains("2:31")
         rule.onNodeWithText("PM").assertIsSelected()
         shot("sua-12-gio")

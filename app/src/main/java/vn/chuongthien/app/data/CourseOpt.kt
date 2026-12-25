@@ -1,5 +1,6 @@
 package vn.chuongthien.app.data
 
+import vn.chuongthien.app.ui.hhmm
 import android.content.Context
 import org.json.JSONObject
 import vn.chuongthien.app.Hours
@@ -13,8 +14,8 @@ import java.time.LocalDate
  * vào bản chạy riêng khi khóa bắt đầu; mẫu gốc không đổi.
  */
 object CourseOpt {
-    private const val SIT = "thienChung14"
-    private const val DOHA = "dohaTat"
+    const val SIT = "thienChung14"
+    const val DOHA = "dohaTat"
 
     /** Một chuông đổi giờ: [from] là giờ của mẫu, [to] là giờ khác kèm tên mới. */
     data class Move(val from: Int, val to: Int, val name: String)
@@ -124,9 +125,26 @@ object CourseOpt {
         return l
     }
 
+    /** Đổi giờ thiền chung chiều thì rơi đúng phút chuông [bell] nên không đổi gì (A7). */
+    class SameMinute(val bell: Bell) : Exception("same minute") {
+        val text get() = tr("Chưa đổi được: trùng giờ với chuông %s %s ở Ngày 1. Dời chuông đó trước.", "Not changed: same time as the %s %s bell on Day 1. Move that bell first.")
+            .format(bell.hhmm(), bell.shownName)
+    }
+
+    /** Chuông khác đang đứng đúng phút sẽ dời tới; null là đổi được. */
+    private suspend fun blocker(db: AppDb, pid: Long, on: Boolean): Bell? {
+        val s = db.programs().get(pid)?.let(::sit) ?: return null
+        val l = db.bells().day(pid, s.day)
+        if (early(l, s) != !on) return null
+        val ids = s.moves.mapNotNull { m -> at(l, if (on) m.from else m.to, Names.stripTime(m.name))?.id }.toSet()
+        val to = s.moves.map { if (on) it.to else it.from }.toSet()
+        return l.firstOrNull { it.id !in ids && it.minuteOfDay in to }
+    }
+
     /** Đổi lựa chọn của khóa đang chạy [run]: ghi cả vào lịch (để chép lại từ mẫu thì vẫn còn) và bản chạy riêng. */
     suspend fun change(ctx: Context, run: CourseRun, early: Boolean? = null, doha: Boolean? = null) {
         val db = AppDb.get(ctx)
+        if (early != null) blocker(db, if (run.copyId > 0) run.copyId else run.programId, early)?.let { throw SameMinute(it) }
         db.runs().get(run.id)?.let { db.runs().update(with(it, early, doha)) }
         if (run.copyId > 0) {
             if (early != null) setEarly(ctx, run.copyId, early)

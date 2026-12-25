@@ -330,6 +330,7 @@ object Courses {
     suspend fun delete(ctx: Context, r: CourseRun) {
         val db = AppDb.get(ctx)
         val wasRunning = info(r, programOf(db, r)).live
+        Plan.keepAnchor(ctx)
         db.withTransaction {
             if (r.copyId > 0) dropProgram(db, r.copyId)
             db.runs().delete(r)
@@ -510,6 +511,7 @@ object Courses {
         val db = AppDb.get(ctx)
         val t = today()
         val cutoff = LocalDate.ofEpochDay(t).minusMonths(6).toEpochDay()
+        Plan.keepAnchor(ctx)
         db.withTransaction {
             db.runs().all().forEach { r ->
                 val i = info(r, programOf(db, r), t)

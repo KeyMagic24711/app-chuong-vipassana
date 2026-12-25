@@ -44,7 +44,7 @@ class HomeModeTest {
 
     /** Lời trong app là phần trên dấu --- của bản anh đã duyệt, không có phần ghi chú cho AI lập trình. */
     @Test fun adminAssetIsTheApprovedTextAboveTheLine() {
-        val approved = File("../ban-giao/huong-dan/huong-dan-quan-tri-v1.6b.md").readText()
+        val approved = File("../ban-giao/huong-dan/huong-dan-quan-tri-v1.6c.md").readText()
         val inApp = File("src/main/assets/huong-dan-quan-tri.md").readText()
         assertEquals(approved.split("\n---\n")[0].trimEnd() + "\n", inApp)
         assertFalse(inApp.contains("GHI CHÚ CHO AI"))

@@ -107,6 +107,12 @@ class GioBatDauTest {
         return id
     }
 
+    /** 1.6c, B18: bảng mặc định rất gọn, các lựa chọn khác nằm sau "Tùy chọn thêm". */
+    private fun more() {
+        if (rule.onAllNodesWithText("Tùy chọn thêm").fetchSemanticsNodes().isNotEmpty()) rule.onNodeWithText("Tùy chọn thêm").performScrollTo().tap()
+        rule.waitForIdle()
+    }
+
     private fun waitTime(tag: String, text: String) =
         rule.waitUntil(10_000) { rule.onAllNodes(hasTestTag(tag) and hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 
@@ -119,6 +125,8 @@ class GioBatDauTest {
         open(Bell(hour = 14, minute = 0, name = "Tụng", ringtoneId = 901, programId = 1, day = 0,
             parts = Ext(Ext.ONE, listOf(Part(listOf(listOf(901L)), timing = Part.END))).toJson()), forty)
         waitTime("bell-time", "13:20")
+        // 1.6c: mặc định chỉ có nhạc chuông; giờ kết thúc nằm trong Tùy chọn thêm.
+        more()
         rule.onNodeWithTag("part-time-0").assert(hasText("14:00"))
         // Bản 1.6b: chỉ có một bài thì không có "các phần" để dời, nên không còn dòng ghi chú.
         rule.onAllNodesWithTag("shift-note").assertCountEquals(0)
@@ -160,6 +168,8 @@ class GioBatDauTest {
         rule.onAllNodesWithTag("shift-note").assertCountEquals(0)
         rule.onAllNodesWithText("Cài đặt mở rộng").assertCountEquals(0)
         // Bản 1.6b (mục M): bấm Thêm bài 2 là có ngay phần Bài 2, không còn bước chọn Không / Một bài.
+        rule.onAllNodesWithText("Thêm bài 2").assertCountEquals(0)
+        more()
         rule.onNodeWithText("Thêm bài 2").performScrollTo().tap()
         rule.waitForIdle()
         rule.onNodeWithTag("shift-note").assertExists()
@@ -169,6 +179,7 @@ class GioBatDauTest {
     @Test fun addOneSongThenRemoveIt() {
         val id = open(Bell(hour = 7, minute = 0, name = "Thêm bài", ringtoneId = 902, programId = 1, day = 0), nine, five)
         waitTime("bell-time", "07:00")
+        more()
         rule.onNodeWithText("Thêm bài 2").performScrollTo().tap()
         rule.waitForIdle()
         // Gợi ý sau giờ chuông 10 phút; chưa chọn bài thì chưa lưu được.
@@ -179,14 +190,16 @@ class GioBatDauTest {
         rule.waitForIdle()
         rule.onNode(hasText("Bài 5 phút · 5:00") and hasAnyAncestor(hasTestTag("tone-menu"))).tap()
         rule.waitForIdle()
-        rule.onNodeWithText("Bài phát 07:10 đến 07:15.").assertExists()
+        rule.onNodeWithText("Phát 07:10 đến 07:15").assertExists()
         // Đổi sang Kết thúc lúc: bài vẫn ở chỗ cũ. Lùi giờ chuông thì bài lùi theo.
-        rule.onNodeWithText("Kết thúc lúc").performScrollTo().tap()
+        rule.onNodeWithTag("song-time-kind-1").performScrollTo().tap(); rule.waitForIdle()
+        rule.onNodeWithTag("song-time-kind-1-1").tap()
         waitTime("part-time-1", "07:15")
-        rule.onNodeWithContentDescription("Muộn hơn 5 phút").tap()
+        rule.onNodeWithTag("bell-time").performScrollTo().let { it.performTextReplacement("0705"); it.performImeAction() }
         waitTime("part-time-1", "07:20")
-        rule.onNodeWithContentDescription("Bài 2 muộn hơn 5 phút").performScrollTo().tap()
+        rule.onNodeWithTag("part-time-1").performScrollTo().let { it.performTextReplacement("0725"); it.performImeAction() }
         waitTime("part-time-1", "07:25")
+        rule.onAllNodesWithText("Chưa lưu thay đổi").assertCountEquals(0)
         rule.onNodeWithText("Lưu").tap()
         val db = AppDb.get(app)
         rule.waitMain { runBlocking { db.bells().get(id)!!.parts != null } }
@@ -204,7 +217,7 @@ class GioBatDauTest {
         val id = open(Bell(hour = 8, minute = 0, name = "Bỏ bài", ringtoneId = 902, programId = 1, day = 0,
             parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.AFTER))).toJson()), nine, five)
         waitTime("part-time-1", "08:01")
-        rule.onNodeWithText("Bỏ bài này").performScrollTo().tap()
+        rule.onNodeWithContentDescription("Bỏ bài 2").performScrollTo().tap()
         rule.waitForIdle()
         rule.onNodeWithText("Lưu").tap()
         rule.waitMain { runBlocking { AppDb.get(app).bells().get(id)!!.parts == null } }
@@ -225,11 +238,13 @@ class GioBatDauTest {
         val id = open(Bell(hour = 9, minute = 0, name = "Mỗi ngày", ringtoneId = 902, programId = 1, day = 0,
             parts = Ext(Ext.COMBO, listOf(Part(listOf(listOf(902L))), Part(listOf(listOf(903L)), timing = Part.START, sec = sec(9, 10)))).toJson()), nine, five)
         waitTime("part-time-1", "09:10")
-        rule.onNodeWithText("Mỗi ngày một bài").performScrollTo().tap()
+        rule.onNodeWithTag("song-kind-1").performScrollTo().tap(); rule.waitForIdle()
+        rule.onNodeWithTag("song-kind-1-1").tap(); rule.waitForIdle()
+        // Chọn kiểu xong không tự nhảy sang danh sách; bấm vào bài mới mở.
+        rule.onNodeWithText("Chạm để chọn bài cho từng ngày").performScrollTo().tap()
         rule.waitForIdle()
-        rule.onNodeWithText("Hôm nay: bài 1 trong 1 bài").performScrollTo().tap()
-        rule.waitForIdle()
-        rule.onNodeWithText("+ Thêm ngày").performScrollTo().tap()
+        rule.onNodeWithText("Thêm Ngày 2").performScrollTo().tap(); rule.waitForIdle()
+        rule.onNodeWithContentDescription("Quay lại").tap(); rule.waitForIdle()
         rule.onNodeWithText("Xong").tap()
         rule.waitForIdle()
         rule.onNodeWithText("Hôm nay: bài 1 trong 2 bài").assertExists()

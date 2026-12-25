@@ -67,6 +67,8 @@ fun ScheduleScreen(
     // Khóa đã qua nằm dưới dòng nhỏ "Khóa đã qua (n)" cuối danh sách, bấm để mở hoặc thu gọn.
     var pastOpen by rememberSaveable { mutableStateOf(false) }
     var changeDay by remember { mutableStateOf<Courses.Info?>(null) }
+    // Mẫu 49 (B6): mỗi lần mở màn, lịch tháng đều thu gọn.
+    var calOpen by remember { mutableStateOf(false) }
     var stop by remember { mutableStateOf<Courses.Info?>(null) }
     var delete by remember { mutableStateOf<Courses.Info?>(null) }
 
@@ -79,31 +81,21 @@ fun ScheduleScreen(
         val running = infos.firstOrNull { it.live }
         // Mục T (1.6b): ngày chuẩn bị (trước Ngày 0) chưa tính là đang chạy.
         val rest = infos.filter { it.state == Courses.UPCOMING || it.prep }
+        val runCard: @Composable (Courses.Info) -> Unit = { i -> RunCard(i, onDay = { changeDay = i }, onStop = { stop = i }) }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(pad)) {
+        // Mẫu 49 (B7): khóa đang chạy đứng yên, danh sách trôi bên dưới. Màn thấp hay chữ quá to thì thẻ trôi theo để còn chỗ xem.
+        val pin = running != null && maxHeight >= 300.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
+        Column(Modifier.fillMaxSize()) {
+        if (running != null && pin) {
+            Box(Modifier.padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 8.dp)) { runCard(running) }
+            HorizontalDivider(color = pal.line)
+        }
         LazyColumn(
-            Modifier.fillMaxSize().padding(pad),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 96.dp),
+            Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = if (pin) 6.dp else 10.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (running != null) item(key = "run") {
-                SoftCard(highlight = true) {
-                    Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(running.name, color = pal.title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                                Muted(tr("Hôm nay là %s · %s → %s", "Today is %s · %s → %s").format(Lang.dayName(running.dayNow), Courses.dmy(running.shownFirst), Courses.dmy(running.last)), size = 13)
-                            }
-                            Badge(tr("Đang diễn ra", "Running now"), good = true)
-                        }
-                        val totalDays = (running.last - running.shownFirst + 1).toInt().coerceAtLeast(1)
-                        RunSegments(totalDays, (Courses.today() - running.shownFirst).toInt().coerceIn(0, totalDays - 1), Modifier.padding(end = 8.dp))
-                        // Mẫu 12.3: hai nút, đều mở bảng hỏi lại nên bấm nhầm không đổi gì.
-                        Row(Modifier.padding(end = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlineButton(tr("Đổi ngày", "Change day"), { changeDay = running }, Modifier.weight(1f))
-                            OutlineButton(tr("Dừng khóa", "Stop course"), { stop = running }, Modifier.weight(1f), danger = true)
-                        }
-                    }
-                }
-            }
+            if (running != null && !pin) item(key = "run") { runCard(running) }
             if (running != null) item(key = "then") {
                 Muted(
                     if (defName.isNotEmpty()) tr("Sau đó: Chế độ mặc định · ", "Then: default mode · ") + defName
@@ -111,17 +103,6 @@ fun ScheduleScreen(
                     Modifier.padding(start = 4.dp), size = 13,
                 )
             }
-            item(key = "cal") {
-                MonthCalendar(infos.map { CalRun(it.shownFirst, it.last, it.live) }, onPick = { d ->
-                    val hit = infos.firstOrNull { d in it.shownFirst..it.last }
-                    when {
-                        hit == null -> if (d >= Courses.today()) (onPickDay ?: { onAdd() })(d)
-                        hit.state == Courses.UPCOMING || hit.prep -> onOpen(hit.run.id)
-                        hit.live -> changeDay = hit
-                    }
-                }, modifier = Modifier.padding(top = 4.dp))
-            }
-            item(key = "calNote") { Muted(tr("Chạm một ngày trống để xếp khóa từ ngày đó.", "Tap a free day to schedule a course from that day."), Modifier.padding(horizontal = 6.dp), size = 13) }
             if (running == null && onStartNow != null) item(key = "startNow") {
                 OutlineButton(tr("Bắt đầu khóa thiền ngay hôm nay", "Start a course today"), onStartNow, icon = Ico.Play)
             }
@@ -131,6 +112,20 @@ fun ScheduleScreen(
                     Modifier.padding(vertical = 24.dp),
                 )
             }
+            item(key = "calToggle") {
+                StatusLine(tr("Lịch tháng", "Month calendar"), if (calOpen) tr("Ẩn", "Hide") else tr("Hiện", "Show"), Modifier.padding(horizontal = 6.dp).testTag("cal-toggle")) { calOpen = !calOpen }
+            }
+            if (calOpen) item(key = "cal") {
+                MonthCalendar(infos.map { CalRun(it.shownFirst, it.last, it.live) }, onPick = { d ->
+                    val hit = infos.firstOrNull { d in it.shownFirst..it.last }
+                    when {
+                        hit == null -> if (d >= Courses.today()) (onPickDay ?: { onAdd() })(d)
+                        hit.state == Courses.UPCOMING || hit.prep -> onOpen(hit.run.id)
+                        hit.live -> changeDay = hit
+                    }
+                }, modifier = Modifier.padding(top = 4.dp))
+            }
+            if (calOpen) item(key = "calNote") { Muted(tr("Chạm một ngày trống để xếp khóa từ ngày đó.", "Tap a free day to schedule a course from that day."), Modifier.padding(horizontal = 6.dp), size = 13) }
             var lastMonth = ""
             rest.forEach { i ->
                 val d = LocalDate.ofEpochDay(i.shownFirst)
@@ -163,6 +158,8 @@ fun ScheduleScreen(
                 }
             }
         }
+        }
+        }
     }
     changeDay?.let { ChangeDayDialog(it, onDismiss = { changeDay = null }) }
     stop?.let { StopRunDialog(it, defName, onDismiss = { stop = null }) }
@@ -184,6 +181,27 @@ fun ScheduleScreen(
         }
     }
     GateDialog(gate)
+}
+
+/** Khóa đang chạy (mẫu 49.1): gọn, hai nút đều mở bảng hỏi lại nên bấm nhầm không đổi gì. */
+@Composable
+private fun RunCard(i: Courses.Info, onDay: () -> Unit, onStop: () -> Unit) {
+    SoftCard(highlight = true) {
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 9.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(i.name, Modifier.weight(1f).padding(end = 8.dp), color = pal.title, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold)
+                Badge(tr("Đang diễn ra", "Running now"), good = true)
+            }
+            val sameYear = LocalDate.ofEpochDay(i.shownFirst).year == LocalDate.ofEpochDay(i.last).year
+            Muted(tr("Hôm nay là %s · %s → %s", "Today is %s · %s → %s").format(Lang.dayName(i.dayNow), if (sameYear) Courses.dm(i.shownFirst) else Courses.dmy(i.shownFirst), Courses.dmy(i.last)), size = 13)
+            val n = (i.last - i.shownFirst + 1).toInt().coerceAtLeast(1)
+            RunSegments(n, (Courses.today() - i.shownFirst).toInt().coerceIn(0, n - 1))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlineButton(tr("Đổi ngày", "Change day"), onDay, Modifier.weight(1f))
+                OutlineButton(tr("Dừng khóa", "Stop course"), onStop, Modifier.weight(1f), danger = true)
+            }
+        }
+    }
 }
 
 /** Một dòng khóa trong Lịch khóa thiền: khóa sắp tới có nút Sửa và Xóa; khóa đã qua chữ nhạt, chỉ có nút Xóa (mockup M9a). */
@@ -219,6 +237,7 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val gate = rememberGate()
+    val undo = LocalUndo.current
     val total = i.days.coerceAtLeast((Courses.lastDay(i.run, i.program) - i.first + 1).toInt())
     var sel by remember { mutableIntStateOf(i.dayNow) }
     val newLast = Courses.today() - sel + i.firstNum + total - 1
@@ -255,6 +274,7 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
                         if (conflict != null) return@launch
                         Courses.changeDay(ctx, i.run, sel)
                         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                        undo?.offer(UndoState.Item(tr("Đã đổi sang Ngày %d", "Switched to Day %d").format(sel), undo = { Undo.restoreDay(ctx, i.run) }))
                         onDismiss()
                     }
                 }
@@ -370,6 +390,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
         if (r == null) Courses.add(ctx, programId, start, remind, mine.meta)
         else Courses.update(ctx, mine.copy(programId = programId, name = prog!!.name, startDay = start, remind = remind, remindSent = false))
         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+        SoundAsk.ask(ctx, programId)
         onBack()
     }
     fun save() = gate.require(Act.COURSE_SCHEDULE, tr("Xếp lịch hoặc sửa lịch khóa thiền cần mật khẩu.", "Scheduling or editing a course needs the password.")) { saveNow() }
@@ -391,6 +412,8 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
             return@SheetPage
         }
         PickCard(prog?.label ?: tr("Chọn khóa thiền", "Choose a course"), prog?.let { courseLine(it) }) { pickProg = true }
+        val need = rememberNeed(prog)
+        if (prog != null && need != null) NeedCard(prog, need, first)
 
         DateField(if (prog?.dayCount == 1) tr("Ngày nhập khóa", "Arrival day") else tr("Ngày nhập khóa (Ngày 0)", "Arrival day (Day 0)"), dateText,
             onChange = { v ->
@@ -641,6 +664,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
     var pickProg by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     var otherDay by rememberSaveable { mutableStateOf(false) }
+    val need = rememberNeed(p)
 
     SheetPage(tr("Bắt đầu khóa thiền", "Start a course"), onBack, footer = {
         if (p != null) PrimaryButton(tr("Bắt đầu khóa", "Start course"), { if (ask.isNotEmpty()) askCut = true else confirm = true }, enabled = overlap == null)
@@ -678,6 +702,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = pal.primary, selectedLabelColor = pal.onPrimary))
                 }
             }
+            need?.let { NeedCard(p, it, first) }
             if (offers.isEmpty()) clash?.let { ClashCard(it) } else ask.forEach { InfoCard(offerText(it, tr("Bắt đầu khóa", "Start course")), icon = Ico.Info) }
         }
     }
@@ -692,7 +717,8 @@ fun StartCourseScreen(onBack: () -> Unit) {
     GateDialog(gate)
     if (confirm && p != null) {
         val n = p.dayName(idx)
-        AppDialog(tr("Bắt đầu %s?", "Start %s?").format(p.label), { confirm = false }, confirm = tr("Bắt đầu", "Start"), onConfirm = {
+        val lack = need?.missing.orEmpty()
+        fun go(load: Boolean) {
             confirm = false
             gate.require(Act.COURSE_SCHEDULE, tr("Bắt đầu khóa cần mật khẩu.", "Starting a course needs the password.")) {
                 scope.launch(UiMain) {
@@ -700,10 +726,26 @@ fun StartCourseScreen(onBack: () -> Unit) {
                     Courses.startNow(ctx, p.id, p.num(idx), CourseRun(programId = p.id, name = "", startDay = zero)
                         .let { r -> offers.firstOrNull { it.otherRun == null }?.let { Courses.withCut(r, first, it.from) } ?: r }.meta)
                     Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
+                    if (load) vn.chuongthien.app.data.MissingSounds.want(ctx, p.id)
                     onBack()
                 }
             }
-        }) {
+        }
+        // Mẫu 52.2: còn thiếu nhạc thì chọn tải rồi bắt đầu, hoặc bắt đầu luôn; không chặn.
+        if (lack.isNotEmpty()) {
+            var at by remember { mutableStateOf<Long?>(null) }
+            MainEffect(need, first) { at = need?.firstUse(ctx, p, first) }
+            AppSheet(tr("Bắt đầu %s?", "Start %s?").format(p.label), { confirm = false }, footer = {
+                PrimaryButton(tr("Tải nhạc và bắt đầu", "Download and start"), { go(true) })
+                OutlineButton(tr("Bắt đầu, tải sau", "Start, download later"), { go(false) }, Modifier.fillMaxWidth())
+            }) {
+                Muted(tr("Hôm nay là %s. Chuông chạy theo %s từ chuông kế tiếp.", "Today is %s. Bells follow %s from the next bell.").format(n, n), size = 14)
+                val size = need?.bytes?.takeIf { it > 0 }?.let { " (" + vn.chuongthien.app.data.Library.size(it) + ")" }.orEmpty()
+                Muted(tr("Còn thiếu %s%s", "%s missing%s").format(songs(lack.size), size) + (at?.let { tr(", cần từ %s", ", needed from %s").format(firstUse(it)) } ?: "") +
+                    tr(". Chưa tải thì lúc đó app phát 1 tiếng chuông thay.", ". Without them the app plays 1 bell strike instead."), size = 14)
+                NetLine()
+            }
+        } else AppDialog(tr("Bắt đầu %s?", "Start %s?").format(p.label), { confirm = false }, confirm = tr("Bắt đầu", "Start"), onConfirm = { go(false) }) {
             Text(tr("Bắt đầu từ ngày hiện tại (%s), là %s của %s.", "Starts on the current day (%s), which is %s of %s.").format(Courses.longDate(today), n, p.label), color = pal.ink)
             Muted(tr("Chuông chạy theo %s từ chuông kế tiếp. Chế độ mặc định tạm dừng đến hết khóa.", "Bells follow %s from the next bell. The default mode pauses until the course ends.").format(n))
         }

@@ -1,5 +1,6 @@
 package vn.chuongthien.app.data
 
+import vn.chuongthien.app.ui.hhmm
 import android.content.Context
 import androidx.room.withTransaction
 import vn.chuongthien.app.Lang
@@ -54,11 +55,16 @@ object DayShift {
         val ids = items.map { it.old.id }.toSet()
         val stay = Plan.allBellsOn(ctx, date).map { it.first }.filter { it.id !in ids }
         val first = items.mapNotNull { it.new }.minOfOrNull { Scheduler.startOf(date, it, dur) }
+        // A4: dời ra ngoài phần lịch chứa chuông này (ngày cuối khóa đã về chuông ngày thường, ngày chung hai khóa) thì chuông sẽ không kêu.
+        val slots = Plan.of(ctx, date).slots
+        val out = items.firstOrNull { i -> i.new != null && slots.none { it.day.program.id == i.day.program.id && it.has(i.new) } }
         val hit = items.firstNotNullOfOrNull { i -> i.new?.let { n -> stay.firstOrNull { it.minuteOfDay == n.minuteOfDay } } }
         val error = when {
             items.isEmpty() -> null
             items.any { it.new == null } -> tr("Có chuông bị sang ngày khác. Dời ít hơn.", "A bell would move to another day. Shift by less.")
             first != null && first <= now -> tr("Chuông kế tiếp rơi vào giờ đã qua. Dời ít hơn.", "The next bell would fall in the past. Shift by less.")
+            out != null -> tr("Chuông %s %s dời sang %s thì không kêu, vì lúc đó máy chạy lịch khác. Dời ít hơn.", "The %s %s bell would not ring at %s: another schedule is on by then. Shift by less.")
+                .format(out.old.hhmm(), out.old.shownName, out.new!!.hhmm())
             hit != null -> tr("Trùng phút với chuông %s %s.", "Same minute as the %s %s bell.").format(Courses.hhmm(hit.minuteOfDay), hit.shownName)
             else -> null
         }

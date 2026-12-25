@@ -70,6 +70,13 @@ object Undo {
         return RunSnap(run, copy, copy?.let { db.bells().program(it.id) }.orEmpty(), db.history().maxId() ?: 0)
     }
 
+    /** Đổi ngày hiện tại rồi hoàn tác: chỉ trả ngày bắt đầu về như cũ, chuông vừa sửa sau đó vẫn giữ (1.6c, C8). */
+    suspend fun restoreDay(ctx: Context, r: CourseRun) {
+        val db = AppDb.get(ctx)
+        db.withTransaction { db.runs().get(r.id)?.let { db.runs().update(it.copy(startDay = r.startDay)) } }
+        Courses.ensureCopies(ctx)
+    }
+
     /** Khóa đang chạy bị xóa rồi hoàn tác: chạy tiếp đúng như trước (cả bản chạy riêng đã sửa), bỏ dòng Lịch sử "đã xóa". */
     suspend fun restoreRun(ctx: Context, s: RunSnap) {
         val db = AppDb.get(ctx)

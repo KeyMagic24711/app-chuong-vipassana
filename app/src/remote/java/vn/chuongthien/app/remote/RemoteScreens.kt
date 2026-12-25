@@ -47,6 +47,8 @@ sealed interface Scr {
     data class Check(val id: String) : Scr
     data class BellPin(val id: String) : Scr
     data class Edit(val dev: RemoteCore.Dev) : Scr
+    /** App được dùng khóa ngắn ngày (chỉ máy chủ). */
+    data object Apps : Scr
 }
 
 /** Mở Bell Remote khi đang khóa: vân tay (nếu đã bật) hoặc mật mã. */
@@ -55,6 +57,7 @@ fun UnlockScreen(onOpen: () -> Unit) {
     val ctx = LocalContext.current
     var pw by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
+    val wait = rememberLockWait()
     val bio = remember { RemoteLock.bio(ctx) }
     fun ask() { if (Build.VERSION.SDK_INT >= 28) runCatching { RemoteLock.askBio(ctx, onOpen) } }
     val resume = rememberResumeTick()
@@ -63,10 +66,19 @@ fun UnlockScreen(onOpen: () -> Unit) {
         if (bio) OutlineButton(tr("Mở bằng vân tay", "Open with fingerprint"), { ask() }, icon = Ico.Shield)
         OutlinedTextField(pw, { pw = it.take(40); wrong = false }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text(tr("Mật mã", "Passcode")) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-        if (wrong) ErrorText(tr("Mật mã chưa đúng", "Wrong passcode"))
-        PrimaryButton(tr("Mở", "Open"), { if (RemoteLock.check(ctx, pw)) onOpen() else wrong = true }, enabled = pw.isNotEmpty())
+        if (wait > 0) ErrorText(waitText(wait)) else if (wrong) ErrorText(tr("Mật mã chưa đúng", "Wrong passcode"))
+        PrimaryButton(tr("Mở", "Open"), { if (RemoteLock.check(ctx, pw)) onOpen() else { wrong = true; pw = "" } }, enabled = pw.isNotEmpty() && wait == 0)
     }
 }
+
+/** Số giây còn phải chờ vì nhập sai mật mã nhiều lần (1.6c, C17). */
+@Composable
+private fun rememberLockWait(): Int {
+    val ctx = LocalContext.current
+    return produceState(RemoteLock.wait(ctx)) { while (true) { value = RemoteLock.wait(ctx); kotlinx.coroutines.delay(300) } }.value
+}
+
+private fun waitText(s: Int) = tr("Sai nhiều lần. Chờ %d giây rồi nhập lại.", "Too many wrong tries. Wait %d seconds.").format(s)
 
 @Composable
 fun RemoteApp(themeMode: Int = 0, onThemeChange: (Int) -> Unit = {}) {
@@ -100,12 +112,13 @@ fun RemoteApp(themeMode: Int = 0, onThemeChange: (Int) -> Unit = {}) {
 
     BackHandler(enabled = stack.isNotEmpty()) { pop() }
     when (val top = stack.lastOrNull()) {
-        null -> if (dev == null) NoDeviceScreen(loaded, list.offline, onAdd = { push(Scr.Add) }, onSettings = { push(Scr.Settings) }, onRetry = { scope.launch(UiMain) { reload() } })
+        null -> if (dev == null) NoDeviceScreen(loaded, list.offline, list.gone, onGone = { reload() }, onAdd = { push(Scr.Add) }, onSettings = { push(Scr.Settings) }, onRetry = { scope.launch(UiMain) { reload() } })
         else ControlScreen(dev, onPick = { conf.primaryId = it.id; chosen = it.id; list = RemoteCore.cached(ctx) }, onAdd = { push(Scr.Add) },
             onEdit = { push(Scr.Edit(dev)) }, onSettings = { push(Scr.Settings) }, onGone = { conf.primaryId = ""; chosen = ""; list = RemoteCore.cached(ctx) })
         Scr.Add -> AddDeviceScreen(onBack = pop, onPaired = { stack.clear(); scope.launch(UiMain) { reload(); RemoteCore.sendMe(ctx) } })
         Scr.Master -> MasterScreen(onBack = { pop(); scope.launch(UiMain) { reload() } })
-        Scr.Settings -> RemoteSettingsScreen(dev?.let { d -> RemoteCore.cached(ctx).items.firstOrNull { it.id == d.id } ?: d }, themeMode, onThemeChange, onBack = pop, open = push)
+        Scr.Apps -> ChuApp(onBack = { pop(); scope.launch(UiMain) { reload() } })
+        Scr.Settings -> RemoteSettingsScreen(dev?.let { d -> RemoteCore.cached(ctx).items.firstOrNull { it.id == d.id } ?: d }, themeMode, onThemeChange, onBack = pop, open = push, master = list.master)
         is Scr.Guide -> GuideScreen(REMOTE_GUIDE, tr("Hướng dẫn Bell Remote", "Bell Remote guide"), top.section, onBack = pop, onOpen = { push(Scr.Guide(it)) })
         Scr.Update -> UpdateScreen(onBack = pop)
         Scr.Lock -> RemoteLockScreen(onBack = pop)
@@ -120,7 +133,8 @@ const val REMOTE_GUIDE = "huong-dan-bell-remote.md"
 
 /** Chưa ghép máy nào. */
 @Composable
-fun NoDeviceScreen(loaded: Boolean, offline: Boolean, onAdd: () -> Unit, onSettings: () -> Unit, onRetry: () -> Unit) {
+fun NoDeviceScreen(loaded: Boolean, offline: Boolean, gone: List<RemoteCore.Gone> = emptyList(), onGone: suspend () -> Unit = {}, onAdd: () -> Unit, onSettings: () -> Unit, onRetry: () -> Unit) {
+    var show by remember { mutableStateOf(false) }
     PageScaffold("Bell Remote") {
         if (!loaded) Muted(tr("Đang tải…", "Loading…"))
         else if (offline) InfoCard(noContact(), icon = Ico.Warn, button = tr("Thử lại", "Try again"), onClick = onRetry)
@@ -130,6 +144,10 @@ fun NoDeviceScreen(loaded: Boolean, offline: Boolean, onAdd: () -> Unit, onSetti
         } }
         PrimaryButton(tr("Thêm máy bằng mã hoặc QR", "Add device by code or QR"), onAdd, icon = Ico.Qr)
         OutlineButton(tr("Cài đặt", "Settings"), onSettings, icon = Ico.Gear)
+        if (gone.isNotEmpty()) {
+            GoneBar(gone.size, show) { show = !show }
+            if (show) GoneBells(gone) { onGone() }
+        }
     }
 }
 
@@ -177,7 +195,7 @@ private fun SwitchRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
 private fun themeName(i: Int) = when (i) { 1 -> tr("Sáng", "Light"); 2 -> tr("Tối", "Dark"); else -> tr("Theo máy", "Auto") }
 
 @Composable
-fun RemoteSettingsScreen(dev: RemoteCore.Dev?, themeMode: Int, onThemeChange: (Int) -> Unit, onBack: () -> Unit, open: (Scr) -> Unit) {
+fun RemoteSettingsScreen(dev: RemoteCore.Dev?, themeMode: Int, onThemeChange: (Int) -> Unit, master: Boolean = false, onBack: () -> Unit, open: (Scr) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val conf = remember { RemoteCore.Conf(ctx) }
@@ -200,10 +218,13 @@ fun RemoteSettingsScreen(dev: RemoteCore.Dev?, themeMode: Int, onThemeChange: (I
             // Máy chủ: vào thẳng, nằm trên cùng (Mẫu 34.1). Máy vừa thành máy chủ thì hỏi Worker một lần cho có danh sách khóa.
             val kTick by vn.chuongthien.app.khoa.Khoa.tick.collectAsState(UiMain)
             val short = remember(kTick, resume) { vn.chuongthien.app.khoa.Khoa.shown(ctx) }
-            val chu = remember(kTick, resume) { conf.master }
+            val chu = remember(kTick, resume, master) { conf.master }
             val enter = LocalTitleHold.current
             MainEffect(chu) { if (chu && !vn.chuongthien.app.khoa.Khoa.chu(ctx)) vn.chuongthien.app.khoa.Khoa.hello(ctx) }
-            if (chu && short && enter != null) SettingGroup(null) { SettingRow(Ico.Cal, tr("Khóa ngắn ngày", "Short courses"), onClick = enter) }
+            if (chu) SettingGroup(null) {
+                if (short && enter != null) SettingRow(Ico.Cal, tr("Khóa ngắn ngày", "Short courses"), onClick = enter)
+                SettingRow(Ico.Users, tr("App được dùng khóa ngắn ngày", "Apps allowed to use short courses"), sub = tr("Cho thêm, thu hồi, xóa máy", "Allow, take back, remove a phone"), onClick = { open(Scr.Apps) })
+            }
             SectionLabel(tr("Báo về điện thoại này khi", "Tell this phone when"))
             if (!canNotify) InfoCard(tr("Điện thoại này chưa cho Bell Remote hiện thông báo.", "This phone does not allow Bell Remote notifications yet."), icon = Ico.Warn, button = tr("Cho phép", "Allow"), onClick = {
                 runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -230,7 +251,7 @@ fun RemoteSettingsScreen(dev: RemoteCore.Dev?, themeMode: Int, onThemeChange: (I
                         if (v && dev.status.has("pin") && !dev.status.optBoolean("pin") && !dev.status.optBoolean("askPassword")) { open(Scr.BellPin(dev.id)); return@SwitchRow }
                         c.quick("pin", JSONObject().put("on", v)) { r -> askPin = r.optBoolean("askPassword", v); if (askPin) tr("Máy chuông sẽ hỏi mã PIN ✓", "The device will ask for the PIN ✓") else tr("Máy chuông thôi hỏi mã PIN ✓", "The device no longer asks for the PIN ✓") }
                     }
-                    SettingRow(Ico.Key, tr("Đổi mã PIN máy chuông", "Change the device's PIN"), onClick = { open(Scr.BellPin(dev.id)) })
+                    SettingRow(Ico.Key, tr("Xem, đổi mã PIN máy chuông", "See or change the device's PIN"), onClick = { open(Scr.BellPin(dev.id)) })
                     SettingRow(Ico.Download, tr("Cập nhật app chuông", "Update the bell app"), value = dev.app, onClick = { if (!c.busy) c.quick("update", ttl = 60_000) { updateText(RemoteCore.State.Done(it)) } })
                 }
             }
@@ -285,16 +306,32 @@ fun RemoteLockScreen(onBack: () -> Unit) {
     var a by remember { mutableStateOf("") }
     var b by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
+    /** Đang hỏi mật mã cũ: true để đổi, false để tắt khóa. */
+    var ask by remember { mutableStateOf<Boolean?>(null) }
+    var cur by remember { mutableStateOf("") }
+    val wait = rememberLockWait()
     PageScaffold(tr("Khóa Bell Remote", "Lock Bell Remote"), onBack) {
         SettingGroup(null) {
             SwitchRow(Ico.Lock, tr("Khóa khi mở app", "Lock when opening the app"), tr("Mở Bell Remote phải nhập mật mã", "Opening Bell Remote needs the passcode"), has || setting) { on ->
                 err = null; a = ""; b = ""
-                if (on) setting = true else { RemoteLock.clear(ctx); has = false; setting = false; bio = false }
+                if (on) setting = true else if (has) ask = false else setting = false
             }
             if (has && !setting) {
                 if (RemoteLock.canBio(ctx)) SwitchRow(Ico.Shield, tr("Mở bằng vân tay", "Open with fingerprint"), tr("Vân tay không nhận thì nhập mật mã", "If it is not recognised, use the passcode"), bio) { RemoteLock.setBio(ctx, it); bio = it }
-                SettingRow(Ico.Key, tr("Đổi mật mã", "Change passcode"), onClick = { setting = true; err = null; a = ""; b = "" })
+                SettingRow(Ico.Key, tr("Đổi mật mã", "Change passcode"), onClick = { ask = true; setting = false; err = null; a = ""; b = "" })
             }
+        }
+        ask?.let { change ->
+            // Tắt khóa hay đổi mật mã đều phải nhập mật mã đang dùng.
+            SectionLabel(if (change) tr("Đổi mật mã", "Change passcode") else tr("Tắt khóa", "Turn the lock off"))
+            OutlinedTextField(cur, { cur = it.take(40); err = null }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mật mã đang dùng", "Current passcode")) }, visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+            if (wait > 0) ErrorText(waitText(wait)) else err?.let { ErrorText(it) }
+            PrimaryButton(if (change) tr("Tiếp tục", "Continue") else tr("Tắt khóa", "Turn off"), {
+                if (!RemoteLock.check(ctx, cur)) err = tr("Mật mã chưa đúng", "Wrong passcode")
+                else { ask = null; err = null; if (change) setting = true else { RemoteLock.clear(ctx); has = false; bio = false } }
+                cur = ""
+            }, enabled = cur.isNotEmpty() && wait == 0)
+            OutlineButton(tr("Hủy", "Cancel"), { ask = null; cur = ""; err = null })
         }
         if (setting) {
             SectionLabel(if (has) tr("Mật mã mới", "New passcode") else tr("Đặt mật mã", "Set a passcode"))
@@ -313,7 +350,7 @@ fun RemoteLockScreen(onBack: () -> Unit) {
     }
 }
 
-/** Đổi mã PIN 4 số của máy chuông. App chuông trước 1.6 dùng mật khẩu: báo cần cập nhật. */
+/** Xem và đổi mã PIN 4 số của máy chuông (Mẫu 53.1). App chuông trước 1.6 dùng mật khẩu: báo cần cập nhật. */
 @Composable
 fun BellPinScreen(dev: RemoteCore.Dev, onBack: () -> Unit) {
     val ctx = LocalContext.current
@@ -321,13 +358,32 @@ fun BellPinScreen(dev: RemoteCore.Dev, onBack: () -> Unit) {
     val c = remember { Ctl(ctx.applicationContext, dev, scope) }
     var a by remember { mutableStateOf("") }
     var ok by remember { mutableStateOf(false) }
+    var seen by remember { mutableStateOf<String?>(null) }
+    var why by remember { mutableStateOf<String?>(null) }
+    var asking by remember { mutableStateOf(false) }
+    // Rời màn hay để app ra nền là mã tự ẩn.
+    val resume = rememberResumeTick()
+    MainEffect(resume) { seen = null }
     PageScaffold(tr("Mã PIN máy chuông", "Device PIN"), onBack) {
+        SoftCard { Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Muted(tr("Mã PIN đang dùng ở %s", "PIN in use on %s").format(dev.label), size = 13)
+                if (asking) Text(tr("Đang hỏi máy chuông…", "Asking the device…"), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                else Text(seen?.toList()?.joinToString(" ") ?: "• • • •", Modifier.testTag("pin-now"), color = pal.title, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            IconBtn(if (seen != null) Ico.EyeOff else Ico.Eye, if (seen != null) tr("Ẩn mã PIN", "Hide the PIN") else tr("Hiện mã PIN", "Show the PIN"), {
+                if (seen != null) seen = null
+                else if (!asking) { asking = true; why = null; scope.launch(UiMain) { val r = c.seePin(); seen = r.first; why = r.second; asking = false } }
+            }, tint = pal.ink)
+        } }
+        Text(why ?: tr("Rời màn này là mã tự ẩn lại.", "It hides again when you leave this page."), Modifier.padding(horizontal = 6.dp), color = if (why != null) pal.danger else pal.ink2, fontSize = 13.sp, lineHeight = 18.sp)
+        SectionLabel(tr("Đổi mã PIN", "Change the PIN"))
         OutlinedTextField(a, { v -> a = v.filter { it.isDigit() }.take(4); ok = false }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mã PIN mới, 4 số", "New PIN, 4 digits")) },
-            visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword))
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword))
         Muted(tr("Máy chuông hỏi mã này khi sửa chuông, tạm tắt và xếp khóa. Xem lịch và nút DỪNG chuông thì không hỏi.",
             "The device asks for it when editing bells, pausing and scheduling courses. Viewing the schedule and STOP never ask."), Modifier.padding(horizontal = 6.dp), size = 13)
         PrimaryButton(if (c.busy) tr("Đang gửi…", "Sending…") else tr("Lưu mã PIN", "Save PIN"), {
-            c.quick("pin", JSONObject().put("pin", a).put("on", true)) { ok = true; a = ""; tr("Máy đã nhận mã PIN mới ✓", "The device has the new PIN ✓") }
+            c.quick("pin", JSONObject().put("pin", a).put("on", true)) { ok = true; a = ""; seen = null; why = null; tr("Máy đã nhận mã PIN mới ✓", "The device has the new PIN ✓") }
         }, enabled = Pin.valid(a) && !c.busy)
         c.msg?.let { Text(it.text, Modifier.padding(horizontal = 6.dp), color = if (ok) pal.accent else pal.danger, fontSize = 14.sp) }
     }
@@ -343,6 +399,9 @@ fun RemoteCheckScreen(dev: RemoteCore.Dev, onBack: () -> Unit) {
     val s = c.status
     val net = c.net
     val rows = checkRows(s)
+    var vol by remember { mutableStateOf(false) }
+    // Máy tắt mạng thì chưa biết gì mới, không phải app cũ.
+    val old = dev.needsUpdate || net == Net.OK
     val bad = rows.count { !it.ok }
     PageScaffold(tr("Kiểm tra máy", "Device check"), onBack) {
         SoftCard { Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -351,14 +410,19 @@ fun RemoteCheckScreen(dev: RemoteCore.Dev, onBack: () -> Unit) {
             Muted(c.netLine(), size = 13)
         } }
         if (s.has("bad")) SettingGroup(null) {
-            rows.forEach { r -> SettingRow(r.icon, r.title, sub = r.sub, trailing = { Icon(if (r.ok) Ico.Check else Ico.Warn, if (r.ok) tr("Đạt", "OK") else tr("Cần xử lý", "Needs attention"), tint = if (r.ok) pal.ok else pal.danger, modifier = Modifier.size(20.dp)) }) }
-        } else if (net != Net.BUSY) Muted(needUpdate(), Modifier.padding(horizontal = 6.dp))
+            rows.forEach { r -> SettingRow(r.icon, r.title, sub = r.sub, onClick = if (r.ok) null else when (r.fix) { Fix.VOLUME -> ({ vol = true }); Fix.SOUNDS -> ({ if (!c.busy) c.getSounds() }); null -> null }, trailing = { Icon(if (r.ok) Ico.Check else Ico.Warn, if (r.ok) tr("Đạt", "OK") else tr("Cần xử lý", "Needs attention"), tint = if (r.ok) pal.ok else pal.danger, modifier = Modifier.size(20.dp)) }) }
+        } else if (net != Net.BUSY) Muted(if (old) needUpdate() else tr("Chưa liên lạc được với máy. Máy có mạng lại rồi bấm Kiểm tra lại.", "Could not reach the device. Check again when it is online."), Modifier.padding(horizontal = 6.dp))
+        c.msg?.let { Muted(it.text, Modifier.padding(horizontal = 6.dp), size = 13, color = pal.accent) }
         PrimaryButton(tr("Kiểm tra lại", "Check again"), { c.ping() }, enabled = net != Net.BUSY, icon = Ico.Shield)
         Muted(tr("App chuông tự kiểm tra mỗi sáng và chiều hôm trước khi khóa bắt đầu.", "The bell app checks itself every morning and on the afternoon before a course starts."), Modifier.padding(horizontal = 6.dp), size = 13)
     }
+    if (vol) VolumeSheet(c) { vol = false }
 }
 
-data class CheckRow(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val sub: String, val ok: Boolean)
+/** Việc xử lý được ngay từ xa khi bấm vào dòng có lỗi (1.6c, C15). */
+enum class Fix { VOLUME, SOUNDS }
+
+data class CheckRow(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val sub: String, val ok: Boolean, val fix: Fix? = null)
 
 fun checkRows(s: JSONObject): List<CheckRow> {
     val bad = s.optJSONArray("bad")?.let { a -> List(a.length()) { a.optString(it) } } ?: emptyList()
@@ -372,10 +436,10 @@ fun checkRows(s: JSONObject): List<CheckRow> {
     val music = s.optInt("missingSounds"); val vol = s.optInt("volume", 80); val pct = s.optInt("battery", -1); val charging = s.optBoolean("charging")
     return listOfNotNull(
         CheckRow(Ico.Shield, tr("Quyền của điện thoại", "Phone permissions"), if (names.isEmpty()) tr("Đủ, chuông kêu được cả khi khóa máy", "All set; bells ring even when locked") else tr("Còn thiếu: %s", "Missing: %s").format(names.joinToString(", ")), names.isEmpty()),
-        CheckRow(Ico.Music, tr("Nhạc của khóa", "Course sounds"), if (music == 0) tr("Mọi bài đã có trên máy", "All sounds are on the device") else tr("Còn thiếu %d bài", "%d sounds missing").format(music), music == 0),
-        CheckRow(Ico.Vol, tr("Âm lượng", "Volume"), "$vol%", vol >= 30),
+        CheckRow(Ico.Music, tr("Nhạc của khóa", "Course sounds"), if (music == 0) tr("Mọi bài đã có trên máy", "All sounds are on the device") else tr("Còn thiếu %d bài, bấm để máy tải về", "%d sounds missing, tap to download").format(music), music == 0, Fix.SOUNDS),
+        CheckRow(Ico.Vol, tr("Âm lượng", "Volume"), if (vol >= 30) "$vol%" else tr("%d%%, bấm để chỉnh", "%d%%, tap to change").format(vol), vol >= 30, Fix.VOLUME),
         s.optString("output").takeIf { it.isNotBlank() }?.let { CheckRow(Ico.Spk, tr("Loa", "Speaker"), it, true) },
         CheckRow(Ico.Hist, tr("Giờ của máy", "Device clock"), if (Checks.Kind.AUTOTIME.name in bad) tr("Chưa bật giờ tự động", "Automatic time is off") else tr("Tự động", "Automatic"), Checks.Kind.AUTOTIME.name !in bad),
-        if (pct >= 0) CheckRow(Ico.Warn.takeIf { pct < 20 && !charging } ?: Ico.Check, if (charging) tr("Đang sạc", "Charging") else tr("Chưa cắm sạc", "Not charging"), tr("Pin %d%%. Nên cắm sạc suốt khóa", "Battery %d%%. Keep it charging during the course").format(pct), charging) else null,
+        if (pct >= 0) CheckRow(Ico.Warn.takeIf { pct < 20 && !charging } ?: Ico.Check, if (charging) tr("Đang sạc", "Charging") else tr("Chưa cắm sạc", "Not charging"), tr("Pin %d%%. Nên cắm sạc suốt khóa", "Battery %d%%. Keep it charging during the course").format(pct), charging || pct >= 20 && !s.optBoolean("course")) else null,
     )
 }

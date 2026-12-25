@@ -354,9 +354,29 @@ class Ctl(private val ctx: Context, dev: RemoteCore.Dev, private val scope: Coro
 
     fun pause(until: Long) = quick("pause", JSONObject().put("until", until)) { tr("Đã tạm tắt đến %s ✓", "Paused until %s ✓").format(untilText(until)) }
     fun resume() = quick("resume") { tr("Đã bật lại chuông ✓", "Bells are back on ✓") }
+    fun getSounds() = quick("sounds_get") { r -> if (r.optInt("n") == 0) tr("Máy đã đủ nhạc ✓", "All sounds are there ✓") else if (r.optBoolean("wifi")) tr("Máy đang dùng dữ liệu di động, có Wi-Fi là tự tải.", "The device is on mobile data; it downloads once on Wi-Fi.") else tr("Máy đang tải %d bài ✓", "The device is downloading %d sounds ✓").format(r.optInt("n")) }
     fun volume(pct: Int) = quick("volume", JSONObject().put("pct", pct.coerceIn(10, 100))) { tr("Âm lượng máy chuông: %d%% ✓", "Bell volume: %d%% ✓").format(pct.coerceIn(10, 100)) }
     /** Kêu thử 1 tiếng ở mức âm lượng hiện tại. */
     fun tryBell() = quick("test_bell", JSONObject().put("uri", "raw:bell_1")) { tr("Máy chuông đang kêu thử 1 tiếng.", "The device is playing one test bell.") }
+
+    /** Xem mã PIN đang dùng ở máy chuông: mã đi qua máy chủ ở dạng đã mã hóa cho đúng lần hỏi này. Trả về (mã, lời báo khi không có mã). */
+    suspend fun seePin(): Pair<String?, String?> {
+        val k = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { vn.chuongthien.app.tuxa.PinSeal.pair() }
+        return when (val s = RemoteCore.command(ctx, dev.id, "pin_get", JSONObject().put("key", vn.chuongthien.app.tuxa.PinSeal.open(k)), ttl = RING_TTL)) {
+            is RemoteCore.Send.Sent -> when (val st = settle(wait(s.cid))) {
+                is RemoteCore.State.Done -> vn.chuongthien.app.tuxa.PinSeal.unseal(st.result.optString("enc"), k)?.let { it to null } ?: (null to errorText(JSONObject()))
+                is RemoteCore.State.Failed -> null to when (st.result.optString("error")) {
+                    "nopin" -> tr("Máy này chưa đặt mã PIN.", "This device has no PIN yet.")
+                    "nopinview" -> tr("Nhập đúng một lần ở máy chuông là xem được, hoặc đặt mã mới.", "Enter it correctly once on the bell phone to see it here, or set a new one.")
+                    else -> errorText(st.result)
+                }
+                else -> null to tr("Máy không trả lời. Máy có mạng lại rồi thử lại.", "The device is not answering. Try again when it is online.")
+            }
+            RemoteCore.Send.NeedsUpdate -> null to needUpdate()
+            is RemoteCore.Send.Error -> null to s.message
+            RemoteCore.Send.Net -> null to noContact()
+        }
+    }
 
     fun seenMissed(ids: List<Long>) = quick("missed", JSONObject().put("ids", JSONArray(ids))) { null }
     fun lowDone() { conf.setLowSeen(dev.id, true); lowSeen = true }

@@ -48,6 +48,8 @@ class RemoteUiTest {
     private fun st() = JSONObject().put("at", System.currentTimeMillis()).put("battery", 76).put("charging", true).put("volume", 80)
         .put("next", JSONObject().put("at", System.currentTimeMillis() + 90 * 60_000L).put("name", "Thiền chung").put("sound", "3 tiếng chuông"))
 
+    @Volatile private var failPatch = false
+
     @Before fun up() {
         Lang.set(ctx, Lang.VI)
         RemoteCore.Conf(ctx).primaryId = ""
@@ -56,6 +58,7 @@ class RemoteUiTest {
         sent.clear(); answer.clear(); types.clear(); hasDevices = true; online = false; cancelled = 0
         status = st(); seen = System.currentTimeMillis()
         server = FakeServer { req ->
+            if (failPatch && req.method == "PATCH") return@FakeServer FakeServer.Resp(503, "{}")
             val p = req.path.removePrefix("/v1/remote/")
             val body = runCatching { JSONObject(String(req.body, Charsets.UTF_8)) }.getOrDefault(JSONObject())
             fun j(code: Int, o: JSONObject) = FakeServer.Resp(code, o.toString())
@@ -75,7 +78,9 @@ class RemoteUiTest {
                     j(200, JSONObject().put("id", id).put("state", "pending").put("cancelled", if (body.getString("type") == "stop") cancelled else 0))
                 }
                 p.startsWith("devices/$bell/commands/") -> {
-                    val a = answer[types[p.substringAfterLast('/')]] ?: ("done" to JSONObject().put("status", status))
+                    val pin = sent.lastOrNull { it.getString("type") == "pin_get" }
+                    val a = if (types[p.substringAfterLast('/')] == "pin_get" && !answer.containsKey("pin_get")) "done" to JSONObject().put("enc", vn.chuongthien.app.tuxa.PinSeal.seal("4826", pin!!.getJSONObject("body").getString("key")))
+                        else answer[types[p.substringAfterLast('/')]] ?: ("done" to JSONObject().put("status", status))
                     j(200, JSONObject().put("state", a.first).put("result", a.second))
                 }
                 else -> j(404, JSONObject())
@@ -263,6 +268,44 @@ class RemoteUiTest {
         waitText("Cần cập nhật app chuông")
     }
 
+    /** 1.6c, B13: xem mã PIN đang dùng; máy không trả lời thì báo, không đoán. */
+    @Test fun seesTheBellPin() {
+        rule.setContent { ChuongTheme(1) { BellPinScreen(RemoteCore.Dev(bell, "Thiền đường", 1L, "1.6c", 1, JSONObject(), 1L, online = true)) {} } }
+        rule.onNodeWithTag("pin-now").assertTextEquals("• • • •")
+        rule.onNodeWithContentDescription("Hiện mã PIN").performClick()
+        waitText("4 8 2 6")
+        assertFalse("mã không đi qua máy chủ ở dạng đọc được", sent.any { "4826" in it.toString() })
+        rule.onNodeWithContentDescription("Ẩn mã PIN").performClick()
+        rule.onNodeWithTag("pin-now").assertTextEquals("• • • •")
+        answer["pin_get"] = "failed" to JSONObject().put("error", "nopinview")
+        rule.onNodeWithContentDescription("Hiện mã PIN").performClick()
+        waitText("Nhập đúng một lần ở máy chuông")
+    }
+
+    /** 1.6c, B19: các chuông sau chuông kế tiếp hiện luôn; hết thì ẩn cả thẻ. */
+    @Test fun laterBellsList() {
+        val now = System.currentTimeMillis()
+        fun b(m: Int, n: String) = JSONObject().put("at", now + m * 60_000L).put("name", n).put("sound", "3 tiếng")
+        val s = JSONObject().put("next", b(10, "A")).put("later", JSONArray().put(b(20, "B")).put(b(30, "C")).put(b(40, "D")).put(b(50, "E")))
+        assertEquals(listOf("B", "C", "D", "E"), laterBells(s, false, now).map { it.name })
+        assertEquals("đang kêu thì bắt đầu từ chuông kế tiếp", listOf("A", "B", "C", "D"), laterBells(s, true, now).map { it.name })
+        assertEquals("chuông A đã qua thì ô trên hiện B", listOf("C", "D", "E"), laterBells(s, false, now + 15 * 60_000L).map { it.name })
+        status = st().put("later", JSONArray().put(b(200, "Chuông sau nữa")))
+        open(); waitText("Chuông sau nữa"); assertTrue(rule.onAllNodesWithTag("later").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    /** 1.6c, C14, C15. */
+    @Test fun pauseTellsWhichBellsAndChecksCanBeFixed() {
+        val now = System.currentTimeMillis()
+        val s = JSONObject().put("todayAt", JSONArray().put(now + 60_000L).put(now + 120_000L).put(now + 7_200_000L))
+        assertTrue(skippedText(s, now, now + 3_600_000L)!!.startsWith("Bỏ qua 2 chuông"))
+        assertEquals("Không có chuông nào trong lúc này", skippedText(s, now, now + 1000L)); assertNull(skippedText(JSONObject(), now, now + 1000L))
+        val rows = checkRows(JSONObject().put("bad", JSONArray()).put("missingSounds", 2).put("volume", 10).put("battery", 60).put("charging", false))
+        assertEquals(setOf(Fix.VOLUME, Fix.SOUNDS), rows.filter { !it.ok }.map { it.fix }.toSet())
+        fun power(o: JSONObject) = checkRows(o).last().ok
+        assertTrue(power(JSONObject().put("battery", 60))); assertFalse(power(JSONObject().put("battery", 12))); assertFalse(power(JSONObject().put("battery", 60).put("course", true)))
+    }
+
     @Test fun pauseSheet() {
         open(); waitText("vừa trả lời")
         rule.onNodeWithText("Tạm tắt").performClick()
@@ -297,8 +340,9 @@ class RemoteUiTest {
         for (t in listOf("Chuông không kêu", "Máy chuông yếu pin", "Chuông sắp kêu", "Chuông vừa kêu xong", "Chỉ rung, không phát tiếng", "Kiểm tra máy", "Người ở gần máy", "Khóa Bell Remote", "Cập nhật Bell Remote", "Cổ điển", "Hiện đại"))
             assertTrue(t, rule.onAllNodesWithText(t).fetchSemanticsNodes().isNotEmpty())
         listOf("Máy chủ", "hướng dẫn thiền", "Khóa ngắn ngày", "Xem thêm").forEach(::none)
+        // Máy chủ không nhận được: phải báo và trả công tắc về cũ.
+        failPatch = true
         rule.onNodeWithText("Máy này luôn có mạng").performClick()
-        // Java trên máy tính không gửi được PATCH (Android thì được): dùng luôn để thử lúc gửi không được, phải báo và trả công tắc về cũ.
         waitText("Không có liên lạc. Thử lại sau.")
     }
 

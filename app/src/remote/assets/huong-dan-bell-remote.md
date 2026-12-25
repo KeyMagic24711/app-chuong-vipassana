@@ -1,4 +1,4 @@
-# Hướng dẫn Bell Remote 1.6b
+# Hướng dẫn Bell Remote 1.6c
 
 ## 1. Ghép máy chuông
 
@@ -7,6 +7,8 @@
 3. Máy chuông hỏi có cho điều khiển không, bấm **Cho phép**.
 
 Mã dùng một lần và hết hạn sau 10 phút. Có nhiều máy thì chạm vào tên máy ở trên cùng để đổi máy, đổi tên hoặc xóa máy khỏi danh sách.
+
+Xóa nhầm thì vào **Máy đã xóa** ở cuối danh sách, bấm **Lấy lại**: điều khiển tiếp như trước, không phải ghép lại. Bấm **Xóa hẳn** thì máy không hiện lại nữa, muốn dùng thì ghép lại từ đầu.
 
 ## 2. Đánh và dừng chuông
 
@@ -33,8 +35,10 @@ Máy nào luôn cắm mạng thì vào **Cài đặt**, bật **Máy này luôn 
 
 - **Dời giờ:** dời chuông kế tiếp sớm hơn hoặc muộn hơn. Ngày mai về giờ cũ.
 - **Bỏ qua:** chuông kế tiếp hôm nay không kêu.
-- **Tạm tắt:** không chuông nào kêu đến giờ đã chọn, rồi tự bật lại.
+- **Tạm tắt:** không chuông nào kêu đến giờ đã chọn, rồi tự bật lại. Bảng ghi rõ sẽ bỏ qua những chuông nào; đang có khóa thì hỏi lại lần nữa.
 - **Âm lượng:** kéo rồi thả tay là gửi. Bấm **Kêu thử 1 tiếng** để nghe thử ở máy chuông.
+
+Khung **Sau đó** ở màn chính là các chuông tiếp theo của máy.
 
 Bấm nhầm thì chọn **Hoàn tác** ở dòng chữ hiện phía dưới.
 
@@ -42,14 +46,15 @@ Có chuông không kêu, màn chính hiện khung báo kèm lý do. Trong 2 gi�
 
 ### Khóa 10 ngày: thiền chung chiều Ngày 1 và Doha buổi sáng
 
-Máy chuông đang có khóa 10 ngày thì từ hôm trước ngày nhập khóa tới 13:40 của Ngày 1, dưới ô chuông kế tiếp có khung chọn thiền chung chiều Ngày 1 (14:30 hoặc 14:00) và **Bật Doha buổi sáng**. Chọn ở đây là đổi ngay ở máy chuông. Máy chuông cần app 1.6b.
+Máy chuông đang có khóa 10 ngày thì từ hôm trước ngày nhập khóa tới 13:40 của Ngày 1, dưới ô chuông kế tiếp có khung chọn thiền chung chiều Ngày 1 (14:30 hoặc 14:00) và **Bật Doha buổi sáng**. Chọn ở đây là đổi ngay ở máy chuông. Máy chuông cần app từ bản 1.6b.
 
 ## 5. Sửa app chuông
 
 Bấm **Sửa app chuông** để sửa chuông hôm nay, lịch khóa thiền và mẫu khóa như đang cầm máy chuông.
 
-1. Sửa xong, thanh dưới ghi số chỗ chưa gửi. Bấm **Gửi sang máy**.
-2. Hiện **Máy đã nhận ✓** là xong. Máy đang tắt mạng thì sẽ nhận khi có mạng lại.
+1. Sửa xong, thanh dưới ghi số thay đổi chưa gửi. Bấm **Xem** để xem từng thay đổi: chỗ nào, giờ cũ, giờ mới. Không muốn gửi thay đổi nào thì bấm **✕** ở dòng đó.
+2. Bấm **Gửi sang máy**.
+3. Hiện **Máy đã nhận ✓** là xong. Máy đang tắt mạng thì sẽ nhận khi có mạng lại.
 
 Gửi một mẫu khóa sang máy chuông khác: mở menu của mẫu khóa, chọn **Gửi sang máy khác**. Máy nhận đã có mẫu cùng tên thì thêm bản mới, không ghi đè.
 
@@ -61,9 +66,15 @@ Vào **Cài đặt** để chọn việc cần báo: chuông không kêu (luôn 
 
 Lưu tên và số điện thoại ở **Người ở gần máy** để khi máy có lỗi thì bấm một nút là gọi. Số này chỉ lưu trên điện thoại này.
 
+**Kiểm tra máy** ghi máy chuông có đủ quyền, nhạc, âm lượng và pin không. Dòng âm lượng nhỏ hoặc thiếu nhạc thì bấm vào để xử lý luôn từ đây.
+
+**Xem, đổi mã PIN máy chuông:** bấm hình con mắt để xem mã đang dùng, hoặc nhập mã mới. Máy chuông phải đang có mạng. Rời màn là mã tự ẩn.
+
 ## 7. Khóa Bell Remote
 
 Vào **Cài đặt**, **Khóa Bell Remote**, đặt mật mã ít nhất 4 ký tự. Sau đó bật được **Mở bằng vân tay** nếu điện thoại có vân tay.
+
+Tắt khóa hoặc đổi mật mã thì phải nhập mật mã đang dùng. Nhập sai 5 lần thì chờ 30 giây.
 
 Quên mật mã thì phải xóa dữ liệu Bell Remote rồi ghép lại máy.
 

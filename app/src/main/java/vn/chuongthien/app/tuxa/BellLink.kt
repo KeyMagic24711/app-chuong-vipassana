@@ -113,7 +113,8 @@ object BellLink {
             if (soon != was) Events.scheduleSoon(app, runCatching { Scheduler.computeNext(app) }.getOrNull()?.takeIf { it.bell != null }?.at)
         }
         runCatching { Events.battery(app); Events.flush(app) }
-        pushSnapshot(app, c, force = false)
+        // `need`: máy chủ không còn bản dữ liệu của máy này (vừa được lấy lại hay ghép lại) nên gửi lại dù không có gì đổi.
+        pushSnapshot(app, c, force = r.json.optBoolean("need"))
         val run = commands(app, c) ?: return@withLock Run(true)
         if (run.done.isNotEmpty()) Link.call("POST", "me", JSONObject().put("status", status(app, c)), c.auth)
         run
@@ -267,6 +268,14 @@ object BellLink {
             "course_opt" -> BellActs.setOpt(ctx, cmd.optString("id"), body)
             "undo" -> BellActs.undo(ctx, body)
             "pin" -> BellActs.pin(ctx, body)
+            "pin_get" -> BellActs.pinGet(ctx, body)
+            // Tải nhạc còn thiếu (1.6c, C15). Đang dùng dữ liệu di động thì hẹn tới khi có Wi-Fi, không tự tốn phí.
+            "sounds_get" -> {
+                val n = vn.chuongthien.app.data.MissingSounds.todo(ctx).size
+                val metered = Library.metered(ctx)
+                if (n > 0) { if (metered) vn.chuongthien.app.data.MissingSounds.scheduleWifi(ctx) else vn.chuongthien.app.data.MissingSounds.startNow(ctx) }
+                Out(true, JSONObject().put("n", n).put("wifi", metered))
+            }
             "update" -> update(ctx)
             else -> Out(false, JSONObject().put("error", "unsupported"))
         }
@@ -318,9 +327,12 @@ object BellLink {
         runCatching { Scheduler.between(ctx, now, now + 24 * 3600_000L).filter { !it.paused && it.bell != null } }.getOrNull()?.let { l ->
             val today = java.time.LocalDate.now().toEpochDay()
             o.put("left", l.count { it.day == today })
+            // Giờ các chuông còn lại hôm nay: bảng Tạm tắt của Bell Remote ghi được sẽ bỏ những chuông nào (1.6c, C14).
+            o.put("todayAt", JSONArray(l.filter { it.day == today }.map { it.at }))
             if (l.size > 1) o.put("later", JSONArray(l.drop(1).take(4).map { BellActs.next(ctx, it) }))
         }
         runCatching { BellActs.opt(ctx) }.getOrNull()?.let { o.put("opt", it) }
+        runCatching { vn.chuongthien.app.data.Courses.running(ctx) }.getOrNull()?.let { o.put("course", true) }
         if (p.held(now)) o.put("held", true)
         val until = p.pauseUntil
         if (until > now) o.put("pauseUntil", until)

@@ -123,6 +123,14 @@ object Presets {
     /** Giá trị `dayGroups` mặc định của mẫu (vd Khóa 10 ngày để Ngày 1 tách riêng: `"2"`), dùng khi bấm "Để app tự nhóm lại". */
     fun defaultDayGroups(p: Program): String = metaObj(p)?.optString("defaultDayGroups").orEmpty()
 
+    /** B8: các mẫu đã có trong máy, nhận theo mã mẫu; mẫu tải từ bản cũ chưa có mã thì mới so tên. Bản chạy riêng của khóa không tính. */
+    fun installed(programs: List<Program>, all: List<Template>): Set<String> {
+        val own = programs.filter { it.runOf == null && !it.hidden }
+        val ids = own.mapNotNull(::presetId).toSet()
+        val names = own.filter { presetId(it) == null }.map { it.name }.toSet()
+        return all.filter { it.id in ids || it.name in names }.map { it.id }.toSet()
+    }
+
     /** Mã mẫu có sẵn nếu chương trình được tạo từ mẫu (vd `"khoa-10-ngay"`). */
     fun presetId(p: Program): String? = metaObj(p)?.optString("presetId")?.takeIf { it.isNotBlank() }
 
