@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 34, ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 35, ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ DUYỆT, CHƯA CODE)
 
-**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 21). Mục H đã bỏ, các mục khác "chờ duyệt". Chủ dự án còn gửi thêm góp ý; duyệt mục nào mới code mục đó.
+**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 22). Mục H đã bỏ, các mục khác "chờ duyệt". Chủ dự án còn gửi thêm góp ý; duyệt mục nào mới code mục đó.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 34 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 35 ở cuối file này.
 
 Các bản trước:
 
@@ -557,3 +557,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 34, 25/12/2026: ngày nhập khóa phải có năm (chỉ tài liệu)
 
 - Theo góp ý của chủ dự án, sửa mục Q: ô Ngày nhập khóa bắt buộc gõ năm, app không tự đoán; mọi ngày của khóa ghi đủ năm. Mẫu 21 thay Mẫu 20. Chờ duyệt, chưa sửa mã. Hai câu hỏi ở Lần 32 vẫn chờ trả lời.
+
+## Lần 35, 25/12/2026: tự nhóm ngày, sửa chuông nhiều ngày (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án: app tự nhóm ngày, Nhóm ngày chuyển vào ⋮ (mục I); sửa chuông ở Hôm nay thì bấm Lưu mới hỏi đổi cho ngày nào, chỉ đổi khóa đang chạy (mục R). Vẽ Mẫu 22 (6 màn). Chờ duyệt, chưa sửa mã. Hai câu hỏi ở Lần 32 vẫn chờ trả lời.

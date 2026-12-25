@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -21,15 +21,16 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | F | Bài Mở đầu thiền chung, mã hóa (7.2) | Bổ sung | 16.12 | [ ] chờ duyệt |
 | G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 19.4, 16.9, 16.10 | [ ] chờ duyệt |
 | H | Tự tính chuông thiền ngắn (7.5) | Bỏ, giờ ghi sẵn trong mẫu | không | KHÔNG LÀM |
-| I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau; Ngày 1 để riêng; gõ ngày muốn nhóm | Bổ sung | 18.1 đến 18.4, 16.8 | [ ] chờ duyệt |
+| I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau; app tự nhóm, Ngày 1 để riêng; Nhóm ngày nằm trong ⋮ | Bổ sung | 22.1 đến 22.3, 18.4, 16.8 | [ ] chờ duyệt |
 | K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính, AI đề xuất | không | [ ] chờ duyệt |
 | L | Xếp khóa một lần cho hai máy (7.4) | Bỏ, vì không còn tách máy chuông và máy thiền đường | không | KHÔNG LÀM |
 | M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [ ] chờ duyệt |
 | N | Bỏ Dời giờ ở App chuông; Bell Remote chỉ lùi chuông kế tiếp | Bớt | chưa vẽ | [ ] chờ duyệt |
 | P | Bỏ khung cộng trừ ngày, chuyển vào ⋮ | Bớt | 19.4, 19.5 | [ ] chờ duyệt |
 | Q | Lịch chỉ tô đậm từ Ngày 0; gõ được ngày nhập khóa, có năm | Sửa cái đang có | 21.1 đến 21.3 | [ ] chờ duyệt |
+| R | Sửa chuông ở Hôm nay: bấm Lưu thì hỏi đổi cho ngày nào, chỉ đổi khóa đang chạy | Sửa cái đang có | 22.4 đến 22.6 | [ ] chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã R trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã S trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -66,6 +67,16 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Bell Remote dùng chung màn này. Không đổi cơ sở dữ liệu, bản sao lưu.
 - Test: gõ `06012027`, `060127`, `6/1/2027`, `0601`, `06/01/20`, `290228`, `29022027`, chữ, ngày đã qua; khóa bắc qua hai năm; Ngày -1 không tô nhưng vẫn báo trùng với khóa khác; khóa không có Ngày -1 hiện như cũ.
 
+**R. Sửa chuông ở Hôm nay.** Góp ý ngày 25/12/2026 (nguyên văn): "RỒi lúc sủa ở home này thì nên hỏi là sảu cả cho cá nagyf ... không kieervaayj thì chỉ áp dụng cho kháo đang chyaj thôi nhé". Bản 1.6a có hàng "Đổi cho: Chỉ ngày này / Đến hết khóa / Cả khóa sau" ngay trên nút Lưu (`ui/EditBellScreen.kt`, `data/DayOps.kt` `BellScope`). Làm như sau:
+- Bỏ hàng đó. Bấm Lưu thì hỏi "Đổi cho ngày nào?", hai lựa chọn: "Chỉ Ngày 5" và "Cả Ngày 5–10". Bảng ghi rõ số ngày thật.
+- Các ngày được kể là từ hôm nay trở đi trong khóa đang chạy, có đúng chuông này (cùng giờ, cùng tên, như `BellScope.twin`). Ngày đã qua không đổi. Chỉ còn một ngày có chuông này, ví dụ thiền ngắn cuối ngày, thì lưu luôn, không hỏi.
+- Xóa chuông cũng hỏi như vậy. Thêm chuông mới thì kể các ngày cùng kiểu với hôm nay. Công tắc bật tắt giữ như bây giờ, chỉ hôm nay.
+- Chỉ đổi bản riêng của khóa đang chạy. Bỏ lựa chọn "Cả khóa sau"; muốn đổi các khóa sau thì sửa ở Khóa thiền › Mẫu khóa.
+- Ngày không có khóa: hỏi "Chỉ hôm nay" hay "Mọi ngày thường", như hai lựa chọn đang có.
+- Bài Doha của từng ngày giữ nguyên khi chỉ đổi giờ. Trùng phút với chuông khác thì bỏ qua ngày đó và báo như hiện nay. Có Hoàn tác.
+- Bell Remote dùng chung màn này. Máy vẫn hiểu lệnh cũ từ Bell Remote 1.6a. Không đổi cơ sở dữ liệu, bản sao lưu.
+- Test: sửa ở Ngày 5 chọn Ngày 5–10 thì Ngày 1–4 và mẫu khóa không đổi; chuông chỉ có một ngày thì không hỏi; xóa, hoàn tác về đúng như cũ.
+
 **C, D. Tên hai thứ tiếng.** Dịch lúc hiện, dữ liệu vẫn lưu tiếng Việt. `Db.kt` `Program.label` và `shownLabel` mới dịch 2 tên chương trình và 3 nhãn; tên chuông chưa dịch. Bảng dịch lấy ở `banDich`, tách giờ ở cuối tên chuông, bỏ qua đuôi "(2)". Tên người dùng tự đặt giữ nguyên. Phải tra được hai chiều: hiện nay `ProgramOps.duplicate` và ô đổi tên lấy tên đã dịch, máy để tiếng Anh sẽ ghi tên tiếng Anh vào dữ liệu. "Departure day" ở `Db.kt` dòng 98.
 
 **E. Chọn nhanh.**
@@ -93,7 +104,7 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì nó có chế độ chọn đổi thiền chung buổi chiều mà?" và "Với các khóa thiwenf khác ấy cũng tự động có cái đổi chuông nhiều nagyf giống nhau bạn tự nhận biết nagyf nhé , ahojc cho thêm nwguof dùng gõ nagyf muốn nhóm nếu có , có thể 1,2,3 để tách nagyf gọc gõ 6-12 để biết alf liên tieeos các nagyf ấy". Làm như sau:
 - **Khóa 10 ngày:** Ngày 1 để riêng (ghi sẵn trong `dayGroups` của mẫu). Nhóm chính là Ngày 2–3, 5–9. Ngày 4 vẫn riêng vì là ngày Vipassana, giờ thiền chung chiều và chuông 15:07 khác hẳn.
 - **Khóa khác:** app tự nhận ngày giống nhau (`DayGroups.of` đang có). Đã thử với 14 mẫu: Khóa 3 ngày ra Ngày 1–2; Satipatthana ra Ngày 1–2, 4–7.
-- **Nút Nhóm ngày** cạnh chữ Kiểu ngày: gõ `1, 2, 3` hoặc `6-12`, ghép được cả hai (`2, 3, 5-9`). Dấu phẩy tách từng ngày, dấu gạch là các ngày liên tiếp. Nhận cả Ngày -1. Hiện ngay kết quả bên dưới; gõ sai hoặc quá số ngày của khóa thì báo và không cho lưu.
+- **Nhóm ngày nằm trong ⋮** của mẫu khóa, không hiện ở màn các ngày. Chủ dự án (nguyên văn): "nếu khoogn hóm thì pahnf mềm tự động nhóm nhé có được không nếu không muốn thì mưới vào sủa nhóm nagyf sai nên để ở 3 chấm ấy chứ không nên hiện rõ ra." Không ai chỉnh thì app tự nhóm. Đã chỉnh thì trong bảng có thêm "Để app tự nhóm lại" (về `dayGroups` ban đầu của mẫu, không đổi chuông). Cách gõ: gõ `1, 2, 3` hoặc `6-12`, ghép được cả hai (`2, 3, 5-9`). Dấu phẩy tách từng ngày, dấu gạch là các ngày liên tiếp. Nhận cả Ngày -1. Hiện ngay kết quả bên dưới; gõ sai hoặc quá số ngày của khóa thì báo và không cho lưu.
 - Gõ một số thì tách riêng ngày đó. Gõ một phần của nhóm thì thành nhóm mới, phần còn lại app tự gom.
 - Các ngày đang khác chuông thì hỏi lấy theo ngày nào rồi mới đổi. Nhãn ngày, giờ chuông cuối ngày và bài Doha của từng ngày giữ nguyên. Có Hoàn tác, hỏi mật khẩu như khi sửa chuông.
 - `dayGroups` hiện chỉ ghi ngày tách riêng, ví dụ `1,3`. Nhóm nhiều ngày ghi thêm dạng `5+6+7`, vẫn trong cột cũ. Chèn, xóa ngày (`inserted`, `deleted`) phải đổi số cả trong nhóm.
@@ -127,7 +138,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M, N, P, Q và màn mẫu khóa.
+2. B, G, M, N, P, Q, R và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.

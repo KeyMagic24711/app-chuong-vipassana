@@ -36,6 +36,12 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Bấm thử: [`mau-19.html`](mau-
 
 <a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
 
+## Mẫu 22: tự nhóm ngày, sửa chuông nhiều ngày
+
+Mục I, R. Thay màn 18.1, 18.3, 19.4, 19.5. Bấm thử: [`mau-22.html`](mau-22.html).
+
+<a href="anh/mau-22.jpg"><img src="anh/mau-22.jpg" width="780" alt="Mẫu 22, sáu màn tự nhóm ngày và sửa chuông nhiều ngày"></a>
+
 ## Mẫu 21: gõ ngày có năm khi xếp khóa
 
 Mục Q, thay Mẫu 20. Bấm thử: [`mau-21.html`](mau-21.html).
