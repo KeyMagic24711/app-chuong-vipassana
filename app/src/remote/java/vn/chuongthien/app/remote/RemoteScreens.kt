@@ -7,6 +7,8 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
@@ -195,6 +197,13 @@ fun RemoteSettingsScreen(dev: RemoteCore.Dev?, themeMode: Int, onThemeChange: (I
 
     Box(Modifier.fillMaxSize()) {
         PageScaffold(tr("Cài đặt", "Settings"), onBack, titleMod = Modifier.titleHold(LocalTitleHold.current)) {
+            // Máy chủ: vào thẳng, nằm trên cùng (Mẫu 34.1). Máy vừa thành máy chủ thì hỏi Worker một lần cho có danh sách khóa.
+            val kTick by vn.chuongthien.app.khoa.Khoa.tick.collectAsState(UiMain)
+            val short = remember(kTick, resume) { vn.chuongthien.app.khoa.Khoa.shown(ctx) }
+            val chu = remember(kTick, resume) { conf.master }
+            val enter = LocalTitleHold.current
+            MainEffect(chu) { if (chu && !vn.chuongthien.app.khoa.Khoa.chu(ctx)) vn.chuongthien.app.khoa.Khoa.hello(ctx) }
+            if (chu && short && enter != null) SettingGroup(null) { SettingRow(Ico.Cal, tr("Khóa ngắn ngày", "Short courses"), onClick = enter) }
             SectionLabel(tr("Báo về điện thoại này khi", "Tell this phone when"))
             if (!canNotify) InfoCard(tr("Điện thoại này chưa cho Bell Remote hiện thông báo.", "This phone does not allow Bell Remote notifications yet."), icon = Ico.Warn, button = tr("Cho phép", "Allow"), onClick = {
                 runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -239,6 +248,15 @@ fun RemoteSettingsScreen(dev: RemoteCore.Dev?, themeMode: Int, onThemeChange: (I
                 SettingRow(Ico.Info, tr("Hướng dẫn", "Guide"), onClick = { open(Scr.Guide()) })
                 val upd by Updater.available.collectAsState(UiMain)
                 SettingRow(Ico.Download, tr("Cập nhật Bell Remote", "Update Bell Remote"), onClick = { open(Scr.Update) }, sub = updateSub(remember(resume, upd) { Prefs(ctx).updateCheckedAt }, upd), dot = upd != null)
+                // Máy được cấp (không phải máy chủ): nằm trong Xem thêm, rời màn là gọn lại (Mẫu 34.3).
+                if (!chu && short && enter != null) {
+                    var more by remember { mutableStateOf(false) }
+                    if (more) SettingRow(Ico.Cal, tr("Khóa ngắn ngày", "Short courses"), onClick = enter)
+                    else Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button) { more = true }.heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("Xem thêm", "See more"), Modifier.weight(1f), color = pal.ink2, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
+                        Icon(Ico.Down, null, tint = pal.ink2, modifier = Modifier.size(18.dp))
+                    }
+                }
             }
             VersionLine(" · " + vn.chuongthien.app.khoa.Khoa.code(ctx)) { open(Scr.Master) }
         }

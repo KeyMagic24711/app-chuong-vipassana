@@ -55,22 +55,28 @@ fun since(at: Long): String {
     return if (today.format(Date(at)) == today.format(Date())) Scheduler.hhmm(at) else SimpleDateFormat("dd/MM", Locale.US).format(Date(at))
 }
 
-/** Dòng chữ cạnh nút Kiểm tra. */
+/** Dòng liên lạc ở phần dưới ô chuông kế tiếp (Mẫu 44). */
 fun netText(n: Net, seen: Long, now: Long, justNow: Boolean): String = when (n) {
     Net.BUSY -> tr("Đang liên lạc với máy…", "Contacting the device…")
     Net.PHONE -> tr("Điện thoại này chưa có mạng", "This phone is offline")
     Net.DOWN -> tr("Không có liên lạc", "No connection")
-    Net.LOST -> tr("Không liên lạc được từ %s", "No contact since %s").format(since(seen))
-    Net.OFF -> tr("Máy không có mạng từ %s", "Device offline since %s").format(since(seen))
     Net.SILENT -> tr("Máy không trả lời", "The device is not answering")
+    Net.LOST, Net.OFF -> tr("Liên lạc lần cuối %s", "Last contact %s").format(since(seen))
     Net.OK -> {
         val m = ((now - seen) / 60_000).coerceAtLeast(0)
         when {
-            justNow || m < 1 -> tr("Máy có mạng, vừa trả lời", "Device online, just answered")
-            m < 60 -> tr("Máy có mạng, liên lạc %d phút trước", "Device online, heard from %d min ago").format(m)
+            justNow || m < 1 -> tr("Máy vừa trả lời", "The device just answered")
+            m < 60 -> tr("Liên lạc %d phút trước", "Heard from %d min ago").format(m)
             else -> tr("Liên lạc lần cuối %s", "Last contact %s").format(since(seen))
         }
     }
+}
+
+/** Chữ góc phải trên của ô chuông kế tiếp; null khi chưa biết chắc. */
+fun netMark(n: Net): String? = when (n) {
+    Net.OK -> tr("Có mạng", "Online")
+    Net.OFF, Net.LOST -> tr("Không có mạng", "Offline")
+    else -> null
 }
 
 /** Một việc cần chú ý, mỗi lần chỉ hiện việc quan trọng nhất. */
@@ -322,9 +328,9 @@ class Ctl(private val ctx: Context, dev: RemoteCore.Dev, private val scope: Coro
         }
     }
 
-    private val nextAt get() = status.optJSONObject("next")?.optLong("at") ?: 0L
+    val nextAt get() = status.optJSONObject("next")?.optLong("at") ?: 0L
 
-    fun shift(min: Int, all: Boolean) = quick("shift", JSONObject().put("delta", min).put("all", all).put("at", nextAt)) { r ->
+    fun shift(min: Int) = quick("shift", JSONObject().put("delta", min).put("all", false).put("at", nextAt)) { r ->
         vn.chuongthien.app.ui.shiftedText(r.optInt("n", 1), min) + " ✓"
     }
 

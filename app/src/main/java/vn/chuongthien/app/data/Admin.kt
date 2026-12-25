@@ -80,14 +80,14 @@ object Admin {
         return gen.generateKey()
     }
 
-    private fun encrypt(pw: String): String {
+    internal fun encrypt(pw: String): String {
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.ENCRYPT_MODE, secretKey())
         val out = c.doFinal(pw.toByteArray(Charsets.UTF_8))
         return Base64.encodeToString(c.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(out, Base64.NO_WRAP)
     }
 
-    private fun decrypt(s: String): String? {
+    internal fun decrypt(s: String): String? {
         val parts = s.split(":")
         if (parts.size != 2) return null
         val c = Cipher.getInstance("AES/GCM/NoPadding")

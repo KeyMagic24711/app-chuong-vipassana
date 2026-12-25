@@ -124,9 +124,9 @@ private fun MainPage(apps: List<Chu.AppRow>?, khoa: List<KhoaHoc>?, bells: List<
     var release by remember { mutableStateOf(false) }
     val yes = apps.orEmpty().filter { it.khoa.isNotEmpty() }
     val no = apps.orEmpty().filter { it.khoa.isEmpty() }.sortedBy { it.name.isNotEmpty() }
-    PageScaffold(tr("Cài đặt quyền hướng dẫn khóa thiền", "Course guidance permissions"), onBack) {
+    PageScaffold(tr("Quyền dùng khóa ngắn ngày", "Short course permissions"), onBack) {
         if (failed) WarnCard(noContact(), tr("Thử lại", "Try again"), reload)
-        SectionLabel(tr("App được dùng hướng dẫn thiền", "Apps allowed to use the guidance"))
+        SectionLabel(tr("App được dùng khóa ngắn ngày", "Apps allowed to use short courses"))
         SettingGroup(null) {
             if (apps != null && yes.isEmpty()) Muted(tr("Chưa cho app nào.", "No apps yet."), Modifier.padding(16.dp))
             yes.forEach { a ->

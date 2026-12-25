@@ -26,16 +26,16 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính | không | [x] xong mã bước 1 |
 | L | Xếp khóa một lần cho hai máy (7.4) | Bỏ, vì không còn tách máy chuông và máy thiền đường | không | KHÔNG LÀM |
 | M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [x] xong 25/12/2026 (Lần 77) |
-| N | Bỏ Dời giờ ở App chuông; Bell Remote chỉ dời chuông kế tiếp | Bớt | 43.1, 43.7 | [ ] App chuông xong (Lần 77), Bell Remote làm ở đợt 2 |
+| N | Bỏ Dời giờ ở App chuông; Bell Remote chỉ dời chuông kế tiếp | Bớt | 43.1, 43.7 | [x] xong 25/12/2026 (Lần 78) |
 | P | Bỏ khung cộng trừ ngày, chuyển vào ⋮ | Bớt | 24.1, 22.2 | [x] xong mã và test (Lần 76) |
 | Q | Lịch chỉ tô đậm từ Ngày 0; gõ được ngày nhập khóa, có năm | Sửa cái đang có | 21.1 đến 21.3 | [x] xong mã và test (Lần 76) |
 | R | Sửa chuông ở Hôm nay: bấm Lưu thì hỏi đổi cho ngày nào, chỉ đổi khóa đang chạy | Sửa cái đang có | 22.4 đến 22.6 | [x] xong 25/12/2026 (Lần 77) |
 | S | Đổi icon nhạc hình sóng âm thành nốt nhạc | Sửa cái đang có | 23.2, 23.5 (hai nốt) | [x] xong 25/12/2026 (Lần 77) |
 | T | Khóa bắt đầu từ Ngày 0; ngày chuẩn bị để trống thì chuông ngày thường vẫn kêu | Sửa cái đang có | 24.4, 24.5 | [x] xong mã và test (Lần 76) |
 | U | Khung "Áp dụng cho khóa đang chạy": có sửa mẫu mới hiện, chữ ngắn, nút nằm dưới | Sửa cái đang có | 24.1 đến 24.3 | [x] xong mã và test (Lần 76) |
-| V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| X | Bell Remote đang là máy chủ thì hiện thẳng mục Khóa ngắn ngày ở đầu Cài đặt, không cần giữ 7 giây, không cần tự cấp quyền | Sửa cái đang có | 34.1, 36.1 | [ ] cách làm đã đồng ý, chờ lệnh viết mã |
-| Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt (máy chủ theo mục X) | Bổ sung | 26.1 đến 26.4, 34.3, 34.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [x] xong 25/12/2026 (Lần 78) |
+| X | Bell Remote đang là máy chủ thì hiện thẳng mục Khóa ngắn ngày ở đầu Cài đặt, không cần giữ 7 giây, không cần tự cấp quyền | Sửa cái đang có | 34.1, 36.1 | [x] xong 25/12/2026 (Lần 78) |
+| Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt (máy chủ theo mục X) | Bổ sung | 26.1 đến 26.4, 34.3, 34.4 | [x] xong 25/12/2026 (Lần 78) |
 | Z | Bắt đầu khóa thì app khóa ở màn phát; mở lại app vẫn ở đó; Kết thúc khóa chỉ có trong ⋮ | Sửa cái đang có | 27.7, 28.9 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AA | Lịch của Khóa ngắn ngày dùng kiểu danh sách chuông của ngày; chỉ đặt giờ và chọn bài; phần File âm thanh xổ ra để tải file thiếu | Sửa cái đang có | 40.1, 27.2, 27.3, 40.4, 40.5, 27.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AB | Màn đang phát có nút chuyển khung ngang để dễ tua | Bổ sung | 28.10 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
@@ -53,14 +53,14 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | AQ | Màn chạy khóa bỏ "Giữ để dừng", chỉ còn Tạm dừng; đang dừng thì có "Phát từ đầu" | Bớt | 35.3, 35.4, 35.7 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
 | AR | Kéo nhầm thanh nhạc khi đang phát thì có nút "Về chỗ cũ" trong vài giây | Bổ sung | 35.5 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
 | AS | "Bỏ qua bài" chuyển vào ⋮; nút −10 giây, +10 giây to hơn | Sửa cái đang có | 35.3 đến 35.7 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
-| AT | Kích hoạt xong báo một lần chỗ vào lần sau | Bổ sung | 35.8 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
+| AT | Kích hoạt xong báo một lần chỗ vào lần sau | Bổ sung | 35.8 | [x] xong 25/12/2026 (Lần 78) |
 | AU | Màn chạy khóa: để Tự bấm thì màn hình luôn sáng; để Tự động thì tắt như bình thường | Bổ sung | không đổi màn | [ ] chủ dự án nêu, chờ lệnh viết mã |
 | AV | Màn chạy khóa, khung dọc: rút gọn còn giờ hiện tại, giờ và tên bài, tên file, thanh nhạc, nút phát | Bớt | 36.4 đến 36.9 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AW | Màn chọn khóa đổi thành "Chọn khóa thiền", bỏ câu hỏi | Sửa cái đang có | 36.1 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AX | Khóa ngắn ngày: một khóa có nhiều thời khóa biểu (8:30, 9:00, 9:30...), dùng chung một bộ file âm thanh; người dùng tự thêm được | Bổ sung | 40.1 đến 40.7, 41.1 đến 41.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AY | Máy chủ vào Soạn khóa từ nút ba chấm trong lịch của khóa | Sửa cái đang có | 41.5 đến 41.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AZ | Bài pháp thoại của khóa ghi rõ "Pháp thoại khóa 1 ngày" và là bản song ngữ hay bản tiếng Việt | Sửa cái đang có | 42.1 đến 42.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| BA | Bell Remote, màn điều khiển: liên lạc, pin, âm lượng nằm trong ô chuông kế tiếp; bỏ Muộn 5 phút, Muộn 10 phút; Bỏ qua xuống hàng nút; nút Đánh chuông, Dừng chuông nhỏ lại | Sửa cái đang có | 44.1 đến 44.3 | [ ] chủ dự án nêu, Mẫu 44 chờ duyệt, chưa có lệnh viết mã |
+| BA | Bell Remote, màn điều khiển: liên lạc, pin, âm lượng nằm trong ô chuông kế tiếp; bỏ Muộn 5 phút, Muộn 10 phút; Bỏ qua xuống hàng nút; nút Đánh chuông, Dừng chuông nhỏ lại | Sửa cái đang có | 44.1 đến 44.3 | [x] xong 25/12/2026 (Lần 78) |
 | BB | Chọn giờ 24 giờ hoặc 12 giờ (AM/PM) trong Cài đặt | Bổ sung | theo dòng chọn có sẵn trong Cài đặt | [x] xong 25/12/2026 (Lần 77) |
 
 Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã BB trở đi.

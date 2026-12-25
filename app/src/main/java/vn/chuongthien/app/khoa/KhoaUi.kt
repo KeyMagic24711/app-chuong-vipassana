@@ -149,6 +149,8 @@ fun KhoaScreen(door: Khoa.Door, onExit: () -> Unit) {
     val run by KhoaRun.state.collectAsState(UiMain)
     val list = remember(tick) { Khoa.list(ctx) }
     var v by remember { mutableStateOf(when (door) { Khoa.Door.ACTIVATE -> V.ACT; Khoa.Door.PASSWORD -> V.PASS; Khoa.Door.NET -> V.NET; Khoa.Door.IN -> V.TWO }) }
+    // Vừa kích hoạt ở Bell Remote: báo một lần chỗ vào lần sau (Mẫu 35.8).
+    var told by remember { mutableStateOf(false) }
     var id by remember { mutableStateOf("") }
     var day by remember { mutableIntStateOf(0) }
     var now by remember { mutableLongStateOf(Khoa.clock()) }
@@ -174,8 +176,9 @@ fun KhoaScreen(door: Khoa.Door, onExit: () -> Unit) {
     MainEffect(tick, run == null) { if (v !in listOf(V.ACT, V.PASS, V.NET) && Khoa.list(ctx).isEmpty() && KhoaRun.state.value == null) onExit() }
     BackHandler { if (v == V.LIST) v = if (run != null) V.MAIN else V.CHOOSE else onExit() }
 
+    Box(Modifier.fillMaxSize()) {
     when (v) {
-        V.ACT -> ActivateView(onBack = onExit, onOpen = ::inside, onGone = onExit)
+        V.ACT -> ActivateView(onBack = onExit, onOpen = { told = BuildConfig.REMOTE; inside() }, onGone = onExit)
         V.PASS -> PasswordView(onBack = onExit, onOpen = ::inside)
         V.NET -> Message(tr("Cần nối mạng", "Internet needed"), tr("Bật Wi-Fi hoặc 4G một lát rồi thử lại", "Turn on Wi-Fi or mobile data for a moment, then try again"), onExit) {
             if (k != null) v = V.LOAD
@@ -189,6 +192,14 @@ fun KhoaScreen(door: Khoa.Door, onExit: () -> Unit) {
             else MainView(r, k, now, onExit, onList = { v = V.LIST }, onDay = { day = it; v = V.CHOOSE }) { KhoaRun.finish(ctx); onExit() }
         }
         V.LIST -> if (k != null) ListView(k, day.coerceIn(0, (k.days - 1).coerceAtLeast(0)), { day = it }, run) { v = if (run != null) V.MAIN else V.CHOOSE }
+    }
+    if (told) Row(
+        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(14.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(pal.ink).padding(start = 16.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(tr("Lần sau vào ở Cài đặt, Xem thêm", "Next time, open it in Settings, See more"), Modifier.weight(1f).padding(vertical = 14.dp), color = pal.bg, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+        Text(tr("Đã hiểu", "Got it"), Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { told = false }.padding(12.dp), color = pal.bg, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+    }
     }
 }
 
@@ -345,9 +356,9 @@ private fun BigChoice(title: String, sub: String?, enabled: Boolean = true, onCl
 @Composable
 private fun TwoView(list: List<KhoaHoc>, onExit: () -> Unit, onPick: (KhoaHoc) -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        KTop(Ico.X, tr("Thoát", "Close"), onExit) { FlipBtn() }
+        KTop(Ico.Back, tr("Quay lại", "Back"), onExit, tr("Khóa ngắn ngày", "Short courses")) { FlipBtn() }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(tr("Hôm nay dùng phần nào?", "Which one today?"), color = pal.ink, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.SemiBold)
+            Text(tr("Hôm nay dùng khóa nào?", "Which course today?"), color = pal.ink, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.SemiBold)
             list.forEach { k -> BigChoice(k.name, if (k.days > 1) tr("%d ngày", "%d days").format(k.days) else null) { onPick(k) } }
         }
     }

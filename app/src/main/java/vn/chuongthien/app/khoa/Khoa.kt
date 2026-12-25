@@ -11,6 +11,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import vn.chuongthien.app.BuildConfig
+import vn.chuongthien.app.dps
 import vn.chuongthien.app.data.Cloud
 import vn.chuongthien.app.tuxa.Link
 import vn.chuongthien.app.tuxa.Wake
@@ -74,11 +75,11 @@ object Khoa {
     // ───────── Gọi Worker ─────────
 
     suspend fun call(ctx: Context, method: String, path: String, body: JSONObject? = null): Link.Reply =
-        request(method, path, body, "Khoa " + key(ctx))
+        request(method, path, body, "Khoa " + key(ctx), device(ctx))
 
-    internal suspend fun request(method: String, path: String, body: JSONObject?, auth: String): Link.Reply = withContext(Dispatchers.IO) {
+    internal suspend fun request(method: String, path: String, body: JSONObject?, auth: String, device: String? = null): Link.Reply = withContext(Dispatchers.IO) {
         try {
-            val c = open(path, auth).apply {
+            val c = open(path, auth, device).apply {
                 requestMethod = method
                 if (body != null) { doOutput = true; setRequestProperty("Content-Type", "application/json") }
             }
@@ -91,9 +92,20 @@ object Khoa {
         } catch (e: IOException) { Link.Reply(0, JSONObject()) } catch (e: RuntimeException) { Link.Reply(0, JSONObject()) }
     }
 
-    internal fun open(path: String, auth: String): HttpURLConnection =
+    /**
+     * Bell Remote gửi kèm danh tính điều khiển: đang là máy chủ thì Worker cho dùng mọi khóa, không phải tự cấp quyền cho mình (bản 1.6b, mục X).
+     * Đọc thẳng chỗ [vn.chuongthien.app.remote.RemoteCore] lưu vì phần này dùng chung hai app.
+     */
+    internal fun device(ctx: Context): String? {
+        if (!BuildConfig.REMOTE) return null
+        val s = ctx.applicationContext.dps().getSharedPreferences("remote", Context.MODE_PRIVATE)
+        val id = s.getString("id", "").orEmpty()
+        return if (id.isEmpty()) null else id + "." + s.getString("key", "").orEmpty()
+    }
+
+    internal fun open(path: String, auth: String, device: String? = null): HttpURLConnection =
         (URL(api.trimEnd('/') + "/" + path).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15_000; readTimeout = 60_000; setRequestProperty("Authorization", auth)
+            connectTimeout = 15_000; readTimeout = 60_000; setRequestProperty("Authorization", auth); if (device != null) setRequestProperty("X-Device", device)
         }
 
     // ───────── Trạng thái giữ trên máy ─────────
@@ -103,6 +115,12 @@ object Khoa {
     const val ON = "on"
 
     fun state(ctx: Context): String = sp(ctx).getString("state", NONE) ?: NONE
+
+    /** Được dùng vì đang là máy chủ (Bell Remote), không phải vì được cấp và kích hoạt. */
+    fun chu(ctx: Context): Boolean = sp(ctx).getBoolean("chu", false)
+
+    /** Đã được cấp và kích hoạt, hoặc là máy chủ: có mục Khóa ngắn ngày ở Cài đặt của Bell Remote. */
+    fun shown(ctx: Context): Boolean = list(ctx).isNotEmpty()
 
     /** Đã quá [OFFLINE_DAYS] ngày không liên lạc. Lùi đồng hồ máy cũng không kéo dài được. */
     fun stale(ctx: Context): Boolean {
@@ -178,7 +196,7 @@ object Khoa {
 
     @Synchronized private fun store(app: Context, j: JSONObject) {
         val st = j.optString("state", NONE)
-        val e = sp(app).edit().putString("state", st).putLong("okAt", clock())
+        val e = sp(app).edit().putString("state", st).putLong("okAt", clock()).putBoolean("chu", j.optBoolean("chu"))
         if (st == ON) {
             val a = j.optJSONArray("khoa") ?: JSONArray()
             // Lịch vừa sửa trên máy mà chưa gửi lên được thì giữ bản trên máy.

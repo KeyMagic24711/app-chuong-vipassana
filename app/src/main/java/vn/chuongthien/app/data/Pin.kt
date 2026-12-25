@@ -27,10 +27,26 @@ object Pin {
         require(valid(pin))
         val p = Prefs(ctx)
         p.pinHash = Admin.hash(pin)
+        keep(p, pin)
         p.askPassword = true
     }
 
-    fun clear(ctx: Context) { Prefs(ctx).pinHash = "" }
+    fun clear(ctx: Context) { Prefs(ctx).let { it.pinHash = ""; it.pinEnc = "" } }
 
-    fun check(ctx: Context, pin: String): Boolean = Prefs(ctx).pinHash.let { it.isNotEmpty() && Admin.check(pin, it) }
+    /** Đúng thì cất luôn để xem lại được: PIN đặt từ bản trước chỉ có bản băm. */
+    fun check(ctx: Context, pin: String): Boolean {
+        val p = Prefs(ctx)
+        val ok = p.pinHash.let { it.isNotEmpty() && Admin.check(pin, it) }
+        if (ok && p.pinEnc.isEmpty()) keep(p, pin)
+        return ok
+    }
+
+    private fun keep(p: Prefs, pin: String) { p.pinEnc = runCatching { Admin.encrypt(pin) }.getOrDefault("") }
+
+    /** PIN đang dùng; null khi chưa xem lại được (đặt từ bản trước, hoặc khóa của máy bị xóa). Chạy ngoài luồng giao diện. */
+    fun current(ctx: Context): String? {
+        val p = Prefs(ctx)
+        if (p.pinHash.isEmpty() || p.pinEnc.isEmpty()) return null
+        return runCatching { Admin.decrypt(p.pinEnc) }.getOrNull()?.takeIf { Admin.check(it, p.pinHash) }
+    }
 }

@@ -50,7 +50,10 @@ class ChuTest {
     private fun app(id: String, code: String, kind: String, name: String) = JSONObject().put("id", id).put("code", code).put("kind", kind).put("model", "Samsung A14").put("name", name)
         .put("app", "1.6").put("seen", System.currentTimeMillis()).put("active", id in active).put("khoa", JSONArray(khoaOf[id].orEmpty())).put("vao", vao != null).put("blocked", false)
 
+    private var isChu = false; private var granted = false; private var activated = false
+
     @Before fun up() {
+        Khoa.sp(ctx).edit().clear().commit()
         Lang.set(ctx, Lang.VI)
         ctx.getSharedPreferences("chu", 0).edit().clear().commit()
         khoaOf.clear(); active.clear(); vao = null
@@ -66,6 +69,10 @@ class ChuTest {
                 p == "remote/register" -> json(JSONObject().put("id", me).put("key", "r".repeat(43)))
                 p == "remote/master/activate" -> if (b.optString("code") == "dung-ma") json(JSONObject().put("master", true)) else json(JSONObject().put("left", 4), 403)
                 p == "remote/devices" -> json(JSONObject().put("master", true).put("items", JSONArray().put(JSONObject().put("id", "00000000000000aa").put("name", "Thiền đường").put("seen", 1L).put("app", "1.6").put("proto", 1).put("status", JSONObject()))))
+                // Máy chủ (nhận ra nhờ X-Device) dùng được mọi khóa mà không cần tự cấp quyền; app khác thì theo quyền được cấp.
+                p == "khoa/hello" -> if (r.headers["x-device"] == "$me." + "r".repeat(43) && isChu) json(JSONObject().put("state", "on").put("chu", true).put("khoa", JSONArray().put(course)))
+                    else if (granted) json(JSONObject().put("state", if (activated) "on" else "wait").put("khoa", JSONArray().put(course))) else json(JSONObject().put("state", "none"))
+                p == "khoa/activate" -> { activated = true; json(JSONObject().put("state", "on").put("khoa", JSONArray().put(course))) }
                 r.headers["authorization"] != "Device $me." + "r".repeat(43) -> json(JSONObject(), 404)
                 p == "khoa/chu/app" -> json(JSONObject().put("items", JSONArray().put(app(a1, "K7M2", "bell", "")).put(app(a2, "QX39", "remote", "Người B"))))
                 p == "khoa/chu/khoa" && r.method == "GET" -> json(JSONObject().put("items", JSONArray().put(course)))
@@ -162,5 +169,46 @@ class ChuTest {
         assertEquals(Khoa.Door.IN, Khoa.knock(ctx))
         assertEquals(listOf(Muc(540, b1), Muc(560, b2)), Khoa.list(ctx).single().day(0))
         Khoa.sp(ctx).edit().clear().commit(); Unit
+    }
+
+    /** Bản 1.6b, mục X (Mẫu 34.1): máy chủ có mục Khóa ngắn ngày ở đầu Cài đặt; trả quyền máy chủ thì mất. */
+    @Test fun masterSeesShortCoursesOnTop() {
+        runBlocking { RemoteCore.ensure(ctx) }
+        RemoteCore.Conf(ctx).master = true; isChu = true
+        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaHost { RemoteSettingsScreen(null, 1, {}, {}) {} } } }
+        wait("Khóa ngắn ngày"); assertFalse(sees("Xem thêm"))
+        assertTrue(Khoa.chu(ctx))
+        shot("chu-cai-dat")
+        rule.onNodeWithText("Khóa ngắn ngày").tap()
+        rule.waitMain { !sees("Báo về điện thoại này khi") || sees("Đang tải") || sees("Cần nối mạng") }
+        isChu = false
+        runBlocking { assertTrue(RemoteCore.release(ctx)) }
+        assertFalse(Khoa.shown(ctx))
+    }
+
+    /** Mục Y, AT (Mẫu 34.3, 34.4, 35.8): máy được cấp thì mục nằm trong Xem thêm; vừa kích hoạt thì báo một lần chỗ vào. */
+    @Test fun activatedPhoneFindsItUnderMore() {
+        granted = true
+        runBlocking { RemoteCore.ensure(ctx); Khoa.hello(ctx) }
+        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaHost { RemoteSettingsScreen(null, 1, {}, {}) {} } } }
+        wait("Khóa Bell Remote")
+        assertFalse("chưa kích hoạt thì không có dấu hiệu gì", sees("Xem thêm") || sees("Khóa ngắn ngày"))
+        runBlocking { Khoa.activate(ctx, "123456") }
+        wait("Xem thêm"); assertFalse(sees("Khóa ngắn ngày"))
+        rule.onNodeWithText("Xem thêm").performScrollTo().tap()
+        wait("Khóa ngắn ngày"); assertFalse(sees("Xem thêm"))
+        shot("duoc-cap-xem-them")
+    }
+
+    @Test fun tellsOnceWhereToEnter() {
+        granted = true
+        runBlocking { RemoteCore.ensure(ctx); Khoa.hello(ctx) }
+        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaTheme { vn.chuongthien.app.khoa.KhoaScreen(Khoa.Door.ACTIVATE) {} } } }
+        rule.onNodeWithContentDescription("Mã kích hoạt").performTextInput("482915")
+        rule.onNode(hasText("Kích hoạt") and hasClickAction()).tap()
+        wait("Lần sau vào ở Cài đặt, Xem thêm")
+        shot("bao-cho-vao")
+        rule.onNodeWithText("Đã hiểu").tap()
+        rule.waitMain { !sees("Lần sau vào") }
     }
 }

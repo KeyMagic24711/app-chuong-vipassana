@@ -62,6 +62,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     var locked by remember { mutableStateOf(prefs.locked) }
     var pinSet by remember { mutableStateOf(vn.chuongthien.app.data.Pin.isSet(ctx)) }
     var makePin by remember { mutableStateOf(false) }
+    var pinTick by remember { mutableIntStateOf(0) }
     var backups by remember { mutableStateOf<String?>(null) }
     var askPush by remember { mutableStateOf<Cloud.Summary?>(null) }
     var sub by rememberSaveable { mutableStateOf<String?>(null) }
@@ -87,12 +88,14 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
         "pw" -> PageScaffold(tr("Mã PIN", "PIN"), { sub = null }, bg = pal.bg) {
             // Bản 1.6: mã PIN 4 số thay mật khẩu; vào từ Quản trị nên đặt lại được mà không cần mã cũ (khi người dùng quên mã).
             AdminBlock(Ico.Lock, tr("Mã PIN của Chống bấm nhầm", "Edit lock PIN")) {
-                Muted(if (pinSet) tr("Đã đặt mã PIN. Bật hay tắt ở Cài đặt › Chống bấm nhầm.", "A PIN is set. Turn it on or off in Settings › Edit lock.")
-                    else tr("Chưa đặt mã PIN.", "No PIN is set."), size = 13)
+                if (pinSet) PinNow(pinTick) { pinTick++ } else Muted(tr("Chưa đặt mã PIN.", "No PIN is set."), size = 13)
                 PrimaryButton(if (pinSet) tr("Đặt mã PIN khác", "Set a different PIN") else tr("Đặt mã PIN", "Set a PIN"), { makePin = true })
-                if (pinSet) OutlineButton(tr("Bỏ mã PIN", "Remove the PIN"), {
-                    vn.chuongthien.app.data.Pin.clear(ctx); prefs.askPassword = false; prefs.dutyPin = false; pinSet = false; ask = false
-                }, danger = true)
+                if (pinSet) {
+                    OutlineButton(tr("Bỏ mã PIN", "Remove the PIN"), {
+                        vn.chuongthien.app.data.Pin.clear(ctx); prefs.askPassword = false; prefs.dutyPin = false; pinSet = false; ask = false
+                    }, danger = true)
+                    Muted(tr("Bật hay tắt ở Cài đặt › Chống bấm nhầm.", "Turn it on or off in Settings › Edit lock."), size = 13)
+                }
             }
             // Mật khẩu cũ và danh sách thao tác chỉ còn khi máy chưa đặt PIN.
             if (!pinSet && hasPw)             AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), guide = 2, help = tr(
@@ -340,4 +343,26 @@ private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: St
     }
 }
 
-
+/** PIN đang dùng (Mẫu 25): ẩn, bấm hình con mắt để xem, rời màn là ẩn lại. PIN đặt từ bản trước thì nhập đúng một lần mới xem được. */
+@Composable
+private fun PinNow(tick: Int, onKnown: () -> Unit) {
+    val ctx = LocalContext.current
+    var pin by remember { mutableStateOf<String?>(null) }
+    var read by remember { mutableStateOf(false) }
+    var show by remember { mutableStateOf(false) }
+    var ask by remember { mutableStateOf(false) }
+    MainEffect(tick) { pin = withContext(Dispatchers.Default) { vn.chuongthien.app.data.Pin.current(ctx) }; read = true }
+    val p = pin
+    if (p != null) Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Muted(tr("PIN đang dùng", "Current PIN"), size = 12)
+            Text((if (show) p else "••••").toList().joinToString(" "), color = pal.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+        }
+        IconBtn(if (show) Ico.EyeOff else Ico.Eye, if (show) tr("Ẩn mã PIN", "Hide the PIN") else tr("Hiện mã PIN", "Show the PIN"), { show = !show }, tint = pal.ink)
+    } else if (read) {
+        Muted(tr("PIN này đặt từ bản trước nên chưa xem được. Nhập đúng một lần là xem được.", "This PIN was set in an earlier version, so it cannot be shown yet. Enter it correctly once to see it."), size = 13)
+        OutlineButton(tr("Nhập PIN đang dùng", "Enter the current PIN"), { ask = true })
+    }
+    if (ask) PinSheet(tr("Nhập PIN đang dùng", "Enter the current PIN"), tr("Nhập 4 số.", "Enter 4 digits."), { ask = false }) { ask = false; onKnown() }
+}
