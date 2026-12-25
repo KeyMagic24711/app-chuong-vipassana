@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 74, ĐÃ VIẾT XONG MÃ BƯỚC 1 BẢN 1.6b, CHỜ CHẠY LẠI CI BỊ 429)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 75, XONG BƯỚC 1 BẢN 1.6b, ĐANG LÀM TIẾP ĐẾN KHI RA APK 1.6b)
 
-**Bản 1.6b: đã viết xong mã Bước 1 (mục A, B, C, D, I, AN, K, CSDL Room 9→10, gói sao lưu schema 10, test mới và sửa test cũ) trên nhánh `ban-1.4` đến commit `faff623`; bước 2 đến 7 chưa làm.** Lượt Kiểm thử gần nhất (run `51775858814`, commit `faff623`) bị lỗi mạng tạm thời HTTP 429 (`Too Many Requests` từ Maven Central khi tải `org.robolectric:nativeruntime-dist-compat:1.0.16`) ở job `Dựng, lint, unit test` (không phải lỗi mã). Chủ dự án yêu cầu tạm dừng và bàn giao cho AI khác tiếp quản: việc đầu tiên là kiểm tra / chạy lại job bị lỗi trên run `51775858814` (hoặc chạy lại Kiểm thử) cho xanh đủ 5/5 việc, rồi đánh `[x]` Bước 1 trong `KE-HOACH-v1.6b.md`, cập nhật sổ bàn giao và DỪNG báo chủ dự án (chưa sang Bước 2 khi chủ dự án chưa bảo). Đọc `KE-HOACH-v1.6b.md`, `ban-1.6b/mockup/README.md` (Mẫu 16 đến 44) và `Lần 74` ở cuối file này. Mẫu 36, 40, 41, 42 (mục AV đến AZ) đã duyệt giao diện; mục N, AH (Mẫu 43) và BA (Mẫu 44) đang chờ duyệt; Mục H, L đã bỏ.
+**Bản 1.6b: xong bước 1 (A, B, C, D, I, AN, K), đang làm bước 2 đến 7.** Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Mẫu 43, 44 đã duyệt. Mục AG giữ như 1.6a. Test tại chỗ cả hai app: 628 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -12,9 +12,9 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phươ
 
 Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của cả hai app đã lên 147.
 
-**Ủy quyền của bản 1.6a đã hết:** ngoài bước 1 của bản 1.6b, mọi việc phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
+**Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 73 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 75 ở cuối file này.
 
 Các bản trước:
 
@@ -758,3 +758,14 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
   2. Khi cả 5/5 việc xanh: đánh `[x]` cho Bước 1 (các mục A, B, C, D, I, AN, K và dòng Bước 1 ở mục 5) trong `KE-HOACH-v1.6b.md`, cập nhật `BAN-GIAO-v1.4.md` và `LENH-TIEP-TUC.md`, đẩy lên `ban-1.4`.
   3. DỪNG, báo chủ dự án và hỏi chọn làm Bước 2 riêng hay gom Bước 2+3 (cần chủ dự án duyệt Mẫu 43 trước nếu gom).
 
+## Lần 75, 25/12/2026: nhận lại dự án, soát mã bước 1 và rà lại kế hoạch
+
+- Chủ dự án giao lại dự án (nguyên văn): "Tieps nhận lại dự án xem AI khác làm đến đâu rồi" và "hyax xme xét lại toàn bộ kế hoạch nhé".
+- **Test bước 1:** chạy đủ bộ test chính hai app trong máy ảo của AI (573 + 55 bài). Trượt 2: `LoiNhoTest.changeDayKeepsTheCourseCopy` do mẫu 10 ngày mới có Ngày -1 nên khóa xếp ngày mai đã tính là đang chạy (sửa test: xếp trước 5 ngày); `NhacSaoLuuTest.orphanMusicIsCleanedButUsedFilesStay` do máy ảo không để UTF-8 (đặt `LC_ALL=C.UTF-8` là xanh, app không lỗi). Chạy lại cả hai: xanh.
+- **Soát mã bước 1** (`8731de5` đến `faff623`): so 8 mẫu, 418 chuông với mục 6 của tài liệu đề xuất bằng máy, khớp giờ, tên, tiếng chuông; khác biệt đều có chủ đích (Doha theo ngày khóa, tên Nhạc thiền chung). Migration 9→10 chỉ thêm cột. Gộp, tách ngày có Hoàn tác. Tắt hay bật chuông cuối ở một nhóm giữ nguyên giờ từng ngày. Không test nào bị xóa.
+- **Sửa 4 chỗ còn hiện tên chuông tiếng Việt khi app để tiếng Anh** (mục C): thẻ trùng chuông khi xếp khóa (`ScheduleScreens.kt`), câu trùng giờ ở ngày chung (`Courses.kt`), dấu ⚠ với chuông hôm trước, hôm sau (`Overlap.kt`), dòng Lịch sử khi Bell Remote bỏ qua chuông (`BellActs.kt`). Tiếng Việt không đổi.
+- **Rà kế hoạch:** kết quả ở mục 10 của `KE-HOACH-v1.6b.md`.
+- Chưa phát hành, không đổi versionCode, không đụng Cloudflare.
+- **Cách test đổi từ sau bước 1:** chạy bộ test chính trong môi trường làm việc của AI, xanh rồi mới đẩy; GitHub kiểm lại đủ 5 việc trước khi phát hành (mục 5 của kế hoạch).
+- Chủ dự án phê duyệt hết, làm liền đến APK 1.6b (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé".
+- Thêm mục BB (giờ 12 giờ AM/PM hoặc 24 giờ trong Cài đặt), làm ở bước 3; nhắc lại nút chọn 14:30 hoặc 14:00 ở Hôm nay của Ngày 1 (mục E).
