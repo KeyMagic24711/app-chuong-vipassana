@@ -1134,11 +1134,11 @@ fun CreateProgramScreen(onBack: () -> Unit, onCreated: (Long) -> Unit) {
             onValueChange = { v -> daysText = v.filter { it.isDigit() }.take(2) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             isError = dayCount == 0,
-            supportingText = { Text(daysHint, color = if (dayCount == 0) pal.danger else pal.ink2) },
             shape = RoundedCornerShape(12.dp),
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
+        Text(daysHint, Modifier.padding(start = 2.dp, top = 2.dp, bottom = 4.dp), color = if (dayCount == 0) pal.danger else pal.ink2, fontSize = 12.sp)
         SwitchLine(tr("Dùng cho khóa thiền", "Use for courses"), help = courseHelp(), guide = 3, checked = isCourse) { isCourse = it }
     }
 }

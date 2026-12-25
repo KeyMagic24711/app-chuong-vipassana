@@ -40,7 +40,7 @@ if ! diff nang-cap/truoc.txt nang-cap/sau.txt > nang-cap/lech.txt; then
   cat nang-cap/lech.txt; echo "::error::Dữ liệu đổi sau khi nâng cấp: $(head -8 nang-cap/lech.txt | tr '\n' ' ')"; exit 1
 fi
 for x in 'Chuông sửa tay' 'Bài thử nâng cấp' 'Chuông cũ'; do grep -q "$x" nang-cap/sau.txt || { echo "::error::Thiếu dữ liệu mẫu: $x"; exit 1; }; done
-v=$(sql 'PRAGMA user_version'); [ "$v" = 9 ] || { echo "::error::CSDL phiên bản $v, cần 9"; exit 1; }
+v=$(sql 'PRAGMA user_version'); [ "$v" = 10 ] || { echo "::error::CSDL phiên bản $v, cần 10"; exit 1; }
 adb shell cat $D/shared_prefs/chuong.xml > nang-cap/cai-dat.xml
 grep -q 'name="themeMode" value="2"' nang-cap/cai-dat.xml
 grep -q 'name="volumePct" value="65"' nang-cap/cai-dat.xml
