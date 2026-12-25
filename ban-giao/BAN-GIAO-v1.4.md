@@ -2,15 +2,20 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 25, CODE XONG BẢN 1.6a, ĐANG KIỂM THỬ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 26, ĐÃ PHÁT HÀNH BẢN 1.6a, ỦY QUYỀN ĐÃ HẾT)
 
-**Bản 1.6a: chủ dự án đã cho toàn quyền** (24/12/2026, nguyên văn): "OK code đi nhé và sẽ ra kết quả là file apk cuối cùng banr 1.6a chính thưc snhes / toàn qiueefn dến khi ra apk thì thôi". Nghĩa là được đẩy `ban-1.4`, triển khai Worker/D1, chạy kiểm thử và phát hành bản chính thức `phien_ban=1.6a`, `ban_thu=false`, không phải hỏi từng lần. Ủy quyền hết khi đã gửi 2 file APK. Màn chưa có mẫu được tự quyết nhưng phải báo lại chủ dự án.
+**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
+- `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
+- `BellRemote-1.6a.apk` (`vn.vipassanabell.remote`, versionCode 147, 13.489.002 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/BellRemote-1.6a.apk
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi mục "Lần 22" ở cuối file này.
+Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của cả hai app đã lên 147.
 
-**Đã viết xong Bước 1 đến 9.** Worker và D1 đã triển khai (Lần 25). **Việc tiếp theo:** Kiểm thử trên GitHub xanh cả 5 việc (2 việc `nang-cap` cài đè từ 1.4.1 và 1.5), rồi chạy "Dựng APK" với `phien_ban=1.6a`, `ban_thu=false`, kiểm 2 APK, gửi link và DỪNG. Sau đó nhắc chủ dự án chuyển kho sang riêng tư (Bước 10).
+**Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Bản đang phát hành vẫn là 1.5:
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 26 ở cuối file này.
+
+Các bản trước:
+
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.5 (24/12/2026): Giao diện mới "Chánh Điện" cho cả App chuông và Bell Remote.** Release `v1.5` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.5
 - `VipassanaBell-1.5.apk` (`vn.chuongthien.app`, versionCode 146, 12.671.461 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.5/VipassanaBell-1.5.apk
@@ -499,3 +504,10 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Việc mới `nang-cap` trong `kiem-thu.yml` và `.github/nang-cap.sh`: dựng bản 1.4.1 và 1.5 thật, ghi dữ liệu mẫu trên máy ảo, cài đè bản mới rồi so từng dòng.
 - Lượt Kiểm thử đầu (commit `b4f5d81`): việc `nang-cap` báo đạt nhưng câu so dữ liệu viết `diff ... && echo`, dữ liệu lệch vẫn đạt. Đã sửa để lệch là đỏ, kèm kiểm 3 dòng dữ liệu mẫu, rồi chạy lại. Đọc nhật ký lượt đầu: cả 2 máy ảo thật ra khớp đủ 171 dòng.
 - `KhoaTest.nothingLeaksIntoBackup` đỏ trên GitHub vì tên khóa thử trùng tiền tố với khóa do test khác tạo (chung một CSDL); đã đổi sang tên riêng, câu kiểm giữ nguyên.
+
+## Lần 26, 25/12/2026: phát hành 1.6a
+
+- Màn chính Bell Remote, màn Cài đặt và thanh dưới của App chuông chỉnh lại cho khớp Mẫu 13.6 và 12.3 (có trong commit `b4f5d81`).
+- Kiểm thử run 51704427024 (commit `12bd98e`) xanh cả 5 việc. Cài đè từ 1.4.1 và 1.5 đều giữ đủ 171 dòng dữ liệu, CSDL phiên bản 9.
+- Dựng APK run 51705579481, số 47, versionCode 147. SHA-256 App chuông `c0429209406cc95b58f2b82bd5372804adf3de0481a88b3535a0380de19ade97`, Bell Remote `945b3fed114b8241155da9382f47dcb2d55695954befadef3f4b6ad769a0ec19`, khớp `latest.json` trên kênh cập nhật.
+- Chưa thử trên điện thoại thật: vân tay, giữ 7 giây, kích hoạt với máy chủ thật, tải và nghe bài qua loa ngoài.
