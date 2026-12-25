@@ -32,6 +32,12 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("externalOnly", sp.contains("lastCheckedAt"))
         set(v) = sp.edit().putBoolean("externalOnly", v).apply()
 
+    /** Mục U (1.6b): dấu nội dung mẫu khóa lúc khóa [run] bắt đầu hoặc lần áp dụng gần nhất; dấu của lần sửa đã bấm bỏ qua. */
+    fun runMark(run: Long): String? = sp.getString("runMark$run", null)
+    fun setRunMark(run: Long, v: String?) = sp.edit().apply { if (v == null) { remove("runMark$run"); remove("runMarkSkip$run") } else putString("runMark$run", v) }.apply()
+    fun runMarkSkipped(run: Long): String? = sp.getString("runMarkSkip$run", null)
+    fun setRunMarkSkipped(run: Long, v: String) = sp.edit().putString("runMarkSkip$run", v).apply()
+
     /** Bản 1.4, chỉ Bell Remote: lần sửa gần nhất chưa gửi cho máy chuông này (0 = đã gửi hết). */
     var remoteDirtyAt: Long
         get() = sp.getLong("remoteDirtyAt", 0L)

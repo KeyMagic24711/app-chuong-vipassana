@@ -276,11 +276,11 @@ object Maint {
         val nextText = next?.bell?.let { tr(" Chuông kế tiếp: ", " Next bell: ") + "${Scheduler.hhmm(next.at)} ${it.shownName}." }.orEmpty()
         val def = Plan.defaultProgram(ctx)
         val text = when {
-            lastDay && def != null -> tr(
+            lastDay && plan.slots.size < 2 && def != null -> tr(
                 tr("Không còn chuông nào trong ngày. Từ sáng mai chuông chạy theo Chế độ mặc định: ${def.label}.$nextText", "No more bells today. From tomorrow morning bells follow the default mode: ${def.label}.$nextText"),
                 "No more bells today. From tomorrow morning the bells follow the default mode: ${def.label}.$nextText",
             )
-            lastDay -> tr(
+            lastDay && plan.slots.size < 2 -> tr(
                 tr("Không còn chuông nào trong ngày. Chưa chọn Chế độ mặc định nên từ mai không có chuông nào kêu.", "No more bells today. No default mode is set, so no bells will ring from tomorrow."),
                 "No more bells today. No default mode is chosen, so no bells will ring from tomorrow.",
             )

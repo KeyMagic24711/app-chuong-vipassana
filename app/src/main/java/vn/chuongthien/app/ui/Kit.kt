@@ -122,6 +122,21 @@ fun WarnCard(text: String, button: String, onClick: () -> Unit) {
 /** Thông tin: nền be, biểu tượng vàng, có thể kèm nút. */
 @Composable
 fun InfoCard(text: String, icon: ImageVector = Ico.Cal, button: String? = null, onClick: () -> Unit = {}) {
+    // Mục U (1.6b): nút dài thì nằm dưới chữ, để chữ không bị ép thành cột hẹp.
+    if (button != null && button.length > 12) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(pal.surface2)
+                .border(1.dp, pal.gold.copy(alpha = 0.45f), RoundedCornerShape(18.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, null, tint = pal.gold, modifier = Modifier.size(20.dp))
+                Text(text, Modifier.weight(1f).padding(horizontal = 10.dp), color = pal.ink, fontSize = 14.sp)
+            }
+            SmallPill(button, onClick, Modifier.fillMaxWidth().heightIn(min = 44.dp), bg = pal.chip, fg = pal.onChip)
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(pal.surface2)
             .border(1.dp, pal.gold.copy(alpha = 0.45f), RoundedCornerShape(18.dp)).padding(horizontal = 12.dp, vertical = 10.dp),

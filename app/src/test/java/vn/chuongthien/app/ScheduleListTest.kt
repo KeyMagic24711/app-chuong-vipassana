@@ -43,7 +43,7 @@ class ScheduleListTest {
         throw AssertionError("Không thấy: $text")
     }
 
-    private fun dateOf(state: Int) = runBlocking { Courses.list(ctx).first { it.state == state }.let { Courses.dm(it.first) + " → " } }
+    private fun dateOf(state: Int) = runBlocking { Courses.list(ctx).first { it.state == state }.let { Courses.dmy(it.shownFirst) + " → " } }
 
     @Test fun pastCoursesHiddenUnderOneLineThatOpensAndCloses() {
         runBlocking {

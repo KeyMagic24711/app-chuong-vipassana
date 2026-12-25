@@ -48,7 +48,7 @@ fun scheduleHelp() = tr(
 )
 
 /** Một khóa trên lịch tháng; [now]: đang chạy. */
-data class CalRun(val first: Long, val last: Long, val now: Boolean, val preview: Boolean = false)
+data class CalRun(val first: Long, val last: Long, val now: Boolean, val preview: Boolean = false, /** Ngày chung với khóa khác là được (nối vào ngày cuối): viền tròn, không tô đỏ. */ val shareOk: Boolean = false)
 
 /**
  * Lịch tháng, tuần bắt đầu Thứ Hai: ngày có khóa tô nền, hôm nay viền đậm; bấm một ngày thì gọi [onPick].
@@ -82,8 +82,9 @@ fun MonthCalendar(runs: List<CalRun>, onPick: (Long) -> Unit, modifier: Modifier
                 val hit = runs.filter { e in it.first..it.last }
                 val now = hit.any { it.now }
                 val pre = hit.any { it.preview }
-                val bg = when { hit.isEmpty() -> Color.Transparent; pre && hit.size > 1 -> pal.dangerBg; now || pre -> pal.primary; else -> pal.chip }
-                val fg = when { hit.isEmpty() -> if (e < today) pal.ink3 else pal.ink; pre && hit.size > 1 -> pal.danger; now || pre -> pal.onPrimary; else -> pal.onChip }
+                val join = pre && hit.size > 1 && hit.any { it.preview && it.shareOk }
+                val bg = when { join -> pal.chip; hit.isEmpty() -> Color.Transparent; pre && hit.size > 1 -> pal.dangerBg; now || pre -> pal.primary; else -> pal.chip }
+                val fg = when { join -> pal.onChip; hit.isEmpty() -> if (e < today) pal.ink3 else pal.ink; pre && hit.size > 1 -> pal.danger; now || pre -> pal.onPrimary; else -> pal.onChip }
                 // Các ngày liền nhau của một khóa nối thành dải; bo tròn ở ngày đầu và ngày cuối.
                 val l = hit.isEmpty() || c == 0 || d == 1 || hit.any { it.first == e }
                 val r = hit.isEmpty() || c == 6 || d == m.lengthOfMonth() || hit.any { it.last == e }
@@ -93,7 +94,7 @@ fun MonthCalendar(runs: List<CalRun>, onPick: (Long) -> Unit, modifier: Modifier
                         .clickable(role = Role.Button) { onPick(e) }.semantics { contentDescription = Lang.shortDate(date) + if (hit.isNotEmpty()) tr(", có khóa", ", course") else "" },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.size(34.dp).then(if (e == today) Modifier.border(2.dp, if (hit.isEmpty()) pal.gold else fg, CircleShape) else Modifier), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(34.dp).then(if (join) Modifier.border(2.dp, pal.primary, CircleShape) else if (e == today) Modifier.border(2.dp, if (hit.isEmpty()) pal.gold else fg, CircleShape) else Modifier), contentAlignment = Alignment.Center) {
                         Text("$d", color = fg, fontSize = 14.sp, fontWeight = if (e == today || hit.isNotEmpty()) FontWeight.Bold else FontWeight.Medium)
                     }
                 }

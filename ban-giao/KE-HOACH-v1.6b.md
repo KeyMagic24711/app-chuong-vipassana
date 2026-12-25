@@ -14,25 +14,25 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | Mã | Việc | Cách làm | Mẫu | Trạng thái |
 |---|---|---|---|---|
 | A | 8 mẫu có sẵn: 7 mẫu chuông và Nhạc thiền chung; chỉ một mẫu Khóa 1 ngày | Dữ liệu mới | 19.2 | [x] xong mã bước 1 |
-| AK | Khóa mới bắt đầu đúng ngày cuối khóa trước mà trùng chuông thì hỏi, đồng ý thì bỏ các chuông đầu; ngày khác không hỏi | Sửa cái đang có | 29.1 đến 29.3 | [ ] cách làm đã chốt, chờ lệnh viết mã |
+| AK | Khóa mới bắt đầu đúng ngày cuối khóa trước mà trùng chuông thì hỏi, đồng ý thì bỏ các chuông đầu; ngày khác không hỏi | Sửa cái đang có | 29.1 đến 29.3 | [x] xong mã và test (Lần 76) |
 | B | Mẫu có sẵn ẩn ở cuối danh sách, bấm Tải về; Tạo mẫu khóa chỉ còn 3 mục | Bổ sung, bớt | 19.1 đến 19.3 | [x] xong mã bước 1 |
 | C | Tên chuông, tên mẫu, nhãn ngày có tiếng Anh (2.4) | Bổ sung | 16.13, 16.14 | [x] xong mã bước 1 |
 | D | "Departure day" thành "Last day" | Sửa một chữ | 16.14 | [x] xong mã bước 1 |
 | E | Chọn nhanh khóa 10 ngày (7.1). Ghi chú chủ dự án chốt (Lần 74): riêng Ngày 1 khóa 10 ngày ở màn Hôm nay có nút chọn đổi thiền chung buổi chiều thành 14:00, mặc định 14:30 | Bổ sung | 16.1 đến 16.5 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | F | Bài Mở đầu thiền chung, mã hóa (7.2) | Bổ sung | 16.12 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 24.1, 16.9, 16.10 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 24.1, 16.9, 16.10 | [x] xong mã và test (Lần 76) |
 | H | Tự tính chuông thiền ngắn (7.5) | Bỏ, giờ ghi sẵn trong mẫu | không | KHÔNG LÀM |
 | I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau; app tự nhóm, Ngày 1 để riêng; Nhóm ngày nằm trong ⋮ | Bổ sung | 24.1, 22.2, 22.3, 18.4, 16.8 | [x] xong mã bước 1 |
 | K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính | không | [x] xong mã bước 1 |
 | L | Xếp khóa một lần cho hai máy (7.4) | Bỏ, vì không còn tách máy chuông và máy thiền đường | không | KHÔNG LÀM |
 | M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | N | Bỏ Dời giờ ở App chuông; Bell Remote chỉ dời chuông kế tiếp | Bớt | 43.1, 43.7 | [ ] cách làm đã chốt, Mẫu 43 chờ duyệt, chưa có lệnh viết mã |
-| P | Bỏ khung cộng trừ ngày, chuyển vào ⋮ | Bớt | 24.1, 22.2 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| Q | Lịch chỉ tô đậm từ Ngày 0; gõ được ngày nhập khóa, có năm | Sửa cái đang có | 21.1 đến 21.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| P | Bỏ khung cộng trừ ngày, chuyển vào ⋮ | Bớt | 24.1, 22.2 | [x] xong mã và test (Lần 76) |
+| Q | Lịch chỉ tô đậm từ Ngày 0; gõ được ngày nhập khóa, có năm | Sửa cái đang có | 21.1 đến 21.3 | [x] xong mã và test (Lần 76) |
 | R | Sửa chuông ở Hôm nay: bấm Lưu thì hỏi đổi cho ngày nào, chỉ đổi khóa đang chạy | Sửa cái đang có | 22.4 đến 22.6 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | S | Đổi icon nhạc hình sóng âm thành nốt nhạc | Sửa cái đang có | 23.2, 23.5 (hai nốt) | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| T | Khóa bắt đầu từ Ngày 0; ngày chuẩn bị để trống thì chuông ngày thường vẫn kêu | Sửa cái đang có | 24.4, 24.5 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| U | Khung "Áp dụng cho khóa đang chạy": có sửa mẫu mới hiện, chữ ngắn, nút nằm dưới | Sửa cái đang có | 24.1 đến 24.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| T | Khóa bắt đầu từ Ngày 0; ngày chuẩn bị để trống thì chuông ngày thường vẫn kêu | Sửa cái đang có | 24.4, 24.5 | [x] xong mã và test (Lần 76) |
+| U | Khung "Áp dụng cho khóa đang chạy": có sửa mẫu mới hiện, chữ ngắn, nút nằm dưới | Sửa cái đang có | 24.1 đến 24.3 | [x] xong mã và test (Lần 76) |
 | V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | X | Bell Remote đang là máy chủ thì hiện thẳng mục Khóa ngắn ngày ở đầu Cài đặt, không cần giữ 7 giây, không cần tự cấp quyền | Sửa cái đang có | 34.1, 36.1 | [ ] cách làm đã đồng ý, chờ lệnh viết mã |
 | Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt (máy chủ theo mục X) | Bổ sung | 26.1 đến 26.4, 34.3, 34.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
@@ -425,6 +425,13 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 - **Cloud:** chưa sửa `list.json`. Dữ liệu bài pháp thoại của mục AZ đã đổi xong ngày 25/12/2026.
 
 ## 5. Thứ tự làm khi được duyệt
+
+**Cách làm từ bước 3 (sắp lại ngày 25/12/2026).** Chủ dự án (nguyên văn): "Toàn quyền tư duy và lên lại phương án sao cho code nhanh nhất nhưng vẫn tiết kiện token và ít lỗi nhé." Gom việc theo file mã phải đọc, mỗi đợt đọc một lần, viết trọn, chạy test liên quan lúc viết, cuối đợt chạy cả bộ một lần rồi đẩy một lần:
+- **Đợt 1:** bước 3 (Hôm nay, Sửa chuông, Cài đặt, kiểu giờ BB) và bước 6 (mục F), vì cùng đụng phần phát nhạc và sửa chuông.
+- **Đợt 2:** bước 4 (Quản trị, Bell Remote, Worker). Worker triển khai một lần.
+- **Đợt 3:** bước 5 (Khóa ngắn ngày), làm trọn 5a và 5b.
+- **Đợt 4:** bước 7 (hướng dẫn, GitHub kiểm đủ 5 việc một lần, dựng và phát hành).
+- Chạy cả bộ tại chỗ chia 3 luồng (`maxParallelForks = 3` trong tệp init của Gradle, không đổi cấu hình trong kho): khoảng 4 phút.
 
 Đề xuất làm từng bước, xong và Kiểm thử xanh mới sang bước sau. Chủ dự án bảo làm bước nào thì làm bước đó.
 

@@ -221,13 +221,18 @@ class RaSoatThu5Test {
         Lang.set(ctx, Lang.VI)
         runBlocking { Courses.startNow(ctx, 2, 3) }
         rule.setContent { ChuongTheme(1) { ProgramScreen(2, {}, {}, {}, { _, _ -> }, {}, {}) } }
+        // Bản 1.6b (mục U): chưa sửa mẫu thì không có khung; sửa mẫu ở ngày còn lại thì khung hiện.
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Đang chạy").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithText("Áp dụng cho khóa đang chạy").assertCountEquals(0)
+        val edited = runBlocking { db.bells().day(2, 9).first().also { db.bells().update(it.copy(minute = it.minute + 1)) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithText("Áp dụng cho khóa đang chạy").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("dùng bản riêng của khóa", substring = true).assertExists()
+        rule.onNodeWithText("Khóa đang chạy vẫn dùng chuông cũ.").assertExists()
         assertTrue(rule.onAllNodesWithText("Đang chạy").fetchSemanticsNodes().isNotEmpty())
         rule.onNodeWithText("Áp dụng cho khóa đang chạy").performClick()
         // Hộp hiện sau khi đọc bản chạy riêng từ DB: chờ nó hiện (Lần 9b, run 50527226267 hụt nhịp ở đây).
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Hôm nay (Ngày 3) không đổi", substring = true).fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Hôm nay (Ngày 3) không đổi", substring = true).assertExists()
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Hôm nay, Ngày 3, giữ nguyên", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Hôm nay, Ngày 3, giữ nguyên", substring = true).assertExists()
+        runBlocking { db.bells().update(edited) }
     }
 
     // ───────── B3, D1: chữ ở màn chương trình ─────────
@@ -246,7 +251,7 @@ class RaSoatThu5Test {
     @Test fun englishCourseStartDay() {
         Lang.set(ctx, Lang.EN)
         rule.setContent { ChuongTheme(1) { ProgramScreen(2, {}, {}, {}, { _, _ -> }, {}, {}) } }
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Course start day:", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Start").fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithText("Opening", substring = true).assertCountEquals(0)
     }
 

@@ -28,6 +28,12 @@ object Courses {
         val name get() = runLabel(run.name)
         val firstNum get() = (first - run.startDay).toInt()
         val lastNum get() = (last - run.startDay).toInt()
+        /** Mục T (1.6b): hôm nay là ngày chuẩn bị (trước Ngày 0): chuông chuẩn bị có thể kêu nhưng khóa chưa tính là đang chạy. */
+        val prep get() = state == RUNNING && dayNow < 0
+        /** Khóa đang chạy, từ Ngày 0 trở đi. */
+        val live get() = state == RUNNING && dayNow >= 0
+        /** Mục Q (1.6b): ngày đầu để hiện trên lịch và danh sách (Ngày 0). */
+        val shownFirst get() = minOf(maxOf(first, zero), last)
     }
 
     /** Tên khóa theo ngôn ngữ (chương trình có sẵn chưa đổi tên thì dịch). */
@@ -81,7 +87,7 @@ object Courses {
      * khóa trước, từ đó là khóa sau (như [Plan.of] chia ngày).
      */
     suspend fun running(ctx: Context): Info? {
-        val l = list(ctx).filter { it.state == RUNNING }
+        val l = list(ctx).filter { it.live }
         if (l.size <= 1) return l.firstOrNull()
         val now = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
         val id = Plan.of(ctx, LocalDate.now()).slots.firstOrNull { now >= it.fromMin && now < it.toMin }?.day?.run?.id
@@ -136,6 +142,70 @@ object Courses {
         return Fit(until, from, bad, if (bad != null) laterBell else null)
     }
 
+    /* ---------- Mục AK (1.6b): khóa sau bỏ các chuông đầu bị trùng ở ngày chung ---------- */
+
+    private fun metaOf(r: CourseRun) = if (r.meta.isBlank()) org.json.JSONObject() else runCatching { org.json.JSONObject(r.meta) }.getOrDefault(org.json.JSONObject())
+
+    /** Phút mà khóa [r] bắt đầu kêu ở ngày đầu [first]; 0: đủ chuông. Mốc chỉ dùng cho đúng ngày đã hỏi, dời khóa thì hết hiệu lực. */
+    fun cutOf(r: CourseRun, first: Long): Int = metaOf(r).let { if (it.optLong("catNgay", Long.MIN_VALUE) == first) it.optInt("catTu", 0) else 0 }
+
+    fun withCut(r: CourseRun, first: Long, min: Int): CourseRun {
+        val o = metaOf(r)
+        if (min <= 0) { o.remove("catNgay"); o.remove("catTu") } else { o.put("catNgay", first); o.put("catTu", min) }
+        return r.copy(meta = if (o.length() == 0) "" else o.toString())
+    }
+
+    /**
+     * Đề nghị bỏ [dropped] (chuông đầu của khóa sau [laterName]) ở ngày chung [day]; khóa sau kêu từ [from].
+     * [otherRun]: khóa sau là khóa đã xếp này (null: chính khóa đang xếp). [earlierBells]: chuông khóa trước kêu trong ngày đó.
+     */
+    data class Cut(
+        val day: Long, val from: Int, val dropped: List<Bell>, val laterName: String, val earlierName: String,
+        val earlierDay: String, val earlierBells: List<Bell>, val otherRun: Long? = null,
+    )
+
+    /**
+     * Xếp [p] vào [first]..[last] mà trùng chuông với khóa khác thì bỏ được những chuông đầu nào của khóa sau.
+     * Danh sách trống: không trùng gì. null: trùng mà không gỡ được bằng cách này (chung từ 2 ngày, hoặc bỏ rồi vẫn chồng).
+     */
+    suspend fun cuts(ctx: Context, p: Program, first: Long, last: Long, exceptId: Long = 0, cut: Int = 0): List<Cut>? {
+        val db = AppDb.get(ctx)
+        val dur = vn.chuongthien.app.alarm.Scheduler.durations(ctx)
+        val out = mutableListOf<Cut>()
+        for (o in list(ctx).filter { it.run.id != exceptId && it.state != DONE }) {
+            val c = compare(db, dur, p, first, last, o, cut = cut) ?: continue
+            if (c.kind == SHARE) continue
+            if (c.kind == DAYS) return null
+            val op = o.program ?: return null
+            val later = if (c.otherEarlier) p else op
+            val earlier = if (c.otherEarlier) op else p
+            val earlierFirst = if (c.otherEarlier) o.first else first
+            val lb = bellsOf(db, later, c.day, c.day)
+            val eb = lastBells(earlier, bellsOf(db, earlier, earlierFirst, c.day))
+            val from = Presets.openMin(later) ?: run {
+                val end = eb.maxOfOrNull { Overlap.span(it, dur, c.day, conservative = true).end } ?: 0L
+                lb.filter { Overlap.span(it, dur, c.day, conservative = true).start >= end }.minOfOrNull { it.minuteOfDay } ?: return null
+            }
+            val (drop, keep) = lb.partition { it.minuteOfDay < from }
+            if (drop.isEmpty() || keep.isEmpty() || !fit(eb, keep, dur, c.day).ok) return null
+            out += Cut(c.day, keep.minOf { it.minuteOfDay }, drop.sortedBy { it.minuteOfDay }, later.label, earlier.label,
+                earlier.dayName((c.day - earlierFirst).toInt()), eb.sortedBy { it.minuteOfDay }, if (c.otherEarlier) null else o.run.id)
+        }
+        return out
+    }
+
+    /** Ghi mốc cắt vào các khóa đã xếp (khóa đang xếp thì nơi gọi tự ghi bằng [withCut]). */
+    suspend fun applyCuts(ctx: Context, cuts: List<Cut>) {
+        val db = AppDb.get(ctx)
+        cuts.forEach { c -> c.otherRun?.let { id -> db.runs().get(id)?.let { db.runs().update(withCut(it, c.day, c.from)) } } }
+    }
+
+    /** Chuông còn kêu ở ngày cuối của [p] (mục G: từ giờ về chuông ngày thường thì khóa thôi kêu). */
+    private fun lastBells(p: Program?, l: List<Bell>): List<Bell> {
+        val c = p?.let { Presets.lastDayCut(it) } ?: return l
+        return l.filter { it.minuteOfDay < c }
+    }
+
     data class Fit(val until: Int, val from: Int, val earlierBell: Bell?, val laterBell: Bell?) {
         val ok get() = earlierBell == null
     }
@@ -149,7 +219,7 @@ object Courses {
     }
 
     /** So khoảng ngày [first]..[last] của chương trình [p] với khóa [o]; null là không chung ngày nào. */
-    private suspend fun compare(db: AppDb, dur: (Long) -> Long, p: Program?, first: Long, last: Long, o: Info, mine: Info? = null): Clash? {
+    private suspend fun compare(db: AppDb, dur: (Long) -> Long, p: Program?, first: Long, last: Long, o: Info, mine: Info? = null, cut: Int = 0): Clash? {
         if (!(o.first <= last && first <= o.last)) return null
         val otherEarlier = o.last == first && o.first < first
         val mineEarlier = last == o.first && first < o.first
@@ -157,7 +227,9 @@ object Courses {
         val day = if (otherEarlier) first else last
         val mineBells = bellsOf(db, p, first, day)
         val otherBells = bellsOf(db, o.program, o.first, day)
-        val f = if (otherEarlier) fit(otherBells, mineBells, dur, day) else fit(mineBells, otherBells, dur, day)
+        // Khóa trước: chỉ tính chuông trước giờ về ngày thường (mục G). Khóa sau: chỉ tính chuông từ mốc cắt (mục AK).
+        val f = if (otherEarlier) fit(lastBells(o.program, otherBells), mineBells.filter { it.minuteOfDay >= cut }, dur, day)
+        else cutOf(o.run, o.first).let { oc -> fit(lastBells(p, mineBells), otherBells.filter { it.minuteOfDay >= oc }, dur, day) }
         return Clash(o, if (f.ok) SHARE else BELLS, day, otherEarlier, f.until, f.from, f.earlierBell, f.laterBell, mine)
     }
 
@@ -165,11 +237,11 @@ object Courses {
      * Mục 6: xếp chương trình [p] vào [first]..[last] thì chung ngày với khóa nào. Trả về trường hợp nặng nhất (chung từ
      * 2 ngày, rồi trùng chuông, rồi chung một ngày hợp lệ); null là không chung ngày nào.
      */
-    suspend fun clash(ctx: Context, p: Program?, first: Long, last: Long, exceptId: Long = 0): Clash? {
+    suspend fun clash(ctx: Context, p: Program?, first: Long, last: Long, exceptId: Long = 0, cut: Int = 0): Clash? {
         val db = AppDb.get(ctx)
         val dur = vn.chuongthien.app.alarm.Scheduler.durations(ctx)
         return list(ctx).filter { it.run.id != exceptId && it.state != DONE }
-            .mapNotNull { compare(db, dur, p, first, last, it) }.maxByOrNull { it.kind }
+            .mapNotNull { compare(db, dur, p, first, last, it, cut = cut) }.maxByOrNull { it.kind }
     }
 
     /** Mọi cặp khóa (chưa xong) đang trùng (chung từ 2 ngày hoặc trùng chuông). */
@@ -180,7 +252,7 @@ object Courses {
         val out = mutableListOf<Clash>()
         for (a in l.indices) for (b in a + 1 until l.size) {
             val x = l[a]
-            compare(db, dur, x.program, x.first, x.last, l[b], mine = x)?.takeIf { it.kind != SHARE }?.let { out += it }
+            compare(db, dur, x.program, x.first, x.last, l[b], mine = x, cut = cutOf(x.run, x.first))?.takeIf { it.kind != SHARE }?.let { out += it }
         }
         return out
     }
@@ -233,10 +305,10 @@ object Courses {
     suspend fun inSchedule(ctx: Context, programId: Long): Info? =
         list(ctx).firstOrNull { it.run.programId == programId && it.state != DONE }
 
-    suspend fun add(ctx: Context, programId: Long, startDay: Long, remind: Boolean): Long {
+    suspend fun add(ctx: Context, programId: Long, startDay: Long, remind: Boolean, meta: String = ""): Long {
         val db = AppDb.get(ctx)
         val p = db.programs().get(programId) ?: return 0
-        val id = db.runs().insert(CourseRun(programId = programId, name = p.name, startDay = startDay, remind = remind))
+        val id = db.runs().insert(CourseRun(programId = programId, name = p.name, startDay = startDay, remind = remind, meta = meta))
         ensureCopies(ctx)
         return id
     }
@@ -244,20 +316,20 @@ object Courses {
     /** Sửa lịch. Khóa đang chạy mà đổi ngày để hôm nay nằm ngoài khóa thì bỏ bản chạy riêng (lần chạy sau chép lại từ chương trình gốc). */
     suspend fun update(ctx: Context, r: CourseRun) {
         val db = AppDb.get(ctx)
-        val wasRunning = db.runs().all().firstOrNull { it.id == r.id }?.let { info(it, programOf(db, it)).state == RUNNING } == true
+        val wasRunning = db.runs().all().firstOrNull { it.id == r.id }?.let { info(it, programOf(db, it)).live } == true
         var saved = r
         if (r.copyId > 0 && info(r, programOf(db, r)).state != RUNNING) {
             dropProgram(db, r.copyId)
             saved = r.copy(copyId = 0, dayCount = 0)
         }
         db.runs().update(saved)
-        if (wasRunning && info(saved, programOf(db, saved)).state != RUNNING) logEnd(ctx, saved.name) { tr("Đổi ngày khóa, ngày hiện tại không còn trong khóa", "Course dates changed, today is outside the course") }
+        if (wasRunning && !info(saved, programOf(db, saved)).live) logEnd(ctx, saved.name) { tr("Đổi ngày khóa, ngày hiện tại không còn trong khóa", "Course dates changed, today is outside the course") }
         ensureCopies(ctx)
     }
 
     suspend fun delete(ctx: Context, r: CourseRun) {
         val db = AppDb.get(ctx)
-        val wasRunning = info(r, programOf(db, r)).state == RUNNING
+        val wasRunning = info(r, programOf(db, r)).live
         db.withTransaction {
             if (r.copyId > 0) dropProgram(db, r.copyId)
             db.runs().delete(r)
@@ -305,12 +377,12 @@ object Courses {
     suspend fun changeDayConflict(ctx: Context, i: Info, newNum: Int): Clash? {
         val first = firstDay(i.run.copy(startDay = today() - newNum), i.program)
         // Mục 6: chung một ngày ở chỗ nối mà chuông không trùng thì được.
-        return clash(ctx, i.program, first, first + count(i.run, i.program) - 1, exceptId = i.run.id)?.takeIf { it.kind != SHARE }
+        return clash(ctx, i.program, first, first + count(i.run, i.program) - 1, exceptId = i.run.id, cut = cutOf(i.run, first))?.takeIf { it.kind != SHARE }
     }
 
     /** Bắt đầu khóa ngay, không qua Lịch khóa thiền: hôm nay là Ngày [todayNum] của khóa. */
-    suspend fun startNow(ctx: Context, programId: Long, todayNum: Int): Long {
-        val id = add(ctx, programId, today() - todayNum, remind = false)
+    suspend fun startNow(ctx: Context, programId: Long, todayNum: Int, meta: String = ""): Long {
+        val id = add(ctx, programId, today() - todayNum, remind = false, meta = meta)
         return id
     }
 
@@ -344,8 +416,9 @@ object Courses {
             val l = runCopy.labels().toMutableList()
             val sl = src.labels()
             days.forEach { d -> if (d in l.indices && d in sl.indices) l[d] = sl[d] }
-            db.programs().update(runCopy.withLabels(l))
+            db.programs().update(Presets.withLastDayCut(runCopy.withLabels(l), Presets.lastDayCut(src)))
         }
+        remark(ctx, i.run.id, src)
         val now = System.currentTimeMillis()
         db.history().insert(HistoryEntry(
             bellName = vn.chuongthien.app.both { runLabel(i.run.name) }, scheduledAt = now, status = "program", at = now,
@@ -353,6 +426,36 @@ object Courses {
         ))
         return days.count()
     }
+
+    /* ---------- Mục U (1.6b): mẫu đã sửa sau khi khóa bắt đầu hay chưa ---------- */
+
+    /** Dấu nội dung từng ngày của mẫu (chuông, nhãn), dòng cuối là giờ về chuông ngày thường. */
+    private suspend fun marksOf(db: AppDb, p: Program): List<String> {
+        val all = db.bells().program(p.id).groupBy { it.day }
+        return (0 until p.dayCount).map { d ->
+            val l = all[d].orEmpty().map { it.copy(id = 0, programId = 0, originId = null).toString() }.sorted()
+            Integer.toHexString((l.toString() + p.label(d)).hashCode())
+        } + (Presets.lastDayCut(p) ?: 0).toString()
+    }
+
+    /** Ghi nội dung hiện tại của mẫu làm mốc cho khóa [runId]. */
+    private suspend fun remark(ctx: Context, runId: Long, p: Program) = Prefs(ctx).setRunMark(runId, marksOf(AppDb.get(ctx), p).joinToString(","))
+
+    /**
+     * Dấu của lần sửa mẫu mà khóa đang chạy [i] chưa có (ở những ngày còn áp dụng được); null: không có gì mới, hoặc người
+     * dùng đã bấm bỏ qua đúng lần sửa này.
+     */
+    suspend fun pendingEdit(ctx: Context, i: Info, src: Program, copy: Program): String? {
+        val pr = Prefs(ctx)
+        val old = pr.runMark(i.run.id)?.split(",") ?: run { remark(ctx, i.run.id, src); return null }
+        val now = marksOf(AppDb.get(ctx), src)
+        val days = applyRange(i, src, copy)
+        if (days.isEmpty()) return null
+        val changed = old.last() != now.last() || days.any { old.getOrNull(it) != now[it] || it >= old.size - 1 }
+        return now.joinToString(",").takeIf { changed && it != pr.runMarkSkipped(i.run.id) }
+    }
+
+    fun skipEdit(ctx: Context, runId: Long, mark: String) = Prefs(ctx).setRunMarkSkipped(runId, mark)
 
     /** Chép chương trình cùng mọi chuông. Trả về id mới và bảng đổi id chuông. */
     suspend fun copyProgram(db: AppDb, src: Program, runOf: Long? = null, forDay: Long? = null, name: String = src.name): Pair<Long, Map<Long, Long>> {
@@ -381,12 +484,20 @@ object Courses {
         val t = today()
         db.withTransaction {
             db.runs().all().forEach { r ->
-                if (r.copyId != 0L) return@forEach
+                if (r.copyId < 0L) return@forEach
                 val p = db.programs().get(r.programId) ?: return@forEach
+                if (r.copyId > 0L) {
+                    // Khóa đang chạy từ bản cũ: lấy mẫu lúc này làm mốc (mục U).
+                    if (Prefs(ctx).runMark(r.id) == null && info(r, programOf(db, r), t).state == RUNNING) remark(ctx, r.id, p)
+                    return@forEach
+                }
                 val i = info(r, p, t)
                 if (i.state != RUNNING) return@forEach
+                // Mục T: ngày chuẩn bị trống chuông thì hôm đó chạy ngày thường, khóa chưa cần bản riêng.
+                if (i.prep && db.bells().day(p.id, (t - i.first).toInt()).isEmpty()) return@forEach
                 val (copyId, _) = copyProgram(db, p, runOf = p.id)
                 db.runs().update(r.copy(copyId = copyId, dayCount = p.dayCount, name = p.name))
+                remark(ctx, r.id, p)
             }
         }
     }
@@ -400,6 +511,7 @@ object Courses {
             db.runs().all().forEach { r ->
                 val i = info(r, programOf(db, r), t)
                 if (i.state != DONE) return@forEach
+                Prefs(ctx).setRunMark(r.id, null)
                 if (r.copyId > 0) {
                     dropProgram(db, r.copyId)
                     db.runs().update(r.copy(copyId = -1))
