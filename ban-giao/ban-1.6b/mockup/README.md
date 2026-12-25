@@ -18,6 +18,14 @@ Mẫu 16 thay Mẫu 15: bỏ màn Pháp thoại tối vì chủ dự án không 
 | 16.12 | Mở đầu thiền chung trong Group Sittings | F |
 | 16.13, 16.14 | Tiếng Anh, "Last day" | C, D |
 
+## Mẫu 17: đặt giờ kết thúc cho nhạc chuông
+
+Bổ sung cho Mẫu 16, mục M. Bấm thử: [`mau-17.html`](mau-17.html).
+
+<a href="anh/mau-17.jpg"><img src="anh/mau-17.jpg" width="780" alt="Mẫu 17, ba màn Sửa chuông"></a>
+
+## Ảnh Mẫu 16
+
 Bell Remote dùng chung các màn này trong "Sửa app chuông".
 
 | | Sáng | Tối |

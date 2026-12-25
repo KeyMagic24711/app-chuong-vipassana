@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 28, ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 29, ĐANG LẬP KẾ HOẠCH 1.6b, CHỜ DUYỆT, CHƯA CODE)
 
-**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16). Mục H đã bỏ, các mục khác "chờ duyệt". Chủ dự án còn gửi thêm góp ý; duyệt mục nào mới code mục đó.
+**Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16, 17). Mục H đã bỏ, các mục khác "chờ duyệt". Chủ dự án còn gửi thêm góp ý; duyệt mục nào mới code mục đó.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 28 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 29 ở cuối file này.
 
 Các bản trước:
 
@@ -530,3 +530,8 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Chủ dự án không cần app tự tính giờ chuông thiền ngắn; giờ tính sẵn được ghi vào mẫu (nguyên văn ở mục H của `KE-HOACH-v1.6b.md`). Mục H ghi KHÔNG LÀM; mục I đổi cách gom kiểu ngày cho hợp.
 - Vẽ Mẫu 16 (14 màn) thay Mẫu 15; Mẫu 15 giữ ở `ban-1.6b/mockup/mau-15.html`.
 - Các mục còn lại vẫn chờ duyệt. Chưa sửa mã.
+
+## Lần 29, 25/12/2026: thêm mục M, giờ kết thúc của nhạc chuông (chỉ tài liệu)
+
+- Chủ dự án góp ý phải đặt được giờ kết thúc cho nhạc chuông, như thiền chung sáng có 2 file. Ghi mục M vào `KE-HOACH-v1.6b.md`, vẽ Mẫu 17 (3 màn). Chờ duyệt, chưa sửa mã.
+- Đang chờ trả lời: AI đề nghị bỏ Màn trực (giữ Ghim màn hình và Dùng app làm màn hình chính, chuyển ra Cài đặt), giữ Dời giờ chuông nhưng chọn sẵn "Chỉ chuông kế tiếp". Chưa ghi vào kế hoạch vì chưa có quyết định.
