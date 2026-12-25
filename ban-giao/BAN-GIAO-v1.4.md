@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 73, BẢN 1.6b ĐƯỢC VIẾT MÃ BƯỚC 1, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 74, ĐÃ VIẾT XONG MÃ BƯỚC 1 BẢN 1.6b, CHỜ CHẠY LẠI CI BỊ 429)
 
-**Bản 1.6b: được viết mã bước 1 (mục A, B, C, D, I, AN, K), giao cho AI khác làm theo `LENH-TIEP-TUC.md`; bước 2 đến 7 chưa được làm. Đến Lần 73 mới có kế hoạch và mẫu màn hình, chưa có mã.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 44). Giao diện đã duyệt theo bản vẽ cuối của từng màn. Mẫu 36, 40, 41, 42 (mục AV đến AZ) đã duyệt giao diện; mục N, AH (Mẫu 43) và BA (Mẫu 44) đang chờ duyệt; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
+**Bản 1.6b: đã viết xong mã Bước 1 (mục A, B, C, D, I, AN, K, CSDL Room 9→10, gói sao lưu schema 10, test mới và sửa test cũ) trên nhánh `ban-1.4` đến commit `faff623`; bước 2 đến 7 chưa làm.** Lượt Kiểm thử gần nhất (run `51775858814`, commit `faff623`) bị lỗi mạng tạm thời HTTP 429 (`Too Many Requests` từ Maven Central khi tải `org.robolectric:nativeruntime-dist-compat:1.0.16`) ở job `Dựng, lint, unit test` (không phải lỗi mã). Chủ dự án yêu cầu tạm dừng và bàn giao cho AI khác tiếp quản: việc đầu tiên là kiểm tra / chạy lại job bị lỗi trên run `51775858814` (hoặc chạy lại Kiểm thử) cho xanh đủ 5/5 việc, rồi đánh `[x]` Bước 1 trong `KE-HOACH-v1.6b.md`, cập nhật sổ bàn giao và DỪNG báo chủ dự án (chưa sang Bước 2 khi chủ dự án chưa bảo). Đọc `KE-HOACH-v1.6b.md`, `ban-1.6b/mockup/README.md` (Mẫu 16 đến 44) và `Lần 74` ở cuối file này. Mẫu 36, 40, 41, 42 (mục AV đến AZ) đã duyệt giao diện; mục N, AH (Mẫu 43) và BA (Mẫu 44) đang chờ duyệt; Mục H, L đã bỏ.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -733,3 +733,28 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 
 - Chủ dự án quyết định chuyển phần viết mã bản 1.6b cho AI khác và xin câu lệnh chuyển. `LENH-TIEP-TUC.md` viết lại: được làm bước 1 (A, B, C, D, I, AN, K), xong thì dừng chờ duyệt. Bước 2 đến 7, Mẫu 43, 44, việc phát hành, Worker và dữ liệu trên Cloudflare chưa được làm.
 - Trong lúc AI khác viết mã, không AI nào khác đẩy lên `ban-1.4`. Chưa sửa mã.
+
+## Lần 74, 25/12/2026: viết xong mã Bước 1 bản 1.6b, tạm dừng bàn giao trước khi chạy lại job bị 429
+
+- **Các commit đã đẩy trên `ban-1.4`:**
+  - `8731de5`: toàn bộ mã Bước 1 (A, B, C, D, I, AN, K), gồm:
+    - Mới: `app/src/main/assets/chuong_mau.json` (8 mẫu có sẵn, 418 chuông, 27 âm thanh cloud), `Names.kt` (dịch hai chiều Việt–Anh cho tên mẫu, nhãn ngày, tên chuông; "Ngày về" → "Last day", "Nhạc thiền chung" → "Group sitting audio"), `Presets.kt` (đọc mẫu, seed cài mới, cài mẫu vào CSDL), `DayGroupSheets.kt` (giao diện Gộp/Tách nhóm ngày trong menu ⋮), `Ban16bBuoc1Test.kt`.
+    - Sửa: `Db.kt` (Room nâng 9 → 10, `MIGRATION_9_10` thêm cột `meta`, `seedFresh`), `Backup.kt` (`SCHEMA = 10`, đọc được bản 9), `Ext.kt` (`byDay`/`disabled`/`courseDay`), `Library.kt` (`missingUsed` chỉ xét chương trình đang dùng/mặc định/đã xếp lịch), `DayOps.kt` (tự nhóm ngày, Gộp/Tách/parseSpec, giữ Ngày 1 riêng, hỗ trợ chuông cuối biến thiên), `ProgramScreens.kt` (mục Mẫu có sẵn thu gọn cuối danh sách + nút Tải về có Hoàn tác, màn Tạo mẫu khóa gọn 3 mục, menu Gộp/Tách), `BellCard`, `TodayScreen`, `EditBellScreen`, `ExtraSong`, `RingService`, `Scheduler`, `Maint`, `Overlap`, `TodaySheets`, `OtherScreens`, `DutyActivity`, và phía Bell Remote (`Control.kt`, `ControlScreen.kt`).
+    - Sửa test cũ theo đặc tả mới: `MigrationTest`, `BanMoiTest`, `LockUiTest`, `CourseStartTest`.
+  - `7fdbdad`: cập nhật `.github/nang-cap.sh` (kiểm `user_version = 10`), `CloudTest` (schema 10), `RemoteCoreTest` (gói bản 8 không có `dayGroups`/`meta`, gói đời mới số 11); sửa `CreateProgramScreen` (tách `daysHint` thành `Text` riêng thay `supportingText`); tách test giao diện sang `Ban16bBuoc1UiTest.kt`.
+  - `dc01f81`: sửa nút Hoàn tác khi tải mẫu trong `ProgramScreens.kt` dùng `Courses.dropProgram` (tránh gọi `Scheduler.reschedule` 2 lần); trong `Ban16bBuoc1UiTest.kt` chờ `Scheduler.reschedule` thả `Mutex` xong hẳn trước khi kết thúc test (hết treo `BanMoiTest`).
+  - `faff623`: chuyển test gọi `Lang.set` (`everyPresetNameLabelAndBellHasEnglishTranslationAndRoundTripsToVi`) sang `Ban16bBuoc1UiTest.kt` (có `createComposeRule` và dọn trạng thái như Lần 28 trong `DefaultNameTest.kt`), bỏ `Lang.set` khỏi `Ban16bBuoc1Test.kt` (hết lỗi `Compose did not get idle` ở `CloudTest`); thêm `createProgramWithDayCountCreatesNDays` trong `Ban16bBuoc1Test.kt` và giữ `createProgramScreenHas3FieldsAndValidatesHint` kiểm tra giao diện 3 ô ở `Ban16bBuoc1UiTest.kt`.
+- **Các lượt Kiểm thử (GitHub Actions):**
+  - `51765367384` (`8731de5`): đã hủy (lỗi `.github/nang-cap.sh` còn kiểm bản 9, lỗi `supportingText`, treo test do khóa `Scheduler`).
+  - `51770369916` (`7fdbdad`): đã hủy (2 job nâng cấp, máy ảo, Worker đã xanh; job unit test kẹt khóa `Scheduler` sau `Ban16bBuoc1UiTest`).
+  - `51773487156` (`dc01f81`): đã hủy (hết treo `BanMoiTest` — 14/14 bài `BanMoiTest`, `ChannelTest`, `ChuongKeuTest` đều qua; tới `CloudTest` lỗi `Compose did not get idle` do `Ban16bBuoc1Test` gọi `Lang.set` không có Compose rule).
+  - `51775858814` (`faff623`): chủ dự án bảo tạm dừng để bàn giao. Ở lượt này, job `Dựng, lint, unit test` (`160063708387`) chỉ lỗi mạng tạm thời `HTTP 429 Too Many Requests` khi tải `org.robolectric:nativeruntime-dist-compat:1.0.16` từ Maven Central (không phải lỗi mã).
+- **Quyết định chủ dự án đã chốt trong phiên này:**
+  - Đồng ý tiếng Anh của "Nhạc thiền chung" là `"Group sitting audio"`.
+  - Bổ sung cho **Bước 3, Mục E** (đã ghi vào `KE-HOACH-v1.6b.md`, chưa dựng giao diện ở Bước 1): riêng Ngày 1 khóa 10 ngày ở màn Hôm nay có nút chọn đổi thiền chung buổi chiều thành 14:00, mặc định 14:30 (dữ liệu `thienChungNgay1` đã nằm sẵn trong `meta` của mẫu).
+  - Giữ nguyên chưa tăng `versionCode` (147), chưa phát hành, chưa đụng Cloudflare, chưa sang Bước 2.
+- **Việc tiếp theo cho AI tiếp quản:**
+  1. Kiểm tra run `51775858814`; chạy lại job lỗi (rerun failed jobs) hoặc kích hoạt Kiểm thử cho `faff623` và theo dõi tới khi cả 5/5 việc xanh. Nếu có lỗi test thật thì sửa gọn một lượt, biên dịch tại chỗ rồi đẩy lại.
+  2. Khi cả 5/5 việc xanh: đánh `[x]` cho Bước 1 (các mục A, B, C, D, I, AN, K và dòng Bước 1 ở mục 5) trong `KE-HOACH-v1.6b.md`, cập nhật `BAN-GIAO-v1.4.md` và `LENH-TIEP-TUC.md`, đẩy lên `ban-1.4`.
+  3. DỪNG, báo chủ dự án và hỏi chọn làm Bước 2 riêng hay gom Bước 2+3 (cần chủ dự án duyệt Mẫu 43 trước nếu gom).
+
