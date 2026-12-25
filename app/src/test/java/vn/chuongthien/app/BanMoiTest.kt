@@ -96,11 +96,16 @@ class BanMoiTest {
 
     @Test fun upgradeFromVersion8KeepsEverything() = runBlocking {
         val file = ctx.getDatabasePath("mig8.db").also { it.parentFile?.mkdirs(); it.delete() }
-        // Dựng đúng bản 8: lấy câu tạo bảng của bản hiện tại rồi bỏ ba cột mới.
+        // Dựng đúng bản 8: lấy câu tạo bảng của bản hiện tại rồi bỏ các cột thêm từ bản 9 và bản 10.
         val sql = db.openHelper.readableDatabase.query("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%' AND name NOT LIKE 'room_%'").use { c ->
             buildList { while (c.moveToNext()) add(c.getString(0)) }
-        }.map { it.replace(Regex(",\\s*`dayGroups`[^,)]*DEFAULT ''"), "").replace(Regex(",\\s*`bellId` INTEGER(?=,\\s*`handled`)"), "").replace(Regex(",\\s*`handled`[^,)]*DEFAULT 0"), "") }
-        assertTrue(sql.none { "dayGroups" in it || "handled" in it })
+        }.map {
+            it.replace(Regex(",\\s*`dayGroups`[^,)]*DEFAULT ''"), "")
+                .replace(Regex(",\\s*`meta`[^,)]*DEFAULT ''"), "")
+                .replace(Regex(",\\s*`bellId` INTEGER(?=,\\s*`handled`)"), "")
+                .replace(Regex(",\\s*`handled`[^,)]*DEFAULT 0"), "")
+        }
+        assertTrue(sql.none { "dayGroups" in it || "handled" in it || "`meta`" in it })
         android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file, null).use { d ->
             sql.sortedBy { !it.startsWith("CREATE TABLE") }.forEach { d.execSQL(it) }
             d.execSQL("INSERT INTO ringtone(id, name, uri, durationMs, builtIn, createdAt) VALUES (1, '3 tiếng', 'raw:bell_3', 1, 1, 0)")
@@ -111,7 +116,7 @@ class BanMoiTest {
         }
         val m = Room.databaseBuilder(ctx, AppDb::class.java, "mig8.db").addMigrations(*AppDb.migrations(ctx)).allowMainThreadQueries().build()
         val p = m.programs().all().single()
-        assertEquals("Khóa 10 ngày", p.name); assertEquals(12, p.dayCount); assertEquals("", p.dayGroups)
+        assertEquals("Khóa 10 ngày", p.name); assertEquals(12, p.dayCount); assertEquals("", p.dayGroups); assertEquals("", p.meta)
         assertEquals("Thức dậy", m.bells().all().single().name)
         val h = m.history().get(5)!!
         assertFalse(h.handled); assertNull(h.bellId); assertEquals("Máy tắt nguồn", h.detail)

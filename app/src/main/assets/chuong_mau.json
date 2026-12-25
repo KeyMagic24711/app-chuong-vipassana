@@ -1,0 +1,2752 @@
+{
+ "phienBan": 7,
+ "loai": "chuong-trinh-chuong-mau",
+ "nhacCoSan": {
+  "1": "raw:bell_1",
+  "3": "raw:bell_3",
+  "6": "raw:bell_6",
+  "9": "raw:bell_9"
+ },
+ "khoAmThanh": {
+  "audio/morning-chantings/01 Atanatiya Sutta (short).mp3": {
+   "group": "morning-chantings",
+   "title": "D1 Atanatiya Sutta (short)",
+   "key": "audio/morning-chantings/01 Atanatiya Sutta (short).mp3",
+   "size": 32135646,
+   "duration": "33:21"
+  },
+  "audio/morning-chantings/02 Ratana Sutta.mp3": {
+   "group": "morning-chantings",
+   "title": "D2 Ratana Sutta",
+   "key": "audio/morning-chantings/02 Ratana Sutta.mp3",
+   "size": 28935877,
+   "duration": "30:02"
+  },
+  "audio/morning-chantings/03 Karaniya Metta Sutta.mp3": {
+   "group": "morning-chantings",
+   "title": "D3 Karaniya Metta Sutta",
+   "key": "audio/morning-chantings/03 Karaniya Metta Sutta.mp3",
+   "size": 29255113,
+   "duration": "30:22"
+  },
+  "audio/morning-chantings/04 Jayamangala Atthagatha.mp3": {
+   "group": "morning-chantings",
+   "title": "D4 Jayamangala Atthagatha",
+   "key": "audio/morning-chantings/04 Jayamangala Atthagatha.mp3",
+   "size": 31604307,
+   "duration": "32:48"
+  },
+  "audio/morning-chantings/05 Tikapatthana (short).mp3": {
+   "group": "morning-chantings",
+   "title": "D5 Tikapatthana (short)",
+   "key": "audio/morning-chantings/05 Tikapatthana (short).mp3",
+   "size": 38945567,
+   "duration": "40:27"
+  },
+  "audio/morning-chantings/06 Paticcasamuppada.mp3": {
+   "group": "morning-chantings",
+   "title": "D6 Paticcasamuppada",
+   "key": "audio/morning-chantings/06 Paticcasamuppada.mp3",
+   "size": 31350342,
+   "duration": "32:32"
+  },
+  "audio/morning-chantings/07 Bojjhanga Paritta.mp3": {
+   "group": "morning-chantings",
+   "title": "D7 Bojjhanga Paritta",
+   "key": "audio/morning-chantings/07 Bojjhanga Paritta.mp3",
+   "size": 31795495,
+   "duration": "33:00"
+  },
+  "audio/morning-chantings/08 Mittanisamsa.mp3": {
+   "group": "morning-chantings",
+   "title": "D8 Mittanisamsa",
+   "key": "audio/morning-chantings/08 Mittanisamsa.mp3",
+   "size": 31610564,
+   "duration": "32:49"
+  },
+  "audio/morning-chantings/09 Mangala Sutta.mp3": {
+   "group": "morning-chantings",
+   "title": "D9 Mangala Sutta",
+   "key": "audio/morning-chantings/09 Mangala Sutta.mp3",
+   "size": 29014534,
+   "duration": "30:07"
+  },
+  "audio/morning-chantings/10 Metta Bhavana.mp3": {
+   "group": "morning-chantings",
+   "title": "D10 Metta Bhavana",
+   "key": "audio/morning-chantings/10 Metta Bhavana.mp3",
+   "size": 33993223,
+   "duration": "35:17"
+  },
+  "audio/morning-chantings/11 Homage.mp3": {
+   "group": "morning-chantings",
+   "title": "D11 Homage",
+   "key": "audio/morning-chantings/11 Homage.mp3",
+   "size": 17386567,
+   "duration": "18:01"
+  },
+  "audio/group-sittings/02 Dhamma Setu 2000 - Long Instr.mp3": {
+   "group": "group-sittings",
+   "title": "Dhamma Setu 2000",
+   "key": "audio/group-sittings/02 Dhamma Setu 2000 - Long Instr.mp3",
+   "size": 59902928,
+   "duration": "62:17"
+  },
+  "audio/group-sittings/03 Dhamma Giri 1985 - Minimal Short Instr.mp3": {
+   "group": "group-sittings",
+   "title": "Dhamma Giri 1985",
+   "key": "audio/group-sittings/03 Dhamma Giri 1985 - Minimal Short Instr.mp3",
+   "size": 62442337,
+   "duration": "65:01"
+  },
+  "audio/group-sittings/04 Dhamma Khetta 1984 - Short Instr.mp3": {
+   "group": "group-sittings",
+   "title": "Dhamma Khetta 1984",
+   "key": "audio/group-sittings/04 Dhamma Khetta 1984 - Short Instr.mp3",
+   "size": 61281624,
+   "duration": "63:48"
+  },
+  "audio/group-sittings/05 Dhamma Salila 1998 - Short Instr.mp3": {
+   "group": "group-sittings",
+   "title": "Dhamma Salila 1998",
+   "key": "audio/group-sittings/05 Dhamma Salila 1998 - Short Instr.mp3",
+   "size": 62643411,
+   "duration": "65:13"
+  },
+  "audio/group-sittings/06 Dhamma Sikhara 1998 - Short Instr.mp3": {
+   "group": "group-sittings",
+   "title": "Dhamma Sikhara 1998",
+   "key": "audio/group-sittings/06 Dhamma Sikhara 1998 - Short Instr.mp3",
+   "size": 61909891,
+   "duration": "64:27"
+  },
+  "audio/dohas/01 Hindi Dohas 1.mp3": {
+   "group": "dohas",
+   "title": "D1 Hindi Dohas 1",
+   "key": "audio/dohas/01 Hindi Dohas 1.mp3",
+   "size": 45504566,
+   "duration": "47:11"
+  },
+  "audio/dohas/02 Hindi Dohas 2.mp3": {
+   "group": "dohas",
+   "title": "D2 Hindi Dohas 2",
+   "key": "audio/dohas/02 Hindi Dohas 2.mp3",
+   "size": 43375484,
+   "duration": "44:58"
+  },
+  "audio/dohas/03 Rajasthani Dohas 1.mp3": {
+   "group": "dohas",
+   "title": "D3 Rajasthani Dohas 1",
+   "key": "audio/dohas/03 Rajasthani Dohas 1.mp3",
+   "size": 45535112,
+   "duration": "47:13"
+  },
+  "audio/dohas/04 Rajasthani Dohas 2.mp3": {
+   "group": "dohas",
+   "title": "D4 Rajasthani Dohas 2",
+   "key": "audio/dohas/04 Rajasthani Dohas 2.mp3",
+   "size": 43957316,
+   "duration": "45:34"
+  },
+  "audio/dohas/05 Anicca Dohas.mp3": {
+   "group": "dohas",
+   "title": "D5 Anicca Dohas",
+   "key": "audio/dohas/05 Anicca Dohas.mp3",
+   "size": 46305493,
+   "duration": "48:01"
+  },
+  "audio/dohas/06 Samatha Dohas.mp3": {
+   "group": "dohas",
+   "title": "D6 Samatha Dohas",
+   "key": "audio/dohas/06 Samatha Dohas.mp3",
+   "size": 44633659,
+   "duration": "46:16"
+  },
+  "audio/dohas/07 Jo Dhare So Paya 1.mp3": {
+   "group": "dohas",
+   "title": "D7 Jo Dhare So Paya 1",
+   "key": "audio/dohas/07 Jo Dhare So Paya 1.mp3",
+   "size": 46540231,
+   "duration": "48:15"
+  },
+  "audio/dohas/08 Jo Dhare So Paya 2.mp3": {
+   "group": "dohas",
+   "title": "D8 Jo Dhare So Paya 2",
+   "key": "audio/dohas/08 Jo Dhare So Paya 2.mp3",
+   "size": 43920881,
+   "duration": "45:32"
+  },
+  "audio/dohas/09 Hindi Dohas 1.mp3": {
+   "group": "dohas",
+   "title": "D9 Hindi Dohas 1",
+   "key": "audio/dohas/09 Hindi Dohas 1.mp3",
+   "size": 45504566,
+   "duration": "47:11"
+  },
+  "audio/dohas/10 Awakening & Inspiring Dohas.mp3": {
+   "group": "dohas",
+   "title": "D10 Awakening & Inspiring Dohas",
+   "key": "audio/dohas/10 Awakening & Inspiring Dohas.mp3",
+   "size": 42745426,
+   "duration": "44:18"
+  },
+  "audio/dohas/11 Homage Dohas.mp3": {
+   "group": "dohas",
+   "title": "D11 Homage Dohas",
+   "key": "audio/dohas/11 Homage Dohas.mp3",
+   "size": 45808114,
+   "duration": "47:30"
+  }
+ },
+ "danhSachDoiTheoNgay": {
+  "CHANTING_SANG": [
+   "audio/morning-chantings/01 Atanatiya Sutta (short).mp3",
+   "audio/morning-chantings/02 Ratana Sutta.mp3",
+   "audio/morning-chantings/03 Karaniya Metta Sutta.mp3",
+   "audio/morning-chantings/04 Jayamangala Atthagatha.mp3",
+   "audio/morning-chantings/05 Tikapatthana (short).mp3",
+   "audio/morning-chantings/06 Paticcasamuppada.mp3",
+   "audio/morning-chantings/07 Bojjhanga Paritta.mp3",
+   "audio/morning-chantings/08 Mittanisamsa.mp3",
+   "audio/morning-chantings/09 Mangala Sutta.mp3",
+   "audio/morning-chantings/10 Metta Bhavana.mp3",
+   "audio/morning-chantings/11 Homage.mp3"
+  ],
+  "THIEN_CHUNG_A": [
+   "audio/group-sittings/02 Dhamma Setu 2000 - Long Instr.mp3",
+   "audio/group-sittings/03 Dhamma Giri 1985 - Minimal Short Instr.mp3",
+   "audio/group-sittings/04 Dhamma Khetta 1984 - Short Instr.mp3",
+   "audio/group-sittings/05 Dhamma Salila 1998 - Short Instr.mp3",
+   "audio/group-sittings/06 Dhamma Sikhara 1998 - Short Instr.mp3"
+  ],
+  "THIEN_CHUNG_B": [
+   "audio/group-sittings/04 Dhamma Khetta 1984 - Short Instr.mp3",
+   "audio/group-sittings/05 Dhamma Salila 1998 - Short Instr.mp3",
+   "audio/group-sittings/06 Dhamma Sikhara 1998 - Short Instr.mp3",
+   "audio/group-sittings/02 Dhamma Setu 2000 - Long Instr.mp3",
+   "audio/group-sittings/03 Dhamma Giri 1985 - Minimal Short Instr.mp3"
+  ],
+  "DOHA_K10": [
+   "audio/dohas/01 Hindi Dohas 1.mp3",
+   "audio/dohas/02 Hindi Dohas 2.mp3",
+   "audio/dohas/03 Rajasthani Dohas 1.mp3",
+   "audio/dohas/04 Rajasthani Dohas 2.mp3",
+   "audio/dohas/05 Anicca Dohas.mp3",
+   "audio/dohas/06 Samatha Dohas.mp3",
+   "audio/dohas/07 Jo Dhare So Paya 1.mp3",
+   "audio/dohas/08 Jo Dhare So Paya 2.mp3",
+   "audio/dohas/09 Hindi Dohas 1.mp3",
+   "audio/dohas/10 Awakening & Inspiring Dohas.mp3",
+   "audio/dohas/11 Homage Dohas.mp3"
+  ]
+ },
+ "banDich": {
+  "chuongTrinh": {
+   "Ngày không có khóa thiền": "Between courses",
+   "Khóa 10 ngày": "10-day course",
+   "Khoá 10 ngày": "10-day course",
+   "Khóa 3 ngày": "3-day course",
+   "Khóa 3 ngày tự tu": "3-day self-course",
+   "Khóa 1 ngày": "1-day course",
+   "Khóa Satipatthana": "Satipatthana course",
+   "Khóa thiền trẻ em 1 ngày": "1-day children's course",
+   "Nhạc thiền chung": "Group sitting audio",
+   "Nhạc thiền đường": "Meditation hall audio"
+  },
+  "nhanNgay": {
+   "Chuẩn bị": "Preparation",
+   "Ngày đến": "Arrival day",
+   "Ngày về": "Last day",
+   "Metta, ngày về": "Metta, last day",
+   "Metta": "Metta",
+   "Vipassana": "Vipassana",
+   "Ngày Vipassana": "Vipassana day"
+  },
+  "tenChuong": {
+   "Dậy": "Wake up",
+   "Hướng dẫn Vipassana": "Vipassana instructions",
+   "Họp cuối khóa": "Closing meeting",
+   "Họp đầu khóa": "Opening meeting",
+   "Họp định hướng": "Orientation talk",
+   "Khai khóa, Anapana": "Opening, Anapana",
+   "Lên thiền đường": "Go to the meditation hall",
+   "Metta": "Metta",
+   "Pháp thoại": "Discourse",
+   "Pháp thoại và Metta": "Discourse and Metta",
+   "Sắp thiền chung": "Group sitting soon",
+   "Thiền": "Meditation",
+   "Thiền chung": "Group sitting",
+   "Thiền chung sáng": "Morning group sitting",
+   "Thiền ngắn cuối ngày": "Short evening sitting",
+   "Thiền theo hướng dẫn": "Meditation as instructed",
+   "Tiết 2": "Session 2",
+   "Tiết 3": "Session 3",
+   "Tiết 4": "Session 4",
+   "Tiết cuối và Metta": "Last session and Metta",
+   "Vipassana": "Vipassana",
+   "Xem phim": "Film",
+   "Ôn tập": "Review",
+   "Ăn sáng": "Breakfast",
+   "Ăn trưa": "Lunch",
+   "Ăn tối": "Evening meal"
+  }
+ },
+ "chuongTrinh": [
+  {
+   "id": "ngay-thuong",
+   "ten": "Ngày không có khóa thiền",
+   "dungChoKhoaThien": false,
+   "startIndex": 0,
+   "hienThanhThoiGian": false,
+   "ngay": [
+    {
+     "ten": "Ngày 1",
+     "nhan": "",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "11:30",
+       "Ăn trưa 11:30",
+       3
+      ],
+      [
+       "13:20",
+       "Thiền chung 13:30",
+       3
+      ],
+      [
+       "17:30",
+       "Ăn tối 17:30",
+       3
+      ],
+      [
+       "18:50",
+       "Thiền chung 19:00",
+       3
+      ]
+     ]
+    }
+   ],
+   "meta": {
+    "presetId": "ngay-thuong"
+   }
+  },
+  {
+   "id": "khoa-10-ngay",
+   "ten": "Khóa 10 ngày",
+   "dungChoKhoaThien": true,
+   "startIndex": 1,
+   "hienThanhThoiGian": false,
+   "ngay": [
+    {
+     "ten": "Ngày -1",
+     "nhan": "Chuẩn bị",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "11:30",
+       "Ăn trưa 11:30",
+       3
+      ],
+      [
+       "13:20",
+       "Thiền chung 13:30",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 0",
+     "nhan": "Ngày đến",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "11:30",
+       "Ăn trưa 11:30",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "18:50",
+       "Họp định hướng 19:00",
+       3
+      ],
+      [
+       "19:45",
+       "Lên thiền đường 20:00",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 1",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:27",
+       "Thiền ngắn cuối ngày 20:32",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 2",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:28",
+       "Thiền ngắn cuối ngày 20:33",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 3",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:26",
+       "Thiền ngắn cuối ngày 20:31",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 4",
+     "nhan": "Vipassana",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "13:40",
+       "Sắp thiền chung 14:00",
+       1
+      ],
+      [
+       "13:50",
+       "Thiền chung 14:00",
+       3
+      ],
+      [
+       "15:07",
+       "Hướng dẫn Vipassana 15:10",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:22",
+       "Thiền ngắn cuối ngày 20:27",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 5",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:30",
+       "Thiền ngắn cuối ngày 20:35",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 6",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:26",
+       "Thiền ngắn cuối ngày 20:31",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 7",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:31",
+       "Thiền ngắn cuối ngày 20:36",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 8",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:27",
+       "Thiền ngắn cuối ngày 20:32",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 9",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:32",
+       "Thiền ngắn cuối ngày 20:37",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 10",
+     "nhan": "Metta",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Metta 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Xem phim 13:00",
+       9
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:50",
+       "Họp cuối khóa 16:00",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 11",
+     "nhan": "Ngày về",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       "3+DOHA"
+      ]
+     ]
+    }
+   ],
+   "dayGroups": "2",
+   "meta": {
+    "presetId": "khoa-10-ngay",
+    "defaultDayGroups": "2",
+    "lastDayCut": "08:00",
+    "tuyChon": {
+     "thienChungNgay1": {
+      "ngay": "Ngày 1",
+      "macDinh": "14:30",
+      "khac": "14:00",
+      "doi": [
+       [
+        "14:10",
+        "13:40",
+        "Sắp thiền chung 14:00"
+       ],
+       [
+        "14:20",
+        "13:50",
+        "Thiền chung 14:00"
+       ],
+       [
+        "15:35",
+        "15:07",
+        "Thiền theo hướng dẫn 15:10"
+       ]
+      ]
+     },
+     "doha": {
+      "macDinh": true,
+      "khiTat": "phát 3, không có Doha",
+      "sauChuong": "06:30",
+      "phatLuc": "06:34",
+      "baiTheoNgay": {
+       "Ngày 1": "audio/dohas/01 Hindi Dohas 1.mp3",
+       "Ngày 2": "audio/dohas/02 Hindi Dohas 2.mp3",
+       "Ngày 3": "audio/dohas/03 Rajasthani Dohas 1.mp3",
+       "Ngày 4": "audio/dohas/04 Rajasthani Dohas 2.mp3",
+       "Ngày 5": "audio/dohas/05 Anicca Dohas.mp3",
+       "Ngày 6": "audio/dohas/06 Samatha Dohas.mp3",
+       "Ngày 7": "audio/dohas/07 Jo Dhare So Paya 1.mp3",
+       "Ngày 8": "audio/dohas/08 Jo Dhare So Paya 2.mp3",
+       "Ngày 9": "audio/dohas/09 Hindi Dohas 1.mp3",
+       "Ngày 10": "audio/dohas/10 Awakening & Inspiring Dohas.mp3",
+       "Ngày 11": "audio/dohas/11 Homage Dohas.mp3"
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "khoa-3-ngay",
+   "ten": "Khóa 3 ngày",
+   "dungChoKhoaThien": true,
+   "startIndex": 1,
+   "hienThanhThoiGian": false,
+   "ngay": [
+    {
+     "ten": "Ngày -1",
+     "nhan": "Chuẩn bị",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "11:30",
+       "Ăn trưa 11:30",
+       3
+      ],
+      [
+       "13:20",
+       "Thiền chung 13:30",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 0",
+     "nhan": "Ngày đến",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "11:30",
+       "Ăn trưa 11:30",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "18:50",
+       "Họp định hướng 19:00",
+       3
+      ],
+      [
+       "19:45",
+       "Lên thiền đường 20:00",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 1",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:15",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:06",
+       "Thiền ngắn cuối ngày 20:11",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 2",
+     "nhan": "Vipassana",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:15",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "19:57",
+       "Thiền ngắn cuối ngày 20:02",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 3",
+     "nhan": "Metta, ngày về",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền 9:10",
+       3
+      ],
+      [
+       "10:20",
+       "Metta 10:30",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "13:50",
+       "Thiền chung 14:00",
+       3
+      ],
+      [
+       "15:05",
+       "Pháp thoại và Metta 15:10",
+       3
+      ],
+      [
+       "17:30",
+       "Ăn tối 17:30",
+       3
+      ],
+      [
+       "18:50",
+       "Thiền chung 19:00",
+       3
+      ]
+     ]
+    }
+   ],
+   "meta": {
+    "presetId": "khoa-3-ngay"
+   }
+  },
+  {
+   "id": "khoa-3-ngay-tu-tu",
+   "ten": "Khóa 3 ngày tự tu",
+   "dungChoKhoaThien": true,
+   "startIndex": 1,
+   "hienThanhThoiGian": false,
+   "ngay": [
+    {
+     "ten": "Ngày -1",
+     "nhan": "Chuẩn bị",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "11:30",
+       "Ăn trưa 11:30",
+       3
+      ],
+      [
+       "13:20",
+       "Thiền chung 13:30",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 0",
+     "nhan": "Ngày đến",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "11:30",
+       "Ăn trưa 11:30",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "18:50",
+       "Họp định hướng 19:00",
+       3
+      ],
+      [
+       "19:45",
+       "Lên thiền đường 20:00",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 1",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:06",
+       "Thiền ngắn cuối ngày 20:11",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 2",
+     "nhan": "Vipassana",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "19:57",
+       "Thiền ngắn cuối ngày 20:02",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 3",
+     "nhan": "Metta, ngày về",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền chung 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "13:50",
+       "Thiền chung 14:00",
+       9
+      ],
+      [
+       "15:05",
+       "Pháp thoại và Metta 15:10",
+       3
+      ],
+      [
+       "17:30",
+       "Ăn tối 17:30",
+       3
+      ],
+      [
+       "18:50",
+       "Thiền chung 19:00",
+       3
+      ]
+     ]
+    }
+   ],
+   "meta": {
+    "presetId": "khoa-3-ngay-tu-tu"
+   }
+  },
+  {
+   "id": "khoa-1-ngay",
+   "ten": "Khóa 1 ngày",
+   "dungChoKhoaThien": true,
+   "startIndex": 0,
+   "hienThanhThoiGian": false,
+   "ngay": [
+    {
+     "ten": "Ngày 1",
+     "nhan": "",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "08:50",
+       "Khai khóa, Anapana 9:00",
+       9
+      ],
+      [
+       "09:55",
+       "Thiền chung 10:00",
+       3
+      ],
+      [
+       "11:05",
+       "Vipassana 11:10",
+       3
+      ],
+      [
+       "12:00",
+       "Ăn trưa 12:00",
+       3
+      ],
+      [
+       "13:20",
+       "Thiền 13:30",
+       9
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Metta 15:40",
+       3
+      ],
+      [
+       "16:05",
+       "Pháp thoại 16:10",
+       3
+      ],
+      [
+       "17:30",
+       "Ăn tối 17:30",
+       3
+      ],
+      [
+       "18:50",
+       "Thiền chung 19:00",
+       3
+      ]
+     ]
+    }
+   ],
+   "meta": {
+    "presetId": "khoa-1-ngay",
+    "openMin": 530
+   }
+  },
+  {
+   "id": "khoa-satipatthana",
+   "ten": "Khóa Satipatthana",
+   "dungChoKhoaThien": true,
+   "startIndex": 1,
+   "hienThanhThoiGian": false,
+   "ngay": [
+    {
+     "ten": "Ngày -1",
+     "nhan": "Chuẩn bị",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "11:30",
+       "Ăn trưa 11:30",
+       3
+      ],
+      [
+       "13:20",
+       "Thiền chung 13:30",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 0",
+     "nhan": "Ngày đến",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "11:30",
+       "Ăn trưa 11:30",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "18:50",
+       "Họp định hướng 19:00",
+       3
+      ],
+      [
+       "19:45",
+       "Lên thiền đường 20:00",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 1",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:13",
+       "Thiền ngắn cuối ngày 20:18",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 2",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:17",
+       "Thiền ngắn cuối ngày 20:22",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 3",
+     "nhan": "Vipassana",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "13:40",
+       "Sắp thiền chung 14:00",
+       1
+      ],
+      [
+       "13:50",
+       "Thiền chung 14:00",
+       3
+      ],
+      [
+       "15:07",
+       "Hướng dẫn Vipassana 15:10",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:36",
+       "Thiền ngắn cuối ngày 20:41",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 4",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:16",
+       "Thiền ngắn cuối ngày 20:21",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 5",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:30",
+       "Thiền ngắn cuối ngày 20:35",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 6",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:50",
+       "Thiền ngắn cuối ngày 20:55",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 7",
+     "nhan": "",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Thiền theo hướng dẫn 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "12:50",
+       "Thiền 13:00",
+       9
+      ],
+      [
+       "14:10",
+       "Sắp thiền chung 14:30",
+       1
+      ],
+      [
+       "14:20",
+       "Thiền chung 14:30",
+       3
+      ],
+      [
+       "15:35",
+       "Thiền theo hướng dẫn 15:40",
+       3
+      ],
+      [
+       "17:00",
+       "Ăn tối 17:00",
+       3
+      ],
+      [
+       "17:50",
+       "Thiền chung 18:00",
+       6
+      ],
+      [
+       "19:05",
+       "Pháp thoại 19:10",
+       3
+      ],
+      [
+       "20:55",
+       "Thiền ngắn cuối ngày 21:00",
+       3
+      ]
+     ]
+    },
+    {
+     "ten": "Ngày 8",
+     "nhan": "Metta, ngày về",
+     "chuong": [
+      [
+       "04:00",
+       "Dậy 4:00",
+       9
+      ],
+      [
+       "04:20",
+       "Thiền 4:30",
+       9
+      ],
+      [
+       "06:30",
+       "Ăn sáng 6:30",
+       3
+      ],
+      [
+       "07:50",
+       "Thiền chung 8:00",
+       9
+      ],
+      [
+       "09:05",
+       "Metta 9:10",
+       3
+      ],
+      [
+       "11:00",
+       "Ăn trưa 11:00",
+       3
+      ],
+      [
+       "13:20",
+       "Thiền chung 13:30",
+       9
+      ],
+      [
+       "14:35",
+       "Pháp thoại 14:40",
+       3
+      ],
+      [
+       "17:30",
+       "Ăn tối 17:30",
+       3
+      ],
+      [
+       "18:50",
+       "Thiền chung 19:00",
+       3
+      ]
+     ]
+    }
+   ],
+   "meta": {
+    "presetId": "khoa-satipatthana"
+   }
+  },
+  {
+   "id": "khoa-tre-em-1-ngay",
+   "ten": "Khóa thiền trẻ em 1 ngày",
+   "dungChoKhoaThien": true,
+   "startIndex": 0,
+   "hienThanhThoiGian": false,
+   "ngay": [
+    {
+     "ten": "Ngày 1",
+     "nhan": "",
+     "chuong": [
+      [
+       "05:00",
+       "Dậy 5:00",
+       9
+      ],
+      [
+       "05:20",
+       "Thiền chung 5:30",
+       9
+      ],
+      [
+       "07:00",
+       "Ăn sáng 7:00",
+       3
+      ],
+      [
+       "09:25",
+       "Họp đầu khóa 9:30",
+       3
+      ],
+      [
+       "10:30",
+       "Tiết 2 10:35",
+       3
+      ],
+      [
+       "11:45",
+       "Ăn trưa 11:45",
+       3
+      ],
+      [
+       "12:05",
+       "Tiết 3 12:15",
+       6
+      ],
+      [
+       "13:00",
+       "Tiết 4 13:05",
+       3
+      ],
+      [
+       "13:50",
+       "Ôn tập 13:55",
+       3
+      ],
+      [
+       "14:40",
+       "Tiết cuối và Metta 14:45",
+       3
+      ],
+      [
+       "17:30",
+       "Ăn tối 17:30",
+       3
+      ],
+      [
+       "18:50",
+       "Thiền chung 19:00",
+       3
+      ]
+     ]
+    }
+   ],
+   "meta": {
+    "presetId": "khoa-tre-em-1-ngay",
+    "openMin": 565
+   }
+  },
+  {
+   "id": "nhac-thien-chung",
+   "ten": "Nhạc thiền chung",
+   "dungChoKhoaThien": false,
+   "startIndex": 0,
+   "hienThanhThoiGian": true,
+   "ngay": [
+    {
+     "ten": "Ngày 1",
+     "nhan": "",
+     "chuong": [
+      [
+       "06:35",
+       "Thiền chung sáng 5:30",
+       "CHANTING_SANG_END"
+      ],
+      [
+       "13:30",
+       "Thiền chung 13:30",
+       "THIEN_CHUNG_A"
+      ],
+      [
+       "19:00",
+       "Thiền chung 19:00",
+       "THIEN_CHUNG_B"
+      ]
+     ]
+    }
+   ],
+   "meta": {
+    "presetId": "nhac-thien-chung"
+   }
+  }
+ ]
+}

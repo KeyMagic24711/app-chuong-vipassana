@@ -95,11 +95,11 @@ object Overlap {
     fun markLine(s: Span, other: Span): String = tr(
         "Phát %s, trùng với %s (%s) — chuông phát sau sẽ tự ngắt chuông trước.",
         "Plays %s, overlaps %s (%s) — the bell that plays later will cut off the earlier one.",
-    ).format(range(s), other.bell.name, range(other))
+    ).format(range(s), other.bell.shownName, range(other))
 
     /** "Chuông này phát 04:55–05:10, trùng giờ với Thiền sáng (05:00). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước." */
     fun saveLine(s: Span, other: Span): String = tr(
         "Chuông này phát %s, trùng giờ với %s (%s). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước.",
         "This bell plays %s and overlaps %s (%s). When two bells overlap, the bell that plays later will cut off the earlier one.",
-    ).format(range(s), other.bell.name, range(other))
+    ).format(range(s), other.bell.shownName, range(other))
 }

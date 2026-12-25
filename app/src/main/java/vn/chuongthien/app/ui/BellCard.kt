@@ -47,6 +47,9 @@ fun BellCard(
     result: BellResult? = null,
     /** Chỉ xem (chuông ngày mai, ngày đã qua): không sửa, không công tắc. */
     readOnly: Boolean = false,
+    /** Bản 1.6b: ghi đè tên/dòng phụ khi hiện chuông có giờ khác nhau giữa các ngày trong cùng nhóm. */
+    titleOverride: String? = null,
+    subOverride: String? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
     var why by remember { mutableStateOf(false) }
@@ -69,9 +72,9 @@ fun BellCard(
                 color = if (next) pal.onNext else if (dim) pal.ink2 else pal.title, maxLines = 1,
             )
             Column(Modifier.weight(1f).padding(start = 8.dp, end = 6.dp)) {
-                Text(b.name, color = fg, fontSize = 14.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+                Text(titleOverride ?: b.shownName, color = fg, fontSize = 14.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
                 Muted(
-                    result?.text ?: ("♪ " + ringtoneName + if (!b.enabled) tr(" · đang tắt", " · off") else ""),
+                    result?.text ?: subOverride ?: ("♪ " + ringtoneName + if (!b.enabled) tr(" · đang tắt", " · off") else ""),
                     size = 12, color = if (result?.bad == true) pal.danger else if (next) pal.onNext.copy(alpha = 0.92f) else pal.ink2,
                 )
             }
@@ -98,7 +101,7 @@ fun BellCard(
 @Composable
 fun DeleteBellDialog(b: Bell, onDismiss: () -> Unit, where: String? = null, second: Boolean = false, onConfirm: () -> Unit) {
     AppDialog(
-        title = tr("Xóa chuông ${b.hhmm()} ${b.name}?", "Delete bell ${b.hhmm()} ${b.name}?"),
+        title = tr("Xóa chuông ${b.hhmm()} ${b.shownName}?", "Delete bell ${b.hhmm()} ${b.shownName}?"),
         kicker = if (second) tr("Xác nhận lần 2", "Confirm again") else null,
         onDismiss = onDismiss, dismiss = tr("Quay lại", "Back"),
         confirm = tr("Xóa chuông", "Delete bell"), danger = true, onConfirm = onConfirm,

@@ -204,7 +204,7 @@ object Maint {
             val name = Courses.runLabel(r.name)
             val num = (tomorrow.toEpochDay() - r.startDay).toInt()
             val first = Plan.bellsOn(ctx, tomorrow).firstOrNull()?.first
-            val firstText = first?.let { tr(" Chuông đầu tiên: %02d:%02d %s.", " First bell: %02d:%02d %s.").format(it.hour, it.minute, it.name) }.orEmpty()
+            val firstText = first?.let { tr(" Chuông đầu tiên: %02d:%02d %s.", " First bell: %02d:%02d %s.").format(it.hour, it.minute, it.shownName) }.orEmpty()
             notify(
                 ctx, App.NOTIF_REMIND + r.id.toInt() % 1000,
                 tr("Mai bắt đầu $name", "$name starts tomorrow"),
@@ -246,8 +246,8 @@ object Maint {
         notify(
             ctx, App.NOTIF_BATTERY, tr("Pin còn ${b.pct}%, chưa cắm sạc", "Battery at ${b.pct}%, not charging"),
             tr(
-                tr("Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} không bị lỡ.", "Charge overnight so the ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} bell is not missed."),
-                "Charge the phone overnight so the ${Scheduler.hhmm(next.at)} ${next.bell?.name.orEmpty()} bell is not missed.",
+                tr("Cần cắm sạc qua đêm để chuông ${Scheduler.hhmm(next.at)} ${next.bell?.shownName.orEmpty()} không bị lỡ.", "Charge overnight so the ${Scheduler.hhmm(next.at)} ${next.bell?.shownName.orEmpty()} bell is not missed."),
+                "Charge the phone overnight so the ${Scheduler.hhmm(next.at)} ${next.bell?.shownName.orEmpty()} bell is not missed.",
             ),
         )
     }
@@ -273,7 +273,7 @@ object Maint {
         val last = courseBells.maxWithOrNull(compareBy({ it.hour }, { it.minute }, { it.id })) ?: return
         if (last.id != bellId) return
         db.runs().get(run.id)?.let { db.runs().update(it.copy(endNotified = true)) }
-        val nextText = next?.bell?.let { tr(" Chuông kế tiếp: ", " Next bell: ") + "${Scheduler.hhmm(next.at)} ${it.name}." }.orEmpty()
+        val nextText = next?.bell?.let { tr(" Chuông kế tiếp: ", " Next bell: ") + "${Scheduler.hhmm(next.at)} ${it.shownName}." }.orEmpty()
         val def = Plan.defaultProgram(ctx)
         val text = when {
             lastDay && def != null -> tr(

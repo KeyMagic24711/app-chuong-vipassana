@@ -72,8 +72,8 @@ class MigrationTest {
             val p = db.programs().all()
             assertEquals("Ngày không có khóa thiền", p.single { it.id == 1L }.name)
             assertTrue(p.any { it.isCourse && it.dayCount == 12 })
-            assertTrue(p.all { it.dayGroups.isEmpty() })
-            assertEquals(9, db.openHelper.readableDatabase.version)
+            assertTrue(p.all { it.dayGroups.isEmpty() && it.meta.isEmpty() })
+            assertEquals(10, db.openHelper.readableDatabase.version)
         } finally { db.close() }
     }
 

@@ -78,11 +78,11 @@ object Scheduler {
     }
 
     /** Giờ bắt đầu thật của chuông (chuông "Kết thúc lúc" bắt đầu sớm hơn giờ chuông). */
-    fun startOf(date: LocalDate, b: Bell, dur: (Long) -> Long): Long {
+    fun startOf(date: LocalDate, b: Bell, dur: (Long) -> Long, courseDay: Int? = null): Long {
         val zone = ZoneId.systemDefault()
         val ext = Ext.parse(b.parts)
         val ms = if (ext == null) (b.hour * 3600L + b.minute * 60L) * 1000L
-        else Timeline.of(b, ext, dur, date.toEpochDay()).startMs
+        else Timeline.of(b, ext, dur, date.toEpochDay(), courseDay = courseDay).startMs
         return date.atStartOfDay(zone).toInstant().toEpochMilli() + ms
     }
 
@@ -90,7 +90,7 @@ object Scheduler {
     suspend fun onDate(ctx: Context, date: LocalDate, dur: (Long) -> Long): List<Next> {
         val p = Prefs(ctx)
         return Plan.bellsOn(ctx, date).map { (b, d) ->
-            val at = startOf(date, b, dur)
+            val at = startOf(date, b, dur, d.program.num(b.day))
             Next(at, b, d.title, date.toEpochDay(), d.run?.id ?: 0, p.paused(at))
         }
     }

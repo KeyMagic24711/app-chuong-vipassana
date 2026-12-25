@@ -283,9 +283,43 @@ object Library {
         return known ?: Item(groupOf(r), 0, r.label, key, 0, r.durationMs)
     }
 
-    /** Nhạc chưa có file trên máy mà đang có chuông dùng (sau khi cài bản sao lưu cloud hay khôi phục ở máy khác). */
+    /**
+     * Bản 1.6b (mục K): nhạc kho chưa có file trên máy mà thật sự sắp dùng — chỉ tính chuông đang bật trong:
+     * 1. Chế độ mặc định hiện tại (và bản riêng hôm nay của nó, nếu có)
+     * 2. Các khóa đang chạy (bản chạy riêng nếu đã tạo)
+     * 3. Các khóa đã xếp lịch sắp tới.
+     * Mẫu đã tải về nhưng chưa xếp lịch, chưa chọn làm mặc định thì không tải nhạc thừa.
+     */
     suspend fun missingUsed(ctx: Context): List<Ringtone> = withContext(Dispatchers.IO) {
-        AppDb.get(ctx).ringtones().all().filter { it.remoteKey != null && !downloaded(ctx, it) && BellOps.usesRingtone(ctx, it.id) > 0 }
+        val db = AppDb.get(ctx)
+        val activeProgramIds = LinkedHashSet<Long>()
+        val today = java.time.LocalDate.now().toEpochDay()
+        Plan.defaultProgram(ctx)?.let { def ->
+            activeProgramIds += def.id
+            db.programs().overrideOf(def.id, today)?.let { activeProgramIds += it.id }
+        }
+        Courses.list(ctx).forEach { info ->
+            if (info.state == Courses.RUNNING || info.state == Courses.UPCOMING) {
+                val pid = if (info.run.copyId > 0) info.run.copyId else info.run.programId
+                activeProgramIds += pid
+            }
+        }
+        if (activeProgramIds.isEmpty()) return@withContext emptyList()
+        val used = HashSet<Long>()
+        for (pid in activeProgramIds) {
+            db.bells().program(pid).forEach { b ->
+                if (!b.enabled) return@forEach
+                val ext = Ext.parse(b.parts)
+                if (ext == null) {
+                    used += b.ringtoneId
+                } else {
+                    ext.parts.forEach { p ->
+                        if (!p.disabled) p.items.forEach { item -> used += item }
+                    }
+                }
+            }
+        }
+        db.ringtones().all().filter { it.remoteKey != null && it.id in used && !downloaded(ctx, it) }
     }
 
     /** "31 MB", "850 KB". */

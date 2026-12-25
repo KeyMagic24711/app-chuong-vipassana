@@ -107,7 +107,7 @@ fun ShiftSheet(gate: Gate, onDismiss: () -> Unit, start: Int = 10) {
                         Text(i.old.hhmm(), color = pal.ink2, fontSize = 14.sp, style = TextStyle(fontFeatureSettings = "tnum"))
                         Text("  →  ", color = pal.ink3, fontSize = 14.sp)
                         Text(i.new?.hhmm() ?: "--:--", color = if (i.new == null) pal.danger else pal.title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, style = TextStyle(fontFeatureSettings = "tnum"))
-                        Text(i.new?.name ?: i.old.name, Modifier.weight(1f).padding(start = 12.dp), color = pal.ink, fontSize = 14.sp)
+                        Text(i.new?.shownName ?: i.old.shownName, Modifier.weight(1f).padding(start = 12.dp), color = pal.ink, fontSize = 14.sp)
                     }
                 }
                 if (items.size > 5) Muted(tr("và %d chuông nữa", "and %d more").format(items.size - 5), size = 13)
@@ -169,7 +169,8 @@ suspend fun makeUp(ctx: Context, h: HistoryEntry) {
 suspend fun playBell(ctx: Context, bell: Bell, note: String) {
     val dur = Scheduler.durations(ctx)
     val ext = Ext.parse(bell.parts)
-    val tl = Timeline.of(bell, ext, dur, LocalDate.now().toEpochDay())
+    val courseDay = AppDb.get(ctx).programs().get(bell.programId)?.num(bell.day)
+    val tl = Timeline.of(bell, ext, dur, LocalDate.now().toEpochDay(), courseDay = courseDay)
     RingService.ringNow(ctx, tl.segs.map { it.ringtoneId }, bell.name, note = note, whole = if (ext != null) tl.whole() else null, bellId = bell.id)
 }
 

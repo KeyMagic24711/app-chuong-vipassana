@@ -328,7 +328,7 @@ class Ctl(private val ctx: Context, dev: RemoteCore.Dev, private val scope: Coro
         vn.chuongthien.app.ui.shiftedText(r.optInt("n", 1), min) + " ✓"
     }
 
-    fun skipNext() = quick("skip", JSONObject().put("at", nextAt)) { r -> tr("Đã bỏ qua chuông %s %s ✓", "Skipped the %s %s bell ✓").format(r.optString("time"), r.optString("name")) }
+    fun skipNext() = quick("skip", JSONObject().put("at", nextAt)) { r -> tr("Đã bỏ qua chuông %s %s ✓", "Skipped the %s %s bell ✓").format(r.optString("time"), vn.chuongthien.app.data.Names.bell(r.optString("name"))) }
 
     fun pause(until: Long) = quick("pause", JSONObject().put("until", until)) { tr("Đã tạm tắt đến %s ✓", "Paused until %s ✓").format(untilText(until)) }
     fun resume() = quick("resume") { tr("Đã bật lại chuông ✓", "Bells are back on ✓") }

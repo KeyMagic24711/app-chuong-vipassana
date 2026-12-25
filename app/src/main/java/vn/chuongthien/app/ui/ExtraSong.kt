@@ -58,7 +58,7 @@ internal fun ActTile(text: String, icon: ImageVector, onClick: () -> Unit, modif
  * Lưu bằng [Ext] kiểu Kết hợp 2 phần như trước, nên bản cũ và Bell Remote 1.5 vẫn hiểu.
  */
 @Composable
-internal fun ExtraSong(ext: Ext?, bell: Bell, ringtones: List<Ringtone>, today: Long, durOf: (Long) -> Long, timeline: Timeline.Result, onChange: (Ext?) -> Unit) {
+internal fun ExtraSong(ext: Ext?, bell: Bell, ringtones: List<Ringtone>, today: Long, durOf: (Long) -> Long, timeline: Timeline.Result, courseDay: Int? = null, onChange: (Ext?) -> Unit) {
     val ctx = LocalContext.current
     val names = ringtones.associate { it.id to it.label }
     val song = ext?.parts?.getOrNull(1)
@@ -69,9 +69,10 @@ internal fun ExtraSong(ext: Ext?, bell: Bell, ringtones: List<Ringtone>, today: 
     fun put(p: Part) { ext?.let { e -> onChange(e.copy(parts = listOf(e.parts[0], p))) } }
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val multi = song != null && (song.rotate || song.byDay)
         Segmented(
             listOf(tr("Không", "None"), tr("Một bài", "One sound"), tr("Mỗi ngày một bài", "One per day")),
-            if (song == null) 0 else if (song.rotate) 2 else 1,
+            if (song == null) 0 else if (multi) 2 else 1,
         ) { i ->
             when {
                 i == 0 -> onChange(null)
@@ -82,8 +83,8 @@ internal fun ExtraSong(ext: Ext?, bell: Bell, ringtones: List<Ringtone>, today: 
                     val sec = maxOf(Timeline.earliestSec(bell, e, durOf, today, 1, Part.START), (bell.hour * 60 + bell.minute + 10) * 60).coerceAtMost(86_340)
                     onChange(e.copy(parts = listOf(head, e.parts[1].copy(sec = sec))))
                 }
-                i == 1 && song.rotate -> put(song.copy(items = listOfNotNull(song.items.getOrNull(song.itemOn(today))), rotate = false, idx = 0, played = -1))
-                i == 2 && !song.rotate -> put(song.copy(rotate = true, idx = 0, played = -1))
+                i == 1 && multi -> put(song.copy(items = listOfNotNull(song.items.getOrNull(song.itemFor(today, courseDay))), rotate = false, byDay = false, idx = 0, played = -1))
+                i == 2 && !multi -> put(song.copy(rotate = true, idx = 0, played = -1))
             }
         }
         if (song != null) {
@@ -93,7 +94,7 @@ internal fun ExtraSong(ext: Ext?, bell: Bell, ringtones: List<Ringtone>, today: 
             Box {
                 Row(
                     Modifier.fillMaxWidth().clip(shape).background(pal.surface).border(1.dp, pal.edge, shape)
-                        .clickable(role = Role.Button) { if (song.rotate) list = true else pick = true }
+                        .clickable(role = Role.Button) { if (multi) list = true else pick = true }
                         .heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -101,9 +102,13 @@ internal fun ExtraSong(ext: Ext?, bell: Bell, ringtones: List<Ringtone>, today: 
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         if (empty) Text(tr("Chọn bài", "Choose a sound"), color = pal.ink2, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         else {
-                            Text(if (song.rotate) dayRange(label(song.items.first()), label(song.items.last())) else label(song.items[0]), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            Muted(if (song.rotate) tr("Hôm nay: bài %d trong %d bài", "Today: sound %d of %d").format(song.itemOn(today) + 1, song.items.size)
-                                else Timeline.length(song.items[0].sumOf(durOf)), size = 12)
+                            Text(if (multi) dayRange(label(song.items.first()), label(song.items.last())) else label(song.items[0]), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Muted(when {
+                                song.byDay && courseDay != null -> tr("Ngày %d: %s", "Day %d: %s").format(courseDay, label(song.items[song.itemFor(today, courseDay)]))
+                                song.byDay -> tr("%d bài theo ngày khóa", "%d sounds by course day").format(song.items.size)
+                                song.rotate -> tr("Hôm nay: bài %d trong %d bài", "Today: sound %d of %d").format(song.itemOn(today) + 1, song.items.size)
+                                else -> Timeline.length(song.items[0].sumOf(durOf))
+                            }, size = 12)
                         }
                     }
                     Text(tr("Đổi", "Change"), color = pal.primary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
