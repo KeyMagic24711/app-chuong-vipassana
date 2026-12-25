@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 106, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 107, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -939,4 +939,10 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 106, 25/12/2026: Mẫu 62, chỉnh giờ ngay trong ô lớn
 
 - Chủ dự án góp ý: ô lớn không chỉ để xem mà phải sửa giờ được, xem lại màn sửa giờ hiện tại. Mẫu 62 giữ hàng −5, −1, giờ, +1, +5 của app, gắn chỗ xổ Bắt đầu lúc / Kết thúc lúc vào cùng ô, bỏ ô giờ lặp ở bài 1. Cập nhật B18. Chờ duyệt.
+- Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.
+
+## Lần 107, 25/12/2026: Mẫu 63, bỏ phím cộng trừ, gõ thẳng giờ
+
+- Chủ dự án: khóa thiền nhiều khu cần lệch 1 phút hoặc nhiều hơn, bỏ hẳn phím cộng trừ cho đỡ rối. Mẫu 63 bỏ hết các phím này ở ô lớn và ở bài 2, chạm ô giờ là gõ. Thẻ Bài 1 thêm dòng "Phát … đến …".
+- Gõ ô lớn vẫn dời cả bộ chuông như bản 1.6b (`Timeline.shift`). Cập nhật B18. Chờ duyệt.
 - Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.

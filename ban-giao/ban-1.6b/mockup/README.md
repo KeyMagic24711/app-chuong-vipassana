@@ -308,3 +308,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Thay cho Mẫu 60 và 61. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-62.html`](mau-62.html).
 
 <a href="anh/mau-62.jpg"><img src="anh/mau-62.jpg" width="780" alt="Mẫu 62, bốn màn Sửa chuông chỉnh giờ trong ô lớn"></a>
+
+## Mẫu 63: Sửa chuông, bỏ phím cộng trừ, gõ thẳng giờ
+
+**Chờ duyệt, chưa code.** Thay cho Mẫu 60, 61 và 62. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-63.html`](mau-63.html).
+
+<a href="anh/mau-63.jpg"><img src="anh/mau-63.jpg" width="780" alt="Mẫu 63, bốn màn Sửa chuông gõ thẳng giờ"></a>
