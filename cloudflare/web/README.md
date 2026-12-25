@@ -19,7 +19,7 @@ Worker `vipassana-bell-web` (`src/index.js`) đọc `apk/latest.json` và `apk/r
 ## Lưu ý
 
 - Câu giới thiệu "do Thiền sư S.N. Goenka giảng dạy theo truyền thống của Sayagyi U Ba Khin" theo cách gọi trên dhamma.org.
-- **Nội dung hiện tại (Mẫu 5) viết cho bản 1.6b, chỉ đưa lên khi 1.6b đã phát hành**, vì 1.6a mới có sẵn Khóa 10 ngày. Trang đang chạy là bản ở commit 95c27eb.
+- **Nội dung hiện tại (Mẫu 5, bỏ Khóa thiền trẻ em) đã được chủ dự án duyệt ngày 25/12/2026, viết cho bản 1.6b, chỉ đưa lên khi 1.6b đã phát hành**, vì 1.6a mới có sẵn Khóa 10 ngày. Trang đang chạy là bản ở commit 95c27eb.
 - Các ảnh `*-16b.webp` vẽ từ mẫu giao diện đã duyệt (33.4, 44.1, 19.2). Trước khi đưa lên thì thay bằng ảnh chụp từ app 1.6b, giữ tỉ lệ 560 x 1246.
 - Riêng `mau-khoa-5.webp` chủ dự án dặn chỉ để 5 dòng: Khóa 10 ngày, Satipatthana, 1 ngày, 3 ngày, Ngày không có khóa thiền. Khi thay ảnh chụp từ app cũng giữ đúng 5 dòng này.
 - Chủ dự án dặn: nói chung app phục vụ khóa thiền và điều khiển thế nào, không đi vào chi tiết, không đưa mốc giờ chuông vào trang.
