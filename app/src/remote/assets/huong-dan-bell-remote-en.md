@@ -1,4 +1,4 @@
-# Bell Remote 1.6 guide
+# Bell Remote 1.6b guide
 
 ## 1. Pair a bell device
 
@@ -18,9 +18,9 @@ While a bell is ringing you also get **Softer** and **Louder**.
 
 ## 3. Is the device reachable?
 
-The line under the device name shows the connection. Tap it to ask the device again.
+The last line in the next bell box shows the connection, battery and volume of the device. Tap **Check** to ask the device again.
 
-- **Device online, just answered:** you can control it now.
+- **Online · The device just answered:** you can control it now.
 - **The device is not answering:** it was online recently but did not answer this time. Tap **Check** again.
 - **Device offline since …:** the bell device has no network. This is normal; bells follow the schedule saved on it.
 - **This phone is offline:** turn on Wi-Fi or mobile data on the phone in your hand.
@@ -31,14 +31,18 @@ For a device that always stays online, go to **Settings** and turn on **Always o
 
 ## 4. Quick changes during the day
 
-- **5 min later, 10 min later, Skip:** apply to the next bell.
-- **Shift bells:** move the next bell, or every remaining bell today. Tomorrow goes back to the usual times.
+- **Shift:** moves the next bell earlier or later. Tomorrow it goes back to the usual time.
+- **Skip:** the next bell does not ring today.
 - **Pause:** no bell rings until the time you choose, then they come back on.
 - **Volume:** drag and let go to send. Tap **Test one strike** to hear it on the bell device.
 
 Tapped by mistake? Choose **Undo** in the line at the bottom.
 
 If a bell did not ring, the main screen shows why. Within 2 hours you can tap **Ring it now**.
+
+### 10-day course: Day 1 afternoon sitting and morning Doha
+
+When the bell device has a 10-day course, from the day before arrival until 13:40 on Day 1 the box under the next bell lets you choose the Day 1 afternoon sitting (14:30 or 14:00) and **Morning Doha**. Your choice changes the bell device right away. The bell device needs app version 1.6b.
 
 ## 5. Edit bell app
 

@@ -1,6 +1,6 @@
 # Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 79, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 80, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6b.
@@ -9,14 +9,14 @@ Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode
 
 === TÌNH TRẠNG: BẢN 1.6b ĐANG LÀM, TÔI ĐÃ PHÊ DUYỆT HẾT ĐẾN KHI RA APK 1.6b ===
 Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44, tất cả đã duyệt; mục 5 ghi thứ tự làm, mục 9 ghi bản cuối của từng màn, mục 10 ghi kết quả rà lại kế hoạch.
-- Xong bước 1 đến 6, Worker đã triển khai. Làm tiếp: bước 7 đến khi phát hành 1.6b; bước nào xong xem ở "Đang ở đâu" và ô trong kế hoạch.
+- Xong bước 1 đến 6 và hướng dẫn, Worker đã triển khai. Làm tiếp: Kiểm thử GitHub xanh hết rồi phát hành 1.6b; bước nào xong xem ở "Đang ở đâu" và ô trong kế hoạch.
 - Trước khi dựng bản phát hành: tôi phải tự thêm secret OPEN_GS_KEY trên GitHub. Thiếu thì nhắc tôi, không hỏi giá trị.
 
 Các bước:
 1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Đọc mã liên quan trước khi sửa.
 2. Kiểm thực tế: git log nhánh ban-1.4, lượt Kiểm thử mới nhất, release mới nhất. Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
 3. Cách test, làm sao cho ít tốn token: viết xong cả bước mới kiểm; chạy bộ test chính một lượt tại chỗ (./gradlew testChuongDebugUnitTest testRemoteDebugUnitTest), gom lỗi sửa một lần; xanh rồi mới đẩy, một lần cho mỗi bước, không cần ngồi chờ GitHub; máy Linux đặt LC_ALL=C.UTF-8 trước khi chạy, không thì test có tên file tiếng Việt trượt; chỉ đọc dòng báo lỗi. Dựng tại chỗ cần JDK 17, Android SDK 35, Gradle 8.11.1: ./gradlew assembleChuongDebug assembleRemoteDebug (Windows không có sẵn gradlew.bat: dùng Android Studio hoặc Gradle đã cài). Không dựng được tại chỗ thì đẩy lên cho GitHub dựng.
-   Kiểm thử trên GitHub phải xanh cả 5 việc (kể cả các việc nâng cấp từ bản cũ) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
+   Kiểm thử trên GitHub phải xanh cả 6 việc (kể cả các việc nâng cấp từ bản cũ) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
 4. Mỗi lúc chỉ một AI làm trên nhánh ban-1.4: git fetch trước khi bắt đầu và ngay trước khi đẩy, nhánh trên GitHub có commit lạ thì dừng lại hỏi tôi. Không force-push. Mỗi lần đẩy: chỉ nhánh ban-1.4, một lượt. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.
 5. Cloudflare: dùng công cụ API Cloudflare (connector) nếu có. Triển khai Worker phải giữ mọi binding cũ (APK_KEY_SHA256, BUCKET, FCM_SERVICE_ACCOUNT, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256) D1 binding DB (vipassana-bell-remote, uuid ff728a69-e838-4888-a848-fc1d8b6378da) và R2 binding KHOA (vipassana-khoa-rieng), cron */15 * * * *; xong đọc lại binding và gọi /v1/ping. Không đổi, không đọc giá trị secret. Không xóa hay đổi đường dẫn cũ của Worker (app 1.3.1 đang dùng).
 6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 148, cùng chứng chỉ ký với 1.6a, SHA-256 khớp latest.json.

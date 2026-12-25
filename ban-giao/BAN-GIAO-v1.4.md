@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 79, XONG ĐỢT 3 BẢN 1.6b (BƯỚC 1 ĐẾN 6), ĐANG LÀM TIẾP ĐẾN KHI RA APK 1.6b)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 80, XONG HƯỚNG DẪN BẢN 1.6b, CHỜ KIỂM THỬ GITHUB RỒI PHÁT HÀNH, LÀM TIẾP ĐẾN KHI RA APK 1.6b)
 
-**Bản 1.6b: xong bước 1 đến 6. Làm tiếp đợt 4 (bước 7: hướng dẫn, kiểm thử 5 việc, phát hành).** Worker mới nhất ĐÃ triển khai ngày 25/12/2026 (lệnh `course_opt`). Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Test tại chỗ cả hai app: 689 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
+**Bản 1.6b: xong bước 1 đến 6 và phần hướng dẫn của bước 7. Còn lại: Kiểm thử trên GitHub xanh hết, rồi chạy "Dựng APK" với phiên bản 1.6b.** Worker mới nhất ĐÃ triển khai ngày 25/12/2026 (lệnh `course_opt`). Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Test tại chỗ cả hai app: 689 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 79 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 80 ở cuối file này.
 
 Các bản trước:
 
@@ -810,3 +810,10 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - **Máy chủ (AX, AY, AZ):** `remote/ChuScreens.kt`: mỗi thời khóa biểu một trang; vào Soạn khóa từ ⋮ của lịch khóa (`KhoaLink`); tải file lên mà giờ đó đã có bài thì chỉ thêm vào File âm thanh.
 - Test: `KhoaTest`, `ChuTest`, `Ban16bBuoc3UiTest`, `RemoteUiTest` thêm và sửa theo màn mới; bài Dời cho vừa và kiểu phát riêng từng bài bỏ theo quyết định, thay bằng bài mới cho thời khóa biểu và chạy khóa. Chạy cả bộ tại chỗ: 689 bài, không trượt.
 - Hướng dẫn trong app chưa sửa theo, làm ở đợt 4.
+
+## Lần 80, 25/12/2026: bản 1.6b, đợt 4 (hướng dẫn, kiểm thử)
+
+- **Hướng dẫn 1.6b, Việt và Anh:** 6 file `huong-dan/*-v1.6b*.md` (bản 1.6 giữ nguyên để xem lại), chép y nguyên vào app; GuideTest, GuideEnTest, HomeModeTest, RemoteAppTest so với file mới. Mục 8 đổi tên "Máy đặt cố định và chống bấm nhầm". Có đoạn dặn máy cập nhật từ 1.6a phải bấm Tải về ở Mẫu có sẵn mới có mẫu Khóa 10 ngày mới.
+- **Test máy ảo:** lượt 51785999388 trượt 3 bài của UiFlowTest vì app đổi theo kế hoạch: bấm Lưu thì hỏi "Thêm cho ngày nào?", màn mẫu khóa không còn dòng "Ngày bắt đầu khóa". Sửa test bấm theo màn mới, điều kiện kiểm dữ liệu giữ nguyên.
+- **Kiểm thử nâng cấp:** thêm bản cũ v1.6a, nên trên GitHub giờ có 6 việc.
+- Không chạy lint cùng lúc với bộ test trong môi trường làm việc của AI: máy hết bộ nhớ, Gradle bị tắt.

@@ -1,4 +1,4 @@
-# Hướng dẫn Bell Remote 1.6
+# Hướng dẫn Bell Remote 1.6b
 
 ## 1. Ghép máy chuông
 
@@ -18,9 +18,9 @@ Lúc chuông đang kêu, có thêm nút **Nhỏ lại** và **To lên**.
 
 ## 3. Máy có đang liên lạc được không
 
-Dòng ngay dưới tên máy cho biết tình trạng. Bấm vào dòng đó để hỏi lại máy.
+Dòng cuối trong ô chuông kế tiếp cho biết tình trạng, pin và âm lượng của máy. Bấm **Kiểm tra** để hỏi lại máy.
 
-- **Máy có mạng, vừa trả lời:** điều khiển được ngay.
+- **Có mạng · Máy vừa trả lời:** điều khiển được ngay.
 - **Máy không trả lời:** máy vừa có mạng lúc nãy nhưng lần này không trả lời. Bấm **Kiểm tra** lần nữa.
 - **Máy không có mạng từ …:** máy chuông đang tắt mạng. Đây là chuyện bình thường, chuông vẫn kêu theo lịch đã lưu trong máy.
 - **Điện thoại này chưa có mạng:** bật Wi-Fi hoặc 4G trên điện thoại đang cầm.
@@ -31,14 +31,18 @@ Máy nào luôn cắm mạng thì vào **Cài đặt**, bật **Máy này luôn 
 
 ## 4. Xử lý nhanh trong ngày
 
-- **Muộn 5 phút, Muộn 10 phút, Bỏ qua:** áp dụng cho chuông kế tiếp.
-- **Dời cả buổi:** dời chuông kế tiếp, hoặc mọi chuông còn lại đến hết ngày. Ngày mai về giờ cũ.
+- **Dời giờ:** dời chuông kế tiếp sớm hơn hoặc muộn hơn. Ngày mai về giờ cũ.
+- **Bỏ qua:** chuông kế tiếp hôm nay không kêu.
 - **Tạm tắt:** không chuông nào kêu đến giờ đã chọn, rồi tự bật lại.
 - **Âm lượng:** kéo rồi thả tay là gửi. Bấm **Kêu thử 1 tiếng** để nghe thử ở máy chuông.
 
 Bấm nhầm thì chọn **Hoàn tác** ở dòng chữ hiện phía dưới.
 
 Có chuông không kêu, màn chính hiện khung báo kèm lý do. Trong 2 giờ thì bấm **Đánh bù ngay** được.
+
+### Khóa 10 ngày: thiền chung chiều Ngày 1 và Doha buổi sáng
+
+Máy chuông đang có khóa 10 ngày thì từ hôm trước ngày nhập khóa tới 13:40 của Ngày 1, dưới ô chuông kế tiếp có khung chọn thiền chung chiều Ngày 1 (14:30 hoặc 14:00) và **Bật Doha buổi sáng**. Chọn ở đây là đổi ngay ở máy chuông. Máy chuông cần app 1.6b.
 
 ## 5. Sửa app chuông
 

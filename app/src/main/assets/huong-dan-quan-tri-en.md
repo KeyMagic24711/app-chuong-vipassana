@@ -1,4 +1,4 @@
-# Vipassana Bell 1.6 Admin guide
+# Vipassana Bell 1.6b Admin guide
 
 ## 1. Home screen
 
@@ -6,14 +6,14 @@ When Vipassana Bell is the home screen, the Home button always opens the **"Toda
 
 ### Set as the home screen
 
-1. Open **Settings › Duty screen**, go to the **Home screen** block.
-2. Tap **Choose the home app**.
+1. Open **Settings**, go to the **Fixed phone** group.
+2. Turn on **Use the app as home screen**.
 3. When the phone asks, choose **Vipassana Bell**, then tap **Set as default** or **Always**.
 4. Press Home to test, then restart the phone once: it must go straight to the **"Today"** screen.
 
 Image: the home app picker.
 
-**The phone does not ask:** tap **Open phone settings**, then tap your phone brand below to see how. Item names may differ by a few words depending on the phone.
+**The phone does not ask:** open the phone's Settings, then tap your phone brand below to see how. Item names may differ by a few words depending on the phone.
 
 <details data-brand="samsung">
 <summary><b>Samsung</b></summary>
@@ -89,7 +89,7 @@ To stop: the old home screen usually has Launcher, Home or System in its name.
 
 ### Stop using
 
-1. Open **Settings › Duty screen**, tap **Stop using** on the **Use the app as home screen** line.
+1. Open **Settings › Fixed phone**, turn off **Use the app as home screen**.
 2. When the phone asks, choose the old home screen (its name is in the brand card above); if there is an **Always** button, tap it.
 3. Press Home to test: it must go back to the old home screen.
 
@@ -115,9 +115,9 @@ Notes:
 
 ### PIN
 
-The 4-digit PIN is used for the **Edit lock** and for leaving the **Duty screen** (User guide, section 8). Turn it on or off in **Settings › Edit lock**.
+The 4-digit PIN is used for the **Edit lock** (User guide, section 8). Turn it on or off in **Settings › Edit lock**.
 
-- **A user forgot the PIN:** go to **Admin › PIN**, tap **Set a different PIN**. The old PIN is not needed.
+- **A user forgot the PIN:** go to **Admin › PIN**, tap the eye icon to see the **Current PIN**, or tap **Set a different PIN**. The old PIN is not needed. A PIN set in an earlier version can be shown after it has been entered correctly once.
 - **Stop using the PIN:** tap **Remove the PIN**. The edit lock turns off too.
 - With a PIN set, every change asks for it, once until you leave the app. Viewing the schedule and the **STOP** button never ask.
 - Backup files do not contain the PIN. Importing a file on another phone does not change that phone's PIN.
@@ -174,7 +174,7 @@ This phone's own settings, the PIN, the password and the list of actions that ne
 
 ## 5. Remote control
 
-A phone with the **Bell Remote** app can ring, stop, shift and change this phone's bells over the internet. The bell phone needs internet to receive commands; without internet the bells still ring on time as before.
+A phone with the **Bell Remote** app can ring, stop, shift and change this phone's bells over the internet, and choose the Day 1 afternoon sitting and morning Doha. The bell phone needs internet to receive commands; without internet the bells still ring on time as before.
 
 Go to **Admin › Remote control**:
 

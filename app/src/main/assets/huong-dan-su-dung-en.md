@@ -1,4 +1,4 @@
-# Vipassana Bell 1.6 User guide
+# Vipassana Bell 1.6b User guide
 
 ## 1. Quick start
 
@@ -17,18 +17,19 @@ Before the first bell: plug in the charger, connect the speaker, then run **Test
 Image: the First setup screen.
 
 - The bar at the bottom has 3 items: **Today**, **Courses**, **Settings**. The round **+** button next to it adds a bell, a course or a template, depending on where you are.
-- Colours: **Settings › Display** has 2 sets, **Classic** and **Modern**, each with **Light**, **Dark** and **Auto**. Text size and language (Tiếng Việt, English) are there too.
+- Colours: **Settings › Display** has 2 sets, **Classic** and **Modern**, each with **Light**, **Dark** and **Auto**. Text size, language (Tiếng Việt, English) and **Time format** (24-hour or 12-hour AM/PM) are there too.
 
 ## 2. The "Today" screen
 
-The main screen lists the bells of the day: the course's bells when a course is running, otherwise those of the default mode. The next bell is coloured. Bells already passed are gathered in one line; tap **Show** to see them. When the day's bells are over, tomorrow's bells follow.
+The main screen lists the bells of the day: the course's bells when a course is running, otherwise those of the default mode. The next bell is coloured. Bells already passed are gathered in one line; tap **Show** to see them. When the day's bells are over, tomorrow's bells follow. The **Plays on** line shows which speaker the bell will use.
 
 > **Changes on the "Today" screen apply to the current day only. From tomorrow, bells follow the original program again.**
 
 - **Change time, name, sound:** tap the bell. The **±1** and **±5** minute buttons shift it quickly, or tap the time to type it (1850 is 18:50). A bell with an empty name is called **Bell**.
   *Example: the evening sitting moves from 18:50 to 19:15 for one day. Tap the 18:50 bell, type 1915, tap Save. Tomorrow the bell still rings at 18:50.*
-- **Which days the change applies to:** choose it right there, on the **Change for** line. While a course runs, choose **Today only**, **To course end** or **Later courses too**. On ordinary days, choose **Today only** or **Every ordinary day**.
-- **Turn a bell on or off:** use the switch on the bell.
+- **Which days the change applies to:** the app asks when you tap **Save**. While a course runs: **Today only** or **Today and later days** (to the end of this course). On ordinary days: **Today only** or **Every ordinary day**. Adding and deleting a bell ask the same. Later courses do not change; to change them, edit the program in **Templates**.
+- **A bell that has already rung:** you can still tap it to edit; the change starts tomorrow. The app asks **Tomorrow only** or **All later days**.
+- **Turn a bell on or off:** use the switch on the bell; it applies to today only. A bell that has already rung has no switch.
 - **Copy, delete:** long-press the bell, choose **Copy** or **Delete**.
 - **Add a bell:** tap the round **+** button.
 - **Tapped by mistake:** tap **Undo** on the line that appears at the bottom.
@@ -36,16 +37,14 @@ The main screen lists the bells of the day: the course's bells when a course is 
 
 Image: the Today screen with the next bell.
 
-### Shift the remaining bells
+### 10-day course: Day 1 afternoon sitting and morning Doha
 
-For when a sitting or discourse runs long.
+For a course scheduled with the **10-day course** template of this version, "Today" shows an extra box from the day before arrival until 13:40 on Day 1:
 
-1. Tap ⋮ › **Shift the remaining bells**.
-2. Choose **Later** or **Earlier** and the number of minutes.
-3. Choose **Next bell only** or **To the end of the day**. The app shows the old and new time of each bell.
-4. Tap **Shift … bells**.
+- **Group sitting, afternoon of Day 1:** 14:30 or 14:00. The default is 14:30.
+- **Morning Doha:** **Yes** or **No**. The default is yes.
 
-Tomorrow the bells go back to the usual times. Bells cannot be shifted past 0:00.
+If you choose nothing, the app uses the defaults. After 13:40 on Day 1 the box disappears; to change the Doha, tap ⋮ › **Morning Doha**. Changes apply to that course only. The app does not ask about these when you schedule a course.
 
 ### Ring now
 
@@ -58,7 +57,6 @@ Tap ⋮ › **Ring now**, choose 1, 3, 6 or 9 strikes, then hold the button for 
 
 ### Also in the ⋮ menu
 
-- **Open the duty screen:** large clock, next bell, screen stays on (section 8).
 - **Start a course now:** runs a course from today (section 4). While a course runs it reads **See the running course**.
 - **Save this day to the original program:** keeps the day's changes for later days.
 - **Restore this day from the original program:** discards the day's changes.
@@ -70,7 +68,7 @@ Tap ⋮ › **Ring now**, choose 1, 3, 6 or 9 strikes, then hold the button for 
 - **"Editing is locked"**: the edit lock is on. Tap **Unlock** and enter the PIN (section 8).
 - **"Changed for this day"**: the day differs from the original program.
 - **"Course over · tomorrow morning starts …"**: today is the last day of the course.
-- **"… sounds are not on this phone yet"**: some bells use sounds that are not on the phone (usually after a restore). Tap **Download now** (section 5, Online sound library). If a sound is not downloaded by bell time, the app plays "1 bell strike" instead.
+- **"… sounds are not on this phone yet"**: some bells use sounds that are not on the phone (usually after a restore or after adding a built-in template). Tap **Download now** (section 5, Online sound library). If a sound is not downloaded by bell time, the app plays "1 bell strike" instead.
 
 ## 3. Bell programs
 
@@ -84,18 +82,23 @@ A bell program is a set of bell times, divided by day. It can be used in two way
 All programs are under **Courses › Templates**, including the one for ordinary days.
 
 1. Open **Courses › Templates**, tap the round **+** button.
-2. Type a name. Under **Start from**, choose an existing program to copy all its days and bells, or choose **Empty**.
-3. If you chose **Empty**, turn on the switches you need. Tap **Create**.
-   - **Use for courses:** rings only when scheduled as a course.
-   - **Number days automatically:** the app numbers the days; a course starts from Day 0 (the arrival day). Turn it off to name each day yourself.
-   - **Show time bar while ringing:** while the bell rings, a slider lets you skip forward or back.
+2. Type a name and the **Number of days** (1 to 60).
+3. For a course, turn on **Use for courses**: it rings only when scheduled, and days are numbered from Day 0 (the arrival day). For ordinary days, turn it off. Tap **Create**.
 4. Tap **+ Add bell**, type the time (1850 is 18:50), choose a sound, tap **Save**.
 
 Image: the New template screen.
 
-One-day program: tap **+ Add bell** to add more bells to that day. The program becomes a multi-day program only when you tap **Add day**.
+### Built-in templates
 
-**Other actions:** long-press a program in the list to set or remove the **default mode**, **Rename program**, **Copy program**, **Delete**, or open **Program options**.
+At the end of the **Templates** list there is a **Built-in templates** line. Tap **Show** to see them: Between courses, 10-day course, 3-day course, 3-day self-course, 1-day course, Satipatthana course, 1-day children's course and Group sitting audio.
+
+Tap **Add** to put a template in your own list, ready to use and edit. Your existing programs are not replaced; if the name is taken, the new one gets a number at the end, for example 10-day course (2).
+
+> **Phones updated from 1.6a:** the templates already on the phone stay as they are and ring as before. To get the 14:30 or 14:00 choice, the morning Doha switch and the last day going back to ordinary bells, tap **Add** on the 10-day course under Built-in templates and schedule new courses with it.
+
+One-day program: tap **+ Add bell** to add more bells to that day. The program becomes a multi-day program only when you add a day.
+
+**Other actions:** long-press a program in the list to set or remove the **default mode**, **Rename program**, **Copy program**, **Add or remove days**, **Merge or split days**, **Delete**, or open **Program options**.
 
 *Example for a holiday schedule: copy Between courses, name the copy Holiday, change the times in the copy. On the holiday set Holiday as the default mode; afterwards set Between courses back.*
 
@@ -109,7 +112,7 @@ Each day has its own bells. As the default mode, the program runs Day 1, Day 2�
 
 Open the program, then:
 
-- **Add a day:** tap **Add day**, tap the new day to add bells.
+- **Add or remove days:** ⋮ at the top › **Add or remove days**, tap **+1** or **−1**. Days are added and removed at the end. Tap the new day to add bells.
 - **Insert a day in the middle:** ⋮ on a day › **Insert day before** or **Insert day after**.
 - **Add a note to a day:** ⋮ › **Add label**.
 - **Name a day** (Number days automatically off): ⋮ › **Rename day**.
@@ -123,11 +126,16 @@ Image: a list of 3 days.
 
 ### Day types
 
-In a multi-day program, days with the same bells are gathered in one line under **Day types**, for example **Day 1 to Day 3**. Edit once and every day of that type changes.
+In a multi-day program, the app gathers days with the same bells in one line under **Day types**, for example **Day 1 to Day 3**. Edit once and every day of that type changes.
 
-- **One day must differ:** open that day type, tap **Split off one day to edit it alone**, choose the day.
-- **Join again:** ⋮ on the split day › **Join with matching days**.
+- **One day must differ:** ⋮ on that line › **Split off one day to edit it alone**, choose the day.
+- **Join again:** ⋮ on the day › **Merge with other days**, choose the days. If their bells differ, the app asks which bells to keep.
+- **Merge or split several days at once:** ⋮ at the top › **Merge or split days**, tap the days or type them, for example *2, 3 or 5-9*. Tap **Let the app group automatically** to go back to the app's own grouping.
 - **Work on single days** (label, insert, copy, delete): tap **Show** on the **Day by day** line.
+
+### Last day of a course
+
+Open a course template and tap the **Last day** line: choose **Everyday bells from …** so the bells go back to ordinary ones once the students have left, or **Course bells all day**. The app lists the course bells that will not ring.
 
 ### Overlapping bells
 
@@ -154,8 +162,10 @@ Schedule a course once. On the arrival day the app runs the course bells by itse
 
 1. Open **Courses › Schedule**, tap a free day on the month calendar (or tap the round **+** button).
 2. Choose the course (only programs with **Use for courses** on).
-3. Check the **Arrival day** (Day 0). The app shows the start and end days.
+3. Choose the **Arrival day** (Day 0) on the calendar, or type day, month and year, for example 03/02/2027. The app shows the start and end days.
 4. Turn **Remind before the course starts** on or off (reminder at 20:00 the evening before), tap **Save**.
+
+Before the arrival day, the ordinary bells keep ringing.
 
 *Example: a 10-day course arriving on 03/02/2027 runs from 03/02 to 14/02 (Day 0 to Day 11). The app reminds you at 20:00 on 02/02. On the morning of 15/02 the app goes back to Between courses.*
 
@@ -173,12 +183,12 @@ The running course is at the top of **Courses › Schedule**, with two buttons:
 
 - **Change day:** the app runs the wrong day, for example the course is on Day 5 but the bells follow Day 4. Tap it and choose the right day.
 - **Stop course:** ends the course early. The app goes back to the default mode from the next bell. Tapped by mistake: tap **Undo** right away.
-- **Change the bells of the running course:** edit them on the "Today" screen (tap the arrows to go to later days), then choose **Today only**, **To course end** or **Later courses too**. The running course uses its own copy: changes in **Templates** apply to later courses only. To bring them into the running course, tap **Apply to the running course** at the top of the program screen (copies the days from tomorrow on).
+- **Change the bells of the running course:** edit them on the "Today" screen (tap the arrows to go to later days), tap Save, then choose **Today only** or **Today and later days**. The running course uses its own copy: changes in **Templates** apply to later courses only. Right after you edit a template, a **You changed this template** box appears at the top; tap **Apply to the running course** to copy the days from tomorrow on.
 
 ### Notes
 
 - Tap a course to edit or delete it.
-- Two courses can share only one day: the last day of the earlier course is the first day of the later course, and every bell of the earlier course (including the sound's length) must be over before the later course's first bell. On that day the "Today" screen shows two groups of bells, each with its course name: the earlier course rings until its last bell, the later course from its first bell. If they share 2 days or more, or the bells overlap, the app says so, so you can choose another date or edit the old course. If adding or deleting a day or changing a bell's time would make two courses overlap, the app does not save and says which course it overlaps.
+- Two courses can share only one day: the last day of the earlier course is the first day of the later course, and every bell of the earlier course (including the sound's length) must be over before the later course's first bell. On that day the "Today" screen shows two groups of bells, each with its course name: the earlier course rings until its last bell, the later course from its first bell. If the later course has overlapping bells at the start of that day (for example a 1-day course on the last day of a 10-day course), the app asks **Skip the first … overlapping bells?** and lists them; they are skipped for that course only. If they share 2 days or more, or bells still overlap, the app says so, so you can choose another date or edit the old course. If adding or deleting a day or changing a bell's time would make two courses overlap, the app does not save and says which course it overlaps.
 - Arrival day in the past: the app shows which day of the course the current day is, then runs from the next bell. Bells already passed will not ring again.
 - Finished courses go to **Past courses** and are removed after 6 months.
 - Keep the phone on the charger for the whole course.
@@ -187,20 +197,19 @@ The running course is at the top of **Courses › Schedule**, with two buttons:
 
 Use this when another sound should play after the bell, for example a chanting before a group sitting.
 
-### Add a sound
+### Sound 1 and sound 2
 
-1. In the **Add bell** or **Edit bell** sheet, tap **Add a sound**.
-2. Choose **One sound** or **One per day**.
-3. Tap **Choose a sound** to pick it.
-4. Choose **Starts at** or **Ends at**, then set the time. With Ends at the app works out the start from the length of the sound.
-5. Tap **Save**. To remove the added sound, choose **None**.
+1. In the **Add bell** or **Edit bell** sheet, tap the **Bell sound** box to choose a sound.
+2. A sound longer than 2 minutes has two more choices: **One sound** or **One per day**, and **Starts at the time above** or **Ends at**. With Ends at the app works out the start from the length of the sound; another sound still ends at that time.
+3. To play another sound afterwards, tap **Add sound 2**, choose it, choose **Starts at** or **Ends at**, then set the time.
+4. Tap **Save**. To drop sound 2, tap **Remove**.
 
-*Example for an 18:00 group sitting: the 17:50 bell is 9 bell strikes, with a chanting that ends at 18:00. In between the app waits in silence.*
+*Example for an 18:00 group sitting: the 17:50 bell is 9 bell strikes, and sound 2 is a chanting that ends at 18:00. In between the app waits in silence.*
 
 Image: a bell with an added sound.
 
-- When you change the big time above, the added sound moves with it and the gap stays the same.
-- While ringing, the bell and the added sound count as one: the time bar includes the silence, and skipping plays from exactly that point.
+- When you change the big time above, sound 2 moves with it and the gap stays the same.
+- While ringing, the two sounds count as one: the time bar includes the silence, and skipping plays from exactly that point.
 
 ### One per day
 
@@ -212,7 +221,7 @@ Bells with 3 or more parts, bells that change sound by day and bells that end at
 
 ### Preview and add sounds
 
-- **Preview:** tap **Preview this bell**. A bell with an added sound previews exactly as it rings, silences included.
+- **Preview:** tap **Preview this bell**. A bell with 2 sounds previews exactly as it rings, silences included.
 - **Add your own sound:** **Settings › Bell sounds › Add sound**. The app keeps a copy of the file, so the bell still rings if the original file is deleted. The first tap in the **Display name** box selects the whole name; type to replace it.
 - The 4 built-in sounds (1, 3, 6, 9 bell strikes) cannot be renamed or deleted.
 
@@ -231,10 +240,14 @@ To find a sound, type a few letters in **Search sounds** at the top.
 - The line under the Bells group shows how many sounds are downloaded and their size. If the phone is full, delete sounds you do not use (trash icon) and download them again when needed.
 - Without a connection the library list still shows as last loaded; only new downloads wait.
 
+### Group sitting opening
+
+The **Group sitting opening** sound comes with the **Group sitting audio** template. It is downloaded from the sound library like the others and plays only in Vipassana Bell.
+
 ### Cannot save
 
-- **Shown in red:** the added sound overlaps the bell. The app shows the earliest time you can use.
-- The added sound or one of the days has no sound chosen.
+- **Shown in red:** sound 2 overlaps sound 1. The app shows the earliest time you can use.
+- Sound 2 or one of the days has no sound chosen.
 
 If a bell's sound is deleted or damaged, the app plays 1 bell strike instead.
 
@@ -284,15 +297,9 @@ Go to **Settings › Backup and new phone**:
 - **File from a newer version of the app:** update the app, then import again.
 - **Cannot write to the backup folder:** choose the folder again on the **Backup folder** line.
 
-## 8. Duty screen and edit lock
+## 8. Fixed phone and edit lock
 
 For a phone left in the meditation hall or office, where many people pass by.
-
-### Duty screen
-
-**Settings › Duty screen › Open the duty screen** (or ⋮ on the "Today" screen). The screen stays on with the time and the next bell, and stray touches do nothing. Lay the phone sideways for a larger clock.
-
-**To leave:** hold **Hold to leave**. For more safety, turn on **PIN needed to leave**.
 
 ### Edit lock
 
@@ -307,7 +314,7 @@ For a phone left in the meditation hall or office, where many people pass by.
 
 Keeps the phone on Vipassana Bell so nobody can open another app. The bells ring as usual.
 
-1. **Settings › Duty screen › Screen pinning** › **Open screen pinning settings**.
+1. **Settings › Fixed phone › Screen pinning** › **Open screen pinning settings**.
 2. Turn on **Screen pinning** in the phone settings, go back to the app.
 3. Open recent apps (swipe up from the bottom and hold, or tap the square button).
 4. Long-press the Vipassana Bell icon and choose **Pin**.

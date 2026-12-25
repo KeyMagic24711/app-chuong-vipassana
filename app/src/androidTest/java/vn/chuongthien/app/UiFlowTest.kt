@@ -131,7 +131,7 @@ class UiFlowTest {
         launch().use {
             waitText("Ngày không có khóa thiền")
             menu("Mẫu khóa"); waitText("Khóa 10 ngày")
-            rule.onNodeWithText("Khóa 10 ngày").performClick(); waitText("Ngày bắt đầu khóa")
+            rule.onNodeWithText("Khóa 10 ngày").performClick(); waitText("Kiểu ngày")
             // Bản 1.6: danh sách từng ngày xếp gọn dưới các kiểu ngày.
             openDays()
             reach("Ngày 3"); rule.onNodeWithText("Ngày 3").performTouchInput { longClick() }
@@ -165,7 +165,10 @@ class UiFlowTest {
         }
     }
 
-    /** Thêm chuông ở Hôm nay: không hỏi gì, chỉ hôm nay có thêm chuông, lịch gốc giữ nguyên. */
+    /** Bản 1.6b: thêm chuông ở Hôm nay, bấm Lưu thì hỏi "Thêm cho ngày nào?"; chọn dòng nào là lưu ngay. */
+    private fun chooseTodayOnly() { waitText("Thêm cho ngày nào?"); press("Chỉ hôm nay"); rule.waitForIdle() }
+
+    /** Thêm chuông ở Hôm nay, chọn Chỉ hôm nay: chỉ hôm nay có thêm chuông, lịch gốc giữ nguyên. */
     @Test fun addBellFromToday() {
         val db = AppDb.get(ctx)
         val today = java.time.LocalDate.now()
@@ -176,7 +179,7 @@ class UiFlowTest {
                 val srcBefore = runBlocking { db.bells().program(Seed.DEFAULT_ID).size }
                 rule.onAllNodesWithContentDescription("Thêm chuông")[0].performClick()
                 waitText("Tên chuông")
-                press("Lưu")
+                press("Lưu"); chooseTodayOnly()
                 rule.waitUntil(10_000) { runBlocking { Plan.allBellsOn(ctx, today).size == todayBefore + 1 } }
                 assertEquals(srcBefore, runBlocking { db.bells().program(Seed.DEFAULT_ID).size })
                 waitText("Đã sửa riêng trong ngày")
@@ -328,7 +331,7 @@ class UiFlowTest {
             t.performImeAction()
             waitText("03:47")
             // Bấm qua thao tác ngữ nghĩa: bàn phím đang đóng lại có thể che nút Lưu ở cuối màn, chạm theo tọa độ thì trượt.
-            press("Lưu")
+            press("Lưu"); chooseTodayOnly()
             waitSaved("chuông 03:47") { runBlocking { AppDb.get(ctx).bells().all().any { it.hour == 3 && it.minute == 47 } } }
             runBlocking { AppDb.get(ctx).let { db -> db.programs().overrides().forEach { Courses.dropProgram(db, it.id) } } }
         }
