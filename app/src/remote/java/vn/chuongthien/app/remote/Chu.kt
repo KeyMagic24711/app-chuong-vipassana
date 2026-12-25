@@ -12,6 +12,7 @@ import vn.chuongthien.app.khoa.Bai
 import vn.chuongthien.app.khoa.Khoa
 import vn.chuongthien.app.khoa.KhoaHoc
 import vn.chuongthien.app.khoa.Muc
+import vn.chuongthien.app.khoa.Tkb
 import vn.chuongthien.app.tuxa.Link
 import java.security.SecureRandom
 import java.text.Normalizer
@@ -85,6 +86,13 @@ object Chu {
 
     suspend fun save(ctx: Context, id: String, name: String, days: Int, lich: List<List<Muc>>): KhoaHoc? =
         call(ctx, "PUT", "khoa/$id", JSONObject().put("name", name.trim()).put("days", days).put("lich", Khoa.json(lich))).takeIf { it.ok }?.let { Khoa.read(it.json) }
+
+    // Thời khóa biểu: mỗi việc trả về cả khóa sau khi đổi; null là không liên lạc được hay Worker từ chối.
+    suspend fun addTkb(ctx: Context, k: String, name: String, lich: List<List<Muc>>): KhoaHoc? =
+        call(ctx, "POST", "khoa/$k/tkb", JSONObject().put("name", name.trim()).put("lich", Khoa.json(lich))).takeIf { it.ok }?.let { Khoa.read(it.json) }
+    suspend fun saveTkb(ctx: Context, k: String, t: Tkb): KhoaHoc? =
+        call(ctx, "PUT", "khoa/$k/tkb/${t.id}", JSONObject().put("name", t.name.trim()).put("lich", Khoa.json(t.lich))).takeIf { it.ok }?.let { Khoa.read(it.json) }
+    suspend fun dropTkb(ctx: Context, k: String, id: String): KhoaHoc? = call(ctx, "DELETE", "khoa/$k/tkb/$id").takeIf { it.ok }?.let { Khoa.read(it.json) }
 
     suspend fun delete(ctx: Context, id: String): Boolean = call(ctx, "DELETE", "khoa/$id").ok
     suspend fun renameTrack(ctx: Context, id: String, title: String): Boolean = call(ctx, "PATCH", "bai/$id", JSONObject().put("title", title.trim())).ok

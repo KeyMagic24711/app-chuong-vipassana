@@ -128,7 +128,7 @@ class Ban16bBuoc3Test {
         // Hỏi tới 13:40 Ngày 1.
         val sit = s0.sit!!
         assertTrue(CourseOpt.sitOpen(sit, day1 - 1, 1200)); assertTrue(CourseOpt.sitOpen(sit, day1, 13 * 60 + 39))
-        assertFalse(CourseOpt.sitOpen(sit, day1, 13 * 60 + 40)); assertFalse(CourseOpt.sitOpen(sit, day1 + 1, 0)); assertFalse(CourseOpt.sitOpen(sit, day1 - 2, 0))
+        assertFalse(CourseOpt.sitOpen(sit, day1, 13 * 60 + 40)); assertFalse(CourseOpt.sitOpen(sit, day1 + 1, 0)); assertTrue("Ngày -1 đã hỏi", CourseOpt.sitOpen(sit, day1 - 2, 0)); assertFalse(CourseOpt.sitOpen(sit, day1 - 3, 0))
     }
 
     @Test fun otherCoursesHaveNoChoices() = runBlocking {

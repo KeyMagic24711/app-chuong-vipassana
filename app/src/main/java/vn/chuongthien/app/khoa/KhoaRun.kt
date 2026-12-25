@@ -19,20 +19,26 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Tình trạng của bài đang tới lượt. */
-enum class St { WAIT, DUE, LATE, PLAY, PAUSE, LOST, END }
+/** Tình trạng của bài đang hiện. [DONE]: vừa phát hết, giữ lại 5 phút để phát lại được. */
+enum class St { WAIT, DUE, LATE, PLAY, PAUSE, LOST, DONE, END }
 
 /**
- * Một ngày hướng dẫn đang chạy. [items]: lịch của riêng hôm nay (sửa giữa chừng chỉ đổi ở đây). [i]: bài đang tới lượt.
- * [mode]: cách phát chung, [TAY] tự bấm hay [DONG] tự động. [pos], [ms]: chỗ đang phát và độ dài. [kick]: quyền vừa bị thu, hết bài này thì đóng.
+ * Một ngày hướng dẫn đang chạy. [items]: lịch của riêng hôm nay (sửa giữa chừng chỉ đổi ở đây). [i]: bài đang hiện, [nxt]: bài chưa tới lượt đầu tiên sau nó
+ * (đang phát lại bài trước thì là bài phải quay về). [mode]: [TAY] tự bấm hay [DONG] tự động. [pos], [ms]: chỗ đang phát và độ dài.
+ * [from]: lúc bấm phát. [held]: mốc tính 5 phút giữ bài. [prev], [prevPos]: bài trước và chỗ dừng của nó (−1: chưa phát, 0: đã phát hết).
+ * [light]: người dùng đổi sang nền sáng, chỉ cho lần chạy này. [kick]: quyền vừa bị thu, hết bài này thì đóng.
  */
 data class Run(
     val khoa: String, val day: Int, val days: Int, val date: Long, val mode: Int, val items: List<Muc>, val i: Int = 0, val st: St = St.WAIT,
-    val pos: Long = 0, val ms: Long = 0, val kick: Boolean = false,
+    val pos: Long = 0, val ms: Long = 0, val kick: Boolean = false, val nxt: Int = i + 1, val from: Long = 0, val held: Long = 0,
+    val prev: Int = -1, val prevPos: Long = -1, val light: Boolean = false,
 ) {
     val cur: Muc? get() = items.getOrNull(i)
-    fun auto(x: Muc? = cur): Boolean = (x?.m ?: mode) == DONG
-    val busy: Boolean get() = st == St.PLAY || st == St.PAUSE || st == St.LOST
+    val auto: Boolean get() = mode == DONG
+    /** Chưa phát: chờ, đến giờ hay trễ giờ. */
+    val idle: Boolean get() = st == St.WAIT || st == St.DUE || st == St.LATE
+    val stopped: Boolean get() = st == St.PAUSE || st == St.LOST
+    val busy: Boolean get() = st == St.PLAY || stopped
 
     companion object { const val TAY = 0; const val DONG = 1 }
 }
@@ -57,6 +63,11 @@ object KhoaRun {
     const val GRACE_MS = 2 * 60_000L
     /** Bài trước phát lấn sang giờ bài sau: hết bài trước thì phát tiếp ngay nếu chưa trễ quá ngần này. */
     const val CHAIN_MS = 10 * 60_000L
+    /** Phát hết bài thì giữ bài đó chừng này để bấm lỡ còn phát lại được; bài kế sắp tới giờ thì chuyển trước [EARLY_MS]. */
+    const val HOLD_MS = 5 * 60_000L
+    const val EARLY_MS = 2 * 60_000L
+    /** Còn chừng này tới giờ bài kế thì mới nhắc bài kế. */
+    const val SOON_MS = 5 * 60_000L
 
     @Volatile var player: Player = KhoaService.Main
     private val _state = MutableStateFlow<Run?>(null)
@@ -84,36 +95,56 @@ object KhoaRun {
         val a = o.getJSONArray("items")
         val r = Run(
             o.getString("khoa"), o.getInt("day"), o.getInt("days"), o.getLong("date"), o.getInt("mode"),
-            List(a.length()) { a.getJSONObject(it).let { x -> Muc(x.getInt("t"), x.getString("b"), if (x.has("m")) x.getInt("m") else null) } },
-            o.getInt("i"), St.valueOf(o.getString("st")), o.optLong("pos"), o.optLong("ms"),
-        )
+            List(a.length()) { a.getJSONObject(it).let { x -> Muc(x.getInt("t"), x.getString("b")) } },
+            o.getInt("i"), runCatching { St.valueOf(o.getString("st")) }.getOrDefault(St.WAIT), o.optLong("pos"),
+            nxt = o.optInt("nxt", o.getInt("i") + 1), from = o.optLong("from"), held = o.optLong("held"), prev = o.optInt("prev", -1), prevPos = o.optLong("prevPos", -1), light = o.optBoolean("light"),
+        ).let { it.copy(ms = o.optLong("ms")) }
         kh = Khoa.list(ctx).firstOrNull { it.id == r.khoa }
         if (day(now()) != r.date || kh == null) { sp(ctx).edit().remove("run").commit(); return null }
-        _state.value = if (r.st == St.PLAY || r.st == St.LOST) r.copy(st = St.PAUSE) else r
+        _state.value = r.copy(st = if (r.st == St.PLAY || r.st == St.LOST) St.PAUSE else r.st, ms = len(ctx, r))
         return _state.value
     }
 
     private fun save(ctx: Context, r: Run?) {
         _state.value = r
         if (r == null) { sp(ctx).edit().remove("run").commit(); return }
-        val a = JSONArray(r.items.map { x -> JSONObject().put("t", x.t).put("b", x.b).apply { x.m?.let { put("m", it) } } })
+        val a = JSONArray(r.items.map { x -> JSONObject().put("t", x.t).put("b", x.b) })
         sp(ctx).edit().putString("run", JSONObject().put("khoa", r.khoa).put("day", r.day).put("days", r.days).put("date", r.date).put("mode", r.mode)
-            .put("items", a).put("i", r.i).put("st", r.st.name).put("pos", r.pos).put("ms", r.ms).toString()).commit()
+            .put("items", a).put("i", r.i).put("st", r.st.name).put("pos", r.pos).put("ms", r.ms)
+            .put("nxt", r.nxt).put("from", r.from).put("held", r.held).put("prev", r.prev).put("prevPos", r.prevPos).put("light", r.light).toString()).commit()
     }
 
-    /** Bắt đầu ngày [day] của khóa. Bài đã qua giờ quá lâu thì bỏ qua luôn, để không phải bấm bỏ từng bài. */
+    /** Độ dài bài đang hiện của [r]. */
+    private fun len(ctx: Context, r: Run): Long = r.cur?.let { x -> (Khoa.list(ctx).firstOrNull { it.id == r.khoa } ?: kh)?.find(x.b)?.ms } ?: 0
+
+    /** Bài có giờ gần [t] nhất, tính từ bài [from] trở đi; cách đều hai bài thì lấy bài sau. */
+    private fun near(r: Run, from: Int, t: Long): Int {
+        var n = from
+        while (n + 1 < r.items.size && kotlin.math.abs(at(r, r.items[n + 1]) - t) <= kotlin.math.abs(at(r, r.items[n]) - t)) n++
+        return n
+    }
+
+    /** Hiện bài gần giờ nhất kể từ bài [n], ở trạng thái chờ; hết bài thì thành hết ngày. Nhớ bài đang hiện làm bài trước. */
+    private fun show(app: Context, r: Run, n: Int, t: Long): Run {
+        val back = when { r.idle -> -1L; r.st == St.DONE -> 0L; else -> r.pos }
+        val i = if (n >= r.items.size) r.items.size else near(r, n, t)
+        // Bỏ qua mấy bài liền thì "bài trước" là bài đứng ngay trước bài đang hiện.
+        val o = if (i > n && n < r.items.size) r.copy(prev = i - 1, prevPos = -1) else r.copy(prev = r.i.coerceAtMost(r.items.size - 1), prevPos = back)
+        return o.copy(i = i, nxt = i + 1, pos = 0, st = if (i >= r.items.size) St.END else St.WAIT, held = 0, from = 0).let { it.copy(ms = len(app, it)) }
+    }
+
+    /** Bắt đầu ngày [day] của khóa, ở bài gần giờ hiện tại nhất. Bài người dùng đã tắt thì không có trong buổi này. */
     @Synchronized fun start(ctx: Context, k: KhoaHoc, day: Int, mode: Int) {
         val app = ctx.applicationContext
         val t = now()
-        val items = k.day(day).sortedBy { it.t }
+        val items = k.day(day).filter { !it.off }.sortedBy { it.t }
         if (items.isEmpty()) return
-        val m = minuteAt(t)
-        // Bài gần nhất còn trong giờ của nó, không thì bài kế tiếp.
-        val i = items.indexOfFirst { x -> x.t + ((k.find(x.b)?.ms ?: 0) / 60_000).toInt() >= m }.let { if (it < 0) items.size else it }
         loaded = true
         kh = k
         sp(app).edit().putString("last", "${k.id}|$day|${day(t)}").commit()
-        save(app, Run(k.id, day, k.days, day(t), mode, items, i, if (i >= items.size) St.END else St.WAIT))
+        val r = Run(k.id, day, k.days, day(t), mode, items)
+        val i = near(r, 0, t)
+        save(app, r.copy(i = i, nxt = i + 1, prev = i - 1).let { it.copy(ms = len(app, it)) })
         hold(app, t, startOf(day(t) + (k.days - day).coerceAtLeast(1)))
         tick(app)
     }
@@ -144,120 +175,175 @@ object KhoaRun {
         player.refresh(app)
     }
 
+    /** Hết bài của ngày, sang chọn lịch ngày kế: đóng buổi này nhưng mọi chuông vẫn nghỉ. */
+    @Synchronized fun leaveDay(ctx: Context) = act(ctx) { app, r -> if (r.st == St.END) { save(app, null); cancelAlarm(app); player.refresh(app) } }
+
     /** Đang trong một khóa (kể cả qua đêm giữa hai ngày của khóa nhiều ngày). */
     fun active(ctx: Context): Boolean = restore(ctx) != null || !BuildConfig.REMOTE && Prefs(ctx).held(now())
 
-    /** Đến giờ thì đổi trạng thái; bài tự động thì phát. Gọi mỗi khi có báo thức và mỗi giây khi màn đang mở. */
-    @Synchronized fun tick(ctx: Context, boot: Boolean = false) {
-        val app = ctx.applicationContext
-        val r = restore(app) ?: return
+    /** Đến giờ thì đổi trạng thái; bài tự động thì phát. Gọi mỗi khi có báo thức và mỗi nửa giây khi màn đang mở. */
+    @Synchronized fun tick(ctx: Context, boot: Boolean = false) = step(ctx.applicationContext, if (boot) -1 else GRACE_MS)
+
+    /** [grace]: bài tự động trễ chừng này vẫn tự phát; −1 là không tự phát gì (máy vừa khởi động lại). */
+    private fun step(app: Context, grace: Long) {
+        var r = restore(app) ?: return
         val t = now()
-        if (day(t) != r.date && !r.busy) { save(app, null); cancelAlarm(app); player.refresh(app); return }
+        if (day(t) != r.date && r.st != St.PLAY) { if (r.busy) player.stop(app); save(app, null); cancelAlarm(app); player.refresh(app); return }
+        if (r.st == St.DONE) {
+            val n = r.items.getOrNull(r.nxt)
+            if (t >= minOf(r.held + HOLD_MS, n?.let { at(r, it) - EARLY_MS } ?: Long.MAX_VALUE)) {
+                r = show(app, r, r.nxt, t)
+                save(app, r); player.refresh(app)
+            }
+        }
+        if (r.idle && near(r, r.i, t) != r.i) { r = show(app, r, r.i, t); save(app, r) }
         val x = r.cur
-        if (x != null && r.st == St.WAIT && t >= at(r, x)) due(app, r, !boot && t - at(r, x) <= GRACE_MS)
-        else if (x != null && r.st == St.DUE && r.auto() && t - at(r, x) > GRACE_MS) save(app, r.copy(st = St.LATE))
-        else if (r.st == St.PLAY) player.pos().let { p -> if (p > 0 && kotlin.math.abs(p - r.pos) >= 500) _state.value = r.copy(pos = p) }
+        when {
+            x != null && r.st == St.WAIT && t >= at(r, x) -> if (!r.auto) save(app, r.copy(st = St.DUE)) else if (t - at(r, x) <= grace) begin(app, r, 0) else save(app, r.copy(st = St.LATE))
+            // Đang tạm dừng mà tới giờ bài kế: để Tự động thì phát bài kế, để Tự bấm thì ở nguyên.
+            r.stopped && r.auto && grace >= 0 -> (r.nxt until r.items.size).firstOrNull { t - at(r, r.items[it]) in 0..grace }?.let { go(app, r, it) }
+            r.st == St.PLAY -> player.pos().let { p -> if (p > 0 && kotlin.math.abs(p - r.pos) >= 500) _state.value = r.copy(pos = p) }
+        }
         arm(app)
     }
 
-    private fun due(app: Context, r: Run, onTime: Boolean) {
-        if (!r.auto()) save(app, r.copy(st = St.DUE)) else if (onTime) begin(app, r, 0) else save(app, r.copy(st = St.LATE))
+    /** Bỏ bài đang dừng, phát bài thứ [n]. */
+    private fun go(app: Context, r: Run, n: Int) {
+        player.stop(app)
+        begin(app, r.copy(i = n, nxt = n + 1, prev = r.i, prevPos = if (r.st == St.DONE) 0 else r.pos), 0)
     }
 
     private fun begin(app: Context, r: Run, from: Long) {
         val x = r.cur ?: return
-        val ms = (Khoa.list(app).firstOrNull { it.id == r.khoa } ?: kh)?.find(x.b)?.ms ?: 0
-        if (!KhoaFile.playable(app, x.b)) { save(app, r.copy(st = if (r.auto()) St.LATE else St.DUE)); return }
-        save(app, r.copy(st = St.PLAY, pos = from, ms = ms))
-        player.play(app, x.b, from)
+        val ms = len(app, r)
+        if (!KhoaFile.playable(app, x.b)) { save(app, r.copy(st = if (r.auto) St.LATE else St.DUE, pos = 0, ms = ms, nxt = r.i + 1)); return }
+        val at = if (ms > 0 && from >= ms - 1000) 0 else from
+        save(app, r.copy(st = St.PLAY, pos = at, ms = ms, from = if (r.stopped && at > 0) r.from else now(), held = 0))
+        player.play(app, x.b, at)
     }
 
-    /** Bấm phát: bắt đầu bài, hoặc phát tiếp chỗ đang dừng. */
-    @Synchronized fun play(ctx: Context) {
+    /** Bấm phát: từ chỗ đang đặt trên thanh nhạc; bài vừa phát hết thì phát lại từ đầu. */
+    @Synchronized fun play(ctx: Context) = act(ctx) { app, r -> if (r.st != St.PLAY && r.st != St.END) begin(app, r, r.pos) }
+
+    @Synchronized fun playFromStart(ctx: Context) = act(ctx) { app, r -> if (r.st != St.END) { if (r.busy) player.stop(app); begin(app, r, 0) } }
+
+    /** Phát luôn bài kế, khỏi chờ tới giờ. */
+    @Synchronized fun playNext(ctx: Context) = act(ctx) { app, r -> if (r.nxt < r.items.size) go(app, r, r.nxt) }
+
+    /** Phát lại (hay phát tiếp) bài trước; xong thì quay về bài đang chờ. */
+    @Synchronized fun playPrev(ctx: Context) = act(ctx) { app, r ->
+        if (r.prev in r.items.indices && (r.idle || r.st == St.END)) begin(app, r.copy(i = r.prev, nxt = r.i, prev = -1, prevPos = -1), r.prevPos.coerceAtLeast(0))
+    }
+
+    private fun act(ctx: Context, op: (Context, Run) -> Unit) {
         val app = ctx.applicationContext
-        val r = restore(app) ?: return
-        when (r.st) {
-            St.PLAY, St.END -> {}
-            St.PAUSE, St.LOST -> begin(app, r, r.pos)
-            else -> begin(app, r, 0)
-        }
+        op(app, restore(app) ?: return)
         arm(app)
     }
 
     @Synchronized fun pause(ctx: Context, lost: Boolean = false) {
         val r = _state.value ?: return
         if (r.st != St.PLAY) return
+        val app = ctx.applicationContext
         val p = player.pos()
         player.pause()
-        if (r.kick) { close(ctx.applicationContext); return }
-        save(ctx.applicationContext, r.copy(st = if (lost) St.LOST else St.PAUSE, pos = if (p > 0) p else r.pos))
-        player.refresh(ctx.applicationContext)
-    }
-
-    @Synchronized fun seek(ctx: Context, ms: Long) {
-        val r = _state.value ?: return
-        if (!r.busy) return
-        val to = ms.coerceIn(0, (r.ms - 1000).coerceAtLeast(0))
-        if (r.st == St.PLAY) player.seek(to)
-        save(ctx.applicationContext, r.copy(pos = to))
-    }
-
-    /** Giữ để dừng: về đầu bài, chờ bấm phát lại. */
-    @Synchronized fun stop(ctx: Context) {
-        val app = ctx.applicationContext
-        val r = _state.value ?: return
-        if (!r.busy) return
-        player.stop(app)
         if (r.kick) { close(app); return }
-        save(app, r.copy(st = St.DUE.takeIf { !r.auto() } ?: St.LATE, pos = 0))
-        arm(app)
-    }
-
-    /** Bỏ qua bài đang chờ, hoặc bài vừa phát hết ([ended]). */
-    @Synchronized fun next(ctx: Context, ended: Boolean = false) {
-        val app = ctx.applicationContext
-        val r = restore(app) ?: return
-        if (r.busy) player.stop(app)
-        if (r.kick) { close(app); return }
-        val n = r.copy(i = r.i + 1, pos = 0, ms = 0, st = St.WAIT)
-        val x = n.cur
-        if (x == null) { save(app, n.copy(i = r.items.size, st = St.END)); cancelAlarm(app); player.refresh(app); return }
-        save(app, n)
-        val t = now()
-        if (t >= at(n, x)) due(app, n, t - at(n, x) <= if (ended) CHAIN_MS else GRACE_MS)
+        save(app, r.copy(st = if (lost) St.LOST else St.PAUSE, pos = if (p > 0) p else r.pos))
         arm(app)
         player.refresh(app)
     }
 
-    @Synchronized fun mode(ctx: Context, m: Int) {
-        val app = ctx.applicationContext
-        val r = restore(app) ?: return
-        val n = r.copy(mode = m)
-        // Chuyển sang tự bấm thì bài trễ chỉ còn là bài chờ bấm; chuyển sang tự động thì bài đang chờ bấm vẫn chờ, không tự kêu.
-        save(app, if (n.st == St.LATE && !n.auto()) n.copy(st = St.DUE) else if (n.st == St.DUE && n.auto()) n.copy(st = St.LATE) else n)
-        arm(app)
+    /** Kéo thanh nhạc: đang phát thì tới ngay chỗ đó, chưa phát thì chỉ chọn chỗ để bấm phát. */
+    @Synchronized fun seek(ctx: Context, ms: Long) = act(ctx) { app, r ->
+        if (r.st != St.END) {
+            val to = ms.coerceIn(0, (r.ms - 1000).coerceAtLeast(0))
+            if (r.st == St.PLAY) player.seek(to)
+            save(app, r.copy(pos = to, held = if (r.st == St.DONE) now() else r.held))
+        }
     }
 
-    /** Sửa lịch của hôm nay khi đang chạy; [items] có thể đổi thứ tự. Bài đang tới lượt giữ nguyên nếu còn trong lịch. */
-    @Synchronized fun edit(ctx: Context, items: List<Muc>, cur: Int) {
-        val app = ctx.applicationContext
-        val r = restore(app) ?: return
-        val l = items.withIndex().sortedBy { it.value.t }
-        val i = l.indexOfFirst { it.index == cur }.let { if (it < 0) cur.coerceAtMost(l.size) else it }
-        var n = r.copy(items = l.map { it.value }, i = i)
-        if (n.cur == null) n = n.copy(st = St.END)
-        else if (!n.busy) n = n.copy(st = if (at(n, n.cur!!) > now()) St.WAIT else if (r.st == St.WAIT || r.st == St.END) St.DUE else r.st)
-        save(app, n)
-        tick(app)
+    /** Máy phát hỏng giữa chừng: về chờ bấm lại. */
+    @Synchronized fun stop(ctx: Context) = act(ctx) { app, r ->
+        if (r.busy) {
+            player.stop(app)
+            if (r.kick) close(app) else save(app, r.copy(st = if (r.auto) St.LATE else St.DUE, pos = 0, nxt = r.i + 1))
+        }
     }
 
-    /** Phát ngay bài thứ [i]. */
-    @Synchronized fun jump(ctx: Context, i: Int) {
+    /** Bài vừa phát hết: giữ lại một lát; bài kế đã quá giờ thì chuyển luôn. */
+    @Synchronized fun next(ctx: Context, ended: Boolean = true) {
         val app = ctx.applicationContext
         val r = restore(app) ?: return
+        if (!ended || r.st != St.PLAY) return
+        player.stop(app)
+        if (r.kick) { close(app); return }
+        save(app, r.copy(st = St.DONE, pos = r.ms, held = now()))
+        step(app, CHAIN_MS)
+        player.refresh(app)
+    }
+
+    /** Bỏ qua bài đang chờ hay đang tạm dừng. Trả về buổi trước khi bỏ, để hoàn tác bằng [undo]. */
+    @Synchronized fun skip(ctx: Context): Run? {
+        val app = ctx.applicationContext
+        val r = restore(app)?.takeIf { it.idle || it.stopped } ?: return null
         if (r.busy) player.stop(app)
-        begin(app, r.copy(i = i, pos = 0), 0)
+        if (r.kick) { close(app); return null }
+        save(app, show(app, r, r.nxt, now()))
+        step(app, GRACE_MS)
+        player.refresh(app)
+        return r
+    }
+
+    /** Trả lại buổi như [old]; lúc đó đang phát thì phát lại đúng chỗ. */
+    @Synchronized fun undo(ctx: Context, old: Run) = act(ctx) { app, r ->
+        if (r.khoa == old.khoa && r.date == old.date) {
+            if (r.busy) player.stop(app)
+            if (old.st == St.PLAY) begin(app, old.copy(st = St.PAUSE), old.pos) else save(app, old)
+        }
+    }
+
+    /** Thay bài đang hiện bằng bài [b], giữ giờ, chỉ cho hôm nay. Đang phát thì phát bài mới từ đầu. */
+    @Synchronized fun swap(ctx: Context, b: String): Run? {
+        val app = ctx.applicationContext
+        val r = restore(app)?.takeIf { it.cur != null } ?: return null
+        val old = if (r.st == St.PLAY) r.copy(pos = player.pos().takeIf { it > 0 } ?: r.pos) else r
+        val n = r.copy(items = r.items.with(r.i, r.cur!!.copy(b = b)), pos = 0)
+        if (r.busy) player.stop(app)
+        if (r.st == St.PLAY) begin(app, n, 0) else save(app, n.copy(st = if (r.idle) r.st else St.PAUSE, ms = len(app, n)))
         arm(app)
+        return old
+    }
+
+    @Synchronized fun mode(ctx: Context, m: Int) = act(ctx) { app, r ->
+        // Chuyển sang tự bấm thì bài trễ chỉ còn là bài chờ bấm; chuyển sang tự động thì bài đang chờ bấm vẫn chờ, không tự kêu.
+        save(app, r.copy(mode = m, st = if (r.st == St.LATE || r.st == St.DUE) (if (m == Run.DONG) St.LATE else St.DUE) else r.st))
+    }
+
+    @Synchronized fun light(ctx: Context, v: Boolean) = act(ctx) { app, r -> save(app, r.copy(light = v)) }
+
+    /**
+     * Sửa lịch của hôm nay khi đang chạy. [l]: từng bài kèm chỗ cũ của nó (−1 là bài mới thêm). Bài đã qua không hiện lại, trừ khi vừa được dời tới giờ sau này.
+     * Sửa xong không tự phát bài nào: bài vừa đặt vào giờ đã qua thì chờ bấm.
+     */
+    @Synchronized fun edit(ctx: Context, l: List<Pair<Muc, Int>>) = act(ctx) { app, r ->
+        val t = now()
+        val s = l.sortedBy { it.first.t }
+        val pend = if (r.idle) r.i else r.nxt
+        val n0 = r.copy(items = s.map { it.first })
+        val p = s.indexOfFirst { (x, o) -> o >= pend || (o < 0 || r.items[o].t != x.t) && at(n0, x) >= t }.let { if (it < 0) s.size else it }
+        val i = s.indexOfFirst { it.second == r.i }
+        val prev = if (r.prev < 0) -1 else s.indexOfFirst { it.second == r.prev }
+        val n = n0.copy(prev = prev, prevPos = if (prev < 0) -1 else r.prevPos)
+        if (!r.idle && r.st != St.END && i >= 0) {
+            val m = n.copy(i = i, nxt = p)
+            save(app, if (r.st != St.PLAY && m.cur!!.b != r.cur!!.b) m.copy(pos = 0, st = St.PAUSE, ms = len(app, m)) else m)
+        } else {
+            if (r.busy) player.stop(app)
+            val at = if (p >= s.size) p else near(n, p, t)
+            val same = at == i && s.getOrNull(at)?.first?.b == r.cur?.b
+            val m = n.copy(i = at, nxt = at + 1, pos = if (same) r.pos else 0)
+            save(app, m.copy(ms = len(app, m), st = when { m.cur == null -> St.END; at(m, m.cur!!) > t -> St.WAIT; r.auto -> St.LATE; else -> St.DUE }))
+        }
     }
 
     /** Mất quyền dùng khóa [id]: đang phát thì phát hết bài rồi mới đóng. */
@@ -280,14 +366,13 @@ object KhoaRun {
 
     private fun cancelAlarm(ctx: Context) = ctx.getSystemService(AlarmManager::class.java).cancel(pending(ctx))
 
-    /** Hẹn đúng giờ bài tự động kế tiếp, để điện thoại đang ngủ vẫn phát. */
+    /** Hẹn đúng giờ bài tự động kế tiếp (kể cả khi bài đang hiện bị lỡ, tạm dừng hay vừa phát xong), để điện thoại đang ngủ vẫn phát. */
     fun arm(ctx: Context) {
         val r = _state.value
-        val x = r?.cur
         val am = ctx.getSystemService(AlarmManager::class.java)
-        if (r == null || x == null || r.st != St.WAIT || !r.auto()) { am.cancel(pending(ctx)); return }
-        val t = at(r, x)
-        if (t <= now()) return
+        val now = now()
+        val t = r?.takeIf { it.auto && it.st != St.PLAY }?.let { x -> x.items.drop(if (x.idle) x.i else x.nxt).map { at(x, it) }.firstOrNull { it > now } }
+        if (t == null) { am.cancel(pending(ctx)); return }
         try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pending(ctx)) }
         catch (e: SecurityException) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pending(ctx)) }
     }

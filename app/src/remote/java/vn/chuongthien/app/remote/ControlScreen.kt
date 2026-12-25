@@ -99,6 +99,13 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: 
                     net.away -> AwayCard(c, net)
                 }
                 NextCard(c, net, beat)
+                // Thiền sư quyết ở trung tâm nên chỉ hỏi từ Ngày -1 tới trước giờ thiền chung chiều Ngày 1, như ở máy chuông.
+                if (!net.away) c.opt?.let { o ->
+                    val s = optState(o)
+                    val now = java.time.ZonedDateTime.now()
+                    val day1 = o.optLong("day1") == now.toLocalDate().toEpochDay()
+                    CourseOptBlock(s, s.early, s.doha, today = day1, dohaPassed = day1 && now.hour * 60 + now.minute >= s.dohaAt, { c.setOpt(early = it) }, { c.setOpt(doha = it) })
+                }
               }
               Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (net.away) {

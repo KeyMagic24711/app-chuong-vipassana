@@ -77,13 +77,13 @@ class Ban16bBuoc3UiTest {
         today()
         wait("Kêu ra: Loa điện thoại")
         rule.waitMain(10_000) { has("Ngày 3") }
-        assertFalse(has("Thiền chung chiều")); assertFalse(has("Doha sau ăn sáng"))
+        assertFalse(has("Thiền chung chiều")); assertFalse(has("Bật Doha buổi sáng"))
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").click()
-        wait("Doha sau ăn sáng")
+        wait("Bật Doha buổi sáng")
         assertFalse(has("Dời giờ")); assertFalse(has("Mở màn trực"))
         shot("menu")
-        rule.onNodeWithText("Doha sau ăn sáng").click()
+        rule.onNodeWithText("Bật Doha buổi sáng").click()
         rule.waitMain(10_000) { runBlocking { CourseOpt.of(db, db.programs().get(r.copyId)!!).doha == false } }
         wait("Đang tắt cho khóa này")
     }
@@ -213,19 +213,37 @@ class Ban16bBuoc3UiTest {
         assertTrue(Prefs(ctx).hours12)
     }
 
-    @Test fun scheduleHasOwnChoices() {
+    /** Góp ý 25/12/2026: lúc xếp lịch chưa quyết được nên không hỏi; mặc định 14:30 và có Doha, tới Ngày -1 mới hỏi ở Hôm nay. */
+    @Test fun scheduleDoesNotAsk() {
         show { AddRunScreen(0, {}) }
-        wait("Riêng khóa này")
-        rule.onNodeWithText("Doha sau ăn sáng").performScrollTo()
+        wait("Nhắc trước khi khóa bắt đầu")
+        assertFalse(has("Riêng khóa này")); assertFalse(has("Doha buổi sáng")); assertFalse(has("Thiền chung chiều"))
         shot("xep-khoa")
-        rule.onNodeWithText("14:00").performScrollTo().click()
         rule.onNodeWithText("Lưu").click()
         // Ngày -1 của khóa là hôm nay nên app hỏi lại.
         wait("Đúng, lưu lịch")
         rule.onNodeWithText("Đúng, lưu lịch").performClick()
         rule.waitMain(10_000) { runBlocking { db.runs().all().isNotEmpty() } }
         val r = runBlocking { db.runs().all().first() }
-        assertEquals(true, runBlocking { CourseOpt.of(db, db.programs().get(2)!!, r).early })
+        assertEquals(false, runBlocking { CourseOpt.of(db, db.programs().get(2)!!, r).early })
         assertEquals(true, runBlocking { CourseOpt.of(db, db.programs().get(2)!!, r).doha })
+    }
+
+    /** Ngày -1 đã hỏi ở Hôm nay, và Bell Remote đổi được từ xa, hoàn tác được. */
+    @Test fun dayMinusOneAsksHereAndFromRemote() {
+        Lang.set(ctx, Lang.VI)
+        val r = runBlocking { val id = Courses.add(ctx, 2, Courses.today() + 1, false); Courses.ensureCopies(ctx); db.runs().get(id)!! }
+        val o = runBlocking { vn.chuongthien.app.tuxa.BellActs.opt(ctx) }!!
+        assertFalse(o.getBoolean("early")); assertTrue(o.getBoolean("doha")); assertEquals(java.time.LocalDate.now().toEpochDay() + 2, o.getLong("day1"))
+        fun now() = runBlocking { CourseOpt.of(db, db.programs().get(r.copyId)!!) }
+        val out = runBlocking { vn.chuongthien.app.tuxa.BellActs.setOpt(ctx, "c1", org.json.JSONObject().put("run", r.id).put("early", true).put("doha", false)) }
+        assertTrue(out.result.toString(), out.ok)
+        assertEquals(true, now().early); assertEquals(false, now().doha)
+        assertTrue(runBlocking { vn.chuongthien.app.tuxa.BellActs.undo(ctx, org.json.JSONObject().put("id", "c1")) }.ok)
+        assertEquals(false, now().early); assertEquals(true, now().doha); assertEquals(r.meta, runBlocking { db.runs().get(r.id)!!.meta })
+        assertFalse(runBlocking { vn.chuongthien.app.tuxa.BellActs.setOpt(ctx, "c2", org.json.JSONObject().put("run", r.id + 9).put("doha", false)) }.ok)
+        today()
+        wait("Thiền chung chiều Ngày 1"); assertTrue(has("Bật Doha buổi sáng"))
+        shot("ngay-tru-1")
     }
 }

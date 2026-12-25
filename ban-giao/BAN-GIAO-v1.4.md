@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 78, XONG ĐỢT 2 BẢN 1.6b (BƯỚC 1, 2, 3, 4, 6), ĐANG LÀM TIẾP ĐẾN KHI RA APK 1.6b)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 79, XONG ĐỢT 3 BẢN 1.6b (BƯỚC 1 ĐẾN 6), ĐANG LÀM TIẾP ĐẾN KHI RA APK 1.6b)
 
-**Bản 1.6b: xong bước 1, 2, 3, 4, 6. Làm tiếp đợt 3 (bước 5: Khóa ngắn ngày, gồm cả phần app của AX) rồi đợt 4 (bước 7: hướng dẫn, phát hành).** Worker mới (X, AX) ĐÃ triển khai ngày 25/12/2026. Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Mẫu 43, 44 đã duyệt. Mục AG: âm lượng bằng nút của điện thoại. Test tại chỗ cả hai app: 671 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
+**Bản 1.6b: xong bước 1 đến 6. Làm tiếp đợt 4 (bước 7: hướng dẫn, kiểm thử 5 việc, phát hành).** Worker mới nhất ĐÃ triển khai ngày 25/12/2026 (lệnh `course_opt`). Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Test tại chỗ cả hai app: 689 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 78 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 79 ở cuối file này.
 
 Các bản trước:
 
@@ -800,3 +800,13 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - **X, Y:** `Khoa.device`, header `X-Device`: máy chủ có mục Khóa ngắn ngày ở đầu Cài đặt, máy được cấp thì nằm trong Xem thêm, máy khác không thấy gì. **AT:** báo chỗ vào một lần sau khi kích hoạt.
 - **BA, N:** màn điều khiển: liên lạc, pin, âm lượng vào trong ô chuông kế tiếp; hai nút Đánh, Dừng thấp lại; hàng nút Dời giờ, Bỏ qua, Tạm tắt, Âm lượng; Dời giờ chỉ dời chuông kế tiếp.
 - Test mới: `XemPinTest` (2), `ChuTest` thêm 3, `RemoteUiTest` sửa theo bố cục mới. Chạy cả bộ tại chỗ: 671 bài, không trượt.
+
+## Lần 79, 25/12/2026: bản 1.6b, đợt 3 (bước 5 Khóa ngắn ngày; đổi cách hỏi Doha)
+
+- **Doha, thiền chung Ngày 1 (mục E, đổi theo góp ý mới):** đổi tên thành "Bật Doha buổi sáng". Không hỏi lúc xếp lịch hay chuẩn bị khóa nữa; chỉ hỏi ở Hôm nay từ Ngày −1 tới 13:40 Ngày 1. Bell Remote đặt được từ xa: lệnh `course_opt`, trạng thái `opt` (`tuxa/BellActs.kt`, `BellLink.kt`, `remote/Control.kt`).
+- **Worker đã triển khai:** thêm một dòng hạn lệnh `course_opt` trong `remote.js`; giữ đủ 7 binding, cron 15 phút; SHA-256 ba file khớp kho mã.
+- **Màn chạy khóa (Z, AB đến AG, AQ đến AS, AU, AV):** `khoa/KhoaRun.kt` viết lại (bài gần giờ nhất, giữ bài vừa xong 5 phút, nhảy bài, đổi bài, sửa giờ hôm nay, hoàn tác), giao diện ở `khoa/KhoaRunUi.kt`. Sửa lỗi 1.6a: để Tự động mà lỡ một bài thì các bài sau không được hẹn giờ. Buổi lưu từ 1.6a vẫn đọc được.
+- **Lịch của khóa (AA, AW, AX, AZ):** `khoa/KhoaLichUi.kt`: ô như chuông trong ngày, chọn và thêm thời khóa biểu, File âm thanh, nút Bắt đầu khóa thiền.
+- **Máy chủ (AX, AY, AZ):** `remote/ChuScreens.kt`: mỗi thời khóa biểu một trang; vào Soạn khóa từ ⋮ của lịch khóa (`KhoaLink`); tải file lên mà giờ đó đã có bài thì chỉ thêm vào File âm thanh.
+- Test: `KhoaTest`, `ChuTest`, `Ban16bBuoc3UiTest`, `RemoteUiTest` thêm và sửa theo màn mới; bài Dời cho vừa và kiểu phát riêng từng bài bỏ theo quyết định, thay bằng bài mới cho thời khóa biểu và chạy khóa. Chạy cả bộ tại chỗ: 689 bài, không trượt.
+- Hướng dẫn trong app chưa sửa theo, làm ở đợt 4.

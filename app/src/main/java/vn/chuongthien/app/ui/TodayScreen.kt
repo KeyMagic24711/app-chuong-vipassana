@@ -257,7 +257,7 @@ fun TodayScreen(
     var delOnly by remember { mutableStateOf<ScopeAsk.Option?>(null) }
     var ask by remember { mutableStateOf<ScopeAsk?>(null) }
     var noMore by remember { mutableStateOf<Bell?>(null) }
-    // Mục E (1.6b): giờ thiền chung chiều Ngày 1 và Doha sau ăn sáng của khóa đang chạy.
+    // Mục E (1.6b): giờ thiền chung chiều Ngày 1 và Doha buổi sáng của khóa đang chạy.
     var opt by remember { mutableStateOf<CourseOpt.State?>(null) }
     var lackDoha by remember { mutableStateOf<Pair<List<Ringtone>, Long>?>(null) }
     MainEffect(main?.program?.id, main?.run?.meta, allBells, dl.size) {
@@ -289,11 +289,7 @@ fun TodayScreen(
                     return@launch
                 }
                 Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
-                val said = when {
-                    early != null -> tr("Thiền chung chiều Ngày 1 lúc %s", "Day 1 afternoon group sitting at %s").format(CourseOpt.timeText(opt?.sit?.let { if (early) it.other else it.usual }.orEmpty()))
-                    doha == true -> tr("Đã bật Doha sau ăn sáng", "Doha after breakfast is on")
-                    else -> tr("Đã tắt Doha sau ăn sáng cho khóa này", "Doha after breakfast is off for this course")
-                }
+                val said = opt?.let { CourseOpt.said(it, early, doha) }.orEmpty()
                 undo?.offer(UndoState.Item(said, undo = {
                     vn.chuongthien.app.data.EditUndo.restore(ctx, snap)
                     db.runs().get(run.id)?.let { db.runs().update(it.copy(meta = run.meta)) }
@@ -443,7 +439,7 @@ fun TodayScreen(
                 }
             }
             val o = opt
-            // Hỏi từ Ngày 0 tới trước giờ thiền chung chiều Ngày 1; sau đó Doha chỉ còn trong menu ⋮.
+            // Hỏi từ Ngày -1 tới trước giờ thiền chung chiều Ngày 1; sau đó Doha chỉ còn trong menu ⋮.
             if (o != null && main != null && !viewing && !locked && o.sit != null && CourseOpt.sitOpen(o.sit, main.day, nowMin)) item(key = "opt") {
                 val day1 = main.day == o.sit.day
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -654,7 +650,7 @@ object PauseUi {
 }
 
 /**
- * Nút ⋮ góc phải màn Hôm nay (Mẫu 12.3): bảng Đánh chuông ngay, Tạm tắt hay Bật lại, Doha sau ăn sáng, khóa thiền; khi hôm nay
+ * Nút ⋮ góc phải màn Hôm nay (Mẫu 12.3): bảng Đánh chuông ngay, Tạm tắt hay Bật lại, Doha buổi sáng, khóa thiền; khi hôm nay
  * khác lịch gốc thì thêm đưa vào lịch gốc và khôi phục.
  */
 @Composable
@@ -691,7 +687,7 @@ internal fun TodayMenu(
             }
         }
         opt?.doha?.let { on -> SheetGroup {
-            SheetRow(tr("Doha sau ăn sáng", "Doha after breakfast"), { onDoha(!on) }, Ico.Music, if (on) dohaSub(opt, false) else tr("Đang tắt cho khóa này", "Off for this course")) { AppSwitch(on, onDoha) }
+            SheetRow(dohaName(), { onDoha(!on) }, Ico.Music, if (on) dohaSub(opt, false) else tr("Đang tắt cho khóa này", "Off for this course")) { AppSwitch(on, onDoha) }
         } }
         if (!main.none && !viewing) SheetGroup {
             SheetRow(tr("Cập nhật ngày này vào lịch gốc", "Save this day to the original program"), { open = false; askSync = true }, enabled = state?.canSync == true)

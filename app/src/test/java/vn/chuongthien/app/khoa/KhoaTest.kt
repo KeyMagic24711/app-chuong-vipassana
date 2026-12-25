@@ -55,6 +55,9 @@ class KhoaTest {
     @Volatile private var mine: JSONArray? = null
     @Volatile private var vao: JSONObject? = null
     @Volatile private var cut = 0
+    /** Thời khóa biểu máy chủ thêm, lịch riêng của app theo từng cái, và cái app tự thêm. */
+    private val more = Collections.synchronizedMap(LinkedHashMap<String, JSONObject>())
+    private val own = Collections.synchronizedMap(LinkedHashMap<String, JSONObject>())
     private val audio = List(3) { Random(it).nextBytes(200_000 + it * 7) }
     private val ids = List(3) { "%016x".format(it + 1) }
     private val names = listOf("Bài mở đầu", "Bài giữa", "Bài cuối")
@@ -68,6 +71,8 @@ class KhoaTest {
         else -> JSONObject().put("state", "on").put("vao", vao ?: JSONObject.NULL).put("khoa", JSONArray().put(JSONObject()
             .put("id", "khoa-thu").put("name", "Khóa kín của máy chủ giả").put("days", days).put("ver", ver).put("sort", 1)
             .put("lich", JSONArray(List(days) { JSONArray(lich) })).put("mine", mine ?: JSONObject.NULL)
+            .put("tkb", JSONArray(more.map { (id, o) -> JSONObject(o.toString()).put("id", id).put("ver", 1).put("mine", own[id]?.getJSONArray("lich") ?: JSONObject.NULL) }))
+            .put("rieng", JSONArray(own.filterKeys { it.startsWith("r") }.map { (id, o) -> JSONObject(o.toString()).put("id", id) }))
             .put("bai", JSONArray(ids.indices.map { i -> JSONObject().put("id", ids[i]).put("file", "D01_$i.mp3").put("title", names[i]).put("ms", lens[i]).put("size", audio[i].size).put("ver", 1) }))))
     }
 
@@ -103,6 +108,7 @@ class KhoaTest {
                     used || JSONObject(String(r.body)).optString("ma") != "482915" -> { fails++; if (fails >= 5) json(429, JSONObject().put("minutes", 15)) else json(403, JSONObject().put("left", 5 - fails)) }
                     else -> { used = true; active = true; json(200, state()) }
                 }
+                p.startsWith("lich/khoa-thu/") -> { p.substringAfterLast('/').let { if (r.method == "PUT") own[it] = JSONObject(String(r.body)) else own.remove(it) }; json(200, JSONObject()) }
                 p.startsWith("lich/") -> { mine = if (r.method == "PUT") JSONObject(String(r.body)).getJSONArray("lich") else null; json(200, JSONObject()) }
                 p.startsWith("bai/") -> {
                     val b = audio[ids.indexOf(p.removePrefix("bai/"))]
@@ -275,15 +281,145 @@ class KhoaTest {
         player.at = 60_000; KhoaRun.pause(ctx); assertEquals(60_000, KhoaRun.state.value!!.pos)
         KhoaRun.play(ctx); assertEquals("play ${ids[0]} 60000", player.log.last())
         KhoaRun.mode(ctx, Run.DONG)
-        KhoaRun.next(ctx, ended = true)
-        assertEquals(St.WAIT, KhoaRun.state.value!!.st)
+        KhoaRun.next(ctx)
+        // Bản 1.6b, mục AC: hết bài thì giữ bài đó 5 phút.
+        assertEquals(St.DONE, st.st); assertEquals(0, st.i)
         now = at(10, 0) + 500; KhoaRun.tick(ctx)
         assertEquals("play ${ids[1]} 0", player.log.last())
-        KhoaRun.next(ctx, ended = true)
-        now = at(11, 10); KhoaRun.tick(ctx)
-        assertEquals("trễ thì không tự phát", St.LATE, KhoaRun.state.value!!.st)
         KhoaRun.next(ctx)
-        assertEquals(St.END, KhoaRun.state.value!!.st)
+        now = at(11, 10); KhoaRun.tick(ctx)
+        assertEquals("trễ thì không tự phát", St.LATE, st.st); assertEquals(2, st.i)
+        assertNotNull(KhoaRun.skip(ctx))
+        assertEquals(St.END, st.st)
+    }
+
+    private val st get() = KhoaRun.state.value!!
+    private fun go(h: Int, m: Int, s: Int = 0) { now = at(h, m) + s * 1000; KhoaRun.tick(ctx) }
+    private fun alarm(): Long? = org.robolectric.Shadows.shadowOf(ctx.getSystemService(android.app.AlarmManager::class.java)).scheduledAlarms
+        .firstOrNull { a -> org.robolectric.Shadows.shadowOf(a.operation).savedIntent.component?.className == KhoaAlarm::class.java.name }?.triggerAtTime
+
+    /** Mục AC: chưa phát gì thì hiện bài gần giờ nhất, cách đều thì lấy bài sau (9:00 và 10:00 đổi ở 9:30). */
+    @Test fun showsNearestTrack() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY)
+        go(9, 29, 59); assertEquals(0, st.i); assertEquals(St.DUE, st.st)
+        go(9, 30); assertEquals(1, st.i); assertEquals(St.WAIT, st.st); assertEquals(0, st.prev)
+        // App đóng lâu, bỏ lỡ nhiều bài liền.
+        go(10, 50); assertEquals(2, st.i)
+        KhoaRun.playPrev(ctx); assertEquals("bài trước chưa phát vẫn phát được", "play ${ids[1]} 0", player.log.last())
+        KhoaRun.next(ctx); go(10, 57); assertEquals("phát xong thì về bài đang chờ", 2, st.i)
+    }
+
+    @Test fun holdsFinishedTrack() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx)
+        now = at(9, 30); KhoaRun.next(ctx); assertEquals(St.DONE, st.st)
+        go(9, 34, 59); assertEquals(0, st.i)
+        // Tắt app giữa lúc giữ bài rồi mở lại.
+        KhoaRun.forget(); KhoaRun.restore(ctx); assertEquals(St.DONE, st.st)
+        KhoaRun.play(ctx); assertEquals("play ${ids[0]} 0", player.log.last())
+        now = at(9, 40); KhoaRun.next(ctx)
+        // Kéo thanh nhạc thì tính lại 5 phút, và phát từ chỗ kéo.
+        go(9, 44); KhoaRun.seek(ctx, 90_000); go(9, 48); assertEquals(0, st.i)
+        go(9, 49); assertEquals(1, st.i); assertEquals(St.WAIT, st.st); assertEquals(0L, st.prevPos)
+        KhoaRun.playPrev(ctx); now = at(9, 57); KhoaRun.next(ctx)
+        go(9, 57, 59); assertEquals(0, st.i); go(9, 58); assertEquals("bài kế sắp tới thì chuyển sớm hơn", 1, st.i)
+        // Bài cuối trong ngày.
+        go(10, 58); KhoaRun.play(ctx); now = at(10, 59); KhoaRun.next(ctx); assertEquals(St.DONE, st.st)
+        go(11, 4); assertEquals(St.END, st.st)
+        KhoaRun.playPrev(ctx); assertEquals("play ${ids[2]} 0", player.log.last())
+    }
+
+    @Test fun nextAlreadyDueShowsAtOnce() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx)
+        now = at(10, 3); KhoaRun.next(ctx)
+        assertEquals(1, st.i); assertEquals(St.DUE, st.st)
+        // Tự động: bài trước lấn giờ thì phát tiếp ngay, trễ quá 10 phút thì chờ bấm.
+        KhoaRun.mode(ctx, Run.DONG); KhoaRun.play(ctx)
+        now = at(11, 5); KhoaRun.next(ctx); assertEquals("play ${ids[2]} 0", player.log.last())
+    }
+
+    /** Lỗi của bản 1.6a: lỡ một bài tự động thì các bài sau không hẹn giờ nữa. */
+    @Test fun missedAutoTrackStillArmsNext() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.DONG)
+        assertEquals(at(9, 0), alarm())
+        go(9, 10); assertEquals(St.LATE, st.st); assertEquals(at(10, 0), alarm())
+        go(10, 0); assertEquals("play ${ids[1]} 0", player.log.last())
+        KhoaRun.next(ctx); assertEquals(St.DONE, st.st); assertEquals(at(10, 58), alarm())
+    }
+
+    /** Mục AQ: tạm dừng qua giờ bài kế, để Tự bấm thì ở nguyên, để Tự động thì phát bài kế. */
+    @Test fun pausedPastNext() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx); player.at = 60_000; KhoaRun.pause(ctx)
+        go(10, 1); assertEquals(0, st.i); assertEquals(St.PAUSE, st.st)
+        KhoaRun.playNext(ctx); assertEquals("play ${ids[1]} 0", player.log.last()); assertEquals(60_000L, st.prevPos)
+        player.at = 5_000; KhoaRun.pause(ctx); KhoaRun.mode(ctx, Run.DONG); assertEquals(at(10, 58), alarm())
+        go(10, 58); assertEquals("play ${ids[2]} 0", player.log.last())
+        player.at = 7_000; KhoaRun.pause(ctx); KhoaRun.playFromStart(ctx); assertEquals("play ${ids[2]} 0", player.log.last())
+    }
+
+    /** Mục AF: chưa phát thì kéo chỉ chọn chỗ; tới giờ tự động thì vẫn phát từ đầu. */
+    @Test fun seekBeforePlaying() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY)
+        KhoaRun.seek(ctx, 90_000); assertTrue(player.log.isEmpty()); assertEquals("Phát từ 1:30", hintText(st, now, true))
+        KhoaRun.play(ctx); assertEquals("play ${ids[0]} 90000", player.log.last())
+        KhoaRun.seek(ctx, 100_000); assertEquals("seek 100000", player.log.last())
+        KhoaRun.finish(ctx)
+        KhoaRun.start(ctx, k, 0, Run.DONG); KhoaRun.seek(ctx, 90_000); go(9, 0); assertEquals("play ${ids[0]} 0", player.log.last())
+    }
+
+    /** Mục AS, AE: bỏ qua và đổi bài đều hoàn tác được, đúng chỗ dừng. */
+    @Test fun skipAndSwapUndo() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx)
+        assertNull("đang phát thì không bỏ qua", KhoaRun.skip(ctx))
+        player.at = 42_000; KhoaRun.pause(ctx)
+        val a = KhoaRun.skip(ctx)!!; assertEquals(1, st.i)
+        KhoaRun.undo(ctx, a); assertEquals(0, st.i); assertEquals(42_000, st.pos); assertEquals(St.PAUSE, st.st)
+        KhoaRun.play(ctx); player.at = 50_000
+        val b = KhoaRun.swap(ctx, ids[2])!!; assertEquals("play ${ids[2]} 0", player.log.last()); assertEquals(540, st.cur!!.t); assertEquals(lens[2], st.ms)
+        KhoaRun.undo(ctx, b); assertEquals("play ${ids[0]} 50000", player.log.last())
+        assertEquals("lịch của khóa không đổi", ids[0], k.day(0)[0].b)
+    }
+
+    @Test fun editToday() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.DONG); go(9, 0)
+        assertEquals(St.PLAY, st.st)
+        // Đang phát: dời bài kế, thêm bài, bài đang phát không bị ngắt.
+        KhoaRun.edit(ctx, listOf(st.items[0] to 0, st.items[1].copy(t = 660) to 1, st.items[2] to 2, Muc(570, ids[2]) to -1))
+        assertEquals(listOf(540, 570, 658, 660), st.items.map { it.t }); assertEquals(St.PLAY, st.st); assertEquals(1, st.nxt)
+        // Bài đang chờ dời về giờ đã qua thì không tự kêu.
+        now = at(9, 20); KhoaRun.next(ctx); go(9, 28); val n = player.log.size
+        KhoaRun.edit(ctx, st.items.mapIndexed { i, x -> (if (i == 1) x.copy(t = 565) else x) to i }); KhoaRun.tick(ctx)
+        assertEquals(St.LATE, st.st); assertEquals(n, player.log.size)
+        assertEquals("lịch của khóa không đổi", 600, k.day(0)[1].t)
+    }
+
+    /** Mục AA: bài đang tắt thì không có trong buổi. Buổi lưu từ bản 1.6a đọc được. */
+    @Test fun offTrackAndOldSave() = runBlocking {
+        ready(); Khoa.saveMine(ctx, k, listOf(k.day(0).with(1, k.day(0)[1].copy(off = true))))
+        assertTrue(k.day(0)[1].off); assertNull("chỉ tắt bài thì không gửi gì", k.mine)
+        KhoaRun.start(ctx, k, 0, Run.TAY); assertEquals(listOf(540, 658), st.items.map { it.t })
+        KhoaRun.finish(ctx)
+        Khoa.sp(ctx).edit().putString("run", """{"khoa":"khoa-thu","day":0,"days":1,"date":${LocalDate.now().toEpochDay()},"mode":0,"items":[{"t":540,"b":"${ids[0]}","m":1},{"t":600,"b":"${ids[1]}"}],"i":0,"st":"PLAY","pos":5000,"ms":0}""").commit()
+        KhoaRun.forget(); KhoaRun.restore(ctx)
+        assertEquals(St.PAUSE, st.st); assertEquals(5000, st.pos); assertEquals(lens[0], st.ms); assertEquals(1, st.nxt)
+    }
+
+    // ───────── Thời khóa biểu (mục AX) ─────────
+
+    @Test fun timetables() = runBlocking {
+        more["t0001"] = JSONObject().put("name", "Bắt đầu 8:30").put("lich", JSONArray().put(JSONArray(lich.replace("09:00", "08:30"))))
+        on()
+        assertEquals(listOf("Bắt đầu 9:00", "Bắt đầu 8:30"), k.tkb.map { it.title })
+        // Sửa cái này, cái kia không đổi.
+        Khoa.pick(ctx, k, "t0001"); Khoa.saveMine(ctx, k, listOf(Lich.shift(k.day(0), 5))); Khoa.push(ctx)
+        assertEquals(515, k.day(0)[0].t); assertNotNull(own["t0001"]); assertNull(mine)
+        Khoa.pick(ctx, k, Khoa.FIRST); assertEquals(540, k.day(0)[0].t)
+        // Tự thêm: chọn luôn, buổi chiều giữ nguyên, còn sau khi hỏi lại máy chủ, mất mạng vẫn có.
+        val id = Khoa.addTkb(ctx, k, "Của tôi", Lich.startAt(k.use, 525)); assertEquals("Của tôi", k.cur.title); assertEquals(525, k.day(0)[0].t)
+        Khoa.push(ctx); Khoa.hello(ctx); assertTrue(k.cur.own); assertEquals(3, k.tkb.size)
+        Khoa.dropTkb(ctx, k, id); Khoa.push(ctx); assertEquals(2, k.tkb.size); assertFalse(id in own)
+        // Cái đang chọn bị máy chủ xóa: về cái đầu tiên, báo đúng một lần.
+        Khoa.pick(ctx, k, "t0001"); more.clear(); Khoa.hello(ctx)
+        assertEquals(540, k.day(0)[0].t); assertTrue(Khoa.lost(ctx, k)); assertFalse(Khoa.lost(ctx, k))
     }
 
     @Test fun rebootKeepsPlace() = runBlocking {
@@ -297,7 +433,7 @@ class KhoaTest {
     @Test fun startLateSkipsPassed() = runBlocking {
         ready(); now = at(10, 30)
         KhoaRun.start(ctx, k, 0, Run.DONG)
-        assertEquals(2, KhoaRun.state.value!!.i); assertEquals(St.WAIT, KhoaRun.state.value!!.st)
+        assertEquals("cách đều thì lấy bài sau: 10:58 gần 10:30 hơn 10:00", 2, st.i); assertEquals(St.WAIT, KhoaRun.state.value!!.st)
     }
 
     @Test fun revokedWhilePlayingFinishesTrack() = runBlocking {
@@ -316,25 +452,25 @@ class KhoaTest {
 
     @Test fun ownScheduleSurvivesNewDefault() = runBlocking {
         on()
-        Khoa.saveMine(ctx, k, listOf(Lich.shift(k.day(0), 30).mapIndexed { i, x -> if (i == 0) x.copy(m = Run.DONG) else x }))
+        Khoa.saveMine(ctx, k, listOf(Lich.shift(k.day(0), 30).mapIndexed { i, x -> x.copy(off = i == 0) }))
         // Chưa gửi được mà hỏi lại quyền: bản trên máy không bị đè.
-        assertEquals(9 * 60 + 30, k.day(0)[0].t); assertEquals(Run.DONG, k.day(0)[0].m)
+        assertEquals(9 * 60 + 30, k.day(0)[0].t); assertTrue(k.day(0)[0].off)
         Khoa.push(ctx)
         assertEquals("09:30", mine!!.getJSONArray(0).getJSONObject(0).getString("t"))
         ver = 2; Khoa.hello(ctx)
         assertEquals(9 * 60 + 30, k.day(0)[0].t); assertTrue(Khoa.newer(ctx, k))
         Khoa.resetMine(ctx, k); Khoa.push(ctx)
-        assertNull(mine); assertEquals(9 * 60, k.day(0)[0].t); assertNull(k.day(0)[0].m); assertFalse(Khoa.newer(ctx, k))
+        assertNull(mine); assertEquals(9 * 60, k.day(0)[0].t); assertFalse(k.day(0)[0].off); assertFalse(Khoa.newer(ctx, k))
     }
 
     @Test fun editTools() {
         val l = listOf(Muc(540, "a"), Muc(600, "b"), Muc(658, "c"))
         val ms: (String) -> Long = { if (it == "a") 65 * 60_000L else 60_000L }
         assertEquals(5, Lich.overlap(l, 1, ms))
-        assertEquals(listOf(540, 605, 658), Lich.fit(l, 0, ms).map { it.t })
-        assertEquals(listOf(545, 605, 663), Lich.move(l, 0, 5, true).list.map { it.t })
-        val o = Lich.move(l, 0, 90, false); assertEquals(listOf("b", "a", "c"), o.list.map { it.b }); assertEquals(1, o.at)
-        assertEquals(669, Lich.add(l, "a", ms).list.last().t)
+        assertEquals("bài trước đang tắt thì không chồng", 0, Lich.overlap(l.with(0, l[0].copy(off = true)), 1, ms))
+        assertEquals(669, Lich.suggest(l, "a", ms).t)
+        // Dời giờ bắt đầu: bài từ 12:00 trở đi giữ nguyên.
+        assertEquals(listOf(listOf(525, 585, 643, 870)), Lich.startAt(listOf(l + Muc(870, "d")), 525).map { d -> d.map { it.t } })
     }
 
     // ───────── Màn hình ─────────
@@ -358,45 +494,136 @@ class KhoaTest {
         rule.waitMain { rule.onAllNodesWithText("Mã kích hoạt").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Mã kích hoạt").performTextInput("482915")
         rule.onAllNodesWithText("Kích hoạt")[1].tap()
-        // Lần đầu: tải bài rồi tới màn chọn cách phát.
-        rule.waitMain { rule.onAllNodesWithText("Tự động").fetchSemanticsNodes().isNotEmpty() }
-        rule.onNodeWithText("Tự bấm").tap()
-        rule.waitMain { rule.onAllNodesWithText("Bắt đầu khóa thiền?").fetchSemanticsNodes().isNotEmpty() }
-        assertFalse(Prefs(ctx).held(now))
+        // Lần đầu: tải bài rồi tới lịch của khóa (bản 1.6b: chọn cách phát ở bảng Bắt đầu).
+        wait("Bắt đầu khóa thiền")
+        rule.onNodeWithText("Bắt đầu khóa thiền").tap()
+        wait("Đến giờ app tự phát"); assertFalse(Prefs(ctx).held(now))
         rule.onNodeWithText("Bắt đầu").tap()
-        rule.waitMain { rule.onAllNodesWithText("Bài mở đầu").fetchSemanticsNodes().isNotEmpty() }
+        wait("Chưa đến giờ")
         assertTrue(Prefs(ctx).held(now))
     }
 
+    private fun sees(t: String) = rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty()
+    private fun wait(t: String) = rule.waitMain { sees(t) }
+
+    /** Mục Z: đang chạy thì mở app là vào thẳng, không nút thoát, không hỏi mật khẩu; kết thúc hay sang ngày thì về màn thường. */
+    @Test fun runningCourseOpensStraight() {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY); KhoaRun.forget()
+        rule.setContent { ChuongTheme(1) { KhoaHost { androidx.compose.material3.Text("man thuong") } } }
+        wait("Chưa đến giờ")
+        rule.onNodeWithContentDescription("Thoát").assertDoesNotExist(); assertFalse(sees("Kết thúc khóa"))
+        rule.onNodeWithText("man thuong").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Tùy chọn của khóa").tap()
+        wait("Bỏ qua bài này"); assertTrue(sees("Đang để Tự bấm"))
+        rule.onNodeWithText("Kết thúc khóa").tap()
+        wait("Kết thúc khóa?"); rule.onNodeWithText("Kết thúc").tap()
+        rule.waitMain { sees("man thuong") }
+        assertNull(KhoaRun.state.value); assertFalse(Prefs(ctx).held(now))
+        // Bắt đầu lại rồi sang hôm sau.
+        KhoaRun.start(ctx, k, 0, Run.TAY); wait("Chưa đến giờ")
+        now = at(0, 0, 1); KhoaRun.tick(ctx)
+        rule.waitMain { sees("man thuong") }
+    }
+
+    /** Mục AV, AR, AQ: chữ và nút phụ theo từng trạng thái, mỗi lúc nhiều nhất một nút phụ. */
+    @Test fun runScreenButtons() {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY)
+        rule.setContent { ChuongTheme(1) { KhoaHost { } } }
+        // Đồng hồ của màn chạy theo giờ giả của test.
+        fun tick(h: Int, m: Int) { now = at(h, m); rule.mainClock.advanceTimeBy(600) }
+        val aux = { rule.onAllNodesWithTag("nut-phu").fetchSemanticsNodes().size }
+        wait("Chưa đến giờ"); assertTrue(sees("D01_0.mp3")); assertEquals(0, aux())
+        tick(9, 0); wait("Đến giờ, bấm để phát")
+        rule.onNodeWithContentDescription("Phát").tap()
+        rule.waitMain { !sees("Đến giờ, bấm") }; assertEquals(0, aux())
+        player.at = 60_000; tick(9, 1)
+        val slide = { f: Float -> rule.onNodeWithContentDescription("Kéo để tới chỗ cần phát").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(f) } }
+        rule.waitMain { sees("1:00") }
+        slide(.5f); wait("Về chỗ cũ 1:00"); assertEquals(1, aux())
+        slide(.8f); rule.waitForIdle(); assertTrue(sees("Về chỗ cũ 1:00"))
+        rule.onNodeWithText("Về chỗ cũ 1:00").tap(); assertEquals("seek 60000", player.log.last())
+        rule.onNodeWithContentDescription("Tạm dừng").tap(); wait("Phát từ đầu"); assertEquals(1, aux())
+        tick(9, 56); wait("Phát luôn bài tiếp theo"); assertEquals(1, aux()); assertTrue(sees("Sắp đến"))
+        tick(10, 1); wait("Đã đến giờ")
+        // Danh sách bài: chọn rồi bấm nút mới đổi.
+        rule.onNodeWithContentDescription("Danh sách bài").tap(); wait("Thay bằng bài này")
+        rule.onNodeWithText("Bài cuối").tap(); assertEquals(ids[0], st.cur!!.b)
+        rule.onNodeWithText("Thay bằng bài này").tap(); rule.waitMain { st.cur!!.b == ids[2] }
+        wait("Hoàn tác")
+    }
+
+    /** Mục AU: để Tự bấm thì giữ màn hình sáng, Tự động thì không. */
+    @Test fun screenStaysOnByHand() {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY)
+        var view: android.view.View? = null
+        rule.setContent { view = androidx.compose.ui.platform.LocalView.current; ChuongTheme(1) { KhoaHost { } } }
+        rule.waitMain { view!!.keepScreenOn }
+        KhoaRun.mode(ctx, Run.DONG); rule.waitMain { !view!!.keepScreenOn }
+        KhoaRun.mode(ctx, Run.TAY); rule.waitMain { view!!.keepScreenOn }
+        KhoaRun.finish(ctx); rule.waitMain { !view!!.keepScreenOn }
+    }
+
+    /** Mục AA, AX: lịch của khóa. Sửa, tắt, xóa có hoàn tác; thêm thời khóa biểu; thiếu file thì chưa bắt đầu được. */
+    @Test fun scheduleScreen() {
+        ready()
+        rule.setContent { ChuongTheme(1) { KhoaTheme { KhoaScreen(Khoa.Door.IN) {} } } }
+        wait("Bắt đầu 9:00"); wait("Bài mở đầu")
+        rule.onNodeWithTag("bai-1").tap(); wait("Sửa chuông")
+        rule.onNodeWithContentDescription("Muộn hơn 5 phút").tap(); rule.onNodeWithText("Lưu").tap()
+        rule.waitMain { k.day(0)[1].t == 605 }
+        wait("Đã đổi 10:05"); rule.onNodeWithText("Hoàn tác").tap()
+        rule.waitMain { k.day(0)[1].t == 600 && k.mine == null }
+        rule.onNodeWithTag("bai-2").tap(); wait("Xóa chuông"); rule.onNodeWithText("Xóa chuông").tap()
+        rule.waitMain { k.day(0).size == 2 }
+        rule.waitMain { sees("Hoàn tác") }; rule.onNodeWithText("Hoàn tác").tap(); rule.waitMain { k.day(0).size == 3 }
+        rule.onNodeWithTag("tkb").tap(); wait("3 bài, từ 09:00 đến 10:59"); rule.onNodeWithText("Thêm thời khóa biểu").tap()
+        wait("Chép từ Bắt đầu 9:00."); rule.onNodeWithContentDescription("Muộn hơn 15 phút").tap()
+        wait("Đã có thời khóa biểu tên này"); rule.onNodeWithText("Tạo").assertIsNotEnabled()
+        rule.onNodeWithContentDescription("Muộn hơn 15 phút").tap(); rule.onNodeWithText("Tạo").tap()
+        rule.waitMain { k.cur.title == "Bắt đầu 9:15" && k.day(0)[0].t == 555 }
+        File(ctx.noBackupFilesDir, "kh/${ids[1]}.d").delete(); Khoa.changed()
+        wait("Thiếu 1 file"); rule.onNodeWithText("Bắt đầu khóa thiền").assertIsNotEnabled()
+        rule.onNodeWithText("Tải về").tap(); rule.waitMain { KhoaFile.playable(ctx, ids[1]) }
+        rule.waitMain { !sees("Thiếu 1 file") }
+    }
+
     @OptIn(ExperimentalRoborazziApi::class)
-    @Test fun shots() {
+    private fun shots(from: Int, to: Int, land: Boolean) {
         ready()
         val dir = (System.getProperty("shots.dir") ?: "build/shots") + "/khoa"
-        val step = mutableIntStateOf(0)
-        var name = ""
+        val step = mutableIntStateOf(from)
+        val day = LocalDate.now().toEpochDay()
         rule.setContent {
             val s = step.intValue
             androidx.compose.runtime.key(s) {
-                ChuongTheme(if (s / 6 % 2 == 0) 1 else 2) {
-                    KhoaTheme {
-                        when (s % 6) {
+                ChuongTheme(if (s / 8 == 0) 1 else 2) {
+                    val undo = rememberUndoState()
+                    val run = when (s % 8) {
+                        2 -> Run("khoa-thu", 0, 1, day, Run.TAY, k.day(0), 1, St.PLAY, 60_000, lens[1], from = at(10, 0))
+                        3 -> Run("khoa-thu", 0, 1, day, Run.DONG, k.day(0), 0, St.WAIT, 0, lens[0])
+                        4 -> Run("khoa-thu", 0, 1, day, Run.TAY, k.day(0), 1, St.PAUSE, 60_000, lens[1], from = at(10, 0))
+                        5 -> Run("khoa-thu", 0, 1, day, Run.TAY, k.day(0), 1, St.DONE, lens[1], lens[1], light = true)
+                        6 -> Run("khoa-thu", 0, 2, day, Run.TAY, k.day(0), 3, St.END)
+                        else -> null
+                    }
+                    KhoaTheme(run) {
+                        when (s % 8) {
                             0 -> ActivateView({}, {}, {})
-                            1 -> ChooseView(k, 0, {}, {}, {}, {})
-                            2 -> MainView(Run("khoa-thu", 0, 1, LocalDate.now().toEpochDay(), Run.TAY, k.day(0), 1, St.PLAY, 60_000, lens[1]), k, at(10, 1), {}, {}, {}, {})
-                            3 -> MainView(Run("khoa-thu", 0, 1, LocalDate.now().toEpochDay(), Run.DONG, k.day(0), 1, St.LATE), k, at(10, 12), {}, {}, {}, {})
-                            4 -> ListView(k, 0, {}, null) {}
-                            else -> SheetBody("Bài giữa") { }
+                            1 -> LichView(k, 0, {}, undo, {}, {}) {}
+                            7 -> androidx.compose.foundation.layout.Column { SheetBody("Sửa chuông") { }; ModeCards(0) {} }
+                            else -> MainView(run!!, k, at(10, if (s % 8 == 4) 54 else 2), undo, {}, {}, {})
                         }
                     }
                 }
             }
         }
-        for (set in 0..1) for (i in 0 until 12) {
-            if (i % 6 == 5) continue
+        for (set in 0..1) for (i in listOf(0, 8).flatMap { b -> (from until to).map { b + it } }) {
             ThemeSet.set(ctx, set); step.intValue = i
-            name = "$dir/${if (set == 0) "co-dien" else "hien-dai"}-${if (i < 6) "sang" else "toi"}-${i % 6}.png"
             repeat(3) { rule.waitForIdle(); Thread.sleep(60) }
-            captureScreenRoboImage(name)
+            captureScreenRoboImage("$dir/${if (land) "ngang-" else ""}${if (set == 0) "co-dien" else "hien-dai"}-${if (i < 8) "sang" else "toi"}-${i % 8}.png")
         }
     }
+
+    @Test fun shots() = shots(0, 7, false)
+    @Test @Config(sdk = [34], qualifiers = "w800dp-h360dp-land-xxhdpi") fun shotsLandscape() = shots(2, 6, true)
 }

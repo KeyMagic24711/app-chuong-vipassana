@@ -16,7 +16,7 @@ import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.tr
 
 /**
- * Hai lựa chọn nhanh của khóa (bản 1.6b, mục E, Mẫu 16.3, 16.4): giờ thiền chung chiều Ngày 1 và Doha sau ăn sáng.
+ * Hai lựa chọn nhanh của khóa (bản 1.6b, mục E, Mẫu 16.3, 16.4): giờ thiền chung chiều Ngày 1 và Doha buổi sáng.
  * [today]: đang ở Ngày 1. [dohaPassed]: hôm nay đã qua giờ Doha.
  */
 @Composable
@@ -28,9 +28,11 @@ fun CourseOptBlock(s: CourseOpt.State, early: Boolean?, doha: Boolean?, today: B
             listOf(CourseOpt.timeText(sit.usual), CourseOpt.timeText(sit.other)), if (early) 1 else 0,
         ) { if ((it == 1) != early) onEarly(it == 1) }
         if (early != null && doha != null) HorizontalDivider(color = pal.line)
-        if (doha != null) Pick(tr("Doha sau ăn sáng", "Doha after breakfast"), dohaSub(s, dohaPassed), listOf(tr("Có", "Yes"), tr("Không", "No")), if (doha) 0 else 1) { if ((it == 0) != doha) onDoha(it == 0) }
+        if (doha != null) Pick(dohaName(), dohaSub(s, dohaPassed), listOf(tr("Có", "Yes"), tr("Không", "No")), if (doha) 0 else 1) { if ((it == 0) != doha) onDoha(it == 0) }
     }
 }
+
+fun dohaName() = tr("Bật Doha buổi sáng", "Morning Doha")
 
 fun dohaSub(s: CourseOpt.State, passed: Boolean): String =
     (if (passed) tr("Từ sáng mai, lúc %s", "From tomorrow morning, at %s") else tr("Mỗi sáng lúc %s", "Every morning at %s")).format(Courses.hhmm(s.dohaAt))

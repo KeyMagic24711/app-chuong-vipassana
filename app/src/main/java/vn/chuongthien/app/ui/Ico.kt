@@ -21,6 +21,9 @@ object Ico {
         ).build()
 
     val Menu by lazy { make("menu", "M4 7h16M4 12h16M4 17h16") }
+    val Rotate by lazy { make("rotate", "M6 9h8a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-7a2 2 0 0 1 2 -2z M12 5h4a4 4 0 0 1 4 4v2 M17.5 9l2.5 2.5L22.5 9") }
+    val Replay by lazy { make("replay", "M5 5v5h5 M5.5 10a7.5 7.5 0 1 1 -1 4") }
+    val Skip by lazy { make("skip", "M6 6l9 6-9 6z M19 6v12") }
     val Back by lazy { make("back", "M15 5l-7 7 7 7") }
     val Prev by lazy { make("prev", "M15 5l-7 7 7 7") }
     val Next by lazy { make("next", "M9 5l7 7-7 7") }

@@ -4,10 +4,11 @@ import android.content.Context
 import org.json.JSONObject
 import vn.chuongthien.app.Hours
 import vn.chuongthien.app.alarm.Scheduler
+import vn.chuongthien.app.tr
 import java.time.LocalDate
 
 /**
- * Chọn nhanh cho một khóa (bản 1.6b, mục E): thiền chung chiều Ngày 1 lúc 14:30 hay 14:00, và Doha sau ăn sáng. Mẫu khóa tự
+ * Chọn nhanh cho một khóa (bản 1.6b, mục E): thiền chung chiều Ngày 1 lúc 14:30 hay 14:00, và Doha buổi sáng. Mẫu khóa tự
  * khai có lựa chọn nào (meta "tuyChon"), app không dò theo tên khóa. Lựa chọn ghi trong lịch khóa ([CourseRun.meta]) và áp
  * vào bản chạy riêng khi khóa bắt đầu; mẫu gốc không đổi.
  */
@@ -142,9 +143,24 @@ object CourseOpt {
         return l to l.sumOf { sizes[it.remoteKey] ?: 0L }
     }
 
-    /** Còn đổi được thiền chung chiều không: Ngày 0, và Ngày 1 trước giờ chuông sớm nhất của cả hai cách. */
-    fun sitOpen(s: Sit, day: Int, minute: Int): Boolean =
-        day == s.day - 1 || day == s.day && minute < s.moves.minOf { minOf(it.from, it.to) }
+    /**
+     * Còn hỏi giờ thiền chung chiều không: từ Ngày -1 (thiền sư tới trung tâm mới quyết, nên lúc xếp lịch không hỏi) tới Ngày 1,
+     * trước giờ chuông sớm nhất của cả hai cách.
+     */
+    fun sitOpen(s: Sit, day: Int, minute: Int): Boolean = day in s.day - 2 until s.day || day == s.day && minute < lastMinute(s)
+
+    private fun lastMinute(s: Sit) = s.moves.minOf { minOf(it.from, it.to) }
+
+    /** Lựa chọn còn đang hỏi của khóa chạy ngày [today], để báo cho Bell Remote; null là không hỏi gì. */
+    suspend fun asking(ctx: Context, today: LocalDate, minute: Int): Triple<Plan.Day, CourseRun, State>? {
+        val m = Plan.of(ctx, today).main
+        val run = m.run ?: return null
+        val o = of(AppDb.get(ctx), m.program).takeIf { it.any } ?: return null
+        return if (o.sit != null && sitOpen(o.sit, m.day, minute)) Triple(m, run, o) else null
+    }
+
+    /** Lúc thôi hỏi: phút [lastMinute] của Ngày 1. */
+    fun until(s: Sit, today: LocalDate, day: Int): Long = Missed.since(today.plusDays((s.day - day).toLong())) + lastMinute(s) * 60_000L
 
     /** Doha đang phát thì dừng (tắt Doha giữa lúc phát). [l]: các chuông có Doha trước khi tắt. */
     suspend fun stopIfPlaying(ctx: Context, l: List<Bell>, today: LocalDate, day: Int, now: Long = System.currentTimeMillis()) {
@@ -156,6 +172,13 @@ object CourseOpt {
         // Qua tiếng chuông rồi (đang chờ Doha hoặc Doha đang phát) thì dừng; tiếng chuông đang kêu thì để kêu hết.
         val struck = tl.segs.filter { it.part == 0 }.maxOfOrNull { it.startMs + it.durMs } ?: return
         if (now in (zero + struck)..(zero + tl.endMs)) vn.chuongthien.app.alarm.RingService.stop(ctx)
+    }
+
+    /** Câu báo sau khi đổi. */
+    fun said(o: State, early: Boolean?, doha: Boolean?): String = when {
+        early != null -> tr("Thiền chung chiều Ngày 1 lúc %s", "Day 1 afternoon group sitting at %s").format(timeText(o.sit?.let { if (early) it.other else it.usual }.orEmpty()))
+        doha == true -> tr("Đã bật Doha buổi sáng", "Morning Doha is on")
+        else -> tr("Đã tắt Doha buổi sáng cho khóa này", "Morning Doha is off for this course")
     }
 
     fun timeText(s: String): String = Hours.text(s)

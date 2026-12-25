@@ -264,6 +264,7 @@ object BellLink {
             "missed" -> BellActs.missed(ctx, body)
             "shift" -> BellActs.shift(ctx, cmd.optString("id"), body)
             "skip" -> BellActs.skip(ctx, cmd.optString("id"), body)
+            "course_opt" -> BellActs.setOpt(ctx, cmd.optString("id"), body)
             "undo" -> BellActs.undo(ctx, body)
             "pin" -> BellActs.pin(ctx, body)
             "update" -> update(ctx)
@@ -319,6 +320,7 @@ object BellLink {
             o.put("left", l.count { it.day == today })
             if (l.size > 1) o.put("later", JSONArray(l.drop(1).take(4).map { BellActs.next(ctx, it) }))
         }
+        runCatching { BellActs.opt(ctx) }.getOrNull()?.let { o.put("opt", it) }
         if (p.held(now)) o.put("held", true)
         val until = p.pauseUntil
         if (until > now) o.put("pauseUntil", until)

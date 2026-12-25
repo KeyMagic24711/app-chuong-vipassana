@@ -99,12 +99,17 @@ object KhoaFile {
     val loading: StateFlow<Loading?> = _loading
     private val one = Mutex()
 
-    /** Các bài có trong lịch đang dùng mà chưa có trên máy. */
-    fun missing(ctx: Context, k: KhoaHoc): List<Bai> = k.use.flatten().map { it.b }.distinct().mapNotNull { k.find(it) }.filter { !has(ctx, it) }
+    /** Bài có trong các thời khóa biểu mà chưa có trên máy. */
+    fun missing(ctx: Context, k: KhoaHoc): List<Bai> = k.tkb.flatMap { it.use }.flatten().map { it.b }.distinct().mapNotNull { k.find(it) }.filter { !has(ctx, it) }
 
     /** Tải đủ bài của [k]. true: đã đủ. Bài tải dở được tải tiếp ở lần sau. */
-    suspend fun fetch(ctx: Context, k: KhoaHoc, more: List<Bai> = emptyList()): Boolean = one.withLock {
-        val need = (missing(ctx, k) + more.filter { !has(ctx, it) }).distinctBy { it.id }
+    suspend fun fetch(ctx: Context, k: KhoaHoc): Boolean = fetch(ctx) { missing(ctx, k) }
+
+    /** Tải đúng một bài (nút Tải về). */
+    suspend fun fetch(ctx: Context, b: Bai): Boolean = fetch(ctx) { listOf(b).filter { !has(ctx, it) } }
+
+    private suspend fun fetch(ctx: Context, what: () -> List<Bai>): Boolean = one.withLock {
+        val need = what()
         if (need.isEmpty()) return@withLock true
         try {
             need.forEachIndexed { i, b ->
