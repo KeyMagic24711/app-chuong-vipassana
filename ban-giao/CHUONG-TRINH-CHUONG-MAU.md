@@ -269,8 +269,8 @@ App đổi ngôn ngữ thì mọi tên trong mẫu phải đổi theo. Hiện ap
 |---|---|
 | Chuẩn bị | Preparation |
 | Ngày đến | Arrival day |
-| Ngày về | Departure day |
-| Metta, ngày về | Metta, departure day |
+| Ngày về | Final day |
+| Metta, ngày về | Metta, final day |
 | Metta | Metta |
 | Vipassana | Vipassana |
 
@@ -747,7 +747,7 @@ Tổng cộng 445 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
 
 ```json
 {
- "phienBan": 6,
+ "phienBan": 7,
  "loai": "chuong-trinh-chuong-mau",
  "nhacCoSan": {
   "1": "raw:bell_1",
@@ -814,8 +814,8 @@ Tổng cộng 445 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
   "nhanNgay": {
    "Chuẩn bị": "Preparation",
    "Ngày đến": "Arrival day",
-   "Ngày về": "Departure day",
-   "Metta, ngày về": "Metta, departure day",
+   "Ngày về": "Final day",
+   "Metta, ngày về": "Metta, final day",
    "Metta": "Metta",
    "Vipassana": "Vipassana"
   },
