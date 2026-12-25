@@ -242,3 +242,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục B9 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-51.html`](mau-51.html).
 
 <a href="anh/mau-51.jpg"><img src="anh/mau-51.jpg" width="780" alt="Mẫu 51, ba màn thêm mẫu thiếu nhạc"></a>
+
+## Mẫu 52: báo thiếu nhạc khi bắt đầu khóa và khi sửa chuông
+
+**Chờ duyệt, chưa code.** Mục B10, B11 của `KE-HOACH-BAN-SAU.md`, đi cùng Mẫu 51. Bấm thử: [`mau-52.html`](mau-52.html).
+
+<a href="anh/mau-52.jpg"><img src="anh/mau-52.jpg" width="780" alt="Mẫu 52, ba màn báo thiếu nhạc"></a>
