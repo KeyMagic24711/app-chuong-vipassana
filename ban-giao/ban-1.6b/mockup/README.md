@@ -230,3 +230,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Thay Mẫu 48, mục B6 và B7 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-49.html`](mau-49.html).
 
 <a href="anh/mau-49.jpg"><img src="anh/mau-49.jpg" width="780" alt="Mẫu 49, ba màn lịch khóa thiền với khóa đang chạy đứng yên"></a>
+
+## Mẫu 50: mẫu có sẵn, nút Đã tải
+
+**Chờ duyệt, chưa code.** Mục B8 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-50.html`](mau-50.html).
+
+<a href="anh/mau-50.jpg"><img src="anh/mau-50.jpg" width="780" alt="Mẫu 50, ba màn mẫu có sẵn với nút Đã tải"></a>
