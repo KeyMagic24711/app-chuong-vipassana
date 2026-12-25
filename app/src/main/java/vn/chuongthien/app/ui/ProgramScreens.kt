@@ -327,7 +327,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
                                                     undo?.offer(UndoState.Item(
                                                         tr("Đã thêm %s", "Added %s").format(Names.program(savedName)),
                                                         undo = {
-                                                            db.programs().get(newId)?.let { ProgramOps.delete(ctx, it) }
+                                                            Courses.dropProgram(db, newId)
                                                         },
                                                     ))
                                                 }

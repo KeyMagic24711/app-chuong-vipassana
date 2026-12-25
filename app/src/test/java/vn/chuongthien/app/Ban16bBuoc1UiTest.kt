@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
@@ -77,8 +78,14 @@ class Ban16bBuoc1UiTest {
             rule.onAllNodesWithText("Hoàn tác").fetchSemanticsNodes().isEmpty() &&
                 runBlocking { db.programs().all().none { it.name == "Khóa 10 ngày (2)" } }
         }
-        // Chờ một nhịp luồng chính để Scheduler.reschedule trong UndoState thả khóa xong hẳn.
-        repeat(3) { rule.waitForIdle(); Thread.sleep(50) }
+        // Chờ Scheduler.reschedule trong UndoState (chạy trên UiMain) thả Mutex xong hẳn trước khi kết thúc test.
+        var settled = false
+        val settleJob = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            vn.chuongthien.app.alarm.Scheduler.reschedule(ctx, vn.chuongthien.app.alarm.Scheduler.Mode.PLAIN)
+            settled = true
+        }
+        rule.waitMain(5_000) { settled }
+        runBlocking { settleJob.join() }
         assertFalse(runBlocking { db.programs().all().any { it.name == "Khóa 10 ngày (2)" } })
     }
 
@@ -97,9 +104,8 @@ class Ban16bBuoc1UiTest {
         rule.onAllNodes(isToggleable())[0].performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithText("Ngày 0 đến Ngày 21").assertExists()
-        rule.onNodeWithText("Tạo").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Tạo").performClick()
         rule.waitMain(5_000) { createdId > 0L }
-        repeat(3) { rule.waitForIdle(); Thread.sleep(50) }
         val p = runBlocking { db.programs().get(createdId)!! }
         assertEquals("Khóa 20 ngày", p.name)
         assertEquals(22, p.dayCount)
