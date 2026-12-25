@@ -1,6 +1,6 @@
 # Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 80, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 81, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6b.
@@ -10,7 +10,7 @@ Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode
 === TÌNH TRẠNG: BẢN 1.6b ĐANG LÀM, TÔI ĐÃ PHÊ DUYỆT HẾT ĐẾN KHI RA APK 1.6b ===
 Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44, tất cả đã duyệt; mục 5 ghi thứ tự làm, mục 9 ghi bản cuối của từng màn, mục 10 ghi kết quả rà lại kế hoạch.
 - Xong bước 1 đến 6 và hướng dẫn, Worker đã triển khai. Làm tiếp: Kiểm thử GitHub xanh hết rồi phát hành 1.6b; bước nào xong xem ở "Đang ở đâu" và ô trong kế hoạch.
-- Trước khi dựng bản phát hành: tôi phải tự thêm secret OPEN_GS_KEY trên GitHub. Thiếu thì nhắc tôi, không hỏi giá trị.
+- Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
 Các bước:
 1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Đọc mã liên quan trước khi sửa.

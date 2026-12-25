@@ -57,7 +57,7 @@ class BanMoiTest {
         Prefs(ctx).apply { holdFrom = 0; holdUntil = 0; pinHash = ""; askPassword = false }
         Pin.open.value = false
         TimeZone.setDefault(zone)
-        Unit
+        drainCompose()
     }
 
     // ───────── Bộ màu ─────────

@@ -28,3 +28,12 @@ fun ComposeTestRule.waitMain(timeoutMs: Long = 10_000, cond: () -> Boolean) {
         Thread.sleep(20)
     }
 }
+
+/**
+ * Test không có màn hình mà đổi trạng thái Compose (bộ màu, ngôn ngữ, kiểu giờ) thì gọi hàm này lúc dọn dẹp: chạy hết việc của
+ * luồng chính, không thì mọi test giao diện chạy sau trong cùng JVM báo "Compose did not get idle".
+ */
+fun drainCompose() {
+    androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+}
