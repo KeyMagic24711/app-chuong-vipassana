@@ -180,3 +180,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục AX, AY. Bổ sung cho Mẫu 40: người dùng tự thêm, đổi tên, xóa thời khóa biểu của mình (41.1 đến 41.4); máy chủ vào Soạn khóa từ nút ba chấm (41.5 đến 41.8). Bấm thử: [`mau-41.html`](mau-41.html).
 
 <a href="anh/mau-41.jpg"><img src="anh/mau-41.jpg" width="780" alt="Mẫu 41, tám màn tự thêm thời khóa biểu và vào Soạn khóa"></a>
+
+## Mẫu 42: Pháp thoại khóa 1 ngày, bản song ngữ và bản tiếng Việt
+
+**Chờ duyệt, chưa code.** Mục AZ. Bản tiếng Việt chưa có file; tên file và độ dài của bản này trong mẫu là ví dụ. Bấm thử: [`mau-42.html`](mau-42.html).
+
+<a href="anh/mau-42.jpg"><img src="anh/mau-42.jpg" width="780" alt="Mẫu 42, bốn màn tên bài pháp thoại khóa 1 ngày"></a>
