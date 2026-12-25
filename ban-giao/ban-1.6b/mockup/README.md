@@ -36,6 +36,12 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Bấm thử: [`mau-19.html`](mau-
 
 <a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
 
+## Mẫu 26: Khóa ngắn ngày trong Bell Remote
+
+Mục Y. Tên người và mã app trong mẫu là ví dụ. Bấm thử: [`mau-26.html`](mau-26.html).
+
+<a href="anh/mau-26.jpg"><img src="anh/mau-26.jpg" width="780" alt="Mẫu 26, bốn màn Khóa ngắn ngày"></a>
+
 ## Mẫu 25: xem PIN trong Quản trị
 
 Mục V. PIN trong mẫu là số ví dụ. Bấm thử: [`mau-25.html`](mau-25.html).
