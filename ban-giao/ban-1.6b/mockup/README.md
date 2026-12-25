@@ -236,3 +236,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục B8 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-50.html`](mau-50.html).
 
 <a href="anh/mau-50.jpg"><img src="anh/mau-50.jpg" width="780" alt="Mẫu 50, ba màn mẫu có sẵn với nút Đã tải"></a>
+
+## Mẫu 51: thêm mẫu thiếu nhạc thì hỏi tải
+
+**Chờ duyệt, chưa code.** Mục B9 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-51.html`](mau-51.html).
+
+<a href="anh/mau-51.jpg"><img src="anh/mau-51.jpg" width="780" alt="Mẫu 51, ba màn thêm mẫu thiếu nhạc"></a>
