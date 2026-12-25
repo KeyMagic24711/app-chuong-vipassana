@@ -206,3 +206,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Đã chọn kiểu 1 (45.1, 45.2), chưa code.** Cho bản sau 1.6b, mục B4 của `KE-HOACH-BAN-SAU.md`. Ba kiểu thay thanh 24 giờ: chỉ còn chữ (45.1, 45.2); đếm chuông theo buổi (45.3, 45.4); ghi giờ thiền chung (45.5, 45.6). Bấm thử: [`mau-45.html`](mau-45.html).
 
 <a href="anh/mau-45.jpg"><img src="anh/mau-45.jpg" width="780" alt="Mẫu 45, sáu màn mẫu khóa không còn thanh vạch chuông"></a>
+
+## Mẫu 46: Ngày cuối nằm trong nút ba chấm
+
+**Chờ duyệt, chưa code.** Cho bản sau 1.6b, mục B5 của `KE-HOACH-BAN-SAU.md`. Theo kiểu 1 của Mẫu 45, thay màn 45.2. Bấm thử: [`mau-46.html`](mau-46.html).
+
+<a href="anh/mau-46.jpg"><img src="anh/mau-46.jpg" width="780" alt="Mẫu 46, ba màn chọn Ngày cuối trong nút ba chấm"></a>
