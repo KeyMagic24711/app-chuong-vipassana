@@ -418,11 +418,11 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 
 Đề xuất làm từng bước, xong và Kiểm thử xanh mới sang bước sau. Chủ dự án bảo làm bước nào thì làm bước đó.
 
-**Cách test** (chủ dự án nêu ngày 25/12/2026, nguyên văn: "tôi thấy bạn tets nhất ròi sử loic rồi mưới đảy test cuối lên github ấy"), như đã làm ở bản 1.6a:
-- Dựng và test trong môi trường làm việc của AI trước, sửa hết lỗi, rồi mới đẩy lên GitHub chạy Kiểm thử lượt cuối của bước đó. Không đẩy lên GitHub để dò lỗi.
-- Trong lúc sửa chỉ chạy test của phần vừa sửa; trước khi đẩy chạy đủ test một lượt.
-- Để đỡ tốn token: chỉ đọc dòng báo lỗi, gộp ảnh màn hình lại xem một lần. AI đề xuất thêm, chủ dự án chưa trả lời: mỗi bước viết mã mở một cuộc trò chuyện mới, làm tiếp theo sổ bàn giao.
-- Máy ảo Android và thử cài đè chỉ chạy được trên GitHub.
+**Cách test, làm sao cho ít tốn token** (chủ dự án nêu ngày 25/12/2026: không thích cách của bản 1.6a, test và sửa nhiều lượt trong môi trường làm việc của AI, vì "tón token lắm"):
+- Viết xong cả bước mới kiểm. Trong môi trường làm việc chỉ dựng thử cho hết lỗi dịch, không chạy bộ test ở đó.
+- Đẩy lên GitHub một lần cho mỗi bước, để Kiểm thử chạy toàn bộ. Có lỗi thì gom sửa hết một lượt rồi mới đẩy lại.
+- Chỉ đọc dòng báo lỗi, không đọc cả nhật ký. Ảnh màn hình gộp lại xem một lần ở cuối bước.
+- Không bớt test nào; GitHub phải xanh hết mới sang bước sau và mới phát hành.
 
 1. **Nền dữ liệu và mẫu có sẵn:** A, B, C, D, I, AN, K. File mẫu, migration 9→10, gói sao lưu 10; có test nâng CSDL từ 1 lên 10.
 2. **Lịch và mẫu khóa:** G, P, Q, T, U, AK.
