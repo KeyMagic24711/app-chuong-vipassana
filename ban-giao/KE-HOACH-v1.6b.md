@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -30,8 +30,10 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | Q | Lịch chỉ tô đậm từ Ngày 0; gõ được ngày nhập khóa, có năm | Sửa cái đang có | 21.1 đến 21.3 | [ ] chờ duyệt |
 | R | Sửa chuông ở Hôm nay: bấm Lưu thì hỏi đổi cho ngày nào, chỉ đổi khóa đang chạy | Sửa cái đang có | 22.4 đến 22.6 | [ ] chờ duyệt |
 | S | Đổi icon nhạc hình sóng âm thành nốt nhạc | Sửa cái đang có | 23.1 đến 23.5 | [ ] chờ chọn kiểu |
+| T | Khóa bắt đầu từ Ngày 0; ngày chuẩn bị để trống thì chuông ngày thường vẫn kêu | Sửa cái đang có | 24.4, 24.5 | [ ] chờ duyệt |
+| U | Khung "Áp dụng cho khóa đang chạy": có sửa mẫu mới hiện, chữ ngắn, nút nằm dưới | Sửa cái đang có | 24.1 đến 24.3 | [ ] chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã T trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã V trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -79,6 +81,20 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Test: sửa ở Ngày 5 chọn Ngày 5–10 thì Ngày 1–4 và mẫu khóa không đổi; chuông chỉ có một ngày thì không hỏi; xóa, hoàn tác về đúng như cũ.
 
 **S. Icon nhạc.** Góp ý ngày 25/12/2026: icon nhạc hình sóng âm không đẹp, muốn nốt nhạc. Icon khai báo một chỗ, `ui/Ico.kt` `Music`, dùng ở nút Phát thêm bài, Cài đặt › Nhạc chuông, Chọn file khác, Bài ghép thêm, các ô báo tải nhạc; đổi nét vẽ là mọi nơi đổi theo, cả Bell Remote. Ba kiểu ở Mẫu 23: một nốt (23.1), hai nốt nối nhau (23.2, đề xuất), nốt có dấu cộng chỉ cho nút Thêm bài 2 (23.3). Không đổi dữ liệu.
+
+**T. Khóa bắt đầu từ Ngày 0.** Góp ý ngày 25/12/2026: bấm bắt đầu hôm nay thì bắt đầu ở Ngày 0, là ngày được đánh dấu Ngày bắt đầu khóa trong mẫu, không phải Ngày -1. Đối chiếu mã 1.6a: `StartCourseScreen` đã chọn sẵn Ngày 0; nhưng Xếp khóa thiền (`AddRunScreen`) chọn sẵn ngày nhập khóa là ngày mai, nên với mẫu có Ngày -1 thì hôm nay thành Ngày -1 và hiện "Đang chạy". Ngày -1 trống chuông thì `Plan.of` vẫn cho khóa phủ trọn ngày, nên cả ngày im lặng. Làm như sau:
+- Bắt đầu khóa hôm nay: luôn chọn sẵn Ngày 0; "Chọn ngày khác của khóa" chỉ có từ Ngày 0 trở đi.
+- Xếp lịch trước: các ngày trước Ngày 0 không tính là khóa đang chạy, không có nhãn Đang chạy, không tô đậm ở lịch (mục Q).
+- Ngày trước Ngày 0 có chuông (như Ngày -1 của mẫu 10 ngày) thì hôm đó vẫn kêu theo chuông chuẩn bị. Không có chuông thì chạy chuông ngày thường.
+- Không đổi cơ sở dữ liệu. Khóa đã xếp trên máy đang dùng theo luôn cách mới.
+- Test: Ngày -1 trống thì `Plan.of` trả về ngày thường; có chuông thì trả về Ngày -1; bắt đầu hôm nay ra Ngày 0 với mẫu có và không có Ngày -1.
+
+**U. Khung áp dụng cho khóa đang chạy.** Góp ý ngày 25/12/2026: khung hiện suốt và quá dài, có thay đổi mới hiện, nút Áp dụng đặt bên dưới chữ. Bản 1.6a: `RunningCourseCard` (`ui/ProgramScreens.kt`) luôn hiện khi có khóa chạy bằng mẫu này, `InfoCard` xếp nút cạnh chữ nên chữ bị ép thành cột hẹp. Làm như sau:
+- Chỉ hiện khi mẫu đã sửa sau lúc khóa bắt đầu, hoặc sau lần áp dụng gần nhất, ở những ngày còn áp dụng được (`Courses.applyRange`). Sửa ở Hôm nay không làm khung hiện, vì đó là sửa bản riêng của khóa.
+- Cách biết: lưu dấu nội dung chuông của mẫu trong Prefs theo từng khóa, so với hiện tại. Không đổi cơ sở dữ liệu. Máy đang chạy khóa lúc nâng cấp thì lấy mẫu lúc đó làm mốc.
+- Chữ: "Bạn vừa sửa mẫu này. Khóa đang chạy vẫn dùng chuông cũ.", nút rộng hết khung ở dưới, dấu X để bỏ qua; lần sửa sau lại hiện. Áp dụng vẫn từ ngày mai như hiện nay, bảng hỏi lại ghi rõ từ ngày nào đến ngày nào.
+- `InfoCard` ở các màn khác có nút dài thì cũng cho nút xuống dưới chữ.
+- Khung "Ngày bắt đầu khóa" thu lại thành nhãn "Bắt đầu" ở dòng Ngày 0. Đổi ngày bắt đầu vẫn ở ⋮ của từng ngày.
 
 **C, D. Tên hai thứ tiếng.** Dịch lúc hiện, dữ liệu vẫn lưu tiếng Việt. `Db.kt` `Program.label` và `shownLabel` mới dịch 2 tên chương trình và 3 nhãn; tên chuông chưa dịch. Bảng dịch lấy ở `banDich`, tách giờ ở cuối tên chuông, bỏ qua đuôi "(2)". Tên người dùng tự đặt giữ nguyên. Phải tra được hai chiều: hiện nay `ProgramOps.duplicate` và ô đổi tên lấy tên đã dịch, máy để tiếng Anh sẽ ghi tên tiếng Anh vào dữ liệu. "Departure day" ở `Db.kt` dòng 98.
 
@@ -141,7 +157,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M, N, P, Q, R, S và màn mẫu khóa.
+2. B, G, M, N, P, Q, R, S, T, U và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
