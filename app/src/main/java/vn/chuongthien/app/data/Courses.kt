@@ -122,7 +122,7 @@ object Courses {
     )
 
     /** Giờ dạng HH:MM của phút [m] trong ngày. */
-    fun hhmm(m: Int): String = "%02d:%02d".format((m / 60) % 24, m % 60)
+    fun hhmm(m: Int): String = vn.chuongthien.app.Hours.hm(m)
 
     /**
      * Chuông ngày chung: khóa trước ([earlier], ngày cuối) phải xong trước chuông đầu của khóa sau ([later], ngày đầu).
@@ -417,6 +417,8 @@ object Courses {
             val sl = src.labels()
             days.forEach { d -> if (d in l.indices && d in sl.indices) l[d] = sl[d] }
             db.programs().update(Presets.withLastDayCut(runCopy.withLabels(l), Presets.lastDayCut(src)))
+            // Mục E (1.6b): lựa chọn riêng của khóa này vẫn giữ sau khi chép lại từ mẫu.
+            CourseOpt.applyMeta(ctx, i.run, runCopy.id)
         }
         remark(ctx, i.run.id, src)
         val now = System.currentTimeMillis()
@@ -497,6 +499,7 @@ object Courses {
                 if (i.prep && db.bells().day(p.id, (t - i.first).toInt()).isEmpty()) return@forEach
                 val (copyId, _) = copyProgram(db, p, runOf = p.id)
                 db.runs().update(r.copy(copyId = copyId, dayCount = p.dayCount, name = p.name))
+                CourseOpt.applyMeta(ctx, r, copyId)
                 remark(ctx, r.id, p)
             }
         }

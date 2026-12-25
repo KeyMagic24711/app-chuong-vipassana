@@ -167,9 +167,13 @@ object Presets {
         }
         "CHANTING_SANG_END" -> {
             val items = cat.lists["CHANTING_SANG"].orEmpty().map { listOf(cloudId(it)) }
+            if (OpenGs.on) cloudId(OpenGs.KEY).let { gs ->
+                gs to Ext(Ext.COMBO, listOf(Part(listOf(listOf(gs)), timing = Part.START), Part(items, rotate = true, timing = Part.END, sec = OpenGs.CHANTING_END_SEC))).toJson()
+            } else {
             val first = items.firstOrNull()?.firstOrNull() ?: builtInId("raw:bell_3")
             val ext = Ext(mode = Ext.ROTATE, parts = listOf(Part(items = items, rotate = true, timing = Part.END)))
             first to ext.toJson()
+            }
         }
         "THIEN_CHUNG_A", "THIEN_CHUNG_B" -> {
             val items = cat.lists[sound].orEmpty().map { listOf(cloudId(it)) }
@@ -267,7 +271,7 @@ object Presets {
                 d.bells.forEach { b ->
                     when (b.sound) {
                         "3+DOHA" -> neededKeys += cat.lists["DOHA_K10"].orEmpty()
-                        "CHANTING_SANG_END" -> neededKeys += cat.lists["CHANTING_SANG"].orEmpty()
+                        "CHANTING_SANG_END" -> { if (OpenGs.on) neededKeys += OpenGs.KEY; neededKeys += cat.lists["CHANTING_SANG"].orEmpty() }
                         "THIEN_CHUNG_A", "THIEN_CHUNG_B" -> neededKeys += cat.lists[b.sound].orEmpty()
                     }
                 }
@@ -275,8 +279,8 @@ object Presets {
             for (k in neededKeys) {
                 if (k !in cloud) {
                     val m = cat.audio[k]
-                    val title = m?.title ?: k.substringAfterLast('/').substringBeforeLast('.')
-                    val dur = m?.durationMs ?: 0L
+                    val title = m?.title ?: if (k == OpenGs.KEY) OpenGs.item.title else k.substringAfterLast('/').substringBeforeLast('.')
+                    val dur = m?.durationMs ?: if (k == OpenGs.KEY) OpenGs.MS else 0L
                     cloud[k] = db.ringtones().insert(
                         Ringtone(name = title, uri = "file:" + Library.fileName(k), durationMs = dur, builtIn = false, remoteKey = k),
                     )
@@ -303,9 +307,11 @@ object Presets {
             t.days.forEachIndexed { dayIdx, d ->
                 d.bells.forEach { b ->
                     val (rid, parts) = resolveSound(b.sound, cat, { builtIn[it] ?: 0L }, { cloud[it] ?: 0L })
+                    // Có bài mở đầu thì chuông bắt đầu 5:30; không có thì chỉ tụng, hết đúng giờ ghi trong mẫu.
+                    val open = b.sound == "CHANTING_SANG_END" && OpenGs.on
                     bells += Bell(
-                        hour = b.hour,
-                        minute = b.minute,
+                        hour = if (open) OpenGs.AT / 60 else b.hour,
+                        minute = if (open) OpenGs.AT % 60 else b.minute,
                         name = b.name,
                         ringtoneId = rid,
                         enabled = true,

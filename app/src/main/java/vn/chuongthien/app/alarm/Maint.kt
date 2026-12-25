@@ -144,6 +144,7 @@ object Maint {
     }
 
     fun durationOf(ctx: Context, uri: String): Long {
+        if (uri == vn.chuongthien.app.data.OpenGs.URI) return vn.chuongthien.app.data.OpenGs.MS
         val u = RingService.uriFor(ctx, uri) ?: return 0
         return playableDuration(ctx, u)?.coerceAtLeast(0) ?: 0
     }
@@ -204,7 +205,7 @@ object Maint {
             val name = Courses.runLabel(r.name)
             val num = (tomorrow.toEpochDay() - r.startDay).toInt()
             val first = Plan.bellsOn(ctx, tomorrow).firstOrNull()?.first
-            val firstText = first?.let { tr(" Chuông đầu tiên: %02d:%02d %s.", " First bell: %02d:%02d %s.").format(it.hour, it.minute, it.shownName) }.orEmpty()
+            val firstText = first?.let { tr(" Chuông đầu tiên: %s %s.", " First bell: %s %s.").format(vn.chuongthien.app.Hours.hm(it.hour, it.minute), it.shownName) }.orEmpty()
             notify(
                 ctx, App.NOTIF_REMIND + r.id.toInt() % 1000,
                 tr("Mai bắt đầu $name", "$name starts tomorrow"),

@@ -65,7 +65,7 @@ class GuideTest {
         val user = Guide.load(ctx, Guide.USER, en = false).associate { it.num to it.title }
         val admin = Guide.load(ctx, Guide.ADMIN, en = false).associate { it.num to it.title }
         val expected = mapOf(
-            "AdminScreen.kt" to (admin to setOf("Màn hình chính", "Vào Quản trị và mã PIN", "Sao lưu trên cloud")),
+            "AdminScreen.kt" to (admin to setOf("Vào Quản trị và mã PIN", "Sao lưu trên cloud")),
             "UpdateScreen.kt" to (user to setOf("Cập nhật ứng dụng")),
             "ProgramScreens.kt" to (user to setOf("Chương trình chuông")),
             "ScheduleScreens.kt" to (user to setOf("Lịch khóa thiền")),
@@ -153,16 +153,16 @@ class GuideTest {
         assertEquals(Sub.Guide(), opened)
     }
 
-    /** Hộp ? của Ghim màn hình (bản 1.6: ở Cài đặt › Màn trực) dùng câu bỏ ghim mới và link mục 8. */
+    /** Hộp ? của Ghim màn hình (bản 1.6b: ở Cài đặt, nhóm Máy đặt cố định) dùng câu bỏ ghim mới và link mục 8. */
     @Test fun dutyPinHelpUsesNewUnpinText() {
         Lang.set(ctx, Lang.VI)
         var guide = -1
         rule.setContent {
             ChuongTheme(1) {
-                CompositionLocalProvider(LocalOpenGuide provides { n: Int -> guide = n }) { vn.chuongthien.app.ui.DutySettingsScreen({}, {}) }
+                CompositionLocalProvider(LocalOpenGuide provides { n: Int -> guide = n }) { androidx.compose.foundation.layout.Column { vn.chuongthien.app.ui.FixedPhoneGroup {} } }
             }
         }
-        rule.onAllNodesWithContentDescription("Giải thích")[0].performScrollTo().performClick()
+        rule.onAllNodesWithContentDescription("Giải thích")[0].performClick()
         rule.onNodeWithText(unpin).assertExists()
         rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
         assertEquals(8, guide)

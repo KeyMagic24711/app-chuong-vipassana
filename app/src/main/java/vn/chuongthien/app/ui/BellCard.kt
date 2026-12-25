@@ -20,10 +20,10 @@ import androidx.compose.ui.unit.sp
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.tr
 
-fun Bell.hhmm() = "%02d:%02d".format(hour, minute)
+fun Bell.hhmm() = vn.chuongthien.app.Hours.hm(hour, minute)
 
 /** Kết quả của một chuông đã qua: đã kêu (hay đã tắt từ trước), hoặc không kêu (viền đỏ). */
-data class BellResult(val text: String, val bad: Boolean = false)
+data class BellResult(val text: String, val bad: Boolean = false, /** Đã kêu: chỉ ghi ✓ và tên nhạc. */ val rang: Boolean = false)
 
 /**
  * Một hàng chuông gọn (Mẫu 12.3): giờ, tên, nhạc, công tắc; nhìn được khoảng 10 chuông một lúc. Chạm để sửa, giữ lâu để
@@ -47,6 +47,10 @@ fun BellCard(
     result: BellResult? = null,
     /** Chỉ xem (chuông ngày mai, ngày đã qua): không sửa, không công tắc. */
     readOnly: Boolean = false,
+    /** Viền vàng: chuông vừa đổi theo lựa chọn của khóa (mục E). */
+    mark: Boolean = false,
+    /** Chuông đã kêu mà vừa đổi cho các ngày sau: "Từ mai: 04:25" (mục AM). */
+    later: String? = null,
     /** Bản 1.6b: ghi đè tên/dòng phụ khi hiện chuông có giờ khác nhau giữa các ngày trong cùng nhóm. */
     titleOverride: String? = null,
     subOverride: String? = null,
@@ -60,9 +64,9 @@ fun BellCard(
         Row(
             Modifier.fillMaxWidth().clip(shape)
                 .then(if (next) (if (pal.modern) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
-                .then(if (next) Modifier else Modifier.border(1.dp, if (result?.bad == true) pal.danger else pal.edge, shape))
+                .then(if (next) Modifier else Modifier.border(if (mark) 1.5.dp else 1.dp, if (result?.bad == true) pal.danger else if (mark) pal.gold else pal.edge, shape))
                 .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onEdit, onLongClick = { menu = true }))
-                .heightIn(min = 50.dp).padding(start = 14.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
+                .heightIn(min = 58.dp).padding(start = 14.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
                 .alpha(if (dim && result?.bad != true) 0.72f else 1f),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -74,17 +78,18 @@ fun BellCard(
             Column(Modifier.weight(1f).padding(start = 8.dp, end = 6.dp)) {
                 Text(titleOverride ?: b.shownName, color = fg, fontSize = 14.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
                 Muted(
-                    result?.text ?: subOverride ?: ("♪ " + ringtoneName + if (!b.enabled) tr(" · đang tắt", " · off") else ""),
+                    result?.takeIf { !it.rang }?.text ?: subOverride ?: ((if (result?.rang == true) "✓ " else "♪ ") + ringtoneName + if (!b.enabled) tr(" · đang tắt", " · off") else ""),
                     size = 12, color = if (result?.bad == true) pal.danger else if (next) pal.onNext.copy(alpha = 0.92f) else pal.ink2,
                 )
+                if (later != null) Text(later, color = pal.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             // Nhãn test đặt trên chính nút (nút là một khối riêng), không bị gộp vào thẻ chuông bấm được.
             if (!warn.isNullOrEmpty()) IconButton(onClick = { why = true }, modifier = Modifier.testTag("overlap-warn").size(40.dp)) {
                 Icon(Ico.Warn, tr("Chuông trùng giờ", "Overlapping bell"), tint = if (next) pal.onNext else pal.danger, modifier = Modifier.size(20.dp))
             }
             when {
-                result != null -> Icon(if (result.bad) Ico.X else Ico.Check, null, tint = if (result.bad) pal.danger else pal.ok, modifier = Modifier.padding(end = 6.dp).size(20.dp))
-                locked || readOnly -> {}
+                result?.bad == true -> Icon(Ico.X, null, tint = pal.danger, modifier = Modifier.padding(end = 6.dp).size(20.dp))
+                locked || readOnly || past -> {}
                 else -> CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) { AppSwitch(b.enabled, onToggle, onNext = next) }
             }
         }

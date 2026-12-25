@@ -525,7 +525,7 @@ fun DayStrip(minutes: List<Int>, modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            listOf("0:00", "6:00", "12:00", "18:00", "24:00").forEach { Text(it, color = pal.ink3, fontSize = 11.sp) }
+            (if (vn.chuongthien.app.Hours.h12) listOf("12 AM", "6 AM", "12 PM", "6 PM", "12 AM") else listOf("0:00", "6:00", "12:00", "18:00", "24:00")).forEach { Text(it, color = pal.ink3, fontSize = 11.sp) }
         }
     }
 }

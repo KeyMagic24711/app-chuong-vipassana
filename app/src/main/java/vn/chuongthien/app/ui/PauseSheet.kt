@@ -127,11 +127,11 @@ fun PauseUntilDialog(onDismiss: () -> Unit, onPick: (Long) -> Unit) {
     var h by remember { mutableIntStateOf((LocalTime.now().hour + 1) % 24) }
     var m by remember { mutableIntStateOf(0) }
     // Chữ trong ô: bấm Chọn khi còn đang gõ thì lấy giờ đang hiện; gõ sai thì giữ giờ cũ.
-    val text = remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(TimeInput.of(h, m))) }
+    val text = remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(TimeInput.field(h, m))) }
     AppDialog(
         title = tr("Tạm tắt đến", "Pause until"), onDismiss = onDismiss, confirm = tr("Chọn", "Choose"),
         onConfirm = {
-            TimeInput.parse(text.value.text)?.let { (nh, nm) -> h = nh; m = nm }
+            TimeInput.read(text.value.text, h)?.let { (nh, nm) -> h = nh; m = nm }
             var t = LocalDate.now().atTime(h, m).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             if (t <= System.currentTimeMillis()) t += 24 * 3600_000L
             onPick(t)

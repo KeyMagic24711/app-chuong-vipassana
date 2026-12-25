@@ -91,7 +91,8 @@ class HelpTest {
             "Bật thì mọi thao tác sửa chuông, lịch khóa, cài đặt đều hỏi mã PIN một lần, dùng tới khi rời app.",
         ).forEachIndexed { i, line ->
             rule.runOnIdle { screen.intValue = i }
-            val btn = rule.onNodeWithContentDescription("Giải thích")
+            // Bản 1.6b: Cài đặt có thêm nút ? của Ghim màn hình, nút đầu là Chống bấm nhầm.
+            val btn = rule.onAllNodesWithContentDescription("Giải thích")[0]
             if (i == 0) btn.performClick() else btn.performScrollTo().performClick()
             rule.onNodeWithText(line).assertExists()
             rule.onNodeWithText("Đã hiểu").performClick()

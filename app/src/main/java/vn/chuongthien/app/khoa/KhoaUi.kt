@@ -403,10 +403,10 @@ internal fun ChooseView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, onExit: () -
                     fun by(n: Int) { Khoa.saveMine(ctx, k, k.use.pad(k.days).with(day, Lich.shift(items, n))); scope.launch(UiMain) { Khoa.push(ctx) } }
                     Text(tr("Bắt đầu lúc", "Starts at"), Modifier.weight(1f).padding(start = 8.dp), color = pal.ink2, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
                     RoundKey("−", tr("Sớm hơn 5 phút", "5 minutes earlier")) { by(-5) }
-                    Text(Khoa.hhmm(items.first().t), Modifier.width(84.dp), color = pal.ink, fontSize = 26.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center)
+                    Text(vn.chuongthien.app.Hours.hm(items.first().t), Modifier.width(84.dp), color = pal.ink, fontSize = 26.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center)
                     RoundKey("+", tr("Muộn hơn 5 phút", "5 minutes later")) { by(5) }
                 }
-                Line(if (items.isEmpty()) tr("Chưa có bài nào", "No tracks yet") else tr("%d bài, xong lúc %s", "%d tracks, ends at %s").format(items.size, Khoa.hhmm(items.maxOf { it.t + mins(k, it) })), tr("Xem và sửa", "View and edit"), true, onList)
+                Line(if (items.isEmpty()) tr("Chưa có bài nào", "No tracks yet") else tr("%d bài, xong lúc %s", "%d tracks, ends at %s").format(items.size, vn.chuongthien.app.Hours.hm(items.maxOf { it.t + mins(k, it) })), tr("Xem và sửa", "View and edit"), true, onList)
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(when {
@@ -473,7 +473,7 @@ fun statusText(r: Run, now: Long, ready: Boolean): String {
     val x = r.cur ?: return tr("Đã phát hết các bài", "All tracks have played")
     if (!ready && !r.busy) return tr("Bài chưa tải về, cần nối mạng", "Not downloaded yet, internet needed")
     return when (r.st) {
-        St.WAIT -> (if (r.auto()) tr("Tự phát lúc %s", "Plays at %s") else tr("Lúc %s", "At %s")).format(Khoa.hhmm(x.t))
+        St.WAIT -> (if (r.auto()) tr("Tự phát lúc %s", "Plays at %s") else tr("Lúc %s", "At %s")).format(vn.chuongthien.app.Hours.hm(x.t))
         St.DUE -> if (r.auto()) tr("Đến giờ", "It is time") else tr("Đến giờ, bấm để phát", "It is time, tap to play")
         St.LATE -> ((now - KhoaRun.at(r, x)) / 60_000).toInt().let { m -> if (m <= 0) tr("Bấm để phát", "Tap to play") else tr("Đã quá giờ %d phút, app không tự phát trễ", "%d minutes late; the app does not play late by itself").format(m) }
         St.PLAY -> tr("Đang phát", "Playing")
@@ -499,7 +499,7 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, onExit: () -> Unit, onList
     Column(Modifier.fillMaxSize()) {
         KTop(Ico.X, tr("Thoát", "Close"), onExit) { FlipBtn(); IconBtn(Ico.ListI, tr("Các bài trong ngày", "Today's tracks"), onList, tint = pal.ink2) }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(Khoa.hhmm(KhoaRun.minuteAt(now)), color = pal.ink, fontSize = 54.sp, lineHeight = 58.sp, fontWeight = FontWeight.Light)
+            Text(vn.chuongthien.app.Hours.hm(KhoaRun.minuteAt(now)), color = pal.ink, fontSize = 54.sp, lineHeight = 58.sp, fontWeight = FontWeight.Light)
             Box(Modifier.padding(vertical = 12.dp).size(250.dp), contentAlignment = Alignment.Center) {
                 Ring(r, k, if (r.ms > 0 && r.busy) pos.toFloat() / r.ms else 0f)
                 if (!ended) {
@@ -636,7 +636,7 @@ internal fun ListView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, run: Run?, onB
                 val now = i == cur && !past
                 Row(Modifier.fillMaxWidth().clickable { edit = i }.heightIn(min = 60.dp).padding(horizontal = 10.dp, vertical = 6.dp).testTag("bai-$i"), verticalAlignment = Alignment.CenterVertically) {
                     val c = if (now) pal.gold else if (past) pal.ink2 else pal.ink
-                    Text(Khoa.hhmm(x.t), Modifier.width(62.dp), color = c, fontSize = 17.sp)
+                    Text(vn.chuongthien.app.Hours.hm(x.t), Modifier.width(62.dp), color = c, fontSize = 17.sp)
                     Column(Modifier.weight(1f)) {
                         Text(k.find(x.b)?.title.orEmpty(), color = c, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         x.m?.let { Text(if (it == Run.TAY) tr("Luôn tự bấm", "Always by hand") else tr("Luôn tự động", "Always automatic"), color = pal.gold, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold) }
@@ -712,11 +712,11 @@ internal fun EditSheet(bai: List<Bai>, items: List<Muc>, i: Int, note: String?, 
         }
         if (onPlay != null) OutlineButton(tr("Phát bài này", "Play this track"), onPlay)
     }) {
-        Muted(note ?: tr("%d phút, xong lúc %s", "%d min, ends at %s").format(len, Khoa.hhmm(x.t + len)), Modifier.padding(horizontal = 4.dp))
+        Muted(note ?: tr("%d phút, xong lúc %s", "%d min, ends at %s").format(len, vn.chuongthien.app.Hours.hm(x.t + len)), Modifier.padding(horizontal = 4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             StepKey("−5", Ico.Prev, tr("Sớm hơn 5 phút", "5 minutes earlier"), 50.dp) { move(-5) }
             StepKey("−1", Ico.Prev, tr("Sớm hơn 1 phút", "1 minute earlier"), 50.dp) { move(-1) }
-            Text(Khoa.hhmm(x.t), Modifier.weight(1f), color = pal.ink, fontSize = 34.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center)
+            Text(vn.chuongthien.app.Hours.hm(x.t), Modifier.weight(1f), color = pal.ink, fontSize = 34.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center)
             StepKey("+1", Ico.Next, tr("Muộn hơn 1 phút", "1 minute later"), 50.dp) { move(1) }
             StepKey("+5", Ico.Next, tr("Muộn hơn 5 phút", "5 minutes later"), 50.dp) { move(5) }
         }

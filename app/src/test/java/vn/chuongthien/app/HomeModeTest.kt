@@ -15,7 +15,8 @@ import org.robolectric.annotation.Config
 import vn.chuongthien.app.ui.AdminScreen
 import vn.chuongthien.app.ui.AppRoot
 import vn.chuongthien.app.ui.ChuongTheme
-import vn.chuongthien.app.ui.DutySettingsScreen
+import androidx.compose.foundation.layout.Column
+import vn.chuongthien.app.ui.FixedPhoneGroup
 import vn.chuongthien.app.ui.EditBellScreen
 import vn.chuongthien.app.ui.EditTarget
 import vn.chuongthien.app.ui.Guide
@@ -105,14 +106,14 @@ class HomeModeTest {
         HomeMode.check = { HomeMode.aliasOn(it) }
         HomeMode.setAlias(ctx, true)
         HomeMode.refresh(ctx)
-        // Bản 1.6: khối Màn hình chính chuyển từ Quản trị sang Cài đặt › Màn trực.
-        rule.setContent { ChuongTheme(1) { DutySettingsScreen({}, {}) } }
-        rule.onNodeWithText("Đang dùng · nút Home mở màn hình \"Hôm nay\"").performScrollTo().assertExists()
-        rule.onNodeWithText("Đang dùng làm màn hình chính nên Ghim màn hình tắt.").assertExists()
-        rule.onNodeWithText("Thôi dùng").performScrollTo().performClick()
+        // Bản 1.6b: Màn hình chính và Ghim nằm ngay ở Cài đặt, nhóm Máy đặt cố định.
+        rule.setContent { ChuongTheme(1) { Column { FixedPhoneGroup {} } } }
+        rule.onNodeWithText("Đang dùng, nút Home mở Hôm nay").assertExists()
+        rule.onNodeWithText("Tắt vì đang dùng làm màn hình chính").assertExists()
+        rule.onNode(isToggleable()).assertIsOn().performClick()
         rule.runOnIdle { assertFalse(HomeMode.aliasOn(ctx)); assertFalse(HomeMode.on.value) }
-        rule.onNodeWithText("Chưa dùng").assertExists()
-        rule.onAllNodesWithText("Thôi dùng").assertCountEquals(0)
+        rule.onNodeWithText("Nút Home luôn mở app này").assertExists()
+        rule.onNodeWithText("Không cho chuyển sang app khác").assertExists()
     }
 
     @Test fun chooseTurnsAliasOn() {

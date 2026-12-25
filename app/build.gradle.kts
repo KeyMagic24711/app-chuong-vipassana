@@ -37,8 +37,18 @@ fun adminDefaultHash(): String {
  * Bản che của mật khẩu mặc định để màn Quản trị ẩn "Hiện" được mật khẩu đang dùng (Lucas chấp nhận ai biết mẹo
  * chạm 7 lần cũng xem được, 13/12/2026). Chỉ là XOR với khóa ngẫu nhiên lúc dựng, không phải mã hóa.
  */
-fun adminDefaultMasked(): String {
-    val pw = System.getenv("ADMIN_DEFAULT_PASSWORD")?.trimEnd('\r', '\n')
+fun adminDefaultMasked(): String = masked(System.getenv("ADMIN_DEFAULT_PASSWORD")?.trimEnd('\r', '\n'))
+
+/** Khóa giải bài Mở đầu thiền chung (secret OPEN_GS_KEY, base64 của 32 byte). Sai dạng thì dừng dựng, không in giá trị. */
+fun openGsMasked(): String {
+    val k = System.getenv("OPEN_GS_KEY")?.trim()
+    if (k.isNullOrEmpty()) return ""
+    val ok = try { Base64.getDecoder().decode(k).size == 32 } catch (e: IllegalArgumentException) { false }
+    if (!ok) throw GradleException("Secret OPEN_GS_KEY sai dạng: cần chuỗi base64 của 32 byte")
+    return masked(k)
+}
+
+fun masked(pw: String?): String {
     if (pw.isNullOrEmpty()) return ""
     val data = pw.toByteArray(Charsets.UTF_8)
     val mask = ByteArray(data.size).also { SecureRandom().nextBytes(it) }
@@ -106,6 +116,8 @@ android {
         versionCode = buildNumber
         versionName = System.getenv("VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0"
         buildConfigField("String", "ADMIN_DEFAULT_HASH", "\"${adminDefaultHash()}\"")
+        // Bản 1.6b: khóa giải bài mở đầu thiền chung chỉ có ở App chuông (đặt lại ở flavor chuong).
+        buildConfigField("String", "OPEN_GS_MASKED", "\"\"")
         buildConfigField("String", "ADMIN_DEFAULT_MASKED", "\"${adminDefaultMasked()}\"")
         buildConfigField("String", "CLOUD_UPLOAD_MASKED", "\"${cloudKeyMasked()}\"")
     }
@@ -117,6 +129,7 @@ android {
             dimension = "app"
             applicationId = "vn.chuongthien.app"
             buildConfigField("boolean", "REMOTE", "false")
+            buildConfigField("String", "OPEN_GS_MASKED", "\"${openGsMasked()}\"")
             firebaseFields("vn.chuongthien.app")
         }
         create("remote") {

@@ -51,8 +51,6 @@ sealed interface Sub {
     /** Bản 1.3: Cài đặt › Cập nhật ứng dụng. */
     data object Update : Sub
     data object Pin : Sub
-    /** Bản 1.6: Cài đặt › Màn trực. */
-    data object Duty : Sub
     /** Hướng dẫn sử dụng ([admin] false) hoặc Hướng dẫn quản trị ([admin] true, chỉ mở từ Quản trị);
      *  [section] 0 là mục lục, khác 0 là mở thẳng mục đó (từ link trong hộp ?). */
     data class Guide(val section: Int = 0, val admin: Boolean = false) : Sub
@@ -244,7 +242,6 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                             Sub.Remote -> RemoteControlScreen(onBack = pop)
                             Sub.Update -> UpdateScreen(onBack = pop)
                             Sub.Pin -> PinScreen(onBack = pop)
-                            Sub.Duty -> DutySettingsScreen(onBack = pop, onOpenPin = { push(Sub.Pin) })
                             is Sub.Guide -> GuideScreen(
                                 if (page.admin) Guide.ADMIN else Guide.USER,
                                 if (page.admin) tr("Hướng dẫn quản trị", "Admin guide") else tr("Hướng dẫn sử dụng", "User guide"),
@@ -264,7 +261,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
                 key(at + 1 + i, s) {
                     Box(if (i == sheets.lastIndex) Modifier else Modifier.clearAndSetSemantics {}) {
                         when (s) {
-                            is Sub.Edit -> EditBellScreen(target = s.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(s.t.copy(bellId = 0, copyOf = it))) })
+                            is Sub.Edit -> EditBellScreen(target = s.t, onDone = pop, onDuplicate = { replaceTop(Sub.Edit(s.t.copy(bellId = 0, copyOf = it))) }, onOpenTemplate = { replaceTop(Sub.Prog(it)) })
                             is Sub.Run -> AddRunScreen(runId = s.id, onBack = pop, startDay = s.start)
                             Sub.StartNow -> StartCourseScreen(onBack = pop)
                             Sub.Create -> CreateProgramScreen(onBack = pop, onCreated = { replaceTop(Sub.Prog(it)) })

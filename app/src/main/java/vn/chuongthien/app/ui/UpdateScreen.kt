@@ -24,7 +24,7 @@ import java.util.Locale
 /** Dòng chữ nhỏ dưới "Cập nhật ứng dụng" ở Cài đặt (mockup M5a). */
 fun updateSub(checkedAt: Long, info: Updater.Info?): String = when {
     info != null -> tr("Có bản mới %s · Cập nhật", "New version %s · Update").format(info.versionName)
-    checkedAt > 0 -> tr("Đang dùng bản mới nhất · kiểm tra lúc %s", "Up to date · checked at %s").format(SimpleDateFormat("HH:mm dd/MM", Locale.getDefault()).format(Date(checkedAt)))
+    checkedAt > 0 -> tr("Đang dùng bản mới nhất · kiểm tra lúc %s", "Up to date · checked at %s").format(vn.chuongthien.app.Hours.format("HH:mm dd/MM").format(Date(checkedAt)))
     else -> tr("Chưa kiểm tra", "Not checked yet")
 }
 

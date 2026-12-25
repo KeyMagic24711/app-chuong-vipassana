@@ -26,7 +26,7 @@ data class Ringtone(
     val label: String
         get() = if (builtIn && uri.startsWith("raw:bell_")) uri.removePrefix("raw:bell_").let { n ->
             vn.chuongthien.app.tr("$n tiếng chuông", if (n == "1") "1 bell strike" else "$n bell strikes")
-        } else name
+        } else if (remoteKey == OpenGs.KEY && name == OpenGs.item.title) OpenGs.title else name
 }
 
 /** Chương trình chuông: một khóa thiền nhiều ngày, hoặc một ngày lặp lại (chế độ mặc định). */
@@ -118,7 +118,10 @@ data class Bell(
     val originId: Long? = null,
 ) {
     /** Tên chuông hiện cho người dùng: tên có sẵn đổi theo ngôn ngữ, giữ nguyên giờ đứng cuối. */
-    val shownName: String get() = Names.bell(name)
+    val shownName: String get() = vn.chuongthien.app.Hours.text(Names.bell(name))
+
+    /** Tên để sửa: như [shownName] nhưng giờ trong tên luôn là 24 giờ, để lưu lại không đổi. */
+    val editName: String get() = Names.bell(name)
 }
 
 /** Một lần khai giảng: khóa thiền [programId] bắt đầu (Ngày 0) vào ngày [startDay]. */

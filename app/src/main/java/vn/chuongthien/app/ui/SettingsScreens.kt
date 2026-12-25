@@ -71,6 +71,8 @@ private fun themeName(m: Int) = when (m) { 1 -> tr("Sáng", "Light"); 2 -> tr("T
 private fun pinningOn(ctx: android.content.Context): Boolean =
     try { Settings.System.getInt(ctx.contentResolver, "lock_to_app_enabled") == 1 } catch (_: Exception) { false }
 
+private fun hourName(h12: Boolean) = if (h12) tr("12 giờ (AM/PM)", "12-hour (AM/PM)") else tr("24 giờ", "24-hour")
+
 /** Số lần chạm dòng Phiên bản để mở Quản trị; mở bằng lối này không hỏi mật khẩu. */
 const val ADMIN_TAPS = 10
 
@@ -83,6 +85,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
     val resume = rememberResumeTick()
     var volume by remember { mutableFloatStateOf(prefs.volumePct.toFloat()) }
     var pickLang by remember { mutableStateOf(false) }
+    var pickHour by remember { mutableStateOf(false) }
     var pickSize by remember { mutableStateOf(false) }
     val todo = remember(resume) { Checks.items(ctx).count { !it.ok } }
     val music by AppDb.get(ctx).ringtones().observeAll().collectAsState(emptyList(), UiMain)
@@ -112,9 +115,9 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         }
         SettingGroup(null) {
             SettingRow(Ico.Music, tr("Nhạc chuông", "Bell sounds"), tr("${music.size} nhạc", "${music.size} sounds"), { open(Sub.Ringtones) })
-            SettingRow(Ico.Eye, tr("Màn trực", "Duty screen"), onClick = { open(Sub.Duty) }, sub = tr("Cho máy đặt cố định ở thiền đường", "For a phone that stays in the meditation hall"))
             LockSwitchRow(gate)
         }
+        FixedPhoneGroup { open(Sub.Pin) }
         SectionLabel(tr("Hiển thị", "Display"))
         Muted(tr("Bộ màu", "Colours"), Modifier.padding(horizontal = 4.dp), size = 13)
         ThemeSetPicker()
@@ -122,6 +125,7 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
         SettingGroup(null) {
             SettingRow(Ico.TextSize, tr("Cỡ chữ", "Text size"), TextSize.names[TextSize.current], { pickSize = true })
             SettingRow(Ico.Globe, tr("Ngôn ngữ", "Language"), Lang.modeName(Lang.mode), { pickLang = true })
+            SettingRow(Ico.Hist, tr("Kiểu giờ", "Time format"), hourName(vn.chuongthien.app.Hours.h12), { pickHour = true })
         }
         SectionLabel(tr("Khác", "More"))
         SettingGroup(null) {
@@ -145,6 +149,9 @@ fun SettingsScreen(openDrawer: () -> Unit, themeMode: Int, onThemeChange: (Int) 
             }.padding(vertical = 18.dp),
             color = pal.ink3, fontSize = 12.sp, textAlign = TextAlign.Center,
         )
+    }
+    if (pickHour) ChoiceDialog(tr("Kiểu giờ", "Time format"), listOf(hourName(false), hourName(true)), if (vn.chuongthien.app.Hours.h12) 1 else 0, { pickHour = false }) {
+        vn.chuongthien.app.Hours.set(ctx, it == 1); pickHour = false
     }
     if (pickSize) TextSizeDialog(onDismiss = { pickSize = false })
     if (pickLang) ChoiceDialog(tr("Ngôn ngữ", "Language"), Lang.modes.map { Lang.modeName(it) }, Lang.modes.indexOf(Lang.mode), { pickLang = false }) {
@@ -353,7 +360,7 @@ internal fun SubDropRow(
     }
 }
 
-private val backupFmt get() = SimpleDateFormat("dd/MM/yyyy · HH:mm", Locale.getDefault())
+private val backupFmt get() = vn.chuongthien.app.Hours.format("dd/MM/yyyy · HH:mm")
 
 /** Sao lưu và khôi phục: tự sao lưu 0h khi dữ liệu đổi, thư mục, khôi phục bản tự sao lưu, xuất và nhập file. */
 @Composable

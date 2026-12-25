@@ -45,6 +45,7 @@ object Lang {
     }
 
     fun load(ctx: Context) {
+        Hours.load(ctx)
         val prefs = Prefs(ctx)
         if (Build.VERSION.SDK_INT >= 33) {
             val app = ctx.getSystemService(LocaleManager::class.java).applicationLocales
@@ -156,7 +157,7 @@ fun both(block: () -> String): String {
     fun pick(en: Boolean): String {
         val old = forcedLang.get()
         forcedLang.set(en)
-        try { return shown(block(), en) } finally { forcedLang.set(old) }
+        try { return shown(Hours.stored(block), en) } finally { forcedLang.set(old) }
     }
     val vi = pick(false)
     val en = pick(true)

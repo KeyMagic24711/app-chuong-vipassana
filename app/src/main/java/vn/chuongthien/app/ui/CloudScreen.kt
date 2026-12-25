@@ -21,7 +21,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val cloudFmt get() = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+private val cloudFmt get() = vn.chuongthien.app.Hours.format("dd/MM/yyyy HH:mm")
 
 /**
  * Tải ngay các bài nhạc còn thiếu file (bài kho hoặc nhạc tự thêm trên cloud) bằng việc tải nền của Android: app bị tắt vẫn
