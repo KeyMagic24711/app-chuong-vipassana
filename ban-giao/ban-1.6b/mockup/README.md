@@ -350,3 +350,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Bản đầy đủ, thay cho Mẫu 60 đến 68. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-69.html`](mau-69.html).
 
 <a href="anh/mau-69.jpg"><img src="anh/mau-69.jpg" width="780" alt="Mẫu 69, bốn màn Sửa chuông có giờ bắt đầu của bài 1 in mờ"></a>
+
+## Mẫu 70: Sửa chuông đơn giản, phần khác nằm trong Tùy chọn thêm
+
+**Chờ duyệt, chưa code.** Bản đầy đủ, thay cho Mẫu 60 đến 69. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-70.html`](mau-70.html).
+
+<a href="anh/mau-70.jpg"><img src="anh/mau-70.jpg" width="780" alt="Mẫu 70, bốn màn Sửa chuông đơn giản và Tùy chọn thêm"></a>
