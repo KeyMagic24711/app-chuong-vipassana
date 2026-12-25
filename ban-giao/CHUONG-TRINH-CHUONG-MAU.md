@@ -369,7 +369,7 @@ Ngày 0: nhận thiền sinh từ 13:00; 17:00 ăn nhẹ; 19:00 họp định h�
 Ngày 0, 1, 2 như khóa 10 ngày, nghỉ lúc 21:00, Vipassana vào Ngày 2 (9:00–10:00). Ngày Metta: 8:00–9:00 và 9:00–10:00 thiền chung; 10:00 Metta; 11:00 ăn trưa; 14:00–15:00 thiền chung; 15:00–16:30 pháp thoại, Metta.
 
 ### 3.5. Khóa 1 ngày
-**Bản mẫu dùng (bắt đầu 9:00)**, theo giờ các bài hướng dẫn ở mục 4.9: 9:00 khai khóa, Anapana · 10:00–11:00 thiền chung · 11:10–12:00 Vipassana · 12:00 ăn trưa · 13:00 thiền · 14:30–15:30 thiền chung · 15:40 Metta · 16:10–16:45 pháp thoại.
+**Bản mẫu dùng (bắt đầu 9:00)**, theo giờ các bài hướng dẫn ở mục 4.9: 9:00 khai khóa, Anapana · 10:00–11:00 thiền chung · 11:10–12:00 Vipassana · 12:00 ăn trưa · 13:30 thiền · 14:30–15:30 thiền chung · 15:40 Metta · 16:10–16:45 pháp thoại.
 
 Ba bản khác đang lưu hành, **không dùng**:
 
@@ -587,7 +587,7 @@ Ngày -1, Ngày 0 như mục 4.2. Ngày 1 và 2 như Ngày 1 khóa 10 ngày, nh�
 
 ### 4.6. Khóa 1 ngày, bắt đầu 9:00 [SUY]
 
-Chuông khớp giờ các bài hướng dẫn (mục 4.9), không chuông nào kêu khi bài đang phát. Riêng thời thiền 13:00 lấy từ bản song ngữ, vì các bài hướng dẫn không có gì từ 12:00 đến 14:30.
+Chuông khớp giờ các bài hướng dẫn (mục 4.9), không chuông nào kêu khi bài đang phát. Riêng thời thiền 13:30 do chủ dự án thêm, vì các bài hướng dẫn không có gì từ 12:00 đến 14:30. Trung tâm đổi giờ thì sửa sau.
 
 **Bản tổ chức riêng** (kèm chuông sáng và tối cho người phục vụ ở lại trung tâm):
 
@@ -600,7 +600,7 @@ Chuông khớp giờ các bài hướng dẫn (mục 4.9), không chuông nào k
 | 09:55 | Thiền chung 10:00 | Group sitting 10:00 | 3 tiếng |
 | 11:05 | Vipassana 11:10 | Vipassana 11:10 | 3 tiếng |
 | 12:00 | Ăn trưa 12:00 | Lunch 12:00 | 3 tiếng |
-| 12:50 | Thiền 13:00 | Meditation 13:00 | 9 tiếng |
+| 13:20 | Thiền 13:30 | Meditation 13:30 | 9 tiếng |
 | 14:20 | Thiền chung 14:30 | Group sitting 14:30 | 3 tiếng |
 | 15:35 | Metta 15:40 | Metta 15:40 | 3 tiếng |
 | 16:05 | Pháp thoại 16:10 | Discourse 16:10 | 3 tiếng |
@@ -703,7 +703,7 @@ Chưa có file hướng dẫn trong kho cho khóa trẻ em, khóa 3 ngày, khóa
 | 1 | Pháp thoại khóa 10 ngày: trung tâm phát bản nào, dài bao nhiêu? | Bản tiếng Việt 2012, độ dài ước tính |
 | 2 | Khóa Satipatthana, Ngày 3: thiền chung chiều 14:00 (bảng thông báo) hay 14:30 (thời khóa biểu)? | 14:00, giống ngày Vipassana khóa 10 ngày |
 | 3 | Khóa Satipatthana, Ngày 6 và 7: có thiền ngắn sau pháp thoại không? Chỉ còn 10 và 5 phút | Vẫn có chuông 20:50 và 20:55 |
-| 4 | Khóa 1 ngày: dùng bản nào? | **Đã chốt: bản 9:00.** Còn hỏi: 13:00 có thời thiền không? Mẫu đang có, chuông 12:50 |
+| 4 | Khóa 1 ngày: dùng bản nào? | **Đã chốt: bản 9:00**, thêm thời thiền 13:30 (chuông 13:20). Có đổi thì sửa sau |
 | 5 | Khóa trẻ em: bắt đầu 9:00 hay 10:00? Một tài liệu phân công ghi đăng ký 9:00–9:45, khóa bắt đầu 10:00 | 9:00 |
 | 6 | Ngày 10: có cần chuông 9:05 (Metta) và 12:50 (xem phim) không? | Có |
 | 7 | Khóa 10 ngày: mặc định có Doha không? | **Đã chốt: có**, kèm nút tắt |
@@ -747,7 +747,7 @@ Tổng cộng 445 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
 
 ```json
 {
- "phienBan": 5,
+ "phienBan": 6,
  "loai": "chuong-trinh-chuong-mau",
  "nhacCoSan": {
   "1": "raw:bell_1",
@@ -997,10 +997,10 @@ Tổng cộng 445 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
    {"ten": "Ngày 3", "nhan": "Metta, ngày về", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền chung 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["13:50", "Thiền chung 14:00", 9], ["15:05", "Pháp thoại và Metta 15:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
   ]},
   {"ten": "Khóa 1 ngày", "dungChoKhoaThien": true, "startIndex": 0, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
-   {"ten": "Ngày 1", "nhan": "", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["08:50", "Khai khóa, Anapana 9:00", 9], ["09:55", "Thiền chung 10:00", 3], ["11:05", "Vipassana 11:10", 3], ["12:00", "Ăn trưa 12:00", 3], ["12:50", "Thiền 13:00", 9], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Metta 15:40", 3], ["16:05", "Pháp thoại 16:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
+   {"ten": "Ngày 1", "nhan": "", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["08:50", "Khai khóa, Anapana 9:00", 9], ["09:55", "Thiền chung 10:00", 3], ["11:05", "Vipassana 11:10", 3], ["12:00", "Ăn trưa 12:00", 3], ["13:20", "Thiền 13:30", 9], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Metta 15:40", 3], ["16:05", "Pháp thoại 16:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
   ]},
   {"ten": "Khóa 1 ngày (nối Ngày 11)", "dungChoKhoaThien": true, "startIndex": 0, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
-   {"ten": "Ngày 1", "nhan": "", "chuong": [["08:50", "Khai khóa, Anapana 9:00", 9], ["09:55", "Thiền chung 10:00", 3], ["11:05", "Vipassana 11:10", 3], ["12:00", "Ăn trưa 12:00", 3], ["12:50", "Thiền 13:00", 9], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Metta 15:40", 3], ["16:05", "Pháp thoại 16:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
+   {"ten": "Ngày 1", "nhan": "", "chuong": [["08:50", "Khai khóa, Anapana 9:00", 9], ["09:55", "Thiền chung 10:00", 3], ["11:05", "Vipassana 11:10", 3], ["12:00", "Ăn trưa 12:00", 3], ["13:20", "Thiền 13:30", 9], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Metta 15:40", 3], ["16:05", "Pháp thoại 16:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
   ]},
   {"ten": "Khóa Satipatthana", "dungChoKhoaThien": true, "startIndex": 1, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
    {"ten": "Ngày -1", "nhan": "Chuẩn bị", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["13:20", "Thiền chung 13:30", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6]]},
