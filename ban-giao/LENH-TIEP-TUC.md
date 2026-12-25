@@ -1,6 +1,6 @@
 # Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 82, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 83, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.6b.
@@ -9,7 +9,7 @@ Nhánh làm việc: ban-1.4. Đang phát hành: 1.6b (release v1.6b, versionCode
 
 === TÌNH TRẠNG: BẢN 1.6b ĐÃ PHÁT HÀNH, PHÊ DUYỆT CỦA BẢN 1.6b ĐÃ HẾT, VIỆC MỚI PHẢI HỎI TÔI TRƯỚC ===
 Bản 1.6b đã ra ngày 25/12/2026 (versionCode 148), có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44, tất cả đã duyệt; mục 5 ghi thứ tự làm, mục 9 ghi bản cuối của từng màn, mục 10 ghi kết quả rà lại kế hoạch.
-- Xong cả 7 bước. Hai lỗi nhỏ và các đề xuất cho bản sau ở Lần 82 của BAN-GIAO-v1.4.md: chưa sửa, đợi tôi duyệt.
+- Xong cả 7 bước. Việc cho bản sau (lỗi gộp tách ngày, yêu cầu mới, đề xuất) gom ở ban-giao/KE-HOACH-BAN-SAU.md: đọc trước tiên, CHƯA ĐƯỢC SỬA MÃ cho tới khi tôi duyệt.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
 Các bước:
