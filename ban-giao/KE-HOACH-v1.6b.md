@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI (mục 9), CHƯA CÓ LỆNH VIẾT MÃ. Chưa code dòng nào.** Chủ dự án dặn lại ngày 25/12/2026, 12:33: "Chưa code gì". AI không tự làm và không hỏi giục bước 1, chờ chủ dự án tự bảo. Chủ dự án bảo viết mã mục nào thì chỉ code mục đó; mục khác không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, **Mẫu 33**, màn Hôm nay gọn hơn, **Mẫu 34**, Khóa ngắn ngày trên máy chủ, **Mẫu 35**, 8 màn sửa chỗ dễ bấm nhầm, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, **Mẫu 33**, màn Hôm nay gọn hơn, **Mẫu 34**, Khóa ngắn ngày trên máy chủ, **Mẫu 35**, 8 màn sửa chỗ dễ bấm nhầm, **Mẫu 36**, 9 màn bắt đầu khóa và màn chạy rút gọn, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -55,8 +55,10 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | AS | "Bỏ qua bài" chuyển vào ⋮; nút −10 giây, +10 giây to hơn | Sửa cái đang có | 35.3 đến 35.7 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
 | AT | Kích hoạt xong báo một lần chỗ vào lần sau | Bổ sung | 35.8 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
 | AU | Màn chạy khóa: để Tự bấm thì màn hình luôn sáng; để Tự động thì tắt như bình thường | Bổ sung | không đổi màn | [ ] chủ dự án nêu, chờ lệnh viết mã |
+| AV | Màn chạy khóa, khung dọc: rút gọn còn giờ hiện tại, giờ và tên bài, tên file, thanh nhạc, nút phát | Bớt | 36.4 đến 36.9 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
+| AW | Màn chọn khóa đổi thành "Chọn khóa thiền", bỏ câu hỏi | Sửa cái đang có | 36.1 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AV trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AX trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -144,7 +146,7 @@ Góp ý thêm về cách chọn (nguyên văn): "vừa gõ được nagyf vùa c
 - `RemoteSettingsScreen`: nhóm Khác có thêm dòng "Xem thêm" ở cuối, bấm mới xổ ra mục "Khóa ngắn ngày". Rời màn Cài đặt là tự thu lại. Bấm mục này vào thẳng như giữ chữ Cài đặt 7 giây (`Khoa.knock`).
 - Dòng "Xem thêm" chỉ có khi app đã kích hoạt. Máy chủ không dùng dòng này, mục hiện thẳng (mục X). App chưa được cấp thì màn Cài đặt như cũ, không có dấu hiệu gì. Bị thu hồi thì dòng này mất.
 - Giữ chữ Cài đặt 7 giây vẫn dùng được; lần đầu nhập mã kích hoạt vẫn vào bằng cách này.
-- `TwoView` có tiêu đề "Khóa ngắn ngày" và câu "Hôm nay dùng khóa nào?".
+- `TwoView` có tiêu đề "Chọn khóa thiền", không có câu hỏi (mục AW).
 - Phần chủ đổi chữ: "Quyền dùng khóa ngắn ngày", "App được dùng khóa ngắn ngày". Chưa đổi tên trong mã, đường Worker và bảng D1.
 - App chuông: đề xuất giữ như cũ, không có mục, giữ 7 giây rồi nhập mật khẩu vào. Chốt theo Mẫu 26: chỉ Bell Remote có mục này.
 - Test: chưa cấp thì không có "Xem thêm" và không có chữ "Khóa ngắn ngày"; kích hoạt thì có và mặc định thu gọn; thu hồi thì mất.
@@ -298,6 +300,17 @@ Các tên đã cân nhắc trước khi chốt "Khóa ngắn ngày": Âm thanh k
 - Áp dụng cho cả hai app.
 - Test: có giữ sáng ở từng trạng thái khi Tự bấm; không có khi Tự động; đổi qua lại; hết bài, kết thúc, rời màn thì bỏ.
 
+**AV. Màn chạy khóa rút gọn.** Góp ý ngày 25/12/2026 (nguyên văn): "Man fhinhf dịc bị nhieuf thông tin quá ví dụ / 11:22 là giwof hinrj tại / 11;10 Hướng dẫn Vipasaana / tên file / thnah tua / nút dạm dừng và phát." Chỉ đổi khung dọc; khung ngang giữ theo 35.7. Chỗ nào khác mục AC, AQ, AS và Mẫu 28, 35 thì theo mục này.
+- **Luôn có:** giờ hiện tại, "11:10 Hướng dẫn Vipassana", tên file chữ nhỏ, thanh nhạc, nút lớn; ba nút ở góc trên giữ như cũ.
+- **Bỏ khỏi khung dọc:** nhãn Đang phát, Tiếp theo; chữ "Giờ phát"; dòng "Bấm phát lúc"; dòng "Tự bấm, Tự động" (có trong ⋮); hai nút 10 giây (còn ở khung ngang).
+- **Chữ dưới nút lớn** chỉ có khi cần: "Chưa đến giờ" (nút có viền), "Đến giờ, bấm để phát" (nút đậm), "Phát lại". Đang phát và tạm dừng thì không ghi gì.
+- **Dưới nút lớn mỗi lúc nhiều nhất một nút:** Về chỗ cũ, hoặc Phát từ đầu khi tạm dừng, hoặc Phát luôn bài tiếp theo khi đang tạm dừng mà còn 5 phút tới giờ bài kế. Dòng "Sắp đến" chỉ có trong 5 phút cuối.
+- "Phát lại bài trước" chuyển vào ⋮, dưới Bỏ qua bài này.
+- Nút lớn vẫn có tên cho trình đọc màn hình ở mọi trạng thái.
+- Test: chữ hiện đúng theo từng trạng thái; không quá một nút phụ; tên bài dài xuống dòng, không cắt.
+
+**AW. Chọn khóa thiền.** Góp ý cùng tin (nguyên văn): "Dao diện kia thì cá câu hoomnayf dùng kahos anof không hợp và là chọn khóa thiền hay chọn loại kahos ấy ." Tiêu đề màn là "Chọn khóa thiền", tiếng Anh "Choose a course", bỏ câu "Hôm nay dùng khóa nào?". Tên mục trong Cài đặt vẫn là "Khóa ngắn ngày". Nút "Bắt đầu khóa thiền" nằm cuối màn lịch của khóa (27.1, vẽ lại ở 36.2), không đổi.
+
 **E. Chọn nhanh.**
 - Chỗ hiện: màn Xếp khóa thiền (`ScheduleScreens.kt` `AddRunScreen`, `StartCourseScreen`); khung nhỏ ở Hôm nay từ Ngày 0 tới 13:40 Ngày 1; sau đó đổi Doha trong ⋮.
 - Khóa chưa chạy: lưu lựa chọn vào lịch khóa, áp khi `Courses.ensureCopies` tạo bản riêng. Khóa đang chạy: sửa bản riêng. Không đụng mẫu gốc.
@@ -362,7 +375,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 2. **Lịch và mẫu khóa:** G, P, Q, T, U, AK.
 3. **Hôm nay và Sửa chuông:** E, M, N, R, S, AH, AL, AM, AO, AP. Trước khi làm AH phải vẽ mẫu Cài đặt; N cần chủ dự án đồng ý.
 4. **Quản trị và Bell Remote:** V, X, Y, AT. Worker triển khai trước app.
-5. **Khóa ngắn ngày:** Z, AA đến AG, AQ, AR, AS, AU.
+5. **Khóa ngắn ngày:** Z, AA đến AG, AQ, AR, AS, AU, AV, AW.
 6. **Mở đầu thiền chung:** F. Chủ dự án phải thêm secret `OPEN_GS_KEY` trước.
 7. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
 
@@ -436,7 +449,7 @@ Tuyệt đối không commit bản tài liệu có khóa, không ghi khóa vào 
 | Mã PIN | 25.1 đến 25.3 | |
 | Khóa ngắn ngày trong Bell Remote | 26.1 đến 26.4; máy chủ theo 34.1, 34.2; vừa kích hoạt theo 35.8 | |
 | Lịch của Khóa ngắn ngày | 27.1 đến 27.5, 27.7, 27.8 | |
-| Màn chạy Khóa ngắn ngày | 28.1 đến 28.13; các nút dưới thanh nhạc, ⋮ và khung ngang theo 35.3 đến 35.7 | 27.6, 27.9, 28.5 |
+| Màn chạy Khóa ngắn ngày | Khung dọc và ⋮: 36.4 đến 36.9 (chờ duyệt); khung ngang: 35.7; danh sách bài: 28.7 | 27.6, 27.9, 28.5 |
 
 Mẫu 29 vẽ sau tin duyệt này. Đã gửi xem lúc 11:41, chủ dự án không góp ý; cách làm của mục AK do chủ dự án nêu.
 
