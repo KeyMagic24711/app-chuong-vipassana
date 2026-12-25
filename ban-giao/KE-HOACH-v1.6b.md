@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch, màn chạy và khung ngang của Khóa ngắn ngày, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -35,11 +35,14 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [ ] chờ duyệt |
 | X | Bell Remote đang là máy chủ thì giữ chữ Cài đặt 7 giây là vào, không cần tự cấp quyền | Sửa cái đang có | không đổi màn | [ ] chờ duyệt |
 | Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt | Bổ sung | 26.1 đến 26.4 | [ ] chờ duyệt (tên đã chốt) |
-| Z | Khóa ngắn ngày đang chạy thì mở lại app là về thẳng màn đó, tới khi Kết thúc khóa | Sửa cái đang có | 27.6, 27.7 | [ ] chờ duyệt |
+| Z | Khóa ngắn ngày đang chạy thì mở lại app là về thẳng màn đó, tới khi Kết thúc khóa | Sửa cái đang có | 27.7, 28.1 | [ ] chờ duyệt |
 | AA | Lịch của Khóa ngắn ngày dùng kiểu danh sách chuông của ngày; chỉ đặt giờ và chọn bài; phần Bài của khóa xổ ra để tải bài thiếu | Sửa cái đang có | 27.1 đến 27.5, 27.8 | [ ] chờ duyệt |
-| AB | Màn đang phát có nút chuyển khung ngang để dễ tua | Bổ sung | 27.6, 27.9 | [ ] chờ duyệt |
+| AB | Màn đang phát có nút chuyển khung ngang để dễ tua | Bổ sung | 28.8 | [ ] chờ duyệt |
+| AC | Màn chạy khóa: báo bài đang tới lượt, bài tiếp theo, giờ bấm phát; phát xong hay lỡ dừng vẫn phát lại được, không chuyển bài ngay | Sửa cái đang có | 28.1 đến 28.6 | [ ] chờ duyệt |
+| AD | Bắt đầu khóa là vào nền tối, nút và thanh tua nổi rõ | Sửa cái đang có | 28.1 đến 28.8 | [ ] chờ duyệt |
+| AE | Khung ghi tên bài, tên file; chạm vào để đổi sang bài khác | Bổ sung | 28.3, 28.7 | [ ] chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AC trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AF trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -144,6 +147,20 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 
 **AB. Khung ngang.** Góp ý (nguyên văn): "Có thể xoay nga lúc giao dienj đang pahts kháo thiền đẻ dễ tia nhé sẽ có nút chuển khung ngang". Màn đang phát có nút xoay ở góc trên. Khung ngang có thanh tua dài, −10 giây, +10 giây, âm lượng, Giữ để dừng, nút Khung dọc. Đổi bằng `requestedOrientation` lúc đang ở màn này, rời màn thì trả về như cũ. Xoay không được làm ngắt bài đang phát. Kết thúc khóa chỉ có ở khung dọc để khỏi bấm nhầm. Test: xoay lúc đang phát, tua, xoay về, vẫn đúng chỗ.
 
+**AC. Màn chạy khóa.** Góp ý ngày 25/12/2026 (nguyên văn): "Giao diện cài đặt thì như là ds chuông nwung giao dienj bắt đàu kháo thiền nó sẽ là giao diện báo và tiếp alf gì rồi bấm play là được" và "Kinwhunx thời gian hiện kiểu gì để vùa bấm xong có lỗi bấm lại vẫn đưuọc chứ khoogn lại chuyeenrn bài luôn nhé. Tự tư duy và chj thời gian hiện bài tếp thoe cho phù hợp". Bản 1.6a: phát hết là `KhoaRun.next(ended = true)` chuyển bài ngay. Đổi như sau:
+- Trạng thái mới `St.DONE`: phát hết bài thì giữ nguyên bài đó 5 phút, nút lớn thành Phát lại. Sau đó mới hiện bài kế. Bài kế sắp tới giờ thì chuyển sớm hơn, 2 phút trước giờ của nó; đã quá giờ thì chuyển ngay.
+- Giữ để dừng: vẫn ở bài đó, nhớ chỗ dừng (bản 1.6a về đầu bài), có Phát tiếp và Phát từ đầu. Còn 2 phút tới giờ bài kế mới chuyển. Đang bấm Tạm dừng thì không tự chuyển, kể cả đã tới giờ bài kế; muốn đi tiếp thì bấm Phát luôn.
+- Đã sang bài kế vẫn có ô Bài trước với nút Phát lại, hoặc Phát tiếp nếu dừng dở. Bỏ qua bài thì có Hoàn tác.
+- Bài đang chờ bấm phát sớm được. Bài đang phát lấn sang giờ bài kế thì phát hết rồi mới tới bài kế, như bản 1.6a.
+- Dưới khung tên bài ghi giờ bấm phát (để Tự động thì ghi "Tự phát lúc") và giờ xong hoặc chỗ dừng.
+- `Run` thêm: giờ bấm phát, giờ xong, bài trước và chỗ dừng của nó. Lưu cùng chỗ cũ, đọc được bản lưu của 1.6a. Báo thức `arm` phải hẹn cả mốc chuyển bài để Tự động vẫn đúng giờ khi máy ngủ.
+- Vòng tròn các bài trong ngày bỏ đi, thay bằng nút phát lớn và ô bài tiếp theo.
+- Test: hết bài rồi phát lại trong 5 phút; bài kế cách dưới 5 phút; bài kế đã quá giờ; dừng dở rồi phát tiếp; tắt app giữa lúc giữ 5 phút; bài cuối trong ngày; Tự động phát đúng giờ sau khi giữ bài.
+
+**AD. Nền tối khi chạy khóa.** Góp ý (nguyên văn): "Goa diện bấm bài dó nên để tối 1 chút và lcus đó ở trong thiền dduwongf sẽ tối. Nên các nút và thanh tua pahir nổi với nền tối. - quan tâm đến giao diện tối vào nhé. mạc định abwts đàu kháo là tự vào giao diện tối luôn". Mỗi lần bắt đầu khóa là đặt nền tối, dù app đang để Sáng; bảng xổ và danh sách bài mở từ màn này cũng tối. Vẫn có nút đổi sang nền sáng, chỉ giữ cho lần chạy đó. Màn lịch của khóa theo màu app. Độ tương phản trong mẫu: nút lớn trên nền từ 12 lần, chữ từ 10 lần, thanh tua trên nền từ 3,7 lần.
+
+**AE. Khung tên bài, đổi bài.** Góp ý (nguyên văn): "nói rõ là bài dang pahts alf bài gì file nào  - bấm lúc mấy h ,kiểu vây ròi có 1 khung chọn để thay bài nế muons ấy". Khung ghi tên bài và tên file (`Bai.title`, `Bai.file`). Chạm vào mở bảng Đổi bài; chọn xong phải bấm nút ở dưới mới đổi, để chạm nhầm không ngắt bài đang phát. Đang phát thì phát bài mới từ đầu; đang chờ thì chỉ thay bài, giữ giờ. Có Hoàn tác, trả về bài cũ đúng chỗ cũ. Chỉ đổi cho hôm nay, không sửa lịch của khóa. Bài chưa tải về thì có nút Tải về như mục AA.
+
 **C, D. Tên hai thứ tiếng.** Dịch lúc hiện, dữ liệu vẫn lưu tiếng Việt. `Db.kt` `Program.label` và `shownLabel` mới dịch 2 tên chương trình và 3 nhãn; tên chuông chưa dịch. Bảng dịch lấy ở `banDich`, tách giờ ở cuối tên chuông, bỏ qua đuôi "(2)". Tên người dùng tự đặt giữ nguyên. Phải tra được hai chiều: hiện nay `ProgramOps.duplicate` và ô đổi tên lấy tên đã dịch, máy để tiếng Anh sẽ ghi tên tiếng Anh vào dữ liệu. "Departure day" ở `Db.kt` dòng 98.
 
 **E. Chọn nhanh.**
@@ -205,7 +222,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M, N, P, Q, R, S, T, U, V, X, Y, Z, AA, AB và màn mẫu khóa.
+2. B, G, M, N, P, Q, R, S, T, U, V, X, Y, Z, AA, AB, AC, AD, AE và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
