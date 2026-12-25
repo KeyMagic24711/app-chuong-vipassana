@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 101, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 102, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -915,3 +915,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 101, 25/12/2026: Máy đã xóa để dưới cùng, luôn thu gọn (Mẫu 57)
 
 - Chủ dự án muốn mục Máy đã xóa nằm dưới cùng và luôn ẩn. Sửa B16, vẽ Mẫu 57 (3 màn) thay 56.3 và 56.4, chờ duyệt. Chưa sửa mã.
+
+## Lần 102, 25/12/2026: lấy lại cả máy chuông đã xóa (Mẫu 58)
+
+- Chủ dự án duyệt Mẫu 53.1, 53.2, 53.3, 55, 56.1, 56.2, 57 và nói Máy đã xóa phải gồm cả máy chuông đang điều khiển. Ghi B17, lỗi A10 (tìm bằng đọc mã, chưa test), vẽ Mẫu 58 (4 màn), chờ duyệt. Duyệt mẫu chưa phải là cho code; chưa sửa mã.
