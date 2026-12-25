@@ -28,7 +28,7 @@ async function latest(env, app) {
 }
 
 /** Ví dụ: "Bản 1.6a · 13,2 MB · 25/12/2026" (giờ Việt Nam). */
-export function label(v, lang) {
+function label(v, lang) {
   const d = new Date(v.date.getTime() + 7 * 3600e3);
   const two = (n) => String(n).padStart(2, "0");
   const mb = (v.size / 1e6).toFixed(1);
