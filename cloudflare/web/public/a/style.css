@@ -68,3 +68,4 @@ details p{color:var(--mu);padding:0 0 20px;max-width:68ch}
 .duoi{display:grid;grid-template-columns:1fr 1fr;gap:36px clamp(36px,6vw,80px)}
 @media(max-width:820px){.duoi{grid-template-columns:1fr}}
 .fs .rong{grid-column:1/-1}.rong p{max-width:58ch}
+.kh li:last-child:nth-child(odd){grid-column:1/-1}
