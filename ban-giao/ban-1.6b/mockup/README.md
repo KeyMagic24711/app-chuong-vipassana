@@ -296,3 +296,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-60.html`](mau-60.html).
 
 <a href="anh/mau-60.jpg"><img src="anh/mau-60.jpg" width="780" alt="Mẫu 60, bốn màn Sửa chuông gọn lại"></a>
+
+## Mẫu 61: Sửa chuông có ô lớn hiện thời gian phát
+
+**Chờ duyệt, chưa code.** Thay cho Mẫu 60. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-61.html`](mau-61.html).
+
+<a href="anh/mau-61.jpg"><img src="anh/mau-61.jpg" width="780" alt="Mẫu 61, bốn màn Sửa chuông có ô lớn hiện thời gian phát"></a>

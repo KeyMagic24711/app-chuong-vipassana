@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 104, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 105, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -929,4 +929,9 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Chủ dự án yêu cầu: bài 1 cũng chọn được mỗi ngày một bài; Bắt đầu lúc / Kết thúc lúc nằm ngang ô giờ, kiểu xổ chọn; vẽ lại cho bớt rối. Ghi thành B18.
 - Đọc mã: `MainSong` ẩn lựa chọn khi bài 1 từ 2 phút trở xuống, đó là lý do chuông ngắn không thấy "Mỗi ngày một bài".
 - Mẫu 60 bỏ phím −1, +1, đưa Tạo bản sao và Xóa chuông vào nút ba chấm. Chờ duyệt.
+- Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.
+
+## Lần 105, 25/12/2026: Mẫu 61, ô lớn hiện thời gian phát của chuông
+
+- Chủ dự án góp ý Mẫu 60: cần một ô lớn hiện thời gian phát của chuông. Mẫu 61 thêm ô này ở đầu màn, chỉ để xem; sửa giờ ở thẻ từng bài. Cập nhật B18. Chờ duyệt.
 - Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.
