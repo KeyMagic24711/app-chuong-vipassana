@@ -1,15 +1,15 @@
 # Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 81, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 82, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
-Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6b.
+Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.6b.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
-Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode 147). Bản sau từ 148 trở lên.
+Nhánh làm việc: ban-1.4. Đang phát hành: 1.6b (release v1.6b, versionCode 148). Bản sau từ 149 trở lên.
 
-=== TÌNH TRẠNG: BẢN 1.6b ĐANG LÀM, TÔI ĐÃ PHÊ DUYỆT HẾT ĐẾN KHI RA APK 1.6b ===
-Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44, tất cả đã duyệt; mục 5 ghi thứ tự làm, mục 9 ghi bản cuối của từng màn, mục 10 ghi kết quả rà lại kế hoạch.
-- Xong bước 1 đến 6 và hướng dẫn, Worker đã triển khai. Làm tiếp: Kiểm thử GitHub xanh hết rồi phát hành 1.6b; bước nào xong xem ở "Đang ở đâu" và ô trong kế hoạch.
+=== TÌNH TRẠNG: BẢN 1.6b ĐÃ PHÁT HÀNH, PHÊ DUYỆT CỦA BẢN 1.6b ĐÃ HẾT, VIỆC MỚI PHẢI HỎI TÔI TRƯỚC ===
+Bản 1.6b đã ra ngày 25/12/2026 (versionCode 148), có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44, tất cả đã duyệt; mục 5 ghi thứ tự làm, mục 9 ghi bản cuối của từng màn, mục 10 ghi kết quả rà lại kế hoạch.
+- Xong cả 7 bước. Hai lỗi nhỏ và các đề xuất cho bản sau ở Lần 82 của BAN-GIAO-v1.4.md: chưa sửa, đợi tôi duyệt.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
 Các bước:
@@ -19,8 +19,8 @@ Các bước:
    Kiểm thử trên GitHub phải xanh cả 6 việc (kể cả các việc nâng cấp từ bản cũ) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
 4. Mỗi lúc chỉ một AI làm trên nhánh ban-1.4: git fetch trước khi bắt đầu và ngay trước khi đẩy, nhánh trên GitHub có commit lạ thì dừng lại hỏi tôi. Không force-push. Mỗi lần đẩy: chỉ nhánh ban-1.4, một lượt. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.
 5. Cloudflare: dùng công cụ API Cloudflare (connector) nếu có. Triển khai Worker phải giữ mọi binding cũ (APK_KEY_SHA256, BUCKET, FCM_SERVICE_ACCOUNT, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256) D1 binding DB (vipassana-bell-remote, uuid ff728a69-e838-4888-a848-fc1d8b6378da) và R2 binding KHOA (vipassana-khoa-rieng), cron */15 * * * *; xong đọc lại binding và gọi /v1/ping. Không đổi, không đọc giá trị secret. Không xóa hay đổi đường dẫn cũ của Worker (app 1.3.1 đang dùng).
-6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 148, cùng chứng chỉ ký với 1.6a, SHA-256 khớp latest.json.
-7. Bản 1.6b: versionCode từ 148. Bài Mở đầu thiền chung cần secret OPEN_GS_KEY do tôi tự thêm; không tạo khóa mới, không hỏi khóa qua chat, không ghi khóa vào mã, tài liệu hay log, không commit bản tài liệu có khóa. Chưa sửa list.json trên cloud.
+6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 149, cùng chứng chỉ ký với 1.6b, SHA-256 khớp latest.json.
+7. Bài Mở đầu thiền chung cần secret OPEN_GS_KEY do tôi tự thêm; không tạo khóa mới, không hỏi khóa qua chat, không ghi khóa vào mã, tài liệu hay log, không commit bản tài liệu có khóa. Chưa sửa list.json trên cloud.
 8. Giữ kín: Hướng dẫn thiền và app chủ (kế hoạch, mục 4 và 5) không được nhắc ở README của kho, Hướng dẫn trong app, ghi chú phát hành hay màn thường. Không đưa file nhạc của phần này lên GitHub. Code xong tôi sẽ chuyển kho sang riêng tư.
 
 Mẹo kỹ thuật đã gặp (chi tiết trong các mục "Lần" của BAN-GIAO-v1.3.1.md và v1.4):

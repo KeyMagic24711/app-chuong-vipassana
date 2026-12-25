@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 81, XONG HƯỚNG DẪN BẢN 1.6b, CHỜ KIỂM THỬ GITHUB RỒI PHÁT HÀNH, LÀM TIẾP ĐẾN KHI RA APK 1.6b)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 82, ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b, ỦY QUYỀN 1.6b ĐÃ HẾT)
 
-**Bản 1.6b: xong bước 1 đến 6 và phần hướng dẫn của bước 7. Còn lại: Kiểm thử trên GitHub xanh hết, rồi chạy "Dựng APK" với phiên bản 1.6b.** Worker mới nhất ĐÃ triển khai ngày 25/12/2026 (lệnh `course_opt`). Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Test tại chỗ cả hai app: 689 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
+**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. Việc đang chờ duyệt: xem Lần 82.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6a (25/12/2026).** Release `v1.6a` là Latest: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6a
 - `VipassanaBell-1.6a.apk` (`vn.chuongthien.app`, versionCode 147, 13.198.781 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6a/VipassanaBell-1.6a.apk
@@ -824,3 +824,15 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Nguyên nhân ở test, không ở app: `BanMoiTest` đổi bộ màu (trạng thái Compose) mà không chạy hết việc của luồng chính. Trước đây không lộ vì chưa có test giao diện nào chạy trước nó trong cùng JVM. Sửa: hàm chung `drainCompose()` ở `ChoLuongChinh.kt`, gọi lúc dọn dẹp. Điều kiện kiểm giữ nguyên.
 - Test tại chỗ chạy 3 luồng nên không thấy lỗi này. Trước khi đẩy lần cuối phải chạy 1 luồng như GitHub (`maxParallelForks = 1`): đã chạy, cả hai app xanh.
 - Chủ dự án báo đã thêm secret `OPEN_GS_KEY`.
+
+## Lần 82, 25/12/2026: phát hành 1.6b, rà lại logic
+
+- **Kiểm thử** run 51795421182 (commit `278d696`): đủ 6 việc xanh.
+- **Dựng APK** run 51796909026 (số 48): lần 1 trượt vì Maven Central báo 429 (quá nhiều lượt tải), chưa phát hành gì; lần 2 xong. Log ghi "Khóa bài Mở đầu thiền chung: có".
+- **Đã kiểm hai APK tải từ release:** versionCode 148, 1.6b, đúng mã gói, cùng chứng chỉ ký với 1.6a (`5b541fdcb0d2…`), SHA-256 khớp `latest.json` (App chuông `f23a1f30f102…`, Bell Remote `e221961b2344…`). Bốn kênh cập nhật đều trả versionCode 148.
+- **Chưa thử trên điện thoại thật:** chuông khi tắt màn hình, loa Bluetooth, Bell Remote, bài Mở đầu thiền chung.
+- **Rà lại logic (chỉ đọc và thử, chưa sửa mã). Hai lỗi nhỏ đã tái hiện bằng test tạm:**
+  1. `DayShift.preview` không xét giờ về chuông ngày thường (`Plan.DayPlan.backFrom`): ngày cuối Khóa 10 ngày, dời chuông 6:30 từ Bell Remote từ 90 phút trở lên thì chuông qua mốc 8:00, máy báo đã dời nhưng chuông biến mất. Sửa chuông ở Hôm nay đã chặn việc này (`BellSaver.submit`), lệnh dời thì chưa.
+  2. `Plan.runRestarts` tính vòng ngày thường từ các lịch khóa còn trong máy: chương trình ngày thường nhiều ngày mà xóa một khóa đã qua (hay tự dọn sau 6 tháng) thì hôm nay nhảy sang ngày khác. Chương trình một ngày không bị.
+- **Đề xuất, chờ chủ dự án duyệt:** bài phát thêm (Doha) chưa tải về thì im thay vì đánh 1 tiếng lúc 6:34; chuông trễ quá lâu thì không kêu nữa mà ghi là lỡ (hiện trễ bao lâu vẫn kêu); dòng "Kêu ra" ở Hôm nay đang cắt tên loa dài bằng "…".
+- **Dọn mã đầu bản sau (không ai gọi):** `durText`, `duty`, `wakeHelp`, `noCourseDay`, `unhandle`, `usesActive`, `dismissRingFailed`. Chỉ test gọi: `openFromNotification`, `numberedHelp`, `protectHelp`, `seekHelp`, `Updater.reset`, `Updater.setState`, `Prefs.hidePause`.
