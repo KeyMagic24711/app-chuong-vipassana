@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 94, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 95, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -887,3 +887,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 94, 25/12/2026: báo thiếu nhạc ở đủ các chỗ (Mẫu 52)
 
 - Yêu cầu mới B10 (bắt đầu khóa ngay hôm nay), B11 (sửa chuông), B12 (câu ghi trong Lịch sử chuông). Đã vẽ Mẫu 52 (3 màn), chờ duyệt. Chưa sửa mã.
+
+## Lần 95, 25/12/2026: rà thêm hai app, 14 đề xuất
+
+- Chủ dự án nhờ xem còn chỗ nào nên chỉnh ở cả hai app. Đã đọc mã các màn, ghi C5–C18 vào `KE-HOACH-BAN-SAU.md`, tất cả chờ duyệt. Chưa chạy thử, chưa sửa mã.
