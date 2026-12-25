@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../src/index.js";
 
+const EN = readFileSync(new URL("../public/en.html", import.meta.url), "utf8");
 const HTML = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
 function bucket(files) {
   const hit = (k) => files[k] === undefined ? null : { size: Buffer.byteLength(files[k]), httpEtag: '"' + k + '"', uploaded: new Date("2026-12-25T20:00:00Z") };
@@ -17,7 +18,7 @@ function bucket(files) {
   };
 }
 const files = () => ({
-  "web/index.html": HTML, "web/a/qr.svg": "<svg/>", "secret.json": "x",
+  "web/index.html": HTML, "web/en.html": EN, "web/a/qr.svg": "<svg/>", "secret.json": "x",
   "apk/latest.json": JSON.stringify({ versionName: "1.6a", file: "VipassanaBell-1.6a.apk", size: 13198781 }), "apk/VipassanaBell-1.6a.apk": "0123456789",
   "apk/remote/latest.json": JSON.stringify({ versionName: "1.6a", file: "BellRemote-1.6a.apk", size: 13489002 }), "apk/remote/BellRemote-1.6a.apk": "remote",
 });
@@ -55,4 +56,16 @@ test("không lộ file khác, latest.json hỏng thì báo lỗi, trang vẫn m�
   b.files["apk/latest.json"] = JSON.stringify({ file: "../secret.json" });
   assert.equal((await call(b, "/tai/vipassana-bell")).status, 503);
   assert.match(await (await call(b, "/")).text(), /data-ban="bell">Bản mới nhất</);
+});
+test("trang tiếng Anh", async () => {
+  const b = bucket(files());
+  const t = await (await call(b, "/en")).text();
+  assert.equal(t.split("Version 1.6a · 13.2 MB · 26 Dec 2026").length - 1, 2);
+  assert.equal(t.split("Version 1.6a · 13.5 MB · 26 Dec 2026").length - 1, 2);
+  assert.equal((await call(b, "/en/")).status, 301);
+});
+test("hai trang cùng khung, mọi file được gọi đều có", () => {
+  const tags = (h) => h.match(/<[a-z0-9]+/g).filter((t) => !["<a", "<b"].includes(t)).join();
+  assert.equal(tags(EN), tags(HTML));
+  for (const h of [HTML, EN]) for (const m of h.matchAll(/(?:src|href)="(a\/[^"]+)"/g)) readFileSync(new URL("../public/" + m[1], import.meta.url));
 });
