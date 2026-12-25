@@ -1,25 +1,24 @@
 # Câu lệnh tiếp quản bản 1.6c
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 119, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 120, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
-Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) đang làm dở bản 1.6c.
+Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.6c.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
-Nhánh làm việc: ban-1.4. Đang phát hành: 1.6b (release v1.6b, versionCode 148). Bản sau từ 149 trở lên.
+Nhánh làm việc: ban-1.4. Đang phát hành: 1.6c (release v1.6c, versionCode 149). Bản sau từ 150 trở lên.
 
-=== TÌNH TRẠNG: TÔI ĐÃ DUYỆT BẢN 1.6c VÀ GIAO TOÀN QUYỀN TỚI KHI RA FILE APK 1.6c. PHÁT HÀNH XONG THÌ HẾT QUYỀN ===
-- Kế hoạch, phạm vi và thứ tự: ban-giao/KE-HOACH-v1.6c.md (đọc trước tiên, ô nào chưa đánh dấu thì làm tiếp từ đó). Mã đã xong các bước 1 đến 6. Test tại chỗ xanh, Worker đã lên. Còn 7d: Kiểm thử xanh cả 6 việc, chạy build.yml phien_ban 1.6c, kiểm 2 APK.
-- Không làm trong 1.6c: C1, C2, C3, C4, C18.
+=== TÌNH TRẠNG: BẢN 1.6c ĐÃ PHÁT HÀNH, PHÊ DUYỆT CỦA BẢN 1.6c ĐÃ HẾT, VIỆC MỚI PHẢI HỎI TÔI TRƯỚC ===
+- Bản 1.6c ra ngày 25/12/2026 (versionCode 149). Kế hoạch: ban-giao/KE-HOACH-v1.6c.md. Việc còn lại cho bản sau: C1, C2, C3, C4, C18 trong ban-giao/KE-HOACH-BAN-SAU.md. CHƯA ĐƯỢC SỬA MÃ cho tới khi tôi duyệt.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
 Các bước:
-1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Đọc mã liên quan trước khi sửa.
+1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6c.md, ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Đọc mã liên quan trước khi sửa.
 2. Kiểm thực tế: git log nhánh ban-1.4, lượt Kiểm thử mới nhất, release mới nhất. Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
 3. Cách test, làm sao cho ít tốn token: viết xong cả bước mới kiểm; chạy bộ test chính một lượt tại chỗ (./gradlew testChuongDebugUnitTest testRemoteDebugUnitTest), gom lỗi sửa một lần; xanh rồi mới đẩy, một lần cho mỗi bước, không cần ngồi chờ GitHub; máy Linux đặt LC_ALL=C.UTF-8 trước khi chạy, không thì test có tên file tiếng Việt trượt; chỉ đọc dòng báo lỗi. Dựng tại chỗ cần JDK 17, Android SDK 35, Gradle 8.11.1: ./gradlew assembleChuongDebug assembleRemoteDebug (Windows không có sẵn gradlew.bat: dùng Android Studio hoặc Gradle đã cài). Không dựng được tại chỗ thì đẩy lên cho GitHub dựng.
    Kiểm thử trên GitHub phải xanh cả 6 việc (kể cả các việc nâng cấp từ bản cũ) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
 4. Mỗi lúc chỉ một AI làm trên nhánh ban-1.4: git fetch trước khi bắt đầu và ngay trước khi đẩy, nhánh trên GitHub có commit lạ thì dừng lại hỏi tôi. Không force-push. Mỗi lần đẩy: chỉ nhánh ban-1.4, một lượt. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.
 5. Cloudflare: dùng công cụ API Cloudflare (connector) nếu có. Triển khai Worker phải giữ mọi binding cũ (APK_KEY_SHA256, BUCKET, FCM_SERVICE_ACCOUNT, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256) D1 binding DB (vipassana-bell-remote, uuid ff728a69-e838-4888-a848-fc1d8b6378da) và R2 binding KHOA (vipassana-khoa-rieng), cron */15 * * * *; xong đọc lại binding và gọi /v1/ping. Không đổi, không đọc giá trị secret. Không xóa hay đổi đường dẫn cũ của Worker (app 1.3.1 đang dùng).
-6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 149, cùng chứng chỉ ký với 1.6b, SHA-256 khớp latest.json.
+6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 150, cùng chứng chỉ ký với 1.6c, SHA-256 khớp latest.json.
 7. Bài Mở đầu thiền chung cần secret OPEN_GS_KEY do tôi tự thêm; không tạo khóa mới, không hỏi khóa qua chat, không ghi khóa vào mã, tài liệu hay log, không commit bản tài liệu có khóa. Chưa sửa list.json trên cloud.
 8. Giữ kín: Hướng dẫn thiền và app chủ (kế hoạch, mục 4 và 5) không được nhắc ở README của kho, Hướng dẫn trong app, ghi chú phát hành hay màn thường. Không đưa file nhạc của phần này lên GitHub. Code xong tôi sẽ chuyển kho sang riêng tư.
 
