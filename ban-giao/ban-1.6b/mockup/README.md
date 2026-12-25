@@ -132,3 +132,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 |---|---|---|
 | **Cổ điển** | <a href="anh/co-dien-sang.jpg"><img src="anh/co-dien-sang.jpg" width="380" alt="Mẫu 16, Cổ điển, sáng"></a> | <a href="anh/co-dien-toi.jpg"><img src="anh/co-dien-toi.jpg" width="380" alt="Mẫu 16, Cổ điển, tối"></a> |
 | **Hiện đại** | <a href="anh/hien-dai-sang.jpg"><img src="anh/hien-dai-sang.jpg" width="380" alt="Mẫu 16, Hiện đại, sáng"></a> | <a href="anh/hien-dai-toi.jpg"><img src="anh/hien-dai-toi.jpg" width="380" alt="Mẫu 16, Hiện đại, tối"></a> |
+
+## Mẫu 34: Khóa ngắn ngày trên máy chủ
+
+**Chưa code.** Mục X, Y. Máy chủ thấy mục Khóa ngắn ngày ngay đầu Cài đặt (34.1); máy được cấp vẫn để trong Xem thêm (34.3); máy chưa được cấp không thấy gì (34.4). Bấm thử: [`mau-34.html`](mau-34.html).
+
+<a href="anh/mau-34.jpg"><img src="anh/mau-34.jpg" width="780" alt="Mẫu 34, bốn màn Cài đặt của Bell Remote"></a>
