@@ -40,13 +40,13 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Mẫu này còn ghi 9 mẫu có s
 
 ## Mẫu 32: gộp ngày trong mẫu khóa
 
-**Chờ duyệt.** Mục AN, I. Màn 32.1 đến 32.5 là khi đang mở một ngày hay một nhóm, 32.6 đến 32.8 là màn sửa mẫu khóa. Vẽ sẵn bộ màu Hiện đại. Bấm thử: [`mau-32.html`](mau-32.html).
+**Đã chốt, chưa code.** Mục AN, I. Màn 32.1 đến 32.5 là khi đang mở một ngày hay một nhóm, 32.6 đến 32.8 là màn sửa mẫu khóa. Vẽ sẵn bộ màu Hiện đại. Bấm thử: [`mau-32.html`](mau-32.html).
 
 <a href="anh/mau-32.jpg"><img src="anh/mau-32.jpg" width="780" alt="Mẫu 32, tám màn gộp ngày trong mẫu khóa"></a>
 
 ## Mẫu 31: sửa chuông đã kêu
 
-**Chờ duyệt.** Mục AM, R. Bấm thử: [`mau-31.html`](mau-31.html).
+**Đã chốt, chưa code.** Mục AM, R. Chuông đã kêu: gạt công tắc thì hỏi cho ngày nào. Chuông chưa kêu: tắt ngay, chỉ hôm nay. Bấm thử: [`mau-31.html`](mau-31.html).
 
 <a href="anh/mau-31.jpg"><img src="anh/mau-31.jpg" width="780" alt="Mẫu 31, năm màn sửa và bật tắt chuông đã kêu"></a>
 

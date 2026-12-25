@@ -2,7 +2,7 @@
 
 Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147), nhánh `ban-1.4`.
 
-**Trạng thái: GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI (mục 9), CHƯA CÓ LỆNH VIẾT MÃ. Chưa code dòng nào.** Chủ dự án bảo viết mã mục nào thì chỉ code mục đó; mục khác không được làm kèm.
+**Trạng thái: GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI (mục 9), CHƯA CÓ LỆNH VIẾT MÃ. Chưa code dòng nào.** Chủ dự án dặn lại ngày 25/12/2026, 12:33: "Chưa code gì". AI không tự làm và không hỏi giục bước 1, chờ chủ dự án tự bảo. Chủ dự án bảo viết mã mục nào thì chỉ code mục đó; mục khác không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
 - Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
@@ -46,8 +46,8 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | AG | Bỏ nút âm lượng trong màn chạy khóa, dùng nút âm lượng của điện thoại, chỉ cho phần phát nhạc | Bớt | 28.1 đến 28.13 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AH | Bỏ Màn trực; giữ Ghim màn hình và Dùng app làm màn hình chính, chuyển ra Cài đặt | Bớt | chưa vẽ | [ ] đã chốt bỏ, phải vẽ mẫu Cài đặt trước |
 | AL | Ô chuông trong danh sách cao thêm một chút | Sửa cái đang có | 30.3 (58 dp) | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| AM | Chuông đã kêu vẫn sửa, bật tắt được, áp dụng từ ngày mai; gạt công tắc thì hỏi cho ngày nào | Sửa cái đang có | 31.1 đến 31.5 | [ ] chờ duyệt, còn một câu chờ chọn: gạt công tắc ở chuông chưa kêu |
-| AN | Mẫu khóa: Tách và Gộp có ở cả màn danh sách ngày (⋮ hoặc giữ lâu vào ô) lẫn màn đang mở một ngày, một nhóm; khác chuông thì hỏi lấy theo mẫu chung hay theo ngày vừa gộp | Bổ sung | 32.1 đến 32.8 | [ ] chờ duyệt |
+| AM | Chuông đã kêu vẫn sửa, bật tắt được, áp dụng từ ngày mai, app hỏi cho ngày nào; chuông chưa kêu gạt là tắt ngay, chỉ hôm nay | Sửa cái đang có | 31.1 đến 31.5 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AN | Mẫu khóa: Tách và Gộp có ở cả màn danh sách ngày (⋮ hoặc giữ lâu vào ô) lẫn màn đang mở một ngày, một nhóm; khác chuông thì hỏi lấy theo mẫu chung hay theo ngày vừa gộp | Bổ sung | 32.1 đến 32.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 
 Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AO trở đi.
 
@@ -220,7 +220,7 @@ Các tên đã cân nhắc trước khi chốt "Khóa ngắn ngày": Âm thanh k
 - Vẫn thu gọn lúc mới mở. Bấm Hiện thì chuông đã kêu mờ đi, dưới tên ghi "Đã kêu" (hoặc "Không kêu", màu đỏ), công tắc vẫn dùng được.
 - **Hôm nay giữ nguyên.** Sửa, xóa, bật tắt chuông đã kêu chỉ ghi vào các ngày sau còn chuông này: "Chỉ Ngày 4" hoặc "Cả Ngày 4–11". Không ghi vào hôm nay, để đổi sang giờ muộn hơn không làm chuông kêu lại. Muốn kêu thêm hôm nay thì thêm chuông mới.
 - Công tắc của chuông đã kêu cho biết ngày kế tiếp có chuông này đang bật hay tắt. Dưới tên ghi chỗ khác hôm nay, ví dụ "Ngày 4–11: tắt", "Ngày 4: 04:25".
-- **Chuông chưa kêu: CHỜ CHỦ DỰ ÁN CHỌN.** Cách khác là gạt thì tắt ngay, chỉ cho hôm nay, như bản 1.6a. AI đề xuất hỏi cho nhất quán, Mẫu 31 vẽ theo cách này: gạt công tắc cũng hỏi "Chỉ Ngày 3" (hôm nay) hoặc "Cả Ngày 3–10".
+- **Chuông chưa kêu:** chủ dự án chốt ngày 25/12/2026, 12:32: "Tắt ngay nhé". Gạt công tắc là tắt hay bật ngay, chỉ cho hôm nay, không hỏi, như bản 1.6a; báo "Đã tắt cho hôm nay", có Hoàn tác. Muốn tắt cho các ngày sau thì sửa ở ngày đó hoặc trong mẫu khóa. Sửa giờ, xóa chuông chưa kêu thì vẫn hỏi cho ngày nào, theo mục R.
 - Chỉ còn một ngày áp dụng được thì lưu luôn, không hỏi. Có Hoàn tác.
 - **Ngày cuối khóa, hoặc không còn ngày sau nào có chuông này:** không có công tắc; chạm vào thì báo không còn gì để đổi, có nút Mở mẫu khóa để sửa cho các khóa sau.
 - Ngày thường: chuông đã kêu chỉ có một lựa chọn là đổi cho mọi ngày thường từ mai, nên phải hỏi lại một lần. **Bẫy:** hôm nay chưa có bản riêng thì sửa chương trình gốc là hôm nay đổi theo; phải tạo bản riêng của hôm nay trước (`TodayEdit`).
