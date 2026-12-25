@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 58, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 59, KẾ HOẠCH 1.6b, GIAO DIỆN ĐÃ DUYỆT, CHƯA CODE)
 
 **Bản 1.6b: chỉ mới có kế hoạch và mẫu màn hình.** Đọc `KE-HOACH-v1.6b.md` và `ban-1.6b/mockup/README.md` (Mẫu 16 đến 35). Giao diện đã duyệt theo bản vẽ cuối của từng màn; chưa có lệnh viết mã. Mục N còn chờ duyệt, mục AH chưa vẽ mẫu; thứ tự làm ở mục 5 của kế hoạch. Mục H, L đã bỏ. Chủ dự án bảo viết mã mục nào mới code mục đó.
 
@@ -14,7 +14,7 @@ Cùng chứng chỉ ký với 1.5, cài đè được. Kênh cập nhật của 
 
 **Ủy quyền đã hết:** mọi việc tiếp theo phải chờ chủ dự án duyệt. **Còn chờ chủ dự án:** chuyển kho sang riêng tư (Bước 10 trong `KE-HOACH-v1.6.md`); cài thử trên máy thật; xem các màn chưa có mẫu ghi ở Lần 25. Bản sau phải có versionCode từ 148.
 
-Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 58 ở cuối file này.
+Đọc theo thứ tự: `KE-HOACH-v1.6.md`, `ban-1.6/THAY-DOI-GIAO-DIEN.md`, `ban-1.6/mockup/README.md`, rồi các mục Lần 22 đến 59 ở cuối file này.
 
 Các bản trước:
 
@@ -666,3 +666,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 
 - Chủ dự án duyệt 5 ý, thêm mục AP đến AT và Mẫu 35 (8 màn): hai câu hỏi sửa chuông cùng thứ tự; bỏ Giữ để dừng; nút Về chỗ cũ; Bỏ qua bài vào ⋮, nút 10 giây to hơn; kích hoạt xong báo chỗ vào. Các mục AB, AC, AM sửa theo.
 - Chủ dự án không chọn ý rung khi đến giờ: Tự bấm thì chỉ hiện trên màn hình. Chưa sửa mã, chưa có lệnh viết mã.
+
+## Lần 59, 25/12/2026: màn chạy khóa luôn sáng khi Tự bấm (chỉ tài liệu)
+
+- Theo góp ý của chủ dự án, thêm mục AU: để Tự bấm thì màn chạy khóa luôn sáng, để Tự động thì tắt như bình thường. Không đổi bố cục nên không vẽ mẫu. Chưa sửa mã, chưa có lệnh viết mã.

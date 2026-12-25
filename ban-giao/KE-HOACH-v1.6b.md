@@ -54,8 +54,9 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | AR | Kéo nhầm thanh nhạc khi đang phát thì có nút "Về chỗ cũ" trong vài giây | Bổ sung | 35.5 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
 | AS | "Bỏ qua bài" chuyển vào ⋮; nút −10 giây, +10 giây to hơn | Sửa cái đang có | 35.3 đến 35.7 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
 | AT | Kích hoạt xong báo một lần chỗ vào lần sau | Bổ sung | 35.8 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
+| AU | Màn chạy khóa: để Tự bấm thì màn hình luôn sáng; để Tự động thì tắt như bình thường | Bổ sung | không đổi màn | [ ] chủ dự án nêu, chờ lệnh viết mã |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AU trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AV trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -290,6 +291,13 @@ Các tên đã cân nhắc trước khi chốt "Khóa ngắn ngày": Âm thanh k
 
 **AT. Báo chỗ vào.** Nhập đúng mã kích hoạt ở Bell Remote thì hiện "Lần sau vào ở Cài đặt, Xem thêm", nút Đã hiểu. Hiện một lần, bấm mới mất. Máy chủ không có vì mục hiện thẳng (mục X); App chuông không có vì vẫn giữ 7 giây. Bị thu hồi rồi kích hoạt lại thì báo lại. Test: báo đúng một lần; máy chủ và App chuông không báo.
 
+**AU. Màn hình luôn sáng.** Góp ý ngày 25/12/2026 (nguyên văn): "Mnaf hình kháo thiền đang chyaj nếu là bấm thủ coocng ấy. Nó luôn sáng nhé. Còn tự động phát thì không cần luôn sáng". Bản 1.6a không giữ sáng ở màn này. Làm như sau:
+- Để Tự bấm: đang mở màn chạy khóa thì màn hình không tự tắt, cả lúc chờ, đến giờ, đang phát, tạm dừng, khung dọc và khung ngang. Dùng `FLAG_KEEP_SCREEN_ON` như `RingActivity`, không cần thêm quyền.
+- Để Tự động: màn hình tắt theo cài đặt của điện thoại, bài vẫn tự phát đúng giờ (mục AC). Đổi cách phát trong ⋮ thì đổi theo ngay.
+- Hết bài hôm nay, kết thúc khóa hoặc rời app thì thôi giữ sáng. Người dùng bấm nút nguồn vẫn tắt được màn hình. Không đụng tới độ sáng của máy, không thêm cài đặt.
+- Áp dụng cho cả hai app.
+- Test: có giữ sáng ở từng trạng thái khi Tự bấm; không có khi Tự động; đổi qua lại; hết bài, kết thúc, rời màn thì bỏ.
+
 **E. Chọn nhanh.**
 - Chỗ hiện: màn Xếp khóa thiền (`ScheduleScreens.kt` `AddRunScreen`, `StartCourseScreen`); khung nhỏ ở Hôm nay từ Ngày 0 tới 13:40 Ngày 1; sau đó đổi Doha trong ⋮.
 - Khóa chưa chạy: lưu lựa chọn vào lịch khóa, áp khi `Courses.ensureCopies` tạo bản riêng. Khóa đang chạy: sửa bản riêng. Không đụng mẫu gốc.
@@ -354,7 +362,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 2. **Lịch và mẫu khóa:** G, P, Q, T, U, AK.
 3. **Hôm nay và Sửa chuông:** E, M, N, R, S, AH, AL, AM, AO, AP. Trước khi làm AH phải vẽ mẫu Cài đặt; N cần chủ dự án đồng ý.
 4. **Quản trị và Bell Remote:** V, X, Y, AT. Worker triển khai trước app.
-5. **Khóa ngắn ngày:** Z, AA đến AG, AQ, AR, AS.
+5. **Khóa ngắn ngày:** Z, AA đến AG, AQ, AR, AS, AU.
 6. **Mở đầu thiền chung:** F. Chủ dự án phải thêm secret `OPEN_GS_KEY` trước.
 7. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
 
