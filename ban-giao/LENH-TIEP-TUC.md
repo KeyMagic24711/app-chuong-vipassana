@@ -1,22 +1,24 @@
 # Câu lệnh tiếp quản bản 1.6b
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 73, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 25/12/2026 (Lần 74, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) để làm bản 1.6b.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.4. Đang phát hành: 1.6a (release v1.6a, versionCode 147). Bản sau từ 148 trở lên.
 
-=== TÌNH TRẠNG: ĐƯỢC VIẾT MÃ BƯỚC 1 CỦA BẢN 1.6b, CÁC BƯỚC KHÁC CHƯA ===
+=== TÌNH TRẠNG: ĐÃ VIẾT XONG MÃ BƯỚC 1 (COMMIT faff623), CHỜ XÁC NHẬN CI XANH 5/5 ===
 Bản 1.6a đã ra ngày 25/12/2026 (versionCode 147). Bản 1.6b có kế hoạch (KE-HOACH-v1.6b.md) và Mẫu 16 đến 44; mục 9 của kế hoạch ghi bản cuối của từng màn, mục 5 ghi thứ tự làm.
-Việc được giao lần này: CHỈ bước 1 ở mục 5, "Nền dữ liệu và mẫu có sẵn", gồm các mục A, B, C, D, I, AN, K. Bước 2 đến 7 chưa được làm. Mẫu 43, 44 chưa duyệt. Làm xong bước 1 thì dừng, báo tôi, chờ tôi bảo mới sang bước 2. Không dựng bản phát hành, không đổi versionCode, không triển khai Worker, không sửa dữ liệu trên Cloudflare.
+Việc được giao lần này: CHỈ hoàn tất Bước 1 ở mục 5, "Nền dữ liệu và mẫu có sẵn", gồm các mục A, B, C, D, I, AN, K. Bước 2 đến 7 chưa được làm. Mẫu 43, 44 chưa duyệt. Xong Bước 1 (5/5 việc Kiểm thử xanh + cập nhật sổ bàn giao) thì DỪNG, báo tôi, chờ tôi bảo mới sang Bước 2 (hỏi tôi muốn làm Bước 2 riêng hay gom Bước 2+3). Không dựng bản phát hành, không đổi versionCode, không triển khai Worker, không sửa dữ liệu trên Cloudflare.
 
-Bước 1 làm thế nào:
-a. Đọc kỹ phần cách làm của A, B, C, D, I, AN, K, mục 6, mục 7 và mục 9 trong KE-HOACH-v1.6b.md, rồi xem các màn mẫu ghi ở từng mục (mở file .html trong ban-giao/ban-1.6b/mockup/).
-b. Dữ liệu 8 mẫu lấy ở phần 6 của tài liệu đề xuất, nằm ở nhánh khác: git show origin/claude/de-xuat-chuong-trinh-chuong-mau:ban-giao/CHUONG-TRINH-CHUONG-MAU.md. Chỗ nào kế hoạch nói khác tài liệu thì theo kế hoạch.
-c. Đổi cấu trúc dữ liệu phải có migration Room 9 sang 10, gói sao lưu lên 10, có test nâng CSDL từ 1 lên 10. Không ghi đè chương trình chuông người dùng đang có.
-d. Bài Mở đầu thiền chung (mục F) thuộc bước 6, chưa làm. Thiếu bài đó thì giờ các chuông vẫn phải đúng.
-e. Trước khi sửa, viết cho tôi vài dòng: sẽ sửa gì, chỗ nào chưa rõ. Chỗ chưa rõ mà ảnh hưởng tới người dùng thì hỏi tôi, đừng tự đoán.
+Tình trạng mã và CI ngay lúc bàn giao (chi tiết ở Lần 74 của BAN-GIAO-v1.4.md):
+- Mã Bước 1 đã đẩy đủ trên nhánh ban-1.4 (các commit 8731de5, 7fdbdad, dc01f81, faff623): 8 mẫu / 418 chuông, Room 9→10, Backup schema 10, Names.kt ("Ngày về" → "Last day", "Nhạc thiền chung" → "Group sitting audio"), DayOps/DayGroupSheets, ProgramsScreen/CreateProgramScreen, Library.missingUsed, Ban16bBuoc1Test + Ban16bBuoc1UiTest và các test cũ đã cập nhật.
+- Lượt Kiểm thử gần nhất (run 51775858814 trên commit faff623) bị lỗi mạng tạm thời HTTP 429 (Too Many Requests từ Maven Central khi tải org.robolectric:nativeruntime-dist-compat:1.0.16) ở job "Dựng, lint, unit test" — không phải lỗi mã.
+- Việc cần làm ngay:
+  a. Kiểm tra run 51775858814 trên GitHub Actions; chạy lại job lỗi (POST .../actions/runs/51775858814/rerun-failed-jobs) hoặc chạy lại Kiểm thử cho tới khi cả 5/5 việc xanh. Nếu phát sinh lỗi test thật thì gom sửa một lượt, chỉ biên dịch tại chỗ cho hết lỗi dịch, đẩy 1 lần lên ban-1.4.
+  b. Khi cả 5/5 việc xanh: đánh [x] cho Bước 1 (A, B, C, D, I, AN, K và dòng Bước 1 mục 5) trong KE-HOACH-v1.6b.md, cập nhật BAN-GIAO-v1.4.md và LENH-TIEP-TUC.md, đẩy lên ban-1.4 rồi DỪNG báo tôi.
+  c. Ghi nhớ yêu cầu tôi đã chốt cho Bước 3, Mục E (đã ghi vào KE-HOACH-v1.6b.md, chưa làm giao diện ở Bước 1): riêng Ngày 1 khóa 10 ngày ở màn Hôm nay có nút chọn đổi thiền chung buổi chiều thành 14:00, mặc định 14:30.
+  d. Bài Mở đầu thiền chung (mục F) thuộc Bước 6, chưa làm. Thiếu bài đó thì giờ các chuông vẫn phải đúng.
 
 Các bước:
 1. Đọc theo thứ tự: ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và "Lần" mới nhất), ban-giao/KE-HOACH-v1.6b.md, ban-giao/ban-1.6b/mockup/README.md, ban-giao/KE-HOACH-v1.6.md, ban-giao/ban-1.6/THAY-DOI-GIAO-DIEN.md, ban-giao/ban-1.6/mockup/README.md, ban-giao/ban-1.6/icon/README.md. Ngoài các mục của bước 1, ô [ ] thì không được làm khi tôi chưa bảo viết mã. Đọc mã liên quan trước khi sửa.

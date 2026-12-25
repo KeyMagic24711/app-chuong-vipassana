@@ -18,7 +18,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | B | Mẫu có sẵn ẩn ở cuối danh sách, bấm Tải về; Tạo mẫu khóa chỉ còn 3 mục | Bổ sung, bớt | 19.1 đến 19.3 | [ ] giao diện đã duyệt, được viết mã (bước 1) |
 | C | Tên chuông, tên mẫu, nhãn ngày có tiếng Anh (2.4) | Bổ sung | 16.13, 16.14 | [ ] giao diện đã duyệt, được viết mã (bước 1) |
 | D | "Departure day" thành "Last day" | Sửa một chữ | 16.14 | [ ] giao diện đã duyệt, được viết mã (bước 1) |
-| E | Chọn nhanh khóa 10 ngày (7.1) | Bổ sung | 16.1 đến 16.5 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| E | Chọn nhanh khóa 10 ngày (7.1). Ghi chú chủ dự án chốt (Lần 74): riêng Ngày 1 khóa 10 ngày ở màn Hôm nay có nút chọn đổi thiền chung buổi chiều thành 14:00, mặc định 14:30 | Bổ sung | 16.1 đến 16.5 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | F | Bài Mở đầu thiền chung, mã hóa (7.2) | Bổ sung | 16.12 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 24.1, 16.9, 16.10 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | H | Tự tính chuông thiền ngắn (7.5) | Bỏ, giờ ghi sẵn trong mẫu | không | KHÔNG LÀM |
