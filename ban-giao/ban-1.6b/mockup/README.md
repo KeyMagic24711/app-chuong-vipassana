@@ -251,7 +251,7 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 
 ## Mẫu 53: xem mã PIN từ xa, tự đặt mật khẩu, thu hồi quyền
 
-**Chờ duyệt, chưa code.** Mục B2, B13, B14, B15 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-53.html`](mau-53.html).
+**Đã duyệt 25/12 (53.1, 53.2, 53.3), chưa code.** Mục B2, B13, B14, B15 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-53.html`](mau-53.html).
 
 <a href="anh/mau-53.jpg"><img src="anh/mau-53.jpg" width="780" alt="Mẫu 53, bốn màn mã PIN, đặt mật khẩu, cấp quyền"></a>
 
@@ -263,18 +263,24 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 
 ## Mẫu 55: bấm để đặt tên, nhấn giữ để thu hồi hoặc xóa máy
 
-**Chờ duyệt, chưa code.** Mục A3, B2, B15 của `KE-HOACH-BAN-SAU.md`. Thay Mẫu 54 và màn 53.4. Bấm thử: [`mau-55.html`](mau-55.html).
+**Đã duyệt 25/12, chưa code.** Mục A3, B2, B15 của `KE-HOACH-BAN-SAU.md`. Thay Mẫu 54 và màn 53.4. Bấm thử: [`mau-55.html`](mau-55.html).
 
 <a href="anh/mau-55.jpg"><img src="anh/mau-55.jpg" width="780" alt="Mẫu 55, bốn màn danh sách máy, nhấn giữ và đặt tên"></a>
 
 ## Mẫu 56: tạo mã khác và lấy lại máy đã xóa
 
-**Chờ duyệt, chưa code.** Mục A9, B16 của `KE-HOACH-BAN-SAU.md`. Bổ sung cho Mẫu 55. Bấm thử: [`mau-56.html`](mau-56.html).
+**Đã duyệt 25/12 (56.1, 56.2), chưa code.** Mục A9, B16 của `KE-HOACH-BAN-SAU.md`. Bổ sung cho Mẫu 55. Bấm thử: [`mau-56.html`](mau-56.html).
 
 <a href="anh/mau-56.jpg"><img src="anh/mau-56.jpg" width="780" alt="Mẫu 56, bốn màn tạo mã khác và máy đã xóa"></a>
 
 ## Mẫu 57: Máy đã xóa nằm dưới cùng, luôn thu gọn
 
-**Chờ duyệt, chưa code.** Mục B16 của `KE-HOACH-BAN-SAU.md`. Thay màn 56.3 và 56.4. Bấm thử: [`mau-57.html`](mau-57.html).
+**Đã duyệt 25/12, chưa code.** Mục B16 của `KE-HOACH-BAN-SAU.md`. Thay màn 56.3 và 56.4. Bấm thử: [`mau-57.html`](mau-57.html).
 
 <a href="anh/mau-57.jpg"><img src="anh/mau-57.jpg" width="780" alt="Mẫu 57, ba màn Máy đã xóa thu gọn ở dưới cùng"></a>
+
+## Mẫu 58: lấy lại cả máy chuông đã xóa
+
+**Chờ duyệt, chưa code.** Mục A10, B17 của `KE-HOACH-BAN-SAU.md`. Bổ sung cho Mẫu 57. Bấm thử: [`mau-58.html`](mau-58.html).
+
+<a href="anh/mau-58.jpg"><img src="anh/mau-58.jpg" width="780" alt="Mẫu 58, bốn màn xóa và lấy lại máy chuông"></a>
