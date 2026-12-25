@@ -44,6 +44,8 @@ export const TTL = {
   update: 60 * 60 * 1000,
   status: 10 * 60 * 1000,
   sound: null,
+  // Bản 1.6b: thiền chung chiều Ngày 1, Doha buổi sáng của khóa đang chạy
+  course_opt: 10 * 60 * 1000,
   // Bản 1.6
   ring: 15 * 1000,
   ping: 15 * 1000,

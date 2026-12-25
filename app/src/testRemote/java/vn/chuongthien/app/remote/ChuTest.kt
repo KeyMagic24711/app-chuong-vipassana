@@ -85,6 +85,13 @@ class ChuTest {
                 p.endsWith("/ma") -> json(JSONObject().put("ma", "730264"))
                 p.endsWith("/vao") -> { vao = b.getJSONObject("vao"); json(JSONObject().put("vao", true)) }
                 p == "khoa/chu/khoa/khoa-thu" && r.method == "PUT" -> { course = JSONObject(course.toString()).put("name", b.getString("name")).put("days", b.getInt("days")).put("lich", b.getJSONArray("lich")).put("ver", 2); json(course) }
+                p.startsWith("khoa/chu/khoa/khoa-thu/tkb") -> {
+                    val id = p.removePrefix("khoa/chu/khoa/khoa-thu/tkb").trim('/')
+                    val old = course.optJSONArray("tkb")?.let { a -> List(a.length()) { a.getJSONObject(it) } }.orEmpty()
+                    val l = when (r.method) { "POST" -> old + JSONObject().put("id", "t0001").put("name", b.getString("name")).put("lich", b.getJSONArray("lich")); "DELETE" -> old.filter { it.getString("id") != id }
+                        else -> old.map { if (it.getString("id") == id) it.put("name", b.getString("name")).put("lich", b.getJSONArray("lich")) else it } }
+                    course = JSONObject(course.toString()).put("tkb", JSONArray(l)); json(course)
+                }
                 p.startsWith("khoa/chu/khoa/khoa-thu/bai/") -> json(JSONObject().put("id", "%016x".format(3)).put("file", p.substringAfterLast('/')).put("title", "Bài mới").put("ms", 60_000).put("size", r.body.size).put("ver", 1))
                 else -> json(JSONObject(), 200)
             }
@@ -140,17 +147,51 @@ class ChuTest {
         rule.setContent { ChuongTheme(1) { ChuApp {} } }
         wait("Người B"); wait("Đã kích hoạt")
         rule.onNodeWithText("Soạn").tap()
-        wait("chồng 10 phút"); wait("Mọi người đã nhận")
+        wait("Mọi người đã nhận"); wait("Mọi thời khóa biểu dùng chung")
         shot("soan")
-        rule.onNodeWithText("Dời cho vừa").tap()
-        wait("09:30")
-        rule.onNodeWithContentDescription("Thêm một ngày").tap(); wait("Chép lịch của ngày trước")
+        // Bản 1.6b, mục AX: lịch nằm trong từng thời khóa biểu, sửa bằng cùng bảng với người dùng.
+        rule.onNodeWithTag("tkb-0").tap()
+        wait("Chồng 10 phút"); shot("soan-tkb")
+        rule.onNodeWithTag("dong-1").tap(); wait("Sửa chuông")
+        repeat(2) { rule.onNodeWithContentDescription("Muộn hơn 5 phút").tap() }
+        rule.onNodeWithText("Lưu").tap(); wait("09:30")
+        rule.onNodeWithContentDescription("Quay lại").tap()
+        rule.onNodeWithContentDescription("Thêm một ngày").tap(); wait("2 ngày, 2 bài")
+        rule.onNodeWithTag("tkb-0").tap(); rule.onNodeWithContentDescription("Ngày sau").tap()
         rule.onNodeWithText("Chép lịch của ngày trước").performScrollTo().tap()
         rule.onNodeWithText("Gửi cho 1 app").performScrollTo().tap()
         wait("Mọi người đã nhận")
         val put = calls.last { it.first == "PUT khoa/chu/khoa/khoa-thu" }.second
         assertEquals(2, put.getInt("days"))
         assertEquals("""[[{"t":"09:00","b":"$b1"},{"t":"09:30","b":"$b2"}],[{"t":"09:00","b":"$b1"},{"t":"09:30","b":"$b2"}]]""", put.getJSONArray("lich").toString())
+        // Thêm một thời khóa biểu, sửa rồi xóa.
+        rule.onNodeWithContentDescription("Quay lại").tap()
+        rule.onNodeWithText("Thêm thời khóa biểu").performScrollTo().tap(); wait("Tạo xong vẫn sửa được"); rule.onNodeWithText("Tạo").tap()
+        rule.waitMain { rule.onAllNodesWithTag("tkb-t0001").fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("08:45", calls.last { it.first == "POST khoa/chu/khoa/khoa-thu/tkb" }.second.getJSONArray("lich").getJSONArray(0).getJSONObject(0).getString("t"))
+        rule.onNodeWithTag("tkb-t0001").performScrollTo().tap(); wait("Bắt đầu 8:45")
+        rule.onNodeWithTag("dong-0").tap(); wait("Xóa chuông"); rule.onNodeWithText("Xóa chuông").tap()
+        rule.onNodeWithText("Gửi cho 1 app").performScrollTo().tap(); wait("Mọi người đã nhận")
+        assertEquals(1, calls.last { it.first == "PUT khoa/chu/khoa/khoa-thu/tkb/t0001" }.second.getJSONArray("lich").getJSONArray(0).length())
+        rule.onNodeWithText("Xóa thời khóa biểu này").performScrollTo().tap(); wait("Máy nào đang dùng"); rule.onNodeWithText("Xóa").tap()
+        rule.waitMain { calls.any { it.first == "DELETE khoa/chu/khoa/khoa-thu/tkb/t0001" } && rule.onAllNodesWithTag("tkb-t0001").fetchSemanticsNodes().isEmpty() && sees("Tên khóa") }
+    }
+
+    /** Mục AY: máy chủ vào thẳng Soạn khóa từ menu ⋮ ở lịch của khóa. */
+    @Test fun masterOpensEditorFromSchedule() {
+        runBlocking { RemoteCore.ensure(ctx) }
+        RemoteCore.Conf(ctx).master = true; isChu = true
+        runBlocking { assertTrue(Khoa.hello(ctx)) }
+        vn.chuongthien.app.khoa.KhoaLink.edit = { id, back -> ChuCourse(id, back) }
+        // Đã có sẵn một file thì vào thẳng lịch, không qua màn tải.
+        java.io.File(ctx.noBackupFilesDir, "kh").mkdirs()
+        for (x in listOf("d", "k")) java.io.File(ctx.noBackupFilesDir, "kh/$b1.$x").writeText("x")
+        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaTheme { vn.chuongthien.app.khoa.KhoaScreen(Khoa.Door.IN) {} } } }
+        wait("Thời khóa biểu")
+        rule.onNodeWithContentDescription("Tùy chọn của khóa").tap(); wait("Sửa cho mọi máy được cấp"); shot("lich-menu")
+        rule.onNodeWithText("Soạn khóa").tap(); wait("Tên khóa")
+        rule.onNodeWithContentDescription("Quay lại").tap(); wait("Bắt đầu khóa thiền")
+        java.io.File(ctx.noBackupFilesDir, "kh").deleteRecursively(); Khoa.sp(ctx).edit().clear().commit()
     }
 
     @Test fun uploadNamesAndPlaces() = runBlocking {

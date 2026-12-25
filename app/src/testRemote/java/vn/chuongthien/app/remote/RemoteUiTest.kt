@@ -243,6 +243,19 @@ class RemoteUiTest {
         assertEquals("u1", waitSent("undo").getJSONObject("body").getString("id"))
     }
 
+    /** Góp ý 25/12/2026: chọn giờ thiền chung chiều Ngày 1 và Doha từ xa, chỉ khi máy còn đang hỏi. */
+    @Test fun courseChoicesFromHere() {
+        val plain = status
+        status = st().put("opt", JSONObject().put("run", 5).put("until", System.currentTimeMillis() + 3_600_000).put("day1", java.time.LocalDate.now().toEpochDay() + 1)
+            .put("early", false).put("doha", true).put("usual", "14:30").put("other", "14:00").put("dohaAt", 394))
+        answer["course_opt"] = "done" to JSONObject().put("undo", "u2").put("status", plain)
+        open(); waitText("Thiền chung chiều Ngày 1"); waitText("Bật Doha buổi sáng")
+        rule.onNodeWithText("14:00").performClick()
+        val b = waitSent("course_opt").getJSONObject("body")
+        assertEquals(5, b.getInt("run")); assertTrue(b.getBoolean("early")); assertFalse(b.has("doha"))
+        waitText("Thiền chung chiều Ngày 1 lúc 14:00 ✓")
+    }
+
     @Test fun oldBellAppAsksForUpdate() {
         answer["skip"] = "failed" to JSONObject().put("error", "unsupported")
         open(); waitText("vừa trả lời")

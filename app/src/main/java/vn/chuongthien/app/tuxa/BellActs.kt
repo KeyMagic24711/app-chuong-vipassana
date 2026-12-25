@@ -8,6 +8,8 @@ import vn.chuongthien.app.alarm.Scheduler
 import vn.chuongthien.app.both
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Backup
+import vn.chuongthien.app.data.CourseOpt
+import vn.chuongthien.app.data.Courses
 import vn.chuongthien.app.data.DayShift
 import vn.chuongthien.app.data.EditUndo
 import vn.chuongthien.app.data.HistoryEntry
@@ -58,14 +60,14 @@ object BellActs {
     }
 
     /** Việc vừa làm, để lệnh `undo` trả lại; chỉ trong bộ nhớ. */
-    private class Done(val id: String, val snap: EditUndo.Snap, val hash: String)
+    private class Done(val id: String, val snap: EditUndo.Snap, val hash: String, val more: suspend () -> Unit)
     @Volatile private var last: Done? = null
 
-    private suspend fun done(ctx: Context, cid: String, snap: EditUndo.Snap, what: String, o: JSONObject = JSONObject()): BellLink.Out {
+    private suspend fun done(ctx: Context, cid: String, snap: EditUndo.Snap, what: String, o: JSONObject = JSONObject(), more: suspend () -> Unit = {}): BellLink.Out {
         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
         val now = System.currentTimeMillis()
         AppDb.get(ctx).history().insert(HistoryEntry(bellName = "Bell Remote", scheduledAt = now, status = BellLink.REMOTE_STATUS, detail = what, at = now))
-        last = Done(cid, snap, Backup.snapshotHash(Backup.snapshot(ctx)))
+        last = Done(cid, snap, Backup.snapshotHash(Backup.snapshot(ctx)), more)
         return BellLink.Out(true, o.put("undo", cid))
     }
 
@@ -98,12 +100,39 @@ object BellActs {
         return done(ctx, cid, snap, both { tr("Bỏ qua chuông %s %s", "Skipped the %s %s bell").format(b.hhmm(), b.shownName) }, JSONObject().put("name", b.name).put("time", b.hhmm()))
     }
 
+    /** Hai lựa chọn của khóa đang chạy (bản 1.6b, mục E) mà máy còn đang hỏi; Bell Remote hiện tới [until]. */
+    suspend fun opt(ctx: Context): JSONObject? {
+        val t = java.time.LocalTime.now()
+        val today = LocalDate.now()
+        val (m, _, o) = CourseOpt.asking(ctx, today, t.hour * 60 + t.minute) ?: return null
+        val sit = o.sit!!
+        return JSONObject().put("run", m.run!!.id).put("until", CourseOpt.until(sit, today, m.day)).put("day1", today.toEpochDay() + sit.day - m.day)
+            .put("early", o.early ?: JSONObject.NULL).put("doha", o.doha ?: JSONObject.NULL).put("usual", sit.usual).put("other", sit.other).put("dohaAt", o.dohaAt)
+    }
+
+    /** Đổi giờ thiền chung chiều Ngày 1 (`early`) hay Doha buổi sáng (`doha`) của khóa đang chạy. */
+    suspend fun setOpt(ctx: Context, cid: String, body: JSONObject): BellLink.Out {
+        val t = java.time.LocalTime.now()
+        val today = LocalDate.now()
+        val (m, run, o) = CourseOpt.asking(ctx, today, t.hour * 60 + t.minute)?.takeIf { it.second.id == body.optLong("run") } ?: return no("optgone")
+        val early = if (body.has("early") && o.early != null) body.getBoolean("early") else null
+        val doha = if (body.has("doha") && o.doha != null) body.getBoolean("doha") else null
+        if (early == null && doha == null) return no("optgone")
+        val db = AppDb.get(ctx)
+        val snap = EditUndo.around(ctx, m.program.id)
+        if (doha == false) CourseOpt.stopIfPlaying(ctx, db.bells().program(m.program.id).filter(CourseOpt::isDoha), today, m.day)
+        try { Courses.checked(ctx) { CourseOpt.change(ctx, run, early, doha) } } catch (e: Courses.ClashException) { return no("optclash") }
+        val what = both { CourseOpt.said(o, early, doha) }
+        return done(ctx, cid, snap, what, more = { db.runs().get(run.id)?.let { db.runs().update(it.copy(meta = run.meta)) } })
+    }
+
     /** Hoàn tác việc vừa làm từ xa. Từ lúc đó máy đã bị sửa thêm thì thôi, không ghi đè. */
     suspend fun undo(ctx: Context, body: JSONObject): BellLink.Out {
         val d = last?.takeIf { it.id == body.optString("id") } ?: return no("gone")
         if (Backup.snapshotHash(Backup.snapshot(ctx)) != d.hash) return no("changed")
         last = null
         EditUndo.restore(ctx, d.snap)
+        d.more()
         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
         return BellLink.Out(true)
     }

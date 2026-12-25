@@ -113,6 +113,11 @@ fun alertOf(s: JSONObject, net: Net, alwaysOnline: Boolean, ringFailed: Boolean,
     return null
 }
 
+/** Lựa chọn của khóa như máy chuông báo, để dùng chung khối ở Hôm nay. */
+fun optState(o: JSONObject) = vn.chuongthien.app.data.CourseOpt.State(
+    if (o.isNull("early")) null else o.optBoolean("early"), if (o.isNull("doha")) null else o.optBoolean("doha"),
+    vn.chuongthien.app.data.CourseOpt.Sit(0, o.optString("usual"), o.optString("other"), emptyList()), o.optInt("dohaAt"))
+
 /** Chữ của lỗi máy chuông trả về cho Xử lý nhanh. */
 fun errorText(r: JSONObject): String = when (r.optString("error")) {
     "unsupported" -> needUpdate()
@@ -123,6 +128,8 @@ fun errorText(r: JSONObject): String = when (r.optString("error")) {
     "shift" -> r.optString("text")
     "late" -> tr("Máy nhận trễ nên không làm. Thử lại.", "The device got it too late, so nothing was done. Try again.")
     "changed", "gone" -> tr("Không hoàn tác được nữa vì máy đã đổi thêm.", "Cannot undo: the device has changed since.")
+    "optgone" -> tr("Máy không còn hỏi mục này.", "The device is no longer asking this.")
+    "optclash" -> tr("Đổi giờ này làm hai chuông trùng nhau nên chưa đổi.", "This would make two bells overlap, so nothing changed.")
     "nopin" -> tr("Máy chưa có mã PIN. Đặt mã PIN trước.", "The device has no PIN yet. Set one first.")
     else -> tr("Máy chưa làm được. Thử lại.", "The device could not do that. Try again.")
 }
@@ -335,6 +342,15 @@ class Ctl(private val ctx: Context, dev: RemoteCore.Dev, private val scope: Coro
     }
 
     fun skipNext() = quick("skip", JSONObject().put("at", nextAt)) { r -> tr("Đã bỏ qua chuông %s %s ✓", "Skipped the %s %s bell ✓").format(r.optString("time"), vn.chuongthien.app.data.Names.bell(r.optString("name"))) }
+
+    /** Hai lựa chọn của khóa đang chạy mà máy chuông còn đang hỏi (từ Ngày -1 tới trước giờ thiền chung chiều Ngày 1). */
+    val opt: JSONObject? get() = status.optJSONObject("opt")?.takeIf { it.optLong("until") > serverNow() }
+    fun setOpt(early: Boolean? = null, doha: Boolean? = null) {
+        val o = opt ?: return
+        val b = JSONObject().put("run", o.optLong("run")).apply { early?.let { put("early", it) }; doha?.let { put("doha", it) } }
+        val s = optState(o)
+        quick("course_opt", b) { vn.chuongthien.app.data.CourseOpt.said(s, early, doha) + " ✓" }
+    }
 
     fun pause(until: Long) = quick("pause", JSONObject().put("until", until)) { tr("Đã tạm tắt đến %s ✓", "Paused until %s ✓").format(untilText(until)) }
     fun resume() = quick("resume") { tr("Đã bật lại chuông ✓", "Bells are back on ✓") }

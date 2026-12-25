@@ -34,7 +34,6 @@ import vn.chuongthien.app.data.Act
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.CourseRun
 import vn.chuongthien.app.data.Courses
-import vn.chuongthien.app.data.CourseOpt
 import vn.chuongthien.app.data.Plan
 import vn.chuongthien.app.data.Program
 import java.time.Instant
@@ -318,10 +317,6 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
     var programId by remember { mutableLongStateOf(0L) }
     var start by remember { mutableLongStateOf(if (startDay > 0) startDay else Courses.today() + 1) }
     var remind by remember { mutableStateOf(true) }
-    // Mục E (1.6b): lựa chọn riêng của khóa này; khóa đã chạy thì đổi ở Hôm nay.
-    var opt by remember { mutableStateOf<CourseOpt.State?>(null) }
-    var early by remember { mutableStateOf<Boolean?>(null) }
-    var doha by remember { mutableStateOf<Boolean?>(null) }
     var loaded by remember { mutableStateOf(runId == 0L) }
     // Mục Q (1.6b): ô gõ ngày, bắt buộc có năm; chạm lịch thì ô đổi theo.
     var dateText by remember { mutableStateOf(TextFieldValue(Lang.dmyNum(LocalDate.ofEpochDay(start)))) }
@@ -333,11 +328,6 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
     }
     MainEffect(courses) { if (programId == 0L) courses.firstOrNull()?.let { programId = it.id } }
     val prog: Program? = courses.firstOrNull { it.id == programId }
-    MainEffect(prog?.id, run?.id, loaded) {
-        if (!loaded) return@MainEffect
-        opt = prog?.takeIf { (run?.copyId ?: 0L) <= 0L }?.let { p -> CourseOpt.of(db, p, run?.takeIf { it.programId == p.id }).takeIf { it.any } }
-        early = opt?.early; doha = opt?.doha
-    }
     val range = prog?.let { Courses.range(it, start) } ?: (start..start)
     val first = range.first
     val last = range.last
@@ -359,7 +349,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
     var askPast by remember { mutableStateOf(false) }
     var askLeave by remember { mutableStateOf(false) }
     // Sửa lịch đã có mà đổi gì đó rồi bấm quay lại: hỏi trước khi bỏ thay đổi.
-    val dirty = run?.let { it.programId != programId || it.startDay != start || it.remind != remind } == true || run != null && opt != null && (early != opt?.early || doha != opt?.doha)
+    val dirty = run?.let { it.programId != programId || it.startDay != start || it.remind != remind } == true
     val leave = { if (dirty) askLeave = true else onBack() }
     BackHandler(enabled = dirty) { askLeave = true }
     // Bước 10: app là màn hình chính, đang sửa dở mà bấm Home thì hỏi như khi bấm Quay lại; Bỏ thay đổi thì về Hôm nay.
@@ -375,7 +365,6 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
         val r = run
         // Mốc bỏ chuông đầu (mục AK) ghi vào lịch của khóa sau; đổi sang mẫu khác thì mốc cũ hết hiệu lực.
         val base = (r ?: CourseRun(programId = programId, name = "", startDay = start)).let { if (it.programId == programId) it else it.copy(meta = "") }
-            .let { b -> CourseOpt.with(b, early.takeIf { it != opt?.early }, doha.takeIf { it != opt?.doha }) }
         val mine = offers.firstOrNull { it.otherRun == null }?.let { Courses.withCut(base, first, it.from) } ?: base
         Courses.applyCuts(ctx, offers)
         if (r == null) Courses.add(ctx, programId, start, remind, mine.meta)
@@ -424,10 +413,6 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
         if (dateMsg == null && prog != null && first < start) Muted(
             tr("Bắt đầu chuông: %s (%s)", "Bells start: %s (%s)").format(Lang.shortWeekDate(java.time.LocalDate.ofEpochDay(first)), prog.dayName(0)), size = 13,
         )
-        opt?.let { o ->
-            FieldTitle(tr("Riêng khóa này", "This course only"))
-            CourseOptBlock(o, early, doha, today = false, dohaPassed = false, { early = it }, { doha = it })
-        }
         if (dateMsg == null) clash?.takeIf { offers.isEmpty() }?.let { ClashCard(it) }
         if (dateMsg == null && last < today) ErrorCard(tr("Khóa này đã kết thúc. Chọn ngày khác.", "This course has ended. Choose another date."))
         SettingGroup(null, bg = pal.card) {
@@ -638,10 +623,6 @@ fun StartCourseScreen(onBack: () -> Unit) {
     // Mục T (1.6b): bắt đầu hôm nay thì luôn từ Ngày 0 trở đi, không có ngày chuẩn bị.
     val idx = if (p == null) 0 else (if (index < 0) p.startIndex else index).coerceIn(p.startIndex.coerceAtMost(p.dayCount - 1), p.dayCount - 1)
     val today = Courses.today()
-    var opt by remember { mutableStateOf<CourseOpt.State?>(null) }
-    var early by remember { mutableStateOf<Boolean?>(null) }
-    var doha by remember { mutableStateOf<Boolean?>(null) }
-    MainEffect(p?.id) { opt = p?.let { CourseOpt.of(db, it) }?.takeIf { it.any }; early = opt?.early; doha = opt?.doha }
     val first = today - idx
     val last = first + (p?.dayCount ?: 1) - 1
     val zero = first + (p?.startIndex ?: 0)
@@ -697,15 +678,6 @@ fun StartCourseScreen(onBack: () -> Unit) {
                         colors = FilterChipDefaults.filterChipColors(selectedContainerColor = pal.primary, selectedLabelColor = pal.onPrimary))
                 }
             }
-            opt?.let { o ->
-                val now = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
-                // Đã qua giờ thiền chung chiều Ngày 1 thì không hỏi giờ đó nữa.
-                val sitOk = o.sit?.let { CourseOpt.sitOpen(it, idx, now) } == true
-                if (sitOk && early != null || doha != null) {
-                    FieldTitle(tr("Riêng khóa này", "This course only"))
-                    CourseOptBlock(o, early.takeIf { sitOk }, doha, today = idx == o.sit?.day, dohaPassed = now >= o.dohaAt, { early = it }, { doha = it })
-                }
-            }
             if (offers.isEmpty()) clash?.let { ClashCard(it) } else ask.forEach { InfoCard(offerText(it, tr("Bắt đầu khóa", "Start course")), icon = Ico.Info) }
         }
     }
@@ -726,8 +698,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
                 scope.launch(UiMain) {
                     Courses.applyCuts(ctx, offers)
                     Courses.startNow(ctx, p.id, p.num(idx), CourseRun(programId = p.id, name = "", startDay = zero)
-                        .let { r -> offers.firstOrNull { it.otherRun == null }?.let { Courses.withCut(r, first, it.from) } ?: r }
-                        .let { CourseOpt.with(it, early.takeIf { e -> e != opt?.early }, doha.takeIf { d -> d != opt?.doha }) }.meta)
+                        .let { r -> offers.firstOrNull { it.otherRun == null }?.let { Courses.withCut(r, first, it.from) } ?: r }.meta)
                     Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
                     onBack()
                 }

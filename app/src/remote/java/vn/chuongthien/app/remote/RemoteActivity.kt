@@ -48,6 +48,8 @@ class RemoteActivity : ComponentActivity() {
         ThemeSet.load(this)
         // Nút Phát thử trên các màn dùng chung: máy chuông đang chọn phát (Bell Remote không có dịch vụ chuông).
         Effects.remotePreview = RemoteCore::preview
+        // Máy chủ vào thẳng trang Soạn khóa từ lịch của khóa.
+        vn.chuongthien.app.khoa.KhoaLink.edit = { id, back -> ChuCourse(id, back) }
         val prefs = Prefs(this)
         pick(intent)
         if (savedInstanceState == null) locked.value = RemoteLock.enabled(this)

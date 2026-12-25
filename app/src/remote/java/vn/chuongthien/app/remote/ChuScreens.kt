@@ -252,17 +252,38 @@ private fun Info(l: String, r: String) = Row(Modifier.fillMaxWidth().heightIn(mi
     Text(l, Modifier.weight(1f), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Text(r, color = pal.ink2, fontSize = 14.sp, textAlign = TextAlign.End)
 }
 
+/** Vào thẳng trang Soạn khóa của [id] từ menu ⋮ ở lịch của khóa (bản 1.6b, mục AY); Worker vẫn kiểm máy chủ ở mọi lệnh. */
+@Composable
+fun ChuCourse(id: String, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var k by remember { mutableStateOf<KhoaHoc?>(null) }
+    var users by remember { mutableIntStateOf(0) }
+    var failed by remember { mutableStateOf(false) }
+    suspend fun load() {
+        k = Chu.courses(ctx)?.firstOrNull { it.id == id }
+        failed = k == null
+        users = Chu.apps(ctx).orEmpty().count { id in it.khoa && it.active }
+    }
+    MainEffect(id) { load() }
+    val c = k
+    if (c != null) CoursePage(c, users, onBack)
+    else { BackHandler { onBack() }; PageScaffold(tr("Soạn khóa", "Edit course"), onBack) { if (failed) WarnCard(noContact(), tr("Thử lại", "Try again")) { scope.launch(UiMain) { load() } } } }
+}
+
 @Composable
 private fun CoursePage(k0: KhoaHoc, users: Int, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    fun fit(k: KhoaHoc) = k.tkb.map { it.copy(lich = it.lich.pad(k.days)) }
     var name by remember(k0.id) { mutableStateOf(k0.name) }
-    var lich by remember(k0.id) { mutableStateOf(k0.lich.pad(k0.days)) }
+    var days by remember(k0.id) { mutableIntStateOf(k0.days) }
+    var tkb by remember(k0.id) { mutableStateOf(fit(k0)) }
     var bai by remember(k0.id) { mutableStateOf(k0.bai) }
-    var clean by remember(k0.id) { mutableStateOf(k0.name to k0.lich.pad(k0.days)) }
-    var day by remember(k0.id) { mutableIntStateOf(0) }
-    var edit by remember { mutableIntStateOf(-1) }
-    var pick by remember { mutableStateOf(false) }
+    /** Bản đang có trên máy chủ. */
+    var base by remember(k0.id) { mutableStateOf(k0) }
+    var open by remember(k0.id) { mutableStateOf<String?>(null) }
+    var add by remember { mutableStateOf(false) }
     var del by remember { mutableStateOf(false) }
     var leave by remember { mutableStateOf(false) }
     var track by remember { mutableStateOf<Bai?>(null) }
@@ -270,12 +291,36 @@ private fun CoursePage(k0: KhoaHoc, users: Int, onBack: () -> Unit) {
     var upText by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
-    val dirty = name.trim() != clean.first || lich != clean.second
+    val dirty = name.trim() != base.name || days != base.days || tkb != fit(base)
     val ms: (String) -> Long = { b -> bai.firstOrNull { it.id == b }?.ms ?: 0 }
-    val items = lich.getOrElse(day) { emptyList() }
-    fun put(l: List<Muc>) { lich = lich.with(day, l) }
     val back = { if (dirty) leave = true else onBack() }
-    BackHandler { back() }
+    /** Sau khi thêm hay xóa một thời khóa biểu: giữ những chỗ đang sửa dở ở các cái khác. */
+    fun merge(r: KhoaHoc) {
+        val old = fit(base)
+        val mine = tkb.filter { t -> t != old.firstOrNull { it.id == t.id } }.associateBy { it.id }
+        base = r
+        tkb = fit(r).map { t -> mine[t.id] ?: t.copy(lich = t.lich.pad(days)) }
+    }
+    fun save() {
+        busy = true; msg = null
+        scope.launch(UiMain) {
+            val old = fit(base)
+            var r: KhoaHoc? = base
+            if (name.trim() != base.name || days != base.days || tkb[0].lich != old[0].lich) r = Chu.save(ctx, k0.id, name, days, tkb[0].lich)
+            for (t in tkb) {
+                val was = old.firstOrNull { it.id == t.id }
+                // Cái đầu tiên đã lưu lịch cùng khóa, ở đây chỉ còn tên.
+                if (r != null && (if (t.id == Khoa.FIRST) t.name != was?.name else t.name != was?.name || t.lich != was.lich)) r = Chu.saveTkb(ctx, k0.id, t)
+            }
+            if (r == null) msg = noContact() else { base = r; name = r.name; days = r.days; tkb = fit(r) }
+            busy = false
+        }
+    }
+    val saveButton = @Composable {
+        msg?.let { ErrorText(it) }
+        PrimaryButton(if (!dirty) tr("Mọi người đã nhận", "Everyone has it") else if (users > 0) tr("Gửi cho %d app", "Send to %d apps").format(users) else tr("Lưu lại", "Save"), ::save, enabled = dirty && name.isNotBlank() && !busy)
+    }
+    BackHandler { if (open != null) open = null else back() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) scope.launch(UiMain) {
             val l = uris.map { Chu.read(ctx, it) }
@@ -283,71 +328,68 @@ private fun CoursePage(k0: KhoaHoc, users: Int, onBack: () -> Unit) {
             msg = if (up.size < l.size) tr("Có %d file không dùng được (chỉ nhận file nhạc dưới 95 MB).", "%d files cannot be used (audio files under 95 MB only).").format(l.size - up.size) else null
         }
     }
-    PageScaffold(tr("Soạn khóa", "Edit course"), back) {
+    val cur = tkb.firstOrNull { it.id == open }
+    if (cur != null) TkbPage(cur, tkb.filter { it.id != cur.id }.map { it.title }, days, bai, tkb.size > 1, { open = null }, onChange = { t -> tkb = tkb.map { if (it.id == t.id) t else it } }, onDelete = {
+        // Xóa cái đầu tiên thì cái kế lên thay chỗ nó, nên không giữ được phần sửa dở.
+        if (cur.id == Khoa.FIRST && dirty) msg = tr("Gửi các thay đổi đang có trước đã.", "Send the current changes first.")
+        else { busy = true; msg = null; scope.launch(UiMain) { val r = Chu.dropTkb(ctx, k0.id, cur.id); if (r != null) { open = null; tkb = tkb.filter { it.id != cur.id }; merge(r) } else msg = noContact(); busy = false } }
+    }, saveButton)
+    else PageScaffold(tr("Soạn khóa", "Edit course"), back) {
         KField(tr("Tên khóa", "Course name"), name, { name = it.take(60) })
         SettingGroup(null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr("Số ngày", "Days"), Modifier.weight(1f), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                // Chỉ bớt được ngày cuối khi ngày đó chưa có bài, để không mất lịch vì bấm nhầm.
-                StepKey("−", Ico.Prev, tr("Bớt một ngày", "One day less"), 50.dp, lich.size > 1 && lich.last().isEmpty()) { lich = lich.dropLast(1); day = day.coerceAtMost(lich.size - 1) }
-                Text("${lich.size}", Modifier.width(48.dp), color = pal.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                StepKey("+", Ico.Next, tr("Thêm một ngày", "One day more"), 50.dp, lich.size < 60) { lich = lich + listOf(emptyList()); day = lich.size - 1 }
+                // Chỉ bớt được ngày cuối khi ngày đó chưa có bài ở mọi thời khóa biểu, để không mất lịch vì bấm nhầm.
+                StepKey("−", Ico.Prev, tr("Bớt một ngày", "One day less"), 50.dp, days > 1 && tkb.all { it.lich.last().isEmpty() }) { days--; tkb = tkb.map { it.copy(lich = it.lich.dropLast(1)) } }
+                Text("$days", Modifier.width(48.dp), color = pal.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                StepKey("+", Ico.Next, tr("Thêm một ngày", "One day more"), 50.dp, days < 60) { days++; tkb = tkb.map { it.copy(lich = it.lich.pad(days)) } }
             }
         }
-        SectionLabel(tr("Lịch mặc định", "Default schedule"))
-        if (lich.size > 1) DayBar(day, lich.size, { lich[it].size }) { day = it }
-        val bad = items.indices.firstOrNull { Lich.overlap(items, it, ms) > 0 }
-        if (bad != null) OverlapRow(tr("%s chồng %d phút với bài trước", "%s overlaps the previous one by %d min").format(bai.firstOrNull { it.id == items[bad].b }?.title.orEmpty(), Lich.overlap(items, bad, ms))) { put(Lich.fit(items, 0, ms)) }
+        SectionLabel(tr("Thời khóa biểu", "Timetables"))
         SettingGroup(null) {
-            items.forEachIndexed { i, x ->
-                Row(Modifier.fillMaxWidth().clickable { edit = i }.heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 6.dp).testTag("dong-$i"), verticalAlignment = Alignment.CenterVertically) {
-                    Text(Khoa.hhmm(x.t), Modifier.width(60.dp), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text(bai.firstOrNull { it.id == x.b }?.title ?: tr("Bài đã xóa", "Deleted track"), Modifier.weight(1f), color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text(tr("%d phút", "%d min").format(Lich.minutes(ms(x.b))), color = pal.ink2, fontSize = 13.sp)
-                }
-            }
-            AddRow(tr("Thêm bài vào lịch", "Add a track to the schedule")) { pick = true }
-            if (day > 0 && items.isEmpty() && lich[day - 1].isNotEmpty()) AddRow(tr("Chép lịch của ngày trước", "Copy the previous day")) { put(lich[day - 1]) }
+            tkb.forEach { t -> Row2(t.title, aboutTkb(t, days, ms), "›", tag = "tkb-${t.id}") { open = t.id } }
+            if (tkb.size < Khoa.TKB_MAX) AddRow(tr("Thêm thời khóa biểu", "Add a timetable")) { add = true }
         }
-        SectionLabel(tr("Kho bài của khóa này", "This course's tracks"))
+        SectionLabel(tr("File âm thanh", "Audio files"))
+        Muted(tr("Mọi thời khóa biểu dùng chung các file này.", "All timetables share these files."), Modifier.padding(horizontal = 6.dp), size = 13)
         SettingGroup(null) {
-            bai.forEach { b -> Row2(b.title, b.file, tr("%d phút", "%d min").format(Lich.minutes(b.ms))) { track = b } }
+            bai.forEach { b -> Row2(b.title, b.file + " · " + clockText(b.ms), "›") { track = b } }
             AddRow(tr("Thêm file nhạc từ điện thoại", "Add audio files from this phone")) { picker.launch(arrayOf("audio/*")) }
         }
-        msg?.let { ErrorText(it) }
-        PrimaryButton(if (!dirty) tr("Mọi người đã nhận", "Everyone has it") else if (users > 0) tr("Gửi cho %d app", "Send to %d apps").format(users) else tr("Lưu lại", "Save"), {
-            busy = true; msg = null
-            scope.launch(UiMain) {
-                val r = Chu.save(ctx, k0.id, name, lich.size, lich)
-                if (r == null) msg = noContact() else { name = r.name; lich = r.lich.pad(r.days); clean = r.name to lich }
-                busy = false
-            }
-        }, enabled = dirty && name.isNotBlank() && !busy)
+        saveButton()
         OutlineButton(tr("Xóa khóa này", "Delete this course"), { del = true }, danger = true)
     }
-    if (pick) TrackSheet(tr("Thêm bài nào?", "Add which track?"), bai, { pick = false }) { b -> pick = false; val o = Lich.add(items, b.id, ms); put(o.list); edit = o.at }
-    if (edit in items.indices) EditSheet(bai, items, edit, null, modes = false, canDelete = true, onPlay = null, onClose = { edit = -1 }) { l, at, _ -> put(l); edit = at }
+    if (add) AddTkbSheet(tkb, tkb.map { it.title }, ms, tr("Tạo xong vẫn sửa được từng giờ.", "You can still change each time afterwards."), { add = false }) { n, l ->
+        add = false; busy = true; msg = null
+        if (days != base.days) { busy = false; msg = tr("Gửi các thay đổi đang có trước đã.", "Send the current changes first.") }
+        else scope.launch(UiMain) { Chu.addTkb(ctx, k0.id, n, l)?.let { merge(it) } ?: run { msg = noContact() }; busy = false }
+    }
     track?.let { b ->
         var t by remember(b.id) { mutableStateOf(b.title) }
         AppSheet(tr("Tên bài", "Track name"), { track = null }, footer = {
             PrimaryButton(tr("Xong", "Done"), { track = null; if (t.trim() != b.title) scope.launch(UiMain) { if (Chu.renameTrack(ctx, b.id, t)) bai = bai.map { if (it.id == b.id) it.copy(title = t.trim()) else it } else msg = noContact() } }, enabled = t.isNotBlank())
             // Bài đang có trong lịch thì phải bỏ khỏi lịch trước, để không máy nào bị thiếu bài.
-            if ((lich + clean.second).flatten().none { it.b == b.id }) OutlineButton(tr("Xóa bài khỏi kho", "Delete from the store"), { track = null; scope.launch(UiMain) { if (Chu.deleteTrack(ctx, b.id)) bai = bai.filter { it.id != b.id } else msg = noContact() } }, danger = true)
+            if ((tkb + base.tkb).flatMap { it.lich }.flatten().none { it.b == b.id }) OutlineButton(tr("Xóa bài khỏi kho", "Delete from the store"), { track = null; scope.launch(UiMain) { if (Chu.deleteTrack(ctx, b.id)) bai = bai.filter { it.id != b.id } else msg = noContact() } }, danger = true)
         }) { KField(tr("Tên bài", "Track name"), t, { t = it.take(120) }); Muted(b.file, Modifier.padding(horizontal = 6.dp)) }
     }
-    if (up.isNotEmpty()) UploadSheet(up, upText, { up = emptyList(); upText = null }) { titles ->
+    /** Tên file ghi sẵn chỗ mà giờ đó đã có bài khác thì không xếp, chỉ thêm vào danh sách file. */
+    fun taken(p: Chu.Picked) = Chu.placeOf(p.file)?.let { (d, t) -> tkb[0].lich.getOrNull(d)?.any { x -> x.t == t && bai.firstOrNull { it.id == x.b }?.file != p.file } } == true
+    if (up.isNotEmpty()) UploadSheet(up, upText, ::taken, { up = emptyList(); upText = null }) { titles ->
         scope.launch(UiMain) {
-            var done = 0
+            var done = 0; var kept = 0
             for ((i, p) in up.withIndex()) {
                 val b = Chu.upload(ctx, k0.id, p, titles[i]) { pct -> upText = tr("Đang tải lên %d/%d · %d%%", "Uploading %d/%d · %d%%").format(i + 1, up.size, pct) } ?: break
                 done++
+                val full = taken(p)
                 bai = (bai.filter { it.id != b.id } + b).sortedBy { it.file }
-                Chu.placeOf(p.file)?.let { (d, t) ->
-                    val l = lich.pad(d + 1)
-                    if (l[d].none { it.b == b.id }) lich = l.with(d, (l[d] + Muc(t, b.id)).sortedBy { it.t })
+                if (full) kept++ else Chu.placeOf(p.file)?.let { (d, t) ->
+                    if (d >= days) { days = d + 1; tkb = tkb.map { it.copy(lich = it.lich.pad(days)) } }
+                    val l = tkb[0].lich
+                    if (l[d].none { it.b == b.id }) tkb = listOf(tkb[0].copy(lich = l.with(d, (l[d] + Muc(t, b.id)).sortedBy { it.t }))) + tkb.drop(1)
                 }
             }
             if (done < up.size) msg = tr("Còn %d file chưa tải lên được. Thử lại.", "%d files were not uploaded. Try again.").format(up.size - done)
+            else if (kept > 0) msg = tr("Đã thêm vào File âm thanh, chưa xếp vào lịch.", "Added to Audio files, not placed in the schedule.")
             up = emptyList(); upText = null
         }
     }
@@ -358,8 +400,39 @@ private fun CoursePage(k0: KhoaHoc, users: Int, onBack: () -> Unit) {
     }
 }
 
+/** Lịch của một thời khóa biểu, cùng khối và bảng sửa với màn của người dùng. */
 @Composable
-private fun UploadSheet(files: List<Chu.Picked>, busy: String?, onCancel: () -> Unit, onGo: (List<String>) -> Unit) {
+private fun TkbPage(t: Tkb, others: List<String>, days: Int, bai: List<Bai>, canDelete: Boolean, onBack: () -> Unit, onChange: (Tkb) -> Unit, onDelete: () -> Unit, save: @Composable () -> Unit) {
+    var day by remember(t.id) { mutableIntStateOf(0) }
+    var edit by remember { mutableIntStateOf(-1) }
+    var rename by remember { mutableStateOf(false) }
+    var del by remember { mutableStateOf(false) }
+    val d = day.coerceAtMost(days - 1)
+    val items = t.lich.getOrElse(d) { emptyList() }
+    val ms: (String) -> Long = { b -> bai.firstOrNull { it.id == b }?.ms ?: 0 }
+    fun put(l: List<Muc>) = onChange(t.copy(lich = t.lich.with(d, l.sortedBy { it.t })))
+    PageScaffold(t.title, onBack) {
+        if (days > 1) DayBar(d, days, { t.lich[it].size }) { day = it }
+        items.forEachIndexed { i, x -> MucRow(x, bai.firstOrNull { it.id == x.b }, Lich.overlap(items, i, ms), false, "dong-$i") { edit = i } }
+        OutlineButton(tr("Thêm chuông", "Add a bell"), { edit = items.size }, icon = Ico.Plus, enabled = bai.isNotEmpty())
+        if (d > 0 && items.isEmpty() && t.lich[d - 1].isNotEmpty()) OutlineButton(tr("Chép lịch của ngày trước", "Copy the previous day"), { put(t.lich[d - 1]) })
+        save()
+        OutlineButton(tr("Đổi tên thời khóa biểu", "Rename the timetable"), { rename = true })
+        if (canDelete) OutlineButton(tr("Xóa thời khóa biểu này", "Delete this timetable"), { del = true }, danger = true)
+    }
+    if (edit >= 0) {
+        val old = items.getOrNull(edit)
+        MucSheet(bai, items.filterIndexed { i, _ -> i != edit }, old ?: Lich.suggest(items, bai.first().id, ms), isNew = old == null, get = null,
+            onDelete = if (old == null) null else ({ edit = -1; put(items - old) }), onClose = { edit = -1 }) { x -> edit = -1; put((if (old == null) items else items - old) + x) }
+    }
+    if (rename) NameTkbSheet(t.title, others, { rename = false }) { rename = false; onChange(t.copy(name = it)) }
+    if (del) AppDialog(tr("Xóa %s?", "Delete %s?").format(t.title), { del = false }, confirm = tr("Xóa", "Delete"), danger = true, onConfirm = { del = false; onDelete() }) {
+        Muted(tr("Máy nào đang dùng thời khóa biểu này sẽ chuyển sang cái đầu tiên.", "Phones using this timetable switch to the first one."))
+    }
+}
+
+@Composable
+private fun UploadSheet(files: List<Chu.Picked>, busy: String?, taken: (Chu.Picked) -> Boolean, onCancel: () -> Unit, onGo: (List<String>) -> Unit) {
     val titles = remember(files) { mutableStateListOf(*files.map { it.title }.toTypedArray()) }
     AppSheet(if (busy != null) tr("Đang tải lên kho riêng", "Uploading to the private store") else tr("Thêm file nhạc", "Add audio files"), { if (busy == null) onCancel() }, footer = if (busy != null) null else ({
         PrimaryButton(tr("Tải lên %d file", "Upload %d files").format(files.size), { onGo(titles.toList()) }, enabled = titles.all { it.isNotBlank() })
@@ -369,7 +442,7 @@ private fun UploadSheet(files: List<Chu.Picked>, busy: String?, onCancel: () -> 
         else {
             files.forEachIndexed { i, f ->
                 KField(tr("Tên bài", "Track name"), titles[i], { titles[i] = it.take(120) })
-                Chu.placeOf(f.file)?.let { (d, t) -> Muted(tr("Tự xếp vào ngày %d lúc %s", "Goes to day %d at %s").format(d + 1, Khoa.hhmm(t)), Modifier.padding(horizontal = 6.dp), size = 13) }
+                Chu.placeOf(f.file)?.let { (d, t) -> Muted(if (taken(f)) tr("Giờ này đã có bài, chỉ thêm vào File âm thanh", "That time is taken; it is only added to Audio files") else tr("Tự xếp vào ngày %d lúc %s", "Goes to day %d at %s").format(d + 1, Khoa.hhmm(t)), Modifier.padding(horizontal = 6.dp), size = 13) }
             }
             Muted(tr("Chỉ máy được cấp quyền mới tải được. App mã hóa ngay khi tải về điện thoại.", "Only allowed phones can download these. The app encrypts them as they arrive."))
         }
