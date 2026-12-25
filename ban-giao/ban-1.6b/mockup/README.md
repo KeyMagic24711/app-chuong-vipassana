@@ -314,3 +314,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Thay cho Mẫu 60, 61 và 62. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-63.html`](mau-63.html).
 
 <a href="anh/mau-63.jpg"><img src="anh/mau-63.jpg" width="780" alt="Mẫu 63, bốn màn Sửa chuông gõ thẳng giờ"></a>
+
+## Mẫu 64: Sửa chuông, độ dài nằm cùng dòng tên bài
+
+**Chờ duyệt, chưa code.** Thay cho Mẫu 60 đến 63. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-64.html`](mau-64.html).
+
+<a href="anh/mau-64.jpg"><img src="anh/mau-64.jpg" width="780" alt="Mẫu 64, bốn màn Sửa chuông có độ dài cùng dòng tên bài"></a>
