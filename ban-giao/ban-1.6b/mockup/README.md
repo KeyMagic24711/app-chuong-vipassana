@@ -36,9 +36,15 @@ Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Bấm thử: [`mau-19.html`](mau-
 
 <a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
 
-## Mẫu 20: gõ ngày khi xếp khóa
+## Mẫu 21: gõ ngày có năm khi xếp khóa
 
-Mục Q, thay phần chọn ngày của màn 16.1. Bấm thử: [`mau-20.html`](mau-20.html).
+Mục Q, thay Mẫu 20. Bấm thử: [`mau-21.html`](mau-21.html).
+
+<a href="anh/mau-21.jpg"><img src="anh/mau-21.jpg" width="780" alt="Mẫu 21, ba màn gõ ngày có năm khi xếp khóa"></a>
+
+## Mẫu 20: gõ ngày khi xếp khóa (cũ, đã thay bằng Mẫu 21)
+
+Mục Q. Bấm thử: [`mau-20.html`](mau-20.html).
 
 <a href="anh/mau-20.jpg"><img src="anh/mau-20.jpg" width="780" alt="Mẫu 20, ba màn gõ ngày khi xếp khóa"></a>
 
