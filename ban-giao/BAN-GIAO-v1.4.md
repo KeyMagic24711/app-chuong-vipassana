@@ -497,3 +497,5 @@ Chỉ đổi tài liệu trong `ban-giao/`, Kiểm thử không chạy.
 - Mới: `KhoaTest`, `ChuTest`, `BanMoiTest`, `RemoteLockTest`, nâng CSDL từ phiên bản 1 lên 9, DỪNG không hỏi PIN, số chỗ chưa gửi, Phát thêm bài. Test cũ đổi theo chữ và bố cục mới, không bỏ test nào.
 - `SoSanhTest.changeDay` từng đỏ vì khóa do test khác để lại trùng ngày; nay test tự dọn trước khi tạo khóa.
 - Việc mới `nang-cap` trong `kiem-thu.yml` và `.github/nang-cap.sh`: dựng bản 1.4.1 và 1.5 thật, ghi dữ liệu mẫu trên máy ảo, cài đè bản mới rồi so từng dòng.
+- Lượt Kiểm thử đầu (commit `b4f5d81`): việc `nang-cap` báo đạt nhưng câu so dữ liệu viết `diff ... && echo`, dữ liệu lệch vẫn đạt. Đã sửa để lệch là đỏ, kèm kiểm 3 dòng dữ liệu mẫu, rồi chạy lại. Đọc nhật ký lượt đầu: cả 2 máy ảo thật ra khớp đủ 171 dòng.
+- `KhoaTest.nothingLeaksIntoBackup` đỏ trên GitHub vì tên khóa thử trùng tiền tố với khóa do test khác tạo (chung một CSDL); đã đổi sang tên riêng, câu kiểm giữ nguyên.

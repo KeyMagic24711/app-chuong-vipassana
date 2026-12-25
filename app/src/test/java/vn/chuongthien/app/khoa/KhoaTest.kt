@@ -66,7 +66,7 @@ class KhoaTest {
         !granted -> JSONObject().put("state", "none")
         !active -> JSONObject().put("state", "wait")
         else -> JSONObject().put("state", "on").put("vao", vao ?: JSONObject.NULL).put("khoa", JSONArray().put(JSONObject()
-            .put("id", "khoa-thu").put("name", "Khóa thử").put("days", days).put("ver", ver).put("sort", 1)
+            .put("id", "khoa-thu").put("name", "Khóa kín của máy chủ giả").put("days", days).put("ver", ver).put("sort", 1)
             .put("lich", JSONArray(List(days) { JSONArray(lich) })).put("mine", mine ?: JSONObject.NULL)
             .put("bai", JSONArray(ids.indices.map { i -> JSONObject().put("id", ids[i]).put("file", "D01_$i.mp3").put("title", names[i]).put("ms", lens[i]).put("size", audio[i].size).put("ver", 1) }))))
     }
@@ -172,7 +172,7 @@ class KhoaTest {
         Khoa.sp(ctx).edit().clear().commit()
         assertTrue(Khoa.list(ctx).isEmpty())
         assertEquals(Khoa.Door.PASSWORD, Khoa.knock(ctx))
-        assertEquals("Khóa thử", k.name)
+        assertEquals("Khóa kín của máy chủ giả", k.name)
     }
 
     @Test fun thirtyDaysOffline() = runBlocking {
@@ -261,7 +261,7 @@ class KhoaTest {
     @Test fun nothingLeaksIntoBackup() = runBlocking {
         ready(); KhoaRun.start(ctx, k, 0, Run.TAY)
         val text = Backup.snapshot(ctx).toString()
-        for (s in names + listOf("Khóa thử", "khoa-thu", "holdFrom", "holdUntil") + ids) assertFalse(s, s in text)
+        for (s in names + listOf("Khóa kín của máy chủ giả", "khoa-thu", "holdFrom", "holdUntil") + ids) assertFalse(s, s in text)
     }
 
     // ───────── Chạy trong ngày ─────────
