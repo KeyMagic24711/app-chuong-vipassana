@@ -1,6 +1,6 @@
 # Vipassana Bell: thời khóa biểu, nguyên lý đặt chuông và chương trình chuông mẫu
 
-> **Đây là tài liệu đề xuất.** Chưa có gì trong app hay trên Cloudflare bị sửa theo tài liệu này. Người hoặc AI viết code app đọc, đối chiếu với code hiện tại rồi tự quyết định làm phần nào và làm thế nào. Nhận xét về code dựa trên nhánh `ban-1.4`, commit `e1f81d3`.
+> **Đây là tài liệu đề xuất.** Chưa có gì trong code app hay code Worker bị sửa theo tài liệu này. Trên Cloudflare chỉ thêm bài Open GS đã mã hóa (mục 7.2). Người hoặc AI viết code app đọc, đối chiếu với code hiện tại rồi tự quyết định làm phần nào và làm thế nào. Nhận xét về code dựa trên nhánh `ban-1.4`, commit `e1f81d3`.
 
 Tài liệu cho người và AI lập trình app Vipassana Bell. Đọc mục 1 và 2 trước, sau đó lấy dữ liệu ở mục 6. **Khóa 10 ngày là khóa chính và dùng nhiều nhất**, nên các nút chọn nhanh ở mục 7.1 cần làm trước. Bảng chuông ở mục 4 và JSON ở mục 6 sinh từ cùng một nguồn. Nếu sửa thì sửa cả hai.
 
@@ -113,7 +113,7 @@ Tính năng này **đã có** trong app: phần sau chọn "Kết thúc lúc…"
 
 ### 1.4. Chuông thiền ngắn cuối ngày: tính theo độ dài pháp thoại
 
-Sau pháp thoại tối còn một thời thiền ngắn đến 21:00. Pháp thoại mỗi ngày dài khác nhau nên chuông này **mỗi ngày một giờ**:
+Sau pháp thoại tối còn một thời thiền ngắn đến 21:00. Pháp thoại mỗi ngày dài khác nhau nên chuông này **mỗi ngày một giờ, tính từ độ dài pháp thoại của đúng ngày đó. Không đặt một giờ cố định cho mọi ngày.**
 
 ```
 giờ chuông = 19:10 + độ dài pháp thoại + 5 phút giải lao   (làm tròn LÊN phút)
@@ -138,9 +138,17 @@ giờ chuông = 19:10 + độ dài pháp thoại + 5 phút giải lao   (làm tr
 | 9 | 76:51 | 20:26 | **20:32** | 67:28 | 20:23 |
 | 10 | 79:26 | 20:29 | không có | 69:04 | không có |
 
-Trung tâm đang đặt cố định **20:30** cho mọi ngày. Công thức ra 20:22–20:32, khớp với giờ cố định đó.
+Cách cũ đặt 20:30 cho mọi ngày là sai: có ngày chuông kêu khi pháp thoại chưa xong, có ngày thiền sinh phải chờ.
 
-Độ dài cột "bản 2012" là **ước tính từ dung lượng file** (64 kbps; riêng Ngày 1 là 128 kbps), sai số khoảng 1 phút, chưa đo trực tiếp vì file quá lớn để tải về. Cột "album" là độ dài ghi trên trang bán nhạc của bản tiếng Việt đã phát hành. Hai bản dài khác nhau, nên **trước khi dùng phải đối chiếu với file trung tâm thật sự phát**. Nếu phát bản tiếng Anh hoặc phát lần lượt hai thứ tiếng thì phải tính lại.
+**Khóa 3 ngày (cả khóa tự tu):**
+
+| Ngày | Bản tiếng Việt 9/2020 (mẫu dùng) | **Chuông** | Bản tiếng Việt 6/2020 | Chuông | Bản tiếng Anh | Chuông |
+|---|---|---|---|---|---|---|
+| 1 | 50:09 | **20:06** | 58:40 | 20:14 | 60:26 | 20:16 |
+| 2 | 41:07 | **19:57** | 50:27 | 20:06 | 49:32 | 20:05 |
+| 3 | 60:27 | không có | 73:02 | không có | 64:52 | không có |
+
+Thời khóa biểu khóa 3 ngày ghi pháp thoại đến 20:30, nhưng các file đều ngắn hơn. Chuông theo độ dài file, không theo dòng này.
 
 **Khóa Satipatthana:**
 
@@ -154,7 +162,17 @@ Trung tâm đang đặt cố định **20:30** cho mọi ngày. Công thức ra 
 | 6 | 94:21 | 20:44 | **20:50** | 10 phút |
 | 7 | 99:16 | 20:49 | **20:55** | 5 phút |
 
-Pháp thoại Ngày 6 và Ngày 7 rất dài, gần như không còn thời thiền ngắn. Xem câu hỏi 3 ở mục 5.
+**Độ dài lấy ở đâu.** Các file pháp thoại quá lớn nên chưa mở ra đo được. Số ở trên tính từ dung lượng file và tốc độ mã hóa:
+
+| Khóa | Tốc độ mã hóa | Căn cứ |
+|---|---|---|
+| 10 ngày | 64 kbps (Ngày 1: 128) | Suy ra khi so với độ dài album đã phát hành. Chưa đo file nào của bộ này |
+| 3 ngày | 128 kbps | Suy từ bộ khóa 1 ngày: 5 bài đều đúng 128 kbps. Chưa đo file nào của bộ 3 ngày |
+| Satipatthana | 64 kbps | Đã đo một file cùng bộ (Ngày 9), đúng 64 kbps |
+
+Tốc độ đúng thì sai số dưới 1 phút. Tốc độ sai thì lệch rất nhiều, nên **phải mở file trung tâm thật sự phát, xem độ dài rồi thay số trước khi dùng**. Phát bản khác, hoặc phát lần lượt hai thứ tiếng, thì tính lại theo công thức.
+
+Pháp thoại Satipatthana Ngày 6 và Ngày 7 rất dài, gần như không còn thời thiền ngắn. Xem câu hỏi 3 ở mục 5.
 
 ### 1.5. Khi nào chuông phải đổi
 
@@ -528,9 +546,9 @@ Ngày -1, Ngày 0 như mục 4.2.
 | 17:00 | Ăn tối 17:00 | Evening meal 17:00 | 3 tiếng |
 | 17:50 | Thiền chung 18:00 | Group sitting 18:00 | 6 tiếng |
 | 19:05 | Pháp thoại 19:10 | Discourse 19:10 | 3 tiếng |
-| 20:30 | Thiền ngắn cuối ngày 20:35 | Short evening sitting 20:35 | 3 tiếng |
+| 20:06 | Thiền ngắn cuối ngày 20:11 | Short evening sitting 20:11 | 3 tiếng |
 
-Chuông 20:30 theo thời khóa biểu (pháp thoại đến 20:30). File pháp thoại tiếng Việt của khóa này ước tính chỉ dài khoảng 50 phút (Ngày 1) và 41 phút (Ngày 2). Nếu chỉ phát bản tiếng Việt thì công thức mục 1.4 cho 20:06 và 19:57.
+Bảng trên là Ngày 1. **Ngày 2 chỉ khác chuông cuối: 19:57**, vì pháp thoại Ngày 2 ngắn hơn (bảng ở mục 1.4).
 
 **Ngày 3, Metta, ngày về:**
 
@@ -551,7 +569,7 @@ Chuông 20:30 theo thời khóa biểu (pháp thoại đến 20:30). File pháp 
 
 ### 4.5. Khóa 3 ngày tự tu [SUY]
 
-Ngày -1, Ngày 0 như mục 4.2. Ngày 1 và 2 như Ngày 1 khóa 10 ngày, chuông cuối 20:30. **Ngày Metta:**
+Ngày -1, Ngày 0 như mục 4.2. Ngày 1 và 2 như Ngày 1 khóa 10 ngày, nhưng chuông cuối theo pháp thoại khóa 3 ngày: **Ngày 1 20:06, Ngày 2 19:57**. **Ngày Metta:**
 
 | Giờ kêu | Tên chuông | Tên tiếng Anh | Phát |
 |---|---|---|---|
@@ -687,6 +705,7 @@ Chưa có file hướng dẫn trong kho cho khóa trẻ em, khóa 3 ngày, khóa
 | 7 | Khóa 10 ngày: mặc định có Doha không? | Không, chọn cho từng khóa |
 | 8 | Doha có dùng cho khóa Satipatthana và khóa 3 ngày không? | Chỉ khóa 10 ngày |
 | 9 | Ngày không có khóa, 13:20: app cũ để 3 tiếng, trong khi 12:50 trong khóa là 9 tiếng. Có cần tăng để đánh thức người ngủ trưa không? | 3 tiếng |
+| 10 | Khóa 3 ngày: trung tâm phát bản pháp thoại nào? Khóa tự tu có dùng cùng bộ không? | Bản tiếng Việt 9/2020, khóa tự tu dùng chung |
 
 ---
 
@@ -701,6 +720,8 @@ Mỗi chuông là `[giờ kêu, tên, phát]`. `phát` là một trong ba loại
 | `SANG_THIEN_DUONG` | Hai phần: Open GS, rồi chanting đổi theo ngày, kết thúc 6:35 | `Ext(COMBO, [Part([[openGs]], timing = START), Part([[c1],…,[c11]], rotate = true, timing = END, sec = 23700)])` |
 
 Đuôi `#n` (ví dụ `THIEN_CHUNG_B#2`, `SANG_THIEN_DUONG#1`) nghĩa là **cố định bài thứ n** của danh sách, `rotate = false`. Dùng trong khóa, vì lý do ghi ở mục 4.1b.
+
+`thienNganCuoiNgay` chứa công thức và độ dài pháp thoại từng ngày. Giờ chuông "Thiền ngắn cuối ngày" trong `chuongTrinh` là kết quả tính sẵn từ đây; sửa độ dài thì phải tính lại chuông, không sửa riêng một chỗ.
 
 `banDich` là bảng dịch ở mục 2.4.
 
@@ -721,7 +742,7 @@ Tổng cộng 443 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
 
 ```json
 {
- "phienBan": 3,
+ "phienBan": 4,
  "loai": "chuong-trinh-chuong-mau",
  "nhacCoSan": {
   "1": "raw:bell_1",
@@ -762,7 +783,8 @@ Tổng cộng 443 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
   "OPEN_GS": {
    "tenVi": "Mở đầu thiền chung",
    "tenEn": "Group sitting opening",
-   "nguon": "D01_1430_GS_eng-vie_1d.mp3",
+   "key": "audio/group-sittings/00 GS Opening.enc",
+   "maHoa": "AES-256-GCM",
    "dai": "4:56",
    "xem": "mục 7.2"
   }
@@ -821,6 +843,107 @@ Tổng cộng 443 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
    "Ăn tối": "Evening meal"
   }
  },
+ "thienNganCuoiNgay": {
+  "congThuc": "gioPhat + dai + nghi, làm tròn lên phút",
+  "gioPhat": "19:10",
+  "nghiPhut": 5,
+  "thienSauChuongPhut": 5,
+  "tenChuong": "Thiền ngắn cuối ngày",
+  "phapThoai": {
+   "Khóa 10 ngày": {
+    "Ngày 1": {
+     "dai": "71:55",
+     "chuong": "20:27"
+    },
+    "Ngày 2": {
+     "dai": "72:10",
+     "chuong": "20:28"
+    },
+    "Ngày 3": {
+     "dai": "70:02",
+     "chuong": "20:26"
+    },
+    "Ngày 4": {
+     "dai": "66:43",
+     "chuong": "20:22"
+    },
+    "Ngày 5": {
+     "dai": "74:07",
+     "chuong": "20:30"
+    },
+    "Ngày 6": {
+     "dai": "70:50",
+     "chuong": "20:26"
+    },
+    "Ngày 7": {
+     "dai": "75:51",
+     "chuong": "20:31"
+    },
+    "Ngày 8": {
+     "dai": "71:06",
+     "chuong": "20:27"
+    },
+    "Ngày 9": {
+     "dai": "76:51",
+     "chuong": "20:32"
+    },
+    "Ngày 10": {
+     "dai": "79:26",
+     "chuong": null
+    }
+   },
+   "Khóa 3 ngày": {
+    "Ngày 1": {
+     "dai": "50:09",
+     "chuong": "20:06"
+    },
+    "Ngày 2": {
+     "dai": "41:07",
+     "chuong": "19:57"
+    }
+   },
+   "Khóa 3 ngày tự tu": {
+    "Ngày 1": {
+     "dai": "50:09",
+     "chuong": "20:06"
+    },
+    "Ngày 2": {
+     "dai": "41:07",
+     "chuong": "19:57"
+    }
+   },
+   "Khóa Satipatthana": {
+    "Ngày 1": {
+     "dai": "57:14",
+     "chuong": "20:13"
+    },
+    "Ngày 2": {
+     "dai": "61:23",
+     "chuong": "20:17"
+    },
+    "Ngày 3": {
+     "dai": "80:02",
+     "chuong": "20:36"
+    },
+    "Ngày 4": {
+     "dai": "60:20",
+     "chuong": "20:16"
+    },
+    "Ngày 5": {
+     "dai": "74:50",
+     "chuong": "20:30"
+    },
+    "Ngày 6": {
+     "dai": "94:21",
+     "chuong": "20:50"
+    },
+    "Ngày 7": {
+     "dai": "99:16",
+     "chuong": "20:55"
+    }
+   }
+  }
+ },
  "nhieuPhan": {
   "SANG_THIEN_DUONG": [
    {
@@ -857,15 +980,15 @@ Tổng cộng 443 mục. `day` tính từ 0 theo thứ tự trong `ngay`. `nhan`
   {"ten": "Khóa 3 ngày", "dungChoKhoaThien": true, "startIndex": 1, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
    {"ten": "Ngày -1", "nhan": "Chuẩn bị", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["13:20", "Thiền chung 13:30", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6]]},
    {"ten": "Ngày 0", "nhan": "Ngày đến", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["17:00", "Ăn tối 17:00", 3], ["18:50", "Họp định hướng 19:00", 3], ["19:45", "Lên thiền đường 20:00", 3]]},
-   {"ten": "Ngày 1", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:15", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:30", "Thiền ngắn cuối ngày 20:35", 3]]},
-   {"ten": "Ngày 2", "nhan": "Vipassana", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:15", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:30", "Thiền ngắn cuối ngày 20:35", 3]]},
+   {"ten": "Ngày 1", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:15", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:06", "Thiền ngắn cuối ngày 20:11", 3]]},
+   {"ten": "Ngày 2", "nhan": "Vipassana", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:15", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["19:57", "Thiền ngắn cuối ngày 20:02", 3]]},
    {"ten": "Ngày 3", "nhan": "Metta, ngày về", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền 9:10", 3], ["10:20", "Metta 10:30", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["13:50", "Thiền chung 14:00", 3], ["15:05", "Pháp thoại và Metta 15:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
   ]},
   {"ten": "Khóa 3 ngày tự tu", "dungChoKhoaThien": true, "startIndex": 1, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
    {"ten": "Ngày -1", "nhan": "Chuẩn bị", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["13:20", "Thiền chung 13:30", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6]]},
    {"ten": "Ngày 0", "nhan": "Ngày đến", "chuong": [["05:00", "Dậy 5:00", 9], ["05:20", "Thiền chung 5:30", 9], ["07:00", "Ăn sáng 7:00", 3], ["11:30", "Ăn trưa 11:30", 3], ["17:00", "Ăn tối 17:00", 3], ["18:50", "Họp định hướng 19:00", 3], ["19:45", "Lên thiền đường 20:00", 3]]},
-   {"ten": "Ngày 1", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:30", "Thiền ngắn cuối ngày 20:35", 3]]},
-   {"ten": "Ngày 2", "nhan": "Vipassana", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:30", "Thiền ngắn cuối ngày 20:35", 3]]},
+   {"ten": "Ngày 1", "nhan": "", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["20:06", "Thiền ngắn cuối ngày 20:11", 3]]},
+   {"ten": "Ngày 2", "nhan": "Vipassana", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền theo hướng dẫn 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["12:50", "Thiền 13:00", 9], ["14:10", "Sắp thiền chung 14:30", 1], ["14:20", "Thiền chung 14:30", 3], ["15:35", "Thiền theo hướng dẫn 15:40", 3], ["17:00", "Ăn tối 17:00", 3], ["17:50", "Thiền chung 18:00", 6], ["19:05", "Pháp thoại 19:10", 3], ["19:57", "Thiền ngắn cuối ngày 20:02", 3]]},
    {"ten": "Ngày 3", "nhan": "Metta, ngày về", "chuong": [["04:00", "Dậy 4:00", 9], ["04:20", "Thiền 4:30", 9], ["06:30", "Ăn sáng 6:30", 3], ["07:50", "Thiền chung 8:00", 9], ["09:05", "Thiền chung 9:10", 3], ["11:00", "Ăn trưa 11:00", 3], ["13:50", "Thiền chung 14:00", 9], ["15:05", "Pháp thoại và Metta 15:10", 3], ["17:30", "Ăn tối 17:30", 3], ["18:50", "Thiền chung 19:00", 3]]}
   ]},
   {"ten": "Khóa 1 ngày", "dungChoKhoaThien": true, "startIndex": 0, "may": "chuong", "hienThanhThoiGian": false, "ngay": [
@@ -975,27 +1098,31 @@ Hiện từ Ngày 0 vì Doha Ngày 1 phát lúc 6:34 sáng, và người trực 
 - Có Hoàn tác. Khóa có "Bảo vệ bằng mật khẩu" thì vẫn hỏi như khi sửa chuông.
 - Bell Remote có cùng hai lựa chọn.
 
-### 7.2. Open GS: để ở nhóm Group Sittings, luôn mã hóa
+### 7.2. Open GS: nhạc cloud mã hóa trong nhóm Group Sittings
 
-**File:** `khoa-1-ngay/D01_1430_GS_eng-vie_1d.mp3`, 4,5 MB, dài 4:56, song ngữ Anh–Việt, đang ở kho riêng `vipassana-khoa-rieng`. File gốc giữ nguyên ở đó.
+Open GS chỉ là **một bài nhạc trên cloud** như các bài Group Sittings khác: cần thì tải về, không cài sẵn trong app. Khác một điểm: file luôn mã hóa, cả trên mạng lẫn trong máy. **App có sẵn khóa giải.**
 
-**Không chép bản gốc sang nhóm Group Sittings, kể cả khi đổi tên.** Nhóm này nằm trong kho `vipassana-bell-data` đang mở công khai: ai có link đều tải được, và file đổi tên vẫn nghe bình thường. Chỉ đưa sang bản **đã mã hóa**.
+**Đã làm:** bài mã hóa đã ở trên cloud. App chưa thấy bài này, vì chưa khai trong `list.json`.
 
-| Cách | Ưu | Nhược |
-|---|---|---|
-| **1. Bản mã hóa để ở Group Sittings (nên chọn)** | Dùng lại gần hết phần tải nhạc đang có. File mã hóa cả trên mạng lẫn trong máy | Cần mạng một lần để tải |
-| 2. Bản mã hóa cài sẵn trong app | Dùng được ngay, không cần mạng | App nặng thêm khoảng 5 MB; đổi bài phải ra bản app mới |
-| 3. Tải qua Worker, khóa riêng từng máy (`KE-HOACH-v1.6.md` mục 4.5) | Chặt nhất | Phải cấp quyền từng máy, làm lâu hơn |
+| | |
+|---|---|
+| Bài mã hóa | Kho `vipassana-bell-data`, `audio/group-sittings/00 GS Opening.enc`, 4.761.308 byte |
+| SHA-256 của file mã hóa | `7be51bda45e655e9591960937f8110a14fdc732ce0f43ddc6c9df6c978a5f01a` |
+| Kiểu mã hóa | AES-256-GCM. File gồm: 12 byte IV, bản mã, 16 byte tag |
+| Khóa giải | Kho **riêng** `vipassana-khoa-rieng`, `khoa-giai/open-gs.json`, trường `khoaBase64` |
+| Bản gốc | Giữ nguyên ở kho riêng: `khoa-1-ngay/D01_1430_GS_eng-vie_1d.mp3`, dài 4:56 |
 
-**Gợi ý cho cách 1:**
+**Việc còn lại trong app:**
 
-- Mã hóa AES-CTR để vẫn tua được, 16 byte đầu là IV. Đặt tên trung tính, ví dụ `audio/group-sittings/00 GS Opening.enc`.
-- Khai báo ở một khóa **mới** trong `list.json`, ví dụ `"protected"`, không đưa vào `groups`. App bản cũ chỉ đọc `groups`; nếu thấy bài này nó sẽ tải về mà không phát được.
-- App bản mới hiện bài trong nhóm Group Sittings với tên "Mở đầu thiền chung" (Group sitting opening).
-- Khóa giải mã **không ghi trong mã nguồn**, vì kho GitHub đang công khai. Để trong GitHub Secrets rồi đưa vào lúc build. Cách 1 và 2 chặn được người tải link hay chép file từ máy, không chặn được người biết mổ app để lấy khóa. Cần chặt hơn thì dùng cách 3.
-- Lúc phát, giải mã qua `MediaDataSource`, không ghi bản gốc ra bộ nhớ. Chỗ mở file để phát là `RingService.play`; chỗ đọc độ dài là `Maint.playableDuration`. `Library.download` không đọc được độ dài thì đã lấy theo `list.json`.
-- Bản sao lưu đã bỏ qua nhạc kho (file tên `kho_…`), nên bài này không lọt ra ngoài.
-- Thiếu bài hoặc giải mã lỗi thì bỏ qua Open GS, chanting vẫn kết thúc 6:35. Không đánh chuông thay trong thiền đường.
+1. **Đưa khóa vào app lúc build.** Chép `khoaBase64` vào GitHub Secrets rồi đưa vào `BuildConfig`. **Không ghi khóa vào mã nguồn, tài liệu hay log build**, vì kho GitHub đang công khai. App chính chủ ký có khóa; bản build thiếu khóa thì ẩn bài này.
+2. **Khai bài trong `list.json`** ở một khóa mới, ví dụ `"protected"`, không đưa vào `groups`: app bản cũ chỉ đọc `groups`, thấy bài này sẽ tải về mà không phát được. Phải khai `duration` là `4:56`, vì không đọc được độ dài từ file mã hóa.
+3. **Hiện trong nhóm Group Sittings**, tên "Mở đầu thiền chung" (Group sitting opening).
+4. **Lúc phát thì giải mã trong bộ nhớ** (file dưới 5 MB) rồi đưa cho máy phát qua `MediaDataSource`. Không ghi bản đã giải ra bộ nhớ máy. Chỗ mở file để phát là `RingService.play`; chỗ đọc độ dài là `Maint.playableDuration`.
+5. Thiếu bài hoặc giải mã lỗi thì bỏ qua Open GS, chanting vẫn kết thúc 6:35. Không đánh chuông thay trong thiền đường.
+
+Bản sao lưu đã bỏ qua nhạc kho (file tên `kho_…`), nên bài này không lọt ra ngoài.
+
+**Giới hạn:** cách này chặn người tải link hoặc chép file từ máy. Không chặn được người biết mổ app để lấy khóa. Nếu lộ khóa: mã hóa lại bằng khóa mới, đặt tên file mới, rồi ra bản app mới.
 
 ### 7.3. Ngày cuối khóa tự về chuông ngày thường
 
@@ -1007,7 +1134,23 @@ Khi xếp khóa 10 ngày trên máy chuông bằng Bell Remote, hỏi luôn: x�
 
 ### 7.5. Tự tính chuông thiền ngắn cuối ngày
 
-Người dùng nhập độ dài pháp thoại từng ngày, app tính giờ theo công thức mục 1.4.
+App giữ **độ dài pháp thoại của từng ngày**, còn giờ chuông do app tính theo công thức mục 1.4. Người dùng không phải tự cộng giờ.
+
+```
+┌──────────────────────────────────────────┐
+│ Pháp thoại tối · Khóa 10 ngày            │
+│ Bắt đầu 19:10 · nghỉ 5 phút              │
+│ Ngày 1   71:55   →  chuông 20:27         │
+│ Ngày 2   72:10   →  chuông 20:28         │
+│ Ngày 3   70:02   →  chuông 20:26         │
+└──────────────────────────────────────────┘
+```
+
+- Sửa được độ dài từng ngày, giờ bắt đầu và số phút nghỉ. Đổi số nào thì chuông của ngày đó đổi theo, kể cả giờ trong tên chuông.
+- Chọn file pháp thoại trong máy thì app tự đọc độ dài, khỏi gõ tay. Chỉ đọc độ dài, không phát.
+- Hôm nào pháp thoại bắt đầu muộn: ở màn Hôm nay có nút "Pháp thoại bắt đầu lúc này", app tính lại riêng chuông tối đó.
+- Người dùng đã tự sửa giờ chuông này thì giữ giờ của họ, và hỏi trước khi tính lại.
+- Ngày không có thiền ngắn (Ngày 10, ngày về) thì để trống độ dài, không tạo chuông.
 
 ### 7.6. Mẫu có sẵn trong màn "Tạo mẫu khóa"
 
