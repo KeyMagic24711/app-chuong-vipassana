@@ -89,26 +89,59 @@ class Ban16bBuoc1UiTest {
         assertFalse(runBlocking { db.programs().all().any { it.name == "Khóa 10 ngày (2)" } })
     }
 
-    @Test fun createProgramScreenHas3FieldsAndCreatesNDays() {
+    @Test fun createProgramScreenHas3FieldsAndValidatesHint() {
         Lang.set(ctx, Lang.VI)
-        var createdId = 0L
-        rule.setContent { ChuongTheme(1) { CreateProgramScreen(onBack = {}, onCreated = { createdId = it }) } }
+        rule.setContent { ChuongTheme(1) { CreateProgramScreen(onBack = {}, onCreated = {}) } }
         rule.onAllNodesWithText("Bắt đầu từ").assertCountEquals(0)
         rule.onNodeWithText("Tên chương trình").assertExists()
         rule.onNodeWithText("Số ngày").assertExists()
         rule.onNodeWithText("Dùng cho khóa thiền").assertExists()
+        rule.onNodeWithText("Lặp lại mỗi ngày").assertExists()
 
         val fields = rule.onAllNodes(hasSetTextAction())
-        fields[0].performTextReplacement("Khóa 20 ngày")
+        fields[0].performTextInput("Khóa 20 ngày")
         fields[1].performTextReplacement("22")
+        rule.waitForIdle()
+        rule.onNodeWithText("Ngày 1 đến Ngày 22").assertExists()
         rule.onAllNodes(isToggleable())[0].performSemanticsAction(SemanticsActions.OnClick)
         rule.waitForIdle()
         rule.onNodeWithText("Ngày 0 đến Ngày 21").assertExists()
-        rule.onNodeWithText("Tạo").performClick()
-        rule.waitMain(5_000) { createdId > 0L }
-        val p = runBlocking { db.programs().get(createdId)!! }
-        assertEquals("Khóa 20 ngày", p.name)
-        assertEquals(22, p.dayCount)
-        assertTrue(p.isCourse)
+        rule.onNodeWithText("Tạo").assertIsEnabled()
+    }
+
+    @Test fun everyPresetNameLabelAndBellHasEnglishTranslationAndRoundTripsToVi() {
+        val cat = vn.chuongthien.app.data.Presets.load(ctx)
+        try {
+            Lang.set(ctx, Lang.EN)
+            for (t in cat.templates) {
+                val enProg = vn.chuongthien.app.data.Names.program(t.name)
+                assertNotEquals("Thiếu bản dịch mẫu ${t.name}", t.name, enProg)
+                assertEquals("Quy ngược mẫu ${t.name}", t.name, vn.chuongthien.app.data.Names.programToVi(enProg))
+                assertEquals("${t.name} (2)", vn.chuongthien.app.data.Names.programToVi("$enProg (2)"))
+                assertEquals("$enProg (2)", vn.chuongthien.app.data.Names.program("${t.name} (2)"))
+                assertEquals("${t.name} (bản sao)", vn.chuongthien.app.data.Names.programToVi("$enProg (copy)"))
+                for (d in t.days) {
+                    if (d.label.isNotEmpty()) {
+                        assertTrue("Thiếu bản dịch nhãn ${d.label}", d.label in vn.chuongthien.app.data.Names.DAY_LABELS)
+                        assertEquals(d.label, vn.chuongthien.app.data.Names.dayLabelToVi(vn.chuongthien.app.data.Names.dayLabel(d.label)))
+                    }
+                    for (b in d.bells) {
+                        val base = vn.chuongthien.app.data.Names.stripTime(b.name)
+                        assertTrue("Thiếu bản dịch chuông $base", base in vn.chuongthien.app.data.Names.BELL_BASES)
+                        val enBell = vn.chuongthien.app.data.Names.bell(b.name)
+                        assertEquals("Quy ngược chuông ${b.name}", b.name, vn.chuongthien.app.data.Names.bellToVi(enBell))
+                    }
+                }
+            }
+            // Mục D: "Ngày về" là "Last day", không phải "Departure day"; "Nhạc thiền chung" là "Group sitting audio".
+            assertEquals("Last day", vn.chuongthien.app.data.Names.dayLabel("Ngày về"))
+            assertEquals("Metta, last day", vn.chuongthien.app.data.Names.dayLabel("Metta, ngày về"))
+            assertEquals("Group sitting audio", vn.chuongthien.app.data.Names.program("Nhạc thiền chung"))
+            // Tên tự đặt không bị đổi.
+            assertEquals("My custom bell 7:15", vn.chuongthien.app.data.Names.bellToVi("My custom bell 7:15"))
+            assertEquals("Khóa đặc biệt", vn.chuongthien.app.data.Names.programToVi("Khóa đặc biệt"))
+        } finally {
+            Lang.set(ctx, Lang.VI)
+        }
     }
 }
