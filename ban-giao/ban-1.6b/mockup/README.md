@@ -1,6 +1,8 @@
 # Mẫu 16: phần giao diện đổi ở bản 1.6b
 
-**Chờ duyệt, chưa code.** Chỉ vẽ màn có thay đổi so với bản 1.6a. Ngày và khóa trong mẫu là ví dụ. Kế hoạch: [`../../KE-HOACH-v1.6b.md`](../../KE-HOACH-v1.6b.md).
+**Chủ dự án đã duyệt giao diện theo bản vẽ cuối của từng màn (25/12/2026), chưa có lệnh viết mã.** Màn nào là bản cuối, màn nào bỏ: xem bảng ở mục 9 của kế hoạch. Trong các file mẫu còn ghi "Chờ duyệt" vì vẽ trước ngày duyệt.
+
+Chỉ vẽ màn có thay đổi so với bản 1.6a. Ngày và khóa trong mẫu là ví dụ. Kế hoạch: [`../../KE-HOACH-v1.6b.md`](../../KE-HOACH-v1.6b.md).
 
 Bấm thử được: tải [`mau-16.html`](mau-16.html) về (Download raw file) rồi mở bằng trình duyệt.
 
@@ -26,21 +28,29 @@ Bổ sung cho Mẫu 16, mục M. Bấm thử: [`mau-17.html`](mau-17.html).
 
 ## Mẫu 18: nhóm ngày
 
-Mục I, thay màn 16.6 (phần Kiểu ngày) và 16.7. Bấm thử: [`mau-18.html`](mau-18.html).
+Mục I, thay màn 16.6 (phần Kiểu ngày) và 16.7. Màn 18.1, 18.3 đã được thay bằng Mẫu 22. Bấm thử: [`mau-18.html`](mau-18.html).
 
 <a href="anh/mau-18.jpg"><img src="anh/mau-18.jpg" width="780" alt="Mẫu 18, bốn màn nhóm ngày"></a>
 
 ## Mẫu 19: mẫu khóa, bản gọn
 
-Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Bấm thử: [`mau-19.html`](mau-19.html).
+Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Mẫu này còn ghi 9 mẫu có sẵn; chủ dự án đã chốt chỉ còn một Khóa 1 ngày, tức 8 mẫu. Bấm thử: [`mau-19.html`](mau-19.html).
 
 <a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
 
+## Mẫu 29: khóa nối vào ngày cuối khóa trước
+
+Mục AK. Xếp Khóa 1 ngày vào đúng Ngày 11 của khóa 10 ngày thì app hỏi rồi bỏ ba chuông đầu. Bấm thử: [`mau-29.html`](mau-29.html).
+
+<a href="anh/mau-29.jpg"><img src="anh/mau-29.jpg" width="780" alt="Mẫu 29, ba màn xếp khóa nối vào ngày cuối khóa trước"></a>
+
 ## Mẫu 28: màn chạy của Khóa ngắn ngày
 
-Mục Z, AB, AC, AD, AE, AF. Dưới mỗi máy có nút cho thời gian chạy nhanh. Bấm thử: [`mau-28.html`](mau-28.html).
+**Chủ dự án đã đồng ý mẫu ngày 25/12/2026, chưa duyệt viết mã.**
 
-<a href="anh/mau-28.jpg"><img src="anh/mau-28.jpg" width="780" alt="Mẫu 28, mười màn chạy khóa trên nền tối"></a>
+Mục Z, AB, AC, AD, AE, AF, AG. Dưới mỗi máy có nút cho thời gian chạy nhanh. Bấm thử: [`mau-28.html`](mau-28.html).
+
+<a href="anh/mau-28.jpg"><img src="anh/mau-28.jpg" width="780" alt="Mẫu 28, mười ba màn chạy khóa trên nền tối"></a>
 
 ## Mẫu 27: lịch và màn chạy của Khóa ngắn ngày
 
@@ -68,7 +78,7 @@ Mục T, U. Bấm thử: [`mau-24.html`](mau-24.html).
 
 ## Mẫu 23: icon nốt nhạc
 
-Mục S, chọn một kiểu. Bấm xem: [`mau-23.html`](mau-23.html).
+Mục S. Chốt kiểu hai nốt (23.2, 23.5). Bấm xem: [`mau-23.html`](mau-23.html).
 
 <a href="anh/mau-23.jpg"><img src="anh/mau-23.jpg" width="780" alt="Mẫu 23, ba kiểu icon nốt nhạc"></a>
 
