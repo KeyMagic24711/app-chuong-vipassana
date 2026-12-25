@@ -1,6 +1,8 @@
 # Mẫu 16: phần giao diện đổi ở bản 1.6b
 
-**Chủ dự án đã duyệt giao diện theo bản vẽ cuối của từng màn (25/12/2026), chưa có lệnh viết mã.** Màn nào là bản cuối, màn nào bỏ: xem bảng ở mục 9 của kế hoạch. Trong các file mẫu còn ghi "Chờ duyệt" vì vẽ trước ngày duyệt.
+**Chủ dự án đã duyệt giao diện theo bản vẽ cuối của từng màn (25/12/2026), chưa có lệnh viết mã.** Màn nào là bản cuối, màn nào bỏ: xem bảng ở mục 9 của kế hoạch. Trong các file mẫu còn ghi "Chờ duyệt" vì vẽ trước lúc duyệt.
+
+**Mẫu đang dùng:** [16](mau-16.html), [17](mau-17.html), [18](mau-18.html), [19](mau-19.html), [21](mau-21.html), [22](mau-22.html), [23](mau-23.html), [24](mau-24.html), [25](mau-25.html), [26](mau-26.html), [27](mau-27.html), [28](mau-28.html), [29](mau-29.html), [30](mau-30.html), [31](mau-31.html), [32](mau-32.html), [33](mau-33.html), [34](mau-34.html), [35](mau-35.html), [36](mau-36.html), [40](mau-40.html), [41](mau-41.html), [42](mau-42.html). Nhiều mẫu chỉ dùng một phần, màn nào dùng xem bảng ở mục 9. **Mẫu bỏ hẳn:** 15, 20, 37, 38, 39.
 
 Chỉ vẽ màn có thay đổi so với bản 1.6a. Ngày và khóa trong mẫu là ví dụ. Kế hoạch: [`../../KE-HOACH-v1.6b.md`](../../KE-HOACH-v1.6b.md).
 
@@ -147,7 +149,7 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 
 ## Mẫu 36: bắt đầu khóa và màn chạy rút gọn
 
-**Chờ duyệt, chưa code.** Mục AV, AW. Màn 36.1 bấm được liền mạch: chọn khóa, Bắt đầu khóa thiền, màn chạy. Khung dọc thay 28.1 đến 28.6 và 35.3 đến 35.6. Bấm thử: [`mau-36.html`](mau-36.html).
+**Đã duyệt giao diện, chưa code.** Mục AV, AW. Màn 36.1 bấm được liền mạch: chọn khóa, Bắt đầu khóa thiền, màn chạy. Khung dọc thay 28.1 đến 28.6 và 35.3 đến 35.6. Bấm thử: [`mau-36.html`](mau-36.html).
 
 <a href="anh/mau-36.jpg"><img src="anh/mau-36.jpg" width="780" alt="Mẫu 36, chín màn bắt đầu khóa và màn chạy rút gọn"></a>
 
@@ -171,18 +173,18 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 
 ## Mẫu 40: một khóa, nhiều thời khóa biểu
 
-**Chờ duyệt, chưa code.** Mục AX, AA. Như Mẫu 39, riêng phần File âm thanh ghi hai dòng: tên bài, dưới là tên file mp3 chữ nhỏ (40.5, 40.6). Bấm thử: [`mau-40.html`](mau-40.html).
+**Đã duyệt giao diện, chưa code.** Mục AX, AA. Như Mẫu 39, riêng phần File âm thanh ghi hai dòng: tên bài, dưới là tên file mp3 chữ nhỏ (40.5, 40.6). Bấm thử: [`mau-40.html`](mau-40.html).
 
 <a href="anh/mau-40.jpg"><img src="anh/mau-40.jpg" width="780" alt="Mẫu 40, bảy màn thời khóa biểu và file âm thanh"></a>
 
 ## Mẫu 41: tự thêm thời khóa biểu, lối vào Soạn khóa
 
-**Chờ duyệt, chưa code.** Mục AX, AY. Bổ sung cho Mẫu 40: người dùng tự thêm, đổi tên, xóa thời khóa biểu của mình (41.1 đến 41.4); máy chủ vào Soạn khóa từ nút ba chấm (41.5 đến 41.8). Bấm thử: [`mau-41.html`](mau-41.html).
+**Đã duyệt giao diện, chưa code.** Mục AX, AY. Bổ sung cho Mẫu 40: người dùng tự thêm, đổi tên, xóa thời khóa biểu của mình (41.1 đến 41.4); máy chủ vào Soạn khóa từ nút ba chấm (41.5 đến 41.8). Bấm thử: [`mau-41.html`](mau-41.html).
 
 <a href="anh/mau-41.jpg"><img src="anh/mau-41.jpg" width="780" alt="Mẫu 41, tám màn tự thêm thời khóa biểu và vào Soạn khóa"></a>
 
 ## Mẫu 42: Pháp thoại khóa 1 ngày, bản song ngữ và bản tiếng Việt
 
-**Chờ duyệt, chưa code.** Mục AZ. Bản tiếng Việt chưa có file; tên file và độ dài của bản này trong mẫu là ví dụ. Bấm thử: [`mau-42.html`](mau-42.html).
+**Đã duyệt giao diện, chưa code.** Mục AZ. Bản tiếng Việt chưa có file; tên file và độ dài của bản này trong mẫu là ví dụ. Bấm thử: [`mau-42.html`](mau-42.html).
 
 <a href="anh/mau-42.jpg"><img src="anh/mau-42.jpg" width="780" alt="Mẫu 42, bốn màn tên bài pháp thoại khóa 1 ngày"></a>

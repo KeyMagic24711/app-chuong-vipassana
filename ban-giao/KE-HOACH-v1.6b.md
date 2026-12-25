@@ -34,10 +34,10 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | T | Khóa bắt đầu từ Ngày 0; ngày chuẩn bị để trống thì chuông ngày thường vẫn kêu | Sửa cái đang có | 24.4, 24.5 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | U | Khung "Áp dụng cho khóa đang chạy": có sửa mẫu mới hiện, chữ ngắn, nút nằm dưới | Sửa cái đang có | 24.1 đến 24.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | V | Quản trị › Mã PIN: xem được PIN đang dùng | Bổ sung | 25.1 đến 25.3 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| X | Bell Remote đang là máy chủ thì hiện thẳng mục Khóa ngắn ngày ở đầu Cài đặt, không cần giữ 7 giây, không cần tự cấp quyền | Sửa cái đang có | 34.1, 34.2 | [ ] cách làm đã đồng ý, chờ lệnh viết mã |
+| X | Bell Remote đang là máy chủ thì hiện thẳng mục Khóa ngắn ngày ở đầu Cài đặt, không cần giữ 7 giây, không cần tự cấp quyền | Sửa cái đang có | 34.1, 36.1 | [ ] cách làm đã đồng ý, chờ lệnh viết mã |
 | Y | Đặt tên "Khóa ngắn ngày"; Bell Remote đã kích hoạt có mục này, ẩn trong Xem thêm ở Cài đặt (máy chủ theo mục X) | Bổ sung | 26.1 đến 26.4, 34.3, 34.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | Z | Bắt đầu khóa thì app khóa ở màn phát; mở lại app vẫn ở đó; Kết thúc khóa chỉ có trong ⋮ | Sửa cái đang có | 27.7, 28.9 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
-| AA | Lịch của Khóa ngắn ngày dùng kiểu danh sách chuông của ngày; chỉ đặt giờ và chọn bài; phần File âm thanh xổ ra để tải file thiếu | Sửa cái đang có | 27.1 đến 27.5, 27.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AA | Lịch của Khóa ngắn ngày dùng kiểu danh sách chuông của ngày; chỉ đặt giờ và chọn bài; phần File âm thanh xổ ra để tải file thiếu | Sửa cái đang có | 40.1, 27.2, 27.3, 40.4, 40.5, 27.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AB | Màn đang phát có nút chuyển khung ngang để dễ tua | Bổ sung | 28.10 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AC | Màn chạy khóa: hiện bài có giờ gần bây giờ nhất, kèm giờ phát, tên, tên file nhỏ; bài kế chỉ báo khi còn 5 phút; phát xong hay lỡ dừng vẫn phát lại được, không chuyển bài ngay; Tự động thì tự kêu như chuông | Sửa cái đang có | 28.1 đến 28.6, 28.8, 28.11 đến 28.13 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 | AD | Bắt đầu khóa là vào nền tối, nút và thanh tua nổi rõ | Sửa cái đang có | 28.1 đến 28.10 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
@@ -55,11 +55,11 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | AS | "Bỏ qua bài" chuyển vào ⋮; nút −10 giây, +10 giây to hơn | Sửa cái đang có | 35.3 đến 35.7 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
 | AT | Kích hoạt xong báo một lần chỗ vào lần sau | Bổ sung | 35.8 | [ ] cách làm đã duyệt, chờ lệnh viết mã |
 | AU | Màn chạy khóa: để Tự bấm thì màn hình luôn sáng; để Tự động thì tắt như bình thường | Bổ sung | không đổi màn | [ ] chủ dự án nêu, chờ lệnh viết mã |
-| AV | Màn chạy khóa, khung dọc: rút gọn còn giờ hiện tại, giờ và tên bài, tên file, thanh nhạc, nút phát | Bớt | 36.4 đến 36.9 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
-| AW | Màn chọn khóa đổi thành "Chọn khóa thiền", bỏ câu hỏi | Sửa cái đang có | 36.1 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
-| AX | Khóa ngắn ngày: một khóa có nhiều thời khóa biểu (8:30, 9:00, 9:30...), dùng chung một bộ file âm thanh; người dùng tự thêm được | Bổ sung | 40.1 đến 40.7, 41.1 đến 41.4 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
-| AY | Máy chủ vào Soạn khóa từ nút ba chấm trong lịch của khóa | Sửa cái đang có | 41.5 đến 41.8 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
-| AZ | Bài pháp thoại của khóa ghi rõ "Pháp thoại khóa 1 ngày" và là bản song ngữ hay bản tiếng Việt | Sửa cái đang có | 42.1 đến 42.4 | [ ] tên bài theo góp ý, mẫu chờ duyệt |
+| AV | Màn chạy khóa, khung dọc: rút gọn còn giờ hiện tại, giờ và tên bài, tên file, thanh nhạc, nút phát | Bớt | 36.4 đến 36.9 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AW | Màn chọn khóa đổi thành "Chọn khóa thiền", bỏ câu hỏi | Sửa cái đang có | 36.1 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AX | Khóa ngắn ngày: một khóa có nhiều thời khóa biểu (8:30, 9:00, 9:30...), dùng chung một bộ file âm thanh; người dùng tự thêm được | Bổ sung | 40.1 đến 40.7, 41.1 đến 41.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AY | Máy chủ vào Soạn khóa từ nút ba chấm trong lịch của khóa | Sửa cái đang có | 41.5 đến 41.8 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
+| AZ | Bài pháp thoại của khóa ghi rõ "Pháp thoại khóa 1 ngày" và là bản song ngữ hay bản tiếng Việt | Sửa cái đang có | 42.1 đến 42.4 | [ ] giao diện đã duyệt, chờ lệnh viết mã |
 
 Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã BA trở đi.
 
@@ -456,6 +456,8 @@ Tuyệt đối không commit bản tài liệu có khóa, không ghi khóa vào 
 
 **Duyệt giao diện, 25/12/2026, 11:36.** Nguyên văn: "các giao diện abnj vẽ mà tôi chwua dyệt thì chnj giao diện vẽ cuosois ấy nehs vì bản đó on rồi nên tôi wmois khoogn hỏi để swuar thêm." Hiểu là: màn nào chưa nói đồng ý thì lấy bản vẽ cuối của màn đó. Đây là duyệt giao diện, **chưa phải lệnh viết mã**.
 
+**Duyệt Mẫu 36, 40, 41, 42, ngày 25/12/2026.** Nguyên văn: "Đẩy hết nhưng diao diện mói nahst mà tôi đòng ý lê ke shaochj nhé". Đây là duyệt giao diện mục AV, AW, AX, AY, AZ và phần File âm thanh của mục AA, **chưa phải lệnh viết mã**. Bảng dưới đã sửa theo mẫu mới nhất.
+
 Đã nói đồng ý riêng từ trước: tên "Khóa ngắn ngày" (10:33), Mẫu 28 bản 13 màn (11:26, "OK rồi đó"), một mẫu Khóa 1 ngày (11:33).
 
 **Bản cuối của từng màn:**
@@ -472,13 +474,25 @@ Tuyệt đối không commit bản tài liệu có khóa, không ghi khóa vào 
 | Ngày cuối | 16.9, 16.10 | |
 | Nhạc chuông, tiếng Anh | 16.12 đến 16.14 | |
 | Sửa chuông | 17.1 đến 17.3, 22.4 | |
+| Màn Hôm nay | 33.1 đến 33.4 | |
+| Ô chuông trong danh sách | 30.3 | 30.1, 30.2 |
+| Chuông đã kêu ở Hôm nay | 31.1 đến 31.3, 31.5 đến 31.7; bấm Lưu theo 35.2 | 31.4 |
+| Tách, gộp ngày trong mẫu khóa | 32.1 đến 32.8 | |
+| Khóa nối vào ngày cuối khóa trước | 29.1 đến 29.3 | |
 | Hỏi đổi cho ngày nào | 35.1, 35.2 | 22.5, 22.6; thứ tự lựa chọn ở 31.4 |
 | Icon nhạc | 23.2, 23.5 | hình sóng âm còn vẽ ở Mẫu 17, 22, 24; 23.1, 23.3, 23.4 |
 | Khung áp dụng, bắt đầu khóa | 24.2 đến 24.5 | |
 | Mã PIN | 25.1 đến 25.3 | |
-| Khóa ngắn ngày trong Bell Remote | 26.1 đến 26.4; máy chủ theo 34.1, 34.2; vừa kích hoạt theo 35.8 | |
-| Lịch của Khóa ngắn ngày | 27.1 đến 27.5, 27.7, 27.8; nhiều thời khóa biểu và dòng File âm thanh theo 40.1 đến 40.7, tự thêm và lối vào Soạn khóa theo 41.1 đến 41.8 (chờ duyệt) | Mẫu 37, 38, 39; tên "Bài của khóa" |
-| Màn chạy Khóa ngắn ngày | Khung dọc và ⋮: 36.4 đến 36.9 (chờ duyệt); khung ngang: 35.7; danh sách bài: 28.7 | 27.6, 27.9, 28.5 |
+| Khóa ngắn ngày trong Bell Remote | 26.1, 26.2, 26.4; máy chủ 34.1; máy được cấp 34.3; máy chưa được cấp 34.4; vừa kích hoạt 35.8 | |
+| Chọn khóa thiền | 36.1 | 26.3, 34.2 (còn câu "Hôm nay dùng khóa nào?") |
+| Lịch của Khóa ngắn ngày | 40.1; tên bài pháp thoại theo 42.1 | 27.1, 36.2; Mẫu 37, 38, 39 |
+| Chọn, tự thêm, đổi tên, xóa thời khóa biểu | 41.1 đến 41.4, 40.3 | 40.2 |
+| Sửa giờ, chọn bài trong lịch khóa | 27.2, 27.3; hai bản pháp thoại theo 42.3, 42.4 | |
+| File âm thanh, thiếu file | 40.5 | 27.4; tên "Bài của khóa" |
+| Bấm Bắt đầu khóa thiền | 40.4 | 27.5, 36.3 |
+| Máy chủ vào Soạn khóa | 41.5 đến 41.8, 40.7 | 40.6 |
+| Đã thoát app, danh sách khi đang chạy | 27.7, 27.8 | |
+| Màn chạy Khóa ngắn ngày | Khung dọc và ⋮: 36.4 đến 36.9; Về chỗ cũ: 35.5, vẽ theo khung 36.4; khung ngang: 35.7; danh sách bài: 28.7 | 27.6, 27.9; bố cục khung dọc của Mẫu 28, 35 (cách chạy ở 28.8, 28.11, 28.12 giữ nguyên) |
 
 Mẫu 29 vẽ sau tin duyệt này. Đã gửi xem lúc 11:41, chủ dự án không góp ý; cách làm của mục AK do chủ dự án nêu.
 
