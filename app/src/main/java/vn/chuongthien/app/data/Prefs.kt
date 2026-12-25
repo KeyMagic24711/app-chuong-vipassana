@@ -138,6 +138,16 @@ class Prefs(ctx: Context) {
         get() = ui.getInt("themeMode", 0)
         set(v) = ui.edit().putInt("themeMode", v).apply()
 
+    /** Bản 1.6b (mục BB): hiện giờ kiểu 12 giờ AM/PM. */
+    var hours12: Boolean
+        get() = ui.getBoolean("hours12", false)
+        set(v) = ui.edit().putBoolean("hours12", v).apply()
+
+    /** Bản 1.6b (mục AM): chuông đã kêu hôm nay vừa đổi cho các ngày sau, để ghi dưới tên chuông. Xem LaterNote. */
+    var laterNote: String
+        get() = ui.getString("laterNote", "").orEmpty()
+        set(v) = ui.edit().putString("laterNote", v).apply()
+
     /** Bản 1.6: bộ giao diện, 0 Cổ điển (mặc định), 1 Hiện đại. */
     var themeSet: Int
         get() = ui.getInt("themeSet", 0).coerceIn(0, 1)
@@ -330,12 +340,13 @@ class Prefs(ctx: Context) {
 
     /** Các cài đặt đi theo file sao lưu (không có mật khẩu, không có thư mục sao lưu của máy cũ). */
     fun exportMap(): Map<String, Any> = mapOf(
-        "externalOnly" to externalOnly, "externalAlarm" to externalAlarm, "btWakeMs" to btWakeMs, "volumePct" to volumePct, "themeMode" to themeMode, "themeSet" to themeSet,
+        "externalOnly" to externalOnly, "externalAlarm" to externalAlarm, "btWakeMs" to btWakeMs, "volumePct" to volumePct, "themeMode" to themeMode, "themeSet" to themeSet, "hours12" to hours12,
         "defaultProgramId" to defaultProgramId, "defaultAnchor" to defaultAnchor, "lang" to lang, "askPassword" to askPassword, "showPause" to showPause, "showGuide" to showGuide, "textSize" to textSize,
         "locked" to locked.map { it.name }.sorted(),
     )
 
     fun importMap(m: Map<String, Any?>) {
+        (m["hours12"] as? Boolean)?.let { hours12 = it }
         (m["externalOnly"] as? Boolean)?.let { externalOnly = it }
         (m["externalAlarm"] as? Boolean)?.let { externalAlarm = it }
         (m["btWakeMs"] as? Number)?.let { btWakeMs = it.toInt() }

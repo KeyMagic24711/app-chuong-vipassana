@@ -66,7 +66,7 @@ object Scheduler {
     ) {
     }
 
-    fun hhmm(t: Long): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(t))
+    fun hhmm(t: Long): String = vn.chuongthien.app.Hours.format("HH:mm").format(Date(t))
     fun dayText(t: Long): String = SimpleDateFormat("dd/MM", Locale.getDefault()).format(Date(t))
 
     private fun dateOf(t: Long): LocalDate = Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalDate()

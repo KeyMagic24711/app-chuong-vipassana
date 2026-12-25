@@ -31,7 +31,7 @@ object Overlap {
     private fun aroundSpans(a: Around, durMs: (Long) -> Long, day: Long, conservative: Boolean): List<Span> {
         fun moved(l: List<Bell>, dd: Int, suffix: String) = l.filter { it.enabled }.map { b ->
             val s = span(b, durMs, day + dd, conservative)
-            Span(b.copy(name = b.shownName + suffix), s.start + dd * DAY_MS, s.end + dd * DAY_MS)
+            Span(b.copy(name = b.editName + suffix), s.start + dd * DAY_MS, s.end + dd * DAY_MS)
         }
         return moved(a.prev, -1, tr(" (hôm trước)", " (day before)")) + moved(a.next, 1, tr(" (hôm sau)", " (next day)"))
     }
@@ -85,7 +85,7 @@ object Overlap {
 
     fun hm(ms: Long): String {
         val m = Math.floorMod(ms / 60_000, 24L * 60)
-        return "%02d:%02d".format(m / 60, m % 60)
+        return vn.chuongthien.app.Hours.hm(m.toInt())
     }
 
     /** "04:55–05:10"; bài dưới 1 phút thì chỉ giờ bắt đầu: "05:00". */

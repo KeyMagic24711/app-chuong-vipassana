@@ -146,6 +146,128 @@ object BellScope {
         return Result(c.done, c.skip)
     }
 
+    /* ---------- Bản 1.6b, mục R và AM: bấm Lưu mới hỏi đổi cho ngày nào ---------- */
+
+    /**
+     * Chuông đang sửa từ Hôm nay nằm ở đâu và còn những ngày nào sau đó có chính chuông này.
+     * [past]: hôm nay chuông này đã kêu (hay đã qua giờ). [course]: khóa đang chạy; không thì là ngày thường.
+     * [later]: các ngày sau (vị trí trong khóa) sẽ đổi theo; ngày thường thì [everyday] cho biết lịch gốc còn chuông này.
+     */
+    data class Where(val past: Boolean, val course: Boolean, val here: LocalDate, val isToday: Boolean, val later: List<Int>, val everyday: Boolean, private val first: Long) {
+        fun dateOf(day: Int): LocalDate = LocalDate.ofEpochDay(first + day)
+    }
+
+    /**
+     * Chuông [b] của hôm nay ở một ngày khác có chuông [l]. Giờ ngày đó đã đổi trước thì tìm theo tên, gần giờ nhất, không nhận
+     * nhầm chuông khác của hôm nay ([mine]: mọi chuông hôm nay).
+     */
+    fun match(l: List<Bell>, b: Bell, mine: List<Bell>): Bell? = twin(l, b) ?: l
+        .filter { c -> Names.stripTime(c.name) == Names.stripTime(b.name) && Math.abs(c.minuteOfDay - b.minuteOfDay) <= 90 && mine.none { it.id != b.id && twin(listOf(c), it) != null } }
+        .minByOrNull { Math.abs(it.minuteOfDay - b.minuteOfDay) }
+
+    /** null: không có gì để hỏi (sửa thẳng một ngày như cũ). [added]: [b] là chuông sắp thêm. */
+    suspend fun where(ctx: Context, b: Bell, date: LocalDate, added: Boolean = false, now: Long = System.currentTimeMillis()): Where? {
+        val db = AppDb.get(ctx)
+        val p = db.programs().get(b.programId) ?: return null
+        val dur = Scheduler.durations(ctx)
+        val gone = { !added && Scheduler.startOf(date, b, dur) <= now }
+        val mine = db.bells().day(p.id, b.day)
+        if (p.runOf != null && p.forDay == null) {
+            val run = db.runs().all().firstOrNull { it.copyId == p.id } ?: return null
+            val first = run.startDay - p.startIndex
+            val isToday = first + b.day == date.toEpochDay()
+            val past = isToday && gone()
+            val all = db.bells().program(p.id).groupBy { it.day }
+            val days = (b.day + 1 until p.dayCount).filter { d ->
+                val l = all[d].orEmpty()
+                when {
+                    added -> l.isNotEmpty() && sameKind(l, mine)
+                    past -> match(l, b, mine) != null
+                    else -> twin(l, b) != null
+                }
+            }
+            return Where(past, true, LocalDate.ofEpochDay(first + b.day), isToday, days, false, first)
+        }
+        if (p.isCourse) return null
+        val src = sourceOf(db, p) ?: return null
+        val every = added || (0 until src.dayCount).any { d -> db.bells().day(src.id, d).let { l -> match(l, b, mine) != null } }
+        return Where(gone(), false, date, true, emptyList(), every, date.toEpochDay() - b.day)
+    }
+
+    private fun sameKind(a: List<Bell>, b: List<Bell>): Boolean {
+        val o = compareBy<Bell>({ it.minuteOfDay }, { it.id })
+        return DayGroups.daySignature(a.sortedWith(o)) == DayGroups.daySignature(b.sortedWith(o))
+    }
+
+    /** Chuông của hôm nay ở ngày kế tiếp còn có nó (để bảng sửa chuông đã kêu mở với giờ của ngày mai). */
+    suspend fun nextOf(ctx: Context, b: Bell, w: Where): Bell? {
+        val db = AppDb.get(ctx)
+        val mine = db.bells().day(b.programId, b.day)
+        if (w.course) return w.later.firstOrNull()?.let { match(db.bells().day(b.programId, it), b, mine) }
+        val src = db.programs().get(b.programId)?.let { sourceOf(db, it) } ?: return null
+        return ((b.day + 1 until src.dayCount) + (0..b.day)).filter { it < src.dayCount }.firstNotNullOfOrNull { d -> match(db.bells().day(src.id, d), b, mine) }
+    }
+
+    /**
+     * Chuông đã đổi ở ngày khác: lấy thay đổi giữa [old] và [new], giữ những gì ngày đó có riêng (danh sách bài, bật tắt)
+     * nếu lần sửa này không đụng tới.
+     */
+    private fun carry(mine: Bell, old: Bell, new: Bell): Bell {
+        val a = Ext.parse(PlayPos.strip(mine.parts)); val o = Ext.parse(PlayPos.strip(old.parts)); val n = Ext.parse(PlayPos.strip(new.parts))
+        val sameSound = old.ringtoneId == new.ringtoneId && o?.mode == n?.mode && o?.parts?.map { it.items } == n?.parts?.map { it.items }
+        val keep = sameSound && a?.mode == n?.mode && a?.parts?.size == n?.parts?.size
+        val parts = if (keep && a != null && n != null) a.copy(parts = a.parts.mapIndexed { i, p -> p.copy(timing = n.parts[i].timing, sec = n.parts[i].sec) }).toJson() else PlayPos.strip(new.parts)
+        return mine.copy(
+            hour = new.hour, minute = new.minute, name = new.name, ringtoneId = if (keep) mine.ringtoneId else new.ringtoneId,
+            enabled = if (old.enabled == new.enabled) mine.enabled else new.enabled, parts = parts,
+        )
+    }
+
+    private suspend fun put(ctx: Context, db: AppDb, pid: Long, day: Int, old: Bell?, new: Bell?, c: Count, find: (List<Bell>) -> Bell?) {
+        val l = db.bells().day(pid, day)
+        val mine = if (old == null) null else find(l) ?: return
+        if (new != null && l.any { it.id != mine?.id && it.minuteOfDay == new.minuteOfDay }) { c.skip++; return }
+        when {
+            new == null -> BellOps.direct(ctx, mine, null)
+            mine == null -> BellOps.direct(ctx, null, new.copy(id = 0, programId = pid, day = day, originId = null, parts = PlayPos.strip(new.parts)))
+            else -> BellOps.direct(ctx, mine, carry(mine, old!!, new))
+        }
+        c.done++
+    }
+
+    /** Đổi ngày đang xem và các ngày [days] sau đó của khóa đang chạy. Mẫu khóa không đổi. */
+    suspend fun applyFrom(ctx: Context, old: Bell?, new: Bell?, days: List<Int>): Result {
+        val db = AppDb.get(ctx)
+        val pid = (new ?: old ?: return Result(0, 0)).programId
+        val c = Count()
+        db.withTransaction {
+            BellOps.direct(ctx, old, new)
+            c.done++
+            days.forEach { put(ctx, db, pid, it, old, new, c) { l -> twin(l, old!!) } }
+        }
+        return Result(c.done, c.skip)
+    }
+
+    /**
+     * Mục AM: chuông [today] hôm nay đã kêu, chỉ đổi các ngày sau; hôm nay giữ nguyên để không kêu lại. [base]: chuông lúc mở
+     * bảng sửa (giờ của ngày kế tiếp). Ngày thường: tạo bản riêng của hôm nay trước rồi mới sửa lịch gốc.
+     */
+    suspend fun applyLater(ctx: Context, today: Bell, base: Bell, new: Bell?, w: Where, days: List<Int>): Result {
+        val db = AppDb.get(ctx)
+        val c = Count()
+        db.withTransaction {
+            val mine = db.bells().day(today.programId, today.day)
+            if (w.course) days.forEach { put(ctx, db, today.programId, it, base, new, c) { l -> match(l, today, mine) } }
+            else {
+                val p = db.programs().get(today.programId) ?: return@withTransaction
+                val src = sourceOf(db, p) ?: return@withTransaction
+                if (p.id == src.id) TodayEdit.toToday(ctx, p, w.here.toEpochDay(), today, today)
+                for (d in 0 until src.dayCount) put(ctx, db, src.id, d, base, new, c) { l -> match(l, today, mine) }
+            }
+        }
+        return Result(c.done, c.skip)
+    }
+
     /**
      * Sửa ở một "kiểu ngày": ghi cho mọi ngày trong [days] của chương trình (chuông các ngày này đang giống nhau).
      * Bản 1.6b: nếu sửa/bật tắt/xóa chuông cuối có giờ khác nhau giữa các ngày trong nhóm, vẫn tìm đúng chuông cuối của từng ngày.

@@ -330,7 +330,7 @@ class RingService : Service() {
         holdAwake(w.total - (sk.offset?.let { w.rel[sk.index] + it } ?: (w.rel[sk.index] - sk.waitMs)))
         if (sk.offset != null) {
             waitingUntil = 0
-            play(item.uri, fallbackAllowed = item.fallback, startAt = sk.offset.toInt(), wake = !awake)
+            play(item.uri, fallback = item.fallback, startAt = sk.offset.toInt(), wake = !awake)
         } else {
             playCurrent()
         }
@@ -456,7 +456,7 @@ class RingService : Service() {
         )
         val b = NotificationCompat.Builder(this, App.CH_RING)
             .setSmallIcon(R.drawable.ic_bell)
-            .setContentTitle("${Scheduler.hhmm(at)} · $title")
+            .setContentTitle("${Scheduler.hhmm(at)} · ${vn.chuongthien.app.Hours.text(title)}")
             .setContentText(if (outputLabel.isEmpty()) tr("Bấm Dừng chuông để tắt", "Tap Stop bell to turn it off") else tr("Đang phát qua ${shown(outputLabel)}", "Playing through ${shown(outputLabel)}"))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -566,7 +566,7 @@ class RingService : Service() {
                 pairs.map { (b, cd) ->
                     val first = Timeline.of(b, Ext.parse(b.parts), dur, if (programId > 0) today else day, courseDay = cd).segs.firstOrNull()?.ringtoneId ?: b.ringtoneId
                     val r = ringtones[first]
-                    Item(r?.uri ?: FALLBACK_URI, "%02d:%02d %s".format(b.hour, b.minute, b.shownName), maxMs = QUICK_MS, fallback = r != null)
+                    Item(r?.uri ?: FALLBACK_URI, "%s %s".format(vn.chuongthien.app.Hours.hm(b.hour, b.minute), b.shownName), maxMs = QUICK_MS, fallback = r != null)
                 }
             }
             if (s != session) return@launch
@@ -597,7 +597,7 @@ class RingService : Service() {
         if (pos > 0) {
             // Bài sau: loa đã thức, không cần phát im 1 giây
         }
-        play(item.uri, fallbackAllowed = item.fallback)
+        play(item.uri, fallback = item.fallback)
         if (item.maxMs > 0) {
             val mp = player
             handler.postDelayed({ if (mp != null && player === mp) nextItem() }, item.maxMs)
@@ -697,7 +697,10 @@ class RingService : Service() {
     }
 
     /** [wake] = false: loa Bluetooth đang kêu sẵn (tua sang bài khác), không phát đoạn im đánh thức loa. */
-    private fun play(uri: String, fallbackAllowed: Boolean, startAt: Int = 0, forceSpeaker: Boolean = false, wake: Boolean = true) {
+    private fun play(uri: String, fallback: Boolean, startAt: Int = 0, forceSpeaker: Boolean = false, wake: Boolean = true) {
+        // Mục F (1.6b): bài mở đầu thiếu hay hỏng thì bỏ qua, không đánh chuông thay trong thiền đường.
+        val opening = uri == vn.chuongthien.app.data.OpenGs.URI
+        val fallbackAllowed = fallback && !opening
         val target = if (forceSpeaker) Output.Target(null, Output.SPEAKER, false, false)
         else Output.pick(this, Prefs(this).externalOnly)
         device = target.device
@@ -715,8 +718,8 @@ class RingService : Service() {
         val mp = MediaPlayer()
         mp.setAudioAttributes(attrs)
         val ok = try {
-            val u = uriFor(this, uri) ?: throw IllegalStateException("missing")
-            mp.setDataSource(this, u)
+            if (opening) mp.setDataSource(vn.chuongthien.app.data.OpenGs.source(this))
+            else mp.setDataSource(this, uriFor(this, uri) ?: throw IllegalStateException("missing"))
             mp.prepare()
             true
         } catch (e: Exception) {
@@ -726,7 +729,7 @@ class RingService : Service() {
             mp.release()
             if (fallbackAllowed && uri != FALLBACK_URI) {
                 details += both { tr("File nhạc lỗi hoặc đã bị xóa, đã phát 1 tiếng chuông thay thế", "Sound file broken or deleted; 1 bell strike played instead") }
-                play(FALLBACK_URI, fallbackAllowed = false, forceSpeaker = forceSpeaker)
+                play(FALLBACK_URI, fallback = false, forceSpeaker = forceSpeaker)
             } else {
                 details += both { tr("Không phát được nhạc chuông", "Could not play the bell sound") }
                 if (pos + 1 < queue.size) nextItem() else finish(if (playedAny) "played" else "failed")
@@ -740,9 +743,9 @@ class RingService : Service() {
             if (player === p) {
                 player = null
                 p.release()
-                if (uri != FALLBACK_URI) {
+                if (uri != FALLBACK_URI && !opening) {
                     details += both { tr("File nhạc lỗi khi đang phát, đã phát 1 tiếng chuông thay thế", "Sound file failed while playing; 1 bell strike played instead") }
-                    play(FALLBACK_URI, fallbackAllowed = false, forceSpeaker = forceSpeaker)
+                    play(FALLBACK_URI, fallback = false, forceSpeaker = forceSpeaker)
                 } else {
                     details += both { tr("Không phát được nhạc chuông", "Could not play the bell sound") }
                     nextItem()
@@ -818,7 +821,7 @@ class RingService : Service() {
         onFallbackSpeaker = toSpeaker
         focusRequest?.let { am.abandonAudioFocusRequest(it) }
         focusRequest = null
-        play(currentUri, fallbackAllowed = true, startAt = pos, forceSpeaker = toSpeaker)
+        play(currentUri, fallback = true, startAt = pos, forceSpeaker = toSpeaker)
     }
 
     private fun switchToSpeaker() {
@@ -923,7 +926,7 @@ class RingService : Service() {
     private suspend fun cutNote(db: AppDb, id: Long, at: Long, cutAt: Long, el: String): String {
         val bell = if (id > 0) db.bells().get(id) else null
         val name = bell?.name ?: if (id == Scheduler.TEST_BELL_ID) both { Scheduler.TEST_NAME } else both { tr("Chuông", "Bell") }
-        val time = bell?.let { "%02d:%02d".format(it.hour, it.minute) } ?: Scheduler.hhmm(at)
+        val time = bell?.let { vn.chuongthien.app.Hours.raw(it.hour, it.minute) } ?: vn.chuongthien.app.Hours.stored { Scheduler.hhmm(at) }
         return both { tr("Bị chuông %s %s ngắt lúc %s (đã phát %s)", "Cut off by the %s %s bell at %s, after %s").format(time, shown(name), Scheduler.hhmm(cutAt), el) }
     }
 

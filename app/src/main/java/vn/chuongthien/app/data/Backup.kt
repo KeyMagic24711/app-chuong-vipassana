@@ -211,7 +211,7 @@ object Backup {
      * Cài đặt riêng của từng máy: cài bản sao lưu cloud không thay (Q5). Mật khẩu quản trị và thư mục tự sao lưu không nằm trong file.
      * Bản 1.3.1 (mục 4): danh sách việc cần mật khẩu ("locked") cũng giữ của máy nhận.
      */
-    val DEVICE_PREFS = setOf("externalOnly", "externalAlarm", "btWakeMs", "volumePct", "themeMode", "themeSet", "lang", "textSize", "locked", "pinHash", "dutyPin")
+    val DEVICE_PREFS = setOf("externalOnly", "externalAlarm", "btWakeMs", "volumePct", "themeMode", "themeSet", "lang", "textSize", "locked", "pinHash", "dutyPin", "hours12")
 
     /**
      * Thay toàn bộ dữ liệu hiện có bằng nội dung file. [cloud]: cài bản sao lưu từ cloud (Q5, Q11): giữ cài đặt riêng
@@ -252,6 +252,7 @@ object Backup {
                 o.keys().forEach { k -> if (!cloud || k !in DEVICE_PREFS) m[k] = o.get(k).let { v -> if (v is JSONArray) List(v.length()) { i -> v.get(i) } else v } }
                 Prefs(ctx).importMap(m)
                 vn.chuongthien.app.ui.TextSize.load(ctx)
+                vn.chuongthien.app.Hours.load(ctx)
                 vn.chuongthien.app.ui.ThemeSet.load(ctx)
             }
         } finally {

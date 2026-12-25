@@ -83,7 +83,7 @@ object BellActs {
         p.error?.let { return BellLink.Out(false, JSONObject().put("error", "shift").put("text", it)) }
         val snap = DayShift.apply(ctx, p)
         return done(ctx, cid, snap, both { shiftedText(p.items.size, delta) }, JSONObject().put("n", p.items.size)
-            .put("items", JSONArray(p.items.take(5).map { JSONObject().put("old", it.old.hhmm()).put("new", it.new?.hhmm()).put("name", it.new?.name) })))
+            .put("items", JSONArray(p.items.take(5).map { JSONObject().put("old", raw(it.old)).put("new", it.new?.let(::raw)).put("name", it.new?.name) })))
     }
 
     /** Bỏ qua chuông kế tiếp: chỉ tắt trong ngày đó, hôm sau vẫn kêu. */
@@ -125,3 +125,6 @@ object BellActs {
         return BellLink.Out(true, JSONObject().put("askPassword", Prefs(ctx).askPassword).put("pin", Pin.isSet(ctx)))
     }
 }
+
+/** Giờ trong lệnh gửi Bell Remote luôn là 24 giờ. */
+private fun raw(b: vn.chuongthien.app.data.Bell) = vn.chuongthien.app.Hours.raw(b.hour, b.minute)

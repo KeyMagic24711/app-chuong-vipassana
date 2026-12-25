@@ -223,7 +223,7 @@ private fun AdminTile(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
     }
 }
 
-private val adminFmt get() = java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.getDefault())
+private val adminFmt get() = vn.chuongthien.app.Hours.format("dd/MM/yyyy HH:mm")
 
 /** Khối của trang Quản trị (mockup M1): nền be bo tròn, biểu tượng vàng và tiêu đề, nút ? nếu có. */
 @Composable
@@ -340,49 +340,4 @@ private fun ActsHeader(open: Boolean, count: Int, onToggle: () -> Unit, help: St
     }
 }
 
-/**
- * Khối Màn hình chính và Ghim (mockup M1; lời trong Hướng dẫn quản trị mục 1). Không hỏi mật khẩu:
- * vào được Quản trị là thôi dùng được.
- */
-@Composable
-internal fun HomeBlock() {
-    val ctx = LocalContext.current
-    val resume = rememberResumeTick()
-    MainEffect(resume) { HomeMode.refresh(ctx) }
-    val on = HomeMode.on.value
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { HomeMode.refresh(ctx) }
-    // Mockup E1 (anh duyệt 16/12): tiêu đề chỉ còn "Màn hình chính" vì khối không có gì về ghim.
-    AdminBlock(Ico.Home, tr("Màn hình chính", "Home screen"), guide = 1, help = tr(
-        "Khi Vipassana Bell là màn hình chính, nút Home luôn mở màn hình \"Hôm nay\" và nút Quay lại không thoát app. Phù hợp với máy chỉ dùng để báo chuông ở thiền đường.\nKhi bật, Ghim màn hình tự tắt.",
-        "When Vipassana Bell is the home screen, Home always opens the \"Today\" screen and Back cannot leave the app. Suits a phone used only for bells in the meditation hall.\nWhile it is the home screen, screen pinning is off.")) {
-        LinkLine(tr("Dùng app làm màn hình chính", "Use the app as home screen"),
-            if (on) tr("Đang dùng · nút Home mở màn hình \"Hôm nay\"", "In use · Home opens the \"Today\" screen") else tr("Chưa dùng", "Not in use")) {
-            if (on) SmallPill(tr("Thôi dùng", "Stop using"), { HomeMode.stop(ctx) }, bg = pal.dangerBg, fg = pal.danger)
-        }
-        LinkLine(tr("Chọn ứng dụng màn hình chính", "Choose the home app"), tr("Mở hộp chọn của điện thoại", "Opens the phone's chooser"), onClick = {
-            val i = HomeMode.requestIntent(ctx)
-            if (i == null) HomeMode.openSettings(ctx)
-            else try { ask.launch(i) } catch (_: Exception) { HomeMode.openSettings(ctx) }
-        })
-        LinkLine(tr("Mở Cài đặt điện thoại", "Open phone settings"), null, onClick = { HomeMode.openSettings(ctx) })
-        if (on) Muted(tr("Đang dùng làm màn hình chính nên Ghim màn hình tắt.", "Used as the home screen, so screen pinning is off."), size = 12)
-    }
-}
-
-/** Dòng chạm được của khối Màn hình chính: tên, dòng trạng thái, mũi tên (hoặc nút bên phải). */
-@Composable
-private fun LinkLine(title: String, sub: String?, onClick: (() -> Unit)? = null, trailing: (@Composable () -> Unit)? = null) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(10.dp))
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(start = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(title, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-            if (sub != null) Muted(sub, size = 12)
-        }
-        if (trailing != null) trailing() else if (onClick != null) Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.size(18.dp))
-    }
-    HorizontalDivider(color = pal.line)
-}
 

@@ -142,10 +142,10 @@ object Library {
         val fresh = bases.firstNotNullOfOrNull { b -> runCatching { fetchText(url(b, LIST_KEY)) }.getOrNull()?.takeIf { runCatching { parse(it) }.isSuccess } }
         if (fresh != null) {
             runCatching { cache(ctx).writeText(fresh) }
-            Listing(parse(fresh), offline = false)
+            Listing(OpenGs.into(parse(fresh)), offline = false)
         } else {
             val old = runCatching { cache(ctx).readText() }.getOrNull()
-            Listing(old?.let { runCatching { parse(it) }.getOrNull() }.orEmpty(), offline = true)
+            Listing(OpenGs.into(old?.let { runCatching { parse(it) }.getOrNull() }.orEmpty()), offline = true)
         }
     }
 
@@ -207,7 +207,8 @@ object Library {
             part.delete()
             throw Failure(tr("File tải về bị thiếu, đã xóa. Hãy tải lại.", "The downloaded file was incomplete and was discarded. Try again."))
         }
-        if (item.key.startsWith(OWN_PREFIX) && sha256(part) != item.key.removePrefix(OWN_PREFIX).substringBefore('.')) {
+        val want = if (item.key == OpenGs.KEY) OpenGs.SHA else if (item.key.startsWith(OWN_PREFIX)) item.key.removePrefix(OWN_PREFIX).substringBefore('.') else null
+        if (want != null && sha256(part) != want) {
             part.delete()
             throw Failure(tr("File tải về không đúng, đã bỏ. Thử tải lại.", "The downloaded file was damaged and was discarded. Try again."))
         }
@@ -279,6 +280,7 @@ object Library {
     /** Bài để tải lại một dòng nhạc chưa có file (bài kho lấy cỡ file từ danh sách đã lưu; nhạc tự thêm trên cloud không biết trước cỡ). */
     fun itemFor(ctx: Context, r: Ringtone): Item? {
         val key = r.remoteKey ?: return null
+        if (key == OpenGs.KEY) return OpenGs.item.takeIf { OpenGs.on }
         val known = runCatching { parse(cache(ctx).readText()) }.getOrNull().orEmpty().flatMap { it.items }.firstOrNull { it.key == key }
         return known ?: Item(groupOf(r), 0, r.label, key, 0, r.durationMs)
     }

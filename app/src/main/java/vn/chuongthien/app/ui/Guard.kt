@@ -250,7 +250,7 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
         val p = AppDb.get(ctx).programs().get(pid) ?: return
         // Mục G (1.6b): ngày cuối của khóa có hai phần. Chuông mới sau giờ chuyển thì ghi vào chuông ngày thường của hôm đó;
         // chuông đang có mà dời qua giờ chuyển thì báo, vì sang phần kia nó sẽ không kêu.
-        if (date != null && new != null) {
+        if (date != null && new != null && wide?.op == null) {
             val plan = vn.chuongthien.app.data.Plan.of(ctx, date)
             val back = plan.backFrom
             if (back != null) {
@@ -319,14 +319,20 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
     }
 
     /** Đổi cho nhiều ngày: [scope] của [vn.chuongthien.app.data.BellScope], hoặc các ngày [days] cùng kiểu của một mẫu khóa. */
-    class Wide(val scope: Int, val days: List<Int> = emptyList(), val saved: (vn.chuongthien.app.data.BellScope.Result, vn.chuongthien.app.data.EditUndo.Snap) -> Unit = { _, _ -> })
+    class Wide(
+        val scope: Int, val days: List<Int> = emptyList(),
+        /** Bản 1.6b (mục R, AM): cách ghi riêng, chọn trong bảng hỏi sau khi bấm Lưu. */
+        val op: (suspend () -> vn.chuongthien.app.data.BellScope.Result)? = null,
+        val saved: (vn.chuongthien.app.data.BellScope.Result, vn.chuongthien.app.data.EditUndo.Snap) -> Unit = { _, _ -> },
+    )
 
     private fun runWide(p: Program, old: Bell?, new: Bell?, date: LocalDate?, done: () -> Unit, w: Wide) {
         cs.launch(UiMain) {
             val r = try {
                 val snap = vn.chuongthien.app.data.EditUndo.around(ctx, p.id, date?.toEpochDay())
                 vn.chuongthien.app.data.Courses.checked(ctx) {
-                    if (w.days.isNotEmpty()) vn.chuongthien.app.data.BellScope.applyDays(ctx, old, new, w.days)
+                    if (w.op != null) w.op.invoke()
+                    else if (w.days.isNotEmpty()) vn.chuongthien.app.data.BellScope.applyDays(ctx, old, new, w.days)
                     else vn.chuongthien.app.data.BellScope.apply(ctx, old, new, w.scope)
                 } to snap
             } catch (e: vn.chuongthien.app.data.Courses.ClashException) {

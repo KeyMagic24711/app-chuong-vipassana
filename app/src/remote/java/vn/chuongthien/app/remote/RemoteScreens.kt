@@ -306,8 +306,8 @@ fun BellPinScreen(dev: RemoteCore.Dev, onBack: () -> Unit) {
     PageScaffold(tr("Mã PIN máy chuông", "Device PIN"), onBack) {
         OutlinedTextField(a, { v -> a = v.filter { it.isDigit() }.take(4); ok = false }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(tr("Mã PIN mới, 4 số", "New PIN, 4 digits")) },
             visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword))
-        Muted(tr("Máy chuông hỏi mã này khi sửa chuông, dời giờ, tạm tắt, xếp khóa và thoát màn trực. Xem lịch và nút DỪNG chuông thì không hỏi.",
-            "The device asks for it when editing bells, shifting, pausing, scheduling courses and leaving the duty screen. Viewing the schedule and STOP never ask."), Modifier.padding(horizontal = 6.dp), size = 13)
+        Muted(tr("Máy chuông hỏi mã này khi sửa chuông, tạm tắt và xếp khóa. Xem lịch và nút DỪNG chuông thì không hỏi.",
+            "The device asks for it when editing bells, pausing and scheduling courses. Viewing the schedule and STOP never ask."), Modifier.padding(horizontal = 6.dp), size = 13)
         PrimaryButton(if (c.busy) tr("Đang gửi…", "Sending…") else tr("Lưu mã PIN", "Save PIN"), {
             c.quick("pin", JSONObject().put("pin", a).put("on", true)) { ok = true; a = ""; tr("Máy đã nhận mã PIN mới ✓", "The device has the new PIN ✓") }
         }, enabled = Pin.valid(a) && !c.busy)

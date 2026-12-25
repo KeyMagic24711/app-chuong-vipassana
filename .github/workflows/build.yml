@@ -134,10 +134,14 @@ jobs:
           ADMIN_DEFAULT_PASSWORD: ${{ secrets.ADMIN_DEFAULT_PASSWORD }}
           # Bản 1.3: khóa đẩy sao lưu lên cloud (Quản trị), đóng vào app dạng che (xem app/build.gradle.kts).
           DEFAULT_PROGRAM_UPLOAD_KEY: ${{ secrets.DEFAULT_PROGRAM_UPLOAD_KEY }}
+          # Bản 1.6b: khóa giải bài Mở đầu thiền chung, chỉ đóng vào App chuông dạng che.
+          OPEN_GS_KEY: ${{ secrets.OPEN_GS_KEY }}
+          PHAT_HANH: ${{ inputs.phien_ban }}
           VERSION_NAME: ${{ inputs.phien_ban || format('1.0.{0}', github.run_number) }}
         run: |
           if [ -n "$ADMIN_DEFAULT_PASSWORD" ]; then echo "Mật khẩu Quản trị mặc định: có"; else echo "::warning::Chưa có secret ADMIN_DEFAULT_PASSWORD, app sẽ hỏi đặt mật khẩu lần đầu"; fi
           if [ -n "$DEFAULT_PROGRAM_UPLOAD_KEY" ]; then echo "Khóa sao lưu cloud: có"; else echo "::warning::Chưa có secret DEFAULT_PROGRAM_UPLOAD_KEY, Quản trị không đẩy được sao lưu lên cloud"; fi
+          if [ -n "$OPEN_GS_KEY" ]; then echo "Khóa bài Mở đầu thiền chung: có"; elif [ -n "$PHAT_HANH" ]; then echo "::error::Chưa có secret OPEN_GS_KEY. Bản phát hành thiếu khóa này thì mất bài Mở đầu thiền chung nên dừng lại."; exit 1; else echo "::warning::Chưa có secret OPEN_GS_KEY, app ẩn bài Mở đầu thiền chung"; fi
           # Bản 1.4: hai app từ một mã, ký cùng một khóa.
           gradle --no-daemon assembleChuongRelease assembleRemoteRelease
 

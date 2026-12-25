@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,8 @@ import vn.chuongthien.app.alarm.RingService
 import vn.chuongthien.app.data.AppDb
 import vn.chuongthien.app.data.Bell
 import vn.chuongthien.app.data.Ext
+import vn.chuongthien.app.data.BellScope
+import vn.chuongthien.app.Hours
 import vn.chuongthien.app.data.Part
 import vn.chuongthien.app.data.Ringtone
 import vn.chuongthien.app.data.Library
@@ -85,6 +88,15 @@ object TimeInput {
     }
 
     fun of(hour: Int, minute: Int) = "%02d%02d".format(hour, minute)
+
+    /** Chữ trong ô giờ theo kiểu giờ đang chọn (mục BB): 14:30 là "1430", hoặc "230" cạnh nút PM. */
+    fun field(hour: Int, minute: Int) = if (vn.chuongthien.app.Hours.h12) "%d%02d".format((hour + 11) % 12 + 1, minute) else of(hour, minute)
+
+    /** Đọc ô giờ. Kiểu 12 giờ: 1–12 theo buổi của [near] (giờ đang có); gõ 0 hay 13–23 thì hiểu là 24 giờ. */
+    fun read(s: String, near: Int): Pair<Int, Int>? {
+        val (h, m) = parse(s) ?: return null
+        return if (vn.chuongthien.app.Hours.h12 && h in 1..12) (h % 12 + if (near >= 12) 12 else 0) to m else h to m
+    }
 
     /** "0530" hiện là "05:30", "530" là "5:30"; 1–2 chữ số hiện nguyên. */
     fun shown(s: String) = if (s.length < 3) s else s.substring(0, s.length - 2) + ":" + s.substring(s.length - 2)
@@ -125,31 +137,31 @@ fun TimeField(
     val focus = LocalFocusManager.current
     val requester = remember { androidx.compose.ui.focus.FocusRequester() }
     if (autoFocus) MainEffect(focusKey) { runCatching { requester.requestFocus() } }
-    val own = remember { mutableStateOf(TextFieldValue(TimeInput.of(hour, minute))) }
+    val own = remember { mutableStateOf(TextFieldValue(TimeInput.field(hour, minute))) }
     var value by (text ?: own)
     var focused by remember { mutableStateOf(false) }
     var selectAll by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    MainEffect(hour, minute) { if (!focused) value = TextFieldValue(TimeInput.of(hour, minute)) }
+    MainEffect(hour, minute, vn.chuongthien.app.Hours.h12) { if (!focused) value = TextFieldValue(TimeInput.field(hour, minute)) }
 
     fun commit() {
         val typed = value.text
-        val p = TimeInput.parse(typed)
-        val refused = if (p != null && typed != TimeInput.of(hour, minute)) reject?.invoke(p.first, p.second) else null
+        val p = TimeInput.read(typed, hour)
+        val refused = if (p != null && typed != TimeInput.field(hour, minute)) reject?.invoke(p.first, p.second) else null
         when {
-            typed == TimeInput.of(hour, minute) -> error = null
+            typed == TimeInput.field(hour, minute) -> error = null
             // [reject]: nơi gọi không nhận giờ này (vd dời cả bộ chuông qua 0 giờ đêm): báo đỏ, giữ giờ cũ.
             refused != null -> {
                 error = refused
-                value = TextFieldValue(TimeInput.of(hour, minute))
+                value = TextFieldValue(TimeInput.field(hour, minute))
                 return
             }
             p != null -> { error = null; onChange(p.first, p.second) }
-            typed.isNotEmpty() -> error = tr("Giờ %s không hợp lệ, vẫn giữ %02d:%02d.", "Time %s is not valid; kept %02d:%02d.")
-                .format(TimeInput.shown(typed), hour, minute)
+            typed.isNotEmpty() -> error = tr("Giờ %s không hợp lệ, vẫn giữ %s.", "Time %s is not valid; kept %s.")
+                .format(TimeInput.shown(typed), vn.chuongthien.app.Hours.hm(hour, minute))
         }
         val (h, m) = p ?: (hour to minute)
-        value = TextFieldValue(TimeInput.of(h, m))
+        value = TextFieldValue(TimeInput.field(h, m))
     }
 
     val bad = value.text.isNotEmpty() && TimeInput.parse(value.text) == null
@@ -195,6 +207,22 @@ fun TimeField(
                 }
                 .drawBehind { if (focused && !boxed) drawLine(gold, Offset(0f, size.height), Offset(size.width, size.height), 3.dp.toPx()) },
         )
+        if (vn.chuongthien.app.Hours.h12) Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            listOf("AM", "PM").forEachIndexed { i, t ->
+                val on = (hour >= 12) == (i == 1)
+                Text(
+                    t, Modifier.clip(CircleShape).background(if (on) pal.primary else pal.surface2)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                            // Giờ đang gõ dở thì nhận trước, rồi mới đổi buổi.
+                            val (h, m) = TimeInput.read(value.text, hour) ?: (hour to minute)
+                            val to = h % 12 + if (i == 1) 12 else 0
+                            val no = reject?.invoke(to, m)
+                            if (no != null) error = no else { error = null; focus.clearFocus(); onChange(to, m); value = TextFieldValue(TimeInput.field(to, m)) }
+                        }.semantics { selected = on }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    color = if (on) pal.onPrimary else pal.ink2, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
+                )
+            }
+        }
         // Ô nhỏ có khung: chữ đúng mockup D ("1930 hoặc 930"); ô giờ to giữ chữ cũ đã duyệt.
         val msg = if (bad && focused) (
             if (boxed) tr("Nhập giờ dạng 1930 hoặc 930 (09:30), giờ 00–23, phút 00–59.", "Enter the time like 1930 or 930 (09:30): hours 00–23, minutes 00–59.")
@@ -221,13 +249,14 @@ internal fun TimeMsgLine(m: TimeMsg?) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -> Unit) {
+fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -> Unit, onOpenTemplate: (Long) -> Unit = {}) {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val focus = LocalFocusManager.current
     val ringtones by db.ringtones().observeAll().collectAsState(emptyList(), UiMain)
     val ringing by RingService.state.collectAsState(UiMain)
     val saver = rememberBellSaver()
+    val cs = rememberCoroutineScope()
     val undo = LocalUndo.current
     val date = target.date?.let { LocalDate.ofEpochDay(it) }
 
@@ -241,11 +270,22 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var programId by remember(target) { mutableLongStateOf(target.programId) }
     var day by remember(target) { mutableIntStateOf(target.day) }
     var ext by remember(target) { mutableStateOf<Ext?>(null) }
+    // Bản 1.6b (mục AM): hôm nay chuông này đã kêu. [base] là chuông của ngày kế tiếp, bảng sửa mở với giờ của nó.
+    var where by remember(target) { mutableStateOf<BellScope.Where?>(null) }
+    var base by remember(target) { mutableStateOf<Bell?>(null) }
+    var noMore by remember(target) { mutableStateOf<Bell?>(null) }
 
     MainEffect(target) {
         // Mục 7: vị trí phát "Đổi theo ngày" đọc từ bảng riêng; bản sao chuông bắt đầu từ bài 1.
+        val mine = if (target.bellId > 0) db.bells().get(target.bellId)?.let { PlayPos.withPos(db, it) } else null
+        val w = if (mine != null && date != null) BellScope.where(ctx, mine, date) else null
+        if (mine != null && w?.past == true) {
+            val next = BellScope.nextOf(ctx, mine, w)?.let { PlayPos.withPos(db, it) }
+            if (next != null) { where = w; base = next }
+            else if (w.course) { original = mine; noMore = mine; return@MainEffect }
+        }
         val src = when {
-            target.bellId > 0 -> db.bells().get(target.bellId)?.let { PlayPos.withPos(db, it) }
+            target.bellId > 0 -> base ?: mine
             target.copyOf > 0 -> db.bells().get(target.copyOf)?.let { it.copy(parts = PlayPos.strip(it.parts), originId = null) }
             else -> null
         }
@@ -257,10 +297,10 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 h = t / 60; m = t % 60
             }
             // Tên tự đặt "Chuông 05:30" (để trống lúc lưu) thì ô Tên để trống, tên đi theo giờ mới (rà soát thu5, C2).
-            hour = h; minute = m; name = if (isAutoBellName(src.name)) "" else src.shownName; ringtoneId = src.ringtoneId; enabled = src.enabled
+            hour = h; minute = m; name = if (isAutoBellName(src.name)) "" else src.editName; ringtoneId = src.ringtoneId; enabled = src.enabled
             programId = src.programId; day = src.day
             ext = Ext.parse(src.parts)
-            if (target.bellId > 0) original = src
+            if (target.bellId > 0) original = mine
         } else {
             ringtoneId = db.ringtones().all().firstOrNull()?.id ?: 0L
             // Chuông mới: gợi ý 30 phút sau chuông cuối của ngày (ngày trống thì 04:00), để không trùng giờ có sẵn.
@@ -273,9 +313,9 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     }
 
     var askDelete by remember { mutableStateOf(false) }
+    var delOnly by remember { mutableStateOf<ScopeAsk.Option?>(null) }
     var extOpen by remember(target) { mutableStateOf(false) }
-    // Bản 1.6 (Mẫu 12.3): sửa bằng Phát thêm bài. Chuông cũ có cách phát khác (3 phần trở lên, đổi bài theo ngày, kết thúc
-    // đúng giờ chuông) vẫn sửa bằng khung Cài đặt mở rộng như trước.
+    // Bản 1.6 (Mẫu 12.3): sửa bằng một hay hai bài. Chuông cũ có 3 phần trở lên vẫn sửa bằng khung Cài đặt mở rộng như trước.
     var legacy by remember(target) { mutableStateOf(false) }
     MainEffect(loaded) { if (loaded) { legacy = !ext.isExtraSong(); if (ext != null) extOpen = true } }
 
@@ -285,10 +325,8 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     var planText by remember { mutableStateOf("") }
     var groupSit by remember { mutableStateOf(false) }
     var courseDay by remember(programId, day) { mutableStateOf<Int?>(null) }
-    var quickNote by remember { mutableStateOf<String?>(null) }
-    // Bản 1.6: "Đổi cho" chỉ ngày này, đến hết khóa, hay cả khóa sau; ngày thường: chỉ hôm nay hay mọi ngày.
-    var scopes by remember { mutableStateOf<List<Pair<Int, String>>>(emptyList()) }
-    var scopeSel by remember(target) { mutableIntStateOf(vn.chuongthien.app.data.BellScope.DAY) }
+    var ask by remember { mutableStateOf<ScopeAsk?>(null) }
+    var courseSrc by remember { mutableStateOf<Long?>(null) }
     var groupNote by remember { mutableStateOf<String?>(null) }
     MainEffect(programId, day) {
         val p = db.programs().get(programId)
@@ -296,24 +334,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         courseDay = if (target.days.size > 1) null else p?.num(day)
         groupNote = p?.takeIf { target.days.size > 1 }?.let { tr("Đổi cho %s của các khóa sau.", "Changes %s of later courses.").format(vn.chuongthien.app.data.DayGroups.title(it, target.days)) }
         planText = p?.let { if (it.dayCount > 1) it.dayName(day) + " · " + it.label else it.label }.orEmpty()
-        // Mở từ Hôm nay: chỉ đổi hôm nay (khóa đang chạy: chỉ khóa này), lịch gốc không đổi (xem TodayEdit).
-        val src = p?.runOf?.let { db.programs().get(it) } ?: p?.takeIf { !it.isCourse && !it.hidden }
-        scopes = when {
-            p == null || src == null || date == null -> emptyList()
-            p.runOf != null && p.forDay == null -> listOf(
-                vn.chuongthien.app.data.BellScope.DAY to tr("Chỉ ngày này", "This day"),
-                vn.chuongthien.app.data.BellScope.REST to tr("Đến hết khóa", "To course end"),
-                vn.chuongthien.app.data.BellScope.ALL to tr("Cả khóa sau", "Later courses too"),
-            )
-            else -> listOf(vn.chuongthien.app.data.BellScope.DAY to tr("Chỉ hôm nay", "Today only"), vn.chuongthien.app.data.BellScope.ALL to tr("Mọi ngày thường", "Every ordinary day"))
-        }
-        quickNote = when {
-            p == null || src == null || date == null -> null
-            p.runOf != null && p.forDay == null -> tr("Chỉ đổi trong khóa đang chạy, %s. Lịch gốc %s giữ nguyên.", "Changes the running course only, %s. The original program %s stays the same.")
-                .format(p.dayName(day), src.label)
-            else -> tr("Chỉ đổi trong ngày %s. Lịch gốc %s giữ nguyên.", "Changes this day only (%s). The original program %s stays the same.")
-                .format(Lang.shortDate(date), src.label)
-        }
+        courseSrc = p?.runOf?.takeIf { p.forDay == null }
     }
 
     val title = when {
@@ -325,8 +346,8 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     val today = (date ?: LocalDate.now()).toEpochDay()
     val storedName = vn.chuongthien.app.data.Names.bellToVi(name.trim().ifEmpty { tr("Chuông", "Bell") })
     val draft = Bell(
-        id = original?.id ?: 0, hour = hour, minute = minute, name = storedName, ringtoneId = ringtoneId,
-        enabled = enabled, programId = programId, day = day, parts = ext?.toJson(), originId = original?.originId,
+        id = base?.id ?: original?.id ?: 0, hour = hour, minute = minute, name = storedName, ringtoneId = ringtoneId,
+        enabled = enabled, programId = programId, day = day, parts = ext?.toJson(), originId = (base ?: original)?.originId,
     )
     val timeline = remember(draft, ringtones, courseDay) { Timeline.of(draft, ext, durOf, today, courseDay = courseDay) }
     val overlapAny = remember(draft, ringtones) { ext?.let { Timeline.of(draft, it, durOf, today, conservative = true).overlapPart } }
@@ -342,10 +363,11 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     MainEffect(sameDayOrNull) {
         if (sameDayOrNull == null) return@MainEffect
         sameDayPos = PlayPos.rows(db, sameDay)
-        around = if (date != null) Overlap.around(ctx, date) else db.programs().get(programId)?.let { Overlap.around(db, it, day) } ?: Overlap.Around()
+        around = if (date != null && base == null) Overlap.around(ctx, date) else db.programs().get(programId)?.let { Overlap.around(db, it, day) } ?: Overlap.Around()
         aroundReady = true
     }
-    val clash = sameDay.firstOrNull { it.id != (original?.id ?: 0L) && it.hour == hour && it.minute == minute }
+    val selfId = base?.id ?: original?.id ?: 0L
+    val clash = sameDay.firstOrNull { it.id != selfId && it.hour == hour && it.minute == minute }
     val canSave = overlapAny == null && !emptyPart && clash == null
 
     // Rời màn khi còn thay đổi chưa lưu thì hỏi Lưu hay Hủy (mockup 45).
@@ -365,13 +387,20 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         onDispose { HomeMode.guard.value = null }
     }
 
-    /** Phạm vi đang chọn; null là cách lưu một ngày như cũ. [text]: câu báo sau khi lưu. */
+    /** Mẫu khóa: đổi cho mọi ngày cùng kiểu; null là một ngày. [text]: câu báo sau khi lưu. */
     fun wide(text: (Int) -> String): BellSaver.Wide? {
-        if (target.days.size <= 1 && scopeSel == vn.chuongthien.app.data.BellScope.DAY) return null
-        return BellSaver.Wide(scopeSel, target.days.takeIf { it.size > 1 }.orEmpty()) { r, snap ->
+        if (target.days.size <= 1) return null
+        return BellSaver.Wide(BellScope.DAY, target.days) { r, snap ->
             val skipped = if (r.skipped > 0) tr(". %d ngày đã có chuông khác ở giờ đó nên giữ nguyên", ". %d days already have a bell at that time and stay as they are").format(r.skipped) else ""
             undo?.offer(UndoState.Item(text(r.days) + skipped, undo = { vn.chuongthien.app.data.EditUndo.restore(ctx, snap) }))
         }
+    }
+
+    /** Mở từ Hôm nay (mục R, AM): bấm Lưu hay Xóa mới hỏi đổi cho ngày nào. null: không có gì để hỏi. */
+    suspend fun scopeOf(new: Bell?, then: () -> Unit): ScopeAsk? {
+        val d = date ?: return null
+        val w = where ?: BellScope.where(ctx, original ?: new ?: return null, d, added = original == null) ?: return null
+        return scopeAsk(ctx, saver, undo, w, original, base, new, d, then).takeIf { it.options.isNotEmpty() }
     }
 
     // Bấm Lưu: rời ô giờ trước để giờ đang gõ dở được nhận, rồi mới lưu ở lượt sau.
@@ -385,42 +414,54 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
     MainEffect(pendingSave, hour, minute, aroundReady, ringtones.isEmpty()) {
         if (pendingSave && aroundReady && ringtones.isNotEmpty()) {
             pendingSave = false
+            // Chạy riêng: pendingSave vừa đổi thì hiệu ứng này chạy lại và ngắt việc đang chờ dữ liệu.
+            cs.launch(UiMain) {
             val first = ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull()
             val toSave = draft.copy(ringtoneId = first ?: ringtoneId)
             val nowDay = LocalDate.now()
             if (date != null && nowDay != date) {
-                if (!newDayOk) { newDayAsk = nowDay; return@MainEffect }
+                if (!newDayOk) { newDayAsk = nowDay; return@launch }
                 newDayOk = false
                 val then = afterSave ?: onDone
                 afterSave = null
-                val (o, n) = TodayRetarget.of(ctx, original, toSave, nowDay) ?: return@MainEffect
+                val (o, n) = TodayRetarget.of(ctx, original, toSave, nowDay) ?: return@launch
                 saver.launch(o, n, nowDay, then)
-                return@MainEffect
+                return@launch
             }
-            val lines = if (overlapOk) emptyList() else Overlap.forDraft(toSave, sameDay.map { PlayPos.apply(it, sameDayPos) }, durOf, today, conservative = date == null, around = around)
+            val lines = if (overlapOk) emptyList() else Overlap.forDraft(toSave, sameDay.map { PlayPos.apply(it, sameDayPos) }, durOf, today, conservative = date == null || base != null, around = around)
             if (lines.isNotEmpty()) {
                 overlapAsk = lines
             } else {
                 overlapOk = false
                 val then = afterSave ?: onDone
                 afterSave = null
-                saver.launch(original, toSave, date, then, wide = wide { n -> tr("Đã lưu %s %s, %d ngày", "Saved %s %s, %d days").format(toSave.hhmm(), toSave.shownName, n) })
+                // Chuông đã kêu: ghi vào các ngày sau, còn dòng đang sửa vẫn là chuông của hôm nay.
+                val put = original?.takeIf { base != null }?.let { o -> toSave.copy(programId = o.programId, day = o.day) } ?: toSave
+                val a = if (original != null && !dirty) null else scopeOf(put, then)
+                if (a != null) { if (a.must) ask = a else a.options.first().go() }
+                else if (base != null) then()
+                else saver.launch(original, toSave, date, then, wide = wide { n -> tr("Đã lưu %s %s, %d ngày", "Saved %s %s, %d days").format(toSave.hhmm(), toSave.shownName, n) })
+            }
             }
         }
+    }
+
+    noMore?.let { b ->
+        NoMoreDaysSheet(b, courseSrc?.let { id -> { onOpenTemplate(id) } }, onDone)
+        MainEffect(b) { courseSrc = db.programs().get(b.programId)?.runOf }
+        return
     }
 
     SheetPage(title, onClose = { leave() }, footer = {
         if (loaded) {
             if (groupNote != null) Muted(groupNote!!, Modifier.padding(horizontal = 6.dp), size = 13)
-            else if (scopes.size > 1) {
-                Muted(tr("Đổi cho", "Change for"), Modifier.padding(horizontal = 6.dp), size = 13)
-                Segmented(scopes.map { it.second }, scopes.indexOfFirst { it.first == scopeSel }.coerceAtLeast(0)) { scopeSel = scopes[it].first }
-                if (scopeSel == vn.chuongthien.app.data.BellScope.DAY) quickNote?.let { Muted(it, Modifier.padding(horizontal = 6.dp), size = 12) }
-            } else if (planText.isNotEmpty()) Muted(tr("Đổi cho: ", "Changes: ") + planText, Modifier.padding(horizontal = 6.dp), size = 13)
+            else if (where?.past == true) Muted(tr("Hôm nay chuông này đã kêu rồi, chỉ đổi từ ngày mai.", "This bell has already rung today; the change starts tomorrow."), Modifier.padding(horizontal = 6.dp), size = 13)
+            else if (planText.isNotEmpty()) Muted(tr("Đổi cho: ", "Changes: ") + planText, Modifier.padding(horizontal = 6.dp), size = 13)
             PrimaryButton(tr("Lưu", "Save"), { if (canSave) { focus.clearFocus(); pendingSave = true } }, enabled = canSave)
         }
     }) {
             if (!loaded) { Spacer(Modifier.height(200.dp)); return@SheetPage }
+            val two = !legacy && (ext?.parts?.size ?: 0) == 2
             val previewing = ringing?.preview == true
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 // Góp ý anh khi soát thu7 (cách A): ô to luôn là lúc nhạc bắt đầu kêu. Phát lúc: bằng giờ chuông;
@@ -446,7 +487,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                             { h, m -> shiftTo(h, m)?.let { r -> hour = r.hour; minute = r.minute; ext = r.ext } },
                             fontSize = 40.sp, width = maxWidth,
                             reject = { h, m ->
-                                if (shiftTo(h, m) == null) tr("Dời đến %02d:%02d thì chuông kéo sang ngày hôm sau. Chọn giờ khác.", "Moving to %02d:%02d takes the bell past midnight. Choose another time.").format(h, m)
+                                if (shiftTo(h, m) == null) tr("Dời đến %s thì chuông kéo sang ngày hôm sau. Chọn giờ khác.", "Moving to %s takes the bell past midnight. Choose another time.").format(Hours.hm(h, m))
                                 else null
                             },
                         )
@@ -456,21 +497,21 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                     StepKey("+5", Ico.Next, tr("Muộn hơn 5 phút", "5 min later"), 44.dp) { nudge(5) }
                 }
                 // Luôn hiện khi mở Cài đặt mở rộng (anh dặn: chữ thật, ngắn, không giấu sau biểu tượng).
-                if (if (legacy) extOpen else ext != null) Text(
+                if (if (legacy) extOpen else two) Text(
                     tr("Nhập giờ mới để dời tất cả các phần", "Enter a new time to move all parts"),
                     Modifier.testTag("shift-note"), color = pal.ink2, fontSize = 12.5.sp, textAlign = TextAlign.Center,
                 )
             }
             clash?.let { c ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(tr("Ngày này đã có chuông %02d:%02d %s. Đổi giờ khác để hai chuông không trùng phút.", "This day already has a bell at %02d:%02d %s. Pick another time so two bells are not on the same minute.")
-                        .format(c.hour, c.minute, c.name), Modifier.weight(1f).padding(start = 6.dp), color = pal.danger, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text(tr("Ngày này đã có chuông %s %s. Đổi giờ khác để hai chuông không trùng phút.", "This day already has a bell at %s %s. Pick another time so two bells are not on the same minute.")
+                        .format(c.hhmm(), c.shownName), Modifier.weight(1f).padding(start = 6.dp), color = pal.danger, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
                     // Phút trống gần nhất phía sau.
-                    val busy = sameDay.filter { it.id != (original?.id ?: 0L) }.map { it.hour * 60 + it.minute }.toSet()
+                    val busy = sameDay.filter { it.id != selfId }.map { it.hour * 60 + it.minute }.toSet()
                     val free = (hour * 60 + minute + 1 until 24 * 60).firstOrNull { it !in busy }
                     if (free != null) TextButton(onClick = {
                         Timeline.shift(draft, ext, durOf, today, free - hour * 60 - minute)?.let { r -> hour = r.hour; minute = r.minute; ext = r.ext }
-                    }) { Text(tr("Dùng %02d:%02d", "Use %02d:%02d").format(free / 60, free % 60), color = pal.primary, fontWeight = FontWeight.Bold) }
+                    }) { Text(tr("Dùng %s", "Use %s").format(Hours.hm(free)), color = pal.primary, fontWeight = FontWeight.Bold) }
                 }
             }
             OutlineButton(
@@ -499,11 +540,16 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
                 )
             }
 
-            if (!legacy) FieldLabel(tr("Nhạc chuông", "Bell sound")) {
-                RingtonePicker(ringtones, ext?.parts?.firstOrNull()?.items?.firstOrNull()?.firstOrNull() ?: ringtoneId) { id ->
+            if (!legacy) FieldLabel(if (two) tr("Bài 1", "Sound 1") else tr("Nhạc chuông", "Bell sound")) {
+              Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val head = ext?.parts?.firstOrNull()
+                if (head?.rotate != true) RingtonePicker(ringtones, head?.items?.firstOrNull()?.firstOrNull() ?: ringtoneId) { id ->
+                    // "Kết thúc lúc": đổi bài khác vẫn hết đúng giờ đó, bài bắt đầu sớm hay muộn hơn.
                     ringtoneId = id
                     ext = ext?.let { e -> e.copy(parts = listOf(e.parts.first().copy(items = listOf(listOf(id)))) + e.parts.drop(1)) }
                 }
+                MainSong(ext, draft, ringtones, today, durOf, timeline, courseDay) { r -> hour = r.hour; minute = r.minute; ext = r.ext; r.ringtoneId?.let { ringtoneId = it } }
+              }
             } else if (ext == null || ext?.mode == Ext.ONE) FieldLabel(tr("Nhạc chuông", "Bell sound")) {
                 RingtonePicker(ringtones, ringtoneId) { id ->
                     ringtoneId = id
@@ -513,14 +559,14 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
 
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val tile = Modifier.weight(1f).fillMaxHeight()
-                if (!legacy) ActTile(tr("Phát thêm bài", "Add a sound"), Ico.Music, { extOpen = !extOpen }, tile, on = extOpen)
+                if (!legacy && !two) ActTile(tr("Thêm bài 2", "Add sound 2"), Ico.Music, { ext = secondSong(ext, draft, durOf, today) }, tile)
                 if (original != null) {
                     ActTile(tr("Tạo bản sao", "Copy"), Ico.Copy, { onDuplicate(target.bellId) }, tile)
-                    ActTile(tr("Xóa chuông", "Delete bell"), Ico.Trash, { askDelete = true }, tile, danger = true)
+                    ActTile(tr("Xóa chuông", "Delete bell"), Ico.Trash, { cs.launch(UiMain) { val a = scopeOf(null, onDone); if (a?.must == true) ask = a else { delOnly = a?.options?.first(); askDelete = true } } }, tile, danger = true)
                 }
             }
 
-            if (!legacy) { if (extOpen) ExtraSong(ext, draft, ringtones, today, durOf, timeline, courseDay) { ext = it } }
+            if (!legacy) { if (two) ExtraSong(ext, draft, ringtones, today, durOf, timeline, courseDay) { ext = it } }
             else ExtEditor(
                 open = extOpen, onToggleOpen = { extOpen = !extOpen },
                 ext = ext, ringtoneId = ringtoneId, ringtones = ringtones, today = today,
@@ -529,24 +575,24 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
             )
 
             if (overlapAny != null) Text(
-                if (!legacy) tr("Bài phát thêm trùng giờ với tiếng chuông.", "The added sound overlaps the bell.") + (ext?.let { e ->
+                if (!legacy) tr("Bài 2 trùng giờ với bài 1.", "Sound 2 overlaps sound 1.") + (ext?.let { e ->
                     val sec = Timeline.earliestSec(draft, e, durOf, today, overlapAny, e.parts[overlapAny].timing)
-                    tr(" Sớm nhất: %d:%02d.", " Earliest: %d:%02d.").format(sec / 3600, sec / 60 % 60)
+                    tr(" Sớm nhất: %s.", " Earliest: %s.").format(Hours.hm(sec / 60))
                 } ?: "")
                 else tr("Phần %d trùng giờ với phần trước. Sửa giờ phần %d để lưu.", "Part %d overlaps the previous part. Change the time of part %d before saving.")
                     .format(overlapAny + 1, overlapAny + 1) + (ext?.let { e ->
                         val sec = Timeline.earliestSec(draft, e, durOf, today, overlapAny, e.parts[overlapAny].timing)
-                        tr(" Sớm nhất: %d:%02d.", " Earliest: %d:%02d.").format(sec / 3600, sec / 60 % 60)
+                        tr(" Sớm nhất: %s.", " Earliest: %s.").format(Hours.hm(sec / 60))
                     } ?: ""),
                 color = pal.danger, fontWeight = FontWeight.Medium,
             )
-            if (emptyPart && !legacy) Muted(tr("Chọn bài phát thêm rồi mới lưu được.", "Choose the sound to add before saving."), Modifier.padding(horizontal = 6.dp), size = 13)
+            if (emptyPart && !legacy) Muted(tr("Chọn bài rồi mới lưu được.", "Choose a sound before saving."), Modifier.padding(horizontal = 6.dp), size = 13)
             else if (emptyPart) Text(tr("Có phần hoặc ngày chưa chọn bài nào.", "A part or day has no sound chosen."), color = pal.danger)
 
     }
 
     homeGo?.let { go ->
-        val bellName = "%02d:%02d".format(hour, minute) + name.trim().let { if (it.isEmpty()) "" else " $it" }
+        val bellName = Hours.hm(hour, minute) + name.trim().let { if (it.isEmpty()) "" else " $it" }
         AlertDialog(
             onDismissRequest = { homeGo = null }, containerColor = pal.surface, shape = RoundedCornerShape(24.dp),
             title = { Text(tr("Chưa lưu thay đổi", "Unsaved changes"), color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
@@ -567,7 +613,7 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
 
     newDayAsk?.let { nowDay ->
         val opened = date ?: nowDay
-        val bellName = "%02d:%02d".format(original?.hour ?: hour, original?.minute ?: minute) + " " + (original?.shownName ?: draft.shownName)
+        val bellName = Hours.hm(original?.hour ?: hour, original?.minute ?: minute) + " " + (original?.shownName ?: draft.shownName)
         AlertDialog(
             onDismissRequest = { newDayAsk = null; afterSave = null }, containerColor = pal.surface, shape = RoundedCornerShape(24.dp),
             title = { Text(tr("Đã sang ngày mới", "A new day has started"), color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.Medium) },
@@ -595,21 +641,22 @@ fun EditBellScreen(target: EditTarget, onDone: () -> Unit, onDuplicate: (Long) -
         val b = original
         AlertDialog(
             onDismissRequest = { askDelete = false },
-            title = { Text(tr("Xóa chuông ", "Delete bell ") + "%02d:%02d %s?".format(hour, minute, name)) },
+            title = { Text(tr("Xóa chuông ", "Delete bell ") + (original?.let { it.hhmm() + " " + it.shownName }).orEmpty() + "?") },
             text = {
                 Text(tr("Chuông này sẽ không kêu nữa.", "This bell will no longer ring.") +
-                    (groupNote ?: scopes.firstOrNull { it.first == scopeSel && scopes.size > 1 }?.let { tr("Xóa cho: ", "Delete for: ") + it.second })?.let { "\n$it" }.orEmpty())
+                    groupNote?.let { "\n$it" }.orEmpty())
             },
             confirmButton = {
                 TextButton(onClick = {
                     askDelete = false
-                    if (b != null) saver.launch(b, null, date, onDone, deleted = { undo.bellDeleted(ctx, it) },
+                    if (b != null) delOnly?.go?.invoke() ?: saver.launch(b, null, date, onDone, deleted = { undo.bellDeleted(ctx, it) },
                         wide = wide { n -> tr("Đã xóa chuông %s %s, %d ngày", "Deleted %s %s, %d days").format(b.hhmm(), b.shownName, n) })
                 }) { Text(tr("Xóa", "Delete"), color = pal.danger) }
             },
             dismissButton = { TextButton(onClick = { askDelete = false }) { Text(tr("Không xóa", "Keep")) } },
         )
     }
+    ask?.let { ScopeSheet(it) { ask = null; afterSave = null } }
     BellSaverDialogs(saver)
 }
 

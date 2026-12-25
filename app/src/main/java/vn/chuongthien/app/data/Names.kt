@@ -150,5 +150,5 @@ object Names {
     }
 
     /** Chuỗi lịch sử song ngữ: bỏ định dạng cũ nếu đã ghép hai thứ tiếng, còn tên chuông tiếng Việt thì dịch theo ngôn ngữ. */
-    fun historyBell(raw: String): String = bell(vn.chuongthien.app.shown(raw))
+    fun historyBell(raw: String): String = vn.chuongthien.app.Hours.text(bell(vn.chuongthien.app.shown(raw)))
 }

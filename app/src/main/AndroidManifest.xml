@@ -67,13 +67,6 @@
             android:taskAffinity="vn.chuongthien.app.ring"
             android:turnScreenOn="true" />
 
-        <activity
-            android:name=".ui.DutyActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleTask" />
-
         <!-- Bản 1.6: phát hướng dẫn thiền (dùng chung cho hai app). -->
         <service
             android:name=".khoa.KhoaService"

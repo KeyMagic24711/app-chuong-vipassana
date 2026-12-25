@@ -26,6 +26,9 @@ class CourseEndTest {
     private val db get() = AppDb.get(ctx)
     private val today get() = LocalDate.now()
 
+    /** Lớp test khác chạy trước trong cùng JVM có thể để lại bản sửa riêng của hôm nay. */
+    @org.junit.Before fun start0() = runBlocking { db.programs().overrides().forEach { Courses.dropProgram(db, it.id) } }
+
     @After fun clean() = runBlocking {
         db.runs().all().forEach { Courses.delete(ctx, it) }
         Plan.setDefault(ctx, Seed.DEFAULT_ID)

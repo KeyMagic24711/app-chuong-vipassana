@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -122,43 +123,38 @@ fun LockSwitchRow(gate: Gate) {
     if (make) NewPinSheet({ make = false }) { make = false; tick++ }
 }
 
-/* ---------- Màn trực ---------- */
+/* ---------- Máy đặt cố định ---------- */
 
-/** Cài đặt › Màn trực: mở màn trực, mở máy là vào app, thoát phải nhập PIN, ghim màn hình. */
+/** Cài đặt › Máy đặt cố định (bản 1.6b, mục AH, Mẫu 43): dùng app làm màn hình chính, ghim màn hình. */
 @Composable
-fun DutySettingsScreen(onBack: () -> Unit, onOpenPin: () -> Unit) {
+fun FixedPhoneGroup(onOpenPin: () -> Unit) {
     val ctx = LocalContext.current
-    val prefs = remember { Prefs(ctx) }
-    var dutyPin by remember { mutableStateOf(prefs.dutyPin) }
-    var make by remember { mutableStateOf(false) }
-    val gate = rememberGate()
-    PageScaffold(tr("Màn trực", "Duty screen"), onBack, bg = pal.bg) {
-        Muted(tr("Dùng khi đặt máy cố định ở thiền đường hoặc văn phòng. Màn hình luôn sáng, hiện giờ và chuông kế tiếp, chạm nhầm không có tác dụng.",
-            "For a phone left in the hall or office. The screen stays on with the time and the next bell, and stray touches do nothing."), Modifier.padding(horizontal = 6.dp))
-        PrimaryButton(tr("Mở màn trực", "Open the duty screen"), { openDuty(ctx) }, icon = Ico.Eye)
-        SettingGroup(null) {
-            SettingRow(Ico.Lock, tr("Thoát phải nhập mã PIN", "PIN needed to leave"), sub = if (Pin.isSet(ctx)) null else tr("Chưa có mã PIN, bật lên sẽ đặt mã", "No PIN yet; turning this on sets one"), trailing = {
-                AppSwitch(dutyPin, { on ->
-                    when {
-                        !on -> gate.any(tr("Tắt mã PIN của Màn trực.", "Turn off the duty screen PIN.")) { dutyPin = false; prefs.dutyPin = false }
-                        Pin.isSet(ctx) -> { dutyPin = true; prefs.dutyPin = true }
-                        else -> make = true
+    val resume = rememberResumeTick()
+    MainEffect(resume) { HomeMode.refresh(ctx) }
+    val on = HomeMode.on.value
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { HomeMode.refresh(ctx) }
+    SectionLabel(tr("Máy đặt cố định", "Fixed phone"))
+    SettingGroup(null) {
+        SettingRow(Ico.Home, tr("Dùng app làm màn hình chính", "Use the app as home screen"),
+            sub = if (on) tr("Đang dùng, nút Home mở Hôm nay", "In use, Home opens Today") else tr("Nút Home luôn mở app này", "Home always opens this app"),
+            trailing = {
+                AppSwitch(on, { want ->
+                    if (!want) HomeMode.stop(ctx)
+                    else {
+                        val i = HomeMode.requestIntent(ctx)
+                        if (i == null) HomeMode.openSettings(ctx)
+                        else try { ask.launch(i) } catch (_: Exception) { HomeMode.openSettings(ctx) }
                     }
                 })
             })
-            SettingRow(Ico.Pin, tr("Ghim màn hình", "Screen pinning"), sub = tr("Không cho chuyển sang app khác", "Keeps others from switching apps"), onClick = onOpenPin, help = tr(
+        Box(Modifier.alpha(if (on) 0.5f else 1f)) {
+            SettingRow(Ico.Pin, tr("Ghim màn hình", "Screen pinning"),
+                sub = if (on) tr("Tắt vì đang dùng làm màn hình chính", "Off while the app is the home screen") else tr("Không cho chuyển sang app khác", "Keeps others from switching apps"),
+                onClick = if (on) null else onOpenPin, help = tr(
                     "Ghim màn hình giữ Vipassana Bell luôn trên màn hình, người khác không chuyển sang app khác được.\n- Bật Ghim màn hình trong cài đặt của máy (nút bên dưới mở đúng chỗ).\n- Mở Vipassana Bell, vào màn ứng dụng gần đây, giữ biểu tượng app và chọn Ghim.\nBỏ ghim: giữ nút Quay lại (máy có 3 nút thì giữ cùng lúc Quay lại và Gần đây), rồi nhập mã mở máy. Khi ghim, máy cũng hướng dẫn cách bỏ ghim.",
                     "Screen pinning keeps Vipassana Bell on the screen, so others cannot switch to another app.\n- Turn on screen pinning in the phone settings (the button on the next screen opens it).\n- Open Vipassana Bell, go to recent apps, hold the app icon and choose Pin.\nTo unpin: hold Back (on phones with 3 buttons, hold Back and Recents together), then enter the phone's unlock code. The phone also shows how to unpin when you pin."), guide = 8)
         }
-        // Hướng dẫn sử dụng không có mục Màn hình chính, nên ô ? ở đây không kèm link.
-        CompositionLocalProvider(LocalOpenGuide provides null) { HomeBlock() }
-        Muted(tr("Đặt máy nằm ngang thì đồng hồ to hơn.", "Lay the phone sideways for a larger clock."), Modifier.padding(horizontal = 6.dp), size = 13)
     }
-    if (make) {
-        val had = remember { prefs.askPassword && Admin.hasPassword(ctx) }
-        NewPinSheet({ make = false }) { make = false; if (!had) prefs.askPassword = false; dutyPin = true; prefs.dutyPin = true }
-    }
-    GateDialog(gate)
 }
 
 /* ---------- Mở app lần đầu ---------- */

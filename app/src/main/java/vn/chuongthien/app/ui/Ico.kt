@@ -41,7 +41,7 @@ object Ico {
     val ListI by lazy { make("list", "M5 7h14M5 12h10M5 17h14 M17.2,12a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0") }
     val Search by lazy { make("search", "M5,11a6,6 0 1,0 12,0a6,6 0 1,0 -12,0 M20 20l-4-4") }
     /** Sóng âm nhạc chuông. */
-    val Music by lazy { make("music", "M4 12h2M8 7.5v9M12 4.5v15M16 8.5v7M20 12h-1") }
+    val Music by lazy { make("music", "M9.2 17.9a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0zM19 15.9a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0zM9.2 17.9V6.6l9.8-2.1v11.4M9.2 10.4l9.8-2.1") }
     val Hist by lazy { make("hist", "M4 12a8 8 0 1 0 3-6.2 M4 4v4h4M12 8v4l3 2") }
     val Shield by lazy { make("shield", "M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M9 12l2 2 4-4") }
     /** Ba thanh trượt điều chỉnh (Cài đặt). */
