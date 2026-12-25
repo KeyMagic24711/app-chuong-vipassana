@@ -30,6 +30,12 @@ Mục I, thay màn 16.6 (phần Kiểu ngày) và 16.7. Bấm thử: [`mau-18.ht
 
 <a href="anh/mau-18.jpg"><img src="anh/mau-18.jpg" width="780" alt="Mẫu 18, bốn màn nhóm ngày"></a>
 
+## Mẫu 19: mẫu khóa, bản gọn
+
+Mục A, B, P. Thay màn 16.6, 16.11 và 18.1. Bấm thử: [`mau-19.html`](mau-19.html).
+
+<a href="anh/mau-19.jpg"><img src="anh/mau-19.jpg" width="780" alt="Mẫu 19, năm màn mẫu khóa bản gọn"></a>
+
 ## Ảnh Mẫu 16
 
 Bell Remote dùng chung các màn này trong "Sửa app chuông".

@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, và **Mẫu 18**, 4 màn nhóm ngày, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, và **Mẫu 19**, 5 màn mẫu khóa bản gọn, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -13,21 +13,22 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 
 | Mã | Việc | Cách làm | Mẫu | Trạng thái |
 |---|---|---|---|---|
-| A | 8 mẫu máy chuông, 6 mẫu máy thiền đường | Dữ liệu mới, đặt vào chỗ có sẵn | 16.11 | [ ] chờ duyệt |
-| B | Mẫu có sẵn trong Tạo mẫu khóa (7.6) | Bổ sung | 16.11 | [ ] chờ duyệt |
+| A | 9 mẫu có sẵn: 8 mẫu chuông và Nhạc thiền chung | Dữ liệu mới | 19.2 | [ ] chờ duyệt |
+| B | Mẫu có sẵn ẩn ở cuối danh sách, bấm Tải về; Tạo mẫu khóa chỉ còn 3 mục | Bổ sung, bớt | 19.1 đến 19.3 | [ ] chờ duyệt |
 | C | Tên chuông, tên mẫu, nhãn ngày có tiếng Anh (2.4) | Bổ sung | 16.13, 16.14 | [ ] chờ duyệt |
 | D | "Departure day" thành "Last day" | Sửa một chữ | 16.14 | [ ] chờ duyệt |
 | E | Chọn nhanh khóa 10 ngày (7.1) | Bổ sung | 16.1 đến 16.5 | [ ] chờ duyệt |
 | F | Bài Mở đầu thiền chung, mã hóa (7.2) | Bổ sung | 16.12 | [ ] chờ duyệt |
-| G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 16.6, 16.9, 16.10 | [ ] chờ duyệt |
+| G | Ngày cuối về chuông ngày thường (7.3) | Bổ sung | 19.4, 16.9, 16.10 | [ ] chờ duyệt |
 | H | Tự tính chuông thiền ngắn (7.5) | Bỏ, giờ ghi sẵn trong mẫu | không | KHÔNG LÀM |
 | I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau; Ngày 1 để riêng; gõ ngày muốn nhóm | Bổ sung | 18.1 đến 18.4, 16.8 | [ ] chờ duyệt |
 | K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính, AI đề xuất | không | [ ] chờ duyệt |
-| L | Xếp khóa một lần cho hai máy (7.4) | Để bản sau | chưa vẽ | [ ] chờ duyệt |
+| L | Xếp khóa một lần cho hai máy (7.4) | Bỏ, vì không còn tách máy chuông và máy thiền đường | không | KHÔNG LÀM |
 | M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [ ] chờ duyệt |
 | N | Bỏ Dời giờ ở App chuông; Bell Remote chỉ lùi chuông kế tiếp | Bớt | chưa vẽ | [ ] chờ duyệt |
+| P | Bỏ khung cộng trừ ngày, chuyển vào ⋮ | Bớt | 19.4, 19.5 | [ ] chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã P trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã Q trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -46,9 +47,14 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 
 Đường dẫn tính từ `app/src/main/java/vn/chuongthien/app/`.
 
-**A. Chương trình mẫu.** Để trong một file dữ liệu đóng gói cùng app, lấy từ phần 6 của tài liệu, có `phienBan`. Máy cài mới vẫn chỉ tạo sẵn 2 chương trình như bây giờ (Khóa 10 ngày, Ngày không có khóa thiền) nhưng theo nội dung mới; các mẫu còn lại lấy ở mục B. Tài liệu muốn cài mới tạo sẵn cả 8: AI đề nghị không làm vậy, vì danh sách dài và máy phải tải nhạc không dùng. **Bẫy:** `Db.kt` `MIGRATION_1_2` cũng gọi `Seed.course10`, nên giữ nguyên hàm cũ cho migration và viết hàm mới cho máy cài mới.
+**A. Chương trình mẫu.** Để trong một file dữ liệu đóng gói cùng app, lấy từ phần 6 của tài liệu, có `phienBan`. Lấy 8 mẫu máy chuông và mẫu Nhạc thiền đường (đổi tên thành Nhạc thiền chung); bỏ 5 mẫu nhạc theo từng khóa, theo góp ý ở mục B. Máy cài mới vẫn chỉ tạo sẵn 2 chương trình như bây giờ (Khóa 10 ngày, Ngày không có khóa thiền) nhưng theo nội dung mới; các mẫu còn lại lấy ở mục B. Tài liệu muốn cài mới tạo sẵn cả 8: AI đề nghị không làm vậy, vì danh sách dài và máy phải tải nhạc không dùng. **Bẫy:** `Db.kt` `MIGRATION_1_2` cũng gọi `Seed.course10`, nên giữ nguyên hàm cũ cho migration và viết hàm mới cho máy cài mới.
 
-**B. Tạo mẫu khóa.** `ui/ProgramScreens.kt` `CreateProgramScreen` đã có "Bắt đầu từ". Thêm hai nhóm Máy chuông, Máy thiền đường. Trùng tên thì thêm "(2)" như `ProgramCopy.uniqueName`. Bell Remote dùng chung màn này nên có luôn.
+**B. Mẫu có sẵn và Tạo mẫu khóa.** Chủ dự án góp ý ngày 25/12/2026 (nguyên văn): "Mẫu có sẵn thì có thể cài vào máy nhwung và cái đỏ wor trong mục ẩn đi bấm xổ mưới ra rồi chọn tải về mẫu kháo. Nhạc thì chỉ cò thiền chung thôi. CHứ không có nạc kháo trẻ em hay , gì kahcs cả. cũng khoogn cần atchs riêng là máy thiên đường ah máy chuông gì cả." và "Với tọa mẫu kháo thì đâu cần nheieuf mục chọn vậy nếu nwguofi ta tạo giống thì nwguoif ta coppy nagyf từ bên ngoài để tạ bản sai rồi. Càn mẫu kahos thì tạ thôi chứ chọn niều quá." Làm như sau, trong `ui/ProgramScreens.kt`:
+- `ProgramsScreen`: thêm dòng "Mẫu có sẵn · 9 mẫu" ở cuối danh sách, mặc định ẩn, bấm Hiện mới xổ ra. Một danh sách, không chia nhóm. Mỗi mẫu có nút Tải về, bấm là thêm vào danh sách, có Hoàn tác. Mẫu nằm sẵn trong app nên không cần mạng; nhạc chỉ tải khi mẫu được dùng (mục K). Trùng tên thì thêm "(2)" như `ProgramCopy.uniqueName`.
+- `CreateProgramScreen`: chỉ còn tên, số ngày và Dùng cho khóa thiền. Bỏ phần "Bắt đầu từ". Đánh số ngày tự động (mặc định bật) và Hiện thanh thời gian khi phát (mặc định tắt) chỉnh trong ⋮ của mẫu, đã có sẵn ở đó. Muốn chép mẫu cũ thì dùng ⋮ › Tạo bản sao chương trình, cũng đã có.
+- Bell Remote dùng chung hai màn này nên có luôn.
+
+**P. Khung cộng trừ ngày.** Góp ý (nguyên văn): "khoogn cần thiết ở màn các nagyf của kháo thiwenf có cái coongjt rừ thêm nagyf như vậy vì rất ít dùng". Bỏ khung −1/+1 ở đầu màn mẫu khóa, chuyển vào ⋮ › Thêm, bớt ngày. Cách thêm, bớt ngày và Hoàn tác giữ nguyên.
 
 **C, D. Tên hai thứ tiếng.** Dịch lúc hiện, dữ liệu vẫn lưu tiếng Việt. `Db.kt` `Program.label` và `shownLabel` mới dịch 2 tên chương trình và 3 nhãn; tên chuông chưa dịch. Bảng dịch lấy ở `banDich`, tách giờ ở cuối tên chuông, bỏ qua đuôi "(2)". Tên người dùng tự đặt giữ nguyên. Phải tra được hai chiều: hiện nay `ProgramOps.duplicate` và ô đổi tên lấy tên đã dịch, máy để tiếng Anh sẽ ghi tên tiếng Anh vào dữ liệu. "Departure day" ở `Db.kt` dòng 98.
 
@@ -68,7 +74,7 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 - Thiếu bài hoặc giải lỗi thì bỏ qua, tụng sáng vẫn xong lúc 6:35, không đánh chuông thay.
 - Không ghi bản đã giải ra máy. Không đưa khóa vào mã, log, tài liệu.
 
-**G. Ngày cuối.** Thêm vào mẫu khóa ô "từ mấy giờ về chuông ngày thường". `data/Plan.kt` `of` đã chia được một ngày cho hai chương trình nên dùng lại. Khóa 10 ngày và nhạc thiền đường của khóa này để 8:00. Có khóa khác bắt đầu đúng ngày đó thì theo khóa đó. Khóa người dùng đang có: để trống, chạy như cũ.
+**G. Ngày cuối.** Thêm vào mẫu khóa ô "từ mấy giờ về chuông ngày thường". `data/Plan.kt` `of` đã chia được một ngày cho hai chương trình nên dùng lại. Khóa 10 ngày để 8:00. Có khóa khác bắt đầu đúng ngày đó thì theo khóa đó. Khóa người dùng đang có: để trống, chạy như cũ.
 
 **H. Tự tính thiền ngắn: KHÔNG LÀM.** Chủ dự án quyết ngày 25/12/2026 (nguyên văn): "app tự tính tức là tự tính rồi cài giwof pahts chuông vào máy chứ không ần app vipassan bell có ti nhs nawg tự tính nahcj chuông giwof cuối đâu". Giờ thiền ngắn từng ngày tính sẵn trong tài liệu (Ngày 1 là 20:27, Ngày 2 là 20:28…) và ghi thẳng vào mẫu như chuông thường, sửa tay được. App không có màn Pháp thoại tối, không giữ độ dài pháp thoại, không có nút "Pháp thoại bắt đầu lúc này". Hôm nào pháp thoại kéo dài thì sửa chuông kế tiếp, chọn Chỉ hôm nay (mục N).
 
@@ -83,9 +89,9 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 - `dayGroups` hiện chỉ ghi ngày tách riêng, ví dụ `1,3`. Nhóm nhiều ngày ghi thêm dạng `5+6+7`, vẫn trong cột cũ. Chèn, xóa ngày (`inserted`, `deleted`) phải đổi số cả trong nhóm.
 - Test: gõ `1,2,3`, `6-12`, `2, 3, 5-9`, `-1-0`, chữ, số quá khóa; nhóm ngày khác chuông rồi hoàn tác về đúng như cũ; chèn, xóa ngày giữa nhóm; dữ liệu `dayGroups` của bản 1.6a đọc đúng.
 
-**K. Tải nhạc.** `Library.missingUsed` đang tính mọi chuông của mọi chương trình, nên chỉ cần tạo mẫu là máy tải (Doha khoảng 470 MB, nhạc thiền đường hơn 600 MB). Đổi thành: Chế độ mặc định, khóa đang chạy và khóa đã xếp lịch.
+**K. Tải nhạc.** `Library.missingUsed` đang tính mọi chuông của mọi chương trình, nên chỉ cần tạo mẫu là máy tải (Doha khoảng 470 MB, nhạc thiền chung hơn 600 MB). Đổi thành: Chế độ mặc định, khóa đang chạy và khóa đã xếp lịch.
 
-**L. Hai máy.** Để bản sau. Hai máy có khi tắt mạng lâu, gửi được máy này mà không được máy kia thì phải có màn báo và gửi lại. Bản 1.6b chưa làm gì cho mục này.
+**L. Hai máy: KHÔNG LÀM.** Chủ dự án không tách máy chuông và máy thiền đường nên không còn lịch thứ hai để xếp.
 
 **M. Giờ kết thúc.** Góp ý ngày 25/12/2026 (nguyên văn): "Sét nahcj chuông cần có cái mà kết thúc luc chứ ddeerc ài keieur như thiền chung nbuoori snags aasi=ý có 2 file". Bản 1.6a có "Kết thúc lúc" nhưng chỉ cho bài phát thêm, và chỉ hiện sau khi bấm Phát thêm bài rồi chọn bài (`ui/ExtraSong.kt`). Chuông một bài kết thúc đúng giờ và chuông mà chính nhạc chuông đổi theo ngày thì không tạo mới được. Sửa màn Sửa chuông, Thêm chuông:
 - Nhạc chuông là bài dài (trên 2 phút) hoặc đang chọn Mỗi ngày một bài thì hiện thêm Một bài / Mỗi ngày một bài và Bắt đầu lúc giờ trên / Kết thúc lúc. Tiếng chuông ngắn thì màn giữ như bây giờ, vẫn có lối chọn Mỗi ngày một bài khi đổi nhạc.
@@ -111,18 +117,20 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G, M, N và màn mẫu khóa.
+2. B, G, M, N P và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
 
-Test phải có: 14 mẫu, 445 chuông không trùng phút, không đè giờ; số ngày và Ngày 0 đúng; tụng sáng xong 6:35 kể cả thiếu bài mở đầu; khóa 1 ngày xếp được vào Ngày 11 khi có Doha; đổi 14:00 rồi đổi lại về đúng như cũ; tắt rồi bật Doha về đúng như cũ; giờ thiền ngắn trong mẫu đúng bảng của tài liệu; mọi tên trong mẫu có tiếng Anh; đổi ngôn ngữ không ghi tên dịch vào dữ liệu; tạo mẫu không tự tải nhạc.
+Test phải có: 9 mẫu, 428 chuông không trùng phút, không đè giờ; số ngày và Ngày 0 đúng; tụng sáng xong 6:35 kể cả thiếu bài mở đầu; khóa 1 ngày xếp được vào Ngày 11 khi có Doha; đổi 14:00 rồi đổi lại về đúng như cũ; tắt rồi bật Doha về đúng như cũ; giờ thiền ngắn trong mẫu đúng bảng của tài liệu; mọi tên trong mẫu có tiếng Anh; đổi ngôn ngữ không ghi tên dịch vào dữ liệu; tạo mẫu không tự tải nhạc.
 
 Dữ liệu phần 6 của tài liệu đã được kiểm bằng máy ngày 25/12/2026: 445 chuông, không trùng, không đè, giờ thiền ngắn khớp công thức, đủ bản dịch.
 
 ## 6. Câu còn mở
 
 Chưa trả lời thì làm theo cột phải. Các câu này chỉ là số liệu trong mẫu, sửa sau được.
+
+Riêng câu này cần chủ dự án trả lời: khi đang có khóa thiền, máy phát Nhạc thiền chung có phải im không? 5 mẫu nhạc theo khóa vừa bỏ là để máy tự im từ Ngày 1. Chỉ còn một mẫu chạy mỗi ngày thì 5:30, 13:30, 19:00 máy vẫn phát cả trong khóa. Tạm tắt chuông của app dài nhất chỉ hết ngày.
 
 | Câu | Đang chọn |
 |---|---|
