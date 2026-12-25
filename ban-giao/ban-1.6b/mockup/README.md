@@ -212,3 +212,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Cho bản sau 1.6b, mục B5 của `KE-HOACH-BAN-SAU.md`. Theo kiểu 1 của Mẫu 45, thay màn 45.2. Bấm thử: [`mau-46.html`](mau-46.html).
 
 <a href="anh/mau-46.jpg"><img src="anh/mau-46.jpg" width="780" alt="Mẫu 46, ba màn chọn Ngày cuối trong nút ba chấm"></a>
+
+## Mẫu 47: lịch tháng thu gọn, bấm mới xổ ra
+
+**Chờ duyệt, chưa code.** Cho bản sau 1.6b, mục B6 của `KE-HOACH-BAN-SAU.md`. Màn Lịch khóa thiền. Bấm thử: [`mau-47.html`](mau-47.html).
+
+<a href="anh/mau-47.jpg"><img src="anh/mau-47.jpg" width="780" alt="Mẫu 47, ba màn lịch khóa thiền với lịch tháng thu gọn"></a>
