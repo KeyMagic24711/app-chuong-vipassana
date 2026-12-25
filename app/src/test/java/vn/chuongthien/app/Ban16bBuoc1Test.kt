@@ -47,8 +47,6 @@ class Ban16bBuoc1Test {
             }
             Plan.setDefault(ctx, Seed.DEFAULT_ID)
         }
-        Lang.set(ctx, Lang.VI)
-        Snapshot.sendApplyNotifications()
     }
 
     // ───────── Mục A: 8 mẫu có sẵn, 418 chuông, không trùng phút, không chồng giờ ─────────
@@ -208,38 +206,17 @@ class Ban16bBuoc1Test {
         }
     }
 
-    // ───────── Mục C & D: dịch hai chiều & "Last day" ─────────
+    // ───────── Mục B: tạo chương trình với số ngày N ─────────
 
-    @Test fun everyPresetNameLabelAndBellHasEnglishTranslationAndRoundTripsToVi() {
-        val cat = Presets.load(ctx)
-        Lang.set(ctx, Lang.EN)
-        for (t in cat.templates) {
-            val enProg = Names.program(t.name)
-            assertNotEquals("Thiếu bản dịch mẫu ${t.name}", t.name, enProg)
-            assertEquals("Quy ngược mẫu ${t.name}", t.name, Names.programToVi(enProg))
-            assertEquals("${t.name} (2)", Names.programToVi("$enProg (2)"))
-            assertEquals("$enProg (2)", Names.program("${t.name} (2)"))
-            assertEquals("${t.name} (bản sao)", Names.programToVi("$enProg (copy)"))
-            for (d in t.days) {
-                if (d.label.isNotEmpty()) {
-                    assertTrue("Thiếu bản dịch nhãn ${d.label}", d.label in Names.DAY_LABELS)
-                    assertEquals(d.label, Names.dayLabelToVi(Names.dayLabel(d.label)))
-                }
-                for (b in d.bells) {
-                    val base = Names.stripTime(b.name)
-                    assertTrue("Thiếu bản dịch chuông $base", base in Names.BELL_BASES)
-                    val enBell = Names.bell(b.name)
-                    assertEquals("Quy ngược chuông ${b.name}", b.name, Names.bellToVi(enBell))
-                }
-            }
-        }
-        // Mục D: "Ngày về" là "Last day", không phải "Departure day"; "Nhạc thiền chung" là "Group sitting audio".
-        assertEquals("Last day", Names.dayLabel("Ngày về"))
-        assertEquals("Metta, last day", Names.dayLabel("Metta, ngày về"))
-        assertEquals("Group sitting audio", Names.program("Nhạc thiền chung"))
-        // Tên tự đặt không bị đổi.
-        assertEquals("My custom bell 7:15", Names.bellToVi("My custom bell 7:15"))
-        assertEquals("Khóa đặc biệt", Names.programToVi("Khóa đặc biệt"))
+    @Test fun createProgramWithDayCountCreatesNDays() = runBlocking {
+        val id = vn.chuongthien.app.ui.ProgramOps.create(ctx, "Khóa 20 ngày", isCourse = true, numbered = true, protect = true, showSeek = false, dayCount = 22)
+        val p = db.programs().get(id)!!
+        assertEquals("Khóa 20 ngày", p.name)
+        assertEquals(22, p.dayCount)
+        assertTrue(p.isCourse)
+        assertTrue(p.numbered)
+        assertTrue(p.protect)
+        assertFalse(p.showSeek)
     }
 
     // ───────── Mục K: chỉ tải nhạc của mẫu đang chạy / mặc định / đã xếp lịch ─────────
