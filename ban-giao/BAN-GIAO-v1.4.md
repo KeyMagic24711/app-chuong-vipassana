@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 103, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 104, ĐÃ PHÁT HÀNH 1.6b, ĐANG GOM VIỆC CHO BẢN SAU, CHƯA ĐƯỢC SỬA MÃ)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -923,3 +923,10 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 103, 25/12/2026: xóa hẳn máy chuông (Mẫu 59)
 
 - Chủ dự án đồng ý: xóa hẳn máy chuông thì không tự hiện lại dù có mạng, muốn dùng lại phải ghép lại; máy chuông trong Máy đã xóa không tự mất sau 30 ngày. Sửa B17, vẽ Mẫu 59 (3 màn) đổi câu chữ của Mẫu 58. Chưa sửa mã.
+
+## Lần 104, 25/12/2026: Mẫu 60, màn Sửa chuông gọn lại
+
+- Chủ dự án yêu cầu: bài 1 cũng chọn được mỗi ngày một bài; Bắt đầu lúc / Kết thúc lúc nằm ngang ô giờ, kiểu xổ chọn; vẽ lại cho bớt rối. Ghi thành B18.
+- Đọc mã: `MainSong` ẩn lựa chọn khi bài 1 từ 2 phút trở xuống, đó là lý do chuông ngắn không thấy "Mỗi ngày một bài".
+- Mẫu 60 bỏ phím −1, +1, đưa Tạo bản sao và Xóa chuông vào nút ba chấm. Chờ duyệt.
+- Chỉ sửa tài liệu và mockup, chưa sửa mã app, không chạy test app.

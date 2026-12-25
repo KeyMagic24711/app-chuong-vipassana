@@ -290,3 +290,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Đã đồng ý cách làm 25/12, chưa code.** Mục B17 của `KE-HOACH-BAN-SAU.md`. Đổi câu chữ của Mẫu 58, các màn khác giữ như Mẫu 58. Bấm thử: [`mau-59.html`](mau-59.html).
 
 <a href="anh/mau-59.jpg"><img src="anh/mau-59.jpg" width="780" alt="Mẫu 59, ba màn xóa hẳn máy chuông"></a>
+
+## Mẫu 60: màn Sửa chuông gọn lại
+
+**Chờ duyệt, chưa code.** Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-60.html`](mau-60.html).
+
+<a href="anh/mau-60.jpg"><img src="anh/mau-60.jpg" width="780" alt="Mẫu 60, bốn màn Sửa chuông gọn lại"></a>
