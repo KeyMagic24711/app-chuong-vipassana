@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: GIAO DIỆN ĐÃ DUYỆT THEO BẢN VẼ CUỐI (mục 9), CHƯA CÓ LỆNH VIẾT MÃ. Chưa code dòng nào.** Chủ dự án dặn lại ngày 25/12/2026, 12:33: "Chưa code gì". AI không tự làm và không hỏi giục bước 1, chờ chủ dự án tự bảo. Chủ dự án bảo viết mã mục nào thì chỉ code mục đó; mục khác không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, **Mẫu 33**, màn Hôm nay gọn hơn, **Mẫu 34**, Khóa ngắn ngày trên máy chủ, **Mẫu 35**, 8 màn sửa chỗ dễ bấm nhầm, **Mẫu 36**, 9 màn bắt đầu khóa và màn chạy rút gọn, **Mẫu 40**, 7 màn một khóa nhiều thời khóa biểu (thay Mẫu 37, 38, 39), **Mẫu 41**, 8 màn tự thêm thời khóa biểu và lối vào Soạn khóa, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), **Mẫu 17**, 3 màn Sửa chuông, **Mẫu 18**, 4 màn nhóm ngày, **Mẫu 19**, 5 màn mẫu khóa bản gọn, và **Mẫu 21**, 3 màn gõ ngày khi xếp khóa (thay Mẫu 20), **Mẫu 22**, 6 màn tự nhóm ngày và sửa chuông nhiều ngày, **Mẫu 23**, icon nốt nhạc, **Mẫu 24**, khung báo áp dụng và bắt đầu từ Ngày 0, **Mẫu 25**, xem PIN trong Quản trị, **Mẫu 26**, Khóa ngắn ngày trong Bell Remote, **Mẫu 27**, lịch của Khóa ngắn ngày, **Mẫu 28**, màn chạy của Khóa ngắn ngày (thay 27.6 và 27.9), **Mẫu 29**, khóa nối vào ngày cuối khóa trước, **Mẫu 30**, chiều cao ô chuông, **Mẫu 31**, sửa chuông đã kêu, **Mẫu 32**, gộp ngày trong mẫu khóa, **Mẫu 33**, màn Hôm nay gọn hơn, **Mẫu 34**, Khóa ngắn ngày trên máy chủ, **Mẫu 35**, 8 màn sửa chỗ dễ bấm nhầm, **Mẫu 36**, 9 màn bắt đầu khóa và màn chạy rút gọn, **Mẫu 40**, 7 màn một khóa nhiều thời khóa biểu (thay Mẫu 37, 38, 39), **Mẫu 41**, 8 màn tự thêm thời khóa biểu và lối vào Soạn khóa, **Mẫu 42**, 4 màn tên bài pháp thoại khóa 1 ngày, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -59,8 +59,9 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | AW | Màn chọn khóa đổi thành "Chọn khóa thiền", bỏ câu hỏi | Sửa cái đang có | 36.1 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
 | AX | Khóa ngắn ngày: một khóa có nhiều thời khóa biểu (8:30, 9:00, 9:30...), dùng chung một bộ file âm thanh; người dùng tự thêm được | Bổ sung | 40.1 đến 40.7, 41.1 đến 41.4 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
 | AY | Máy chủ vào Soạn khóa từ nút ba chấm trong lịch của khóa | Sửa cái đang có | 41.5 đến 41.8 | [ ] vẽ theo góp ý, chờ duyệt mẫu |
+| AZ | Bài pháp thoại của khóa ghi rõ "Pháp thoại khóa 1 ngày" và là bản song ngữ hay bản tiếng Việt | Sửa cái đang có | 42.1 đến 42.4 | [ ] tên bài theo góp ý, mẫu chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã AZ trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã BA trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -330,6 +331,15 @@ Các tên đã cân nhắc trước khi chốt "Khóa ngắn ngày": Âm thanh k
 - Máy được cấp nhưng không phải máy chủ thì không có dòng này. Chỉ Bell Remote có.
 - Test: máy chủ thấy dòng Soạn khóa, máy được cấp không thấy; mất quyền chủ thì dòng mất và Worker từ chối; sửa chưa lưu mà quay lại thì hỏi như trang đang có.
 
+**AZ. Tên bài pháp thoại.** Góp ý ngày 25/12/2026 (nguyên văn): "Cái pahsp thoại khi pahir ghi rõ là pháp thoại kahso 1 nagyf nhé. Sẽ có pahsp thoại chỉ có tiếng việt tôi sẽ thêm sau còn hiện đó alf bản pahsp lại song nhữu". Làm như sau:
+- Bài đang có (`D01_1610_Disc_eng-vie_1d.mp3`) đổi tên thành "Pháp thoại khóa 1 ngày (song ngữ Anh - Việt)". Bản chủ dự án thêm sau đặt là "Pháp thoại khóa 1 ngày (tiếng Việt)". Ngôn ngữ nằm trong tên bài, không thêm trường mới.
+- Tên bài là dữ liệu trên máy chủ (`k_bai.title`), không nằm trong mã. Chủ dự án tự đổi trong Soạn khóa, bấm vào bài, ô Tên bài; làm được ngay từ bản 1.6a. AI không tự sửa dữ liệu trên máy chủ.
+- Tên dài thì xuống dòng ở lịch của khóa, bảng Chọn bài, File âm thanh, màn chạy cả hai khung và danh sách bài; không cắt, không bị nút che (42.1, 42.2).
+- Có đủ hai bản thì bấm bài 16:10, Bài phát, chọn bản muốn dùng (42.3, 42.4). Mỗi thời khóa biểu chọn riêng được; độ dài và giờ kết thúc tính theo bản đang chọn.
+- Bản 1.6a tự xếp file tải lên vào lịch theo giờ trong tên file (`Chu.placeOf`), nên file `D01_1610_...` thứ hai sẽ bị xếp chồng vào 16:10. Sửa: giờ đó đã có bài thì chỉ đưa vào File âm thanh, không xếp vào lịch, và báo "Đã thêm vào File âm thanh, chưa xếp vào lịch". Áp dụng cho mọi bài.
+- Chuông của Khóa 1 ngày trong App chuông không đổi tên; tên bài của các khóa khác không đổi.
+- Test: tên dài ở cỡ chữ lớn nhất không bị cắt; tải lên file trùng giờ thì lịch giữ nguyên; đổi bản trong một thời khóa biểu thì cái khác không đổi; thiếu bản không dùng trong lịch thì vẫn bắt đầu được.
+
 **E. Chọn nhanh.**
 - Chỗ hiện: màn Xếp khóa thiền (`ScheduleScreens.kt` `AddRunScreen`, `StartCourseScreen`); khung nhỏ ở Hôm nay từ Ngày 0 tới 13:40 Ngày 1; sau đó đổi Doha trong ⋮.
 - Khóa chưa chạy: lưu lựa chọn vào lịch khóa, áp khi `Courses.ensureCopies` tạo bản riêng. Khóa đang chạy: sửa bản riêng. Không đụng mẫu gốc.
@@ -394,7 +404,7 @@ Chủ dự án góp ý (nguyên văn): "CÒn nagyf 1 thì nên để iêng vì n
 2. **Lịch và mẫu khóa:** G, P, Q, T, U, AK.
 3. **Hôm nay và Sửa chuông:** E, M, N, R, S, AH, AL, AM, AO, AP. Trước khi làm AH phải vẽ mẫu Cài đặt; N cần chủ dự án đồng ý.
 4. **Quản trị và Bell Remote:** V, X, Y, AT. Worker triển khai trước app.
-5. **Khóa ngắn ngày:** Z, AA đến AG, AQ, AR, AS, AU, AV, AW, AX, AY.
+5. **Khóa ngắn ngày:** Z, AA đến AG, AQ, AR, AS, AU, AV, AW, AX, AY, AZ.
 6. **Mở đầu thiền chung:** F. Chủ dự án phải thêm secret `OPEN_GS_KEY` trước.
 7. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
 
