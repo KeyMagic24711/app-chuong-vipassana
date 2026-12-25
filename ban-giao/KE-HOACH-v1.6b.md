@@ -5,7 +5,7 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 **Trạng thái: CHỜ DUYỆT TẤT CẢ. Chưa code dòng nào.** Chủ dự án còn gửi thêm góp ý. Duyệt mục nào thì chỉ code mục đó; mục chưa duyệt không được làm kèm.
 
 - Tài liệu đề xuất (phiên bản 7, bản không có khóa giải): nhánh `claude/de-xuat-chuong-trinh-chuong-mau`, file `ban-giao/CHUONG-TRINH-CHUONG-MAU.md`. Số mục 2.4, 7.1… bên dưới là số mục của tài liệu đó.
-- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
+- Mẫu màn hình: **Mẫu 16**, 14 màn (thay Mẫu 15), và **Mẫu 17**, 3 màn Sửa chuông, xem [`ban-1.6b/mockup/README.md`](ban-1.6b/mockup/README.md).
 
 ---
 
@@ -24,8 +24,9 @@ Lập 25/12/2026, từ bản 1.6a (tag `v1.6a`, mã `12bd98e`, versionCode 147),
 | I | Giữ gom kiểu ngày khi Doha và giờ thiền ngắn khác nhau | Bổ sung, AI đề xuất | 16.7, 16.8 | [ ] chờ duyệt |
 | K | Chỉ tải nhạc của chương trình đang dùng | Sửa cách tính, AI đề xuất | không | [ ] chờ duyệt |
 | L | Xếp khóa một lần cho hai máy (7.4) | Để bản sau | chưa vẽ | [ ] chờ duyệt |
+| M | Đặt giờ kết thúc cho nhạc chuông, hai bài trong một chuông | Bổ sung | 17.1 đến 17.3 | [ ] chờ duyệt |
 
-Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã M trở đi.
+Góp ý tiếp theo của chủ dự án ghi thêm vào đây, mã N trở đi.
 
 ## 2. Đã chốt, không hỏi lại
 
@@ -76,6 +77,13 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 
 **L. Hai máy.** Để bản sau. Hai máy có khi tắt mạng lâu, gửi được máy này mà không được máy kia thì phải có màn báo và gửi lại. Bản 1.6b chưa làm gì cho mục này.
 
+**M. Giờ kết thúc.** Góp ý ngày 25/12/2026 (nguyên văn): "Sét nahcj chuông cần có cái mà kết thúc luc chứ ddeerc ài keieur như thiền chung nbuoori snags aasi=ý có 2 file". Bản 1.6a có "Kết thúc lúc" nhưng chỉ cho bài phát thêm, và chỉ hiện sau khi bấm Phát thêm bài rồi chọn bài (`ui/ExtraSong.kt`). Chuông một bài kết thúc đúng giờ và chuông mà chính nhạc chuông đổi theo ngày thì không tạo mới được. Sửa màn Sửa chuông, Thêm chuông:
+- Nhạc chuông là bài dài (trên 2 phút) hoặc đang chọn Mỗi ngày một bài thì hiện thêm Một bài / Mỗi ngày một bài và Bắt đầu lúc giờ trên / Kết thúc lúc. Tiếng chuông ngắn thì màn giữ như bây giờ, vẫn có lối chọn Mỗi ngày một bài khi đổi nhạc.
+- "Phát thêm bài" đổi tên thành "Thêm bài 2"; có bài 2 thì hai bài ghi rõ Bài 1, Bài 2.
+- Ô giờ to luôn là lúc bắt đầu kêu, như quyết định cũ.
+- Lưu bằng `Ext` ONE, COMBO, ROTATE và `Part.END` đang có, nên không đổi cơ sở dữ liệu, bản sao lưu hay cách chuông kêu. Khung cũ chỉ còn dùng cho chuông 3 phần trở lên. Bell Remote dùng chung màn này.
+- Test: tạo mới được cả 3 kiểu trong Mẫu 17; mở chuông cũ cùng kiểu thì ra đúng màn mới và lưu lại không đổi gì; đủ 11 bài đều hết đúng 6:35.
+
 ## 4. Ảnh hưởng tới dữ liệu và các máy
 
 - **Cơ sở dữ liệu:** phiên bản 9 lên 10, chỉ thêm 2 cột chữ có giá trị mặc định rỗng: ở chương trình (ngày cuối, lựa chọn) và ở lịch khóa (lựa chọn của khóa đó). "Bài theo số ngày" và "tắt phần phát thêm" nằm trong JSON của chuông. Không xóa, không đổi dữ liệu cũ.
@@ -87,7 +95,7 @@ Làm theo mẫu nhưng phải dễ sửa: độ dài pháp thoại khóa 10 ngà
 ## 5. Thứ tự làm khi được duyệt
 
 1. Dữ liệu: file mẫu, migration 9→10, gói sao lưu 10, C, D, I, K. Có test nâng CSDL từ 1 lên 10.
-2. B, G và màn mẫu khóa.
+2. B, G, M và màn mẫu khóa.
 3. E.
 4. F. Cần secret `OPEN_GS_KEY` có trước.
 5. Hướng dẫn trong app (Việt, Anh), Kiểm thử đủ 5 việc và nâng cấp từ 1.6a, dựng 2 APK versionCode từ 148.
@@ -116,7 +124,7 @@ Chưa trả lời thì làm theo cột phải. Các câu này chỉ là số li�
 Tài liệu viết theo `e1f81d3`. So với `12bd98e`:
 
 - "Kết hợp" nhiều phần không còn tạo mới; thay bằng Phát thêm bài (`ui/ExtraSong.kt`). Chuông "3 tiếng + Doha" và chuông sáng thiền đường sửa được bằng màn này.
-- Chuông thiền chung của thiền đường (bản thân nhạc chuông đổi theo ngày) vẫn kêu và sửa được bằng khung cũ, nhưng người dùng không tự tạo mới được.
+- Chuông thiền chung của thiền đường (bản thân nhạc chuông đổi theo ngày) vẫn kêu và sửa được bằng khung cũ, nhưng người dùng không tự tạo mới được. Mục M sửa chỗ này.
 - Công tắc Bảo vệ bằng mật khẩu chỉ còn hiện ở máy đang dùng mật khẩu cũ; máy mới dùng Chống bấm nhầm.
 - Bảng 4.9 (file hướng dẫn từng khóa) thuộc phần giữ kín, không đưa vào mẫu, hướng dẫn hay ghi chú phát hành.
 
