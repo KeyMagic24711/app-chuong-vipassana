@@ -1,7 +1,6 @@
 package vn.chuongthien.app
 
 import android.app.Application
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -38,9 +37,7 @@ class Ban16bBuoc3Test {
             db.programs().all().filter { it.id > 2L }.forEach { Courses.dropProgram(db, it.id) }
             Plan.setDefault(ctx, Seed.DEFAULT_ID)
         }
-        Snapshot.sendApplyNotifications()
-        // Đổi kiểu giờ là ghi trạng thái Compose: chạy hết việc của luồng chính, không thì lớp test giao diện chạy sau trong cùng JVM bị treo.
-        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        drainCompose()
     }
 
     /** Khóa 10 ngày đang ở Ngày [num]; trả về lịch khóa đã có bản chạy riêng. */

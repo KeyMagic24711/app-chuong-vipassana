@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 80, XONG HƯỚNG DẪN BẢN 1.6b, CHỜ KIỂM THỬ GITHUB RỒI PHÁT HÀNH, LÀM TIẾP ĐẾN KHI RA APK 1.6b)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 81, XONG HƯỚNG DẪN BẢN 1.6b, CHỜ KIỂM THỬ GITHUB RỒI PHÁT HÀNH, LÀM TIẾP ĐẾN KHI RA APK 1.6b)
 
 **Bản 1.6b: xong bước 1 đến 6 và phần hướng dẫn của bước 7. Còn lại: Kiểm thử trên GitHub xanh hết, rồi chạy "Dựng APK" với phiên bản 1.6b.** Worker mới nhất ĐÃ triển khai ngày 25/12/2026 (lệnh `course_opt`). Chủ dự án (nguyên văn): "Toàn quyền mọi thứ đến khi ra file apk 1.6b nhé - tôi phê duyệt hết nhé". Test tại chỗ cả hai app: 689 bài xanh. Còn chờ chủ dự án: tự thêm secret `OPEN_GS_KEY` trên GitHub trước khi dựng bản phát hành.
 
@@ -817,3 +817,10 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - **Test máy ảo:** lượt 51785999388 trượt 3 bài của UiFlowTest vì app đổi theo kế hoạch: bấm Lưu thì hỏi "Thêm cho ngày nào?", màn mẫu khóa không còn dòng "Ngày bắt đầu khóa". Sửa test bấm theo màn mới, điều kiện kiểm dữ liệu giữ nguyên.
 - **Kiểm thử nâng cấp:** thêm bản cũ v1.6a, nên trên GitHub giờ có 6 việc.
 - Không chạy lint cùng lúc với bộ test trong môi trường làm việc của AI: máy hết bộ nhớ, Gradle bị tắt.
+
+## Lần 81, 25/12/2026: sửa test treo trên GitHub
+
+- Kiểm thử run 51790344772 (commit `e5cc915`): 5 việc xanh (máy ảo, Worker, nâng cấp từ v1.4.1, v1.5, v1.6a), đỏ "Dựng, lint, unit test": từ `CloudTest` trở đi mọi test giao diện báo "Compose did not get idle".
+- Nguyên nhân ở test, không ở app: `BanMoiTest` đổi bộ màu (trạng thái Compose) mà không chạy hết việc của luồng chính. Trước đây không lộ vì chưa có test giao diện nào chạy trước nó trong cùng JVM. Sửa: hàm chung `drainCompose()` ở `ChoLuongChinh.kt`, gọi lúc dọn dẹp. Điều kiện kiểm giữ nguyên.
+- Test tại chỗ chạy 3 luồng nên không thấy lỗi này. Trước khi đẩy lần cuối phải chạy 1 luồng như GitHub (`maxParallelForks = 1`): đã chạy, cả hai app xanh.
+- Chủ dự án báo đã thêm secret `OPEN_GS_KEY`.
