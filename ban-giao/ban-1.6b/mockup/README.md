@@ -338,3 +338,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Thay cho Mẫu 60 đến 65; bảng Mỗi ngày một bài xem Mẫu 66. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-67.html`](mau-67.html).
 
 <a href="anh/mau-67.jpg"><img src="anh/mau-67.jpg" width="780" alt="Mẫu 67, bốn màn Sửa chuông có giờ to là giờ bắt đầu phát"></a>
+
+## Mẫu 68: Sửa chuông, chọn cả nhóm hoặc từng bài
+
+**Chờ duyệt, chưa code.** Bản đầy đủ, thay cho Mẫu 60 đến 67. Mục B18 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-68.html`](mau-68.html).
+
+<a href="anh/mau-68.jpg"><img src="anh/mau-68.jpg" width="780" alt="Mẫu 68, bốn màn Sửa chuông, Mỗi ngày một bài và chọn bài cho một ngày"></a>
