@@ -50,7 +50,7 @@ private val WHITE = Color.White
  * hai nút vuông Đánh chuông và Dừng chuông, các việc xử lý nhanh. Phần sửa lịch nằm ở "Sửa app chuông".
  */
 @Composable
-fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: () -> Unit, onEdit: () -> Unit, onSettings: () -> Unit, onGone: () -> Unit = {}) {
+fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: () -> Unit, onEdit: () -> Unit, onSettings: () -> Unit, onGone: () -> Unit = {}, onBells: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val c = remember(dev.id) { Ctl(ctx.applicationContext, dev, scope) }
@@ -146,7 +146,7 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: 
     }
 
     when (sheet) {
-        Sh.DEVS -> DevicesSheet(dev.id, { sheet = null }, { sheet = null; onPick(it) }, { sheet = null; onAdd() }, onGone)
+        Sh.DEVS -> DevicesSheet(dev.id, { sheet = null }, { sheet = null; onPick(it) }, { sheet = null; onAdd() }, onGone, onBells?.let { f -> { sheet = null; f() } })
         Sh.VOLUME -> VolumeSheet(c) { sheet = null }
         Sh.SHIFT -> RemoteShiftSheet(c) { sheet = null }
         Sh.PAUSE -> RemotePauseSheet(c) { sheet = null }
@@ -423,9 +423,9 @@ internal fun MsgBar(m: Ctl.Msg, modifier: Modifier, onClose: () -> Unit) {
 
 /* ───────── Các bảng ───────── */
 
-/** Chọn máy chuông; ⋮ để đổi tên hoặc xóa khỏi danh sách. */
+/** Chọn máy chuông; ⋮ để đổi tên hoặc xóa khỏi danh sách. [onBells] khác null là máy chủ: chỉ hiện máy hay dùng và máy đang điều khiển, các máy còn lại ở màn Máy chuông. */
 @Composable
-fun DevicesSheet(current: String, onDismiss: () -> Unit, onPick: (RemoteCore.Dev) -> Unit, onAdd: () -> Unit, onGone: () -> Unit) {
+fun DevicesSheet(current: String, onDismiss: () -> Unit, onPick: (RemoteCore.Dev) -> Unit, onAdd: () -> Unit, onGone: () -> Unit, onBells: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var list by remember { mutableStateOf(RemoteCore.cached(ctx).items) }
@@ -443,7 +443,7 @@ fun DevicesSheet(current: String, onDismiss: () -> Unit, onPick: (RemoteCore.Dev
     } }) {
         if (d == null) SheetGroup {
             val now = System.currentTimeMillis() + RemoteCore.Conf(ctx).skew
-            list.forEach { x ->
+            list.filter { onBells == null || it.sao || it.id == current }.forEach { x ->
                 val on = now - x.seen < AWAY_MS
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f).clickable(role = Role.Button) { onPick(x) }.heightIn(min = 58.dp).padding(start = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -458,7 +458,10 @@ fun DevicesSheet(current: String, onDismiss: () -> Unit, onPick: (RemoteCore.Dev
                 }
             }
         }
-        if (d == null) {
+        if (d == null && onBells != null) SheetGroup {
+            SheetRow(tr("Máy chuông khác", "Other bell devices"), onBells, Ico.Search, tr("Tìm máy, đánh dấu hay dùng", "Find a phone, mark favourites"), right = { Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.size(18.dp)) })
+        }
+        else if (d == null) {
             if (gone.isNotEmpty()) GoneBar(gone.size, showGone) { showGone = !showGone }
             if (showGone && gone.isNotEmpty()) {
                 Muted(tr("Lấy lại thì điều khiển tiếp như trước, không phải ghép lại. Máy nằm ở đây đến khi bạn xóa hẳn.", "Restore it to control it as before, without pairing again. It stays here until you delete it for good."), Modifier.padding(horizontal = 6.dp), size = 13)
@@ -482,8 +485,12 @@ fun DevicesSheet(current: String, onDismiss: () -> Unit, onPick: (RemoteCore.Dev
             }
         } else SheetGroup {
             SheetRow(tr("Đổi tên máy", "Rename device"), { renaming = true }, Ico.Edit)
-            SheetRow(tr("Xóa máy khỏi danh sách", "Remove from the list"), { removing = true }, Ico.Trash, danger = true)
+            // Máy chủ xóa ở màn Máy chuông, nơi hỏi rõ máy đang có quyền gì.
+            if (onBells == null) SheetRow(tr("Xóa máy khỏi danh sách", "Remove from the list"), { removing = true }, Ico.Trash, danger = true)
+            else if (d.sao) SheetRow(tr("Bỏ khỏi Hay dùng", "Remove from Favourites"), { scope.launch(UiMain) { if (RemoteCore.star(ctx, d.id, false)) { load(); opt = null } else err = noContact() } }, Ico.Star, tr("Vẫn tìm thấy ở Máy chuông khác", "Still found under Other bell devices"))
+            else SheetRow(tr("Đưa vào Hay dùng", "Add to Favourites"), { scope.launch(UiMain) { if (RemoteCore.star(ctx, d.id, true)) { load(); opt = null } else err = noContact() } }, Ico.Star, tr("Luôn có ở Chọn máy chuông", "Always on the device list"))
         }
+        if (d != null && !renaming && !removing) err?.let { ErrorText(it) }
     }
 }
 

@@ -1,10 +1,11 @@
-# Hướng dẫn Bell Remote 1.6c
+# Hướng dẫn Bell Remote 1.6d
 
 ## 1. Ghép máy chuông
 
 1. Ở máy chuông: mở **Quản trị**, vào **Điều khiển từ xa**, bấm **Tạo mã ghép**.
 2. Ở Bell Remote: bấm **Thêm máy bằng mã hoặc QR**, rồi **Quét mã QR** hoặc gõ mã 8 ký tự và bấm **Ghép máy**.
 3. Máy chuông hỏi có cho điều khiển không, bấm **Cho phép**.
+4. Ghép xong, Bell Remote hỏi máy đó có luôn có mạng không. Chọn **Có** thì khi mất liên lạc, ví dụ máy tắt hẳn, bạn được báo. Máy hay tắt mạng thì chọn **Không**.
 
 Mã dùng một lần và hết hạn sau 10 phút. Có nhiều máy thì chạm vào tên máy ở trên cùng để đổi máy, đổi tên hoặc xóa máy khỏi danh sách.
 
@@ -29,7 +30,7 @@ Dòng cuối trong ô chuông kế tiếp cho biết tình trạng, pin và âm 
 
 Muốn điều khiển máy đang tắt mạng: nhờ người trực bật Wi-Fi hoặc 4G ở máy chuông, rồi mở app chuông trên máy đó.
 
-Máy nào luôn cắm mạng thì vào **Cài đặt**, bật **Máy này luôn có mạng**. Khi mất liên lạc, điện thoại này sẽ báo.
+Muốn được báo khi máy chuông mất liên lạc hay tắt hẳn: vào **Cài đặt**, bật **Máy này luôn có mạng**. Công tắc này tắt sẵn, vì nhiều máy chuông tắt mạng là chuyện bình thường.
 
 ## 4. Xử lý nhanh trong ngày
 
@@ -69,6 +70,8 @@ Lưu tên và số điện thoại ở **Người ở gần máy** để khi má
 **Kiểm tra máy** ghi máy chuông có đủ quyền, nhạc, âm lượng và pin không. Dòng âm lượng nhỏ hoặc thiếu nhạc thì bấm vào để xử lý luôn từ đây.
 
 **Xem, đổi mã PIN máy chuông:** bấm hình con mắt để xem mã đang dùng, hoặc nhập mã mới. Máy chuông phải đang có mạng. Rời màn là mã tự ẩn.
+
+**Màu của app:** vào **Cài đặt**, mục **Bộ màu**, chọn Cổ điển, Hiện đại hoặc Bầu trời.
 
 ## 7. Khóa Bell Remote
 

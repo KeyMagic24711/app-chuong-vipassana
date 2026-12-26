@@ -285,8 +285,15 @@ fun AddDeviceScreen(onBack: () -> Unit, onPaired: () -> Unit) {
         when (val s = state) {
             is RemoteCore.Pairing.Waiting -> Muted(tr("Đang chờ máy chuông xác nhận…", "Waiting for the bell device to confirm…"))
             is RemoteCore.Pairing.Done -> {
-                InfoCard(tr("Đã ghép với %s ✓", "Paired with %s ✓").format(s.bellName.ifBlank { tr("máy chuông", "the bell device") }), icon = Ico.Check,
-                    button = tr("Xong", "Done"), onClick = onPaired)
+                InfoCard(tr("Đã ghép với %s ✓", "Paired with %s ✓").format(s.bellName.ifBlank { tr("máy chuông", "the bell device") }), icon = Ico.Check)
+                // E10: hỏi một lần ngay sau khi ghép; đổi lại ở Cài đặt.
+                var busy by remember { mutableStateOf(false) }
+                var err by remember { mutableStateOf(false) }
+                SectionLabel(tr("Máy này luôn có mạng không?", "Is this device always online?"))
+                Muted(tr("Có thì mất liên lạc, ví dụ máy tắt hẳn, bạn được báo. Máy hay tắt mạng thì chọn Không. Đổi lại được ở Cài đặt.", "If yes, you are told when contact is lost, for example when the phone is switched off. Choose No for a phone that is often offline. You can change this in Settings."), Modifier.padding(horizontal = 6.dp))
+                if (err) ErrorText(noContact())
+                PrimaryButton(tr("Có, mất liên lạc thì báo tôi", "Yes, tell me when contact is lost"), { busy = true; err = false; scope.launch(UiMain) { if (RemoteCore.setOnline(ctx, s.bellId, true)) onPaired() else err = true; busy = false } }, enabled = !busy)
+                OutlineButton(tr("Không, máy hay tắt mạng", "No, it is often offline"), onPaired)
             }
             RemoteCore.Pairing.Denied -> Text(tr("Máy chuông không cho phép.", "The bell device declined."), color = pal.danger)
             RemoteCore.Pairing.Wrong -> Text(tr("Mã không đúng hoặc đã hết hạn.", "Wrong or expired code."), color = pal.danger)

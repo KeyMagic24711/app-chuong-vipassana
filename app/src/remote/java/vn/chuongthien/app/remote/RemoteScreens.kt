@@ -49,6 +49,8 @@ sealed interface Scr {
     data class Edit(val dev: RemoteCore.Dev) : Scr
     /** App được dùng khóa ngắn ngày (chỉ máy chủ). */
     data object Apps : Scr
+    /** Mọi máy chuông, để điều khiển (chỉ máy chủ). */
+    data object Bells : Scr
 }
 
 /** Mở Bell Remote khi đang khóa: vân tay (nếu đã bật) hoặc mật mã. */
@@ -108,16 +110,20 @@ fun RemoteApp(themeMode: Int = 0, onThemeChange: (Int) -> Unit = {}) {
             runCatching { askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }
         }
     }
-    val dev = list.items.firstOrNull { it.id == chosen } ?: list.items.firstOrNull()
+    val dev = list.items.firstOrNull { it.id == chosen } ?: list.items.firstOrNull { !list.coSao || it.sao }
 
     BackHandler(enabled = stack.isNotEmpty()) { pop() }
     when (val top = stack.lastOrNull()) {
-        null -> if (dev == null) NoDeviceScreen(loaded, list.offline, list.gone, onGone = { reload() }, onAdd = { push(Scr.Add) }, onSettings = { push(Scr.Settings) }, onRetry = { scope.launch(UiMain) { reload() } })
+        null -> if (dev == null) NoDeviceScreen(loaded, list.offline, list.gone, onGone = { reload() }, onAdd = { push(Scr.Add) }, onSettings = { push(Scr.Settings) }, onRetry = { scope.launch(UiMain) { reload() } }, onBells = if (list.master) ({ push(Scr.Bells) }) else null)
         else ControlScreen(dev, onPick = { conf.primaryId = it.id; chosen = it.id; list = RemoteCore.cached(ctx) }, onAdd = { push(Scr.Add) },
-            onEdit = { push(Scr.Edit(dev)) }, onSettings = { push(Scr.Settings) }, onGone = { conf.primaryId = ""; chosen = ""; list = RemoteCore.cached(ctx) })
+            onEdit = { push(Scr.Edit(dev)) }, onSettings = { push(Scr.Settings) }, onGone = { conf.primaryId = ""; chosen = ""; list = RemoteCore.cached(ctx) }, onBells = if (list.master) ({ push(Scr.Bells) }) else null)
         Scr.Add -> AddDeviceScreen(onBack = pop, onPaired = { stack.clear(); scope.launch(UiMain) { reload(); RemoteCore.sendMe(ctx) } })
         Scr.Master -> MasterScreen(onBack = { pop(); scope.launch(UiMain) { reload() } })
         Scr.Apps -> ChuApp(onBack = { pop(); scope.launch(UiMain) { reload() } })
+        // Xóa hay đổi tên ở đây thì màn chính phải biết, nên lúc nào ra cũng tải lại.
+        Scr.Bells -> BellListScreen(dev?.id.orEmpty(), onBack = { pop(); scope.launch(UiMain) { reload() } }) { id ->
+            scope.launch(UiMain) { if (list.items.none { it.id == id }) reload(); conf.primaryId = id; chosen = id; stack.clear(); reload() }
+        }
         Scr.Settings -> RemoteSettingsScreen(dev?.let { d -> RemoteCore.cached(ctx).items.firstOrNull { it.id == d.id } ?: d }, themeMode, onThemeChange, onBack = pop, open = push, master = list.master)
         is Scr.Guide -> GuideScreen(REMOTE_GUIDE, tr("Hướng dẫn Bell Remote", "Bell Remote guide"), top.section, onBack = pop, onOpen = { push(Scr.Guide(it)) })
         Scr.Update -> UpdateScreen(onBack = pop)
@@ -133,18 +139,24 @@ const val REMOTE_GUIDE = "huong-dan-bell-remote.md"
 
 /** Chưa ghép máy nào. */
 @Composable
-fun NoDeviceScreen(loaded: Boolean, offline: Boolean, gone: List<RemoteCore.Gone> = emptyList(), onGone: suspend () -> Unit = {}, onAdd: () -> Unit, onSettings: () -> Unit, onRetry: () -> Unit) {
+fun NoDeviceScreen(loaded: Boolean, offline: Boolean, gone: List<RemoteCore.Gone> = emptyList(), onGone: suspend () -> Unit = {}, onAdd: () -> Unit, onSettings: () -> Unit, onRetry: () -> Unit, onBells: (() -> Unit)? = null) {
     var show by remember { mutableStateOf(false) }
     PageScaffold("Bell Remote") {
         if (!loaded) Muted(tr("Đang tải…", "Loading…"))
         else if (offline) InfoCard(noContact(), icon = Ico.Warn, button = tr("Thử lại", "Try again"), onClick = onRetry)
+        else if (onBells != null) SoftCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(tr("Chưa chọn máy chuông nào", "No bell device chosen"), color = pal.title, fontSize = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+            Muted(tr("Mở Máy chuông, bấm vào một máy để điều khiển.", "Open Bell devices and tap a phone to control it."))
+        } }
         else SoftCard { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(tr("Chưa có máy chuông nào", "No bell device yet"), color = pal.title, fontSize = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
             Muted(tr("Ghép với điện thoại đang chạy app chuông, sau đó đánh, dừng và sửa chuông từ đây.", "Pair with the phone running the bell app, then ring, stop and edit bells from here."))
         } }
-        PrimaryButton(tr("Thêm máy bằng mã hoặc QR", "Add device by code or QR"), onAdd, icon = Ico.Qr)
+        if (onBells != null) PrimaryButton(tr("Máy chuông", "Bell devices"), onBells, icon = Ico.Bell)
+        if (onBells != null) OutlineButton(tr("Thêm máy bằng mã hoặc QR", "Add device by code or QR"), onAdd, icon = Ico.Qr)
+        else PrimaryButton(tr("Thêm máy bằng mã hoặc QR", "Add device by code or QR"), onAdd, icon = Ico.Qr)
         OutlineButton(tr("Cài đặt", "Settings"), onSettings, icon = Ico.Gear)
-        if (gone.isNotEmpty()) {
+        if (gone.isNotEmpty() && onBells == null) {
             GoneBar(gone.size, show) { show = !show }
             if (show) GoneBells(gone) { onGone() }
         }
@@ -223,7 +235,7 @@ fun RemoteSettingsScreen(dev: RemoteCore.Dev?, themeMode: Int, onThemeChange: (I
             MainEffect(chu) { if (chu && !vn.chuongthien.app.khoa.Khoa.chu(ctx)) vn.chuongthien.app.khoa.Khoa.hello(ctx) }
             if (chu) SettingGroup(null) {
                 if (short && enter != null) SettingRow(Ico.Cal, tr("Khóa ngắn ngày", "Short courses"), onClick = enter)
-                SettingRow(Ico.Users, tr("App được dùng khóa ngắn ngày", "Apps allowed to use short courses"), sub = tr("Cho thêm, thu hồi, xóa máy", "Allow, take back, remove a phone"), onClick = { open(Scr.Apps) })
+                SettingRow(Ico.Users, tr("Quyền khóa ngắn ngày", "Short course permissions"), sub = tr("Cho thêm, thu hồi, xóa máy", "Allow, take back, remove a phone"), onClick = { open(Scr.Apps) })
             }
             SectionLabel(tr("Báo về điện thoại này khi", "Tell this phone when"))
             if (!canNotify) InfoCard(tr("Điện thoại này chưa cho Bell Remote hiện thông báo.", "This phone does not allow Bell Remote notifications yet."), icon = Ico.Warn, button = tr("Cho phép", "Allow"), onClick = {

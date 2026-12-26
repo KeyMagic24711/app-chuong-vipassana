@@ -118,9 +118,10 @@ object Khoa {
     /**
      * Bell Remote gửi kèm danh tính điều khiển: đang là máy chủ thì Worker cho dùng mọi khóa, không phải tự cấp quyền cho mình (bản 1.6b, mục X).
      * Đọc thẳng chỗ [vn.chuongthien.app.remote.RemoteCore] lưu vì phần này dùng chung hai app.
+     * App chuông cũng gửi (bản 1.6d), để máy chủ biết app này là máy chuông nào trong danh sách điều khiển từ xa.
      */
     internal fun device(ctx: Context): String? {
-        if (!BuildConfig.REMOTE) return null
+        if (!BuildConfig.REMOTE) return vn.chuongthien.app.tuxa.BellLink.Conf(ctx).let { if (it.id.isEmpty() || it.key.isEmpty()) null else it.id + "." + it.key }
         val s = ctx.applicationContext.dps().getSharedPreferences("remote", Context.MODE_PRIVATE)
         val id = s.getString("id", "").orEmpty()
         return if (id.isEmpty()) null else id + "." + s.getString("key", "").orEmpty()
@@ -203,7 +204,7 @@ object Khoa {
     fun opened(ctx: Context) {
         val s = sp(ctx)
         if (emulator || clock() - s.getLong("openAt", 0) in 0..600_000) return
-        s.edit().putLong("openAt", clock()).apply()
+        s.edit().putLong("openAt", clock()).putBoolean("moGui", true).apply()
         KhoaFile.work(ctx)
     }
 
@@ -212,9 +213,17 @@ object Khoa {
         val app = ctx.applicationContext
         pushEdits(app)
         val o = JSONObject().put("kind", if (BuildConfig.REMOTE) "remote" else "bell").put("model", Cloud.deviceName(app)).put("app", BuildConfig.VERSION_NAME)
+        // Có người vừa mở app: máy đã bị xóa khỏi danh sách thì hiện lại. Tự hỏi ngầm thì không.
+        val seen = sp(app).getBoolean("moGui", false)
+        o.put("open", seen)
         Wake.token(app)?.let { o.put("token", it) }
+        val before = state(app) == ON
         val r = call(app, "POST", "hello", o)
-        if (r.ok) take(app, r.json)
+        if (r.ok) {
+            take(app, r.json)
+            sp(app).edit().apply { if (seen) remove("moGui"); putBoolean("nhan", BuildConfig.REMOTE && !chu(app) && state(app) == ON && (!before || sp(app).getBoolean("nhan", false))) }.commit()
+            changed()
+        }
         r.ok
     }
 
@@ -278,6 +287,10 @@ object Khoa {
             else -> Activate.Net
         }
     }
+
+    /** Vừa được cho phép (Bell Remote): báo một lần khi mở app. */
+    fun granted(ctx: Context): Boolean = sp(ctx).getBoolean("nhan", false) && list(ctx).isNotEmpty()
+    fun grantedSeen(ctx: Context) { sp(ctx).edit().remove("nhan").apply() }
 
     // ───────── Cửa vào ─────────
 

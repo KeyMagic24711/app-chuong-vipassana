@@ -1,10 +1,11 @@
-# Bell Remote 1.6c guide
+# Bell Remote 1.6d guide
 
 ## 1. Pair a bell device
 
 1. On the bell device: open **Admin**, go to **Remote control**, tap **Create pairing code**.
 2. In Bell Remote: tap **Add device by code or QR**, then **Scan QR code**, or type the 8-character code and tap **Pair**.
 3. The bell device asks whether to allow control. Tap **Allow**.
+4. Bell Remote then asks whether that device is always online. Choose **Yes** to be told when contact is lost, for example when the phone is switched off. For a device that is often offline, choose **No**.
 
 A code works once and expires after 10 minutes. With several devices, tap the device name at the top to switch, rename or remove one.
 
@@ -29,7 +30,7 @@ The last line in the next bell box shows the connection, battery and volume of t
 
 To control a device that is offline, ask the attendant to turn on its Wi-Fi or mobile data and open the bell app there.
 
-For a device that always stays online, go to **Settings** and turn on **Always online**. This phone then tells you when contact is lost.
+To be told when the bell device loses contact or is switched off, go to **Settings** and turn on **Always online**. It is off at first, because many bell devices are offline on purpose.
 
 ## 4. Quick changes during the day
 
@@ -69,6 +70,8 @@ Save a name and number under **Person near the device** to call them with one ta
 **Device check** shows whether the bell device has the permissions, sounds, volume and battery it needs. If the volume is low or sounds are missing, tap that line to fix it from here.
 
 **See or change the device's PIN:** tap the eye to see the PIN in use, or type a new one. The bell device must be online. The PIN hides again when you leave the page.
+
+**App colours:** go to **Settings**, **Colours**, and choose Classic, Modern or Sky.
 
 ## 7. Lock Bell Remote
 

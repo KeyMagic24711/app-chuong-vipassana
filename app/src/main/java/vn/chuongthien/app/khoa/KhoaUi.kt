@@ -106,6 +106,20 @@ fun KhoaHost(content: @Composable () -> Unit) {
             CompositionLocalProvider(LocalTitleHold provides hold, content = content)
         }
         door?.let { d -> KhoaTheme(run) { KhoaScreen(d) { door = null } } }
+        if (BuildConfig.REMOTE) {
+            val t by Khoa.tick.collectAsState(UiMain)
+            var shut by remember { mutableStateOf(false) }
+            val news = remember(t) { Khoa.granted(ctx) }
+            if (news && !shut && door == null) {
+                val done = { shut = true; Khoa.grantedSeen(ctx) }
+                AppSheet(tr("Bạn đã được cho phép", "You have been given access"), done, footer = {
+                    PrimaryButton(tr("Mở ngay", "Open now"), { done(); hold() })
+                    OutlineButton(tr("Để sau", "Later"), done)
+                }) {
+                    Muted(tr("Dùng được %s. Lần sau vào Cài đặt › Xem thêm › Khóa ngắn ngày.", "You can use %s. Next time go to Settings › See more › Short courses.").format(remember(t) { Khoa.list(ctx).joinToString { it.name } }), Modifier.padding(horizontal = 6.dp))
+                }
+            }
+        }
     }
 }
 
@@ -354,14 +368,14 @@ private fun SetPasswordView(onBack: () -> Unit, onOpen: () -> Unit) {
     Column(Modifier.fillMaxSize().imePadding()) {
         KTop(Ico.Back, tr("Quay lại", "Back"), onBack, tr("Đặt mật khẩu vào", "Set an entry password"))
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(tr("Đã kích hoạt xong. Đặt mật khẩu để lần sau chỉ mình bạn vào được.", "Activated. Set a password so that only you can enter next time."), Modifier.padding(horizontal = 6.dp), color = pal.ink2, fontSize = 14.5.sp, lineHeight = 20.sp)
+            Text(tr("Đặt mật khẩu để lần sau chỉ mình bạn vào được.", "Set a password so that only you can enter next time."), Modifier.padding(horizontal = 6.dp), color = pal.ink2, fontSize = 14.5.sp, lineHeight = 20.sp)
             KField(tr("Mật khẩu, từ 4 ký tự", "Password, at least 4 characters"), a, { a = it.take(60); bad = false }, secret = !show, enabled = !busy, big = true)
             KField(tr("Nhập lại", "Repeat"), b, { b = it.take(60); bad = false }, secret = !show, wrong = bad, enabled = !busy, big = true, onDone = ::go)
             if (bad) Text(tr("Hai lần nhập chưa giống nhau.", "The two entries do not match."), Modifier.padding(horizontal = 6.dp), color = pal.danger, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
             Text(if (show) tr("Ẩn mật khẩu", "Hide password") else tr("Hiện mật khẩu", "Show password"), Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { show = !show }.heightIn(min = 48.dp).padding(horizontal = 6.dp, vertical = 14.dp),
                 color = pal.primary, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
             PrimaryButton(tr("Lưu và vào", "Save and enter"), ::go, enabled = a.trim().length >= Khoa.VAO_MIN && b.isNotBlank() && !busy)
-            Text(tr("Chữ hoa hay chữ thường đều được. Quên mật khẩu thì nhờ người đã cho mã kích hoạt đặt lại.", "Upper or lower case does not matter. If you forget it, ask the person who gave you the activation code to reset it."),
+            Text(tr("Chữ hoa hay chữ thường đều được. Quên mật khẩu thì nhờ người đã cho phép đặt lại.", "Upper or lower case does not matter. If you forget it, ask the person who gave you access to reset it."),
                 Modifier.padding(horizontal = 6.dp), color = pal.ink2, fontSize = 13.5.sp, lineHeight = 19.sp)
         }
     }
