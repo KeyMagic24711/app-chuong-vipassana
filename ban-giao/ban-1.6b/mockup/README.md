@@ -524,3 +524,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ duyệt, chưa làm.** Mục D12 của `KE-HOACH-BAN-SAU.md`. Bấm thử được, số liệu là ví dụ. Mở: [`mau-98.html`](mau-98.html).
 
 <a href="anh/mau-98.jpg"><img src="anh/mau-98.jpg" width="780" alt="Mẫu 98, tám màn của trang quản trị toàn hệ thống"></a>
+
+## Mẫu 99: Kiểu Ít máy và Nhiều máy
+
+**Chờ duyệt, chưa code.** Mục D10 và D11 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-99.html`](mau-99.html).
+
+<a href="anh/mau-99.jpg"><img src="anh/mau-99.jpg" width="780" alt="Mẫu 99, kiểu Ít máy trên app và trên web"></a>

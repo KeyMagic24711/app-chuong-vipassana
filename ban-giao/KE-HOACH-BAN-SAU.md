@@ -167,6 +167,11 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
 - **Quy mô thật, chủ dự án nói 26/12/2026:** chỉ ở Việt Nam, 3 trung tâm, mỗi nơi 1 đến 2 máy Vipassana Bell và 1 đến 2 máy Bell Remote, tức khoảng 6 đến 12 máy. Hàng trăm trung tâm là chuyện tương lai.
   - Đề xuất, chờ duyệt: D12 để dành, không làm phần nhận lệnh D12 trong bản app sắp tới. Ba việc tăng tốc cho 100 máy ở D10 cũng để sau. Gói Cloudflare miễn phí đủ dùng.
   - Web nếu làm thì theo D11 (Mẫu 97), lấy thêm từ Mẫu 98 hai màn Kho âm thanh và Chuông mặc định.
+  - **Hai kiểu màn quản trị** (chủ dự án nêu 26/12/2026: có hai giao diện, quản trị ít và quản trị nhiều, để sau này không phải sửa nữa). Mẫu 99, chờ duyệt; áp dụng cho D10 và D11.
+    - Lựa chọn "Kiểu màn quản trị": Tự động (mặc định), Ít máy, Nhiều máy. Tự động tính tổng số máy đã cài app chưa bị xóa: từ 20 máy trở xuống dùng Ít máy, trên 20 dùng Nhiều máy. App và web nhớ lựa chọn riêng.
+    - Ít máy: không ô tìm, không mục, không "Xem thêm"; máy chưa cho phép đứng trước, máy có sao đứng trên. Nhiều máy: Mẫu 96.
+    - Hai kiểu dùng chung nguồn dữ liệu, dòng máy, thao tác và phần Máy đã xóa, chỉ khác cách xếp. Test cả hai kiểu và lúc vượt mốc 20 máy.
+    - Đổi kiểu chỉ đổi cách hiện. Gửi hàng loạt và nhóm trung tâm (D12), việc tăng tốc máy chủ cho 100 máy vẫn là việc riêng.
 - [ ] **D12. Quản trị toàn hệ thống (để tương lai).** Mẫu 98 (bấm thử được, giao diện Hiện đại), chờ duyệt. Mở rộng D11. Chủ dự án nêu 26/12/2026: hàng trăm trung tâm trên thế giới, mỗi nơi 2 đến 3 máy chuông và vài Bell Remote; web phải tải được âm thanh, thêm chuông mặc định, đổi giao diện mặc định, đổi kho âm thanh, đổi lịch cho các máy đang dùng.
   - Trung tâm: thêm một lớp nhóm máy (tên, nước, múi giờ). Máy chuông và Bell Remote đã ghép thì gợi ý vào chung; máy chưa rõ để ở "Chưa xếp". Mọi giờ hiện theo giờ của trung tâm.
   - Bộ mặc định có số bản trên máy chủ: 8 chương trình, âm thanh mặc định, giao diện, nền, ngôn ngữ, âm lượng. Máy mới cài lấy bản mới nhất; không có mạng thì dùng bản đóng trong app như hiện nay.
