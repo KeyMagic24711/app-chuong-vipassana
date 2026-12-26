@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 127, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 128, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1052,3 +1052,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 127, 26/12/2026: Mẫu 77, cảnh báo đóng khung
 
 - D6: cảnh báo ở Hôm nay đóng khung, Khắc phục và Đánh bù thành nút. Mẫu 77 chụp từ app thật với giao diện thử, mã đã trả về như cũ. Chờ duyệt.
+
+## Lần 128, 26/12/2026: Mẫu 78, chữ to thì nút xuống dưới
+
+- D6: chữ cảnh báo quá 2 dòng thì nút xuống dưới, rộng bằng khung. Chụp từ app thật với giao diện thử, mã đã trả về như cũ. Chờ duyệt.

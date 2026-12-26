@@ -398,3 +398,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ duyệt, chưa code.** Mục D6 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-77.html`](mau-77.html).
 
 <a href="anh/mau-77.jpg"><img src="anh/mau-77.jpg" width="780" alt="Mẫu 77, cảnh báo bây giờ và khi đóng khung"></a>
+
+## Mẫu 78: Chữ to thì nút xuống dưới cho cân
+
+**Chờ duyệt, chưa code.** Mục D6 của `KE-HOACH-BAN-SAU.md`, sửa từ Mẫu 77. Mở: [`mau-78.html`](mau-78.html).
+
+<a href="anh/mau-78.jpg"><img src="anh/mau-78.jpg" width="780" alt="Mẫu 78, khung cảnh báo ở ba cỡ chữ"></a>
