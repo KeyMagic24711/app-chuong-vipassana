@@ -106,7 +106,7 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
 - [ ] **D7. Thứ tự danh sách mẫu khóa.** Mẫu 80, chờ duyệt. Hiện `ProgramDao` xếp `isCourse DESC, createdAt, id`.
   - Thứ tự: Chế độ mặc định; Khóa 10 ngày; Satipatthana; khóa ngắn (3 ngày, 3 ngày tự tu, 1 ngày); trẻ em; khóa dài tăng dần (20, 30, 45, 60); mục "Khác" gồm Nhạc thiền chung rồi mẫu tự tạo theo lúc tạo.
   - Nhận loại khóa theo tên (Việt và Anh) bằng một hàm chung; không đổi cơ sở dữ liệu. Không nhận ra thì vào "Khác". Không có mẫu nào ở "Khác" thì ẩn chữ đó.
-  - Áp dụng: màn Mẫu khóa (cả hai app), danh sách Mẫu có sẵn, chọn khóa khi bắt đầu hoặc xếp lịch (`ScheduleScreens.kt`, chỉ có khóa thiền nên không có dòng mặc định).
+  - Áp dụng: các mẫu đã tải về máy ở màn Mẫu khóa (chủ dự án nhắc rõ, kể cả mẫu tải từ trước khi lên bản mới; cả hai app), danh sách Mẫu có sẵn, chọn khóa khi bắt đầu hoặc xếp lịch (`ScheduleScreens.kt`, chỉ có khóa thiền nên không có dòng mặc định).
   - Mã thử: `ban-1.6b/mockup/mau-80-ma-thu.diff` (bỏ `demoOld`, `demoOpen`; giữ `NeedLine`). Khi thử, `defaultId` đọc xong sau danh sách làm màn cuộn lệch, che dòng đầu: phải mở ở đầu danh sách, nhưng không cuộn về đầu khi người dùng đang xem.
   - Kiểm: test hàm xếp với tên Việt, Anh, bản sao, tên tự đặt; đổi mặc định thì mẫu mới lên đầu.
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
