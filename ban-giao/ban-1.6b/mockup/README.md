@@ -374,3 +374,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục B3 của `KE-HOACH-BAN-SAU.md`. Bấm thử: [`mau-73.html`](mau-73.html).
 
 <a href="anh/mau-73.jpg"><img src="anh/mau-73.jpg" width="780" alt="Mẫu 73, bốn màn xem, bỏ và gửi các thay đổi"></a>
+
+## Mẫu 74: Cổ điển nền tối chuyển từ xanh navy sang đen
+
+**Chờ duyệt, chưa code.** Mục D4 của `KE-HOACH-BAN-SAU.md`. Ảnh chụp từ app thật với màu thử: [`mau-74.html`](mau-74.html).
+
+<a href="anh/mau-74.jpg"><img src="anh/mau-74.jpg" width="780" alt="Mẫu 74, sáu màn nền tối, màn đầu là màu hiện nay"></a>
