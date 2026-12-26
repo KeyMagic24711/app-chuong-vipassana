@@ -1,6 +1,6 @@
 # Danh sách việc cho bản sau 1.6b
 
-Lập 25/12/2026, sau khi phát hành 1.6b (mã `278d696`, versionCode 148). **Trạng thái: đã phát hành trong bản 1.6c (`KE-HOACH-v1.6c.md`), trừ C1, C2, C3, C4, C18 để lại cho bản sau.** Chủ dự án: tổng hợp hết lại rồi mới code ở phiên bản mới. Đủ danh sách và chủ dự án duyệt thì mới làm.
+Lập 25/12/2026, sau khi phát hành 1.6b (mã `278d696`, versionCode 148). **Trạng thái: đã phát hành trong bản 1.6c (`KE-HOACH-v1.6c.md`), trừ C1, C2, C4 đưa sang bản tiếp theo (mục D); C3, C18 chủ dự án đã bỏ.** Chủ dự án: tổng hợp hết lại rồi mới code ở phiên bản mới. Đủ danh sách và chủ dự án duyệt thì mới làm.
 
 ## A. Lỗi
 
@@ -45,10 +45,10 @@ Phải thêm test bấm thật cho cả 6 nút của A1, gồm trường hợp c
 
 ## C. Đề xuất, chờ duyệt
 
-- C1. Bài phát thêm (Doha) chưa tải về thì im, không đánh 1 tiếng chuông thay lúc 6:34.
-- C2. Chuông bị máy cho chạy trễ quá 10 phút thì không kêu, ghi là chuông lỡ.
-- C3. Dòng "Kêu ra" ở Hôm nay: tên loa dài thì xuống dòng, không cắt bằng "…".
-- C4. Dọn mã không dùng (danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`).
+- C1. (Đã chốt, xem mục D) Bài phát thêm (Doha) chưa tải về thì im, không đánh 1 tiếng chuông thay lúc 6:34.
+- C2. (Đã chốt, xem mục D) Chuông bị máy cho chạy trễ quá 10 phút thì không kêu, ghi là chuông lỡ.
+- C3. **Bỏ, chủ dự án không cần (26/12/2026).** Dòng "Kêu ra" ở Hôm nay: tên loa dài thì xuống dòng, không cắt bằng "…".
+- C4. (Đã chốt, xem mục D) Dọn mã không dùng (danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`).
 
 Rà thêm cả hai app ngày 25/12/2026, chỉ đọc mã, chưa chạy thử:
 
@@ -68,4 +68,20 @@ Bell Remote
 - C15. Kiểm tra máy: dòng có lỗi bấm được để xử lý (chỉnh âm lượng, tải nhạc còn thiếu); chưa cắm sạc chỉ tính là lỗi khi đang có khóa hoặc pin yếu; máy chưa liên lạc được thì không ghi là cần cập nhật (`RemoteCheckScreen`, `checkRows`).
 - C16. Đã chuyển thành B19: các chuông sau đó hiện luôn ở màn điều khiển.
 - C17. Khóa Bell Remote: tắt khóa phải nhập mật mã; sai 5 lần thì chờ 30 giây.
-- C18. Xem Lịch sử chuông của máy từ Bell Remote. Cần thêm lệnh mới ở cả hai app.
+- C18. **Bỏ, chủ dự án không cần (26/12/2026).** Xem Lịch sử chuông của máy từ Bell Remote. Cần thêm lệnh mới ở cả hai app.
+
+## D. Bản tiếp theo sau 1.6c (chủ dự án chốt nội dung 26/12/2026, CHƯA có lệnh code)
+
+versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì mới sửa mã.
+
+- [ ] **D1 (từ C1). Bài phát thêm chưa tải về thì im, không đánh 1 tiếng chuông thay.**
+  - Hiện trạng: `RingService.startRing` cho mọi bài trong `tl.segs` dùng chung `fallback`, nên bài phát thêm thiếu cũng đánh 1 tiếng.
+  - Cách làm: bài phát thêm thiếu file thì bỏ qua, đi tiếp bài sau. Lịch sử chuông ghi tên bài chưa tải về, không phát. Chuông chính thiếu nhạc vẫn đánh 1 tiếng như cũ.
+  - Kiểm: test chuông chính đủ, bài thêm thiếu thì không có tiếng thay và có dòng lịch sử; chuông chính thiếu thì vẫn đánh 1 tiếng.
+- [ ] **D2 (từ C2). Chuông trễ quá 10 phút thì không kêu, ghi là chuông lỡ.**
+  - Hiện trạng: `RingService.startRing` chỉ ghi "Kêu trễ … phút" rồi vẫn kêu.
+  - Cách làm: trễ quá 10 phút thì không phát, ghi lịch sử "missed" kèm số phút trễ, báo Bell Remote như chuông lỡ, vẫn hẹn chuông kế tiếp, không ghi trùng. Trễ tới 10 phút vẫn kêu như cũ. Không áp dụng cho Đánh chuông ngay, Đánh bù và phát thử.
+  - Kiểm: test mốc 10 phút và quá 10 phút; chuông kế tiếp vẫn được hẹn; lịch sử chỉ có một dòng.
+  - Cần chốt khi làm: chuông có bài phát thêm mà trễ quá 10 phút thì bỏ cả bộ, hay bài thêm chưa tới giờ vẫn phát đúng giờ.
+- [ ] **D3 (từ C4). Dọn mã không dùng** theo danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`. Tìm lại chỗ gọi trước khi xóa; phần có test gọi thì giữ test, không xóa test. Không đổi gì người dùng thấy.
+- [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.

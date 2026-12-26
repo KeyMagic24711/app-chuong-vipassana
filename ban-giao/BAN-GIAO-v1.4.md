@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 25/12/2026, Lần 120, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 121, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1022,3 +1022,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Chưa thử trên điện thoại thật: gộp tách ngày, xem PIN từ xa, tải nhạc từ xa, lấy lại máy đã xóa. Nhờ chủ dự án thử.
 - Để lại cho bản sau: C1, C2, C18 (đổi cách chuông kêu, chủ dự án chọn), C3, C4.
 - Phê duyệt của bản 1.6c hết từ đây.
+
+## Lần 121, 26/12/2026: chốt việc cho bản tiếp theo
+
+- Chủ dự án nhận C1 (bài phát thêm thiếu thì im), C2 (trễ quá 10 phút thì bỏ), C4 (dọn mã); bỏ C3 và C18. Ghi thành mục D của `KE-HOACH-BAN-SAU.md`. Chưa sửa mã, chưa có lệnh code.
