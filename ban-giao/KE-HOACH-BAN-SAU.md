@@ -84,10 +84,10 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Kiểm: test mốc 10 phút và quá 10 phút; chuông kế tiếp vẫn được hẹn; lịch sử chỉ có một dòng.
   - Đã chốt 26/12/2026: chuông có bài phát thêm là một khối. Trễ quá 10 phút (tính từ giờ bắt đầu của chuông) thì bỏ cả khối, kể cả bài thêm chưa tới giờ. Test thêm trường hợp này.
 - [ ] **D3 (từ C4). Dọn mã không dùng** theo danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`. Tìm lại chỗ gọi trước khi xóa; phần có test gọi thì giữ test, không xóa test. Không đổi gì người dùng thấy.
-- [ ] **D4. Cổ điển nền tối chuyển từ xanh navy sang đen như bộ Hiện đại (Bình Minh), cả hai app.** **Mẫu 76 thay Mẫu 74, chờ duyệt và chọn cách A hay B.** Bảng so màu của Mẫu 74: Mẫu 75.
+- [ ] **D4. Cổ điển nền tối chuyển từ xanh navy sang đen như bộ Hiện đại (Bình Minh), cả hai app.** **Duyệt 26/12/2026: Mẫu 76, cách B (như ảnh Mẫu 79).** Bảng so màu của Mẫu 74: Mẫu 75.
   - Theo ảnh app tối chủ dự án gửi: nền trung tính, khung sáng rõ hơn nền nên không cần viền, chữ trắng dịu, chữ phụ xám, màu nhấn bớt gắt.
   - `Theme.kt`, `ClassicDark`: bg 0B0B0B, surface 1F1F1F, surface2 2F2F2F, line 333333, line2 và segOn 4A4A4A, ink F0F0F0, ink2 A6A6A6, ink3 929292, title F3ECDD, primary, gold, fab CFB072, onPrimary, onFab 17130A, chip 39321F, onChip F0E2BF, danger EF9A92, dangerBg 3A2422, ok 9CCDAA, okBg 22342A, swOff 5C5C5C.
-  - Chuông kế tiếp: cách A next CFB072, onNext 17130A; cách B next 3D341D, onNext F3E4BC.
+  - Chuông kế tiếp (cách B): next 3D341D, onNext F3E4BC.
   - `Pal.edge`: trong suốt khi nền tối. `Pal.nav` của Cổ điển tối: 262626.
   - `RingActivity.ringPal` (nền tối): nền dùng `pal.bg`, vòng sáng 1C2340 đổi thành 1F1F1F. Giữ nguyên bố cục màn chuông.
   - `values-night/themes.xml`: thanh trạng thái, thanh điều hướng, nền mở app 0F1426 đổi thành 0B0B0B.
@@ -96,7 +96,7 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Hiện trạng: app bị buộc dừng nên lỡ chuông 6:00, mở lại 6:07 thì `reschedule(PLAIN)` hẹn chuông kế tiếp, 6:00 không kêu; chuông lỡ chỉ được ghi khi chuông sau kêu (`onFired`).
   - Cách làm: lúc mở app ghi chuông lỡ ngay để dòng báo hiện ở Hôm nay (kiểu ở D6, không có nút đánh bù). Không tự kêu. Phải tránh ghi nhầm chuông đang được hệ thống giao tới cùng lúc.
   - Kiểm: lỡ 6:00, mở 6:07 thì có dòng "Chuông 06:00 không kêu" vuốt hoặc bấm X bỏ được, app không tự kêu; chuông sau kêu không ghi trùng; đang tạm tắt chuông thì không báo lỡ.
-- [ ] **D6. Cảnh báo ở Hôm nay đóng khung, việc cần làm thành nút.** Mẫu 79 (sửa từ Mẫu 77, 78), chờ duyệt.
+- [ ] **D6. Cảnh báo ở Hôm nay đóng khung, việc cần làm thành nút.** **Duyệt 26/12/2026: Mẫu 79** (sửa từ Mẫu 77, 78).
   - `StatusLine` (`TodayScreen.kt`) khi có lỗi và có nút: khung bo 18 nền `dangerBg`, biểu tượng `danger`, chữ `ink`; nút tô `danger` chữ `bg`, cao từ 44, vùng chạm 48. Đo chữ: đứng cạnh nút mà quá 2 dòng thì nút xuống dưới, rộng bằng khung. Mã thử đã chụp mẫu: `ban-1.6b/mockup/mau-79-ma-thu.diff` (bỏ `swipeDemo`, đó chỉ để chụp ảnh).
   - Chuông lỡ: bỏ nút Đánh bù, Bỏ qua trên App chuông. Vuốt ngang hai chiều hoặc bấm X thì `Missed.clear`, không hiện lại; Lịch sử vẫn ghi. Trình đọc màn hình có hành động "Bỏ thông báo". Sang ngày mới tự mất như hiện nay.
   - Máy hạn chế app, có Khắc phục: không vuốt, không có X, hiện tới khi sửa xong.
