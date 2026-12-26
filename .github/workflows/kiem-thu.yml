@@ -104,8 +104,8 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          # Chạy test, rồi kéo ảnh chụp màn máy ảo (Phát thử mở màn chuông đang kêu) về, giữ mã lỗi của test.
-          script: bash -c 'gradle --no-daemon connectedChuongDebugAndroidTest; s=$?; mkdir -p app/build/emulator-shots; adb pull /sdcard/Download/vip-shots/. app/build/emulator-shots/ || true; exit $s'
+          # Chạy test, kéo ảnh chụp màn máy ảo về, giữ mã lỗi của test; trượt thì in nhật ký máy ảo.
+          script: bash .github/test-may-ao.sh
       - uses: actions/upload-artifact@v6
         if: always()
         with:
