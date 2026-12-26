@@ -467,6 +467,12 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 89: Bỏ mã 6 số, Vipassana Bell chỉ cần mật khẩu
 
-**Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 88. Mở: [`mau-89.html`](mau-89.html).
+**Chờ duyệt cùng Mẫu 90.** Mục D9 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 88. Mở: [`mau-89.html`](mau-89.html).
 
 <a href="anh/mau-89.jpg"><img src="anh/mau-89.jpg" width="780" alt="Mẫu 89, cho phép bằng mật khẩu"></a>
+
+## Mẫu 90: Mật khẩu Vipassana Bell, chủ đặt hoặc họ tự đặt
+
+**Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 89. Mở: [`mau-90.html`](mau-90.html).
+
+<a href="anh/mau-90.jpg"><img src="anh/mau-90.jpg" width="780" alt="Mẫu 90, hai trường hợp mật khẩu"></a>
