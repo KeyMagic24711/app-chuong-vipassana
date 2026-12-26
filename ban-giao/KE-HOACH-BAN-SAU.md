@@ -190,3 +190,26 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Quy mô ước tính, chưa đo: khoảng 29.000 lượt ghi D1 mỗi ngày cho 100 máy chuông, nên trần 100.000 lượt mỗi ngày của gói miễn phí hết ở khoảng 350 máy. Quá trần thì D1 báo lỗi tới 00:00 UTC, điều khiển từ xa ngừng, chuông đã hẹn trong máy vẫn kêu. Gói trả phí từ 5 USD mỗi tháng gồm 50 triệu lượt ghi mỗi tháng (tài liệu Cloudflare đọc 26/12/2026). Thử giả lập 600 máy chuông và 1.000 Bell Remote trước khi mở rộng. Danh sách phải phân trang ở máy chủ, gọi máy chia đợt dưới 50.
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
+
+## E. Rà soát tính năng, thao tác, logic hai app (Lần 163, 26/12/2026), CHỜ CHỦ DỰ ÁN DUYỆT
+
+Chỉ đọc mã, chưa chạy thử. Chưa thuộc bản 1.6d cho tới khi chủ dự án chọn. Có đổi giao diện thì vẽ mẫu trước.
+
+Nên sửa (lỗi, logic)
+- E1. Chạy thử nhanh cắt ngang chuông thật đang kêu (`RingService`, `ACTION_QUICK`; `ACTION_PREVIEW` và `ACTION_NOW` đã chặn). Bấm là kêu cả loạt ngay, không hỏi lại, không hỏi PIN. Sửa: chuông thật đang kêu thì không chạy và báo; hỏi lại trước khi chạy; đã đặt PIN thì hỏi PIN.
+- E2. App bị máy tắt lúc chuông đang kêu: `recover()` ghi "interrupted" không kèm `bellId`, `bellResult` tính vào `RANG` nên Hôm nay ghi "Đã kêu"; Bell Remote không được báo (`Events.missed` không gọi). Sửa: ghi "Bị ngắt giữa chừng", báo Bell Remote.
+- E3. Chọn "Chỉ loa Bluetooth, tai nghe" mà loa mất kết nối: Hôm nay chỉ đổi chữ "Kêu ra: Loa điện thoại", vẫn màu xanh; Bell Remote, Kiểm tra máy, dòng Loa luôn đánh dấu tốt (`checkRows`). Sửa: khung đỏ kiểu D6 ở Hôm nay, dòng Loa báo lỗi, báo Bell Remote. Máy dùng "Loa điện thoại" thì không báo.
+- E4. Ba việc ghi đè không có Hoàn tác: Sao chép chuông sang ngày khác (`ProgramOps.copyDay`), Cập nhật ngày này vào lịch gốc (`TodayEdit.saveToSource`), Khôi phục ngày này (`TodayEdit.restore`).
+- E5. Bấm Đánh chuông ngay hoặc nghe thử khi chuông khác đang kêu: không có gì xảy ra, không báo. Sửa: báo "Đang có chuông kêu".
+
+Nên bỏ bớt, gộp
+- E6. Lời hỏi ghi "cần mật khẩu" (40 chỗ) trong khi bảng hỏi là "Nhập mã PIN". Khóa Bell Remote gọi "mật mã". Thống nhất: "mã PIN" cho Vipassana Bell. "Mẫu khóa", "chương trình", "lịch gốc" chỉ cùng một thứ: thống nhất "mẫu khóa".
+- E7. Sửa lịch khóa: bỏ nút đỏ to "Xóa lịch này" nằm sát nút Lưu; dòng ở danh sách đã có hình thùng rác.
+- E8. Gộp, tách ngày có ở hai chỗ (⋮ của mẫu và ⋮ của từng kiểu ngày): giữ chỗ kiểu ngày, bỏ mục trong ⋮ của mẫu.
+- E9. Màn hình chính và Ghim màn hình: gộp một mục "Giữ máy ở app chuông", chọn một trong hai cách.
+
+Nên thêm
+- E10. Báo máy chuông tắt hẳn: chỉ báo khi bật "Máy này luôn có mạng", mặc định tắt, nằm trong Cài đặt Bell Remote. Hỏi một lần ngay sau khi ghép máy.
+- E11. Pin yếu ban ngày: máy chuông chỉ nhắc lúc 20:00 (Bell Remote đã báo khi dưới 20%). Thêm khung ở Hôm nay khi dưới 20% và chưa cắm sạc.
+- E12. Âm lượng dưới 30%: Bell Remote đã báo, máy chuông thì không. Thêm vào Kiểm tra máy và lần tự kiểm chiều trước khóa.
+- E13. Lịch sử chuông phải qua Cài đặt, Kiểm tra máy. Đưa ra Cài đặt; chạm khung chuông lỡ (D6) thì mở Lịch sử.
