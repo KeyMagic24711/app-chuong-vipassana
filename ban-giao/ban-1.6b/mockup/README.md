@@ -389,7 +389,7 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 76: Cổ điển nền tối, bản tinh tế hơn
 
-**Chờ duyệt, chưa code.** Mục D4 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 74. Mở: [`mau-76.html`](mau-76.html).
+**Đã duyệt cách B, chưa code.** Mục D4 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 74. Mở: [`mau-76.html`](mau-76.html).
 
 <a href="anh/mau-76.jpg"><img src="anh/mau-76.jpg" width="780" alt="Mẫu 76, Hôm nay và Bell Remote cách A, cách B, Cài đặt, chuông đang kêu"></a>
 
@@ -407,6 +407,6 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 79: Chuông lỡ vuốt bỏ được, Khắc phục luôn hiện
 
-**Chờ duyệt, chưa code.** Mục D6 của `KE-HOACH-BAN-SAU.md`, sửa từ Mẫu 77 và 78. Mở: [`mau-79.html`](mau-79.html).
+**Đã duyệt, chưa code.** Mục D6 của `KE-HOACH-BAN-SAU.md`, sửa từ Mẫu 77 và 78. Mở: [`mau-79.html`](mau-79.html).
 
 <a href="anh/mau-79.jpg"><img src="anh/mau-79.jpg" width="780" alt="Mẫu 79, khung chuông lỡ trước, đang vuốt và sau khi bỏ"></a>
