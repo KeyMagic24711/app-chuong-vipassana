@@ -494,3 +494,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 92. Mở: [`mau-93.html`](mau-93.html).
 
 <a href="anh/mau-93.jpg"><img src="anh/mau-93.jpg" width="780" alt="Mẫu 93, danh sách máy đã cài app"></a>
+
+## Mẫu 94: Một màn Máy đã cài app dùng chung
+
+**Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 92 và 93. Mở: [`mau-94.html`](mau-94.html).
+
+<a href="anh/mau-94.jpg"><img src="anh/mau-94.jpg" width="780" alt="Mẫu 94, màn dùng chung và ba lối vào"></a>
