@@ -94,11 +94,14 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Cổ điển nền sáng và bộ Hiện đại không đổi. Kiểm: ảnh chụp các màn nền tối, độ tương phản chữ.
 - [ ] **D5. Mở lại app thì báo ngay chuông vừa lỡ (chủ dự án nhận 26/12/2026).**
   - Hiện trạng: app bị buộc dừng nên lỡ chuông 6:00, mở lại 6:07 thì `reschedule(PLAIN)` hẹn chuông kế tiếp, 6:00 không kêu; chuông lỡ chỉ được ghi khi chuông sau kêu (`onFired`).
-  - Cách làm: lúc mở app ghi chuông lỡ ngay để dòng báo có nút đánh bù hiện ở Hôm nay. Không tự kêu. Phải tránh ghi nhầm chuông đang được hệ thống giao tới cùng lúc.
-  - Kiểm: lỡ 6:00, mở 6:07 thì có dòng "Chuông 06:00 không kêu" với Đánh bù và Bỏ qua, app không tự kêu; chuông sau kêu không ghi trùng; đang tạm tắt chuông thì không báo lỡ.
-- [ ] **D6. Cảnh báo ở Hôm nay đóng khung, việc cần làm thành nút.** Mẫu 78 (sửa từ Mẫu 77), chờ duyệt.
-  - `StatusLine` (`TodayScreen.kt`) khi có lỗi và có nút: khung bo 18 nền `dangerBg`, biểu tượng `danger`, chữ `ink`; nút tô `danger` chữ `bg`, cao từ 44, vùng chạm 48. Đo chữ: đứng cạnh nút mà quá 2 dòng thì nút xuống dưới, rộng bằng khung. Có hai nút (Bỏ qua, Đánh bù) thì luôn nằm dưới, chia đôi đều, Bỏ qua chỉ có viền. Mã thử đã chụp mẫu: `ban-1.6b/mockup/mau-78-ma-thu.diff`.
+  - Cách làm: lúc mở app ghi chuông lỡ ngay để dòng báo hiện ở Hôm nay (kiểu ở D6, không có nút đánh bù). Không tự kêu. Phải tránh ghi nhầm chuông đang được hệ thống giao tới cùng lúc.
+  - Kiểm: lỡ 6:00, mở 6:07 thì có dòng "Chuông 06:00 không kêu" vuốt hoặc bấm X bỏ được, app không tự kêu; chuông sau kêu không ghi trùng; đang tạm tắt chuông thì không báo lỡ.
+- [ ] **D6. Cảnh báo ở Hôm nay đóng khung, việc cần làm thành nút.** Mẫu 79 (sửa từ Mẫu 77, 78), chờ duyệt.
+  - `StatusLine` (`TodayScreen.kt`) khi có lỗi và có nút: khung bo 18 nền `dangerBg`, biểu tượng `danger`, chữ `ink`; nút tô `danger` chữ `bg`, cao từ 44, vùng chạm 48. Đo chữ: đứng cạnh nút mà quá 2 dòng thì nút xuống dưới, rộng bằng khung. Mã thử đã chụp mẫu: `ban-1.6b/mockup/mau-79-ma-thu.diff` (bỏ `swipeDemo`, đó chỉ để chụp ảnh).
+  - Chuông lỡ: bỏ nút Đánh bù, Bỏ qua trên App chuông. Vuốt ngang hai chiều hoặc bấm X thì `Missed.clear`, không hiện lại; Lịch sử vẫn ghi. Trình đọc màn hình có hành động "Bỏ thông báo". Sang ngày mới tự mất như hiện nay.
+  - Máy hạn chế app, có Khắc phục: không vuốt, không có X, hiện tới khi sửa xong.
+  - Bell Remote giữ Đánh bù, nên `makeUp` và lệnh "missed" không xóa.
   - Áp dụng: máy hạn chế app, chuông không kêu, thiếu bài nhạc, thiếu bài Doha. Dòng "Thiếu … bài" trong thẻ mẫu khóa giữ như cũ.
-  - Kiểm: hai bộ màu, sáng, tối, cỡ chữ rất lớn; test bấm từng nút.
+  - Kiểm: hai bộ màu, sáng, tối, cỡ chữ rất lớn; test vuốt, bấm X, Khắc phục vẫn còn sau khi bỏ chuông lỡ.
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
