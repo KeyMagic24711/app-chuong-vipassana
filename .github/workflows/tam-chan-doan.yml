@@ -1,0 +1,63 @@
+# TẠM (bản 1.6d): thử lặp dải màu thẻ Bầu trời. Không thay Kiểm thử; xóa khi xong.
+name: Chẩn đoán tạm
+on:
+  push:
+    branches: [ban-1.4]
+    paths: [".github/tam/**"]
+permissions:
+  contents: read
+jobs:
+  dung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.11.1"
+      - run: |
+          for v in ba-doan mot-mau bon-mau; do
+            git checkout -q -- app; python3 .github/tam/bien-the.py $v
+            gradle --no-daemon assembleChuongDebug assembleChuongDebugAndroidTest
+            mkdir -p apk/$v; cp app/build/outputs/apk/chuong/debug/app-chuong-debug.apk apk/$v/app.apk
+            cp app/build/outputs/apk/androidTest/chuong/debug/app-chuong-debug-androidTest.apk apk/$v/test.apk
+          done
+          sha256sum apk/*/app.apk
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tam-apk
+          path: apk/
+          retention-days: 1
+  thu:
+    name: ${{ matrix.v }} máy ${{ matrix.n }}
+    needs: dung
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        v: [ba-doan, mot-mau, bon-mau]
+        n: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: tam-apk
+          path: apk
+      - name: Bật KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/tam/lap.sh apk/${{ matrix.v }}
