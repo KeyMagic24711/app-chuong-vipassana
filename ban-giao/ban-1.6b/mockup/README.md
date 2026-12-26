@@ -587,6 +587,12 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 
 ## Mẫu 110: Bộ màu Tươi sáng
 
-**Chờ duyệt, chưa code.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Mỗi buổi một màu (cam, xanh trời, xanh lá, tím), cảnh trời ở đầu màn Hôm nay. Mở: [`mau-110.html`](mau-110.html). Mã đã chụp, có đủ mã màu: `mau-110-ma-thu.diff.txt` (chỉ để tham khảo; hai chỗ `packageName == "x"` trong `TodayScreen.kt` chỉ ẩn dòng cảnh báo cho ảnh gọn, không đưa vào app).
+**Bản trước, đã thay bằng Mẫu 111.** Mỗi buổi một màu (cam, xanh trời, xanh lá, tím), cảnh trời ở đầu màn Hôm nay. Mở: [`mau-110.html`](mau-110.html). Mã đã chụp, có đủ mã màu: `mau-110-ma-thu.diff.txt` (chỉ để tham khảo; hai chỗ `packageName == "x"` trong `TodayScreen.kt` chỉ ẩn dòng cảnh báo cho ảnh gọn, không đưa vào app).
 
 <a href="anh/mau-110.jpg"><img src="anh/mau-110.jpg" width="780" alt="Mẫu 110, bộ màu Tươi sáng"></a>
+
+## Mẫu 111: Bộ màu Bầu trời
+
+**Chờ duyệt, chưa code.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Cả màn một tông nhạt, đổi dần theo giờ; mặt trời mọc trái, lặn phải; mọi màn đổi theo. Mở: [`mau-111.html`](mau-111.html). Mã đã chụp, có công thức màu: `mau-111-ma-thu.diff.txt` (chỉ để tham khảo; hai chỗ `packageName == "x"` trong `TodayScreen.kt` chỉ ẩn dòng cảnh báo cho ảnh gọn, không đưa vào app).
+
+<a href="anh/mau-111.jpg"><img src="anh/mau-111.jpg" width="780" alt="Mẫu 111, bộ màu Bầu trời"></a>
