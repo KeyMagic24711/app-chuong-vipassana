@@ -164,5 +164,13 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Các màn: máy đã cài app (chọn nhiều máy để cho phép), khóa ngắn ngày (kéo thả file), điều khiển chuông, sửa lịch chuông, máy đã xóa.
   - Sửa lịch chuông: tải `snapshot`, sửa trên bản sao, gửi một lệnh `apply` kèm `baseRev` như Bell Remote. Máy vừa bị sửa tại chỗ (`conflict`) thì tải lại và báo, không ghi đè. Đọc và ghi phải giữ nguyên mọi trường web không hiểu. Kiểm bằng cách so gói web tạo ra với gói của app cho cùng một thay đổi. Đây là phần tốn công nhất, làm cuối.
   - Thứ tự: đăng nhập và phiên, máy, khóa, điều khiển, sửa lịch.
+- [ ] **D12. Quản trị toàn hệ thống.** Mẫu 98 (bấm thử được, giao diện Hiện đại), chờ duyệt. Mở rộng D11. Chủ dự án nêu 26/12/2026: hàng trăm trung tâm trên thế giới, mỗi nơi 2 đến 3 máy chuông và vài Bell Remote; web phải tải được âm thanh, thêm chuông mặc định, đổi giao diện mặc định, đổi kho âm thanh, đổi lịch cho các máy đang dùng.
+  - Trung tâm: thêm một lớp nhóm máy (tên, nước, múi giờ). Máy chuông và Bell Remote đã ghép thì gợi ý vào chung; máy chưa rõ để ở "Chưa xếp". Mọi giờ hiện theo giờ của trung tâm.
+  - Bộ mặc định có số bản trên máy chủ: 8 chương trình, âm thanh mặc định, giao diện, nền, ngôn ngữ, âm lượng. Máy mới cài lấy bản mới nhất; không có mạng thì dùng bản đóng trong app như hiện nay.
+  - Kho âm thanh: thêm, đổi tên, xếp nhóm trong `audio/list.json`; không xóa file đang có máy dùng. File Khóa ngắn ngày để riêng, không vào kho này.
+  - Gửi cho các máy: soạn nháp, xem trước, gửi thử 1 trung tâm, rồi mới gửi rộng; hỏi lại mật khẩu; theo dõi máy nào đã nhận; lấy lại bản cũ. Mặc định áp dụng sau khi hết khóa đang chạy.
+  - Giữ quy tắc "Không ghi đè chương trình chuông người dùng đang có": máy đã tự sửa lịch thì giữ nguyên và hỏi tại máy. Máy tắt "Cho phép điều khiển từ xa" thì không gửi. Máy tự sao lưu trước khi đổi.
+  - App bản sau phải có sẵn phần nhận (bộ mặc định, lệnh gửi, hỏi tại máy, lấy lại bản cũ), vì máy ở bản 1.6c không hiểu lệnh mới. Web làm sau cũng được.
+  - Quy mô ước tính, chưa đo: khoảng 29.000 lượt ghi D1 mỗi ngày cho 100 máy chuông, nên trần 100.000 lượt mỗi ngày của gói miễn phí hết ở khoảng 350 máy. Quá trần thì D1 báo lỗi tới 00:00 UTC, điều khiển từ xa ngừng, chuông đã hẹn trong máy vẫn kêu. Gói trả phí từ 5 USD mỗi tháng gồm 50 triệu lượt ghi mỗi tháng (tài liệu Cloudflare đọc 26/12/2026). Thử giả lập 600 máy chuông và 1.000 Bell Remote trước khi mở rộng. Danh sách phải phân trang ở máy chủ, gọi máy chia đợt dưới 50.
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
