@@ -105,7 +105,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # Chạy test, kéo ảnh chụp màn máy ảo về, giữ mã lỗi của test; trượt thì in nhật ký máy ảo.
-          script: bash .github/test-may-ao.sh
+          script: bash .github/test-may-ao.sh gradle --no-daemon connectedChuongDebugAndroidTest
       - uses: actions/upload-artifact@v6
         if: always()
         with:
