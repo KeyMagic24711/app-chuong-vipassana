@@ -242,12 +242,12 @@ class UiFlowTest {
                 waitText("Ngày không có khóa thiền")
                 menu("Mẫu khóa"); waitText("Khóa 10 ngày")
                 rule.onNodeWithTag("nav-add").performClick()
-                waitText("Tên chương trình")
+                waitText("Tên mẫu khóa")
                 rule.onAllNodes(hasSetTextAction())[0].performTextInput("Khóa thử ba ngày")
                 rule.onAllNodes(isToggleable())[0].performClick()
                 press("Tạo")
                 // Khóa thiền mới: không có nút thêm chuông ngay, chỉ có hướng dẫn thêm ngày.
-                waitText("Chương trình chưa có chuông")
+                waitText("Mẫu khóa chưa có chuông")
                 rule.onAllNodesWithContentDescription("Thêm chuông").assertCountEquals(0)
                 // Số ngày ghi vào cơ sở dữ liệu rồi màn mới vẽ lại: chờ từng lần, bấm liền hai cái có thể chỉ tính một.
                 for (n in 2..3) {
