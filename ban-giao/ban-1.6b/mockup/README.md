@@ -449,6 +449,12 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 86: Tên máy tự nhận, đổi được
 
-**Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 85. Mở: [`mau-86.html`](mau-86.html).
+**Đã thay bằng Mẫu 87.** Mở: [`mau-86.html`](mau-86.html).
 
 <a href="anh/mau-86.jpg"><img src="anh/mau-86.jpg" width="780" alt="Mẫu 86, màn máy chủ và máy nhận"></a>
+
+## Mẫu 87: Tách Vipassana Bell và Bell Remote
+
+**Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 86. Mở: [`mau-87.html`](mau-87.html).
+
+<a href="anh/mau-87.jpg"><img src="anh/mau-87.jpg" width="780" alt="Mẫu 87, màn máy chủ và máy nhận"></a>
