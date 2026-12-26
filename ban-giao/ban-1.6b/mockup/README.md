@@ -518,3 +518,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ duyệt, chưa làm.** Mục D11 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-97.html`](mau-97.html).
 
 <a href="anh/mau-97.jpg"><img src="anh/mau-97.jpg" width="780" alt="Mẫu 97, bảy màn của trang web quản trị"></a>
+
+## Mẫu 98: Quản trị toàn hệ thống
+
+**Chờ duyệt, chưa làm.** Mục D12 của `KE-HOACH-BAN-SAU.md`. Bấm thử được, số liệu là ví dụ. Mở: [`mau-98.html`](mau-98.html).
+
+<a href="anh/mau-98.jpg"><img src="anh/mau-98.jpg" width="780" alt="Mẫu 98, tám màn của trang quản trị toàn hệ thống"></a>
