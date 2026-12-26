@@ -506,3 +506,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, thay phần danh sách máy của Mẫu 92, 93, 94. Mở: [`mau-95.html`](mau-95.html).
 
 <a href="anh/mau-95.jpg"><img src="anh/mau-95.jpg" width="780" alt="Mẫu 95, màn máy chuông và màn chọn máy để cho phép"></a>
+
+## Mẫu 96: Khi có gần trăm máy
+
+**Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 95. Mở: [`mau-96.html`](mau-96.html).
+
+<a href="anh/mau-96.jpg"><img src="anh/mau-96.jpg" width="780" alt="Mẫu 96, danh sách khi có gần trăm máy"></a>
