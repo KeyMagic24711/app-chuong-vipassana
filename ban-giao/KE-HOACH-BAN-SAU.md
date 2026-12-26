@@ -128,14 +128,18 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Worker (`khoa.js`, `setQuyen`): có khóa thì đặt `active = 1` cho cả hai loại, không tạo mã. App đang chờ mã từ trước: chuyển hết sang đã kích hoạt. Giữ đường `activate` cũ cho 1.6a đến 1.6c. Triển khai giữ đủ binding.
   - Máy đang dùng, đã có mật khẩu: không phải làm gì lại. Thu hồi, giới hạn ngày không có mạng, sai 5 lần thì khóa, mật mã Bell Remote giữ nguyên.
   - Mã thử: `ban-1.6b/mockup/mau-90-ma-thu.kt.txt` (chỉ là khung, dữ liệu ví dụ). Kiểm: test Worker cho remote và bell (có và chưa có mật khẩu), app chủ bản cũ với Worker mới, thu hồi rồi cấp lại, gõ sai 4 ký tự, trùng 4 ký tự; cập nhật `ChuTest`, không bỏ test.
-- [ ] **D10. Máy chủ: đánh dấu sao để chọn máy hiện ở màn chính.** Mẫu 92 (thay Mẫu 91), chờ duyệt. Màn chính Bell Remote giữ nguyên như Mẫu 44 và 72.
+- [ ] **D10. Máy chủ: đánh dấu sao để chọn máy hiện ở màn chính.** Mẫu 92 và 93 (thay Mẫu 91), chờ duyệt. Màn chính Bell Remote giữ nguyên như Mẫu 44 và 72.
   - Hiện nay Worker `devices` trả cho máy chủ mọi máy chuông đang bật điều khiển từ xa, nên bảng Chọn máy chuông và thông báo đều gồm hết các máy.
-  - Trang "Máy đã cài app" (D9): máy mới của cả hai app tự vào, ghi "máy mới". Chia hai nhóm Vipassana Bell và Bell Remote kèm số máy, ô tìm ở trên, không có hàng nút lọc; máy có sao đứng đầu nhóm. Dòng Vipassana Bell có dấu sao, Bell Remote không có.
+  - Trang "Máy đã cài app" (D9): máy mới của cả hai app tự vào, ghi "máy mới". Ô tìm, rồi hai mục Tất cả và Có sao (mở vào là Tất cả; chủ dự án chọn). Tất cả: hai nhóm Vipassana Bell và Bell Remote kèm số máy, bấm tiêu đề để xổ hoặc thu gọn; lần đầu Vipassana Bell mở, Bell Remote thu gọn, sau đó nhớ; nhóm thu gọn có máy mới thì ghi "1 máy mới". Tìm thì tìm cả hai nhóm và tự mở nhóm có kết quả. Máy có sao đứng đầu nhóm. Dòng Vipassana Bell có dấu sao, Bell Remote không có.
+  - Xóa máy: vuốt sang trái hiện nút Xóa (trang của máy cũng có Xóa trong ⋮, cho người không vuốt được). Xóa xong hiện thanh "Đã xóa máy … · Lấy lại"; Máy đã xóa vẫn giữ 30 ngày như hiện nay. Máy đang có sao hoặc có quyền thì hỏi lại. Không ảnh hưởng chuông của máy đó.
+  - Tự hiện lại: máy đã xóa mà mở app khi có mạng (`hello`) thì tự vào lại Tất cả như máy mới, không có sao, không có quyền, giữ tên chủ đã đặt. Phải đổi: `k_xoa` hiện giữ ẩn 30 ngày. Việc hỏi ngầm 15 phút một lần của máy chuông không tính là mở app. App bản cũ cũng gửi `hello` nên chạy được. Máy từng có quyền: vào lại Tất cả nhưng vẫn lấy lại được quyền cũ trong 30 ngày.
+  - Thay cho Mẫu 59 (xóa hẳn máy chuông thì không tự hiện lại): nay hiện lại ở Tất cả, nhưng không vào Chọn máy chuông và không báo gì vì không có sao.
+  - Máy cài lại app hoặc xóa dữ liệu thành máy mới, mã 4 ký tự mới; dòng cũ không bao giờ liên lạc lại, chủ xóa tay.
   - Bảng Chọn máy chuông (`DevicesSheet`) của máy chủ: chỉ máy có sao, thêm dòng "Máy đã cài app". Bỏ sao máy đang chọn thì chuyển sang máy có sao đầu tiên; không còn máy nào thì màn chính chỉ tới danh sách. Bell Remote thường không đổi gì, không có dòng này.
   - Thông báo của máy chủ (chuông không kêu, pin yếu, sắp kêu) chỉ từ máy có sao: lọc ở `remoteEvents`, `wakeRemotes`, `wanted` và phần báo mất liên lạc.
   - Lưu ở Worker: bảng mới `sao(bell, at)`, tạo thêm, không đổi bảng cũ. `devices` trả thêm cờ `sao`, app chủ bản cũ vẫn thấy hết. Máy ghép bằng mã hoặc QR thì tự có sao.
   - Lần đầu lên bản mới: tự đánh sao máy đang chọn và các máy chủ đã ghép tay; máy khác thì chưa.
   - Nối hai danh sách: `k_app` (mã 4 ký tự) và `device` (điều khiển) là hai mã khác nhau. Bản mới gửi kèm mã `device` trong `hello`; bản cũ thì ghép theo `token` nếu trùng. Không nối được thì dòng đó chưa có dấu sao, ghi "cần cập nhật app". Máy tắt điều khiển từ xa thì sao mờ, ghi "chưa bật điều khiển từ xa".
-  - Kiểm: test Worker cho danh sách, sự kiện và thông báo có sao và không sao, Bell Remote thường không bị ảnh hưởng.
+  - Kiểm: test Worker cho danh sách, sự kiện và thông báo có sao và không sao, Bell Remote thường không bị ảnh hưởng; xóa rồi `hello` lại thì hiện như máy mới, không có quyền; hỏi ngầm thì không hiện lại.
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
