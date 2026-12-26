@@ -109,7 +109,7 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Áp dụng: các mẫu đã tải về máy ở màn Mẫu khóa (chủ dự án nhắc rõ, kể cả mẫu tải từ trước khi lên bản mới; cả hai app), danh sách Mẫu có sẵn, chọn khóa khi bắt đầu hoặc xếp lịch (`ScheduleScreens.kt`, chỉ có khóa thiền nên không có dòng mặc định).
   - Mã thử: `ban-1.6b/mockup/mau-80-ma-thu.diff` (bỏ `demoOld`, `demoOpen`; giữ `NeedLine`). Khi thử, `defaultId` đọc xong sau danh sách làm màn cuộn lệch, che dòng đầu: phải mở ở đầu danh sách, nhưng không cuộn về đầu khi người dùng đang xem.
   - Kiểm: test hàm xếp với tên Việt, Anh, bản sao, tên tự đặt; đổi mặc định thì mẫu mới lên đầu.
-- [ ] **D8. Quản trị hiện hết ra một màn, bỏ 4 ô.** Mẫu 81, chờ duyệt. `AdminScreen.kt`.
+- [ ] **D8. Quản trị hiện hết ra một màn, bỏ 4 ô.** **Duyệt 26/12/2026: Mẫu 81.** `AdminScreen.kt`.
   - Các dòng `SettingRow` trong `SettingGroup`: Điều khiển từ xa (kèm trạng thái, mở `TuXaScreen` như cũ); Mã PIN (PIN đang dùng có hình con mắt, Đặt mã PIN khác, Bỏ mã PIN); Sao lưu cloud (tải lên, tải về, bản tự sao lưu); Hướng dẫn quản trị. Bỏ màn con `pw` và `cloud`.
   - Giữ đủ: chưa đặt PIN thì chỉ hiện Đặt mã PIN; PIN từ bản trước thì có Nhập PIN đang dùng; mật khẩu cũ và danh sách thao tác vẫn hiện khi máy chưa có PIN; tiến trình tải lên, nút hủy, báo lỗi; nút ? của Sao lưu.
   - Bỏ mã PIN hiện chạy ngay khi bấm; nằm ở màn ngoài thì hỏi lại trước khi bỏ.
