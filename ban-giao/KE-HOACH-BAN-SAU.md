@@ -90,7 +90,8 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - `Pal.nav` (nền thanh dưới) đang ghi cứng 1C2340 cho Cổ điển tối: đổi thành 1E1E24 như bộ Hiện đại.
   - `values-night/themes.xml`: thanh trạng thái, thanh điều hướng, nền mở app 0F1426 đổi thành 0B0B0D.
   - Cổ điển nền sáng và bộ Hiện đại không đổi. Kiểm: ảnh chụp các màn nền tối, độ tương phản chữ.
-- [ ] **D5 (đề xuất, chờ chủ dự án chọn). Mở lại app thì báo ngay chuông vừa lỡ.**
+- [ ] **D5. Mở lại app thì báo ngay chuông vừa lỡ (chủ dự án nhận 26/12/2026).**
   - Hiện trạng: app bị buộc dừng nên lỡ chuông 6:00, mở lại 6:07 thì `reschedule(PLAIN)` hẹn chuông kế tiếp, 6:00 không kêu; chuông lỡ chỉ được ghi khi chuông sau kêu (`onFired`).
-  - Đề xuất: lúc mở app ghi chuông lỡ ngay để dòng báo có nút đánh bù hiện ở Hôm nay. Không tự kêu. Phải tránh ghi nhầm chuông đang được hệ thống giao tới cùng lúc.
+  - Cách làm: lúc mở app ghi chuông lỡ ngay để dòng báo có nút đánh bù hiện ở Hôm nay. Không tự kêu. Phải tránh ghi nhầm chuông đang được hệ thống giao tới cùng lúc.
+  - Kiểm: lỡ 6:00, mở 6:07 thì có dòng "Chuông 06:00 không kêu" với Đánh bù và Bỏ qua, app không tự kêu; chuông sau kêu không ghi trùng; đang tạm tắt chuông thì không báo lỡ.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
