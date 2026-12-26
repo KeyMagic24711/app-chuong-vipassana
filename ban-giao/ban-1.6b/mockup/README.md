@@ -488,3 +488,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 91. Màn chính giữ như Mẫu 44 và 72. Mở: [`mau-92.html`](mau-92.html).
 
 <a href="anh/mau-92.jpg"><img src="anh/mau-92.jpg" width="780" alt="Mẫu 92, màn chính, bảng chọn máy và danh sách máy đã cài"></a>
+
+## Mẫu 93: Danh sách máy, Tất cả và Có sao, vuốt để xóa
+
+**Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 92. Mở: [`mau-93.html`](mau-93.html).
+
+<a href="anh/mau-93.jpg"><img src="anh/mau-93.jpg" width="780" alt="Mẫu 93, danh sách máy đã cài app"></a>
