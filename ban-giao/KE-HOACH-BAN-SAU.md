@@ -84,14 +84,17 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Kiểm: test mốc 10 phút và quá 10 phút; chuông kế tiếp vẫn được hẹn; lịch sử chỉ có một dòng.
   - Đã chốt 26/12/2026: chuông có bài phát thêm là một khối. Trễ quá 10 phút (tính từ giờ bắt đầu của chuông) thì bỏ cả khối, kể cả bài thêm chưa tới giờ. Test thêm trường hợp này.
 - [ ] **D3 (từ C4). Dọn mã không dùng** theo danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`. Tìm lại chỗ gọi trước khi xóa; phần có test gọi thì giữ test, không xóa test. Không đổi gì người dùng thấy.
-- [ ] **D4. Cổ điển nền tối chuyển từ xanh navy sang đen như bộ Hiện đại (Bình Minh), cả hai app.** Mẫu 74 đã vẽ, chờ duyệt. Bảng so màu: Mẫu 75.
-  - `Theme.kt`, `ClassicDark`: bg 0B0B0D, surface 17171B, surface2 25252C, line 2C2C33, line2 và segOn 45454F, ink F4F4F6, ink2 B9B9C2, ink3 8E8E99, chip 332B1A, swOff 62626E, onPrimary, onFab, onNext 0B0B0D. Giữ vàng C9A55C và tiêu đề EDE4CF.
-  - `RingActivity.ringPal` (nền tối): nền dùng `pal.bg`, vòng sáng 1C2340 đổi thành 25252C. Giữ nguyên bố cục màn chuông.
-  - `Pal.nav` (nền thanh dưới) đang ghi cứng 1C2340 cho Cổ điển tối: đổi thành 1E1E24 như bộ Hiện đại.
-  - `values-night/themes.xml`: thanh trạng thái, thanh điều hướng, nền mở app 0F1426 đổi thành 0B0B0D.
+- [ ] **D4. Cổ điển nền tối chuyển từ xanh navy sang đen như bộ Hiện đại (Bình Minh), cả hai app.** **Mẫu 76 thay Mẫu 74, chờ duyệt và chọn cách A hay B.** Bảng so màu của Mẫu 74: Mẫu 75.
+  - Theo ảnh app tối chủ dự án gửi: nền trung tính, khung sáng rõ hơn nền nên không cần viền, chữ trắng dịu, chữ phụ xám, màu nhấn bớt gắt.
+  - `Theme.kt`, `ClassicDark`: bg 0B0B0B, surface 1F1F1F, surface2 2F2F2F, line 333333, line2 và segOn 4A4A4A, ink F0F0F0, ink2 A6A6A6, ink3 929292, title F3ECDD, primary, gold, fab CFB072, onPrimary, onFab 17130A, chip 39321F, onChip F0E2BF, danger EF9A92, dangerBg 3A2422, ok 9CCDAA, okBg 22342A, swOff 5C5C5C.
+  - Chuông kế tiếp: cách A next CFB072, onNext 17130A; cách B next 3D341D, onNext F3E4BC.
+  - `Pal.edge`: trong suốt khi nền tối. `Pal.nav` của Cổ điển tối: 262626.
+  - `RingActivity.ringPal` (nền tối): nền dùng `pal.bg`, vòng sáng 1C2340 đổi thành 1F1F1F. Giữ nguyên bố cục màn chuông.
+  - `values-night/themes.xml`: thanh trạng thái, thanh điều hướng, nền mở app 0F1426 đổi thành 0B0B0B.
   - Cổ điển nền sáng và bộ Hiện đại không đổi. Kiểm: ảnh chụp các màn nền tối, độ tương phản chữ.
 - [ ] **D5. Mở lại app thì báo ngay chuông vừa lỡ (chủ dự án nhận 26/12/2026).**
   - Hiện trạng: app bị buộc dừng nên lỡ chuông 6:00, mở lại 6:07 thì `reschedule(PLAIN)` hẹn chuông kế tiếp, 6:00 không kêu; chuông lỡ chỉ được ghi khi chuông sau kêu (`onFired`).
   - Cách làm: lúc mở app ghi chuông lỡ ngay để dòng báo có nút đánh bù hiện ở Hôm nay. Không tự kêu. Phải tránh ghi nhầm chuông đang được hệ thống giao tới cùng lúc.
   - Kiểm: lỡ 6:00, mở 6:07 thì có dòng "Chuông 06:00 không kêu" với Đánh bù và Bỏ qua, app không tự kêu; chuông sau kêu không ghi trùng; đang tạm tắt chuông thì không báo lỡ.
+- [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.

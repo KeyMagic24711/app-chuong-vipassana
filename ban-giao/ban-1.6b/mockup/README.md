@@ -386,3 +386,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](mau-75.html).
 
 <a href="anh/mau-75.jpg"><img src="anh/mau-75.jpg" width="780" alt="Mẫu 75, ba điện thoại nền tối đánh số từng màu"></a>
+
+## Mẫu 76: Cổ điển nền tối, bản tinh tế hơn
+
+**Chờ duyệt, chưa code.** Mục D4 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 74. Mở: [`mau-76.html`](mau-76.html).
+
+<a href="anh/mau-76.jpg"><img src="anh/mau-76.jpg" width="780" alt="Mẫu 76, Hôm nay và Bell Remote cách A, cách B, Cài đặt, chuông đang kêu"></a>
