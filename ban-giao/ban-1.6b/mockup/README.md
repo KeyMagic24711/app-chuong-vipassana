@@ -533,6 +533,12 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 100: Web quản trị thiết kế riêng cho web
 
-**Chờ duyệt, chưa làm.** Mục D11 của `KE-HOACH-BAN-SAU.md`, thay phần hình web của Mẫu 97, 98, 99. Bấm thử được, số liệu là ví dụ. Mở: [`mau-100.html`](mau-100.html).
+**Đã loại, thay bằng Mẫu 101.** Mục D11 của `KE-HOACH-BAN-SAU.md`, thay phần hình web của Mẫu 97, 98, 99. Bấm thử được, số liệu là ví dụ. Mở: [`mau-100.html`](mau-100.html).
 
 <a href="anh/mau-100.jpg"><img src="anh/mau-100.jpg" width="780" alt="Mẫu 100, tám màn của web quản trị"></a>
+
+## Mẫu 101: Ba kiểu web để chọn
+
+**Chờ chọn kiểu, chưa làm.** Mục D11 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-101.html`](mau-101.html).
+
+<a href="anh/mau-101.jpg"><img src="anh/mau-101.jpg" width="700" alt="Mẫu 101, ba kiểu màn Máy chuông trên web"></a>

@@ -172,7 +172,8 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
     - Ít máy: không ô tìm, không mục, không "Xem thêm"; máy chưa cho phép đứng trước, máy có sao đứng trên. Nhiều máy: Mẫu 96.
     - Hai kiểu dùng chung nguồn dữ liệu, dòng máy, thao tác và phần Máy đã xóa, chỉ khác cách xếp. Test cả hai kiểu và lúc vượt mốc 20 máy.
     - Đổi kiểu chỉ đổi cách hiện. Gửi hàng loạt và nhóm trung tâm (D12), việc tăng tốc máy chủ cho 100 máy vẫn là việc riêng.
-  - **Giao diện web: Mẫu 100, chờ duyệt.** Chủ dự án chốt 26/12/2026: web theo chuẩn UI UX cho web, không theo ngôn ngữ thiết kế của app Android. Mẫu 100 thay phần hình web của Mẫu 97, 98 và 99; tính năng ở D11 giữ nguyên.
+  - **Giao diện web: Mẫu 101, chờ chọn kiểu A, B hoặc C.** Mẫu 100 bị loại 26/12/2026 ("chẳng hợp gì cả, nhìn loạn lắm"): không dùng dòng thời gian vạch, bảng lịch cả khóa hay bảng dày. Hướng mới: mỗi màn một việc, chữ to, nhiều khoảng trống, giờ và tên chuông viết bằng chữ. Chọn kiểu xong mới vẽ các màn còn lại.
+  - **Mẫu 100 (đã loại, giữ để xem lại).** Chủ dự án chốt 26/12/2026: web theo chuẩn UI UX cho web, không theo ngôn ngữ thiết kế của app Android. Mẫu 100 thay phần hình web của Mẫu 97, 98 và 99; tính năng ở D11 giữ nguyên.
     - Khung: thanh bên, đầu trang có nút việc chính, bảng dày, ô chi tiết bên phải. Chữ Be Vietnam Pro, nền trắng trung tính, một màu nhấn xanh tím, có nền tối. Bộ `ui-ux-pro-max` gợi ý khung và phông; màu chọn riêng.
     - Máy chuông: dòng thời gian cả ngày của mọi máy, đường chỉ giờ hiện tại, bấm máy để điều khiển ở ô bên phải. Trạng thái có cả hình và chữ, không chỉ màu.
     - Lịch chuông: một bảng cho cả khóa, hàng là chuông, cột là ngày; sửa một ngày hoặc Ngày 1 đến Ngày 10; ô đã sửa đổi màu, có Hoàn tác, gửi một lần. Cùng bảng này sửa được mẫu mặc định.
