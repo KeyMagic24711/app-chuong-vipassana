@@ -392,3 +392,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ duyệt, chưa code.** Mục D4 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 74. Mở: [`mau-76.html`](mau-76.html).
 
 <a href="anh/mau-76.jpg"><img src="anh/mau-76.jpg" width="780" alt="Mẫu 76, Hôm nay và Bell Remote cách A, cách B, Cài đặt, chuông đang kêu"></a>
+
+## Mẫu 77: Cảnh báo đóng khung, có nút bấm
+
+**Chờ duyệt, chưa code.** Mục D6 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-77.html`](mau-77.html).
+
+<a href="anh/mau-77.jpg"><img src="anh/mau-77.jpg" width="780" alt="Mẫu 77, cảnh báo bây giờ và khi đóng khung"></a>
