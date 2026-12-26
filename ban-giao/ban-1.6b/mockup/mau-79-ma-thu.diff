@@ -1,0 +1,58 @@
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt b/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
+index 8be1a46..611988f 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
+@@ -1,11 +1,13 @@
+ package vn.chuongthien.app.ui
+ 
++import androidx.compose.ui.graphics.graphicsLayer
+ import android.media.AudioDeviceCallback
+ import android.media.AudioDeviceInfo
+ import android.media.AudioManager
+ import android.os.Handler
+ import android.os.Looper
+ import androidx.compose.foundation.background
++import androidx.compose.foundation.border
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.layout.*
+ import androidx.compose.foundation.lazy.LazyColumn
+@@ -602,6 +604,33 @@ fun StatusLine(
+     text: String, action: String? = null, modifier: Modifier = Modifier, ok: Boolean = false, bad: Boolean = false,
+     icon: androidx.compose.ui.graphics.vector.ImageVector? = null, second: String? = null, onSecond: () -> Unit = {}, onClick: () -> Unit = {},
+ ) {
++    if (bad && action != null) {
++        val R = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
++        @Composable fun btn(t: String, fill: Boolean, m: Modifier, go: () -> Unit) = Text(
++            t, m.clip(CircleShape).then(if (fill) Modifier.background(pal.danger) else Modifier.border(androidx.compose.foundation.BorderStroke(1.dp, pal.danger.copy(alpha = .55f)), CircleShape))
++                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = go).heightIn(min = 44.dp).wrapContentHeight().padding(horizontal = 16.dp),
++            color = if (fill) pal.bg else pal.danger, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
++        )
++        val tm = androidx.compose.ui.text.rememberTextMeasurer(); val den = androidx.compose.ui.platform.LocalDensity.current; val base = androidx.compose.material3.LocalTextStyle.current
++        BoxWithConstraints(modifier.fillMaxWidth().padding(vertical = 4.dp).graphicsLayer { if (second != null && swipeDemo > 0f) { translationX = size.width * swipeDemo; alpha = 1f - swipeDemo } }.clip(R).background(pal.dangerBg).padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp)) {
++            val below = second == null && with(den) {
++                val b = tm.measure(action, base.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Bold)).size.width + 32.dp.roundToPx()
++                val w = constraints.maxWidth - b - 40.dp.roundToPx()
++                w < 60.dp.roundToPx() || tm.measure(text, base.copy(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold), constraints = androidx.compose.ui.unit.Constraints(maxWidth = w)).lineCount > 2
++            }
++            Column {
++                Row(verticalAlignment = Alignment.CenterVertically) {
++                    Icon(icon ?: Ico.Warn, null, tint = pal.danger, modifier = Modifier.padding(end = 10.dp).size(20.dp))
++                    Text(text, Modifier.weight(1f).padding(end = if (below) 4.dp else 10.dp), color = pal.ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
++                    if (second != null) IconBtn(Ico.X, tr("Bỏ thông báo", "Dismiss"), onSecond, tint = pal.ink2, size = 18.dp) else if (!below) btn(action, true, Modifier, onClick)
++                }
++                if (below) Row(Modifier.fillMaxWidth().padding(top = 10.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
++                    btn(action, true, Modifier.weight(1f), onClick)
++                }
++            }
++        }
++        return
++    }
+     val c = when { bad -> pal.danger; ok -> pal.ok; else -> pal.ink2 }
+     Row(modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
+         val i = icon ?: if (ok) Ico.Check else if (bad) Ico.Warn else null
+@@ -776,3 +805,5 @@ fun bellPast(date: LocalDate, b: Bell, dur: (Long) -> Long, nowMs: Long): Boolea
+  * gốc (không phải bản sửa riêng của hôm nay, bản đó bị bỏ khi hết ngày); khóa thiền đang chạy là bản chạy riêng của khóa.
+  */
+ fun viewTarget(main: Plan.Day): vn.chuongthien.app.data.Program = if (main.run == null) main.origin else main.program
++
++var swipeDemo = 0f

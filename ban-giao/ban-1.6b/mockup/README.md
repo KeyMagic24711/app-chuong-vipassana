@@ -404,3 +404,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ duyệt, chưa code.** Mục D6 của `KE-HOACH-BAN-SAU.md`, sửa từ Mẫu 77. Mở: [`mau-78.html`](mau-78.html).
 
 <a href="anh/mau-78.jpg"><img src="anh/mau-78.jpg" width="780" alt="Mẫu 78, khung cảnh báo ở ba cỡ chữ"></a>
+
+## Mẫu 79: Chuông lỡ vuốt bỏ được, Khắc phục luôn hiện
+
+**Chờ duyệt, chưa code.** Mục D6 của `KE-HOACH-BAN-SAU.md`, sửa từ Mẫu 77 và 78. Mở: [`mau-79.html`](mau-79.html).
+
+<a href="anh/mau-79.jpg"><img src="anh/mau-79.jpg" width="780" alt="Mẫu 79, khung chuông lỡ trước, đang vuốt và sau khi bỏ"></a>
