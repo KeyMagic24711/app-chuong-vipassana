@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 183, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 184, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
 
 **ĐANG LÀM BẢN 1.6d (từ 26/12/2026).** Chủ dự án cho phép (nguyên văn): "Toàn quyền duyệt cho ra bản APK. Bản APK này sẽ là 1.6d". Gồm sửa mã hai app và Worker, triển khai Worker, dựng và phát hành v1.6d (versionCode từ 150). Quyền hết khi 1.6d ra. Nội dung: mục D và E của `KE-HOACH-BAN-SAU.md` (không làm D11, D12, E3, E8, E9, E12, E13). Đã xong mã mọi mục, Worker đã triển khai; còn chờ Kiểm thử trên GitHub xanh rồi dựng và phát hành.
 
@@ -1297,3 +1297,9 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Kiểm thử run 51999859835 (`dac2f97`): máy ảo tắt lại ở `switchLanguageBothWays` dù đã dùng 4 mốc lệch nhau. Lỗi lúc có lúc không; các biến thể ở Lần 181 mới chạy mỗi kiểu một lần nên chưa đủ để kết luận. Việc unit test trượt vì kho Maven trả 429, 8 bài đầu không tải được thư viện Robolectric.
 - Mã app: dải màu ghép từ 3 đoạn 2 màu. Chưa xác nhận.
 - Tệp TẠM `.github/workflows/tam-chan-doan.yml`, `.github/tam/`: 3 kiểu (3 đoạn, một màu, 4 màu như cũ), mỗi kiểu 4 máy ảo, mỗi máy chạy 2 bài tối đa 6 lần. **Xóa trước khi dựng v1.6d.**
+
+## Lần 184, 26/12/2026: xác nhận chỗ sửa, Kiểm thử xanh đủ 6 việc
+
+- Chạy lặp (run 52001146762): dải ghép 3 đoạn 2 màu đạt 24/24 lần trên 4 máy ảo; một màu trơn cũng 24/24; dải 4 màu cũ làm cả 4 máy ảo tắt ngay lần đầu. Giữ cách ghép 3 đoạn. Trên máy ảo Android 14 không dùng một dải từ 4 màu trở lên.
+- Còn để ý: bộ Hiện đại lúc bình minh (`Sky.DAWN`) cũng có dải 4 màu từ bản cũ, bài máy ảo chưa mở bộ này. Chưa có báo lỗi trên máy thật.
+- Kiểm thử run 52001146721 trên `32f821f`: xanh đủ 6 việc. Commit này chỉ xóa hai tệp chẩn đoán tạm và ghi sổ, sau đó dựng v1.6d.
