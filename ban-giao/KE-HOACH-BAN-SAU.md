@@ -74,7 +74,7 @@ Bell Remote
 
 versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì mới sửa mã.
 
-**Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). **Đã duyệt hết 26/12/2026:** chủ dự án duyệt mọi mẫu từ 95 trở xuống, mỗi màn lấy mẫu vẽ sau cùng. Trang chốt: Mẫu 103 (Mẫu 102 là danh sách thay đổi, có hình so trước và sau). Gồm D1 đến D10, D13, D14, thêm E1, E2, E4, E5, E6, E7, E10, E11 ở mục E (chốt ở Lần 164, mục đổi giao diện còn chờ vẽ mẫu); D11, D12, Mẫu 96 trở lên (trừ hai trang tổng hợp) không thuộc bản này. Hai chỗ không lấy hình mới nhất vì ý của Mẫu 94 (một màn dùng chung) đã bị Mẫu 95 thay: trang của một máy lấy 90.8 và 88.6 (không có dòng sao của 94.3), nút ba chấm chỉ có Bỏ quyền chủ (không có Máy đã cài app của 94.6). Mẫu 103 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
+**Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). **Đã duyệt hết 26/12/2026:** chủ dự án duyệt mọi mẫu từ 95 trở xuống, mỗi màn lấy mẫu vẽ sau cùng. Trang chốt: Mẫu 103 (Mẫu 102 là danh sách thay đổi, có hình so trước và sau). Gồm D1 đến D10, D13, D14, D15, thêm E1, E2, E4, E5, E6, E7, E10, E11 ở mục E (chốt ở Lần 164, mục đổi giao diện còn chờ vẽ mẫu); D11, D12, Mẫu 96 trở lên (trừ hai trang tổng hợp) không thuộc bản này. Hai chỗ không lấy hình mới nhất vì ý của Mẫu 94 (một màn dùng chung) đã bị Mẫu 95 thay: trang của một máy lấy 90.8 và 88.6 (không có dòng sao của 94.3), nút ba chấm chỉ có Bỏ quyền chủ (không có Máy đã cài app của 94.6). Mẫu 103 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
 
 - [ ] **D1 (từ C1). Bài phát thêm chưa tải về thì im, không đánh 1 tiếng chuông thay.**
   - Hiện trạng: `RingService.startRing` cho mọi bài trong `tl.segs` dùng chung `fallback`, nên bài phát thêm thiếu cũng đánh 1 tiếng.
@@ -205,10 +205,11 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Chỗ nghe dở không mất: `show` đã nhớ `prev`, `prevPos`, nút ba chấm có "Phát tiếp bài trước". Bài đang phát thì không cắt ngang, như cũ.
   - Test Mục AQ trong `KhoaTest` đổi theo, thêm ca phát lố giờ, mất loa, phát tiếp bài trước.
 
-- [ ] **D15. Bộ màu thứ ba, tên "Bầu trời"** (chủ dự án yêu cầu 26/12/2026: Bình minh đơn điệu; muốn màu nhạt, dịu, không đậm, không chói; màu đổi dần trong ngày; cùng lúc cả giao diện một tông, không mỗi ô một màu; mặt trời mọc trái lặn phải; các màn khác đổi theo). Mẫu 111, **chờ duyệt**, chưa thuộc bản nào. Mẫu 109, 110 không chọn.
+- [ ] **D15. Bộ màu thứ ba, tên "Bầu trời"** (chủ dự án yêu cầu 26/12/2026: Bình minh đơn điệu; muốn màu nhạt, dịu, không đậm, không chói; màu đổi dần trong ngày; cùng lúc cả giao diện một tông, không mỗi ô một màu; mặt trời mọc trái lặn phải; các màn khác đổi theo). Mẫu 111, **đã duyệt 26/12/2026, thuộc bản 1.6d**. Phần Bell Remote và Khóa ngắn ngày: Mẫu 112, **chờ duyệt**. Mẫu 109, 110 không chọn.
   - Màu tính theo phút của máy: trước bình minh xanh đêm nhạt, bình minh cam đào, sáng sớm mật ong, gần trưa và trưa xanh trời, chiều mật ong, hoàng hôn cam đào, tối xanh đêm nhạt; giữa các mốc trộn dần. Không dùng tím, hồng, xanh lá. Nút chính (Lưu, Dừng, +) vàng nắng nhạt `#FBDD8B`.
   - Đầu màn Hôm nay thêm khoảng 74dp cho cảnh trời (mặt trời 5:30 đến 18:00, sau đó mặt trăng), vẽ bằng mã. Chữ chính, phụ đã tính ở mọi phút, đạt từ 4,5:1 (chữ trên nền trời lúc đêm thấp nhất 4,5:1).
-  - Khi làm: `ThemeSet` thêm số 2, `Prefs.themeSet` nới `coerceIn(0, 2)` (kể cả khôi phục sao lưu), thẻ thứ ba ở `ThemeSetPicker`; màu thanh trạng thái theo màu trời; đo việc tính lại màu mỗi phút; chụp cỡ chữ lớn và máy nhỏ; màn Khóa ngắn ngày (`khoaPal`, `nightPal`) và Bell Remote chưa vẽ.
+  - Khi làm: `ThemeSet` thêm số 2, `Prefs.themeSet` nới `coerceIn(0, 2)` (kể cả khôi phục sao lưu), thẻ thứ ba ở `ThemeSetPicker`; màu thanh trạng thái theo màu trời; đo việc tính lại màu mỗi phút; chụp cỡ chữ lớn và máy nhỏ; đo tương phản các màu mới của Mẫu 112.
+  - Mẫu 112: `ChuongTheme` vẽ nền trời một lần cho mọi màn; màn Điều khiển của Bell Remote có cảnh mặt trời khi màn cao từ 780dp, thấp hơn thì bỏ để thấy nút Đánh, Dừng; nút Đánh vàng nắng, nút Dừng nền hồng nhạt chữ đỏ. Lịch Khóa ngắn ngày dùng `softPal`; màn phát nền tối dùng `softNight` (gần đen, chỉ màu nhấn đổi theo giờ), nền sáng dùng `softPal`; nút phát vàng nắng.
 
 ## E. Rà soát tính năng, thao tác, logic hai app (Lần 163, chủ dự án chốt ở Lần 164, 26/12/2026)
 
