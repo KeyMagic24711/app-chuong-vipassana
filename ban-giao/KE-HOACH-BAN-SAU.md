@@ -96,8 +96,8 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Hiện trạng: app bị buộc dừng nên lỡ chuông 6:00, mở lại 6:07 thì `reschedule(PLAIN)` hẹn chuông kế tiếp, 6:00 không kêu; chuông lỡ chỉ được ghi khi chuông sau kêu (`onFired`).
   - Cách làm: lúc mở app ghi chuông lỡ ngay để dòng báo có nút đánh bù hiện ở Hôm nay. Không tự kêu. Phải tránh ghi nhầm chuông đang được hệ thống giao tới cùng lúc.
   - Kiểm: lỡ 6:00, mở 6:07 thì có dòng "Chuông 06:00 không kêu" với Đánh bù và Bỏ qua, app không tự kêu; chuông sau kêu không ghi trùng; đang tạm tắt chuông thì không báo lỡ.
-- [ ] **D6. Cảnh báo ở Hôm nay đóng khung, việc cần làm thành nút.** Mẫu 77, chờ duyệt.
-  - `StatusLine` (`TodayScreen.kt`) khi có lỗi và có nút: khung bo 18 nền `dangerBg`, biểu tượng `danger`, chữ `ink`; nút tô `danger` chữ `bg`, cao từ 40, vùng chạm 48. Có hai nút (Bỏ qua, Đánh bù) thì nút nằm dưới chữ, Bỏ qua chỉ có viền. Chữ to thì nút xuống dưới chữ.
+- [ ] **D6. Cảnh báo ở Hôm nay đóng khung, việc cần làm thành nút.** Mẫu 78 (sửa từ Mẫu 77), chờ duyệt.
+  - `StatusLine` (`TodayScreen.kt`) khi có lỗi và có nút: khung bo 18 nền `dangerBg`, biểu tượng `danger`, chữ `ink`; nút tô `danger` chữ `bg`, cao từ 44, vùng chạm 48. Đo chữ: đứng cạnh nút mà quá 2 dòng thì nút xuống dưới, rộng bằng khung. Có hai nút (Bỏ qua, Đánh bù) thì luôn nằm dưới, chia đôi đều, Bỏ qua chỉ có viền. Mã thử đã chụp mẫu: `ban-1.6b/mockup/mau-78-ma-thu.diff`.
   - Áp dụng: máy hạn chế app, chuông không kêu, thiếu bài nhạc, thiếu bài Doha. Dòng "Thiếu … bài" trong thẻ mẫu khóa giữ như cũ.
   - Kiểm: hai bộ màu, sáng, tối, cỡ chữ rất lớn; test bấm từng nút.
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
