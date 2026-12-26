@@ -410,3 +410,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Đã duyệt, chưa code.** Mục D6 của `KE-HOACH-BAN-SAU.md`, sửa từ Mẫu 77 và 78. Mở: [`mau-79.html`](mau-79.html).
 
 <a href="anh/mau-79.jpg"><img src="anh/mau-79.jpg" width="780" alt="Mẫu 79, khung chuông lỡ trước, đang vuốt và sau khi bỏ"></a>
+
+## Mẫu 80: Thứ tự danh sách mẫu khóa
+
+**Chờ duyệt, chưa code.** Mục D7 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-80.html`](mau-80.html).
+
+<a href="anh/mau-80.jpg"><img src="anh/mau-80.jpg" width="780" alt="Mẫu 80, danh sách mẫu khóa trước và sau khi xếp lại"></a>

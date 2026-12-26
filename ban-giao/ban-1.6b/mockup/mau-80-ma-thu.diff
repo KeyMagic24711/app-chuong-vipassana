@@ -1,0 +1,69 @@
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
+index e9f5e11..6b24d43 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
+@@ -266,8 +266,8 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: ()
+     var tool by remember { mutableStateOf<Pair<Long, ProgramTool>?>(null) }
+     val gate = rememberGate()
+     // Bản 1.6b (mục B, Mẫu 19.1–19.2): danh sách 8 mẫu có sẵn thu gọn ở cuối, bấm Hiện mới xổ ra.
+-    var presetsOpen by rememberSaveable { mutableStateOf(false) }
+-    val presets = remember { Presets.all(ctx) }
++    var presetsOpen by rememberSaveable { mutableStateOf(demoOpen) }
++    val presets = remember { Presets.all(ctx).let { l -> if (demoOld) l else l.sortedBy { if (it.id == Presets.ID_NO_COURSE) -1 else courseRank(it.name, it.isCourse) } } }
+     val owned = remember(programs) { Presets.installed(programs, presets) }
+     var again by remember { mutableStateOf<Presets.Template?>(null) }
+     fun addPreset(t: Presets.Template) {
+@@ -286,15 +286,20 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: ()
+         topBar = { header?.invoke() ?: TopBar(tr("Mẫu khóa", "Templates"), help = programsHelp(), guide = 3) },
+         floatingActionButton = { AddFab(tr("Tạo mẫu khóa", "New template"), onCreate) },
+     ) { pad ->
++        val ls = androidx.compose.foundation.lazy.rememberLazyListState()
++        MainEffect(defaultId, programs) { ls.scrollToItem(0) }
+         LazyColumn(
+-            Modifier.fillMaxSize().padding(pad),
++            Modifier.fillMaxSize().padding(pad), state = ls,
+             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 96.dp),
+             verticalArrangement = Arrangement.spacedBy(8.dp),
+         ) {
+             // Mockup C1 (anh duyệt 16/12): bỏ dòng chữ mờ, giải thích chỉ còn ở dấu ? trên thanh tiêu đề.
+-            items(programs, key = { it.id }) { p ->
++            val sorted = if (demoOld) programs else programs.sortedWith(compareBy({ if (it.id == defaultId) -1 else courseRank(it.name, it.isCourse) }, { it.createdAt }, { it.id }))
++            val firstOther = if (demoOld) null else sorted.firstOrNull { it.id != defaultId && courseRank(it.name, it.isCourse) >= 9000 }?.id
++            items(sorted, key = { it.id }) { p ->
+                 val isDefault = p.id == defaultId
+-                Column { Box {
++                Column { if (p.id == firstOther) Text(tr("Khác", "Other"), Modifier.padding(start = 6.dp, top = 8.dp, bottom = 8.dp), color = pal.primary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
++                    Box {
+                     SoftCard(highlight = isDefault || p.id == runningId, onClick = { onOpen(p.id) }, onLongClick = { menu = p.id to ++opens }) {
+                         Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                             Column(Modifier.weight(1f).padding(end = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+@@ -311,7 +316,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: ()
+                         }
+                     }
+                 }
+-                NeedLine(p, bells) }
++                }
+             }
+             item(key = "presets-toggle") {
+                 StatusLine(
+@@ -1191,3 +1196,20 @@ fun programsHelp() = tr(
+     "Chương trình chuông là bộ giờ chuông theo từng ngày.\n- Chế độ mặc định: chương trình kêu mỗi ngày khi không có khóa thiền.\n- Khóa thiền: khi xếp lịch hoặc bắt đầu khóa, chỉ chọn được chương trình bật Dùng cho khóa thiền.\nChạm một chương trình để xem và sửa.",
+     "A bell program is a set of bell times for each day.\n- Default mode: the program that rings every day when no course runs.\n- Courses: when scheduling or starting a course, only programs with Use for courses turned on can be chosen.\nTap a program to view and edit it.",
+ )
++
++var demoOld = false
++var demoOpen = false
++/** 10 ngày, Sati, khóa ngắn (3 rồi 1 ngày), trẻ em, khóa dài (20, 30, 45, 60), rồi mẫu khác. */
++internal fun courseRank(name: String, isCourse: Boolean): Int {
++    if (!isCourse) return if (name.startsWith("Nhạc thiền chung")) 9000 else 9001
++    val n = name.lowercase()
++    val d = Regex("(\\d+)\\s*(ngày|days?)").find(n)?.groupValues?.get(1)?.toIntOrNull()
++    return when {
++        "trẻ em" in n || "children" in n -> 3000
++        "sati" in n -> 1000
++        d == 10 -> 0
++        d != null && d < 10 -> 2000 + (10 - d) * 10 + (if ("tự tu" in n) 1 else 0)
++        d != null && d > 10 -> 4000 + d
++        else -> 9001
++    }
++}
