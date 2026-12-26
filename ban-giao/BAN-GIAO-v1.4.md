@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 168, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 169, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1216,3 +1216,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 168, 26/12/2026: Tự chuyển bài khi đang tạm dừng
 
 - Thêm D14 vào bản 1.6d: Khóa ngắn ngày, chế độ Tự bấm, đang tạm dừng mà tới giờ bài kế thì tự chuyển, vẫn chờ bấm phát. Chưa có lệnh code, mã app và Worker chưa đổi.
+
+## Lần 169, 26/12/2026: Mẫu 108, tên bài về cạnh đồng hồ
+
+- Theo ý chủ dự án: khung ngang của màn phát bài để tên bài ở chỗ cũ, thêm dấu gạch, giờ in màu khác. Mẫu 108 chờ duyệt. Mã app và Worker chưa đổi.

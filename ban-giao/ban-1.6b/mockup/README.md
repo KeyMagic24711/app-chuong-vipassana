@@ -572,3 +572,9 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 **Chờ duyệt, chưa code.** Như Mẫu 106, khung ngang nâng các nút lên, chừa 30 dp ở mép dưới, nút phát 76 dp. Khung dọc giữ như Mẫu 105. Mở: [`mau-107.html`](mau-107.html). Mã đã chụp: `mau-107-ma-thu.diff.txt` (chỉ để tham khảo).
 
 <a href="anh/mau-107.jpg"><img src="anh/mau-107.jpg" width="780" alt="Mẫu 107, màn phát bài, nút cách mép dưới"></a>
+
+## Mẫu 108: Màn phát bài, tên bài cạnh đồng hồ
+
+**Chờ duyệt, chưa code.** Khung ngang: tên bài và tên file về chỗ cũ cạnh đồng hồ, "16:10 - Tên bài", giờ in màu nhấn; nút phát 84 dp, cách mép dưới 30 dp. Khung dọc như Mẫu 105, thêm dấu gạch. Mở: [`mau-108.html`](mau-108.html). Mã đã chụp: `mau-108-ma-thu.diff.txt` (chỉ để tham khảo).
+
+<a href="anh/mau-108.jpg"><img src="anh/mau-108.jpg" width="780" alt="Mẫu 108, màn phát bài, tên bài cạnh đồng hồ"></a>
