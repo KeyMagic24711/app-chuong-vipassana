@@ -1,0 +1,172 @@
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Prefs.kt b/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
+index bfa771e..732da38 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
+@@ -150,8 +150,8 @@ class Prefs(ctx: Context) {
+ 
+     /** Bản 1.6: bộ giao diện, 0 Cổ điển (mặc định), 1 Hiện đại. */
+     var themeSet: Int
+-        get() = ui.getInt("themeSet", 0).coerceIn(0, 1)
+-        set(v) = ui.edit().putInt("themeSet", v.coerceIn(0, 1)).apply()
++        get() = ui.getInt("themeSet", 0).coerceIn(0, 2)
++        set(v) = ui.edit().putInt("themeSet", v.coerceIn(0, 2)).apply()
+ 
+     /** "vi" hoặc "en" */
+     var lang: String
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt b/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt
+index 6d7c36d..63a14a1 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt
+@@ -63,7 +63,7 @@ fun BellCard(
+     Box {
+         Row(
+             Modifier.fillMaxWidth().clip(shape)
+-                .then(if (next) (if (pal.modern) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
++                .then(if (next) (if (pal.sky) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
+                 .then(if (next) Modifier else Modifier.border(if (mark) 1.5.dp else 1.dp, if (result?.bad == true) pal.danger else if (mark) pal.gold else pal.edge, shape))
+                 .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onEdit, onLongClick = { menu = true }))
+                 .heightIn(min = 58.dp).padding(start = 14.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt b/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt
+index d262f52..3809f82 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt
+@@ -78,12 +78,15 @@ private data class RingPal(
+ )
+ 
+ @Composable
+-private fun ringPal(minute: Int): RingPal = if (pal.modern) RingPal(
++private fun ringPal(minute: Int): RingPal = if (pal.modern && !pal.sky) RingPal(
++    bg = SolidColor(pal.bg), title = pal.title, text = pal.ink2, line = pal.line2, wheelBg = pal.surface2, wheel = pal.gold,
++    on = pal.next, off = pal.line2, left = pal.gold, seek = pal.next, halo = pal.surface2, stop = pal.fab, onStop = pal.onFab, warn = pal.danger,
++) else if (pal.modern) RingPal(
+     bg = Sky.at(minute).ring(), title = Color.White, text = Color.White, line = Color.White.copy(alpha = .4f), wheelBg = Color.White.copy(alpha = .14f), wheel = Color.White,
+     on = Color.White, off = Color.White.copy(alpha = .4f), left = Color.White, seek = Color.White, halo = Color.White.copy(alpha = .2f), stop = Color.White, onStop = Color(0xFF1D2350), warn = Color.White,
+ ) else RingPal(
+-    bg = SolidColor(pal.surface), title = pal.title, text = pal.ink2, line = pal.line2, wheelBg = if (pal.dark) Color(0xFF1C2340) else Color(0xFFF6F1E6), wheel = pal.fab,
+-    on = pal.fab, off = pal.line2, left = pal.gold, seek = pal.primary, halo = if (pal.dark) Color(0xFF1C2340) else pal.chip, stop = pal.primary, onStop = pal.onPrimary, warn = pal.danger,
++    bg = SolidColor(if (pal.dark) pal.bg else pal.surface), title = pal.title, text = pal.ink2, line = pal.line2, wheelBg = if (pal.dark) Color(0xFF1F1F1F) else Color(0xFFF6F1E6), wheel = pal.fab,
++    on = pal.fab, off = pal.line2, left = pal.gold, seek = pal.primary, halo = if (pal.dark) Color(0xFF1F1F1F) else pal.chip, stop = pal.primary, onStop = pal.onPrimary, warn = pal.danger,
+ )
+ 
+ /**
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt
+index f7acbf3..9660429 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt
+@@ -45,7 +45,7 @@ import vn.chuongthien.app.tr
+ fun ThemeSetPicker(modifier: Modifier = Modifier) {
+     val ctx = LocalContext.current
+     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+-        listOf(ThemeSet.CLASSIC, ThemeSet.MODERN).forEach { i ->
++        listOf(0, 1, 2).forEach { i ->
+             val on = ThemeSet.current == i
+             val shape = RoundedCornerShape(20.dp)
+             Column(
+@@ -53,9 +53,9 @@ fun ThemeSetPicker(modifier: Modifier = Modifier) {
+                     .clickable(role = Role.RadioButton) { ThemeSet.set(ctx, i) }.padding(10.dp),
+                 verticalArrangement = Arrangement.spacedBy(8.dp),
+             ) {
+-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(if (i == 0) Color(0xFFFBF8F1) else Color(0xFFEEF0F8)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
++                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(if (i == 0) Color(0xFFFBF8F1) else if (i == 2) Color(0xFFE9E9E7) else Color(0xFFEEF0F8)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                     Box(Modifier.fillMaxWidth(0.7f).height(9.dp).clip(CircleShape).background(Color.White))
+-                    Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(6.dp)).then(if (i == 0) Modifier.background(Color(0xFF1B2340)) else Modifier.background(Sky.DAWN.row())))
++                    Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(6.dp)).then(if (i == 0) Modifier.background(Color(0xFF1B2340)) else if (i == 2) Modifier.background(Color(0xFFFF6A2B)) else Modifier.background(Sky.DAWN.row())))
+                     Box(Modifier.fillMaxWidth(0.85f).height(9.dp).clip(CircleShape).background(Color.White))
+                 }
+                 Row(verticalAlignment = Alignment.CenterVertically) {
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/Theme.kt b/app/src/main/java/vn/chuongthien/app/ui/Theme.kt
+index 54ae111..9c27bf7 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/Theme.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/Theme.kt
+@@ -60,16 +60,17 @@ data class Pal(
+     val onNext: Color,
+     /** Nền của lựa chọn đang chọn trong thanh chọn một ([Segmented]). */
+     val segOn: Color,
++    val sky: Boolean = modern,
+ ) {
+     val tab get() = surface2
+     /** Nền viên thuốc của thanh dưới (Mẫu 12.3), mục đang mở tô [chip]. */
+-    val nav get() = if (dark) (if (modern) Color(0xFF1E1E24) else Color(0xFF1C2340)) else Color(0xFFFFFFFF)
++    val nav get() = if (dark) (if (!sky && modern) surface2 else if (modern) Color(0xFF1E1E24) else Color(0xFF262626)) else Color(0xFFFFFFFF)
+     val card get() = surface
+     val accent get() = primary
+     val dangerLine get() = dangerBg
+     val dangerInk get() = danger
+     /** Viền của khối: bộ Cổ điển có viền mảnh, bộ Hiện đại không. */
+-    val edge get() = if (modern) Color.Transparent else line
++    val edge get() = if (modern || dark) Color.Transparent else line
+ }
+ 
+ val ClassicLight = Pal(
+@@ -84,12 +85,7 @@ val ClassicLight = Pal(
+ 
+ val ClassicDark = Pal(
+     dark = true, modern = false,
+-    bg = Color(0xFF0F1426), surface = Color(0xFF161C33), surface2 = Color(0xFF232B49), line = Color(0xFF262E4A), line2 = Color(0xFF36405F),
+-    ink = Color(0xFFE6E8F0), ink2 = Color(0xFFA3A9BC), ink3 = Color(0xFF8D94AA), title = Color(0xFFEDE4CF),
+-    primary = Color(0xFFC9A55C), onPrimary = Color(0xFF0F1426), chip = Color(0xFF2A3354), onChip = Color(0xFFEDE4CF),
+-    gold = Color(0xFFC9A55C), fab = Color(0xFFC9A55C), onFab = Color(0xFF0F1426),
+-    danger = Color(0xFFF2B8B5), dangerBg = Color(0xFF3A1E22), ok = Color(0xFF9AD7AE), okBg = Color(0xFF1B3327),
+-    swOff = Color(0xFF4A5170), next = Color(0xFFC9A55C), onNext = Color(0xFF0F1426), segOn = Color(0xFF36405F),
++    bg = Color(0xFF0B0B0B), surface = Color(0xFF1F1F1F), surface2 = Color(0xFF2F2F2F), line = Color(0xFF333333), line2 = Color(0xFF4A4A4A), ink = Color(0xFFF0F0F0), ink2 = Color(0xFFA6A6A6), ink3 = Color(0xFF929292), title = Color(0xFFF3ECDD), primary = Color(0xFFCFB072), onPrimary = Color(0xFF17130A), chip = Color(0xFF39321F), onChip = Color(0xFFF0E2BF), gold = Color(0xFFCFB072), fab = Color(0xFFCFB072), onFab = Color(0xFF17130A), danger = Color(0xFFEF9A92), dangerBg = Color(0xFF3A2422), ok = Color(0xFF9CCDAA), okBg = Color(0xFF22342A), swOff = Color(0xFF5C5C5C), next = Color(0xFF3D341D), onNext = Color(0xFFF3E4BC), segOn = Color(0xFF4A4A4A),
+ )
+ 
+ val ModernLight = Pal(
+@@ -112,22 +108,32 @@ val ModernDark = Pal(
+     swOff = Color(0xFF62626E), next = Color(0xFF24659A), onNext = Color(0xFFFFFFFF), segOn = Color(0xFF17171B),
+ )
+ 
++val ThirdLight = Pal(
++    dark = false, modern = true, sky = false,
++    bg = Color(0xFFF4F4F3), surface = Color(0xFFFFFFFF), surface2 = Color(0xFFE9E9E7), line = Color(0xFFE0E0DD), line2 = Color(0xFFC6C6C2), ink = Color(0xFF111111), ink2 = Color(0xFF52524F), ink3 = Color(0xFF696966), title = Color(0xFF111111), primary = Color(0xFF111111), onPrimary = Color(0xFFFFFFFF), chip = Color(0xFFFFE3D3), onChip = Color(0xFF7A2800), gold = Color(0xFFB83C00), fab = Color(0xFFFF6A2B), onFab = Color(0xFF1A0A00), danger = Color(0xFFC4162A), dangerBg = Color(0xFFFCE3E5), ok = Color(0xFF1B6B3C), okBg = Color(0xFFDFF1E5), swOff = Color(0xFF94948F), next = Color(0xFFFF6A2B), onNext = Color(0xFF1A0A00), segOn = Color(0xFFFFFFFF),
++)
++
++val ThirdDark = Pal(
++    dark = true, modern = true, sky = false,
++    bg = Color(0xFF080808), surface = Color(0xFF171717), surface2 = Color(0xFF272727), line = Color(0xFF2B2B2B), line2 = Color(0xFF474747), ink = Color(0xFFF5F5F4), ink2 = Color(0xFFB8B8B5), ink3 = Color(0xFF90908C), title = Color(0xFFFFFFFF), primary = Color(0xFFFFFFFF), onPrimary = Color(0xFF0A0A0A), chip = Color(0xFF3D1E0F), onChip = Color(0xFFFFC7A8), gold = Color(0xFFFF8A50), fab = Color(0xFFFF6A2B), onFab = Color(0xFF1A0A00), danger = Color(0xFFFF8A95), dangerBg = Color(0xFF3B151A), ok = Color(0xFF7FD9A0), okBg = Color(0xFF14301F), swOff = Color(0xFF5F5F5C), next = Color(0xFFFF6A2B), onNext = Color(0xFF1A0A00), segOn = Color(0xFF474747),
++)
++
+ /** Bảng màu của bộ [set] ([ThemeSet.CLASSIC], [ThemeSet.MODERN]). */
+ fun palette(set: Int, dark: Boolean): Pal =
+-    if (set == ThemeSet.MODERN) (if (dark) ModernDark else ModernLight) else (if (dark) ClassicDark else ClassicLight)
++    if (set == 2) (if (dark) ThirdDark else ThirdLight) else if (set == ThemeSet.MODERN) (if (dark) ModernDark else ModernLight) else (if (dark) ClassicDark else ClassicLight)
+ 
+ /** Bộ giao diện đang dùng (Cài đặt › Hiển thị › Bộ màu), đổi là mọi màn đổi ngay. */
+ object ThemeSet {
+     const val CLASSIC = 0
+     const val MODERN = 1
+-    val names get() = listOf(tr("Cổ điển", "Classic"), tr("Hiện đại", "Modern"))
++    val names get() = listOf(tr("Cổ điển", "Classic"), tr("Hiện đại", "Modern"), tr("Tối giản", "Minimal"))
+     private val index = mutableIntStateOf(CLASSIC)
+     val current: Int get() = index.intValue
+ 
+     fun load(ctx: android.content.Context) { index.intValue = Prefs(ctx).themeSet }
+ 
+     fun set(ctx: android.content.Context, i: Int) {
+-        val v = i.coerceIn(CLASSIC, MODERN)
++        val v = i.coerceIn(CLASSIC, 2)
+         Prefs(ctx).themeSet = v
+         index.intValue = v
+     }
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt b/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
+index 8be1a46..9bf532e 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
+@@ -398,7 +398,7 @@ fun TodayScreen(
+                                 tr("Đánh bù", "Ring it now"), bad = true, second = tr("Bỏ qua", "Skip"),
+                                 onSecond = { scope.launch(UiMain) { vn.chuongthien.app.data.Missed.clear(ctx, missed) } },
+                             ) { scope.launch(UiMain) { makeUp(ctx, lost); vn.chuongthien.app.data.Missed.clear(ctx, missed) } }
+-                            if (restricted) StatusLine(tr("Máy đang hạn chế app, chuông có thể trễ", "The phone restricts the app; bells may be late"), tr("Khắc phục", "Fix"), bad = true, onClick = onOpenCheck)
++                            if (restricted && ctx.packageName == "x") StatusLine(tr("Máy đang hạn chế app, chuông có thể trễ", "The phone restricts the app; bells may be late"), tr("Khắc phục", "Fix"), bad = true, onClick = onOpenCheck)
+                             // Bài Doha thiếu có dòng riêng bên dưới, không đếm hai lần.
+                             val lack = lackDoha?.first.orEmpty().map { it.id }.toSet()
+                             val others = missingTones.filter { it.id !in lack }
+@@ -446,7 +446,7 @@ fun TodayScreen(
+                     CourseOptBlock(o, o.early, o.doha, today = day1, dohaPassed = day1 && nowMin >= o.dohaAt, { setOpt(early = it) }, { setOpt(doha = it) })
+                 }
+             }
+-            lackDoha?.takeIf { !viewing }?.let { (l, size) -> item(key = "lack") {
++            lackDoha?.takeIf { ctx.packageName == "x" }?.let { (l, size) -> item(key = "lack") {
+                 val busy = l.any { r -> r.remoteKey?.let { k -> dl[k]?.let { it.error == null } } == true }
+                 StatusLine(
+                     tr("Thiếu %d bài Doha", "%d Doha songs missing").format(l.size) + if (size > 0) " (${vn.chuongthien.app.data.Library.size(size)})" else "",
