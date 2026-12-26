@@ -128,9 +128,9 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Worker (`khoa.js`, `setQuyen`): có khóa thì đặt `active = 1` cho cả hai loại, không tạo mã. App đang chờ mã từ trước: chuyển hết sang đã kích hoạt. Giữ đường `activate` cũ cho 1.6a đến 1.6c. Triển khai giữ đủ binding.
   - Máy đang dùng, đã có mật khẩu: không phải làm gì lại. Thu hồi, giới hạn ngày không có mạng, sai 5 lần thì khóa, mật mã Bell Remote giữ nguyên.
   - Mã thử: `ban-1.6b/mockup/mau-90-ma-thu.kt.txt` (chỉ là khung, dữ liệu ví dụ). Kiểm: test Worker cho remote và bell (có và chưa có mật khẩu), app chủ bản cũ với Worker mới, thu hồi rồi cấp lại, gõ sai 4 ký tự, trùng 4 ký tự; cập nhật `ChuTest`, không bỏ test.
-- [ ] **D10. Máy chủ: đánh dấu sao để chọn máy hiện ở màn chính.** Mẫu 91, chờ duyệt.
+- [ ] **D10. Máy chủ: đánh dấu sao để chọn máy hiện ở màn chính.** Mẫu 92 (thay Mẫu 91), chờ duyệt. Màn chính Bell Remote giữ nguyên như Mẫu 44 và 72.
   - Hiện nay Worker `devices` trả cho máy chủ mọi máy chuông đang bật điều khiển từ xa, nên bảng Chọn máy chuông và thông báo đều gồm hết các máy.
-  - Trang "Máy đã cài app" (D9): máy mới của cả hai app tự vào, ghi "máy mới". Dòng Vipassana Bell có dấu sao, Bell Remote không có. Thêm nút lọc Có sao.
+  - Trang "Máy đã cài app" (D9): máy mới của cả hai app tự vào, ghi "máy mới". Chia hai nhóm Vipassana Bell và Bell Remote kèm số máy, ô tìm ở trên, không có hàng nút lọc; máy có sao đứng đầu nhóm. Dòng Vipassana Bell có dấu sao, Bell Remote không có.
   - Bảng Chọn máy chuông (`DevicesSheet`) của máy chủ: chỉ máy có sao, thêm dòng "Máy đã cài app". Bỏ sao máy đang chọn thì chuyển sang máy có sao đầu tiên; không còn máy nào thì màn chính chỉ tới danh sách. Bell Remote thường không đổi gì, không có dòng này.
   - Thông báo của máy chủ (chuông không kêu, pin yếu, sắp kêu) chỉ từ máy có sao: lọc ở `remoteEvents`, `wakeRemotes`, `wanted` và phần báo mất liên lạc.
   - Lưu ở Worker: bảng mới `sao(bell, at)`, tạo thêm, không đổi bảng cũ. `devices` trả thêm cờ `sao`, app chủ bản cũ vẫn thấy hết. Máy ghép bằng mã hoặc QR thì tự có sao.
