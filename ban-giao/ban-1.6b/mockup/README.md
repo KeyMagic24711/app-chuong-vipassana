@@ -578,3 +578,9 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 **Đã duyệt 26/12/2026, chưa code.** Khung ngang: tên bài và tên file về chỗ cũ cạnh đồng hồ, "16:10 - Tên bài", giờ in màu nhấn; nút phát 84 dp, cách mép dưới 30 dp. Khung dọc như Mẫu 105, thêm dấu gạch. Mở: [`mau-108.html`](mau-108.html). Mã đã chụp: `mau-108-ma-thu.diff.txt` (chỉ để tham khảo).
 
 <a href="anh/mau-108.jpg"><img src="anh/mau-108.jpg" width="780" alt="Mẫu 108, màn phát bài, tên bài cạnh đồng hồ"></a>
+
+## Mẫu 109: Bộ màu thứ ba, Tối giản
+
+**Chờ duyệt, chưa code.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Đen, trắng, một màu cam; app chuông, nền sáng và nền tối, so với hai bộ đang có. Mở: [`mau-109.html`](mau-109.html). Mã đã chụp, có đủ mã màu: `mau-109-ma-thu.diff.txt` (chỉ để tham khảo; phần `TodayScreen.kt` chỉ ẩn dòng cảnh báo cho ảnh gọn, không đưa vào app).
+
+<a href="anh/mau-109.jpg"><img src="anh/mau-109.jpg" width="780" alt="Mẫu 109, bộ màu Tối giản"></a>

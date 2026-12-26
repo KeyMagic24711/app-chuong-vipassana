@@ -205,6 +205,11 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Chỗ nghe dở không mất: `show` đã nhớ `prev`, `prevPos`, nút ba chấm có "Phát tiếp bài trước". Bài đang phát thì không cắt ngang, như cũ.
   - Test Mục AQ trong `KhoaTest` đổi theo, thêm ca phát lố giờ, mất loa, phát tiếp bài trước.
 
+- [ ] **D15. Bộ màu thứ ba, tên tạm "Tối giản"** (chủ dự án yêu cầu 26/12/2026: thêm một bộ nhìn hiện đại hơn, đứng cạnh Bình minh). Mẫu 109, **chờ duyệt**, chưa thuộc bản nào.
+  - Đen, trắng, một màu cam `#FF6A2B` (chuông kế tiếp, nút +, nút Dừng). Mã màu đủ ở `mau-109-ma-thu.diff.txt`. Chữ trên nền đạt từ 4,7:1 trở lên.
+  - Không dùng nền trời theo giờ (`Sky`); màn chuông đang kêu theo sáng, tối, bố cục giữ nguyên.
+  - Khi làm: `ThemeSet` thêm số 2, `Prefs.themeSet` nới `coerceIn(0, 2)` (kể cả lúc khôi phục sao lưu), thẻ thứ ba ở `ThemeSetPicker`; màn Khóa ngắn ngày (`khoaPal`, `nightPal`) và Bell Remote phải có màu riêng cho bộ này, chưa vẽ.
+
 ## E. Rà soát tính năng, thao tác, logic hai app (Lần 163, chủ dự án chốt ở Lần 164, 26/12/2026)
 
 **Vào bản 1.6d: E1, E2, E4, E5, E6, E7, E10, E11. Bỏ, chủ dự án thấy không phù hợp, không đề xuất lại: E3, E8, E9, E12, E13.** Chưa có lệnh code.
