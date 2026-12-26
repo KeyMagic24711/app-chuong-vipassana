@@ -593,6 +593,12 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 
 ## Mẫu 111: Bộ màu Bầu trời
 
-**Chờ duyệt, chưa code.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Cả màn một tông nhạt, đổi dần theo giờ; mặt trời mọc trái, lặn phải; mọi màn đổi theo. Mở: [`mau-111.html`](mau-111.html). Mã đã chụp, có công thức màu: `mau-111-ma-thu.diff.txt` (chỉ để tham khảo; hai chỗ `packageName == "x"` trong `TodayScreen.kt` chỉ ẩn dòng cảnh báo cho ảnh gọn, không đưa vào app).
+**Đã duyệt 26/12/2026, chưa code.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Cả màn một tông nhạt, đổi dần theo giờ; mặt trời mọc trái, lặn phải; mọi màn đổi theo. Mở: [`mau-111.html`](mau-111.html). Mã đã chụp, có công thức màu: `mau-111-ma-thu.diff.txt` (chỉ để tham khảo; hai chỗ `packageName == "x"` trong `TodayScreen.kt` chỉ ẩn dòng cảnh báo cho ảnh gọn, không đưa vào app).
 
 <a href="anh/mau-111.jpg"><img src="anh/mau-111.jpg" width="780" alt="Mẫu 111, bộ màu Bầu trời"></a>
+
+## Mẫu 112: Bầu trời cho Bell Remote và Khóa ngắn ngày
+
+**Chờ duyệt, chưa code.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-112.html`](mau-112.html). Mã đã chụp, gồm cả Mẫu 76, 108 và 111: `mau-112-ma-thu.diff.txt` (chỉ để tham khảo).
+
+<a href="anh/mau-112.jpg"><img src="anh/mau-112.jpg" width="780" alt="Mẫu 112, Bầu trời cho Bell Remote và Khóa ngắn ngày"></a>

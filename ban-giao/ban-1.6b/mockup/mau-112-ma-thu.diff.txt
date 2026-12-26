@@ -1,0 +1,737 @@
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Prefs.kt b/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
+index bfa771e..732da38 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
+@@ -150,8 +150,8 @@ class Prefs(ctx: Context) {
+ 
+     /** Bản 1.6: bộ giao diện, 0 Cổ điển (mặc định), 1 Hiện đại. */
+     var themeSet: Int
+-        get() = ui.getInt("themeSet", 0).coerceIn(0, 1)
+-        set(v) = ui.edit().putInt("themeSet", v.coerceIn(0, 1)).apply()
++        get() = ui.getInt("themeSet", 0).coerceIn(0, 2)
++        set(v) = ui.edit().putInt("themeSet", v.coerceIn(0, 2)).apply()
+ 
+     /** "vi" hoặc "en" */
+     var lang: String
+diff --git a/app/src/main/java/vn/chuongthien/app/khoa/KhoaRunUi.kt b/app/src/main/java/vn/chuongthien/app/khoa/KhoaRunUi.kt
+index 57e135a..6dfc49a 100644
+--- a/app/src/main/java/vn/chuongthien/app/khoa/KhoaRunUi.kt
++++ b/app/src/main/java/vn/chuongthien/app/khoa/KhoaRunUi.kt
+@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
+ import kotlinx.coroutines.delay
++import androidx.compose.runtime.saveable.rememberSaveable
+ import vn.chuongthien.app.Hours
+ import vn.chuongthien.app.tr
+ import vn.chuongthien.app.ui.*
+@@ -77,11 +78,10 @@ fun hintText(r: Run, now: Long, ready: Boolean): String? {
+ /** Dòng tình trạng ở khung ngang. */
+ fun statusText(r: Run, now: Long, ready: Boolean): String {
+     val x = r.cur ?: return tr("Hết bài hôm nay", "Done for today")
+-    val from = if (r.from > 0) " · " + tr("Bấm phát lúc %s", "Started at %s").format(Hours.hm(KhoaRun.minuteAt(r.from))) else ""
+     return when (r.st) {
+-        St.PLAY -> tr("Đang phát", "Playing") + from
+-        St.PAUSE -> tr("Đang tạm dừng", "Paused") + from
+-        St.DONE -> tr("Đã phát xong", "Finished") + from
++        St.PLAY -> tr("Đang phát", "Playing")
++        St.PAUSE -> tr("Đang tạm dừng", "Paused")
++        St.DONE -> tr("Đã phát xong", "Finished")
+         St.WAIT -> if (r.auto && ready) tr("Tự phát lúc %s", "Plays at %s").format(Hours.hm(x.t)) else hintText(r, now, ready).orEmpty()
+         else -> hintText(r, now, ready).orEmpty()
+     }
+@@ -99,6 +99,8 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
+     var origin by remember { mutableStateOf<Long?>(null) }
+     var pulls by remember { mutableIntStateOf(0) }
+     LaunchedEffect(origin != null, pulls) { if (origin != null) { delay(BACK_MS); origin = null } }
++    /** Số đầu thanh: bấm để đổi giữa đã phát và còn lại. */
++    var back by rememberSaveable { mutableStateOf(false) }
+     val who = "${r.i}/${r.cur?.b}"
+     var was by remember { mutableStateOf(who) }
+     if (was != who) { was = who; origin = null; drag = null }
+@@ -124,10 +126,14 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
+             }
+             drag = null
+         }
+-        Row(Modifier.fillMaxWidth()) {
+-            Text(clockText(at), color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
+-            Spacer(Modifier.weight(1f))
+-            Text(tr("còn %s", "%s left").format(clockText((r.ms - at).coerceAtLeast(0))), color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
++    }
++    val times = @Composable { mid: (@Composable () -> Unit)? ->
++        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
++            Text(if (back) "-" + clockText((r.ms - at).coerceAtLeast(0)) else clockText(at),
++                Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = if (back) tr("Hiện thời gian đã phát", "Show time played") else tr("Hiện thời gian còn lại", "Show time left")) { back = !back }.testTag("so-dau").heightIn(min = 44.dp).widthIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 6.dp),
++                color = pal.gold, fontSize = 23.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
++            Box(Modifier.weight(1f).padding(top = 10.dp), Alignment.TopCenter) { mid?.invoke() }
++            Text(clockText(r.ms), Modifier.widthIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 6.dp), color = pal.ink, fontSize = 23.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.End)
+         }
+     }
+     /** Mỗi lúc nhiều nhất một nút phụ. */
+@@ -139,6 +145,14 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
+         r.stopped && r.pos > 0 -> ({ Pill(tr("Phát từ đầu", "Play from the start")) { fromStart() } })
+         else -> null
+     }
++    val more = @Composable { IconBtn(Ico.More, tr("Tùy chọn của khóa", "Course options"), { sheet = Sheet.MENU }, tint = pal.ink) }
++    val keys = @Composable { big: Dp, gap: Dp ->
++        Row(verticalAlignment = Alignment.CenterVertically) {
++            Ten(false) { KhoaRun.seek(ctx, pos - 10_000) }
++            Box(Modifier.padding(horizontal = gap)) { Big(r, ready, big) }
++            Ten(true) { KhoaRun.seek(ctx, pos + 10_000) }
++        }
++    }
+     val list = @Composable { IconBtn(Ico.Menu, tr("Danh sách bài", "Track list"), { sheet = Sheet.LIST }, tint = pal.ink) }
+ 
+     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+@@ -147,32 +161,30 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
+             IconBtn(Ico.Rotate, if (wide) tr("Khung dọc", "Portrait") else tr("Khung ngang", "Landscape"),
+                 { ctx.activity()?.requestedOrientation = if (wide) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE }, tint = pal.ink)
+         }
+-        if (wide) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = this.maxHeight).padding(horizontal = 22.dp, vertical = 10.dp), Arrangement.SpaceBetween) {
++        if (wide) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = this.maxHeight).padding(start = 22.dp, end = 22.dp, top = 6.dp, bottom = 30.dp), Arrangement.SpaceBetween) {
+             Row(verticalAlignment = Alignment.CenterVertically) {
+                 Text(Hours.hm(KhoaRun.minuteAt(now)), Modifier.testTag("dong-ho"), color = pal.ink, fontSize = 38.sp, lineHeight = 42.sp, fontWeight = FontWeight.Light, maxLines = 1)
+                 Column(Modifier.weight(1f).padding(horizontal = 18.dp)) {
+-                    if (x != null) { Text(title(x), color = pal.ink, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold); Muted(b?.file.orEmpty(), size = 13) }
++                    if (x != null) { val gold = pal.gold; Text(buildAnnotatedString { withStyle(SpanStyle(color = gold)) { append(Hours.hm(x.t)) }; append((if (GACH) " - " else "  ") + b?.title.orEmpty()) }, color = pal.ink, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold); Muted(b?.file.orEmpty(), size = 13) }
+                 }
+                 if (nx != null) Column(Modifier.widthIn(max = 260.dp), horizontalAlignment = Alignment.End) {
+                     Muted(tr("Tiếp theo", "Next"), size = 13)
+                     Text(title(nx), color = pal.ink, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
+                 }
+                 Spacer(Modifier.width(8.dp))
+-                if (x != null) list()
+                 turn()
++                if (x != null) list()
++                more()
+             }
+             if (x == null) Text(done(r), Modifier.fillMaxWidth().padding(24.dp), color = pal.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+             else {
+                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+-                    Text(statusText(r, now, ready), color = pal.ink, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                     slider()
++                    times { Text(statusText(r, now, ready), color = pal.ink, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
+                 }
+-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+-                    Box(Modifier.weight(1f).padding(end = 14.dp)) { extra?.invoke() }
+-                    Ten(tr("−10 giây", "−10 sec")) { KhoaRun.seek(ctx, pos - 10_000) }
+-                    Box(Modifier.padding(horizontal = 18.dp)) { Big(r, ready, 84.dp) }
+-                    Ten(tr("+10 giây", "+10 sec")) { KhoaRun.seek(ctx, pos + 10_000) }
+-                    Spacer(Modifier.weight(1f))
++                Box(Modifier.fillMaxWidth(), Alignment.Center) {
++                    Box(Modifier.align(Alignment.CenterStart).widthIn(max = 222.dp)) { extra?.invoke() }
++                    keys(84.dp, 36.dp)
+                 }
+             }
+         }
+@@ -180,7 +192,7 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
+             Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 6.dp), Arrangement.End, Alignment.CenterVertically) {
+                 turn()
+                 if (x != null) list()
+-                IconBtn(Ico.More, tr("Tùy chọn của khóa", "Course options"), { sheet = Sheet.MENU }, tint = pal.ink)
++                more()
+             }
+             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                 Text(Hours.hm(KhoaRun.minuteAt(now)), Modifier.padding(top = 14.dp).testTag("dong-ho"), color = pal.ink, fontSize = 62.sp, lineHeight = 68.sp, fontWeight = FontWeight.Light, maxLines = 1)
+@@ -190,14 +202,15 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
+                     if (r.day < r.days - 1) { Spacer(Modifier.height(24.dp)); PrimaryButton(tr("Sang ngày %d", "Go to day %d").format(r.day + 2), { onDay(r.day + 1) }, fill = false) }
+                 } else {
+                     val gold = pal.gold
+-                    Text(buildAnnotatedString { withStyle(SpanStyle(color = gold)) { append(Hours.hm(x.t)) }; append("  " + b?.title.orEmpty()) }, color = pal.ink, fontSize = 22.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+-                    Muted(b?.file.orEmpty(), Modifier.padding(top = 6.dp), size = 13)
++                    Text(buildAnnotatedString { withStyle(SpanStyle(color = gold)) { append(Hours.hm(x.t)) }; append((if (GACH) " - " else "  ") + b?.title.orEmpty()) }, color = pal.ink, fontSize = 22.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
++                    Text(b?.file.orEmpty(), Modifier.padding(top = 6.dp), color = pal.ink2, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
+                     Spacer(Modifier.height(26.dp))
+                     slider()
+-                    Spacer(Modifier.height(30.dp))
+-                    Big(r, ready, 132.dp)
++                    times(null)
++                    Spacer(Modifier.height(18.dp))
++                    keys(132.dp, 22.dp)
+                     // Chừa sẵn chỗ cho chữ và nút phụ để màn không xô lệch.
+-                    Box(Modifier.heightIn(min = 34.dp).padding(top = 10.dp), Alignment.Center) { hintText(r, now, ready)?.let { Text(it, color = pal.ink, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) } }
++                    Box(Modifier.heightIn(min = 34.dp).padding(top = 10.dp), Alignment.Center) { (hintText(r, now, ready) ?: statusText(r, now, ready)).let { Text(it, color = pal.ink, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) } }
+                     Box(Modifier.heightIn(min = 66.dp).padding(top = 14.dp), Alignment.Center) { extra?.invoke() }
+                     Spacer(Modifier.height(8.dp))
+                 }
+@@ -260,10 +273,10 @@ private fun Big(r: Run, ready: Boolean, size: Dp) {
+     val play = r.st == St.PLAY
+     val line = r.st == St.WAIT || r.st == St.DONE || !ready && !play
+     val again = r.st == St.DONE && r.pos >= r.ms - 1000
+-    Box(Modifier.size(size).clip(CircleShape).background(if (line) pal.surface else pal.primary).then(if (line) Modifier.border(3.dp, pal.primary, CircleShape) else Modifier)
++    Box(Modifier.size(size).clip(CircleShape).background(if (line) pal.surface else if (pal.soft) pal.fab else pal.primary).then(if (line) Modifier.border(3.dp, pal.primary, CircleShape) else Modifier)
+         .clickable(enabled = ready || play, role = Role.Button) { if (play) KhoaRun.pause(ctx) else KhoaRun.play(ctx) }
+         .semantics { contentDescription = if (play) tr("Tạm dừng", "Pause") else if (again) tr("Phát lại", "Play again") else tr("Phát", "Play") }, contentAlignment = Alignment.Center) {
+-        Icon(if (play) Ico.Pause else if (again) Ico.Replay else Ico.Play, null, Modifier.size(size * .36f), tint = if (line) pal.primary else pal.onPrimary)
++        Icon(if (play) Ico.Pause else if (again) Ico.Replay else Ico.Play, null, Modifier.size(size * .36f), tint = if (line) pal.primary else if (pal.soft) pal.onFab else pal.onPrimary)
+     }
+ }
+ 
+@@ -276,11 +289,24 @@ private fun Pill(text: String, icon: androidx.compose.ui.graphics.vector.ImageVe
+         Text(text, color = c, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+     }
+ 
++internal var GACH = false
++
++/** Tua 10 giây: vòng tròn có mũi tên, số 10 ở giữa. */
+ @Composable
+-private fun Ten(text: String, onClick: () -> Unit) =
+-    Box(Modifier.clip(CircleShape).background(pal.surface).border(1.dp, pal.line, CircleShape).clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+-        Text(text, color = pal.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
++private fun Ten(ahead: Boolean, onClick: () -> Unit) {
++    val c = pal.ink
++    Box(Modifier.size(64.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)
++        .semantics { contentDescription = if (ahead) tr("Tới 10 giây", "Forward 10 seconds") else tr("Lùi 10 giây", "Back 10 seconds") }, contentAlignment = Alignment.Center) {
++        Canvas(Modifier.size(48.dp)) {
++            val u = size.width / 48f
++            val d = { x: Float -> (if (ahead) 48f - x else x) * u }
++            val st = androidx.compose.ui.graphics.drawscope.Stroke(2.6f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
++            drawArc(c, if (ahead) -90f else -90f, if (ahead) -290f else 290f, false, androidx.compose.ui.geometry.Offset(6 * u, 8 * u), Size(36 * u, 36 * u), style = st)
++            drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(d(29f), 2.5f * u); lineTo(d(23f), 8 * u); lineTo(d(29f), 13.5f * u) }, c, style = st)
++        }
++        Text("10", Modifier.padding(top = 4.dp), color = c, fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 15.dp.toSp() }, lineHeight = with(androidx.compose.ui.platform.LocalDensity.current) { 18.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1)
+     }
++}
+ 
+ /** Thanh nhạc: nút tròn to, phần đã qua và phần còn lại đều nổi trên nền tối. */
+ @OptIn(ExperimentalMaterial3Api::class)
+diff --git a/app/src/main/java/vn/chuongthien/app/khoa/KhoaUi.kt b/app/src/main/java/vn/chuongthien/app/khoa/KhoaUi.kt
+index 1b44f46..b7fb047 100644
+--- a/app/src/main/java/vn/chuongthien/app/khoa/KhoaUi.kt
++++ b/app/src/main/java/vn/chuongthien/app/khoa/KhoaUi.kt
+@@ -132,9 +132,9 @@ fun nightPal(set: Int): Pal {
+         ink = Color(0xFFF4F4F6), ink2 = Color(0xFFB9B9C2), ink3 = Color(0xFFB9B9C2), title = Color(0xFFF4F4F6), primary = Color(0xFF8AF0D2), onPrimary = Color(0xFF04211A),
+         gold = Color(0xFF8AF0D2), chip = Color(0xFF123B31), onChip = Color(0xFFA6F0DA), swOff = Color(0xFF73737F),
+     ) else p.copy(
+-        bg = Color(0xFF080B16), surface = Color(0xFF121830), surface2 = Color(0xFF222B4C), line = Color(0xFF56618C), line2 = Color(0xFF56618C),
+-        ink = Color(0xFFF1EFE8), ink2 = Color(0xFFB4BACD), ink3 = Color(0xFFB4BACD), title = Color(0xFFF1EFE8), primary = Color(0xFFF0C661), onPrimary = Color(0xFF0B0F1E),
+-        gold = Color(0xFFF0C661), chip = Color(0xFF3A3320), onChip = Color(0xFFFFDF94), swOff = Color(0xFF5E6993),
++        bg = Color(0xFF060607), surface = Color(0xFF161616), surface2 = Color(0xFF282828), line = Color(0xFF666666), line2 = Color(0xFF666666),
++        ink = Color(0xFFF4F4F4), ink2 = Color(0xFFBBBBBB), ink3 = Color(0xFFBBBBBB), title = Color(0xFFF1EFE8), primary = Color(0xFFF0C661), onPrimary = Color(0xFF0B0F1E),
++        gold = Color(0xFFF0C661), chip = Color(0xFF3A3320), onChip = Color(0xFFFFDF94), swOff = Color(0xFF757575),
+     )
+ }
+ 
+@@ -145,8 +145,10 @@ internal val LocalFlip = staticCompositionLocalOf { {} }
+ fun KhoaTheme(run: Run? = null, content: @Composable () -> Unit) {
+     val ctx = LocalContext.current
+     val outer = pal
++    val m = softNow()
+     var own by remember { mutableStateOf(Khoa.dark(ctx)) }
+     val p = when {
++        ThemeSet.current == 2 -> if (run == null) softPal(m, own ?: outer.dark) else if (run.light) softPal(m, false) else softNight(m)
+         run == null -> khoaPal(ThemeSet.current, own ?: outer.dark)
+         run.light -> khoaPal(ThemeSet.current, false).copy(swOff = Color(0xFF7480A8))
+         else -> nightPal(ThemeSet.current)
+@@ -157,7 +159,7 @@ fun KhoaTheme(run: Run? = null, content: @Composable () -> Unit) {
+         onDispose { bars(view.context, view, outer) }
+     }
+     CompositionLocalProvider(LocalPal provides p, LocalFlip provides { if (run != null) KhoaRun.light(ctx, p.dark) else { own = !p.dark; Khoa.setDark(ctx, !p.dark) } }) {
+-        Box(Modifier.fillMaxSize().background(p.bg).pointerInput(Unit) {}) { content() }
++        Box(Modifier.fillMaxSize().then(if (run != null && p.dark) Modifier.background(p.bg) else Modifier.softScene(p, false)).pointerInput(Unit) {}) { content() }
+     }
+ }
+ 
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt b/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt
+index 6d7c36d..b5aaf27 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt
+@@ -63,7 +63,7 @@ fun BellCard(
+     Box {
+         Row(
+             Modifier.fillMaxWidth().clip(shape)
+-                .then(if (next) (if (pal.modern) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
++                .then(if (next) (if (pal.soft) Modifier.background(softRow(pal)) else if (pal.sky) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
+                 .then(if (next) Modifier else Modifier.border(if (mark) 1.5.dp else 1.dp, if (result?.bad == true) pal.danger else if (mark) pal.gold else pal.edge, shape))
+                 .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onEdit, onLongClick = { menu = true }))
+                 .heightIn(min = 58.dp).padding(start = 14.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/CoursesScreen.kt b/app/src/main/java/vn/chuongthien/app/ui/CoursesScreen.kt
+index 4e4693a..4f3e39e 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/CoursesScreen.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/CoursesScreen.kt
+@@ -31,7 +31,7 @@ fun CoursesScreen(
+     onOpenProgram: (Long) -> Unit, onCreate: () -> Unit,
+ ) {
+     val header: @Composable () -> Unit = {
+-        Column(Modifier.background(pal.bg)) {
++        Column(Modifier.background(pal.page)) {
+             TopBar(tr("Khóa thiền", "Courses"), help = if (tab == 0) scheduleHelp() else programsHelp(), guide = if (tab == 0) 4 else 3)
+             Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp)) {
+                 Segmented(listOf(tr("Lịch", "Schedule"), tr("Mẫu khóa", "Templates")), tab, onTab)
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/Kit.kt b/app/src/main/java/vn/chuongthien/app/ui/Kit.kt
+index 8171590..459a957 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/Kit.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/Kit.kt
+@@ -57,7 +57,7 @@ val LocalGoHome = compositionLocalOf<(() -> Unit)?> { null }
+ fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, help: String? = null, guide: Int? = null, titleMod: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
+     val home = LocalGoHome.current
+     Row(
+-        Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 56.dp).padding(horizontal = 4.dp),
++        Modifier.fillMaxWidth().background(pal.page).statusBarsPadding().heightIn(min = 56.dp).padding(horizontal = 4.dp),
+         verticalAlignment = Alignment.CenterVertically,
+     ) {
+         when {
+@@ -236,12 +236,12 @@ fun PrimaryButton(
+     text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, fill: Boolean = true,
+     soft: Boolean = false, icon: ImageVector? = null,
+ ) {
+-    val fg = when { !enabled -> pal.ink3; danger -> pal.danger; soft -> pal.ink; else -> pal.onPrimary }
++    val fg = when { !enabled -> pal.ink3; danger -> pal.danger; soft -> pal.ink; pal.soft -> pal.onFab; else -> pal.onPrimary }
+     Button(
+         onClick = onClick, enabled = enabled, modifier = (if (fill) modifier.fillMaxWidth() else modifier).heightIn(min = 48.dp), shape = CircleShape,
+         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+         colors = ButtonDefaults.buttonColors(
+-            containerColor = when { danger -> pal.dangerBg; soft -> pal.surface2; else -> pal.primary }, contentColor = fg,
++            containerColor = when { danger -> pal.dangerBg; soft -> pal.surface2; pal.soft -> pal.fab; else -> pal.primary }, contentColor = fg,
+             disabledContainerColor = pal.surface2, disabledContentColor = pal.ink3,
+         ),
+     ) {
+@@ -381,7 +381,7 @@ fun AppSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, enabled: Boolean
+     Switch(
+         checked = checked, onCheckedChange = onChange, enabled = enabled,
+         colors = SwitchDefaults.colors(
+-            checkedTrackColor = if (onNext) pal.onNext else pal.primary, checkedThumbColor = if (onNext) pal.next else pal.onPrimary,
++            checkedTrackColor = if (pal.soft) pal.tog else if (onNext) pal.onNext else pal.primary, checkedThumbColor = if (onNext && !pal.soft) pal.next else pal.onPrimary,
+             uncheckedTrackColor = pal.swOff, uncheckedThumbColor = Color.White, uncheckedBorderColor = Color.Transparent,
+         ),
+     )
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/MainActivity.kt b/app/src/main/java/vn/chuongthien/app/ui/MainActivity.kt
+index 86152fe..ba94a14 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/MainActivity.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/MainActivity.kt
+@@ -205,7 +205,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
+     CompositionLocalProvider(LocalGoHome provides null, LocalOpenGuide provides openGuide, LocalAddSlot provides if (firstRunTop) null else slot) {
+         Box(Modifier.fillMaxSize()) {
+             // Có bảng đang mở thì trình đọc màn hình chỉ đọc bảng.
+-            Column(Modifier.fillMaxSize().background(pal.bg).then(if (sheets.isEmpty()) Modifier else Modifier.clearAndSetSemantics {})) {
++            Column(Modifier.fillMaxSize().softScene(pal, sun = page == null && screen == Screen.TODAY).then(if (sheets.isEmpty()) Modifier else Modifier.clearAndSetSemantics {})) {
+                 Box(Modifier.weight(1f).fillMaxWidth()) {
+                     key(page ?: screen) {
+                         when (page) {
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
+index e9f5e11..b6baa47 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
+@@ -282,7 +282,7 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: ()
+     }
+ 
+     Scaffold(
+-        containerColor = pal.bg,
++        containerColor = pal.page,
+         topBar = { header?.invoke() ?: TopBar(tr("Mẫu khóa", "Templates"), help = programsHelp(), guide = 3) },
+         floatingActionButton = { AddFab(tr("Tạo mẫu khóa", "New template"), onCreate) },
+     ) { pad ->
+@@ -666,7 +666,7 @@ fun ProgramScreen(
+     val groups = remember(p, bells) { p?.let { DayGroups.of(it, bells) }.orEmpty() }
+ 
+     Scaffold(
+-        containerColor = pal.bg,
++        containerColor = pal.page,
+         topBar = {
+             TopBar(p?.label ?: "", onBack = onBack) {
+                 Box {
+@@ -945,7 +945,7 @@ fun ProgramDayScreen(
+     var varLastSheet by remember { mutableStateOf<DayGroups.VariableLast?>(null) }
+     val gate = rememberGate()
+     Scaffold(
+-        containerColor = pal.bg,
++        containerColor = pal.page,
+         topBar = {
+             TopBar(if (p != null) (if (many) DayGroups.title(p, days) else p.dayName(day)) + " · " + p.label else "", onBack = onBack) {
+                 Box {
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt b/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt
+index d262f52..903ca2a 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt
+@@ -78,12 +78,15 @@ private data class RingPal(
+ )
+ 
+ @Composable
+-private fun ringPal(minute: Int): RingPal = if (pal.modern) RingPal(
++private fun ringPal(minute: Int): RingPal = if (pal.soft) softPal(minute, pal.dark).let { h -> RingPal(
++    bg = Brush.verticalGradient(0f to h.surface2, .5f to h.surface, 1f to h.bg), title = if (h.dark) h.primary else h.title, text = h.ink2, line = h.line2, wheelBg = if (h.dark) h.surface2 else Color.White, wheel = h.primary,
++    on = h.primary, off = h.line2, left = h.primary, seek = h.primary, halo = h.primary.copy(alpha = .20f), stop = h.fab, onStop = h.onFab, warn = h.danger,
++) } else if (pal.modern) RingPal(
+     bg = Sky.at(minute).ring(), title = Color.White, text = Color.White, line = Color.White.copy(alpha = .4f), wheelBg = Color.White.copy(alpha = .14f), wheel = Color.White,
+     on = Color.White, off = Color.White.copy(alpha = .4f), left = Color.White, seek = Color.White, halo = Color.White.copy(alpha = .2f), stop = Color.White, onStop = Color(0xFF1D2350), warn = Color.White,
+ ) else RingPal(
+-    bg = SolidColor(pal.surface), title = pal.title, text = pal.ink2, line = pal.line2, wheelBg = if (pal.dark) Color(0xFF1C2340) else Color(0xFFF6F1E6), wheel = pal.fab,
+-    on = pal.fab, off = pal.line2, left = pal.gold, seek = pal.primary, halo = if (pal.dark) Color(0xFF1C2340) else pal.chip, stop = pal.primary, onStop = pal.onPrimary, warn = pal.danger,
++    bg = SolidColor(if (pal.dark) pal.bg else pal.surface), title = pal.title, text = pal.ink2, line = pal.line2, wheelBg = if (pal.dark) Color(0xFF1F1F1F) else Color(0xFFF6F1E6), wheel = pal.fab,
++    on = pal.fab, off = pal.line2, left = pal.gold, seek = pal.primary, halo = if (pal.dark) Color(0xFF1F1F1F) else pal.chip, stop = pal.primary, onStop = pal.onPrimary, warn = pal.danger,
+ )
+ 
+ /**
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt
+index d57f2cb..3f2a47a 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt
+@@ -73,7 +73,7 @@ fun ScheduleScreen(
+     var delete by remember { mutableStateOf<Courses.Info?>(null) }
+ 
+     Scaffold(
+-        containerColor = pal.bg,
++        containerColor = pal.page,
+         topBar = { header?.invoke() ?: TopBar(tr("Lịch khóa thiền", "Course schedule"), help = scheduleHelp(), guide = 4) },
+         floatingActionButton = { AddFab(tr("Xếp khóa thiền", "Schedule a course"), onAdd) },
+     ) { pad ->
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/SettingsScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/SettingsScreens.kt
+index 1414eec..03b7957 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/SettingsScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/SettingsScreens.kt
+@@ -53,7 +53,7 @@ import java.util.Locale
+ /** Màn có cột cuộn, nền [bg] (mặc định là nền của bảng màu, bộ Cổ điển là trắng), thanh tiêu đề có nút quay lại. */
+ @Composable
+ fun PageScaffold(
+-    title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, bg: Color = pal.bg,
++    title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, bg: Color = pal.page,
+     help: String? = null, guide: Int? = null, titleMod: Modifier = Modifier,
+     content: @Composable ColumnScope.() -> Unit,
+ ) {
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt
+index f7acbf3..f964849 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt
+@@ -45,7 +45,7 @@ import vn.chuongthien.app.tr
+ fun ThemeSetPicker(modifier: Modifier = Modifier) {
+     val ctx = LocalContext.current
+     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+-        listOf(ThemeSet.CLASSIC, ThemeSet.MODERN).forEach { i ->
++        listOf(0, 1, 2).forEach { i ->
+             val on = ThemeSet.current == i
+             val shape = RoundedCornerShape(20.dp)
+             Column(
+@@ -53,7 +53,9 @@ fun ThemeSetPicker(modifier: Modifier = Modifier) {
+                     .clickable(role = Role.RadioButton) { ThemeSet.set(ctx, i) }.padding(10.dp),
+                 verticalArrangement = Arrangement.spacedBy(8.dp),
+             ) {
+-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(if (i == 0) Color(0xFFFBF8F1) else Color(0xFFEEF0F8)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
++                if (i == 2) Box(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(13.dp)).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFFF9D2BD), Color(0xFFFBE8BE), Color(0xFFC4E1F7), Color(0xFFB4C6DC))))) {
++                    Box(Modifier.align(Alignment.Center).size(24.dp).clip(CircleShape).background(Color(0xFFFFD877)).border(2.dp, Color.White, CircleShape))
++                } else Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(if (i == 0) Color(0xFFFBF8F1) else Color(0xFFEEF0F8)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                     Box(Modifier.fillMaxWidth(0.7f).height(9.dp).clip(CircleShape).background(Color.White))
+                     Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(6.dp)).then(if (i == 0) Modifier.background(Color(0xFF1B2340)) else Modifier.background(Sky.DAWN.row())))
+                     Box(Modifier.fillMaxWidth(0.85f).height(9.dp).clip(CircleShape).background(Color.White))
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/Theme.kt b/app/src/main/java/vn/chuongthien/app/ui/Theme.kt
+index 54ae111..e1c0b06 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/Theme.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/Theme.kt
+@@ -1,5 +1,15 @@
+ package vn.chuongthien.app.ui
+ 
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.drawBehind
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.geometry.Size
++import androidx.compose.ui.graphics.Path
++import androidx.compose.ui.graphics.luminance
++import androidx.compose.ui.unit.dp
++import androidx.compose.foundation.background
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.LaunchedEffect
+ import android.app.Activity
+ import androidx.compose.foundation.isSystemInDarkTheme
+ import androidx.compose.material3.MaterialTheme
+@@ -60,16 +70,21 @@ data class Pal(
+     val onNext: Color,
+     /** Nền của lựa chọn đang chọn trong thanh chọn một ([Segmented]). */
+     val segOn: Color,
++    val sky: Boolean = modern,
++    val soft: Boolean = false,
++    val minute: Int = 0,
++    val tog: Color = primary,
+ ) {
+     val tab get() = surface2
+     /** Nền viên thuốc của thanh dưới (Mẫu 12.3), mục đang mở tô [chip]. */
+-    val nav get() = if (dark) (if (modern) Color(0xFF1E1E24) else Color(0xFF1C2340)) else Color(0xFFFFFFFF)
++    val page get() = if (soft) Color.Transparent else bg
++    val nav get() = if (dark) (if (soft) surface else if (modern) Color(0xFF1E1E24) else Color(0xFF262626)) else Color(0xFFFFFFFF)
+     val card get() = surface
+     val accent get() = primary
+     val dangerLine get() = dangerBg
+     val dangerInk get() = danger
+     /** Viền của khối: bộ Cổ điển có viền mảnh, bộ Hiện đại không. */
+-    val edge get() = if (modern) Color.Transparent else line
++    val edge get() = if (modern || dark) Color.Transparent else line
+ }
+ 
+ val ClassicLight = Pal(
+@@ -84,12 +99,7 @@ val ClassicLight = Pal(
+ 
+ val ClassicDark = Pal(
+     dark = true, modern = false,
+-    bg = Color(0xFF0F1426), surface = Color(0xFF161C33), surface2 = Color(0xFF232B49), line = Color(0xFF262E4A), line2 = Color(0xFF36405F),
+-    ink = Color(0xFFE6E8F0), ink2 = Color(0xFFA3A9BC), ink3 = Color(0xFF8D94AA), title = Color(0xFFEDE4CF),
+-    primary = Color(0xFFC9A55C), onPrimary = Color(0xFF0F1426), chip = Color(0xFF2A3354), onChip = Color(0xFFEDE4CF),
+-    gold = Color(0xFFC9A55C), fab = Color(0xFFC9A55C), onFab = Color(0xFF0F1426),
+-    danger = Color(0xFFF2B8B5), dangerBg = Color(0xFF3A1E22), ok = Color(0xFF9AD7AE), okBg = Color(0xFF1B3327),
+-    swOff = Color(0xFF4A5170), next = Color(0xFFC9A55C), onNext = Color(0xFF0F1426), segOn = Color(0xFF36405F),
++    bg = Color(0xFF0B0B0B), surface = Color(0xFF1F1F1F), surface2 = Color(0xFF2F2F2F), line = Color(0xFF333333), line2 = Color(0xFF4A4A4A), ink = Color(0xFFF0F0F0), ink2 = Color(0xFFA6A6A6), ink3 = Color(0xFF929292), title = Color(0xFFF3ECDD), primary = Color(0xFFCFB072), onPrimary = Color(0xFF17130A), chip = Color(0xFF39321F), onChip = Color(0xFFF0E2BF), gold = Color(0xFFCFB072), fab = Color(0xFFCFB072), onFab = Color(0xFF17130A), danger = Color(0xFFEF9A92), dangerBg = Color(0xFF3A2422), ok = Color(0xFF9CCDAA), okBg = Color(0xFF22342A), swOff = Color(0xFF5C5C5C), next = Color(0xFF3D341D), onNext = Color(0xFFF3E4BC), segOn = Color(0xFF4A4A4A),
+ )
+ 
+ val ModernLight = Pal(
+@@ -112,6 +122,120 @@ val ModernDark = Pal(
+     swOff = Color(0xFF62626E), next = Color(0xFF24659A), onNext = Color(0xFFFFFFFF), segOn = Color(0xFF17171B),
+ )
+ 
++/* ---------- Bộ Bầu trời: màu tính theo giờ máy ---------- */
++
++/** Mốc màu trong ngày: phút, sắc (độ OKLCH), độ tươi, độ sáng của trời. Giữa hai mốc thì trộn dần. */
++private val SoftKeys = listOf(
++    floatArrayOf(0f, 250f, 0.75f, 0.8f),
++    floatArrayOf(270f, 250f, 0.75f, 0.81f),
++    floatArrayOf(320f, 30f, 0.45f, 0.85f),
++    floatArrayOf(350f, 48f, 0.95f, 0.87f),
++    floatArrayOf(435f, 75f, 0.85f, 0.9f),
++    floatArrayOf(480f, 90f, 0.5f, 0.92f),
++    floatArrayOf(520f, 215f, 0.5f, 0.91f),
++    floatArrayOf(600f, 230f, 0.8f, 0.89f),
++    floatArrayOf(720f, 240f, 1f, 0.87f),
++    floatArrayOf(870f, 235f, 0.85f, 0.89f),
++    floatArrayOf(940f, 220f, 0.45f, 0.92f),
++    floatArrayOf(975f, 85f, 0.55f, 0.92f),
++    floatArrayOf(1010f, 72f, 0.85f, 0.9f),
++    floatArrayOf(1060f, 52f, 1f, 0.87f),
++    floatArrayOf(1110f, 32f, 0.75f, 0.85f),
++    floatArrayOf(1150f, 300f, 0.3f, 0.83f),
++    floatArrayOf(1190f, 252f, 0.7f, 0.81f),
++    floatArrayOf(1440f, 250f, 0.75f, 0.8f),
++)
++
++private class SkyTone(val h: Float, val k: Float, val l: Float)
++
++private fun softKey(minute: Int): SkyTone {
++    val i = SoftKeys.indexOfLast { it[0] <= minute }.coerceIn(0, SoftKeys.size - 2)
++    val p = SoftKeys[i]; val q = SoftKeys[i + 1]; val t = (minute - p[0]) / (q[0] - p[0])
++    fun xy(v: FloatArray) = Math.toRadians(v[1].toDouble()).let { v[2] * Math.cos(it) to v[2] * Math.sin(it) }
++    val (x0, y0) = xy(p); val (x1, y1) = xy(q); val x = x0 + (x1 - x0) * t; val y = y0 + (y1 - y0) * t
++    return SkyTone(Math.toDegrees(Math.atan2(y, x)).toFloat(), Math.hypot(x, y).toFloat(), p[3] + (q[3] - p[3]) * t)
++}
++
++/** Màu OKLCH, giảm độ tươi cho vừa sRGB; [max] / [min]: giới hạn độ sáng tương đối để chữ luôn đủ rõ. */
++private fun lch(l0: Float, c0: Float, hue: Float, max: Float = 1f, min: Float = 0f): Color {
++    var l = l0; val r = Math.toRadians(hue.toDouble())
++    repeat(60) {
++        var c = c0; var out: Color
++        while (true) {
++            val a = (c * Math.cos(r)).toFloat(); val b = (c * Math.sin(r)).toFloat()
++            val x = l + .3963377774f * a + .2158037573f * b; val y = l - .1055613458f * a - .0638541728f * b; val z = l - .0894841775f * a - 1.291485548f * b
++            val p = x * x * x; val q = y * y * y; val s = z * z * z
++            val v = floatArrayOf(4.0767416621f * p - 3.3077115913f * q + .2309699292f * s, -1.2684380046f * p + 2.6097574011f * q - .3413193965f * s, -.0041960863f * p - .7034186147f * q + 1.707614701f * s)
++            if (c < .004f || v.all { it in -.0005f..1.0005f }) {
++                val g = v.map { k -> k.coerceIn(0f, 1f).let { if (it <= .0031308f) 12.92f * it else 1.055f * Math.pow(it.toDouble(), 1 / 2.4).toFloat() - .055f } }
++                out = Color(g[0], g[1], g[2]); break
++            }
++            c -= .004f
++        }
++        val lum = out.luminance()
++        if (lum > max) l -= .008f else if (lum < min) l += .008f else return out
++    }
++    return Color.Black
++}
++
++/** Bảng màu của bộ Bầu trời lúc [minute]: cả màn hình chung một tông nhạt, đổi dần trong ngày. */
++fun softPal(minute: Int, dark: Boolean): Pal {
++    val q = softKey(minute); val h = q.h; val k = q.k
++    val sun = Color(0xFFFBDD8B); val onSun = Color(0xFF43340F)
++    return if (dark) ModernDark.copy(
++        sky = false, soft = true, minute = minute, bg = lch(.17f, .012f * k, h), surface = lch(.235f, .020f * k, h), surface2 = lch(.30f, .032f * k, h), line = lch(.32f, .02f * k, h), line2 = lch(.45f, .03f * k, h),
++        ink = Color(0xFFEEEFF2), ink2 = lch(.80f, .016f * k, h), ink3 = lch(.71f, .018f * k, h), title = Color(0xFFF6F6F8), primary = lch(.83f, .055f * k, h), onPrimary = lch(.24f, .03f * k, h),
++        chip = lch(.35f, .042f * k, h), onChip = lch(.91f, .03f * k, h), gold = lch(.83f, .055f * k, h), fab = sun, onFab = onSun, next = lch(.43f, .055f * k, h), onNext = Color.White,
++        tog = lch(.76f, .06f * k, h), swOff = lch(.50f, .02f * k, h), segOn = lch(.43f, .035f * k, h), danger = Color(0xFFF0A6AE), dangerBg = Color(0xFF3B2529), ok = Color(0xFF9CCFB1), okBg = Color(0xFF20342A),
++    ) else ModernLight.copy(
++        sky = false, soft = true, minute = minute, bg = lch(.985f, .008f * k, h), surface = lch(.957f, .024f * k, h), surface2 = lch(.915f, .044f * k, h), line = lch(.90f, .03f * k, h), line2 = lch(.82f, .04f * k, h),
++        ink = lch(.30f, .025f * k, h), ink2 = lch(.42f, .028f * k, h), ink3 = lch(.51f, .028f * k, h), title = lch(.34f, .045f * k, h), primary = lch(.52f, .078f * k, h, max = .125f), onPrimary = Color.White,
++        chip = lch(.915f, .044f * k, h), onChip = lch(.40f, .06f * k, h), gold = lch(.52f, .078f * k, h, max = .125f), fab = sun, onFab = onSun, next = lch(.86f, .072f * k, h), onNext = lch(.32f, .05f * k, h),
++        danger = Color(0xFFA63A4A), dangerBg = Color(0xFFFBE6E8), ok = Color(0xFF33694D), okBg = Color(0xFFDDEFE4), tog = lch(.58f, .088f * k, h, max = .205f), swOff = lch(.66f, .012f * k, h, max = .30f), segOn = Color.White,
++    )
++}
++
++/** Dải màu của hàng chuông kế tiếp: đậm hơn các hàng khác một bậc, vẫn nhạt. */
++fun softRow(p: Pal): Brush { val q = softKey(p.minute); return Brush.horizontalGradient(if (p.dark) listOf(lch(.43f, .06f * q.k, q.h), lch(.36f, .05f * q.k, q.h)) else listOf(lch(.85f, .078f * q.k, q.h), lch(.90f, .056f * q.k, q.h))) }
++
++/** Màu của màn chạy khóa khi để tối: phòng thiền tối nên nền gần đen, chỉ ngả nhẹ theo giờ; không có nền trời. */
++fun softNight(minute: Int): Pal = softKey(minute).let { q -> softPal(minute, true).copy(bg = lch(.12f, .008f * q.k, q.h), surface = lch(.19f, .018f * q.k, q.h), line = lch(.50f, .03f * q.k, q.h), line2 = lch(.50f, .03f * q.k, q.h), swOff = lch(.56f, .02f * q.k, q.h)) }
++
++/** Phút hiện tại, mỗi phút đọc lại một lần để màu và mặt trời đi dần. */
++@Composable
++fun softNow(): Int {
++    fun now() = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
++    val m = remember { mutableIntStateOf(now()) }
++    LaunchedEffect(Unit) { while (true) { m.intValue = now(); kotlinx.coroutines.delay(60_000 - System.currentTimeMillis() % 60_000) } }
++    return m.intValue
++}
++
++const val SUNRISE = 5 * 60 + 30
++const val SUNSET = 18 * 60
++
++/** Nền trời sau cả màn: trên đậm, dưới nhạt dần. [sun]: có đồi, mặt trời đi từ trái (mọc) sang phải (lặn); đêm là mặt trăng và sao. */
++fun Modifier.softScene(p: Pal, sun: Boolean): Modifier = if (!p.soft) background(p.bg) else drawBehind {
++    val q = softKey(p.minute); val h = q.h; val k = q.k; val w = size.width; val top = 215.dp.toPx(); val base = 134.dp.toPx()
++    drawRect(p.bg)
++    val hi = if (p.dark) lch(q.l - .50f, .055f * k, h) else lch(q.l, .068f * k, h)
++    drawRect(Brush.verticalGradient(0f to hi, .6f to (if (p.dark) lch(.26f, .035f * k, h) else lch(.94f, .035f * k, h)), 1f to p.bg, endY = top), size = Size(w, top))
++    if (!sun) return@drawBehind
++    val day = p.minute in SUNRISE..SUNSET
++    val f = if (day) (p.minute - SUNRISE) / (SUNSET - SUNRISE).toFloat() else ((p.minute - SUNSET + 1440) % 1440) / (1440 - SUNSET + SUNRISE).toFloat()
++    fun at(t: Float) = Offset(w * (.09f + .82f * t), base + 2.dp.toPx() - (Math.sin(Math.PI * t) * 47.dp.toPx()).toFloat())
++    val dot = if (p.dark) Color.White.copy(alpha = .28f) else p.title.copy(alpha = .26f)
++    for (i in 0..36) drawCircle(dot, 1.1.dp.toPx(), at(i / 36f))
++    if (!day) listOf(.13f to 72, .27f to 96, .38f to 70, .55f to 104, .66f to 72, .79f to 98, .90f to 74).forEach { (x, y) -> drawCircle(Color.White.copy(alpha = if (p.dark) .75f else .95f), 1.5.dp.toPx(), Offset(w * x, y.dp.toPx())) }
++    val c = at(f); val body = if (day) Color(0xFFFFD877) else Color(0xFFFFF8E3)
++    drawCircle(Brush.radialGradient(listOf(body.copy(alpha = if (p.dark) .30f else .75f), body.copy(alpha = 0f)), center = c, radius = 52.dp.toPx()), 52.dp.toPx(), c); drawCircle(body, 17.dp.toPx(), c)
++    if (!day) { drawCircle(Color(0xFFEDE2C0), 3.4.dp.toPx(), c + Offset(-5.dp.toPx(), -4.dp.toPx())); drawCircle(Color(0xFFEDE2C0), 2.2.dp.toPx(), c + Offset(5.dp.toPx(), 5.dp.toPx())) }
++    fun hill(y0: Float, a: Float, b: Float, col: Color) = drawPath(Path().apply {
++        moveTo(0f, y0 + a); cubicTo(w * .25f, y0 - a, w * .45f, y0 + b, w * .62f, y0 + a * .4f); cubicTo(w * .78f, y0 - b, w * .9f, y0 + a * .2f, w, y0 - a * .4f); lineTo(w, top); lineTo(0f, top); close()
++    }, Brush.verticalGradient(0f to col, 1f to p.bg, startY = y0 - a, endY = top))
++    hill(base, 9.dp.toPx(), 7.dp.toPx(), if (p.dark) lch(.28f, .04f * k, h) else lch(.88f, .055f * k, h))
++    hill(base + 13.dp.toPx(), -6.dp.toPx(), 8.dp.toPx(), if (p.dark) lch(.22f, .03f * k, h) else lch(.945f, .03f * k, h))
++}
++
+ /** Bảng màu của bộ [set] ([ThemeSet.CLASSIC], [ThemeSet.MODERN]). */
+ fun palette(set: Int, dark: Boolean): Pal =
+     if (set == ThemeSet.MODERN) (if (dark) ModernDark else ModernLight) else (if (dark) ClassicDark else ClassicLight)
+@@ -120,14 +244,14 @@ fun palette(set: Int, dark: Boolean): Pal =
+ object ThemeSet {
+     const val CLASSIC = 0
+     const val MODERN = 1
+-    val names get() = listOf(tr("Cổ điển", "Classic"), tr("Hiện đại", "Modern"))
++    val names get() = listOf(tr("Cổ điển", "Classic"), tr("Hiện đại", "Modern"), tr("Bầu trời", "Sky"))
+     private val index = mutableIntStateOf(CLASSIC)
+     val current: Int get() = index.intValue
+ 
+     fun load(ctx: android.content.Context) { index.intValue = Prefs(ctx).themeSet }
+ 
+     fun set(ctx: android.content.Context, i: Int) {
+-        val v = i.coerceIn(CLASSIC, MODERN)
++        val v = i.coerceIn(CLASSIC, 2)
+         Prefs(ctx).themeSet = v
+         index.intValue = v
+     }
+@@ -230,7 +354,8 @@ fun isDark(mode: Int): Boolean = when (mode) {
+ 
+ @Composable
+ fun ChuongTheme(mode: Int = 0, set: Int = ThemeSet.current, content: @Composable () -> Unit) {
+-    val p = palette(set, isDark(mode))
++    val dark = isDark(mode)
++    val p = if (set == 2) softNow().let { m -> remember(m, dark) { softPal(m, dark) } } else palette(set, dark)
+     val view = LocalView.current
+     if (!view.isInEditMode) {
+         SideEffect {
+@@ -246,7 +371,10 @@ fun ChuongTheme(mode: Int = 0, set: Int = ThemeSet.current, content: @Composable
+     }
+     val d = LocalDensity.current
+     CompositionLocalProvider(LocalPal provides p, LocalDensity provides Density(d.density, d.fontScale * TextSize.factor)) {
+-        MaterialTheme(colorScheme = scheme(p), typography = Type, content = content)
++        MaterialTheme(colorScheme = scheme(p), typography = Type) {
++            // Các màn của bộ này để nền trong suốt, nền trời vẽ một lần ở đây.
++            if (p.soft) androidx.compose.foundation.layout.Box(Modifier.softScene(p, false), propagateMinConstraints = true) { content() } else content()
++        }
+     }
+ }
+ 
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt b/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
+index 8be1a46..770157f 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
+@@ -346,11 +346,11 @@ fun TodayScreen(
+     }
+ 
+     Scaffold(
+-        containerColor = pal.bg,
++        containerColor = pal.page,
+         contentWindowInsets = WindowInsets(0),
+         topBar = {
+             Row(
+-                Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 6.dp, vertical = 4.dp),
++                Modifier.fillMaxWidth().background(pal.page).statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 6.dp, vertical = 4.dp),
+                 verticalAlignment = Alignment.CenterVertically,
+             ) {
+                 // Ngày thường: chừa bên trái bằng nút ⋮ để tên ngày nằm đúng giữa (Mẫu 41.4).
+@@ -369,11 +369,13 @@ fun TodayScreen(
+         },
+         floatingActionButton = { if (canAdd) AddFab(addLabel, add) },
+     ) { pad ->
++        val soft = pal.soft
+         LazyColumn(
+             Modifier.fillMaxSize().padding(pad),
+             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 96.dp),
+             verticalArrangement = Arrangement.spacedBy(6.dp),
+         ) {
++            if (soft) item(key = "sky") { Spacer(Modifier.height(74.dp)) }
+             item(key = "status") {
+                 Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                     if (locked) StatusLine(tr("Đang khóa sửa", "Editing is locked"), tr("Mở khóa", "Unlock"), icon = Ico.Lock) {
+@@ -398,7 +400,7 @@ fun TodayScreen(
+                                 tr("Đánh bù", "Ring it now"), bad = true, second = tr("Bỏ qua", "Skip"),
+                                 onSecond = { scope.launch(UiMain) { vn.chuongthien.app.data.Missed.clear(ctx, missed) } },
+                             ) { scope.launch(UiMain) { makeUp(ctx, lost); vn.chuongthien.app.data.Missed.clear(ctx, missed) } }
+-                            if (restricted) StatusLine(tr("Máy đang hạn chế app, chuông có thể trễ", "The phone restricts the app; bells may be late"), tr("Khắc phục", "Fix"), bad = true, onClick = onOpenCheck)
++                            if (restricted && ctx.packageName == "x") StatusLine(tr("Máy đang hạn chế app, chuông có thể trễ", "The phone restricts the app; bells may be late"), tr("Khắc phục", "Fix"), bad = true, onClick = onOpenCheck)
+                             // Bài Doha thiếu có dòng riêng bên dưới, không đếm hai lần.
+                             val lack = lackDoha?.first.orEmpty().map { it.id }.toSet()
+                             val others = missingTones.filter { it.id !in lack }
+@@ -446,7 +448,7 @@ fun TodayScreen(
+                     CourseOptBlock(o, o.early, o.doha, today = day1, dohaPassed = day1 && nowMin >= o.dohaAt, { setOpt(early = it) }, { setOpt(doha = it) })
+                 }
+             }
+-            lackDoha?.takeIf { !viewing }?.let { (l, size) -> item(key = "lack") {
++            lackDoha?.takeIf { ctx.packageName == "x" }?.let { (l, size) -> item(key = "lack") {
+                 val busy = l.any { r -> r.remoteKey?.let { k -> dl[k]?.let { it.error == null } } == true }
+                 StatusLine(
+                     tr("Thiếu %d bài Doha", "%d Doha songs missing").format(l.size) + if (size > 0) " (${vn.chuongthien.app.data.Library.size(size)})" else "",
+diff --git a/app/src/remote/java/vn/chuongthien/app/remote/ControlScreen.kt b/app/src/remote/java/vn/chuongthien/app/remote/ControlScreen.kt
+index d65a26f..0524ccd 100644
+--- a/app/src/remote/java/vn/chuongthien/app/remote/ControlScreen.kt
++++ b/app/src/remote/java/vn/chuongthien/app/remote/ControlScreen.kt
+@@ -86,7 +86,8 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd:
+ 
+     val net = c.net
+     val alert = c.alert
+-    Box(Modifier.fillMaxSize().background(pal.bg)) {
++    val tall = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 780 // Máy nhỏ: bỏ cảnh trời để đủ chỗ cho nút Đánh, Dừng.
++    Box(Modifier.fillMaxSize().softScene(pal, tall)) {
+         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+             Header(c) { sheet = Sh.DEVS }
+             // Màn cao thì các nút nằm sát đáy (Mẫu 44); màn thấp hay chữ to thì cuộn.
+@@ -94,6 +95,7 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd:
+                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 14.dp).padding(bottom = 10.dp),
+                 verticalArrangement = Arrangement.SpaceBetween) {
+               Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
++                if (pal.soft && tall) Spacer(Modifier.height(70.dp))
+                 when {
+                     alert != null -> AlertCard(c, alert, near != null, strikes, ::call)
+                     net.away -> AwayCard(c, net)
+@@ -280,13 +282,13 @@ private fun NextCard(c: Ctl, net: Net, beat: Int) {
+         } }
+         return
+     }
+-    val modern = pal.modern
++    val modern = pal.modern && !pal.soft
+     val shape = RoundedCornerShape(26.dp)
+     val ink = if (modern) WHITE else pal.onNext
+     val soft = if (modern) WHITE.copy(alpha = .86f) else pal.onNext.copy(alpha = .86f)
+     val cal = Calendar.getInstance().apply { timeInMillis = at }
+     val sky = Sky.at(cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
+-    Column(Modifier.fillMaxWidth().clip(shape).then(if (modern) Modifier.background(sky.row()) else Modifier.background(pal.next)).padding(16.dp).testTag("next"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
++    Column(Modifier.fillMaxWidth().clip(shape).then(if (modern) Modifier.background(sky.row()) else if (pal.soft) Modifier.background(softRow(pal)) else Modifier.background(pal.next)).padding(16.dp).testTag("next"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(
+             when { r != null -> tr("Máy đang kêu", "The device is ringing"); net.away -> tr("Chuông kế tiếp, theo lịch đã lưu", "Next bell, from the saved schedule"); else -> tr("Chuông kế tiếp", "Next bell") },
+             Modifier.weight(1f), color = soft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+@@ -362,12 +364,12 @@ private fun Squares(c: Ctl, strikes: Int, beat: Int) {
+         Square(
+             when { r != null -> tr("Đang kêu", "Ringing"); c.sending -> tr("Đang gửi…", "Sending…"); else -> tr("Đánh chuông", "Ring the bell") },
+             when { r != null -> tr("Còn %s", "%s left").format(left); c.sending -> tr("Quá 15 giây thì hủy", "Cancels after 15 s"); else -> tr("%d tiếng chuông", "%d strikes").format(strikes) },
+-            if (off) pal.surface2 else pal.primary, if (off) pal.ink2 else pal.onPrimary, !off, "ring", side,
+-            { Icon(Ico.Bell, null, tint = if (off) pal.ink2 else pal.onPrimary, modifier = Modifier.size(28.dp)) }) { c.ringNow(strikes) }
+-        val stopInk = pal.bg
++            if (off) pal.surface2 else if (pal.soft) pal.fab else pal.primary, if (off) pal.ink2 else if (pal.soft) pal.onFab else pal.onPrimary, !off, "ring", side,
++            { Icon(Ico.Bell, null, tint = if (off) pal.ink2 else if (pal.soft) pal.onFab else pal.onPrimary, modifier = Modifier.size(28.dp)) }) { c.ringNow(strikes) }
++        val stopInk = if (pal.soft) pal.danger else pal.bg
+         Square(
+             tr("Dừng chuông", "Stop the bell"), when { c.sending && r == null -> tr("Hủy lệnh vừa gửi", "Cancel the last command"); r != null -> tr("Dừng ngay", "Stop now"); else -> "" },
+-            pal.danger, stopInk, true, "stop", side,
++            if (pal.soft) pal.dangerBg else pal.danger, stopInk, true, "stop", side,
+             { Box(Modifier.size(22.dp).clip(RoundedCornerShape(5.dp)).background(stopInk)) }) { c.stop() }
+     }
+ }
