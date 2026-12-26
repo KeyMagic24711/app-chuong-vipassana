@@ -116,5 +116,11 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - "Các bản tự sao lưu trên máy này" đang đưa thông tin sang bên phải làm tên bị ép và cắt "…": chuyển xuống dưới tên.
   - Dòng "Cách mở: chạm 10 lần…" bỏ khỏi màn, vẫn có trong Hướng dẫn quản trị. Cách mở không đổi, không hỏi mật khẩu.
   - Mã thử: `ban-1.6b/mockup/mau-81-ma-thu.diff` (PIN trong đó là số ví dụ, phải thay bằng `PinNow`). Cập nhật test bấm "Mã PIN", "Sao lưu cloud" (HelpTest, LockUiTest, XemPinTest, CloudTest, HomeModeTest, SuaGiaoDienTest, MatKhauPhienTest, SoSanhTest), không bỏ test.
+- [ ] **D9. Cho Bell Remote khác vào Khóa ngắn ngày dễ hơn.** Mẫu 82, chờ duyệt. Chỉ Bell Remote; app chuông giữ cách giữ chữ Cài đặt 7 giây.
+  - Máy chủ (`ChuScreens.kt`, `AppPage`): máy là Bell Remote, chưa kích hoạt và có mã thì có nút "Gửi cho họ", mở bảng chia sẻ của máy với lời dặn kèm 6 số. Lời dặn không nhắc Khóa ngắn ngày.
+  - Máy nhận: `Khoa.state` là `WAIT` (Worker đã trả sẵn, không phải đổi Worker) thì mở app hiện ô "Nhập mã 6 số"; phải hỏi Worker lúc mở app. Bấm Để sau thì đóng, lần mở app sau hiện lại. Dùng lại `Khoa.activate` và các câu báo sai mã, khóa 15 phút, mất mạng. Đúng mã thì vào như hiện nay.
+  - Không cấp thì không hiện gì. Đang chạy buổi hoặc đang có bảng khác thì chờ. Giữ 7 giây vẫn dùng được để dự phòng.
+  - Máy nhận còn bản cũ (`app` dưới bản này) thì lời dặn và chữ dưới mã giữ cách 7 giây.
+  - Mã thử: `ban-1.6b/mockup/mau-82-ma-thu.diff` (`CodeSheet` điền sẵn số ví dụ, phải bỏ). Kiểm: trạng thái none, wait, on; sai mã; thu quyền khi ô đang mở; nội dung chia sẻ theo bản app.
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.

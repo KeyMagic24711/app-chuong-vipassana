@@ -1,0 +1,42 @@
+diff --git a/app/src/remote/java/vn/chuongthien/app/remote/ChuScreens.kt b/app/src/remote/java/vn/chuongthien/app/remote/ChuScreens.kt
+index 1546512..d91044f 100644
+--- a/app/src/remote/java/vn/chuongthien/app/remote/ChuScreens.kt
++++ b/app/src/remote/java/vn/chuongthien/app/remote/ChuScreens.kt
+@@ -313,13 +313,18 @@ private fun AppPage(a: Chu.AppRow, khoa: List<KhoaHoc>, onBack: () -> Unit, onRe
+                         color = pal.title, fontSize = if (a.active || now == null) 15.sp else 30.sp, fontWeight = FontWeight.Bold)
+                     Text(if (a.active) tr("Đã kích hoạt", "Activated") else tr("Chưa kích hoạt", "Not activated"), color = if (a.active) pal.ok else pal.ink2, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                 }
++                if (!a.active && !a.bell && now != null) Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 6.dp)) { PrimaryButton(tr("Gửi cho họ", "Send to them"), {
++                    val t = tr("Mở Bell Remote khi có mạng, rồi nhập 6 số này: %s. Mã chỉ dùng một lần.", "Open Bell Remote with internet on, then enter these 6 digits: %s. The code works once.").format(now.take(3) + " " + now.drop(3))
++                    ctx.startActivity(android.content.Intent.createChooser(android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, t), null))
++                }) }
+                 if (!a.active) AddRow(if (making) tr("Đang tạo mã…", "Creating a code…") else tr("Tạo mã khác", "Create a new code")) {
+                     if (!busy) { making = true; act { Chu.newCode(ctx, a.id).also { ok -> making = false; if (ok) { ma = Chu.ma(ctx, a.id); fresh = true } } } }
+                 }
+             }
+             if (fresh && !a.active) Text(tr("Đã tạo mã mới. Mã cũ không dùng được nữa, bạn gửi lại mã này cho họ.", "New code created. The old one no longer works, so send them this one."), Modifier.padding(horizontal = 6.dp), color = pal.accent, fontSize = 13.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+             if (a.blocked) ErrorText(tr("Họ đã nhập sai 5 lần. Tạo mã khác thì nhập lại được ngay.", "They entered 5 wrong codes. Create a new code and they can try at once."))
+-            if (!a.active) Muted(tr("Bảo họ: khi có mạng, mở Cài đặt, giữ ngón tay vào chữ Cài đặt ở đầu màn 7 giây, rồi nhập 6 số này. Mã chỉ dùng một lần.",
++            if (!a.active && !a.bell) Muted(tr("Họ mở Bell Remote khi có mạng thì ô nhập 6 số tự hiện ra. Mã chỉ dùng một lần.", "When they open Bell Remote with internet on, a box for the 6 digits appears. The code works once."), Modifier.padding(horizontal = 6.dp))
++            else if (!a.active) Muted(tr("Bảo họ: khi có mạng, mở Cài đặt, giữ ngón tay vào chữ Cài đặt ở đầu màn 7 giây, rồi nhập 6 số này. Mã chỉ dùng một lần.",
+                 "Tell them: with internet on, open Settings, hold a finger on the word Settings at the top for 7 seconds, then enter these 6 digits. The code works once."), Modifier.padding(horizontal = 6.dp))
+             if (a.bell) {
+                 SectionLabel(tr("Mật khẩu vào của app chuông", "Entry password of the bell app"))
+@@ -585,3 +590,17 @@ internal fun courseChanges(base: KhoaHoc, name: String, days: Int, tkb: List<Tkb
+     }
+     return out
+ }
++
++
++/** Bell Remote vừa được cấp (trạng thái wait): ô nhập 6 số tự hiện, không nói là phần nào. */
++@Composable
++internal fun CodeSheet(onDismiss: () -> Unit) {
++    var code by remember { mutableStateOf("482915") }
++    AppSheet(tr("Nhập mã 6 số", "Enter the 6-digit code"), onDismiss, footer = {
++        PrimaryButton(tr("Tiếp", "Next"), {}, enabled = code.length == 6)
++        OutlineButton(tr("Để sau", "Later"), onDismiss)
++    }) {
++        Muted(tr("Nhập 6 số người quản lý vừa gửi cho bạn.", "Enter the 6 digits your manager just sent you."))
++        KField(tr("Mã 6 số", "6-digit code"), code, { code = it.filter(Char::isDigit).take(6) }, digits = true, big = true)
++    }
++}
