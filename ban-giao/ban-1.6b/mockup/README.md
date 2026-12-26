@@ -431,6 +431,12 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 83: Máy chủ gọn lại, Bell Remote không cần mã 6 số
 
-**Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 82. Mở: [`mau-83.html`](mau-83.html).
+**Đã thay bằng Mẫu 84.** Mở: [`mau-83.html`](mau-83.html).
 
 <a href="anh/mau-83.jpg"><img src="anh/mau-83.jpg" width="780" alt="Mẫu 83, màn máy chủ và máy nhận"></a>
+
+## Mẫu 84: Máy chủ có thẻ Tất cả máy
+
+**Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 83. Mở: [`mau-84.html`](mau-84.html).
+
+<a href="anh/mau-84.jpg"><img src="anh/mau-84.jpg" width="780" alt="Mẫu 84, màn máy chủ và máy nhận"></a>
