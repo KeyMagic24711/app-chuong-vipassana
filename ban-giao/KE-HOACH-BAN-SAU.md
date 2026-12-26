@@ -74,7 +74,7 @@ Bell Remote
 
 versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì mới sửa mã.
 
-**Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). Trang tổng hợp: Mẫu 102, 12 thay đổi kèm hình. Gồm D1 đến D10; D11, D12, Mẫu 96 và 99 không thuộc bản này. Còn chờ duyệt: D7 (Mẫu 80), D9 (Mẫu 89, 90). Mẫu 102 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
+**Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). **Đã duyệt hết 26/12/2026:** chủ dự án duyệt mọi mẫu từ 95 trở xuống, mỗi màn lấy mẫu vẽ sau cùng. Trang chốt: Mẫu 103 (Mẫu 102 là danh sách thay đổi, có hình so trước và sau). Gồm D1 đến D10; D11, D12, Mẫu 96 trở lên (trừ hai trang tổng hợp) không thuộc bản này. Hai chỗ không lấy hình mới nhất vì ý của Mẫu 94 (một màn dùng chung) đã bị Mẫu 95 thay: trang của một máy lấy 90.8 và 88.6 (không có dòng sao của 94.3), nút ba chấm chỉ có Bỏ quyền chủ (không có Máy đã cài app của 94.6). Mẫu 103 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
 
 - [ ] **D1 (từ C1). Bài phát thêm chưa tải về thì im, không đánh 1 tiếng chuông thay.**
   - Hiện trạng: `RingService.startRing` cho mọi bài trong `tl.segs` dùng chung `fallback`, nên bài phát thêm thiếu cũng đánh 1 tiếng.
@@ -105,7 +105,7 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Bell Remote giữ Đánh bù, nên `makeUp` và lệnh "missed" không xóa.
   - Áp dụng: máy hạn chế app, chuông không kêu, thiếu bài nhạc, thiếu bài Doha. Dòng "Thiếu … bài" trong thẻ mẫu khóa giữ như cũ.
   - Kiểm: hai bộ màu, sáng, tối, cỡ chữ rất lớn; test vuốt, bấm X, Khắc phục vẫn còn sau khi bỏ chuông lỡ.
-- [ ] **D7. Thứ tự danh sách mẫu khóa.** Mẫu 80, chờ duyệt. Hiện `ProgramDao` xếp `isCourse DESC, createdAt, id`.
+- [ ] **D7. Thứ tự danh sách mẫu khóa.** **Đã duyệt Mẫu 80** (26/12/2026). Hiện `ProgramDao` xếp `isCourse DESC, createdAt, id`.
   - Thứ tự: Chế độ mặc định; Khóa 10 ngày; Satipatthana; khóa ngắn (3 ngày, 3 ngày tự tu, 1 ngày); trẻ em; khóa dài tăng dần (20, 30, 45, 60); mục "Khác" gồm Nhạc thiền chung rồi mẫu tự tạo theo lúc tạo.
   - Nhận loại khóa theo tên (Việt và Anh) bằng một hàm chung; không đổi cơ sở dữ liệu. Không nhận ra thì vào "Khác". Không có mẫu nào ở "Khác" thì ẩn chữ đó.
   - Áp dụng: các mẫu đã tải về máy ở màn Mẫu khóa (chủ dự án nhắc rõ, kể cả mẫu tải từ trước khi lên bản mới; cả hai app), danh sách Mẫu có sẵn, chọn khóa khi bắt đầu hoặc xếp lịch (`ScheduleScreens.kt`, chỉ có khóa thiền nên không có dòng mặc định).
@@ -118,7 +118,7 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - "Các bản tự sao lưu trên máy này" đang đưa thông tin sang bên phải làm tên bị ép và cắt "…": chuyển xuống dưới tên.
   - Dòng "Cách mở: chạm 10 lần…" bỏ khỏi màn, vẫn có trong Hướng dẫn quản trị. Cách mở không đổi, không hỏi mật khẩu.
   - Mã thử: `ban-1.6b/mockup/mau-81-ma-thu.diff` (PIN trong đó là số ví dụ, phải thay bằng `PinNow`). Cập nhật test bấm "Mã PIN", "Sao lưu cloud" (HelpTest, LockUiTest, XemPinTest, CloudTest, HomeModeTest, SuaGiaoDienTest, MatKhauPhienTest, SoSanhTest), không bỏ test.
-- [ ] **D9. Máy chủ gọn lại và cấp quyền Khóa ngắn ngày dễ hơn.** Mẫu 90 (bổ sung Mẫu 89, thay Mẫu 82 đến 88; trang Khóa, Máy đã cài app và nút ⋮ xem ở Mẫu 87), chờ duyệt.
+- [ ] **D9. Máy chủ gọn lại và cấp quyền Khóa ngắn ngày dễ hơn.** Mẫu 90 (bổ sung Mẫu 89, thay Mẫu 82 đến 88; trang Khóa, Máy đã cài app và nút ⋮ xem ở Mẫu 87). **Đã duyệt 26/12/2026.** Trang máy Bell Remote: 88.6.
   - Màn máy chủ (`ChuScreens.kt`, `MainPage`): hai thẻ Máy và Khóa. Thẻ Máy: Cho thêm máy, rồi máy đã cho phép chia hai nhóm "Vipassana Bell" và "Bell Remote" kèm số máy (nhóm không có máy thì ẩn); dưới tên máy chỉ ghi khóa; không có mục "Đang chờ" hay nút Gửi mã. Danh sách máy đã cài app không hiện sẵn (chủ dự án: có nhiều máy, không để lúc nào cũng hiện); mở từ Cho thêm máy, chi tiết ở D10 và Mẫu 95. Cuối màn có dòng Máy đã xóa. Thẻ Khóa: danh sách để soạn, Thêm khóa khác. Nút ⋮: Bỏ quyền chủ.
   - Cho thêm máy: một bảng gồm 4 ký tự, dòng "Thấy rồi" (loại app, loại máy, lần mở app cuối), tên, khóa, Cho phép. Dưới ô mã có dòng "Chọn từ máy đã cài app", mở màn Chọn máy để cho phép ở D10; trùng 4 ký tự thì liệt kê các máy trùng để chọn. Có một khóa thì bật sẵn.
   - Trang một máy: tên, khóa, một dòng thông tin; thu hồi và xóa vào ⋮ (vẫn nhấn giữ được, vẫn hỏi lại). Vipassana Bell có thêm dòng Mật khẩu: bấm để xem, đổi, gửi lại; mật khẩu họ từng tự đặt (`tu`) thì không xem được, chỉ đặt lại.

@@ -413,7 +413,7 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 80: Thứ tự danh sách mẫu khóa
 
-**Chờ duyệt, chưa code.** Mục D7 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-80.html`](mau-80.html).
+**Đã duyệt 26/12/2026, chưa code.** Mục D7 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-80.html`](mau-80.html).
 
 <a href="anh/mau-80.jpg"><img src="anh/mau-80.jpg" width="780" alt="Mẫu 80, danh sách mẫu khóa trước và sau khi xếp lại"></a>
 
@@ -473,7 +473,7 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 90: Mật khẩu Vipassana Bell, chủ đặt hoặc họ tự đặt
 
-**Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 89. Mở: [`mau-90.html`](mau-90.html).
+**Đã duyệt 26/12/2026, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 89. Mở: [`mau-90.html`](mau-90.html).
 
 <a href="anh/mau-90.jpg"><img src="anh/mau-90.jpg" width="780" alt="Mẫu 90, hai trường hợp mật khẩu"></a>
 
@@ -548,3 +548,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy từ các mẫu 74 đến 95, chưa code. Mở: [`mau-102.html`](mau-102.html).
 
 <a href="anh/mau-102.jpg"><img src="anh/mau-102.jpg" width="780" alt="Mẫu 102, 32 hình của bản 1.6d"></a>
+
+## Mẫu 103: Bản 1.6d, giao diện chốt
+
+**Đã duyệt 26/12/2026, chưa code.** Bản vẽ cuối cùng của từng màn, lấy từ các mẫu 76 đến 95. Mở: [`mau-103.html`](mau-103.html).
+
+<a href="anh/mau-103.jpg"><img src="anh/mau-103.jpg" width="780" alt="Mẫu 103, giao diện chốt của bản 1.6d"></a>
