@@ -49,8 +49,20 @@ class ChuTest {
     @Volatile private var course = JSONObject()
 
     private fun json(o: JSONObject, code: Int = 200) = FakeServer.Resp(code, o.toString())
-    private fun app(id: String, code: String, kind: String, name: String) = JSONObject().put("id", id).put("code", code).put("kind", kind).put("model", "Samsung A14").put("name", name)
-        .put("app", "1.6").put("seen", System.currentTimeMillis()).put("active", id in active).put("khoa", JSONArray(khoaOf[id].orEmpty())).put("vao", vao != null).put("blocked", false)
+    private val dev1 = "00000000000000aa"; private val dev2 = "00000000000000bb"
+    private val stars = Collections.synchronizedSet(LinkedHashSet<String>())
+    @Volatile private var coSao = true
+    private val day = 86_400_000L
+    /** Một máy như Worker trả ở chu/may; a1 là máy chuông nối với [dev1]. */
+    private fun app(id: String, code: String, kind: String, name: String, since: Long = System.currentTimeMillis() - 40 * day, model: String = "Samsung A14") = JSONObject().put("key", id).put("id", id).put("code", code).put("kind", kind).put("model", model).put("name", name)
+        .put("app", "1.6").put("seen", System.currentTimeMillis()).put("active", id in active).put("khoa", JSONArray(khoaOf[id].orEmpty())).put("vao", kind == "bell" && vao != null).put("blocked", false)
+        .put("since", since).put("bell", if (kind == "bell") dev1 else JSONObject.NULL).put("on", kind == "bell").put("sao", kind == "bell" && dev1 in stars).put("cu", JSONArray())
+    /** Máy chuông thứ hai, mới cài, chưa có mã app; và một máy tắt điều khiển từ xa. */
+    @Volatile private var more = false
+    private fun bells() = if (!more) emptyList() else listOf(
+        JSONObject().put("key", dev2).put("id", JSONObject.NULL).put("code", "").put("kind", "bell").put("model", "").put("name", "OPPO A17").put("app", "1.6").put("seen", System.currentTimeMillis()).put("khoa", JSONArray())
+            .put("since", System.currentTimeMillis()).put("bell", dev2).put("on", true).put("sao", dev2 in stars).put("cu", JSONArray()),
+        app("c".repeat(64), "Y8FN", "bell", "Nhà bếp").put("bell", "00000000000000cc").put("on", false).put("sao", false))
 
     private val gone = Collections.synchronizedSet(LinkedHashSet<String>())
     private val names = Collections.synchronizedMap(HashMap<String, String>())
@@ -60,7 +72,7 @@ class ChuTest {
         Khoa.sp(ctx).edit().clear().commit()
         Lang.set(ctx, Lang.VI)
         ctx.getSharedPreferences("chu", 0).edit().clear().commit()
-        khoaOf.clear(); active.clear(); vao = null
+        khoaOf.clear(); active.clear(); vao = null; stars.clear(); coSao = true; more = false; gone.clear()
         course = JSONObject().put("id", "khoa-thu").put("name", "Khóa thử").put("days", 1).put("ver", 1).put("sort", 1)
             .put("lich", JSONArray("""[[{"t":"09:00","b":"$b1"},{"t":"09:20","b":"$b2"}]]"""))
             .put("bai", JSONArray().put(JSONObject().put("id", b1).put("file", "D01_0900_a.mp3").put("title", "Bài mở đầu").put("ms", 1_800_000).put("size", 9).put("ver", 1))
@@ -72,25 +84,26 @@ class ChuTest {
             when {
                 p == "remote/register" -> json(JSONObject().put("id", me).put("key", "r".repeat(43)))
                 p == "remote/master/activate" -> if (b.optString("code") == "dung-ma") json(JSONObject().put("master", true)) else json(JSONObject().put("left", 4), 403)
-                p == "remote/devices" -> json(JSONObject().put("master", true).put("items", JSONArray().put(JSONObject().put("id", "00000000000000aa").put("name", "Thiền đường").put("seen", 1L).put("app", "1.6").put("proto", 1).put("status", JSONObject()))))
+                p == "remote/devices" -> json(JSONObject().put("master", true).put("coSao", coSao).put("items", JSONArray().apply { listOf(dev1 to "Thiền đường", dev2 to "OPPO A17").forEach { (i, n) ->
+                    if (i == dev1 || more) put(JSONObject().put("id", i).put("name", n).put("seen", System.currentTimeMillis()).put("app", "1.6").put("proto", 1).put("status", JSONObject()).put("sao", i in stars)) } }))
+                p == "remote/sao" -> { coSao = true; stars += b.getString("bell"); json(JSONObject().put("sao", true)) }
+                p.startsWith("remote/devices/") && p.endsWith("/sao") -> { val i = p.split("/")[2]; if (r.method == "PUT") stars += i else stars -= i; json(JSONObject()) }
                 // Máy chủ (nhận ra nhờ X-Device) dùng được mọi khóa mà không cần tự cấp quyền; app khác thì theo quyền được cấp.
                 p == "khoa/hello" -> if (r.headers["x-device"] == "$me." + "r".repeat(43) && isChu) json(JSONObject().put("state", "on").put("chu", true).put("khoa", JSONArray().put(course)))
                     else if (granted) json(JSONObject().put("state", if (activated) "on" else "wait").put("khoa", JSONArray().put(course))) else json(JSONObject().put("state", "none"))
                 p == "khoa/activate" -> { activated = true; json(JSONObject().put("state", "on").put("khoa", JSONArray().put(course))) }
                 r.headers["authorization"] != "Device $me." + "r".repeat(43) -> json(JSONObject(), 404)
-                p == "khoa/chu/app" -> json(JSONObject().put("goneDays", 30).put("items", JSONArray().apply { if (a1 !in gone) put(app(a1, "K7M2", "bell", names[a1].orEmpty())); if (a2 !in gone) put(app(a2, "QX39", "remote", names[a2] ?: "Người B")) })
-                    .put("gone", JSONArray().apply { gone.forEach { put(app(it, if (it == a1) "K7M2" else "QX39", "remote", names[it] ?: "Người B").put("at", System.currentTimeMillis())) } }))
-                p == "khoa/chu/app/$a1" || p == "khoa/chu/app/$a2" -> { val id = p.substringAfterLast('/'); if (r.method == "DELETE") gone += id else if (b.has("name")) names[id] = b.getString("name"); json(JSONObject()) }
-                p.endsWith("/lai") -> { gone -= p.split("/")[3]; json(JSONObject()) }
-                p.endsWith("/han") -> { gone -= p.split("/")[3]; json(JSONObject()) }
+                p == "khoa/chu/may" -> json(JSONObject().put("goneDays", 30).put("now", System.currentTimeMillis()).put("next", JSONObject.NULL).put("coSao", coSao)
+                    .put("items", JSONArray().apply { if (a1 !in gone) put(app(a1, "K7M2", "bell", names[a1].orEmpty())); if (a2 !in gone) put(app(a2, "QX39", "remote", names[a2] ?: "Người B")); bells().forEach { if (it.getString("key") !in gone) put(it) } })
+                    .put("gone", JSONArray().apply { gone.forEach { put(app(it, if (it == a1) "K7M2" else "QX39", if (it == a1) "bell" else "remote", names[it] ?: "Người B").put("at", System.currentTimeMillis())) } }))
+                p.startsWith("khoa/chu/may/") && p.count { it == '/' } == 3 -> { val id = p.substringAfterLast('/'); if (r.method == "DELETE") gone += id else if (b.has("name")) names[id] = b.getString("name"); json(JSONObject()) }
+                p.startsWith("khoa/chu/may/") -> { gone -= p.split("/")[3]; json(JSONObject()) } // /lai và /han
                 p == "khoa/chu/khoa" && r.method == "GET" -> json(JSONObject().put("items", JSONArray().put(course)))
                 p.endsWith("/quyen") -> {
                     val id = p.split("/")[3]; val l = b.getJSONArray("khoa").let { x -> List(x.length()) { x.getString(it) } }
-                    val first = khoaOf[id].isNullOrEmpty(); khoaOf[id] = l
-                    if (l.isEmpty()) active.remove(id)
-                    json(JSONObject().put("khoa", JSONArray(l)).put("ma", if (first && l.isNotEmpty()) "482915" else JSONObject.NULL))
+                    khoaOf[id] = l; if (l.isEmpty()) active.remove(id) else active += id
+                    json(JSONObject().put("khoa", JSONArray(l)).put("ma", JSONObject.NULL))
                 }
-                p.endsWith("/ma") -> json(JSONObject().put("ma", "730264"))
                 p.endsWith("/vao") -> { vao = b.getJSONObject("vao"); json(JSONObject().put("vao", true)) }
                 p == "khoa/chu/khoa/khoa-thu" && r.method == "PUT" -> { course = JSONObject(course.toString()).put("name", b.getString("name")).put("days", b.getInt("days")).put("lich", b.getJSONArray("lich")).put("ver", 2); json(course) }
                 p.startsWith("khoa/chu/khoa/khoa-thu/tkb") -> {
@@ -122,32 +135,102 @@ class ChuTest {
         wait("Mã chưa đúng, còn 4 lần.")
         rule.onNodeWithContentDescription("Mã").performTextInput("dung-ma")
         rule.onNodeWithText("Tiếp").tap()
-        wait("Khóa thử")
-        wait("Chưa cho app nào.")
-        shot("chinh")
-        rule.onNodeWithText("Cho thêm app").tap()
+        wait("Chưa cho máy nào."); shot("chinh")
+        rule.onNodeWithText("Cho thêm máy").tap()
         rule.onNodeWithContentDescription("Mã app của họ, 4 ký tự").performTextInput("zzzz")
-        rule.onNodeWithText("Tiếp").tap(); wait("Chưa thấy app này")
+        wait("Chưa thấy máy này")
         rule.onNodeWithContentDescription("Mã app của họ, 4 ký tự").performTextReplacement("k7m2")
+        wait("Thấy rồi: Vipassana Bell · mở app hôm nay")
+        // Chỉ có một khóa thì đã chọn sẵn; tên lấy theo loại máy, không sửa thì không lưu thành tên.
+        rule.onNodeWithContentDescription("Mật khẩu vào, không bắt buộc").performTextInput("Ani")
+        wait("Từ 4 ký tự."); rule.onNodeWithText("Cho phép").assertIsNotEnabled()
+        rule.onNodeWithContentDescription("Mật khẩu vào, không bắt buộc").performTextReplacement("Anicca08")
         shot("them")
-        rule.onNodeWithText("Tiếp").tap()
-        wait("Được dùng khóa nào")
-        rule.onNodeWithText("Khóa thử").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
-        wait("482 915")
-        wait("Chưa có mật khẩu")
-        rule.onNodeWithContentDescription("Lần nào vào cũng phải nhập, chữ và số").performTextInput("Anicca08")
-        rule.onNodeWithText("Lưu mật khẩu").performScrollTo().tap()
-        rule.waitMain { vao != null && !sees("Chưa có mật khẩu") }
-        // Chỉ gửi dạng băm, app chuông so đúng với cách băm này.
+        rule.onNodeWithText("Cho phép").tap()
+        wait("Đã cho phép"); wait("Anicca08"); shot("gui-mat-khau")
+        assertEquals(listOf("khoa-thu"), khoaOf[a1]); assertNull(names[a1])
+        // Mật khẩu phải lên trước khi mở quyền; chỉ gửi dạng băm, app chuông so đúng với cách băm này.
+        val order = calls.map { it.first }; assertTrue(order.indexOf("PUT khoa/chu/app/$a1/vao") in 0 until order.indexOf("PUT khoa/chu/app/$a1/quyen"))
         assertFalse("Anicca08" in vao.toString())
         assertEquals(vao!!.getString("hash"), Khoa.derive("anicca08", vao!!.getString("salt"), vao!!.getInt("iter")))
-        shot("app")
-        rule.onNodeWithText("Tạo mã khác").performScrollTo().tap(); wait("730 264"); wait("Đã tạo mã mới")
+        assertFalse("không còn mã kích hoạt", sees("kích hoạt"))
+        rule.onNodeWithText("Để sau").tap(); wait("1 máy đã cho phép"); shot("mot-may")
+        rule.onNodeWithTag("app-K7M2").tap(); wait("Được dùng khóa nào"); shot("app")
+        rule.onNodeWithText("Đã đặt. Bấm để xem hoặc đổi").tap(); wait("Anicca08"); shot("mat-khau")
+        rule.onNodeWithContentDescription("Chữ và số, từ 4 ký tự").performTextReplacement("Metta2027")
+        rule.onNodeWithText("Lưu mật khẩu").tap()
+        rule.waitMain { Chu.vao(ctx, a1) == "Metta2027" }; wait("Đã lưu mật khẩu của Samsung A14")
         rule.onAllNodesWithText("Khóa thử")[0].performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         wait("Thu hồi Khóa thử?")
         rule.onNodeWithText("Thu hồi").tap()
-        rule.waitMain { khoaOf[a1].orEmpty().isEmpty() && sees("Bật một khóa") }
-        assertNull(Chu.ma(ctx, a1))
+        rule.waitMain { khoaOf[a1].orEmpty().isEmpty() && sees("Chưa cấp") }
+        assertFalse(sees("Mật khẩu"))
+    }
+
+    /** Không đặt mật khẩu thì dặn họ tự đặt; Bell Remote thì không hỏi mật khẩu, cho xong chỉ báo một dòng. */
+    @Test fun allowsWithoutPassword() {
+        RemoteCore.Conf(ctx).master = true
+        rule.setContent { ChuongTheme(1) { ChuApp {} } }
+        wait("Chưa cho máy nào.")
+        rule.onNodeWithText("Cho thêm máy").tap()
+        rule.onNodeWithContentDescription("Mã app của họ, 4 ký tự").performTextInput("QX39"); wait("Thấy rồi: Bell Remote")
+        assertFalse(sees("Mật khẩu vào")); rule.onNodeWithText("Cho phép").tap()
+        wait("Đã cho phép Người B"); assertEquals(listOf("khoa-thu"), khoaOf[a2])
+        rule.onNodeWithText("Cho thêm máy").tap()
+        rule.onNodeWithContentDescription("Mã app của họ, 4 ký tự").performTextInput("QX39"); wait("Máy này đã được dùng: Khóa thử."); assertTrue(sees("Xem máy này"))
+        rule.onNodeWithContentDescription("Mã app của họ, 4 ký tự").performTextReplacement("K7M2"); wait("Để trống thì họ tự đặt")
+        rule.onNodeWithText("Cho phép").tap(); wait("ai vào trước thì người đó đặt mật khẩu"); assertNull(vao); shot("gui-cach-vao")
+    }
+
+    /** D10: chọn máy từ danh sách, hai nhóm gọn lại được, máy mới lên đầu, xóa có Lấy lại. */
+    @Test fun choosesFromInstalledPhones() {
+        RemoteCore.Conf(ctx).master = true; more = true
+        khoaOf[a2] = listOf("khoa-thu"); active += a2
+        rule.setContent { ChuongTheme(1) { ChuApp {} } }
+        wait("1 máy đã cho phép")
+        rule.onNodeWithText("Cho thêm máy").tap(); rule.onNodeWithText("Chọn từ máy đã cài app").tap()
+        wait("Chọn máy để cho phép"); wait("3 máy"); wait("Đã cho"); wait("Cần cập nhật app chuông"); shot("chon-may")
+        rule.onNodeWithTag("nhom-remote").tap(); rule.waitMain { !sees("Đã cho") }; assertEquals(false, Chu.fold(ctx, false))
+        rule.onNodeWithContentDescription("Tìm theo mã, tên hoặc loại máy").performTextInput("nguoi b"); rule.waitMain { sees("Đã cho") && !sees("Vipassana Bell") }
+        rule.onNodeWithContentDescription("Tìm theo mã, tên hoặc loại máy").performTextReplacement("")
+        wait("Vipassana Bell")
+        rule.onNodeWithTag("cho-K7M2").tap(); wait("Cho Samsung A14 dùng"); shot("cho-may")
+        rule.onNodeWithContentDescription("Tên máy, đổi được").performTextReplacement("Thiền đường nam")
+        rule.onAllNodesWithText("Cho phép").onLast().tap(); wait("Đã cho phép"); rule.onNodeWithText("Để sau").tap()
+        assertEquals("Thiền đường nam", names[a1]); wait("Thiền đường nam"); wait("Chọn máy để cho phép")
+        // Nhấn giữ thay cho vuốt; máy chưa có gì thì xóa luôn, có Lấy lại.
+        rule.onNodeWithTag("cho-Y8FN").performSemanticsAction(SemanticsActions.OnLongClick); wait("Đổi tên"); shot("vuot")
+        rule.onNodeWithText("Xóa").tap(); wait("Đã xóa máy Nhà bếp"); assertTrue("c".repeat(64) in gone)
+        rule.onAllNodesWithText("Lấy lại").onFirst().tap(); wait("Đã lấy lại Nhà bếp"); assertTrue(gone.isEmpty())
+    }
+
+    /** D10: màn Máy chuông, bấm máy là điều khiển, bấm sao là hay dùng. */
+    @Test fun bellListPicksAndStars() {
+        RemoteCore.Conf(ctx).master = true; more = true; stars += dev1; names[a1] = "Thiền đường nam"
+        var picked = ""
+        rule.setContent { ChuongTheme(1) { BellListScreen(dev1, {}) { picked = it } } }
+        wait("Đang điều khiển"); wait("Máy mới, cài hôm nay"); wait("Chưa bật điều khiển từ xa"); shot("may-chuong")
+        assertFalse("chỉ có máy chuông", sees("Người B"))
+        rule.onNodeWithContentDescription("Đưa OPPO A17 vào Hay dùng").tap(); rule.waitMain { dev2 in stars }
+        rule.onNodeWithTag("may-Y8FN").tap(); wait("đang tắt điều khiển từ xa"); assertEquals("", picked)
+        rule.onNodeWithText("Hay dùng").tap(); rule.waitMain { !sees("Nhà bếp") }; assertTrue(sees("OPPO A17"))
+        rule.onNodeWithContentDescription("Bỏ OPPO A17 khỏi Hay dùng").tap(); rule.waitMain { dev2 !in stars }; assertTrue("bấm nhầm thì bấm lại được", sees("OPPO A17"))
+        rule.onNodeWithTag("may-K7M2").performSemanticsAction(SemanticsActions.OnLongClick); rule.onNodeWithText("Xóa").tap()
+        wait("Xóa máy Thiền đường nam?"); wait("Chuông ở máy đó vẫn kêu bình thường."); shot("hoi-xoa-chuong"); rule.onNodeWithText("Không xóa").tap()
+        rule.onNodeWithText("Tất cả").tap(); rule.onNodeWithTag("may-").tap(); assertEquals(dev2, picked)
+    }
+
+    /** Bảng Chọn máy chuông của máy chủ chỉ có máy hay dùng và máy đang điều khiển. */
+    @Test fun masterSheetShowsFavouritesOnly() {
+        RemoteCore.Conf(ctx).master = true; more = true; coSao = false; RemoteCore.Conf(ctx).primaryId = dev1
+        val l = runBlocking { RemoteCore.devices(ctx) }
+        assertTrue("lần đầu tự đánh sao máy đang chọn", l.coSao && dev1 in stars); assertEquals(listOf(true, false), l.items.map { it.sao })
+        var other = false
+        rule.setContent { ChuongTheme(1) { DevicesSheet(dev1, {}, {}, {}, {}) { other = true } } }
+        wait("Thiền đường"); wait("Máy chuông khác"); shot("bang-may"); assertFalse(sees("OPPO A17"))
+        rule.onNodeWithText("Máy chuông khác").tap(); assertTrue(other)
+        rule.onNodeWithContentDescription("Đổi tên hoặc xóa máy Thiền đường").tap(); wait("Bỏ khỏi Hay dùng"); assertFalse(sees("Xóa máy khỏi danh sách"))
+        rule.onNodeWithText("Bỏ khỏi Hay dùng").tap(); rule.waitMain { dev1 !in stars }; wait("Thiền đường")
     }
 
     /** 1.6c, B14 đến B16, A3: lưu tên, thu hồi, xóa rồi lấy lại, xóa hẳn. */
@@ -156,12 +239,14 @@ class ChuTest {
         khoaOf[a2] = listOf("khoa-thu"); active += a2
         rule.setContent { ChuongTheme(1) { ChuApp {} } }
         wait("Người B"); assertFalse(sees("Máy đã xóa"))
-        rule.onNodeWithTag("app-QX39").tap(); wait("Lưu tên")
+        rule.onNodeWithTag("app-QX39").tap(); wait("Tên máy"); rule.onNodeWithText("Tên máy").tap(); wait("Lưu tên")
         rule.onAllNodes(hasSetTextAction())[0].performTextReplacement("Người Bê")
         rule.onNodeWithText("Lưu tên").tap(); wait("Đã lưu tên Người Bê"); assertEquals("Người Bê", names[a2])
+        rule.onNodeWithContentDescription("Quay lại").tap()
+        rule.waitMain { rule.onAllNodesWithTag("app-QX39").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("app-QX39").performSemanticsAction(SemanticsActions.OnLongClick); wait("Vẫn giữ tên và lịch riêng"); shot("nhan-giu")
         rule.onNodeWithText("Xóa máy này").tap(); wait("Xóa máy Người Bê?"); shot("hoi-xoa")
-        rule.onNodeWithText("Xóa máy này").tap(); wait("Đã xóa máy Người Bê"); assertTrue(a2 in gone)
+        rule.onNodeWithText("Xóa máy").tap(); wait("Đã xóa máy Người Bê"); assertTrue(a2 in gone)
         rule.onNodeWithTag("gone").performScrollTo().tap(); wait("Giữ 30 ngày rồi tự xóa hẳn."); shot("da-xoa")
         rule.onAllNodesWithText("Lấy lại").onFirst().tap()
         rule.waitMain { a2 !in gone && !sees("Máy đã xóa") }
@@ -169,6 +254,19 @@ class ChuTest {
         rule.onNodeWithText("Thu hồi quyền").tap(); wait("Thu hồi quyền của Người Bê?")
         rule.onNodeWithText("Thu hồi quyền").tap()
         rule.waitMain { khoaOf[a2].orEmpty().isEmpty() }
+    }
+
+    /** Bell Remote vừa được cho phép: báo một lần, đóng rồi không hiện lại. */
+    @Test fun tellsWhenJustAllowed() {
+        granted = true; activated = true
+        runBlocking { RemoteCore.ensure(ctx); assertFalse(Khoa.granted(ctx)); Khoa.hello(ctx); assertTrue(Khoa.granted(ctx)); Khoa.hello(ctx); assertTrue("chưa xem thì còn báo", Khoa.granted(ctx)) }
+        assertFalse(calls.last { it.first == "POST khoa/hello" }.second.getBoolean("open"))
+        rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaHost { androidx.compose.material3.Text("màn chính") } } }
+        wait("Bạn đã được cho phép"); wait("Dùng được Khóa thử."); shot("duoc-cho-phep")
+        rule.onNodeWithText("Để sau").tap(); rule.waitMain { !sees("Bạn đã được cho phép") }
+        runBlocking { Khoa.hello(ctx) }; assertFalse(Khoa.granted(ctx))
+        // Bị thu rồi được cho lại thì báo lần nữa.
+        granted = false; runBlocking { Khoa.hello(ctx) }; granted = true; runBlocking { Khoa.hello(ctx) }; assertTrue(Khoa.granted(ctx))
     }
 
     /** 1.6c, B3: Soạn khóa cũng ghi rõ từng thay đổi và bỏ riêng được. */
@@ -188,8 +286,8 @@ class ChuTest {
         RemoteCore.Conf(ctx).master = true
         khoaOf[a2] = listOf("khoa-thu"); active += a2
         rule.setContent { ChuongTheme(1) { ChuApp {} } }
-        wait("Người B"); wait("Đã kích hoạt")
-        rule.onNodeWithText("Soạn").tap()
+        wait("Người B"); rule.onNodeWithText("Khóa").tap(); wait("1 máy đang dùng"); shot("khoa")
+        rule.onNodeWithText("Khóa thử").tap()
         wait("Mọi người đã nhận"); wait("Mọi thời khóa biểu dùng chung")
         shot("soan")
         // Bản 1.6b, mục AX: lịch nằm trong từng thời khóa biểu, sửa bằng cùng bảng với người dùng.

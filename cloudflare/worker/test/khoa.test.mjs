@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import worker from "../src/index.js";
 import { K, cleanLich, khoaTick, shortCode } from "../src/khoa.js";
 import { EMULATOR, R, TTL, tick } from "../src/remote.js";
-import { FakeBucket, call, makeEnv, pair, reg, setup } from "./gia.mjs";
+import { FakeBucket, FakeD1, call, makeEnv, pair, reg, setup } from "./gia.mjs";
 
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const H1 = sha("may-1|vn.chuongthien.app"), H2 = sha("may-1|vn.vipassanabell.remote");
@@ -36,7 +36,14 @@ async function khoaSetup() {
   const apps = async () => (await kcall(s.e, "GET", "chu/app", { dev: s.master })).j.items;
   const idOf = async (h) => (await apps()).find((a) => a.code === shortCode(h)).id;
   const cap = async (h, l = [kh.id]) => (await kcall(s.e, "PUT", "chu/app/" + (await idOf(h)) + "/quyen", { dev: s.master, body: { khoa: l } })).j;
-  return { ...s, kh, b1, b2, hello, apps, idOf, cap };
+  /** App đang chờ mã như thời 1.6a đến 1.6c: có quyền, chưa kích hoạt, mã do máy chủ tạo bằng đường cũ. */
+  const cho = async (h) => {
+    await cap(h);
+    const id = await idOf(h);
+    await s.e.DB.prepare("UPDATE k_app SET active = 0 WHERE id = ?").bind(id).run();
+    return (await kcall(s.e, "POST", "chu/app/" + id + "/ma", { dev: s.master })).j.ma;
+  };
+  return { ...s, kh, b1, b2, hello, apps, idOf, cap, cho };
 }
 
 test("khóa: chưa được cấp thì chỉ biết none, không mở được gì; mã 4 ký tự khớp app", async () => {
@@ -53,49 +60,60 @@ test("khóa: chưa được cấp thì chỉ biết none, không mở được g
   assert.equal(JSON.stringify(l).includes(H1), false, "không trả lại khóa của app");
 });
 
-test("khóa: kích hoạt bằng mã một lần, cài lại vẫn còn quyền, thu hồi rồi cấp lại thì mã mới", async () => {
+test("1.6d: cấp là dùng được ngay, không còn mã; cài lại vẫn còn quyền; thu hồi rồi cấp lại dùng được liền", async () => {
   const s = await khoaSetup();
-  const { ma } = await s.cap(H1);
-  assert.match(ma, /^\d{6}$/);
-  assert.ok(s.fcm.sent.some((x) => x.t === "khoa" && x.token === "ktok-" + H1.slice(0, 4)));
-  assert.deepEqual((await s.hello(H1)).j, { state: "wait" });
-  assert.deepEqual((await s.hello(H2, "remote")).j, { state: "none" }, "quyền cấp riêng từng app");
-  const on = await kcall(s.e, "POST", "activate", { h: H1, body: { ma: ma.slice(0, 3) + " " + ma.slice(3) } });
-  assert.equal(on.j.state, "on");
-  assert.equal(on.j.khoa[0].name, "Khóa thử");
-  assert.deepEqual(on.j.khoa[0].lich[0].map((x) => x.t), ["09:00", "10:00"]);
-  assert.equal(on.j.khoa[0].mine, null);
-  assert.equal((await s.hello(H1)).j.state, "on", "cài lại app ra cùng mã băm, không phải kích hoạt lại");
-  // Thêm khóa khác cho app đã kích hoạt thì không cần mã mới.
-  assert.equal((await s.cap(H1)).ma, null);
-  assert.equal((await s.cap(H1, [])).ma, null);
-  assert.deepEqual((await s.hello(H1)).j, { state: "none" });
-  assert.equal((await kcall(s.e, "GET", "bai/" + s.b1.id, { h: H1 })).status, 404, "thu hồi thì không tải được nữa");
-  const m2 = (await s.cap(H1)).ma;
-  assert.match(m2, /^\d{6}$/);
-  if (m2 !== ma) assert.equal((await kcall(s.e, "POST", "activate", { h: H1, body: { ma } })).status, 403, "mã cũ không dùng lại được");
-  assert.equal((await kcall(s.e, "POST", "activate", { h: H1, body: { ma: m2 } })).j.state, "on");
+  for (const [h, kind] of [[H1, "bell"], [H2, "remote"]]) {
+    s.fcm.sent.length = 0;
+    assert.deepEqual(await s.cap(h), { khoa: [s.kh.id], ma: null });
+    assert.ok(s.fcm.sent.some((x) => x.t === "khoa" && x.token === "ktok-" + h.slice(0, 4)), "máy đó được báo ngay");
+    const on = await s.hello(h, kind);
+    assert.equal(on.j.state, "on");
+    assert.equal(on.j.khoa[0].name, "Khóa thử");
+    assert.deepEqual(on.j.khoa[0].lich[0].map((x) => x.t), ["09:00", "10:00"]);
+    assert.equal(on.j.khoa[0].mine, null);
+    if (kind === "bell") assert.deepEqual((await s.hello(H2, "remote")).j, { state: "none" }, "quyền cấp riêng từng app");
+    // App cũ đang mở màn nhập mã: gõ gì cũng vào.
+    assert.equal((await kcall(s.e, "POST", "activate", { h, body: { ma: "123456" } })).j.state, "on");
+    assert.equal((await kcall(s.e, "POST", "chu/app/" + (await s.idOf(h)) + "/ma", { dev: s.master })).status, 409, "app chủ cũ xin mã thì báo đã dùng được");
+    await s.cap(h, []);
+    assert.deepEqual((await s.hello(h, kind)).j, { state: "none" });
+    assert.equal((await kcall(s.e, "GET", "bai/" + s.b1.id, { h })).status, 404, "thu hồi thì không tải được nữa");
+    await s.cap(h);
+    assert.equal((await s.hello(h, kind)).j.state, "on");
+  }
 });
 
-test("khóa: sai mã 5 lần thì khóa 15 phút, tạo mã khác thì nhập được ngay", async () => {
+test("1.6d: app đang chờ mã từ bản trước được chuyển sang dùng được", async () => {
   const s = await khoaSetup();
-  const { ma } = await s.cap(H2);
+  await s.cho(H1);
+  assert.deepEqual((await s.hello(H1)).j, { state: "wait" });
+  // Worker khởi động lại: cùng dữ liệu, đối tượng khác.
+  const db = new FakeD1(); db.db = s.e.DB.db; s.e.DB = db;
+  assert.equal((await s.hello(H1)).j.state, "on");
+  assert.deepEqual((await s.hello(H2, "remote")).j, { state: "none" });
+});
+
+test("đường kích hoạt cũ: sai mã 5 lần thì khóa 15 phút, tạo mã khác thì nhập được ngay", async () => {
+  const s = await khoaSetup();
+  const go = (h, ma) => kcall(s.e, "POST", "activate", { h, body: { ma } });
+  const ma = await s.cho(H2);
+  assert.match(ma, /^\d{6}$/);
   const bad = ma === "000000" ? "111111" : "000000";
-  for (let i = 1; i < K.fails; i++) assert.deepEqual((await kcall(s.e, "POST", "activate", { h: H2, body: { ma: bad } })).j.left, K.fails - i);
-  assert.equal((await kcall(s.e, "POST", "activate", { h: H2, body: { ma: bad } })).status, 429);
-  assert.equal((await kcall(s.e, "POST", "activate", { h: H2, body: { ma } })).status, 429, "đang khóa thì mã đúng cũng không nhận");
+  for (let i = 1; i < K.fails; i++) assert.deepEqual((await go(H2, bad)).j.left, K.fails - i);
+  assert.equal((await go(H2, bad)).status, 429);
+  assert.equal((await go(H2, ma)).status, 429, "đang khóa thì mã đúng cũng không nhận");
   const m2 = (await kcall(s.e, "POST", "chu/app/" + (await s.idOf(H2)) + "/ma", { dev: s.master })).j.ma;
-  assert.equal((await kcall(s.e, "POST", "activate", { h: H2, body: { ma: m2 } })).j.state, "on");
+  assert.equal((await go(H2, m2.slice(0, 3) + " " + m2.slice(3))).j.state, "on");
   // Đường còn lại: chờ hết 15 phút.
-  const { ma: m3 } = await s.cap(H1);
-  for (let i = 0; i < K.fails; i++) await kcall(s.e, "POST", "activate", { h: H1, body: { ma: m3 === "000000" ? "111111" : "000000" } });
+  const m3 = await s.cho(H1);
+  for (let i = 0; i < K.fails; i++) await go(H1, m3 === "000000" ? "111111" : "000000");
   s.clock.t += K.blockMin * 60000 + 1;
-  assert.equal((await kcall(s.e, "POST", "activate", { h: H1, body: { ma: m3 } })).j.state, "on");
+  assert.equal((await go(H1, m3)).j.state, "on");
 });
 
 test("khóa: tải bài có kiểm quyền, tải tiếp từ giữa; lịch riêng lưu trên máy chủ và không bị lịch mới đè", async () => {
   const s = await khoaSetup();
-  await kcall(s.e, "POST", "activate", { h: H1, body: { ma: (await s.cap(H1)).ma } });
+  await s.cap(H1);
   const all = await kcall(s.e, "GET", "bai/" + s.b1.id, { h: H1 });
   assert.equal(new TextDecoder().decode(all.raw), "0123456789");
   const part = await kcall(s.e, "GET", "bai/" + s.b1.id, { h: H1, headers: { range: "bytes=4-" } });
@@ -116,8 +134,8 @@ test("khóa: tải bài có kiểm quyền, tải tiếp từ giữa; lịch ri�
 
 test("khóa: mật khẩu vào chỉ gửi cho App chuông, chỉ máy chủ đặt được", async () => {
   const s = await khoaSetup();
-  await kcall(s.e, "POST", "activate", { h: H1, body: { ma: (await s.cap(H1)).ma } });
-  await kcall(s.e, "POST", "activate", { h: H2, body: { ma: (await s.cap(H2)).ma } });
+  await s.cap(H1);
+  await s.cap(H2);
   const vao = { salt: "aa", hash: "bb", iter: 60000 };
   for (const h of [H1, H2]) assert.equal((await kcall(s.e, "PUT", "chu/app/" + (await s.idOf(h)) + "/vao", { dev: s.master, body: { vao } })).status, 200);
   assert.deepEqual((await s.hello(H1)).j.vao, vao);
@@ -251,7 +269,7 @@ test("1.6: lệnh mã PIN và lệnh gỡ dọn cũ", async () => {
 
 test("1.6c: xóa app là xóa tạm, lấy lại nguyên quyền và lịch riêng; xóa hẳn hay quá 30 ngày thì hết", async () => {
   const s = await khoaSetup();
-  await kcall(s.e, "POST", "activate", { h: H1, body: { ma: (await s.cap(H1)).ma } });
+  await s.cap(H1);
   await kcall(s.e, "PUT", "lich/" + s.kh.id, { h: H1, body: { lich: [[{ t: "07:00", b: s.b1.id }]] } });
   const id = await s.idOf(H1), D = { dev: s.master };
   const gone = async () => (await kcall(s.e, "GET", "chu/app", D)).j.gone;
@@ -261,19 +279,19 @@ test("1.6c: xóa app là xóa tạm, lấy lại nguyên quyền và lịch riê
   assert.ok(s.fcm.sent.some((x) => x.t === "khoa"), "máy đó được báo ngay");
   assert.deepEqual((await s.hello(H1)).j, { state: "none" });
   assert.equal((await kcall(s.e, "GET", "bai/" + s.b1.id, { h: H1 })).status, 404);
-  assert.equal((await s.apps()).some((a) => a.id === id), false, "mở app lại cũng không hiện ở danh sách");
+  assert.equal((await s.apps()).some((a) => a.id === id), false, "vừa xóa xong, app cũ hỏi lại vì được báo thì không tính là mở app");
   assert.deepEqual((await gone()).map((x) => [x.id, x.khoa]), [[id, [s.kh.id]]]);
   assert.equal((await kcall(s.e, "PUT", "chu/app/" + id + "/quyen", { ...D, body: { khoa: [s.kh.id] } })).status, 404);
   assert.deepEqual((await kcall(s.e, "POST", "chu/app/" + id + "/lai", D)).j.khoa, [s.kh.id]);
   const back = (await s.hello(H1)).j;
   assert.equal(back.state, "on", "không cần mã mới"); assert.equal(back.khoa[0].mine[0][0].t, "07:00");
   assert.deepEqual(await gone(), []);
-  // Chưa kích hoạt mà xóa rồi lấy lại: mã đã gửi vẫn dùng được.
-  const ma2 = (await s.cap(H2)).ma, id2 = await s.idOf(H2);
+  // Bản 1.6d: app chờ mã mà xóa rồi lấy lại thì dùng được luôn.
+  const ma2 = await s.cho(H2), id2 = await s.idOf(H2);
   await kcall(s.e, "DELETE", "chu/app/" + id2, D);
   assert.equal((await kcall(s.e, "POST", "activate", { h: H2, body: { ma: ma2 } })).status, 404);
   await kcall(s.e, "POST", "chu/app/" + id2 + "/lai", D);
-  assert.equal((await kcall(s.e, "POST", "activate", { h: H2, body: { ma: ma2 } })).j.state, "on");
+  assert.equal((await s.hello(H2, "remote")).j.state, "on");
   // Xóa hẳn: app còn cài thì hiện lại như máy mới, không có quyền.
   await kcall(s.e, "DELETE", "chu/app/" + id, D);
   assert.equal((await kcall(s.e, "DELETE", "chu/app/" + id + "/han", D)).status, 200);
@@ -294,7 +312,7 @@ test("1.6c: app chuông tự đặt mật khẩu vào khi máy chủ chưa đặ
   const s = await khoaSetup();
   const v = (hash) => ({ salt: "aa", hash, iter: 60000 });
   assert.equal((await kcall(s.e, "PUT", "vao", { h: H1, body: { vao: v("tu1") } })).status, 404, "chưa có quyền thì như không có đường này");
-  await kcall(s.e, "POST", "activate", { h: H1, body: { ma: (await s.cap(H1)).ma } });
+  await s.cap(H1);
   assert.equal((await kcall(s.e, "PUT", "vao", { h: H1, body: { vao: { salt: "a" } } })).status, 400);
   assert.equal((await kcall(s.e, "PUT", "vao", { h: H1, body: { vao: v("tu1") } })).status, 200);
   assert.equal((await kcall(s.e, "PUT", "vao", { h: H1, body: { vao: v("tu2") } })).status, 200, "tự đặt lại được");

@@ -8,11 +8,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import vn.chuongthien.app.data.Store
 import vn.chuongthien.app.khoa.Bai
 import vn.chuongthien.app.khoa.Khoa
 import vn.chuongthien.app.khoa.KhoaHoc
 import vn.chuongthien.app.khoa.Muc
 import vn.chuongthien.app.khoa.Tkb
+import vn.chuongthien.app.tr
 import vn.chuongthien.app.tuxa.Link
 import java.text.Normalizer
 
@@ -23,40 +25,59 @@ object Chu {
         val khoa: List<String>, val vao: Boolean, val blocked: Boolean,
         /** Mật khẩu vào do họ tự đặt. */
         val tu: Boolean = false,
-    )
+        /** Mã dùng để đổi tên, xóa, lấy lại. [id] trống: app chuông cũ chưa báo mã, chưa cho phép được. */
+        val key: String = id,
+        /** Máy này ở phần điều khiển từ xa; null: app chuông cần cập nhật. */
+        val link: String? = null,
+        /** Đang bật điều khiển từ xa. */
+        val on: Boolean = false,
+        val sao: Boolean = false,
+        /** Lúc cài, hay lúc hiện lại sau khi bị xóa. */
+        val since: Long = 0,
+        /** Các khóa từng được dùng trước khi bị xóa. */
+        val cu: List<String> = emptyList(),
+        /** Lúc xóa, với máy trong Máy đã xóa. */
+        val at: Long = 0,
+    ) {
+        /** Tên bạn đặt, chưa đặt thì loại máy, không có nữa thì mã. */
+        val label get() = name.ifEmpty { model.ifEmpty { code.ifEmpty { tr("Máy chuông", "Bell phone") } } }
+        /** Mới cài và chưa làm gì với nó. */
+        fun isNew(now: Long) = khoa.isEmpty() && !sao && since > now - 7 * 86_400_000L
+    }
 
-    /** Máy đã xóa, giữ [All.keepDays] ngày để lấy lại (bản 1.6c, B16). */
-    data class Gone(val id: String, val code: String, val bell: Boolean, val name: String, val at: Long)
-    data class All(val apps: List<AppRow>, val gone: List<Gone>, val keepDays: Int)
+    data class All(val apps: List<AppRow>, val gone: List<AppRow>, val keepDays: Int, val now: Long = System.currentTimeMillis())
 
     private suspend fun call(ctx: Context, method: String, path: String, body: JSONObject? = null): Link.Reply {
         val c = RemoteCore.ensure(ctx) ?: return Link.Reply(0, JSONObject())
         return Khoa.request(method, "chu/$path", body, c.auth)
     }
 
-    /** Mã kích hoạt và mật khẩu vào: Worker chỉ giữ dạng băm, nên bản đọc được nằm riêng ở điện thoại này để xem lại. */
+    /** Mật khẩu vào: Worker chỉ giữ dạng băm, nên bản đọc được nằm riêng ở điện thoại này để xem lại. */
     private fun sp(ctx: Context) = ctx.applicationContext.getSharedPreferences("chu", Context.MODE_PRIVATE)
-    fun ma(ctx: Context, id: String): String? = sp(ctx).getString("ma-$id", null)
     fun vao(ctx: Context, id: String): String = sp(ctx).getString("vao-$id", "") ?: ""
 
     suspend fun apps(ctx: Context): List<AppRow>? = all(ctx)?.apps
 
     suspend fun all(ctx: Context): All? {
-        val r = call(ctx, "GET", "app")
-        if (!r.ok) return null
-        val g = r.json.optJSONArray("gone") ?: JSONArray()
-        val gone = List(g.length()) { g.getJSONObject(it).let { o -> Gone(o.getString("id"), o.optString("code"), o.optString("kind") == "bell", o.optString("name"), o.optLong("at")) } }
-        val a = r.json.optJSONArray("items") ?: JSONArray()
-        return All(rows(a), gone, r.json.optInt("goneDays", 30))
+        val apps = ArrayList<AppRow>(); val gone = ArrayList<AppRow>(); var keep = 30; var now = System.currentTimeMillis(); var from = 0
+        while (true) {
+            val r = call(ctx, "GET", "may?from=$from")
+            if (!r.ok) return null
+            apps += rows(r.json.optJSONArray("items")); gone += rows(r.json.optJSONArray("gone"))
+            keep = r.json.optInt("goneDays", 30); now = r.json.optLong("now", now)
+            val next = r.json.optInt("next", 0)
+            if (next <= from) return All(apps, gone.sortedByDescending { it.at }, keep, now)
+            from = next
+        }
     }
 
-    private fun rows(a: JSONArray): List<AppRow> {
-        return List(a.length()) { i ->
-            val o = a.getJSONObject(i)
-            val k = o.optJSONArray("khoa") ?: JSONArray()
-            AppRow(o.getString("id"), o.optString("code"), o.optString("kind") == "bell", o.optString("model"), o.optString("name"), o.optString("app"),
-                if (o.isNull("seen")) 0L else o.optLong("seen"), o.optBoolean("active"), List(k.length()) { k.getString(it) }, o.optBoolean("vao"), o.optBoolean("blocked"), o.optBoolean("tu"))
-        }
+    private fun strings(k: JSONArray?) = if (k == null) emptyList() else List(k.length()) { k.getString(it) }
+
+    private fun rows(a: JSONArray?): List<AppRow> = if (a == null) emptyList() else List(a.length()) { i ->
+        val o = a.getJSONObject(i)
+        AppRow(if (o.isNull("id")) "" else o.getString("id"), o.optString("code"), o.optString("kind") == "bell", o.optString("model"), o.optString("name"), o.optString("app"),
+            if (o.isNull("seen")) 0L else o.optLong("seen"), o.optBoolean("active"), strings(o.optJSONArray("khoa")), o.optBoolean("vao"), o.optBoolean("blocked"), o.optBoolean("tu"),
+            o.getString("key"), if (o.isNull("bell")) null else o.optString("bell").ifEmpty { null }, o.optBoolean("on"), o.optBoolean("sao"), o.optLong("since"), strings(o.optJSONArray("cu")), o.optLong("at"))
     }
 
     suspend fun courses(ctx: Context): List<KhoaHoc>? {
@@ -66,28 +87,23 @@ object Chu {
         return List(a.length()) { Khoa.read(a.getJSONObject(it)) }
     }
 
-    suspend fun rename(ctx: Context, id: String, name: String): Boolean = call(ctx, "PATCH", "app/$id", JSONObject().put("name", name.trim())).ok
+    suspend fun rename(ctx: Context, key: String, name: String): Boolean = call(ctx, "PATCH", "may/$key", JSONObject().put("name", name.trim())).ok
 
-    /** Cho hoặc thu các khóa. Lần cấp đầu có mã kích hoạt mới; thu hết thì mã cũ bỏ đi. */
-    suspend fun grant(ctx: Context, id: String, khoa: List<String>): Boolean {
-        val r = call(ctx, "PUT", "app/$id/quyen", JSONObject().put("khoa", JSONArray(khoa)))
-        if (r.ok) {
-            if (!r.json.isNull("ma") && r.json.has("ma")) sp(ctx).edit().putString("ma-$id", r.json.getString("ma")).apply()
-            else if (khoa.isEmpty()) sp(ctx).edit().remove("ma-$id").apply()
-        }
-        return r.ok
+    /** Cho hoặc thu các khóa; cho là dùng được ngay. */
+    suspend fun grant(ctx: Context, id: String, khoa: List<String>): Boolean = call(ctx, "PUT", "app/$id/quyen", JSONObject().put("khoa", JSONArray(khoa))).ok
+
+    /** Xóa tạm: ra khỏi mọi danh sách và mất quyền ngay; tên, dấu sao, mật khẩu và lịch riêng còn giữ để [restore]. */
+    suspend fun remove(ctx: Context, a: AppRow): Boolean {
+        val ok = call(ctx, "DELETE", "may/${a.key}").ok
+        if (ok && a.link != null) withContext(Dispatchers.IO) { runCatching { Store.forget(ctx, a.link) } }
+        return ok
     }
+    suspend fun restore(ctx: Context, key: String): Boolean = call(ctx, "POST", "may/$key/lai").ok
+    suspend fun wipe(ctx: Context, key: String): Boolean = call(ctx, "DELETE", "may/$key/han").ok.also { if (it) sp(ctx).edit().remove("ma-$key").remove("vao-$key").apply() }
 
-    /** Xóa tạm: mất quyền ngay, tên, mật khẩu và lịch riêng còn giữ để [restore]. */
-    suspend fun remove(ctx: Context, id: String): Boolean = call(ctx, "DELETE", "app/$id").ok
-    suspend fun restore(ctx: Context, id: String): Boolean = call(ctx, "POST", "app/$id/lai").ok
-    suspend fun wipe(ctx: Context, id: String): Boolean = call(ctx, "DELETE", "app/$id/han").ok.also { if (it) sp(ctx).edit().remove("ma-$id").remove("vao-$id").apply() }
-
-    suspend fun newCode(ctx: Context, id: String): Boolean {
-        val r = call(ctx, "POST", "app/$id/ma")
-        if (r.ok) sp(ctx).edit().putString("ma-$id", r.json.getString("ma")).apply()
-        return r.ok
-    }
+    /** Nhóm máy trong Chọn máy để cho phép đang mở hay gọn; null là chưa bấm lần nào. */
+    fun fold(ctx: Context, bell: Boolean): Boolean? = sp(ctx).let { if (it.contains("nhom-$bell")) it.getBoolean("nhom-$bell", true) else null }
+    fun setFold(ctx: Context, bell: Boolean, open: Boolean) = sp(ctx).edit().putBoolean("nhom-$bell", open).apply()
 
     /** Mật khẩu vào của app chuông: gửi dạng băm. */
     suspend fun setVao(ctx: Context, id: String, pw: String): Boolean {

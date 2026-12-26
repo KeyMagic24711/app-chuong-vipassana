@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 175, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 176, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
 
-**ĐANG LÀM BẢN 1.6d (từ 26/12/2026).** Chủ dự án cho phép (nguyên văn): "Toàn quyền duyệt cho ra bản APK. Bản APK này sẽ là 1.6d". Gồm sửa mã hai app và Worker, triển khai Worker, dựng và phát hành v1.6d (versionCode từ 150). Quyền hết khi 1.6d ra. Nội dung: mục D và E của `KE-HOACH-BAN-SAU.md` (không làm D11, D12, E3, E8, E9, E12, E13). Đã xong mã phần chuông và giao diện (các ô đã đánh dấu); còn D9, D10, E10, hướng dẫn Bell Remote, rồi kiểm thử đủ và phát hành.
+**ĐANG LÀM BẢN 1.6d (từ 26/12/2026).** Chủ dự án cho phép (nguyên văn): "Toàn quyền duyệt cho ra bản APK. Bản APK này sẽ là 1.6d". Gồm sửa mã hai app và Worker, triển khai Worker, dựng và phát hành v1.6d (versionCode từ 150). Quyền hết khi 1.6d ra. Nội dung: mục D và E của `KE-HOACH-BAN-SAU.md` (không làm D11, D12, E3, E8, E9, E12, E13). Đã xong mã mọi mục, Worker đã triển khai; còn chờ Kiểm thử trên GitHub xanh rồi dựng và phát hành.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1249,3 +1249,13 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Đã code: D1 đến D8, D13, D14, D15, E1, E2, E4, E5, E6, E7, E11; hướng dẫn trong app và `huong-dan/*-v1.6d*.md` của Vipassana Bell. Test mới: `Ban16dTest`, `Ban16dUiTest`. `ScreenshotTest`, `GuideShotsTest` cố định giờ 04:00 qua `TodayScreen.clock`.
 - Mẹo: test giao diện nối nhau trong một máy ảo phải chờ `Scheduler.reschedule` (chạy trên UiMain) xong hẳn ở `@After`, không thì bài sau đứng chờ khóa (xem `Ban16dUiTest.clean`).
 - Chưa làm: D9, D10, E10 (máy chủ, Bell Remote, Worker), hướng dẫn Bell Remote 1.6d. Chưa chạy đủ bộ test, chưa dựng.
+
+## Lần 176, 26/12/2026: xong phần máy chủ và Bell Remote, triển khai Worker
+
+- D9, D10: `MayUi.kt` (mới: `May` giữ danh sách, `BellListScreen` màn Máy chuông, `PickPage` Chọn máy để cho phép, `AllowSheet`, `SentSheet`, `GoneAll`), `ChuScreens.kt` viết lại `ChuApp`, `MainPage`, `AppPage`; `Chu.kt` dùng `chu/may`. Bỏ mã kích hoạt ở app chủ; màn nhập mã cũ còn trong `KhoaUi.kt` cho máy chủ chưa đổi.
+- `Khoa.hello`: App chuông gửi kèm X-Device; `open: true` chỉ khi có người vừa mở app (cờ `moGui`). Bell Remote vừa được cho phép thì báo một lần (cờ `nhan`). Câu trên bảng ghi "Cài đặt › Xem thêm › Khóa ngắn ngày" vì mục này nằm trong Xem thêm với máy thường.
+- Máy chủ xóa máy chuông ở màn Máy chuông; bảng Chọn máy chuông của máy chủ chỉ còn đổi tên và bỏ hay thêm Hay dùng.
+- E10: ghép xong hỏi một lần "Máy này luôn có mạng không?" (`AddDeviceScreen`).
+- **Worker đã triển khai:** đổi `khoa.js` (ee6bb9e0…) và `remote.js` (5cac80d3…), SHA-256 cả ba file khớp kho; đủ 7 binding, cron 15 phút; bảng mới `sao`, `k_noi`, `k_lai` đã có trên D1. Dùng đường `PUT …/scripts/vipassana-bell-api/content` nên binding không bị đụng tới.
+- Hướng dẫn `huong-dan-bell-remote-v1.6d{,-en}.md`.
+- Test tại chỗ: App chuông 659, Bell Remote 84, Worker 61, đạt hết.

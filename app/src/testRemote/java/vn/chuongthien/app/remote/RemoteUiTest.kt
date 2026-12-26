@@ -70,6 +70,8 @@ class RemoteUiTest {
                     .put(JSONObject().put("id", bell).put("name", "Thiền đường").put("seen", seen).put("proto", 1).put("online", online).put("app", "1.6").put("status", status))
                     .put(JSONObject().put("id", "00000000000000bb").put("name", "Máy cũ").put("proto", 0).put("status", JSONObject()))))
                 p == "master/activate" -> j(403, JSONObject().put("error", "sai").put("left", 2))
+                p == "pair/claim" -> j(200, JSONObject().put("bell", JSONObject().put("id", bell).put("name", "Thiền đường")))
+                p.startsWith("pair/status") -> j(200, JSONObject().put("state", "done").put("bell", JSONObject().put("id", bell).put("name", "Thiền đường")))
                 p == "devices/$bell" -> { if (body.has("online")) online = body.getBoolean("online"); j(200, JSONObject()) }
                 p == "devices/$bell/snapshot" -> j(404, JSONObject().put("error", "chưa có"))
                 p == "devices/$bell/commands" && req.method == "POST" -> {
@@ -461,5 +463,16 @@ class RemoteUiTest {
         assertEquals(20_000L, n.timeoutAfter)
         Notify.clearRinging(ctx)
         assertTrue(nm.allNotifications.isEmpty())
+    }
+
+    /** E10: ghép xong thì hỏi một lần máy có luôn có mạng không. */
+    @Test fun asksOnlineRightAfterPairing() {
+        var done = 0
+        rule.setContent { ChuongTheme(1) { AddDeviceScreen({}) { done++ } } }
+        rule.onNode(hasSetTextAction()).performTextInput("ABCD2345"); rule.onNodeWithText("Ghép máy").performClick()
+        waitText("Máy này luôn có mạng không?")
+        assertEquals(false, online)
+        rule.onNodeWithText("Có, mất liên lạc thì báo tôi").performScrollTo().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.waitUntil(10_000) { rule.waitForIdle(); org.robolectric.shadows.ShadowLooper.idleMainLooper(); done == 1 }; assertEquals(true, online)
     }
 }

@@ -39,6 +39,9 @@ object RemoteCore {
         var master: Boolean
             get() = sp.getBoolean("master", false)
             set(v) = sp.edit().putBoolean("master", v).apply()
+        var coSao: Boolean
+            get() = sp.getBoolean("coSao", false)
+            set(v) = sp.edit().putBoolean("coSao", v).apply()
         /** Danh sách máy lần gần nhất (để mở app khi mất mạng vẫn thấy). */
         var devicesJson: String
             get() = sp.getString("devices", "").orEmpty()
@@ -96,6 +99,8 @@ object RemoteCore {
         val remotes: List<String> = emptyList(),
         /** Máy này luôn có mạng: mất liên lạc thì báo (người dùng bật ở Cài đặt). */
         val online: Boolean = false,
+        /** Hay dùng: luôn có ở Chọn máy chuông (chỉ máy chủ, bản 1.6d). */
+        val sao: Boolean = true,
     ) {
         val label get() = name.ifBlank { tr("Máy chuông", "Bell device") }
         val needsUpdate get() = proto < Link.PROTO
@@ -104,7 +109,9 @@ object RemoteCore {
     /** Máy đã xóa, còn lấy lại được (bản 1.6c, B17). */
     data class Gone(val id: String, val name: String, val at: Long) { val label get() = name.ifBlank { tr("Máy chuông", "Bell device") } }
 
-    data class Devices(val master: Boolean, val items: List<Dev>, val offline: Boolean = false, val gone: List<Gone> = emptyList())
+    data class Devices(val master: Boolean, val items: List<Dev>, val offline: Boolean = false, val gone: List<Gone> = emptyList(),
+        /** Máy chủ đã dùng mục Hay dùng: Chọn máy chuông chỉ hiện máy có sao. */
+        val coSao: Boolean = false)
 
     private fun gone(s: String): List<Gone> = runCatching { JSONArray(s) }.getOrDefault(JSONArray()).let { a -> List(a.length()) { a.getJSONObject(it).let { o -> Gone(o.optString("id"), o.optString("name"), o.optLong("at")) } } }
 
@@ -112,7 +119,7 @@ object RemoteCore {
         o.optString("id"), o.optString("name"), o.optLong("seen", 0L), o.optString("app"), o.optInt("proto", 0),
         o.optJSONObject("status") ?: JSONObject(), if (o.isNull("rev") || !o.has("rev")) null else o.optLong("rev"),
         (o.optJSONArray("remotes") ?: JSONArray()).let { a -> List(a.length()) { a.getJSONObject(it).optString("name") } },
-        o.optBoolean("online"),
+        o.optBoolean("online"), o.optBoolean("sao", true),
     )
 
     /** Đăng ký Bell Remote với Worker nếu chưa có. */
@@ -141,20 +148,26 @@ object RemoteCore {
     fun cached(ctx: Context): Devices {
         val c = Conf(ctx.applicationContext)
         val a = runCatching { JSONArray(c.devicesJson) }.getOrDefault(JSONArray())
-        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) }, offline = true, gone = gone(c.goneJson))
+        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) }, offline = true, gone = gone(c.goneJson), coSao = c.coSao)
     }
 
     /** Danh sách máy chuông điều khiển được: máy chủ thấy mọi máy đang bật công tắc, máy phụ chỉ máy đã ghép. */
     suspend fun devices(ctx: Context): Devices {
-        val r = call(ctx, "GET", "devices")
+        var r = call(ctx, "GET", "devices")
         if (!r.ok) return cached(ctx)
         val c = Conf(ctx.applicationContext)
+        // Lần đầu dùng bản có Hay dùng: máy đang chọn và các máy đã tự ghép được đánh sao sẵn, để Chọn máy chuông không trống.
+        if (r.json.optBoolean("master") && r.json.has("coSao") && !r.json.optBoolean("coSao")) {
+            val first = c.primaryId.ifEmpty { r.json.optJSONArray("items")?.optJSONObject(0)?.optString("id").orEmpty() }
+            if (first.isNotEmpty() && call(ctx, "POST", "sao", JSONObject().put("bell", first)).ok) call(ctx, "GET", "devices").let { if (it.ok) r = it }
+        }
         c.master = r.json.optBoolean("master")
+        c.coSao = c.master && r.json.optBoolean("coSao")
         val a = r.json.optJSONArray("items") ?: JSONArray()
         if (r.json.has("now")) c.skew = r.json.optLong("now") - System.currentTimeMillis()
         c.devicesJson = a.toString()
         c.goneJson = r.json.optJSONArray("gone")?.toString().orEmpty()
-        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) }, gone = gone(c.goneJson))
+        return Devices(c.master, List(a.length()) { dev(a.getJSONObject(it)) }, gone = gone(c.goneJson), coSao = c.coSao)
     }
 
     /** Lưu trạng thái mới của máy [id] vào danh sách giữ trên điện thoại, để mở app khi mất mạng vẫn thấy lần cuối. */
@@ -177,6 +190,16 @@ object RemoteCore {
     }
 
     suspend fun setOnline(ctx: Context, id: String, on: Boolean): Boolean = call(ctx, "PATCH", "devices/$id", JSONObject().put("online", on)).ok
+
+    /** Đánh hay bỏ dấu Hay dùng (chỉ máy chủ). */
+    suspend fun star(ctx: Context, id: String, on: Boolean): Boolean {
+        val ok = call(ctx, if (on) "PUT" else "DELETE", "devices/$id/sao").ok
+        if (ok) {
+            val c = Conf(ctx.applicationContext)
+            runCatching { JSONArray(c.devicesJson) }.getOrNull()?.let { a -> for (i in 0 until a.length()) a.getJSONObject(i).let { if (it.optString("id") == id) it.put("sao", on) }; c.devicesJson = a.toString() }
+        }
+        return ok
+    }
 
     // ───────── Máy chủ (R4) ─────────
 

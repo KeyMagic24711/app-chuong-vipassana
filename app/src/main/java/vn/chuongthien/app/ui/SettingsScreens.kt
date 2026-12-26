@@ -54,10 +54,10 @@ import java.util.Locale
 @Composable
 fun PageScaffold(
     title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, bg: Color = pal.page,
-    help: String? = null, guide: Int? = null, titleMod: Modifier = Modifier,
+    help: String? = null, guide: Int? = null, titleMod: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Scaffold(containerColor = bg, topBar = { TopBar(title, openDrawer = openDrawer, onBack = onBack, help = help, guide = guide, titleMod = titleMod) }) { pad ->
+    Scaffold(containerColor = bg, topBar = { TopBar(title, openDrawer = openDrawer, onBack = onBack, help = help, guide = guide, titleMod = titleMod, actions = actions) }) { pad ->
         Column(
             Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(8.dp), content = content,
