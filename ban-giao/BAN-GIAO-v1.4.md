@@ -2,9 +2,13 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 184, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 185, ĐÃ PHÁT HÀNH BẢN 1.6d)
 
-**ĐANG LÀM BẢN 1.6d (từ 26/12/2026).** Chủ dự án cho phép (nguyên văn): "Toàn quyền duyệt cho ra bản APK. Bản APK này sẽ là 1.6d". Gồm sửa mã hai app và Worker, triển khai Worker, dựng và phát hành v1.6d (versionCode từ 150). Quyền hết khi 1.6d ra. Nội dung: mục D và E của `KE-HOACH-BAN-SAU.md` (không làm D11, D12, E3, E8, E9, E12, E13). Đã xong mã mọi mục, Worker đã triển khai; còn chờ Kiểm thử trên GitHub xanh rồi dựng và phát hành.
+**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6d (26/12/2026).** Release `v1.6d` là Latest, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
+- App chuông: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
+- Bell Remote: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/BellRemote-1.6d.apk
+
+**Ủy quyền "Bản APK này sẽ là 1.6d" đã hết:** việc của bản sau phải hỏi chủ dự án trước khi sửa mã. Còn chờ chủ dự án: thử trên máy thật (mở Cài đặt, bộ màu Bầu trời, chuông trễ, Bell Remote); chuyển kho sang riêng tư. Bản sau có versionCode từ 151.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1303,3 +1307,10 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Chạy lặp (run 52001146762): dải ghép 3 đoạn 2 màu đạt 24/24 lần trên 4 máy ảo; một màu trơn cũng 24/24; dải 4 màu cũ làm cả 4 máy ảo tắt ngay lần đầu. Giữ cách ghép 3 đoạn. Trên máy ảo Android 14 không dùng một dải từ 4 màu trở lên.
 - Còn để ý: bộ Hiện đại lúc bình minh (`Sky.DAWN`) cũng có dải 4 màu từ bản cũ, bài máy ảo chưa mở bộ này. Chưa có báo lỗi trên máy thật.
 - Kiểm thử run 52001146721 trên `32f821f`: xanh đủ 6 việc. Commit này chỉ xóa hai tệp chẩn đoán tạm và ghi sổ, sau đó dựng v1.6d.
+
+## Lần 185, 26/12/2026: phát hành v1.6d, hết ủy quyền
+
+- Dựng run 52003047103 (số 50) trên `8a451ee`: thành công. Mã app giống `32f821f`, commit đã xanh đủ 6 việc Kiểm thử.
+- Đã tải hai APK về kiểm: versionCode 150, versionName 1.6d, cùng chứng chỉ ký `5b541fdcb0d2…` với 1.6c. SHA-256 khớp số ghi lúc dựng: App chuông `50eab840…` (13.432.045 byte), Bell Remote `06ad531a…` (13.887.442 byte).
+- Bốn kênh cập nhật (App chuông, Bell Remote, mỗi app có kênh thử), qua cả hai địa chỉ: đều trả versionCode 150.
+- Chưa thử trên điện thoại thật.

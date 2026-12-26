@@ -70,7 +70,7 @@ Bell Remote
 - C17. Khóa Bell Remote: tắt khóa phải nhập mật mã; sai 5 lần thì chờ 30 giây.
 - C18. **Bỏ, chủ dự án không cần (26/12/2026).** Xem Lịch sử chuông của máy từ Bell Remote. Cần thêm lệnh mới ở cả hai app.
 
-## D. Bản 1.6d (chủ dự án chốt nội dung và cho toàn quyền làm tới khi ra APK, 26/12/2026; đang code)
+## D. Bản 1.6d (chủ dự án chốt nội dung và cho toàn quyền làm tới khi ra APK, 26/12/2026; ĐÃ PHÁT HÀNH v1.6d, versionCode 150)
 
 versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì mới sửa mã.
 
