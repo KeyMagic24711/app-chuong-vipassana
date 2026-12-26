@@ -380,3 +380,9 @@ Bell Remote dùng chung các màn này trong "Sửa app chuông".
 **Chờ duyệt, chưa code.** Mục D4 của `KE-HOACH-BAN-SAU.md`. Ảnh chụp từ app thật với màu thử: [`mau-74.html`](mau-74.html).
 
 <a href="anh/mau-74.jpg"><img src="anh/mau-74.jpg" width="780" alt="Mẫu 74, sáu màn nền tối, màn đầu là màu hiện nay"></a>
+
+## Mẫu 75: So màu Cổ điển và Hiện đại
+
+Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](mau-75.html).
+
+<a href="anh/mau-75.jpg"><img src="anh/mau-75.jpg" width="780" alt="Mẫu 75, ba điện thoại nền tối đánh số từng màu"></a>

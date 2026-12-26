@@ -84,7 +84,7 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Kiểm: test mốc 10 phút và quá 10 phút; chuông kế tiếp vẫn được hẹn; lịch sử chỉ có một dòng.
   - Đã chốt 26/12/2026: chuông có bài phát thêm là một khối. Trễ quá 10 phút (tính từ giờ bắt đầu của chuông) thì bỏ cả khối, kể cả bài thêm chưa tới giờ. Test thêm trường hợp này.
 - [ ] **D3 (từ C4). Dọn mã không dùng** theo danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`. Tìm lại chỗ gọi trước khi xóa; phần có test gọi thì giữ test, không xóa test. Không đổi gì người dùng thấy.
-- [ ] **D4. Cổ điển nền tối chuyển từ xanh navy sang đen như bộ Hiện đại (Bình Minh), cả hai app.** Mẫu 74 đã vẽ, chờ duyệt.
+- [ ] **D4. Cổ điển nền tối chuyển từ xanh navy sang đen như bộ Hiện đại (Bình Minh), cả hai app.** Mẫu 74 đã vẽ, chờ duyệt. Bảng so màu: Mẫu 75.
   - `Theme.kt`, `ClassicDark`: bg 0B0B0D, surface 17171B, surface2 25252C, line 2C2C33, line2 và segOn 45454F, ink F4F4F6, ink2 B9B9C2, ink3 8E8E99, chip 332B1A, swOff 62626E, onPrimary, onFab, onNext 0B0B0D. Giữ vàng C9A55C và tiêu đề EDE4CF.
   - `RingActivity.ringPal` (nền tối): nền dùng `pal.bg`, vòng sáng 1C2340 đổi thành 25252C. Giữ nguyên bố cục màn chuông.
   - `Pal.nav` (nền thanh dưới) đang ghi cứng 1C2340 cho Cổ điển tối: đổi thành 1E1E24 như bộ Hiện đại.
