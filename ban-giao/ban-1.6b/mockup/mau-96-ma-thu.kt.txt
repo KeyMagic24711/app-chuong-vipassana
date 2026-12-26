@@ -1,0 +1,296 @@
+package vn.chuongthien.app.remote
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.*
+import androidx.compose.material3.*
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.*
+import vn.chuongthien.app.khoa.*
+import vn.chuongthien.app.ui.*
+
+@Composable private fun Av(c: String) = Box(Modifier.size(42.dp).clip(CircleShape).background(pal.chip), contentAlignment = Alignment.Center) { Text(c, color = pal.onChip, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold) }
+@Composable private fun Head(t: String, more: Boolean = true) = Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    IconBtn(Ico.Back, "Quay lại", {}, tint = pal.ink); Text(t, Modifier.weight(1f), color = pal.title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold); if (more) IconBtn(Ico.More, "Thêm", {}, tint = pal.ink)
+}
+@Composable private fun Dev(c: String, n: String, s: String, r: String = "", bad: Boolean = false) = Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+    Av(c); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(n, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Muted(s, size = 12) }
+    if (bad) SmallPill(r, {}) else Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.size(18.dp))
+}
+@Composable private fun Frame(b: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().background(pal.bg), content = b)
+@Composable private fun Body(b: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = b)
+
+@Composable fun M83(p: String) {
+    when (p) {
+        "may", "menu", "them", "trong", "bthem", "bgui", "btrong", "bgui2" -> Frame { Head("Quyền khóa ngắn ngày"); Body {
+            Segmented(listOf("Máy", "Khóa"), 0) {}
+            PrimaryButton("Cho thêm máy", {}, icon = Ico.Plus)
+            SectionLabel("Vipassana Bell", right = "2 máy đã cho phép")
+            SettingGroup(null) { Dev("K7M2", "Thiền đường nam", "Khóa 1 ngày"); Dev("T4WN", "Văn phòng", "Khóa trẻ em") }
+            SectionLabel("Bell Remote", right = "2 máy đã cho phép")
+            SettingGroup(null) { Dev("P3XD", "Người A", "Khóa 1 ngày"); Dev("H9QF", "Người B", "Khóa 1 ngày, Khóa trẻ em") }
+            Muted("Chỉ những máy này dùng được Khóa ngắn ngày.", Modifier.padding(horizontal = 6.dp), size = 13)
+        } }
+        "tatca" -> Frame { Head("Máy đã cài app", false); Body {
+            KField("Tìm theo mã, tên hoặc loại máy", "", {}, placeholder = "Ví dụ: K7M2")
+            SectionLabel("Vipassana Bell", right = "18 máy")
+            SettingGroup(null) {
+                Sao("K7M2", "Thiền đường nam", "Galaxy A05 · mở app hôm nay", true)
+                Sao("T4WN", "Văn phòng", "Galaxy A06 · mở app hôm nay", true)
+                Sao("R6CJ", "OPPO A17", "Máy mới, cài hôm nay", false)
+                Sao("Y8FN", "vivo Y21", "Mở app 22/12", false)
+            }
+            SectionLabel("Bell Remote", right = "8 máy")
+            SettingGroup(null) {
+                Sao("W2HK", "Điện thoại của B", "Máy mới, cài hôm qua", null)
+                Sao("P3XD", "Người A", "Galaxy A14 · mở app hôm nay", null)
+            }
+            Muted("Bấm sao thì máy chuông đó hiện ở Chọn máy chuông. Bấm vào tên để đổi tên hoặc cho phép.", Modifier.padding(horizontal = 6.dp), size = 13)
+        } }
+        "bcho", "bma" -> Frame { Head("Thiền đường nam"); Body {
+            SettingGroup(null) { SettingRow(Ico.Edit, "Tên máy", value = "Thiền đường nam", onClick = {}) }
+            SectionLabel("Được dùng khóa nào")
+            SettingGroup(null) { SettingRow(Ico.Cal, "Khóa 1 ngày", sub = "Chờ họ nhập mã", trailing = { AppSwitch(true, {}) }); SettingRow(Ico.Cal, "Khóa trẻ em", sub = "Chưa cấp", trailing = { AppSwitch(false, {}) }) }
+            SectionLabel("Vào Khóa ngắn ngày")
+            SettingGroup(null) {
+                SettingRow(Ico.Lock, "Mã kích hoạt", sub = "482 615 · dùng một lần", trailing = { SmallPill("Gửi mã", {}) })
+                SettingRow(Ico.Key, "Mật khẩu", sub = "Chưa có. Nhập mã xong họ tự đặt", onClick = {})
+            }
+            Muted("Vipassana Bell 1.6 · Galaxy A05 · mã app K7M2 · liên lạc cuối 26/12", Modifier.padding(horizontal = 6.dp), size = 13)
+        } }
+        "bdang", "bmk", "bdoi", "bchua" -> Frame { Head("Văn phòng"); Body {
+            SettingGroup(null) { SettingRow(Ico.Edit, "Tên máy", value = "Văn phòng", onClick = {}) }
+            SectionLabel("Được dùng khóa nào")
+            SettingGroup(null) { SettingRow(Ico.Cal, "Khóa 1 ngày", sub = "Chưa cấp", trailing = { AppSwitch(false, {}) }); SettingRow(Ico.Cal, "Khóa trẻ em", sub = "Đang dùng được", trailing = { AppSwitch(true, {}) }) }
+            SectionLabel("Vào Khóa ngắn ngày")
+            SettingGroup(null) { SettingRow(Ico.Key, "Mật khẩu", sub = if (p == "bchua") "Chưa có. Họ tự đặt, hoặc bấm để đặt" else "Đã đặt. Bấm để xem hoặc đổi", onClick = {}) }
+            Muted("Vipassana Bell 1.6 · Galaxy A05 · mã app T4WN · liên lạc cuối 26/12", Modifier.padding(horizontal = 6.dp), size = 13)
+        } }
+        "khoa" -> Frame { Head("Quyền khóa ngắn ngày"); Body {
+            Segmented(listOf("Máy", "Khóa"), 1) {}
+            PrimaryButton("Thêm khóa khác", {}, icon = Ico.Plus)
+            SettingGroup(null) { SettingRow(Ico.Cal, "Khóa 1 ngày", sub = "13 bài · 2 máy đang dùng", onClick = {}); SettingRow(Ico.Cal, "Khóa trẻ em", sub = "16 bài · 2 máy đang dùng", onClick = {}) }
+            Muted("Bấm vào một khóa để soạn giờ và bài.", Modifier.padding(horizontal = 6.dp), size = 13)
+        } }
+        "chitiet" -> Frame { Head("Người A"); Body {
+            SettingGroup(null) { SettingRow(Ico.Edit, "Tên để bạn nhớ", value = "Người A", onClick = {}) }
+            SectionLabel("Được dùng khóa nào")
+            SettingGroup(null) { SettingRow(Ico.Cal, "Khóa 1 ngày", sub = "Đang dùng được", trailing = { AppSwitch(true, {}) }); SettingRow(Ico.Cal, "Khóa trẻ em", sub = "Chưa cấp", trailing = { AppSwitch(false, {}) }) }
+            Muted("Bell Remote 1.6 · Samsung A14 · mã app P3XD · liên lạc cuối 26/12", Modifier.padding(horizontal = 6.dp), size = 13)
+        } }
+        "nhan" -> {}
+    }
+    when (p) {
+        "menu" -> AppSheet(null, {}) { SheetGroup { SheetRow("Máy đã cài app", {}, Ico.ListI, "26 máy · 2 máy đã xóa") }; SheetGroup { SheetRow("Bỏ quyền chủ trên điện thoại này", {}, Ico.Lock, danger = true) } }
+        "trong" -> AppSheet("Cho thêm máy", {}, footer = { PrimaryButton("Cho phép", {}, enabled = false) }) {
+            KField("Mã app của họ, 4 ký tự", "", {}, placeholder = "Ví dụ: K7M2", big = true)
+            Muted("Bảo họ mở Cài đặt, đọc 4 ký tự ở cuối dòng Phiên bản.", Modifier.padding(horizontal = 6.dp))
+            SheetGroup { SheetRow("Chọn từ máy đã cài app", {}, Ico.ListI, "26 máy", right = { Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.size(18.dp)) }) }
+        }
+        "bma" -> AppSheet("Gửi mã cho họ", {}, footer = { PrimaryButton("Gửi cho họ", {}); OutlineButton("Để sau", {}) }) {
+            Text("482 615", Modifier.fillMaxWidth(), color = pal.title, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Muted("Họ làm 3 việc: giữ chữ Cài đặt 7 giây, nhập 6 số này, rồi tự đặt mật khẩu. Lời dặn được gửi kèm mã.", Modifier.padding(horizontal = 6.dp))
+        }
+        "bmk" -> AppSheet("Đặt lại mật khẩu", {}, footer = { PrimaryButton("Lưu mật khẩu", {}) }) {
+            KField("Mật khẩu mới, chữ và số", "", {}, placeholder = "Từ 4 ký tự")
+            Muted("Mật khẩu này thay mật khẩu họ đang dùng. Nhớ báo cho họ.", Modifier.padding(horizontal = 6.dp))
+        }
+        "bthem", "btrong" -> AppSheet("Cho thêm máy", {}, footer = { PrimaryButton("Cho phép", {}) }) {
+            KField("Mã app của họ, 4 ký tự", "K7M2", {}, big = true)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Ico.Check, null, tint = pal.ok, modifier = Modifier.padding(end = 8.dp).size(18.dp)); Text("Thấy rồi: Vipassana Bell · mở app hôm nay", color = pal.ok, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold) }
+            KField("Tên máy, đổi được", "Galaxy A05", {})
+            KField("Mật khẩu vào, không bắt buộc", if (p == "btrong") "" else "thien2027", {}, placeholder = "Để trống thì họ tự đặt")
+            SettingGroup(null) { SettingRow(Ico.Cal, "Khóa 1 ngày", trailing = { AppSwitch(true, {}) }); SettingRow(Ico.Cal, "Khóa trẻ em", trailing = { AppSwitch(false, {}) }) }
+        }
+        "bgui2" -> AppSheet("Đã cho phép", {}, footer = { PrimaryButton("Gửi cách vào", {}); OutlineButton("Để sau", {}) }) {
+            Muted("Bạn chưa đặt mật khẩu. Họ mở Cài đặt, giữ chữ Cài đặt 7 giây, rồi tự đặt mật khẩu.")
+            Muted("Nhắc họ làm sớm: ai vào trước thì người đó đặt mật khẩu.")
+        }
+        "bgui" -> AppSheet("Đã cho phép", {}, footer = { PrimaryButton("Gửi cho họ", {}); OutlineButton("Để sau", {}) }) {
+            Muted("Mật khẩu vào của máy này")
+            Text("thien2027", Modifier.fillMaxWidth(), color = pal.title, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Muted("Họ mở Cài đặt, giữ chữ Cài đặt 7 giây, rồi nhập mật khẩu này. Lời dặn được gửi kèm.")
+        }
+        "bdoi" -> AppSheet("Mật khẩu vào", {}, footer = { PrimaryButton("Lưu mật khẩu", {}); OutlineButton("Gửi cho họ", {}) }) {
+            KField("Chữ và số, từ 4 ký tự", "thien2027", {})
+            Muted("Đổi thì mật khẩu cũ hết dùng khi máy họ có mạng.", Modifier.padding(horizontal = 6.dp))
+        }
+        "them" -> AppSheet("Cho thêm máy", {}, footer = { PrimaryButton("Cho phép", {}) }) {
+            KField("Mã app của họ, 4 ký tự", "P3XD", {}, big = true)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) { Icon(Ico.Check, null, tint = pal.ok, modifier = Modifier.padding(end = 8.dp).size(18.dp)); Text("Thấy rồi: Bell Remote · mở app hôm nay", color = pal.ok, fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold) }
+            KField("Tên máy, đổi được", "Galaxy A14", {})
+            SettingGroup(null) { SettingRow(Ico.Cal, "Khóa 1 ngày", trailing = { AppSwitch(true, {}) }); SettingRow(Ico.Cal, "Khóa trẻ em", trailing = { AppSwitch(false, {}) }) }
+        }
+    }
+}
+@Composable fun M83Nhan() = AppSheet("Bạn đã được cho phép", {}, footer = { PrimaryButton("Mở ngay", {}); OutlineButton("Để sau", {}) }) { Muted("Dùng được Khóa 1 ngày. Lần sau vào Cài đặt › Khóa ngắn ngày.") }
+
+@Composable fun M83Vao() = Box(Modifier.fillMaxSize().background(pal.bg)) { PasswordView({}, {}) }
+
+private val SaoDay by lazy { androidx.compose.ui.graphics.vector.ImageVector.Builder("saoday", 24.dp, 24.dp, 24f, 24f).addPath(androidx.compose.ui.graphics.vector.addPathNodes("M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"), fill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color.Black)).build() }
+@Composable private fun Sao(c: String, n: String, s: String, on: Boolean?) = Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Av(c); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(n, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Muted(s, size = 12) }
+    if (on != null) IconBtn(if (on) SaoDay else Ico.Star, "Dấu sao", {}, tint = if (on) pal.gold else pal.ink3, size = 24.dp)
+}
+@Composable private fun May(n: String, s: String, on: Boolean, cur: Boolean = false) = Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.weight(1f).heightIn(min = 58.dp).padding(start = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(if (on) pal.ok else pal.ink3))
+        Column(Modifier.weight(1f).padding(start = 14.dp)) { Text(n, color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Bold); Muted(s, size = 12) }
+        if (cur) Icon(Ico.Check, null, tint = pal.primary, modifier = Modifier.size(20.dp))
+    }
+    IconBtn(Ico.More, "Thêm", {}, tint = pal.ink2, size = 20.dp)
+}
+@Composable fun M83Chon() = AppSheet("Chọn máy chuông", {}, footer = { OutlineButton("Thêm máy bằng mã hoặc QR", {}, icon = Ico.Qr) }) {
+    SheetGroup { May("Thiền đường nam", "Chạy tốt · 09:00 Thiền chung", true, true); May("Văn phòng", "Chạy tốt · 11:00 Ăn trưa", true) }
+    SheetGroup { SheetRow("Máy đã cài app", {}, Ico.Star, "26 máy · đánh dấu sao để đưa lên đây", right = { Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.size(18.dp)) }) }
+}
+@Composable fun M83Cu() = AppSheet("Chọn máy chuông", {}, footer = { OutlineButton("Thêm máy bằng mã hoặc QR", {}, icon = Ico.Qr) }) {
+    SheetGroup { May("Thiền đường nam", "Chạy tốt · 09:00 Thiền chung", true, true); May("Văn phòng", "Chạy tốt · 11:00 Ăn trưa", true); May("OPPO A17", "Chạy tốt · 04:00 Báo thức", true); May("vivo Y21", "Đang tự chạy, liên lạc lần cuối 22/12", false); May("Galaxy A05s", "Chạy tốt", true); May("Redmi 12", "Chạy tốt", true) }
+}
+
+@Composable private fun Nhom(t: String, n: String, open: Boolean, b: @Composable ColumnScope.() -> Unit) = SettingGroup(null) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(t, Modifier.weight(1f), color = if (pal.modern) pal.ink else pal.gold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(n, color = pal.ink2, fontSize = 13.sp)
+        Icon(if (open) Ico.Down else Ico.Chev, null, tint = pal.ink3, modifier = Modifier.padding(start = 8.dp).size(18.dp))
+    }
+    if (open) b()
+}
+@Composable private fun Vuot(c: String, n: String, s: String) = Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(pal.dangerBg)) {
+    Row(Modifier.fillMaxSize().padding(end = 18.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+        Icon(Ico.Trash, null, tint = pal.danger, modifier = Modifier.size(20.dp)); Text("Xóa", Modifier.padding(start = 8.dp), color = pal.danger, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+    }
+    Box(Modifier.offset(x = (-104).dp).fillMaxWidth().background(pal.surface)) { Sao(c, n, s, false) }
+}
+@Composable fun M93(p: String) = Box(Modifier.fillMaxSize()) {
+    Frame { Head("Máy đã cài app", false); Body {
+        KField("Tìm theo mã, tên hoặc loại máy", "", {}, placeholder = "Ví dụ: K7M2")
+        val sao = p == "sao"
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (sao) { SmallPill("Tất cả", {}, bg = pal.surface2, fg = pal.ink); SmallPill("Có sao", {}) } else { SmallPill("Tất cả", {}); SmallPill("Có sao", {}, bg = pal.surface2, fg = pal.ink) }
+        }
+        if (sao) {
+            SettingGroup(null) { Sao("K7M2", "Thiền đường nam", "Galaxy A05 · mở app hôm nay", true); Sao("T4WN", "Văn phòng", "Galaxy A06 · mở app hôm nay", true) }
+            Muted("Những máy này hiện ở Chọn máy chuông.", Modifier.padding(horizontal = 6.dp), size = 13)
+        } else {
+            val rm = p == "remote"; val xem = p == "xem"
+            Nhom("Vipassana Bell", if (p == "xoa") "17 máy" else "18 máy", !rm && !xem) {
+                Sao("K7M2", "Thiền đường nam", "Galaxy A05 · mở app hôm nay", true); Sao("T4WN", "Văn phòng", "Galaxy A06 · mở app hôm nay", true)
+                Sao("R6CJ", "OPPO A17", "Máy mới, cài hôm nay", false)
+                if (p == "vuot") Vuot("Y8FN", "vivo Y21", "Mở app 02/11") else if (p != "xoa") Sao("Y8FN", "vivo Y21", "Mở app 02/11", false)
+            }
+            Nhom("Bell Remote", if (rm) "8 máy" else "8 máy · 1 máy mới", rm) { Sao("W2HK", "Điện thoại của B", "Máy mới, cài hôm qua", null); Sao("P3XD", "Người A", "Galaxy A14 · mở app hôm nay", null) }
+            Muted("Bấm vào tên để đổi tên hoặc cho phép. Vuốt sang trái để xóa máy.", Modifier.padding(horizontal = 6.dp), size = 13)
+            GoneBar(2, p == "xem") {}
+            if (p == "xem") GoneBells(listOf(RemoteCore.Gone("a1", "Nhà bếp cũ", System.currentTimeMillis() - 86400000L * 6), RemoteCore.Gone("a2", "vivo Y21", System.currentTimeMillis()))) {}
+        }
+    } }
+    if (p == "xoa") Row(Modifier.align(Alignment.BottomCenter).padding(14.dp).fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).background(androidx.compose.ui.graphics.Color(0xFF1F2540)).padding(horizontal = 18.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("Đã xóa máy vivo Y21", Modifier.weight(1f), color = androidx.compose.ui.graphics.Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold); Text("Lấy lại", color = androidx.compose.ui.graphics.Color(0xFFE5C173), fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+    }
+    if (p == "hoi") AppDialog("Xóa máy Thiền đường nam?", {}, confirm = "Xóa máy", danger = true, dismiss = "Không xóa", onConfirm = {}) {
+        Muted("Máy này đang có sao và được dùng Khóa ngắn ngày. Xóa thì mất cả hai. Chuông ở máy đó vẫn kêu bình thường.")
+    }
+}
+
+@Composable fun M94Moi() = Frame { Head("OPPO A17"); Body {
+    SettingGroup(null) { SettingRow(Ico.Edit, "Tên máy", value = "OPPO A17", onClick = {}); SettingRow(SaoDay, "Hiện ở Chọn máy chuông", trailing = { AppSwitch(false, {}) }) }
+    SectionLabel("Được dùng khóa nào")
+    SettingGroup(null) { SettingRow(Ico.Cal, "Khóa 1 ngày", sub = "Chưa cấp", trailing = { AppSwitch(false, {}) }); SettingRow(Ico.Cal, "Khóa trẻ em", sub = "Chưa cấp", trailing = { AppSwitch(false, {}) }) }
+    SectionLabel("Vào Khóa ngắn ngày")
+    SettingGroup(null) { SettingRow(Ico.Key, "Mật khẩu", sub = "Chưa có. Họ tự đặt, hoặc bấm để đặt", onClick = {}) }
+    Muted("Vipassana Bell 1.6 · mã app R6CJ · liên lạc cuối 26/12", Modifier.padding(horizontal = 6.dp), size = 13)
+} }
+
+@Composable private fun Quyen(c: String, n: String, s: String, on: Boolean) = Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Av(c); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(n, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold); Muted(s, size = 12) }
+    if (on) { Icon(Ico.Check, null, tint = pal.ok, modifier = Modifier.size(18.dp)); Text("Đã cho", Modifier.padding(start = 5.dp), color = pal.ok, fontSize = 13.sp, fontWeight = FontWeight.Bold) } else SmallPill("Cho phép", {}, bg = pal.surface2, fg = pal.ink)
+}
+@Composable private fun DaXoa(open: Boolean) {
+    GoneBar(2, open) {}
+    if (open) GoneBells(listOf(RemoteCore.Gone("a1", "Nhà bếp cũ", System.currentTimeMillis() - 86400000L * 6), RemoteCore.Gone("a2", "vivo Y21", System.currentTimeMillis()))) {}
+}
+@Composable private fun Vuot2(b: @Composable () -> Unit) = Box(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.End) {
+        Column(Modifier.width(76.dp).fillMaxHeight().background(pal.surface2), Arrangement.Center, Alignment.CenterHorizontally) { Icon(Ico.Edit, null, tint = pal.ink, modifier = Modifier.size(19.dp)); Text("Đổi tên", color = pal.ink, fontSize = 12.5.sp, fontWeight = FontWeight.Bold) }
+        Column(Modifier.width(76.dp).fillMaxHeight().background(pal.dangerBg), Arrangement.Center, Alignment.CenterHorizontally) { Icon(Ico.Trash, null, tint = pal.danger, modifier = Modifier.size(19.dp)); Text("Xóa", color = pal.danger, fontSize = 12.5.sp, fontWeight = FontWeight.Bold) }
+    }
+    Box(Modifier.offset(x = (-152).dp).fillMaxWidth().background(pal.surface)) { b() }
+}
+/** p: "" mở vào, "hay" mục Hay dùng, "vuot" vuốt một dòng, "xoa" mở Máy đã xóa */
+@Composable fun M95Sao(p: String) = Frame { Head("Máy chuông", false); Body {
+    KField("Tìm theo mã, tên hoặc loại máy", "", {}, placeholder = "Ví dụ: K7M2")
+    val hay = p == "hay" || p == "xoa"
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { if (hay) { SmallPill("Tất cả", {}, bg = pal.surface2, fg = pal.ink); SmallPill("Hay dùng", {}) } else { SmallPill("Tất cả", {}); SmallPill("Hay dùng", {}, bg = pal.surface2, fg = pal.ink) } }
+    SettingGroup(null) {
+        Sao("K7M2", "Thiền đường nam", "Đang điều khiển", true); Sao("T4WN", "Văn phòng", "Galaxy A06 · mở app hôm nay", true)
+        if (!hay) {
+            Sao("R6CJ", "OPPO A17", "Máy mới, cài hôm nay", false)
+            if (p == "vuot") Vuot2 { Sao("Y8FN", "vivo Y21", "Mở app 02/11", false) } else Sao("Y8FN", "vivo Y21", "Mở app 02/11", false)
+        }
+    }
+    if (!hay) Muted("Bấm vào máy để điều khiển ngay. Bấm sao để máy luôn có ở Chọn máy chuông.", Modifier.padding(horizontal = 6.dp), size = 13)
+    DaXoa(p == "xoa")
+} }
+@Composable fun M95Khoa(p: String) = Box(Modifier.fillMaxSize()) {
+    Frame { Head("Chọn máy để cho phép", false); Body {
+        KField("Tìm theo mã, tên hoặc loại máy", "", {}, placeholder = "Ví dụ: K7M2")
+        Nhom("Vipassana Bell", "18 máy", p != "xoa") {
+            Quyen("R6CJ", "OPPO A17", "Máy mới, cài hôm nay", p == "xong"); Quyen("Y8FN", "vivo Y21", "Mở app 02/11", false)
+            Quyen("K7M2", "Thiền đường nam", "Khóa 1 ngày", true); Quyen("T4WN", "Văn phòng", "Khóa trẻ em", true)
+        }
+        Nhom("Bell Remote", "8 máy · 1 máy mới", false) {}
+        DaXoa(p == "xoa")
+    } }
+    if (p == "cho") AppSheet("Cho OPPO A17 dùng", {}, footer = { PrimaryButton("Cho phép", {}) }) {
+        SettingGroup(null) { SettingRow(Ico.Cal, "Khóa 1 ngày", trailing = { AppSwitch(true, {}) }); SettingRow(Ico.Cal, "Khóa trẻ em", trailing = { AppSwitch(false, {}) }) }
+        KField("Tên máy, đổi được", "OPPO A17", {})
+        KField("Mật khẩu vào, không bắt buộc", "", {}, placeholder = "Để trống thì họ tự đặt")
+    }
+}
+
+@Composable private fun Muc(a: String, b: String, second: Boolean) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (second) { SmallPill(a, {}, bg = pal.surface2, fg = pal.ink); SmallPill(b, {}) } else { SmallPill(a, {}); SmallPill(b, {}, bg = pal.surface2, fg = pal.ink) }
+}
+@Composable private fun Them(t: String) = Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), Alignment.Center) { Text(t, color = pal.primary, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+@Composable private fun Lau(n: String) = Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Text("Quá 30 ngày không liên lạc", Modifier.weight(1f), color = pal.ink2, fontSize = 14.sp, fontWeight = FontWeight.SemiBold); Text(n, color = pal.ink2, fontSize = 13.sp); Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.padding(start = 8.dp).size(18.dp))
+}
+@Composable fun M96(p: String) = Frame { Head(if (p == "chuong") "Máy chuông" else "Chọn máy để cho phép", false); Body {
+    KField("Tìm theo mã, tên hoặc loại máy", if (p == "tim") "A17" else "", {}, placeholder = "Ví dụ: K7M2")
+    when (p) {
+        "" -> {
+            Muc("Chưa cho phép · 88", "Đã cho phép · 8", false)
+            Nhom("Vipassana Bell", "61 máy", true) {
+                Quyen("R6CJ", "OPPO A17", "Máy mới, cài hôm nay", false); Quyen("N8PX", "Galaxy A15", "Máy mới, cài hôm qua", false)
+                Quyen("C5TM", "Redmi 13C", "Mở app hôm nay", false); Quyen("J4RD", "vivo Y21", "Mở app 24/12", false)
+                Them("Xem thêm 39 máy"); Lau("18 máy")
+            }
+            Nhom("Bell Remote", "27 máy · 2 máy mới", false) {}
+            GoneBar(2, false) {}
+        }
+        "da" -> {
+            Muc("Chưa cho phép · 88", "Đã cho phép · 8", true)
+            Nhom("Vipassana Bell", "5 máy", true) { Dev("K7M2", "Thiền đường nam", "Khóa 1 ngày"); Dev("T4WN", "Văn phòng", "Khóa trẻ em"); Dev("D3VK", "Thiền đường nữ", "Khóa 1 ngày"); Dev("F9LS", "Nhà ăn", "Khóa 1 ngày"); Dev("G2QA", "Phòng trẻ em", "Khóa trẻ em") }
+            Nhom("Bell Remote", "3 máy", false) {}
+            GoneBar(2, false) {}
+        }
+        "tim" -> {
+            SectionLabel("Tìm thấy 3 máy")
+            SettingGroup(null) { Quyen("R6CJ", "OPPO A17", "Vipassana Bell · máy mới, cài hôm nay", false); Quyen("W2HK", "Galaxy A17", "Bell Remote · mở app 20/12", false); Quyen("F9LS", "Nhà ăn", "Vipassana Bell · OPPO A17", true) }
+            Muted("Tìm trong cả máy chưa cho và đã cho.", Modifier.padding(horizontal = 6.dp), size = 13)
+        }
+        "chuong" -> {
+            Muc("Tất cả · 66", "Hay dùng · 2", false)
+            SettingGroup(null) {
+                Sao("K7M2", "Thiền đường nam", "Đang điều khiển", true); Sao("T4WN", "Văn phòng", "Galaxy A06 · mở app hôm nay", true)
+                Sao("R6CJ", "OPPO A17", "Máy mới, cài hôm nay", false); Sao("N8PX", "Galaxy A15", "Máy mới, cài hôm qua", false); Sao("C5TM", "Redmi 13C", "Mở app hôm nay", false)
+                Them("Xem thêm 43 máy"); Lau("18 máy")
+            }
+            GoneBar(2, false) {}
+        }
+    }
+} }
