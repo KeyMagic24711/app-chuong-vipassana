@@ -560,3 +560,9 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 **Chờ duyệt, chưa code.** Làm lại màn phát của phần Khóa ngắn ngày. Số 104 để dành cho các mục E1, E6, E7, E10, E11. Mở: [`mau-105.html`](mau-105.html). Mã đã chụp: `mau-105-ma-thu.diff.txt` (chỉ để tham khảo).
 
 <a href="anh/mau-105.jpg"><img src="anh/mau-105.jpg" width="780" alt="Mẫu 105, màn phát bài dọc và ngang"></a>
+
+## Mẫu 106: Màn phát bài, nút ở dưới thanh
+
+**Chờ duyệt, chưa code.** Thay khung ngang của Mẫu 105: nút phát và tua ở dưới thanh, tên bài ở trên thanh. Khung dọc giữ như Mẫu 105. Mở: [`mau-106.html`](mau-106.html). Mã đã chụp: `mau-106-ma-thu.diff.txt` (chỉ để tham khảo).
+
+<a href="anh/mau-106.jpg"><img src="anh/mau-106.jpg" width="780" alt="Mẫu 106, màn phát bài, nút ở dưới thanh"></a>
