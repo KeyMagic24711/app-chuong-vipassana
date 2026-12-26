@@ -191,12 +191,12 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
 
-- [ ] **D13. Màn phát bài của Khóa ngắn ngày, dọc và ngang** (chủ dự án yêu cầu 26/12/2026, Mẫu 106, **chờ duyệt**; Mẫu 105 là bản trước). `KhoaRunUi.kt`.
+- [ ] **D13. Màn phát bài của Khóa ngắn ngày, dọc và ngang** (chủ dự án yêu cầu 26/12/2026, Mẫu 107, **chờ duyệt**; Mẫu 105, 106 là bản trước). `KhoaRunUi.kt`.
   - Tua 10 giây là vòng tròn có mũi tên và số 10, không dùng chữ; có ở cả khung dọc và ngang.
   - Số cuối thanh là tổng thời gian của bài. Số đầu là đã phát; bấm thì thành còn lại, ghi "-3:03"; bấm lần nữa thì về đã phát. Hai số to, đậm; số đầu màu nhấn.
   - Khung dọc có dòng Đang phát, Đang tạm dừng. Bỏ "Bấm phát lúc…" ở cả hai khung.
-  - Khung ngang: thêm nút ba chấm; tên bài và tên file căn giữa trên thanh phát; trạng thái dưới thanh phát; nút phát (84 dp) và hai nút tua ở dưới cùng. Đã thử màn cao 308 dp, không khuất.
-  - Dấu gạch sau giờ ("16:10 - Tên bài"): đề xuất không dùng, chờ chủ dự án chọn (106.1 không gạch, 106.8 có gạch).
+  - Khung ngang: thêm nút ba chấm; tên bài và tên file căn giữa trên thanh phát; trạng thái dưới thanh phát; nút phát (76 dp) và hai nút tua ở dưới, cách mép dưới 30 dp (chủ dự án chê Mẫu 106 sát mép). Đã thử màn cao 308 dp, không khuất.
+  - Dấu gạch sau giờ ("16:10 - Tên bài"): đề xuất không dùng, chờ chủ dự án chọn (107.1 không gạch, 107.8 có gạch).
   - Cổ điển nền tối của màn này (`nightPal`, `khoaPal` trong `KhoaUi.kt`) có bảng màu riêng, D4 phải đổi cả ở đây.
 
 ## E. Rà soát tính năng, thao tác, logic hai app (Lần 163, chủ dự án chốt ở Lần 164, 26/12/2026)

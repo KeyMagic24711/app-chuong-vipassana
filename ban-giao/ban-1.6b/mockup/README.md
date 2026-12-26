@@ -566,3 +566,9 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 **Chờ duyệt, chưa code.** Thay khung ngang của Mẫu 105: nút phát và tua ở dưới thanh, tên bài ở trên thanh. Khung dọc giữ như Mẫu 105. Mở: [`mau-106.html`](mau-106.html). Mã đã chụp: `mau-106-ma-thu.diff.txt` (chỉ để tham khảo).
 
 <a href="anh/mau-106.jpg"><img src="anh/mau-106.jpg" width="780" alt="Mẫu 106, màn phát bài, nút ở dưới thanh"></a>
+
+## Mẫu 107: Màn phát bài, nút cách mép dưới
+
+**Chờ duyệt, chưa code.** Như Mẫu 106, khung ngang nâng các nút lên, chừa 30 dp ở mép dưới, nút phát 76 dp. Khung dọc giữ như Mẫu 105. Mở: [`mau-107.html`](mau-107.html). Mã đã chụp: `mau-107-ma-thu.diff.txt` (chỉ để tham khảo).
+
+<a href="anh/mau-107.jpg"><img src="anh/mau-107.jpg" width="780" alt="Mẫu 107, màn phát bài, nút cách mép dưới"></a>
