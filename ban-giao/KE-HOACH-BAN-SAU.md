@@ -199,6 +199,12 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Dấu gạch sau giờ ("16:10 - Tên bài"): đề xuất không dùng, chờ chủ dự án chọn (107.1 không gạch, 107.8 có gạch).
   - Cổ điển nền tối của màn này (`nightPal`, `khoaPal` trong `KhoaUi.kt`) có bảng màu riêng, D4 phải đổi cả ở đây.
 
+- [ ] **D14. Khóa ngắn ngày, chế độ Tự bấm: đang tạm dừng mà tới giờ bài kế thì tự chuyển sang bài kế** (chủ dự án quyết định 26/12/2026: chạy theo lịch trình khóa, người ta có thể đã phát bằng thiết bị khác). Thay ý "để Tự bấm thì ở nguyên" của Mục AQ bản 1.6b.
+  - `KhoaRun.step`: `r.stopped && !r.auto` và tới giờ `items[nxt]` thì `player.stop` rồi `show(app, r, r.nxt, t)`: hiện bài kế, "Đến giờ, bấm để phát", không tự phát. Tính cả lúc mất loa (LOST).
+  - Tạm dừng sau khi đã quá giờ bài kế (bài trước phát lố giờ): đợi 5 phút (`HOLD_MS`) rồi mới chuyển, để dừng một lát không bị mất bài. Cần ghi lúc tạm dừng, hiện `pause` chưa ghi (dùng `held` hay trường mới).
+  - Chỗ nghe dở không mất: `show` đã nhớ `prev`, `prevPos`, nút ba chấm có "Phát tiếp bài trước". Bài đang phát thì không cắt ngang, như cũ.
+  - Test Mục AQ trong `KhoaTest` đổi theo, thêm ca phát lố giờ, mất loa, phát tiếp bài trước.
+
 ## E. Rà soát tính năng, thao tác, logic hai app (Lần 163, chủ dự án chốt ở Lần 164, 26/12/2026)
 
 **Vào bản 1.6d: E1, E2, E4, E5, E6, E7, E10, E11. Bỏ, chủ dự án thấy không phù hợp, không đề xuất lại: E3, E8, E9, E12, E13.** Chưa có lệnh code.
