@@ -554,3 +554,9 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 **Đã duyệt 26/12/2026, chưa code.** Bản vẽ cuối cùng của từng màn, lấy từ các mẫu 76 đến 95. Mở: [`mau-103.html`](mau-103.html).
 
 <a href="anh/mau-103.jpg"><img src="anh/mau-103.jpg" width="780" alt="Mẫu 103, giao diện chốt của bản 1.6d"></a>
+
+## Mẫu 105: Màn phát bài, dọc và ngang
+
+**Chờ duyệt, chưa code.** Làm lại màn phát của phần Khóa ngắn ngày. Số 104 để dành cho các mục E1, E6, E7, E10, E11. Mở: [`mau-105.html`](mau-105.html). Mã đã chụp: `mau-105-ma-thu.diff.txt` (chỉ để tham khảo).
+
+<a href="anh/mau-105.jpg"><img src="anh/mau-105.jpg" width="780" alt="Mẫu 105, màn phát bài dọc và ngang"></a>
