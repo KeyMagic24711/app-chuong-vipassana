@@ -116,11 +116,14 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - "Các bản tự sao lưu trên máy này" đang đưa thông tin sang bên phải làm tên bị ép và cắt "…": chuyển xuống dưới tên.
   - Dòng "Cách mở: chạm 10 lần…" bỏ khỏi màn, vẫn có trong Hướng dẫn quản trị. Cách mở không đổi, không hỏi mật khẩu.
   - Mã thử: `ban-1.6b/mockup/mau-81-ma-thu.diff` (PIN trong đó là số ví dụ, phải thay bằng `PinNow`). Cập nhật test bấm "Mã PIN", "Sao lưu cloud" (HelpTest, LockUiTest, XemPinTest, CloudTest, HomeModeTest, SuaGiaoDienTest, MatKhauPhienTest, SoSanhTest), không bỏ test.
-- [ ] **D9. Cho Bell Remote khác vào Khóa ngắn ngày dễ hơn.** Mẫu 82, chờ duyệt. Chỉ Bell Remote; app chuông giữ cách giữ chữ Cài đặt 7 giây.
-  - Máy chủ (`ChuScreens.kt`, `AppPage`): máy là Bell Remote, chưa kích hoạt và có mã thì có nút "Gửi cho họ", mở bảng chia sẻ của máy với lời dặn kèm 6 số. Lời dặn không nhắc Khóa ngắn ngày.
-  - Máy nhận: `Khoa.state` là `WAIT` (Worker đã trả sẵn, không phải đổi Worker) thì mở app hiện ô "Nhập mã 6 số"; phải hỏi Worker lúc mở app. Bấm Để sau thì đóng, lần mở app sau hiện lại. Dùng lại `Khoa.activate` và các câu báo sai mã, khóa 15 phút, mất mạng. Đúng mã thì vào như hiện nay.
-  - Không cấp thì không hiện gì. Đang chạy buổi hoặc đang có bảng khác thì chờ. Giữ 7 giây vẫn dùng được để dự phòng.
-  - Máy nhận còn bản cũ (`app` dưới bản này) thì lời dặn và chữ dưới mã giữ cách 7 giây.
-  - Mã thử: `ban-1.6b/mockup/mau-82-ma-thu.diff` (`CodeSheet` điền sẵn số ví dụ, phải bỏ). Kiểm: trạng thái none, wait, on; sai mã; thu quyền khi ô đang mở; nội dung chia sẻ theo bản app.
+- [ ] **D9. Máy chủ gọn lại và cấp quyền Khóa ngắn ngày dễ hơn.** Mẫu 83 (thay Mẫu 82), chờ duyệt.
+  - Màn máy chủ (`ChuScreens.kt`, `MainPage`): hai thẻ Máy và Khóa. Thẻ Máy: Cho thêm máy, Đang chờ (app chuông chưa nhập mã, nút Gửi mã mở bảng chia sẻ kèm lời dặn), Đang dùng. Thẻ Khóa: danh sách để soạn, Thêm khóa khác. Nút ⋮: tên các máy chuông, máy đã xóa, bỏ quyền chủ.
+  - Cho thêm máy: một bảng gồm 4 ký tự, dòng "Thấy rồi" (loại app, loại máy, lần mở app cuối), tên, khóa, Cho phép. Chưa gõ mã thì vẫn liệt kê app đã cài chưa được cấp để chọn. Có một khóa thì bật sẵn.
+  - Trang một máy: tên, khóa, một dòng thông tin; thu hồi và xóa vào ⋮ (vẫn nhấn giữ được, vẫn hỏi lại). App chuông giữ phần mã kích hoạt và mật khẩu.
+  - Bỏ mã 6 số cho Bell Remote. Lý do: quyền đã gắn với khóa riêng 64 ký tự của từng app (`k_app.id`), mã 6 số chỉ chặn việc chọn nhầm máy, nay thay bằng dòng "Thấy rồi" để đối chiếu.
+  - Worker (`khoa.js`, `setQuyen`): `kind` là `remote` thì đặt `active = 1` khi cấp, không tạo mã; `bell` giữ nguyên. Bell Remote đang chờ từ trước: lần cấp hoặc `hello` kế tiếp cũng thành đã kích hoạt. Phải triển khai Worker, giữ đủ binding; bản 1.6a đến 1.6c vẫn chạy.
+  - Máy nhận: vừa từ không có quyền sang `on` (không phải máy chủ) thì báo một lần "Bạn đã được cho phép". Bản cũ không báo nhưng Cài đặt vẫn có mục Khóa ngắn ngày.
+  - App chuông giữ nguyên: giữ chữ Cài đặt 7 giây, mã 6 số, mật khẩu vào. Thu hồi, giới hạn ngày không có mạng, mật mã Bell Remote giữ nguyên.
+  - Mã thử: `ban-1.6b/mockup/mau-83-ma-thu.kt.txt` (chỉ là khung, dữ liệu ví dụ). Kiểm: test Worker cho remote và bell, thu hồi rồi cấp lại, gõ sai 4 ký tự, trùng 4 ký tự; cập nhật `ChuTest`, không bỏ test.
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
