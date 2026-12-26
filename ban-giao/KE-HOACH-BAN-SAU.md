@@ -155,5 +155,14 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Lần đầu lên bản mới: tự đánh sao máy đang chọn và các máy chủ đã ghép tay; máy khác thì chưa.
   - Nối hai danh sách: `k_app` (mã 4 ký tự) và `device` (điều khiển) là hai mã khác nhau. Bản mới gửi kèm mã `device` trong `hello`; bản cũ thì ghép theo `token` nếu trùng. Không nối được thì dòng đó chưa có dấu sao, ghi "cần cập nhật app". Máy tắt điều khiển từ xa thì sao mờ, ghi "chưa bật điều khiển từ xa".
   - Kiểm: test Worker cho danh sách, sự kiện và thông báo có sao và không sao, Bell Remote thường không bị ảnh hưởng; xóa rồi `hello` lại thì hiện như máy mới, không có quyền; hỏi ngầm thì không hiện lại.
+- [ ] **D11. Trang web quản trị của máy chủ.** Mẫu 97, chờ duyệt. Đề xuất làm sau khi app bản sau xong, vì dùng chung nguồn máy ở D10.
+  - Chủ dự án chốt 26/12/2026: đăng nhập bằng ID `admin` và mật khẩu giống mã chủ, không quét QR; có cả sửa lịch chuông chi tiết của từng máy.
+  - Web gọi chính Worker đang có, để trên Cloudflare, không để trên GitHub. Trang đăng nhập không ghi tên app hay Khóa ngắn ngày, có `noindex`. Mã trang chỉ gửi sau khi đăng nhập đúng.
+  - Mật khẩu: so ở Worker với `MASTER_KEY_SHA256` đang có, không tạo khóa mới, không ghi log, không lưu ở trình duyệt. Đúng thì cấp phiên ngẫu nhiên trong cookie HttpOnly, Secure, SameSite=Strict, hết hạn sau thời gian không dùng; D1 chỉ lưu hàm băm của phiên. Đăng xuất là hủy phiên.
+  - Chống dò: đếm lần sai theo địa chỉ mạng và toàn hệ thống, tách khỏi bộ đếm của Bell Remote để người lạ dò web không khóa được điện thoại chủ. Trang công khai nên mã chủ phải dài. Mọi yêu cầu ghi phải kiểm Origin.
+  - Bảng `master` hiện chỉ giữ một thiết bị (`k = 1`). Phiên web là quyền riêng, không ghi vào bảng này, nên không đẩy điện thoại chủ ra. App chủ có dòng xem web đang đăng nhập và nút đăng xuất từ xa.
+  - Các màn: máy đã cài app (chọn nhiều máy để cho phép), khóa ngắn ngày (kéo thả file), điều khiển chuông, sửa lịch chuông, máy đã xóa.
+  - Sửa lịch chuông: tải `snapshot`, sửa trên bản sao, gửi một lệnh `apply` kèm `baseRev` như Bell Remote. Máy vừa bị sửa tại chỗ (`conflict`) thì tải lại và báo, không ghi đè. Đọc và ghi phải giữ nguyên mọi trường web không hiểu. Kiểm bằng cách so gói web tạo ra với gói của app cho cùng một thay đổi. Đây là phần tốn công nhất, làm cuối.
+  - Thứ tự: đăng nhập và phiên, máy, khóa, điều khiển, sửa lịch.
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
