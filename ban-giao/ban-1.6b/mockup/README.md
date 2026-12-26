@@ -476,3 +476,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 89. Mở: [`mau-90.html`](mau-90.html).
 
 <a href="anh/mau-90.jpg"><img src="anh/mau-90.jpg" width="780" alt="Mẫu 90, hai trường hợp mật khẩu"></a>
+
+## Mẫu 91: Đánh dấu sao để chọn máy hiện ở màn chính
+
+**Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-91.html`](mau-91.html).
+
+<a href="anh/mau-91.jpg"><img src="anh/mau-91.jpg" width="780" alt="Mẫu 91, dấu sao ở danh sách máy đã cài"></a>
