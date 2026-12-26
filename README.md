@@ -28,7 +28,7 @@
 | 🕯️ **Màn trực** | Đồng hồ to và chuông kế tiếp, cho máy đặt cố định ở thiền đường. |
 | 🔐 **Chống bấm nhầm** | Một mã PIN 4 số khi sửa. Xem lịch và nút DỪNG không bao giờ hỏi. |
 | 💾 **Sao lưu và đổi máy** | Tự lưu mỗi ngày khi có thay đổi, xuất và nhập file, sao lưu cloud. |
-| 🎨 **2 bộ màu** | Cổ điển và Hiện đại, mỗi bộ có Sáng, Tối, Theo máy. |
+| 🎨 **3 bộ màu** | Cổ điển, Hiện đại và Bầu trời (đổi dần theo giờ trong ngày), mỗi bộ có Sáng, Tối, Theo máy. |
 | 🌐 **Tiếng Việt / English** | Đổi ngay trong Cài đặt, không cần cài lại. |
 | 📡 **Bell Remote** | App riêng trên điện thoại mang theo người: đánh và dừng chuông, dời giờ, sửa lịch, nhận báo khi máy chuông lỡ chuông hay yếu pin. |
 
