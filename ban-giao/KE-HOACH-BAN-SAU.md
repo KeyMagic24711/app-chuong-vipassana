@@ -74,6 +74,8 @@ Bell Remote
 
 versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì mới sửa mã.
 
+**Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). Trang tổng hợp: Mẫu 102, 12 thay đổi kèm hình. Gồm D1 đến D10; D11, D12, Mẫu 96 và 99 không thuộc bản này. Còn chờ duyệt: D7 (Mẫu 80), D9 (Mẫu 89, 90). Mẫu 102 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
+
 - [ ] **D1 (từ C1). Bài phát thêm chưa tải về thì im, không đánh 1 tiếng chuông thay.**
   - Hiện trạng: `RingService.startRing` cho mọi bài trong `tl.segs` dùng chung `fallback`, nên bài phát thêm thiếu cũng đánh 1 tiếng.
   - Cách làm: bài phát thêm thiếu file thì bỏ qua, đi tiếp bài sau. Lịch sử chuông ghi tên bài chưa tải về, không phát. Chuông chính thiếu nhạc vẫn đánh 1 tiếng như cũ.

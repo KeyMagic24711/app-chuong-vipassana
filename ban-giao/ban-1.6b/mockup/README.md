@@ -542,3 +542,9 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 **Chờ chọn kiểu, chưa làm.** Mục D11 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-101.html`](mau-101.html).
 
 <a href="anh/mau-101.jpg"><img src="anh/mau-101.jpg" width="700" alt="Mẫu 101, ba kiểu màn Máy chuông trên web"></a>
+
+## Mẫu 102: Bản 1.6d, tất cả thay đổi
+
+Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy từ các mẫu 74 đến 95, chưa code. Mở: [`mau-102.html`](mau-102.html).
+
+<a href="anh/mau-102.jpg"><img src="anh/mau-102.jpg" width="780" alt="Mẫu 102, 32 hình của bản 1.6d"></a>
