@@ -164,7 +164,10 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Các màn: máy đã cài app (chọn nhiều máy để cho phép), khóa ngắn ngày (kéo thả file), điều khiển chuông, sửa lịch chuông, máy đã xóa.
   - Sửa lịch chuông: tải `snapshot`, sửa trên bản sao, gửi một lệnh `apply` kèm `baseRev` như Bell Remote. Máy vừa bị sửa tại chỗ (`conflict`) thì tải lại và báo, không ghi đè. Đọc và ghi phải giữ nguyên mọi trường web không hiểu. Kiểm bằng cách so gói web tạo ra với gói của app cho cùng một thay đổi. Đây là phần tốn công nhất, làm cuối.
   - Thứ tự: đăng nhập và phiên, máy, khóa, điều khiển, sửa lịch.
-- [ ] **D12. Quản trị toàn hệ thống.** Mẫu 98 (bấm thử được, giao diện Hiện đại), chờ duyệt. Mở rộng D11. Chủ dự án nêu 26/12/2026: hàng trăm trung tâm trên thế giới, mỗi nơi 2 đến 3 máy chuông và vài Bell Remote; web phải tải được âm thanh, thêm chuông mặc định, đổi giao diện mặc định, đổi kho âm thanh, đổi lịch cho các máy đang dùng.
+- **Quy mô thật, chủ dự án nói 26/12/2026:** chỉ ở Việt Nam, 3 trung tâm, mỗi nơi 1 đến 2 máy Vipassana Bell và 1 đến 2 máy Bell Remote, tức khoảng 6 đến 12 máy. Hàng trăm trung tâm là chuyện tương lai.
+  - Đề xuất, chờ duyệt: D12 để dành, không làm phần nhận lệnh D12 trong bản app sắp tới. Ba việc tăng tốc cho 100 máy ở D10 cũng để sau. Gói Cloudflare miễn phí đủ dùng.
+  - Web nếu làm thì theo D11 (Mẫu 97), lấy thêm từ Mẫu 98 hai màn Kho âm thanh và Chuông mặc định.
+- [ ] **D12. Quản trị toàn hệ thống (để tương lai).** Mẫu 98 (bấm thử được, giao diện Hiện đại), chờ duyệt. Mở rộng D11. Chủ dự án nêu 26/12/2026: hàng trăm trung tâm trên thế giới, mỗi nơi 2 đến 3 máy chuông và vài Bell Remote; web phải tải được âm thanh, thêm chuông mặc định, đổi giao diện mặc định, đổi kho âm thanh, đổi lịch cho các máy đang dùng.
   - Trung tâm: thêm một lớp nhóm máy (tên, nước, múi giờ). Máy chuông và Bell Remote đã ghép thì gợi ý vào chung; máy chưa rõ để ở "Chưa xếp". Mọi giờ hiện theo giờ của trung tâm.
   - Bộ mặc định có số bản trên máy chủ: 8 chương trình, âm thanh mặc định, giao diện, nền, ngôn ngữ, âm lượng. Máy mới cài lấy bản mới nhất; không có mạng thì dùng bản đóng trong app như hiện nay.
   - Kho âm thanh: thêm, đổi tên, xếp nhóm trong `audio/list.json`; không xóa file đang có máy dùng. File Khóa ngắn ngày để riêng, không vào kho này.
