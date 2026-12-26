@@ -205,10 +205,10 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Chỗ nghe dở không mất: `show` đã nhớ `prev`, `prevPos`, nút ba chấm có "Phát tiếp bài trước". Bài đang phát thì không cắt ngang, như cũ.
   - Test Mục AQ trong `KhoaTest` đổi theo, thêm ca phát lố giờ, mất loa, phát tiếp bài trước.
 
-- [ ] **D15. Bộ màu thứ ba, tên "Tươi sáng"** (chủ dự án yêu cầu 26/12/2026: Bình minh đơn điệu gam màu; muốn nhiều màu, tươi sáng, hiện đại, không chói, nền sáng phải nổi). Mẫu 110, **chờ duyệt**, chưa thuộc bản nào. Mẫu 109 (đen trắng cam) không chọn.
-  - Màu theo buổi: trước 7:00 cam, 7:00 xanh trời, 12:00 xanh lá, từ 17:00 tím; hồng là màu thứ năm cho kiểu ngày. Nút + vàng `#FFC83D`. Mã màu đủ ở `mau-110-ma-thu.diff.txt`.
-  - Hôm nay: hàng chuông theo màu buổi, chuông kế tiếp là dải màu đậm; đầu trang có cảnh trời theo giờ máy (vẽ bằng mã, không dùng ảnh). Màn chuông đang kêu, bảng Sửa chuông theo buổi của chuông. Vị trí chữ và nút không đổi.
-  - Khi làm: `ThemeSet` thêm số 2, `Prefs.themeSet` nới `coerceIn(0, 2)` (kể cả khôi phục sao lưu), thẻ thứ ba ở `ThemeSetPicker`; kiểm tên loa dài và chữ cỡ lớn có đè lên mặt trời không; màn Khóa ngắn ngày (`khoaPal`, `nightPal`) và Bell Remote chưa vẽ.
+- [ ] **D15. Bộ màu thứ ba, tên "Bầu trời"** (chủ dự án yêu cầu 26/12/2026: Bình minh đơn điệu; muốn màu nhạt, dịu, không đậm, không chói; màu đổi dần trong ngày; cùng lúc cả giao diện một tông, không mỗi ô một màu; mặt trời mọc trái lặn phải; các màn khác đổi theo). Mẫu 111, **chờ duyệt**, chưa thuộc bản nào. Mẫu 109, 110 không chọn.
+  - Màu tính theo phút của máy: trước bình minh xanh đêm nhạt, bình minh cam đào, sáng sớm mật ong, gần trưa và trưa xanh trời, chiều mật ong, hoàng hôn cam đào, tối xanh đêm nhạt; giữa các mốc trộn dần. Không dùng tím, hồng, xanh lá. Nút chính (Lưu, Dừng, +) vàng nắng nhạt `#FBDD8B`.
+  - Đầu màn Hôm nay thêm khoảng 74dp cho cảnh trời (mặt trời 5:30 đến 18:00, sau đó mặt trăng), vẽ bằng mã. Chữ chính, phụ đã tính ở mọi phút, đạt từ 4,5:1 (chữ trên nền trời lúc đêm thấp nhất 4,5:1).
+  - Khi làm: `ThemeSet` thêm số 2, `Prefs.themeSet` nới `coerceIn(0, 2)` (kể cả khôi phục sao lưu), thẻ thứ ba ở `ThemeSetPicker`; màu thanh trạng thái theo màu trời; đo việc tính lại màu mỗi phút; chụp cỡ chữ lớn và máy nhỏ; màn Khóa ngắn ngày (`khoaPal`, `nightPal`) và Bell Remote chưa vẽ.
 
 ## E. Rà soát tính năng, thao tác, logic hai app (Lần 163, chủ dự án chốt ở Lần 164, 26/12/2026)
 
