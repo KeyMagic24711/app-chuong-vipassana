@@ -74,7 +74,7 @@ Bell Remote
 
 versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì mới sửa mã.
 
-**Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). **Đã duyệt hết 26/12/2026:** chủ dự án duyệt mọi mẫu từ 95 trở xuống, mỗi màn lấy mẫu vẽ sau cùng. Trang chốt: Mẫu 103 (Mẫu 102 là danh sách thay đổi, có hình so trước và sau). Gồm D1 đến D10; D11, D12, Mẫu 96 trở lên (trừ hai trang tổng hợp) không thuộc bản này. Hai chỗ không lấy hình mới nhất vì ý của Mẫu 94 (một màn dùng chung) đã bị Mẫu 95 thay: trang của một máy lấy 90.8 và 88.6 (không có dòng sao của 94.3), nút ba chấm chỉ có Bỏ quyền chủ (không có Máy đã cài app của 94.6). Mẫu 103 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
+**Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). **Đã duyệt hết 26/12/2026:** chủ dự án duyệt mọi mẫu từ 95 trở xuống, mỗi màn lấy mẫu vẽ sau cùng. Trang chốt: Mẫu 103 (Mẫu 102 là danh sách thay đổi, có hình so trước và sau). Gồm D1 đến D10, thêm E1, E2, E4, E5, E6, E7, E10, E11 ở mục E (chốt ở Lần 164, mục đổi giao diện còn chờ vẽ mẫu); D11, D12, Mẫu 96 trở lên (trừ hai trang tổng hợp) không thuộc bản này. Hai chỗ không lấy hình mới nhất vì ý của Mẫu 94 (một màn dùng chung) đã bị Mẫu 95 thay: trang của một máy lấy 90.8 và 88.6 (không có dòng sao của 94.3), nút ba chấm chỉ có Bỏ quyền chủ (không có Máy đã cài app của 94.6). Mẫu 103 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
 
 - [ ] **D1 (từ C1). Bài phát thêm chưa tải về thì im, không đánh 1 tiếng chuông thay.**
   - Hiện trạng: `RingService.startRing` cho mọi bài trong `tl.segs` dùng chung `fallback`, nên bài phát thêm thiếu cũng đánh 1 tiếng.
@@ -191,25 +191,27 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
 
-## E. Rà soát tính năng, thao tác, logic hai app (Lần 163, 26/12/2026), CHỜ CHỦ DỰ ÁN DUYỆT
+## E. Rà soát tính năng, thao tác, logic hai app (Lần 163, chủ dự án chốt ở Lần 164, 26/12/2026)
 
-Chỉ đọc mã, chưa chạy thử. Chưa thuộc bản 1.6d cho tới khi chủ dự án chọn. Có đổi giao diện thì vẽ mẫu trước.
+**Vào bản 1.6d: E1, E2, E4, E5, E6, E7, E10, E11. Bỏ, chủ dự án thấy không phù hợp, không đề xuất lại: E3, E8, E9, E12, E13.** Chưa có lệnh code.
+
+Mới đọc mã, chưa chạy thử: khi làm thì viết test tái hiện E1, E2, E5 trước. Mục đổi giao diện (E1, E6, E7, E10, E11) phải vẽ mẫu (từ Mẫu 104) cho chủ dự án duyệt trước khi code.
 
 Nên sửa (lỗi, logic)
-- E1. Chạy thử nhanh cắt ngang chuông thật đang kêu (`RingService`, `ACTION_QUICK`; `ACTION_PREVIEW` và `ACTION_NOW` đã chặn). Bấm là kêu cả loạt ngay, không hỏi lại, không hỏi PIN. Sửa: chuông thật đang kêu thì không chạy và báo; hỏi lại trước khi chạy; đã đặt PIN thì hỏi PIN.
-- E2. App bị máy tắt lúc chuông đang kêu: `recover()` ghi "interrupted" không kèm `bellId`, `bellResult` tính vào `RANG` nên Hôm nay ghi "Đã kêu"; Bell Remote không được báo (`Events.missed` không gọi). Sửa: ghi "Bị ngắt giữa chừng", báo Bell Remote.
-- E3. Chọn "Chỉ loa Bluetooth, tai nghe" mà loa mất kết nối: Hôm nay chỉ đổi chữ "Kêu ra: Loa điện thoại", vẫn màu xanh; Bell Remote, Kiểm tra máy, dòng Loa luôn đánh dấu tốt (`checkRows`). Sửa: khung đỏ kiểu D6 ở Hôm nay, dòng Loa báo lỗi, báo Bell Remote. Máy dùng "Loa điện thoại" thì không báo.
-- E4. Ba việc ghi đè không có Hoàn tác: Sao chép chuông sang ngày khác (`ProgramOps.copyDay`), Cập nhật ngày này vào lịch gốc (`TodayEdit.saveToSource`), Khôi phục ngày này (`TodayEdit.restore`).
-- E5. Bấm Đánh chuông ngay hoặc nghe thử khi chuông khác đang kêu: không có gì xảy ra, không báo. Sửa: báo "Đang có chuông kêu".
+- [ ] **E1.** Chạy thử nhanh cắt ngang chuông thật đang kêu (`RingService`, `ACTION_QUICK`; `ACTION_PREVIEW` và `ACTION_NOW` đã chặn). Bấm là kêu cả loạt ngay, không hỏi lại, không hỏi PIN. Sửa: chuông thật đang kêu thì không chạy và báo; hỏi lại trước khi chạy; đã đặt PIN thì hỏi PIN.
+- [ ] **E2.** App bị máy tắt lúc chuông đang kêu: `recover()` ghi "interrupted" không kèm `bellId`, `bellResult` tính vào `RANG` nên Hôm nay ghi "Đã kêu"; Bell Remote không được báo (`Events.missed` không gọi). Sửa: ghi "Bị ngắt giữa chừng", báo Bell Remote.
+- E3. **Bỏ (26/12/2026).** Chọn "Chỉ loa Bluetooth, tai nghe" mà loa mất kết nối: Hôm nay chỉ đổi chữ "Kêu ra: Loa điện thoại", vẫn màu xanh; Bell Remote, Kiểm tra máy, dòng Loa luôn đánh dấu tốt (`checkRows`). Sửa: khung đỏ kiểu D6 ở Hôm nay, dòng Loa báo lỗi, báo Bell Remote. Máy dùng "Loa điện thoại" thì không báo.
+- [ ] **E4.** Ba việc ghi đè không có Hoàn tác: Sao chép chuông sang ngày khác (`ProgramOps.copyDay`), Cập nhật ngày này vào lịch gốc (`TodayEdit.saveToSource`), Khôi phục ngày này (`TodayEdit.restore`).
+- [ ] **E5.** Bấm Đánh chuông ngay hoặc nghe thử khi chuông khác đang kêu: không có gì xảy ra, không báo. Sửa: báo "Đang có chuông kêu".
 
 Nên bỏ bớt, gộp
-- E6. Lời hỏi ghi "cần mật khẩu" (40 chỗ) trong khi bảng hỏi là "Nhập mã PIN". Khóa Bell Remote gọi "mật mã". Thống nhất: "mã PIN" cho Vipassana Bell. "Mẫu khóa", "chương trình", "lịch gốc" chỉ cùng một thứ: thống nhất "mẫu khóa".
-- E7. Sửa lịch khóa: bỏ nút đỏ to "Xóa lịch này" nằm sát nút Lưu; dòng ở danh sách đã có hình thùng rác.
-- E8. Gộp, tách ngày có ở hai chỗ (⋮ của mẫu và ⋮ của từng kiểu ngày): giữ chỗ kiểu ngày, bỏ mục trong ⋮ của mẫu.
-- E9. Màn hình chính và Ghim màn hình: gộp một mục "Giữ máy ở app chuông", chọn một trong hai cách.
+- [ ] **E6.** Lời hỏi ghi "cần mật khẩu" (40 chỗ) trong khi bảng hỏi là "Nhập mã PIN". Khóa Bell Remote gọi "mật mã". Thống nhất: "mã PIN" cho Vipassana Bell. "Mẫu khóa", "chương trình", "lịch gốc" chỉ cùng một thứ: thống nhất "mẫu khóa".
+- [ ] **E7.** Sửa lịch khóa: bỏ nút đỏ to "Xóa lịch này" nằm sát nút Lưu; dòng ở danh sách đã có hình thùng rác.
+- E8. **Bỏ (26/12/2026).** Gộp, tách ngày có ở hai chỗ (⋮ của mẫu và ⋮ của từng kiểu ngày): giữ chỗ kiểu ngày, bỏ mục trong ⋮ của mẫu.
+- E9. **Bỏ (26/12/2026).** Màn hình chính và Ghim màn hình: gộp một mục "Giữ máy ở app chuông", chọn một trong hai cách.
 
 Nên thêm
-- E10. Báo máy chuông tắt hẳn: chỉ báo khi bật "Máy này luôn có mạng", mặc định tắt, nằm trong Cài đặt Bell Remote. Hỏi một lần ngay sau khi ghép máy.
-- E11. Pin yếu ban ngày: máy chuông chỉ nhắc lúc 20:00 (Bell Remote đã báo khi dưới 20%). Thêm khung ở Hôm nay khi dưới 20% và chưa cắm sạc.
-- E12. Âm lượng dưới 30%: Bell Remote đã báo, máy chuông thì không. Thêm vào Kiểm tra máy và lần tự kiểm chiều trước khóa.
-- E13. Lịch sử chuông phải qua Cài đặt, Kiểm tra máy. Đưa ra Cài đặt; chạm khung chuông lỡ (D6) thì mở Lịch sử.
+- [ ] **E10.** Báo máy chuông tắt hẳn: chỉ báo khi bật "Máy này luôn có mạng", mặc định tắt, nằm trong Cài đặt Bell Remote. Hỏi một lần ngay sau khi ghép máy.
+- [ ] **E11.** Pin yếu ban ngày: máy chuông chỉ nhắc lúc 20:00 (Bell Remote đã báo khi dưới 20%). Thêm khung ở Hôm nay khi dưới 20% và chưa cắm sạc.
+- E12. **Bỏ (26/12/2026).** Âm lượng dưới 30%: Bell Remote đã báo, máy chuông thì không. Thêm vào Kiểm tra máy và lần tự kiểm chiều trước khóa.
+- E13. **Bỏ (26/12/2026).** Lịch sử chuông phải qua Cài đặt, Kiểm tra máy. Đưa ra Cài đặt; chạm khung chuông lỡ (D6) thì mở Lịch sử.
