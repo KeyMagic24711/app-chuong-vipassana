@@ -53,8 +53,13 @@ fun ThemeSetPicker(modifier: Modifier = Modifier) {
                     .clickable(role = Role.RadioButton) { ThemeSet.set(ctx, i) }.padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                // Mốc màu phải lệch nhau: 4 màu cách đều làm bộ vẽ của máy ảo Android 14 tắt hẳn (Kiểm thử, bản 1.6d).
-                if (i == ThemeSet.SKY) Box(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(13.dp)).background(androidx.compose.ui.graphics.Brush.horizontalGradient(0f to Color(0xFFF9D2BD), .3f to Color(0xFFFBE8BE), .7f to Color(0xFFC4E1F7), 1f to Color(0xFFB4C6DC)))) {
+                // Dải màu ghép từ 3 đoạn 2 màu: một dải 4 màu làm bộ vẽ của máy ảo Android 14 tắt hẳn, lúc có lúc không (Kiểm thử, bản 1.6d).
+                if (i == ThemeSet.SKY) Box(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(13.dp))) {
+                    Row(Modifier.fillMaxSize()) {
+                        listOf(Color(0xFFF9D2BD), Color(0xFFFBE8BE), Color(0xFFC4E1F7), Color(0xFFB4C6DC)).zipWithNext { a, b ->
+                            Box(Modifier.weight(1f).fillMaxHeight().background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(a, b))))
+                        }
+                    }
                     Box(Modifier.align(Alignment.Center).size(24.dp).clip(CircleShape).background(Color(0xFFFFD877)).border(2.dp, Color.White, CircleShape))
                 } else Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(if (i == 0) Color(0xFFFBF8F1) else Color(0xFFEEF0F8)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Box(Modifier.fillMaxWidth(0.7f).height(9.dp).clip(CircleShape).background(Color.White))
