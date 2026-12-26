@@ -205,10 +205,10 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Chỗ nghe dở không mất: `show` đã nhớ `prev`, `prevPos`, nút ba chấm có "Phát tiếp bài trước". Bài đang phát thì không cắt ngang, như cũ.
   - Test Mục AQ trong `KhoaTest` đổi theo, thêm ca phát lố giờ, mất loa, phát tiếp bài trước.
 
-- [ ] **D15. Bộ màu thứ ba, tên tạm "Tối giản"** (chủ dự án yêu cầu 26/12/2026: thêm một bộ nhìn hiện đại hơn, đứng cạnh Bình minh). Mẫu 109, **chờ duyệt**, chưa thuộc bản nào.
-  - Đen, trắng, một màu cam `#FF6A2B` (chuông kế tiếp, nút +, nút Dừng). Mã màu đủ ở `mau-109-ma-thu.diff.txt`. Chữ trên nền đạt từ 4,7:1 trở lên.
-  - Không dùng nền trời theo giờ (`Sky`); màn chuông đang kêu theo sáng, tối, bố cục giữ nguyên.
-  - Khi làm: `ThemeSet` thêm số 2, `Prefs.themeSet` nới `coerceIn(0, 2)` (kể cả lúc khôi phục sao lưu), thẻ thứ ba ở `ThemeSetPicker`; màn Khóa ngắn ngày (`khoaPal`, `nightPal`) và Bell Remote phải có màu riêng cho bộ này, chưa vẽ.
+- [ ] **D15. Bộ màu thứ ba, tên "Tươi sáng"** (chủ dự án yêu cầu 26/12/2026: Bình minh đơn điệu gam màu; muốn nhiều màu, tươi sáng, hiện đại, không chói, nền sáng phải nổi). Mẫu 110, **chờ duyệt**, chưa thuộc bản nào. Mẫu 109 (đen trắng cam) không chọn.
+  - Màu theo buổi: trước 7:00 cam, 7:00 xanh trời, 12:00 xanh lá, từ 17:00 tím; hồng là màu thứ năm cho kiểu ngày. Nút + vàng `#FFC83D`. Mã màu đủ ở `mau-110-ma-thu.diff.txt`.
+  - Hôm nay: hàng chuông theo màu buổi, chuông kế tiếp là dải màu đậm; đầu trang có cảnh trời theo giờ máy (vẽ bằng mã, không dùng ảnh). Màn chuông đang kêu, bảng Sửa chuông theo buổi của chuông. Vị trí chữ và nút không đổi.
+  - Khi làm: `ThemeSet` thêm số 2, `Prefs.themeSet` nới `coerceIn(0, 2)` (kể cả khôi phục sao lưu), thẻ thứ ba ở `ThemeSetPicker`; kiểm tên loa dài và chữ cỡ lớn có đè lên mặt trời không; màn Khóa ngắn ngày (`khoaPal`, `nightPal`) và Bell Remote chưa vẽ.
 
 ## E. Rà soát tính năng, thao tác, logic hai app (Lần 163, chủ dự án chốt ở Lần 164, 26/12/2026)
 

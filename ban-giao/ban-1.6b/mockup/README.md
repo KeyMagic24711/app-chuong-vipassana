@@ -581,6 +581,12 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 
 ## Mẫu 109: Bộ màu thứ ba, Tối giản
 
-**Chờ duyệt, chưa code.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Đen, trắng, một màu cam; app chuông, nền sáng và nền tối, so với hai bộ đang có. Mở: [`mau-109.html`](mau-109.html). Mã đã chụp, có đủ mã màu: `mau-109-ma-thu.diff.txt` (chỉ để tham khảo; phần `TodayScreen.kt` chỉ ẩn dòng cảnh báo cho ảnh gọn, không đưa vào app).
+**Không chọn, đã thay bằng Mẫu 110.** Đen, trắng, một màu cam; app chuông, nền sáng và nền tối, so với hai bộ đang có. Mở: [`mau-109.html`](mau-109.html). Mã đã chụp, có đủ mã màu: `mau-109-ma-thu.diff.txt` (chỉ để tham khảo; phần `TodayScreen.kt` chỉ ẩn dòng cảnh báo cho ảnh gọn, không đưa vào app).
 
 <a href="anh/mau-109.jpg"><img src="anh/mau-109.jpg" width="780" alt="Mẫu 109, bộ màu Tối giản"></a>
+
+## Mẫu 110: Bộ màu Tươi sáng
+
+**Chờ duyệt, chưa code.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Mỗi buổi một màu (cam, xanh trời, xanh lá, tím), cảnh trời ở đầu màn Hôm nay. Mở: [`mau-110.html`](mau-110.html). Mã đã chụp, có đủ mã màu: `mau-110-ma-thu.diff.txt` (chỉ để tham khảo; hai chỗ `packageName == "x"` trong `TodayScreen.kt` chỉ ẩn dòng cảnh báo cho ảnh gọn, không đưa vào app).
+
+<a href="anh/mau-110.jpg"><img src="anh/mau-110.jpg" width="780" alt="Mẫu 110, bộ màu Tươi sáng"></a>
