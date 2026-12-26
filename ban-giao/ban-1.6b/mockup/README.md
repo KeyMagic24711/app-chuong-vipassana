@@ -503,13 +503,13 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 95: Hai màn riêng theo việc, chung nguồn máy và Máy đã xóa
 
-**Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, thay phần danh sách máy của Mẫu 92, 93, 94. Mở: [`mau-95.html`](mau-95.html).
+**Đã duyệt 26/12/2026, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, thay phần danh sách máy của Mẫu 92, 93, 94. Mở: [`mau-95.html`](mau-95.html).
 
 <a href="anh/mau-95.jpg"><img src="anh/mau-95.jpg" width="780" alt="Mẫu 95, màn máy chuông và màn chọn máy để cho phép"></a>
 
 ## Mẫu 96: Khi có gần trăm máy
 
-**Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 95. Mở: [`mau-96.html`](mau-96.html).
+**Để sau, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, bổ sung Mẫu 95. Mở: [`mau-96.html`](mau-96.html).
 
 <a href="anh/mau-96.jpg"><img src="anh/mau-96.jpg" width="780" alt="Mẫu 96, danh sách khi có gần trăm máy"></a>
 
@@ -527,7 +527,7 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 99: Kiểu Ít máy và Nhiều máy
 
-**Chờ duyệt, chưa code.** Mục D10 và D11 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-99.html`](mau-99.html).
+**Để sau, chưa code.** Mục D10 và D11 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-99.html`](mau-99.html).
 
 <a href="anh/mau-99.jpg"><img src="anh/mau-99.jpg" width="780" alt="Mẫu 99, kiểu Ít máy trên app và trên web"></a>
 
