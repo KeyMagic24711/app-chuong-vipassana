@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 179, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 180, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
 
 **ĐANG LÀM BẢN 1.6d (từ 26/12/2026).** Chủ dự án cho phép (nguyên văn): "Toàn quyền duyệt cho ra bản APK. Bản APK này sẽ là 1.6d". Gồm sửa mã hai app và Worker, triển khai Worker, dựng và phát hành v1.6d (versionCode từ 150). Quyền hết khi 1.6d ra. Nội dung: mục D và E của `KE-HOACH-BAN-SAU.md` (không làm D11, D12, E3, E8, E9, E12, E13). Đã xong mã mọi mục, Worker đã triển khai; còn chờ Kiểm thử trên GitHub xanh rồi dựng và phát hành.
 
@@ -1275,3 +1275,8 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Run 51994669277 (`8ae842c`): máy ảo lại tắt, khoảng 4 giây sau khi bắt đầu `switchLanguageBothWays`. Logcat không có lỗi của app, dmesg không có dòng nào, máy chạy còn thừa bộ nhớ. Chưa rõ nguyên nhân.
 - Cùng run, `WorkflowTest.kiemThuCoversBothFlavors` trượt vì lệnh test đã dời khỏi `kiem-thu.yml`. Sửa: lệnh ghi lại trong `kiem-thu.yml`, truyền cho `.github/test-may-ao.sh`; không sửa test. WorkflowTest tại chỗ đạt 6 bài.
 - Đang chạy lại việc máy ảo của 1.6c (run 51823677961, lần 2) để đối chứng: cũng sập thì do máy ảo, vẫn qua thì do mã 1.6d. Đẩy mã không ghi [skip ci] lúc này sẽ hủy lượt đối chứng (cùng nhóm concurrency).
+
+## Lần 180, 26/12/2026: đối chứng 1.6c qua, lỗi do mã 1.6d
+
+- Việc máy ảo của 1.6c chạy lại hôm nay vẫn qua đủ. Vậy phần mới của 1.6d làm máy ảo tắt. Nghi thẻ "Bầu trời" ở Cài đặt (`ThemeSetPicker`), chưa chắc.
+- Tệp TẠM `.github/workflows/tam-chan-doan.yml` và `.github/tam/bien-the.py`: chạy 4 biến thể của màn Cài đặt để khoanh chỗ. **Phải xóa cả hai trước khi dựng v1.6d.**
