@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 137, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 138, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1092,3 +1092,7 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 137, 26/12/2026: Mẫu 84, máy chủ có thẻ Tất cả máy
 
 - D9: ba thẻ Đã cho phép, Tất cả máy, Khóa; bỏ mục Đang chờ. Mẫu 84 thay Mẫu 83. Ghi thêm việc gộp câu hỏi D1 ở `listApps`. Mã app và Worker chưa đổi. Chờ duyệt.
+
+## Lần 138, 26/12/2026: Mẫu 85, máy đã cài app ẩn đi
+
+- D9: hai thẻ Máy và Khóa; danh sách máy đã cài app chỉ mở từ Cho thêm máy hoặc nút ba chấm; thêm bằng 4 ký tự hoặc chọn từ danh sách. Mẫu 85 thay Mẫu 84. Mã app và Worker chưa đổi. Chờ duyệt.

@@ -437,6 +437,12 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 84: Máy chủ có thẻ Tất cả máy
 
-**Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 83. Mở: [`mau-84.html`](mau-84.html).
+**Đã thay bằng Mẫu 85.** Mở: [`mau-84.html`](mau-84.html).
 
 <a href="anh/mau-84.jpg"><img src="anh/mau-84.jpg" width="780" alt="Mẫu 84, màn máy chủ và máy nhận"></a>
+
+## Mẫu 85: Máy đã cài app ẩn đi, cần mới mở
+
+**Chờ duyệt, chưa code.** Mục D9 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 84. Mở: [`mau-85.html`](mau-85.html).
+
+<a href="anh/mau-85.jpg"><img src="anh/mau-85.jpg" width="780" alt="Mẫu 85, màn máy chủ và máy nhận"></a>
