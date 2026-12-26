@@ -83,12 +83,6 @@ private fun importOne(ctx: Context, uri: Uri): Ringtone? {
     return Ringtone(name = base, uri = "file:$fileName", durationMs = dur)
 }
 
-private fun durText(ms: Long): String {
-    if (ms <= 0) return ""
-    val s = (ms + 500) / 1000
-    return if (s >= 60) tr("${s / 60} phút ${s % 60} giây", "${s / 60} min ${s % 60} s") else tr("$s giây", "$s s")
-}
-
 /** Nhạc chuông: hai nhóm Có sẵn và Đã thêm, mỗi nhạc ghi thời lượng; ô tìm; thêm nhạc thì đặt tên trước khi lưu. */
 @Composable
 fun RingtonesScreen(onBack: () -> Unit) {
@@ -173,7 +167,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     val soundCard: @Composable (Ringtone) -> Unit = { r ->
         val playing = ringing?.preview == true && ringing?.track == r.label
         val own = Library.isOwn(r)
-        val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mật khẩu.", "Deleting a sound needs the password.")) { scope.launch(UiMain) { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
+        val deleteIt = { gate.require(Act.RINGTONE_DELETE, tr("Xóa nhạc chuông cần mã PIN.", "Deleting a sound needs the PIN.")) { scope.launch(UiMain) { delete = r to BellOps.usesRingtone(ctx, r.id) } } }
         Box {
             SoftCard(
                 onClick = if (own) ({ gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }) else null,
@@ -406,7 +400,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
     }
 }
 
-private fun soundReason() = tr("Thêm hoặc sửa nhạc chuông cần mật khẩu.", "Adding or editing a sound needs the password.")
+private fun soundReason() = tr("Thêm hoặc sửa nhạc chuông cần mã PIN.", "Adding or editing a sound needs the PIN.")
 
 // ───────────────────────── Kiểm tra độ tin cậy ─────────────────────────
 
@@ -603,6 +597,8 @@ private fun QuickTestCard() {
     val ctx = LocalContext.current
     val db = remember { AppDb.get(ctx) }
     val ringing by RingService.state.collectAsState(UiMain)
+    val gate = rememberGate()
+    var ask by remember { mutableStateOf(false) }
     data class Opt(val label: String, val programId: Long, val day: Long, val count: Int)
     var opts by remember { mutableStateOf<List<Opt>>(emptyList()) }
     var sel by remember { mutableIntStateOf(0) }
@@ -647,9 +643,15 @@ private fun QuickTestCard() {
         val secs = (o?.count ?: 0) * 5
         PrimaryButton(
             tr("Chạy thử nhanh (khoảng ", "Quick test (about ") + (if (secs >= 60) tr("${secs / 60} phút ${secs % 60} giây", "${secs / 60} min ${secs % 60} s") else tr("$secs giây", "$secs s")) + ")",
-            { o?.let { RingService.quickTest(ctx, it.programId, it.day) } }, Modifier.fillMaxWidth(), enabled = (o?.count ?: 0) > 0, fill = false,
+            { if (!RingService.busy(ctx)) ask = true }, Modifier.fillMaxWidth(), enabled = (o?.count ?: 0) > 0, fill = false,
         )
     }
+    // 1.6d (E1): kêu cả loạt ra loa nên hỏi lại, đã đặt PIN thì hỏi PIN.
+    if (ask && o != null) AppDialog(tr("Chạy thử nhanh?", "Run the quick test?"), { ask = false }, confirm = tr("Chạy thử", "Run"), onConfirm = {
+        ask = false
+        gate.pin(tr("Nhập mã PIN để chạy thử.", "Enter the PIN to run the test.")) { RingService.quickTest(ctx, o.programId, o.day) }
+    }) { Muted(tr("Loa sẽ kêu ngay %d chuông liền nhau, mọi người đều nghe thấy.", "%d bells will play right now, one after another. Everyone will hear them.").format(o.count)) }
+    GateDialog(gate)
 }
 
 // ───────────────────────── Lịch sử chuông ─────────────────────────
@@ -663,10 +665,10 @@ private fun statusBadge(h: HistoryEntry): Pair<String, Tone> = when (h.status) {
     "missed" -> tr("Bị lỡ", "Missed") to Tone.BAD
     "failed" -> tr("Không kêu", "Failed") to Tone.BAD
     // Mục 21 (bản 1.3.1): máy tắt app khi chuông đang kêu.
-    "interrupted" -> tr("Bị ngắt", "Cut off") to Tone.BAD
+    "interrupted" -> tr("Bị ngắt giữa chừng", "Cut off") to Tone.BAD
     "off" -> tr("Đã tắt", "Off") to Tone.PLAIN
     "course" -> tr("Khóa thiền", "Course") to Tone.PLAIN
-    "program" -> tr("Lịch gốc", "Program") to Tone.PLAIN
+    "program" -> tr("Mẫu khóa", "Template") to Tone.PLAIN
     // Bản 1.4 (R8): Bell Remote đổi chương trình, chuông.
     "remote" -> tr("Đã đổi từ xa", "Changed remotely") to Tone.PLAIN
     else -> h.status to Tone.PLAIN

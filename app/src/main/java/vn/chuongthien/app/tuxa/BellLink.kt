@@ -306,7 +306,7 @@ object BellLink {
         val now = System.currentTimeMillis()
         AppDb.get(ctx).history().insert(HistoryEntry(
             bellName = "Bell Remote", scheduledAt = now, status = REMOTE_STATUS,
-            detail = both { tr("Đổi chương trình, chuông từ xa", "Programs and bells changed remotely") }, at = now,
+            detail = both { tr("Đổi mẫu khóa, chuông từ xa", "Templates and bells changed remotely") }, at = now,
         ))
         push(ctx, c, force = false)
         return@withLock Out(true, JSONObject().put("rev", c.rev))

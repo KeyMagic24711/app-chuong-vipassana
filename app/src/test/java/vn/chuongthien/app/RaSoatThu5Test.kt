@@ -122,7 +122,7 @@ class RaSoatThu5Test {
         rule.setContent { ChuongTheme(1) { TodayScreen(n, { target = it }, n, n, n, n, {}) } }
         rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Xem ngày sau").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Xem ngày sau").performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("Sửa ở đây đổi luôn lịch gốc", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("Sửa ở đây đổi luôn mẫu khóa", substring = true).fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithContentDescription("Thêm chuông").performClick()
         rule.waitUntil(5_000) { target != null }
         assertEquals(p.id, target!!.programId)
@@ -241,7 +241,7 @@ class RaSoatThu5Test {
         Lang.set(ctx, Lang.VI)
         runBlocking { Courses.add(ctx, 2, Courses.today() + 20, remind = false) }
         rule.setContent { ChuongTheme(1) { ProgramScreen(2, {}, {}, {}, { _, _ -> }, {}, {}) } }
-        rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Tùy chọn chương trình").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Tùy chọn mẫu khóa").fetchSemanticsNodes().isNotEmpty() }
         pickDeleteProgram()
         settle("không xóa hay tắt Dùng cho khóa thiền được")
         rule.onNodeWithText("không xóa hay tắt Dùng cho khóa thiền được", substring = true).assertExists()
@@ -384,9 +384,9 @@ class RaSoatThu5Test {
     @Test fun deleteProgramMentionsUndo() {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).locked = emptySet()
-        val id = runBlocking { ProgramOps.create(ctx, "Chương trình thử xóa", isCourse = false).also { made += it } }
+        val id = runBlocking { ProgramOps.create(ctx, "Mẫu khóa thử xóa", isCourse = false).also { made += it } }
         rule.setContent { ChuongTheme(1) { ProgramScreen(id, {}, {}, {}, { _, _ -> }, {}, {}) } }
-        rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Tùy chọn chương trình").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(10_000) { rule.onAllNodesWithContentDescription("Tùy chọn mẫu khóa").fetchSemanticsNodes().isNotEmpty() }
         pickDeleteProgram()
         settle("bấm Hoàn tác ngay sau khi xóa")
         rule.onNodeWithText("bấm Hoàn tác ngay sau khi xóa", substring = true).assertExists()
@@ -397,9 +397,9 @@ class RaSoatThu5Test {
      * chính chỉ chạy khi test cho nó rảnh (waitForIdle), nên chờ bằng [settle] (lỗi Kiểm thử run 50219841407).
      */
     private fun pickDeleteProgram() {
-        rule.onNodeWithContentDescription("Tùy chọn chương trình").performClick()
-        settle("Xóa chương trình")
-        rule.onNodeWithText("Xóa chương trình").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        rule.onNodeWithContentDescription("Tùy chọn mẫu khóa").performClick()
+        settle("Xóa mẫu khóa")
+        rule.onNodeWithText("Xóa mẫu khóa").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
     }
 
     private fun settle(text: String) {

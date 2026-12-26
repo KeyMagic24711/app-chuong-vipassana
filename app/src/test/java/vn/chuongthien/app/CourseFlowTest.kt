@@ -54,11 +54,11 @@ class CourseFlowTest {
             rule.onNodeWithText("Mẫu khóa").performClick()
             rule.waitForIdle()
             rule.onNodeWithTag("nav-add").performClick()
-            waitText("Tên chương trình")
+            waitText("Tên mẫu khóa")
             rule.onAllNodes(hasSetTextAction())[0].performTextInput("Khóa thử ba ngày")
             rule.onAllNodes(isToggleable())[0].performClick()
             rule.onNodeWithText("Tạo").performClick()
-            waitText("Chương trình chưa có chuông")
+            waitText("Mẫu khóa chưa có chuông")
             rule.onAllNodesWithContentDescription("Thêm chuông").assertCountEquals(0)
             repeat(2) { rule.onAllNodesWithText("Thêm ngày")[0].performScrollTo().performClick(); rule.waitForIdle() }
             waitText("Từng ngày")

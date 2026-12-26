@@ -86,7 +86,8 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: 
 
     val net = c.net
     val alert = c.alert
-    Box(Modifier.fillMaxSize().background(pal.bg)) {
+    val tall = skyRoom(780) // Máy nhỏ: bỏ cảnh trời để đủ chỗ cho nút Đánh, Dừng.
+    Box(Modifier.fillMaxSize().softScene(pal, tall)) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Header(c) { sheet = Sh.DEVS }
             // Màn cao thì các nút nằm sát đáy (Mẫu 44); màn thấp hay chữ to thì cuộn.
@@ -94,6 +95,7 @@ fun ControlScreen(dev: RemoteCore.Dev, onPick: (RemoteCore.Dev) -> Unit, onAdd: 
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(horizontal = 14.dp).padding(bottom = 10.dp),
                 verticalArrangement = Arrangement.SpaceBetween) {
               Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (tall) Spacer(Modifier.height(70.dp))
                 when {
                     alert != null -> AlertCard(c, alert, near != null, strikes, ::call)
                     net.away -> AwayCard(c, net)
@@ -280,13 +282,13 @@ private fun NextCard(c: Ctl, net: Net, beat: Int) {
         } }
         return
     }
-    val modern = pal.modern
+    val modern = pal.sky
     val shape = RoundedCornerShape(26.dp)
     val ink = if (modern) WHITE else pal.onNext
     val soft = if (modern) WHITE.copy(alpha = .86f) else pal.onNext.copy(alpha = .86f)
     val cal = Calendar.getInstance().apply { timeInMillis = at }
     val sky = Sky.at(cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
-    Column(Modifier.fillMaxWidth().clip(shape).then(if (modern) Modifier.background(sky.row()) else Modifier.background(pal.next)).padding(16.dp).testTag("next"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().clip(shape).then(if (modern) Modifier.background(sky.row()) else if (pal.soft) Modifier.background(softRow(pal)) else Modifier.background(pal.next)).padding(16.dp).testTag("next"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(
             when { r != null -> tr("Máy đang kêu", "The device is ringing"); net.away -> tr("Chuông kế tiếp, theo lịch đã lưu", "Next bell, from the saved schedule"); else -> tr("Chuông kế tiếp", "Next bell") },
             Modifier.weight(1f), color = soft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -362,12 +364,12 @@ private fun Squares(c: Ctl, strikes: Int, beat: Int) {
         Square(
             when { r != null -> tr("Đang kêu", "Ringing"); c.sending -> tr("Đang gửi…", "Sending…"); else -> tr("Đánh chuông", "Ring the bell") },
             when { r != null -> tr("Còn %s", "%s left").format(left); c.sending -> tr("Quá 15 giây thì hủy", "Cancels after 15 s"); else -> tr("%d tiếng chuông", "%d strikes").format(strikes) },
-            if (off) pal.surface2 else pal.primary, if (off) pal.ink2 else pal.onPrimary, !off, "ring", side,
-            { Icon(Ico.Bell, null, tint = if (off) pal.ink2 else pal.onPrimary, modifier = Modifier.size(28.dp)) }) { c.ringNow(strikes) }
-        val stopInk = pal.bg
+            if (off) pal.surface2 else if (pal.soft) pal.fab else pal.primary, if (off) pal.ink2 else if (pal.soft) pal.onFab else pal.onPrimary, !off, "ring", side,
+            { Icon(Ico.Bell, null, tint = if (off) pal.ink2 else if (pal.soft) pal.onFab else pal.onPrimary, modifier = Modifier.size(28.dp)) }) { c.ringNow(strikes) }
+        val stopInk = if (pal.soft) pal.danger else pal.bg
         Square(
             tr("Dừng chuông", "Stop the bell"), when { c.sending && r == null -> tr("Hủy lệnh vừa gửi", "Cancel the last command"); r != null -> tr("Dừng ngay", "Stop now"); else -> "" },
-            pal.danger, stopInk, true, "stop", side,
+            if (pal.soft) pal.dangerBg else pal.danger, stopInk, true, "stop", side,
             { Box(Modifier.size(22.dp).clip(RoundedCornerShape(5.dp)).background(stopInk)) }) { c.stop() }
     }
 }

@@ -116,7 +116,7 @@ class MainActivity : ComponentActivity() {
         val firstRun = savedInstanceState == null && !ui.getBoolean("seenCheck", false) &&
             Checks.items(this).any { !it.ok && !it.manual }
         ui.edit().putBoolean("seenCheck", true).apply()
-        Scheduler.rescheduleAsync(this, Scheduler.Mode.PLAIN)
+        Scheduler.rescheduleAsync(this, Scheduler.Mode.OPEN)
         setContent {
             var themeMode by remember { mutableIntStateOf(prefs.themeMode) }
             ChuongTheme(themeMode) {
@@ -205,7 +205,7 @@ private fun AppScreens(firstRun: Boolean, themeMode: Int, onThemeChange: (Int) -
     CompositionLocalProvider(LocalGoHome provides null, LocalOpenGuide provides openGuide, LocalAddSlot provides if (firstRunTop) null else slot) {
         Box(Modifier.fillMaxSize()) {
             // Có bảng đang mở thì trình đọc màn hình chỉ đọc bảng.
-            Column(Modifier.fillMaxSize().background(pal.bg).then(if (sheets.isEmpty()) Modifier else Modifier.clearAndSetSemantics {})) {
+            Column(Modifier.fillMaxSize().softScene(pal, sun = page == null && screen == Screen.TODAY && skyRoom(SKY_TODAY)).then(if (sheets.isEmpty()) Modifier else Modifier.clearAndSetSemantics {})) {
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     key(page ?: screen) {
                         when (page) {

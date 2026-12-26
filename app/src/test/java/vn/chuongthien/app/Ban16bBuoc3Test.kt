@@ -90,7 +90,7 @@ class Ban16bBuoc3Test {
         val base = BellScope.nextOf(ctx, b, w)!!
         val min = (b.minute + 3) % 60
         BellScope.applyLater(ctx, b, base, base.copy(minute = min), w, emptyList())
-        assertNotNull("lịch gốc đổi", bell(src.id, 0, b.hour, min))
+        assertNotNull("mẫu khóa đổi", bell(src.id, 0, b.hour, min))
         val main = Plan.of(ctx, today).main
         assertNotEquals("hôm nay có bản riêng", src.id, main.program.id)
         assertNotNull("hôm nay giữ giờ cũ", bell(main.program.id, main.day, b.hour, b.minute))

@@ -63,7 +63,7 @@ fun BellCard(
     Box {
         Row(
             Modifier.fillMaxWidth().clip(shape)
-                .then(if (next) (if (pal.modern) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
+                .then(if (next) (if (pal.soft) Modifier.background(softRow(pal)) else if (pal.sky) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
                 .then(if (next) Modifier else Modifier.border(if (mark) 1.5.dp else 1.dp, if (result?.bad == true) pal.danger else if (mark) pal.gold else pal.edge, shape))
                 .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onEdit, onLongClick = { menu = true }))
                 .heightIn(min = 58.dp).padding(start = 14.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)

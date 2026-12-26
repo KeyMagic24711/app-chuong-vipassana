@@ -1,4 +1,4 @@
-# Vipassana Bell 1.6c Admin guide
+# Vipassana Bell 1.6d Admin guide
 
 ## 1. Home screen
 
@@ -117,7 +117,7 @@ Notes:
 
 The 4-digit PIN is used for the **Edit lock** (User guide, section 8). Turn it on or off in **Settings › Edit lock**.
 
-- **A user forgot the PIN:** go to **Admin › PIN**, tap the eye icon to see the **Current PIN**, or tap **Set a different PIN**. The old PIN is not needed. A PIN set in an earlier version can be shown after it has been entered correctly once.
+- **A user forgot the PIN:** go to **Admin**, tap the eye icon on the **Current PIN** line, or tap **Set a different PIN**. The old PIN is not needed. A PIN set in an earlier version can be shown after it has been entered correctly once.
 - **Stop using the PIN:** tap **Remove the PIN**. The edit lock turns off too.
 - With a PIN set, every change asks for it, once until you leave the app. Viewing the schedule and the **STOP** button never ask.
 - Backup files do not contain the PIN. Importing a file on another phone does not change that phone's PIN.
@@ -126,42 +126,42 @@ The 4-digit PIN is used for the **Edit lock** (User guide, section 8). Turn it o
 
 A phone updated from version 1.5 or earlier with **Require password** on stays locked with the old password. Setting a PIN moves it to the new way for good.
 
-- **See the password:** in **Admin › PIN**, tap the eye icon in the password box.
+- **See the password:** in **Admin**, tap the eye icon in the password box.
 - **Change the password:** enter the new password in the box (at least 4 characters), tap **Save**.
 - **Actions that need the password:** a selected action needs the password; an unselected one goes ahead. Tap **Reset to defaults** to put the list back.
-- The **Password protect** switch of each program only applies to phones locked with the old password.
+- The **Password protect** switch of each template only applies to phones locked with the old password.
 
 ## 3. Automatic backups
 
 When **Daily auto backup** is on (Settings › Backup and new phone), every day after 0:00 the app saves a copy to the chosen folder, only if the data has changed. The app saves it as an Android background job, so it can be a few minutes late.
 
-- The 30 newest copies are kept; when a 31st is saved, the oldest is deleted. If saving fails (no folder chosen, the app can no longer write to the folder), Settings › Backup and new phone shows the error in red. The **Auto backups on this phone** line in Admin › Cloud backup shows the number of copies, their size and the folder.
+- The 30 newest copies are kept; when a 31st is saved, the oldest is deleted. If saving fails (no folder chosen, the app can no longer write to the folder), Settings › Backup and new phone shows the error in red. The **Auto backups on this phone** line in Admin shows the number of copies, their size and the folder.
 - **Delete old copies:** tap that line, or go to Settings › Backup and new phone › **Restore an auto backup**, and tap the trash icon on the copy to delete.
 - **Restore a copy:** Settings › Backup and new phone › **Restore an auto backup**.
 - Before each cloud backup install (section 4), import or restore, the phone saves a copy in the app's own storage (the 3 latest are kept). If it was a mistake, restore that copy.
 
 ## 4. Cloud backup
 
-Use it to prepare the bell programs on one phone and install them on other phones anywhere (a connection is needed). A cloud copy is a backup like **Export backup file**, but added sounds are uploaded one by one.
+Use it to prepare the templates on one phone and install them on other phones anywhere (a connection is needed). A cloud copy is a backup like **Export backup file**, but added sounds are uploaded one by one.
 
-### Upload a backup to the cloud (the phone with the programs)
+### Upload a backup to the cloud (the phone with the templates)
 
-1. Go to **Admin › Cloud backup › Upload a backup to the cloud**.
-2. Check the number of programs, bells, course schedules and added sounds, tap **Upload**.
+1. Go to **Admin › Upload a backup to the cloud**.
+2. Check the number of templates, bells, course schedules and added sounds, tap **Upload**.
 3. Added sounds not yet in the cloud are uploaded first, with a percentage; tap **✕** to cancel. If the connection drops, upload again: sounds already uploaded are not sent again.
 4. When done, the app shows **Uploaded at …**. The **Upload a backup to the cloud** line shows this phone's last upload.
 
 - The cloud keeps the 7 latest copies. Uploading an 8th removes the oldest.
 - Each added sound can be up to 95 MB. If one is larger, the app says so and uploads nothing; replace it with a smaller file and upload again.
-- A cloud copy contains: bell programs, bells, course schedules, added sounds, the default mode and the list of actions that need a password. It does not contain: the PIN, the password, the auto-backup folder, this phone's own settings (language, text size, colours, speaker and channel, volume). Online library sounds are listed by name only.
+- A cloud copy contains: templates, bells, course schedules, added sounds, the default mode and the list of actions that need a password. It does not contain: the PIN, the password, the auto-backup folder, this phone's own settings (language, text size, colours, speaker and channel, volume). Online library sounds are listed by name only.
 
 ### Download a backup from the cloud (the phone to set up)
 
 1. First turn on **Daily auto backup** and choose a folder (Settings › Backup and new phone), so the phone can save its current data before installing.
-2. Go to **Admin › Cloud backup › Download a backup from the cloud**. Each copy shows the date and time, the phone that uploaded it, and the number of programs, bells and added sounds.
+2. Go to **Admin › Download a backup from the cloud**. Each copy shows the date and time, the phone that uploaded it, and the number of templates, bells and added sounds.
 3. Tap **Install** on the copy you want, then **Install**.
 4. The app saves the current data, installs the chosen copy, then shows **Installed the copy of …**.
-5. Sounds not on the phone: on Wi-Fi the app downloads them by itself; on mobile data it asks first. Until they are downloaded the "Today" screen shows **… sounds are not on this phone yet**; tap **Download now**. If a sound is still not downloaded at bell time, the app plays 1 bell strike instead.
+5. Sounds not on the phone: on Wi-Fi the app downloads them by itself; on mobile data it asks first. Until they are downloaded the "Today" screen shows **… sounds are not on this phone yet**; tap **Download now**. If a sound is still not downloaded at bell time, the app plays 1 bell strike instead; an extra song is skipped without a sound.
 
 This phone's own settings, the PIN, the password and the list of actions that need a password stay after installing.
 

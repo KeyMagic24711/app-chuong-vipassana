@@ -57,16 +57,16 @@ fun CloudScreen(onBack: () -> Unit) {
     val active by Library.active.collectAsState(UiMain)
 
     PageScaffold(tr("Bản sao lưu trên cloud", "Cloud backups"), onBack) {
-        InfoCard(tr("Cài một bản sẽ thay chương trình, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và việc cần mật khẩu. Giữ nguyên cài đặt riêng của máy (ngôn ngữ, cỡ chữ, sáng/tối, loa và kênh phát, âm lượng) và mật khẩu quản trị. Máy tự lưu một bản trước khi cài.",
-            "Installing a copy replaces programs, bells, course schedules, added sounds, the default mode and the actions that need a password. This phone's own settings (language, text size, light/dark, speaker and channel, volume) and the admin password stay. The phone saves a copy before installing."), icon = Ico.Info)
+        InfoCard(tr("Cài một bản sẽ thay mẫu khóa, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và việc cần mã PIN. Giữ nguyên cài đặt riêng của máy (ngôn ngữ, cỡ chữ, sáng/tối, loa và kênh phát, âm lượng) và mật khẩu quản trị. Máy tự lưu một bản trước khi cài.",
+            "Installing a copy replaces templates, bells, course schedules, added sounds, the default mode and the actions that need the PIN. This phone's own settings (language, text size, light/dark, speaker and channel, volume) and the admin password stay. The phone saves a copy before installing."), icon = Ico.Info)
         error?.let { InfoCard(it, icon = Ico.Warn, button = tr("Thử lại", "Try again"), onClick = { reload++ }) }
         val l = list
         if (l == null && error == null) Muted(tr("Đang tải danh sách…", "Loading the list…"))
-        if (l != null && l.isEmpty()) Muted(tr("Cloud chưa có bản nào. Vào Quản trị › Tải bản sao lưu lên cloud ở máy đã soạn chương trình.", "No copies in the cloud yet. Use Admin › Upload a backup to the cloud on the phone with the programs."))
+        if (l != null && l.isEmpty()) Muted(tr("Cloud chưa có bản nào. Vào Quản trị › Tải bản sao lưu lên cloud ở máy đã soạn mẫu khóa.", "No copies in the cloud yet. Use Admin › Upload a backup to the cloud on the phone with the templates."))
         if (!l.isNullOrEmpty()) SettingGroup(null) {
             l.forEach { v ->
                 SettingRow(Ico.Save, cloudFmt.format(Date(v.at)) + v.device.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty(),
-                    sub = tr("%d chương trình · %d chuông · %d bài tự thêm · %s", "%d programs · %d bells · %d added sounds · %s")
+                    sub = tr("%d mẫu khóa · %d chuông · %d bài tự thêm · %s", "%d templates · %d bells · %d added sounds · %s")
                         .format(v.programs, v.bells, v.own, Library.size(v.size)),
                     trailing = { SmallPill(tr("Cài", "Install"), { if (!busy) ask = v }, bg = pal.chip, fg = pal.accent) })
             }

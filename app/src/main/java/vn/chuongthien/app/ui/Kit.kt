@@ -57,7 +57,7 @@ val LocalGoHome = compositionLocalOf<(() -> Unit)?> { null }
 fun TopBar(title: String, openDrawer: (() -> Unit)? = null, onBack: (() -> Unit)? = null, help: String? = null, guide: Int? = null, titleMod: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}) {
     val home = LocalGoHome.current
     Row(
-        Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 56.dp).padding(horizontal = 4.dp),
+        Modifier.fillMaxWidth().background(pal.page).statusBarsPadding().heightIn(min = 56.dp).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when {
@@ -236,12 +236,12 @@ fun PrimaryButton(
     text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false, fill: Boolean = true,
     soft: Boolean = false, icon: ImageVector? = null,
 ) {
-    val fg = when { !enabled -> pal.ink3; danger -> pal.danger; soft -> pal.ink; else -> pal.onPrimary }
+    val fg = when { !enabled -> pal.ink3; danger -> pal.danger; soft -> pal.ink; pal.soft -> pal.onFab; else -> pal.onPrimary }
     Button(
         onClick = onClick, enabled = enabled, modifier = (if (fill) modifier.fillMaxWidth() else modifier).heightIn(min = 48.dp), shape = CircleShape,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = when { danger -> pal.dangerBg; soft -> pal.surface2; else -> pal.primary }, contentColor = fg,
+            containerColor = when { danger -> pal.dangerBg; soft -> pal.surface2; pal.soft -> pal.fab; else -> pal.primary }, contentColor = fg,
             disabledContainerColor = pal.surface2, disabledContentColor = pal.ink3,
         ),
     ) {
@@ -381,7 +381,7 @@ fun AppSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, enabled: Boolean
     Switch(
         checked = checked, onCheckedChange = onChange, enabled = enabled,
         colors = SwitchDefaults.colors(
-            checkedTrackColor = if (onNext) pal.onNext else pal.primary, checkedThumbColor = if (onNext) pal.next else pal.onPrimary,
+            checkedTrackColor = if (pal.soft) pal.tog else if (onNext) pal.onNext else pal.primary, checkedThumbColor = if (onNext && !pal.soft) pal.next else pal.onPrimary,
             uncheckedTrackColor = pal.swOff, uncheckedThumbColor = Color.White, uncheckedBorderColor = Color.Transparent,
         ),
     )

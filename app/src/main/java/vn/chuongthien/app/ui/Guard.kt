@@ -134,10 +134,11 @@ fun PasswordDialog(reason: String, onDismiss: () -> Unit, onOk: () -> Unit, note
         title = { Text(if (needSet) tr("Đặt mật khẩu", "Set a password") else tr("Nhập mật khẩu", "Enter the password"), color = pal.title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(reason)
+                // Lời hỏi viết cho mã PIN; máy còn dùng mật khẩu cũ thì gọi đúng tên của nó.
+                Text(reason.replace("mã PIN", "mật khẩu").replace("the PIN", "the password"))
                 if (needSet) Text(
-                    tr("Máy chưa có mật khẩu. Hãy đặt mật khẩu để bảo vệ các thao tác như dừng khóa, đổi ngày, sửa chương trình, nhập file sao lưu.",
-                        "This phone has no password yet. Set one to protect actions such as stopping a course, changing the day, editing programs and importing backups."),
+                    tr("Máy chưa có mật khẩu. Hãy đặt mật khẩu để bảo vệ các thao tác như dừng khóa, đổi ngày, sửa mẫu khóa, nhập file sao lưu.",
+                        "This phone has no password yet. Set one to protect actions such as stopping a course, changing the day, editing templates and importing backups."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp,
                 )
                 PwField(pw, { pw = it; error = null }, if (needSet) tr("Mật khẩu mới", "New password") else tr("Mật khẩu", "Password"))
@@ -290,10 +291,10 @@ class BellSaver(private val ctx: Context, val gate: Gate, private val cs: Corout
         }
     }
 
-    private fun programReason() = tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa chuông.",
-        "This program is password protected. Enter the password to edit its bells.")
+    private fun programReason() = tr("Mẫu khóa này đang khóa sửa. Nhập mã PIN để sửa chuông.",
+        "This template is locked for editing. Enter the PIN to edit its bells.")
 
-    private fun todayReason() = tr("Sửa chuông trên màn hình \"Hôm nay\" cần mật khẩu.", "Changing bells on the \"Today\" screen needs the password.")
+    private fun todayReason() = tr("Sửa chuông trên màn hình \"Hôm nay\" cần mã PIN.", "Changing bells on the \"Today\" screen needs the PIN.")
 
     /**
      * Mục 6 (bản 1.3.1, điểm 4): lần lưu vừa rồi làm hai khóa trùng chuông ở ngày chung nên không lưu; [BellSaverDialogs]

@@ -78,12 +78,15 @@ private data class RingPal(
 )
 
 @Composable
-private fun ringPal(minute: Int): RingPal = if (pal.modern) RingPal(
+private fun ringPal(minute: Int): RingPal = if (pal.soft) softPal(minute, pal.dark).let { h -> RingPal(
+    bg = Brush.verticalGradient(0f to h.surface2, .5f to h.surface, 1f to h.bg), title = if (h.dark) h.primary else h.title, text = h.ink2, line = h.line2, wheelBg = if (h.dark) h.surface2 else Color.White, wheel = h.primary,
+    on = h.primary, off = h.line2, left = h.primary, seek = h.primary, halo = h.primary.copy(alpha = .20f), stop = h.fab, onStop = h.onFab, warn = h.danger,
+) } else if (pal.modern) RingPal(
     bg = Sky.at(minute).ring(), title = Color.White, text = Color.White, line = Color.White.copy(alpha = .4f), wheelBg = Color.White.copy(alpha = .14f), wheel = Color.White,
     on = Color.White, off = Color.White.copy(alpha = .4f), left = Color.White, seek = Color.White, halo = Color.White.copy(alpha = .2f), stop = Color.White, onStop = Color(0xFF1D2350), warn = Color.White,
 ) else RingPal(
-    bg = SolidColor(pal.surface), title = pal.title, text = pal.ink2, line = pal.line2, wheelBg = if (pal.dark) Color(0xFF1C2340) else Color(0xFFF6F1E6), wheel = pal.fab,
-    on = pal.fab, off = pal.line2, left = pal.gold, seek = pal.primary, halo = if (pal.dark) Color(0xFF1C2340) else pal.chip, stop = pal.primary, onStop = pal.onPrimary, warn = pal.danger,
+    bg = SolidColor(if (pal.dark) pal.bg else pal.surface), title = pal.title, text = pal.ink2, line = pal.line2, wheelBg = if (pal.dark) Color(0xFF1F1F1F) else Color(0xFFF6F1E6), wheel = pal.fab,
+    on = pal.fab, off = pal.line2, left = pal.gold, seek = pal.primary, halo = if (pal.dark) Color(0xFF1F1F1F) else pal.chip, stop = pal.primary, onStop = pal.onPrimary, warn = pal.danger,
 )
 
 /**

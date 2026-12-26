@@ -38,7 +38,6 @@ class XemPinTest {
     private fun sees(t: String) = rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty()
     private fun open() {
         rule.setContent { ChuongTheme(1) { AdminScreen({}, {}) } }
-        rule.onAllNodesWithText("Mã PIN", substring = true)[0].performScrollTo().tap()
         rule.waitMain { sees("Bỏ mã PIN") }
     }
     @OptIn(ExperimentalRoborazziApi::class)
@@ -71,7 +70,10 @@ class XemPinTest {
         listOf("2", "5", "8", "0").forEach { rule.onNodeWithText(it).tap(); rule.waitForIdle() }
         rule.waitMain { sees("PIN đang dùng") && !sees("Nhập PIN") }
         assertEquals("2580", Pin.current(ctx))
-        Pin.clear(ctx)
+        // Bỏ mã PIN nằm ngay màn ngoài nên hỏi lại trước.
+        rule.onNodeWithText("Bỏ mã PIN").performScrollTo().tap(); rule.waitMain { sees("Bỏ mã PIN?") }
+        assertTrue(Pin.isSet(ctx))
+        rule.onAllNodesWithText("Bỏ mã PIN").onLast().tap(); rule.waitMain { !Pin.isSet(ctx) }
         assertEquals("", Prefs(ctx).pinEnc)
     }
 }

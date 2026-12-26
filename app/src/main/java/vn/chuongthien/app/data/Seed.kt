@@ -32,29 +32,6 @@ object Seed {
         listOf(B("04:00", "Dậy 4:00", 9), B("04:20", "Thiền 4:30", 9), B("06:30", "Ăn sáng 6:30", 3)),
     )
 
-    /** Chế độ mặc định khi mới cài app (Lucas chốt 13/12/2026): 7 chuông ngày không có khóa thiền. */
-    const val NO_COURSE_NAME = DEFAULT_NAME
-    private val NO_COURSE = listOf(
-        B("05:00", "Dậy 5:00", 9), B("05:20", "Thiền chung 5:30", 9), B("07:00", "Ăn sáng 7:00", 3),
-        B("11:30", "Ăn trưa 11:30", 3), B("13:20", "Thiền chung 13:30", 3), B("17:30", "Ăn tối 17:30", 3),
-        B("18:50", "Thiền chung 19:00", 3),
-    )
-
-    fun noCourseDay(db: SupportSQLiteDatabase, now: Long) {
-        db.execSQL(
-            "INSERT INTO program(id, name, isCourse, dayCount, dayLabels, createdAt) VALUES(?, ?, 0, 1, '', ?)",
-            arrayOf<Any>(DEFAULT_ID, NO_COURSE_NAME, now)
-        )
-        NO_COURSE.forEach { b ->
-            val (h, m) = b.time.split(":").map { it.toInt() }
-            db.execSQL(
-                "INSERT INTO bell(hour, minute, name, ringtoneId, enabled, programId, day) " +
-                    "VALUES(?, ?, ?, COALESCE((SELECT id FROM ringtone WHERE uri = ?), 0), 1, ?, 0)",
-                arrayOf<Any>(h, m, b.name, "raw:bell_" + b.bells, DEFAULT_ID)
-            )
-        }
-    }
-
     fun defaultProgram(db: SupportSQLiteDatabase, now: Long) {
         db.execSQL(
             "INSERT INTO program(id, name, isCourse, dayCount, dayLabels, createdAt) VALUES(?, ?, 0, 1, '', ?)",

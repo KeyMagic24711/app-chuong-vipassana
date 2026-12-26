@@ -62,7 +62,7 @@ class Ban16bBuoc2UiTest {
         assertFalse(has("Ngày bắt đầu khóa"))
         rule.onAllNodesWithContentDescription("Bớt ngày cuối").assertCountEquals(0)
         shot("mau-khoa")
-        rule.onNodeWithContentDescription("Tùy chọn chương trình").click()
+        rule.onNodeWithContentDescription("Tùy chọn mẫu khóa").click()
         wait("Từ 08:00 về chuông ngày thường")
         rule.onNodeWithText("Ngày cuối của khóa").performScrollTo().click()
         wait("Cả ngày theo khóa")
@@ -72,7 +72,7 @@ class Ban16bBuoc2UiTest {
         rule.onNodeWithText("Lưu").click()
         rule.waitMain(10_000) { runBlocking { Presets.lastDayCut(db.programs().get(2)!!) == 495 } }
         // Thêm, bớt ngày nằm trong ⋮.
-        rule.onNodeWithContentDescription("Tùy chọn chương trình").click()
+        rule.onNodeWithContentDescription("Tùy chọn mẫu khóa").click()
         wait("Từ 08:15 về chuông ngày thường")
         wait("Thêm, bớt ngày")
         rule.onNodeWithText("Thêm, bớt ngày").performScrollTo().performClick()
@@ -103,9 +103,9 @@ class Ban16bBuoc2UiTest {
             Presets.install(ctx, "khoa-1-ngay").first.also { id -> db.programs().all().filter { it.isCourse && it.id != id }.forEach { p -> db.programs().update(p.copy(isCourse = p.id == 2L)) } }
         }
         show { AddRunScreen(0, {}, today + 16) }
-        wait("Chương trình chuông")
+        wait("Mẫu khóa")
         rule.onNodeWithText("13 ngày", substring = true).performClick()
-        wait("Chương trình dùng cho khóa thiền")
+        wait("Mẫu dùng cho khóa thiền")
         rule.onAllNodesWithText("Khóa 1 ngày").onLast().performClick()
         rule.onNodeWithText("Chọn").performClick()
         wait("app hỏi bỏ 3 chuông đầu bị trùng")

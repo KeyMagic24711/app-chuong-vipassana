@@ -100,7 +100,7 @@ class Ban16bBuoc1UiTest {
         Lang.set(ctx, Lang.VI)
         rule.setContent { ChuongTheme(1) { CreateProgramScreen(onBack = {}, onCreated = {}) } }
         rule.onAllNodesWithText("Bắt đầu từ").assertCountEquals(0)
-        rule.onNodeWithText("Tên chương trình").assertExists()
+        rule.onNodeWithText("Tên mẫu khóa").assertExists()
         rule.onNodeWithText("Số ngày").assertExists()
         rule.onNodeWithText("Dùng cho khóa thiền").assertExists()
         rule.onNodeWithText("Lặp lại mỗi ngày").assertExists()

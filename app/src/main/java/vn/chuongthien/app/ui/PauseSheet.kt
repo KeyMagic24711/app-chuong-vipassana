@@ -68,7 +68,7 @@ fun PauseSheet(onDismiss: () -> Unit) {
     }
     val chosen = opts.getOrNull(sel.coerceAtMost(opts.lastIndex))
 
-    fun apply(o: Opt) = gate.require(Act.PAUSE, tr("Tạm tắt chuông cần mật khẩu.", "Pausing bells needs the password.")) {
+    fun apply(o: Opt) = gate.require(Act.PAUSE, tr("Tạm tắt chuông cần mã PIN.", "Pausing bells needs the PIN.")) {
         val p = Prefs(ctx)
         val at = System.currentTimeMillis()
         p.pauseFrom = at

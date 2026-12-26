@@ -18,6 +18,11 @@ class AlarmReceiver : BroadcastReceiver() {
             Scheduler.rescheduleAsync(app, Scheduler.Mode.PLAIN)
             return
         }
+        if (Scheduler.tooLate(bellId, at)) {
+            val pending = goAsync()
+            Scheduler.scope.launch { try { Scheduler.onTooLate(app, at, bellId); Checks.dailyCheck(app) } finally { pending.finish() } }
+            return
+        }
         // Bật dịch vụ phát chuông ngay, trong lúc Android còn cho phép.
         val svc = Intent(app, RingService::class.java)
             .setAction(RingService.ACTION_RING)

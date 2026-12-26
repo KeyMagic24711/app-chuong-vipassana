@@ -43,9 +43,10 @@ object Undo {
     suspend fun restoreProgramState(ctx: Context, s: ProgramSnap) {
         val db = AppDb.get(ctx)
         db.withTransaction {
-            if (db.programs().get(s.program.id) == null) return@withTransaction
             db.bells().deleteProgram(s.program.id)
-            db.programs().update(s.program)
+            // Bản riêng của hôm nay bị bỏ khi đưa vào mẫu khóa hay khôi phục: hoàn tác thì chèn lại (1.6d, E4).
+            if (db.programs().get(s.program.id) == null) { if (!s.program.hidden) return@withTransaction; db.programs().insert(s.program) }
+            else db.programs().update(s.program)
             db.bells().insertAll(s.bells)
         }
         if (s.wasDefault) Prefs(ctx).defaultAnchor = s.anchor

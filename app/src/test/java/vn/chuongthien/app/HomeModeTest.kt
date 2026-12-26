@@ -44,7 +44,7 @@ class HomeModeTest {
 
     /** Lời trong app là phần trên dấu --- của bản anh đã duyệt, không có phần ghi chú cho AI lập trình. */
     @Test fun adminAssetIsTheApprovedTextAboveTheLine() {
-        val approved = File("../ban-giao/huong-dan/huong-dan-quan-tri-v1.6c.md").readText()
+        val approved = File("../ban-giao/huong-dan/huong-dan-quan-tri-v1.6d.md").readText()
         val inApp = File("src/main/assets/huong-dan-quan-tri.md").readText()
         assertEquals(approved.split("\n---\n")[0].trimEnd() + "\n", inApp)
         assertFalse(inApp.contains("GHI CHÚ CHO AI"))
@@ -96,7 +96,6 @@ class HomeModeTest {
         rule.onNodeWithText("Hướng dẫn quản trị").performScrollTo().performClick()
         assertEquals(0, opened)
         // Nút ? của khối Sao lưu mở mục 4 của Hướng dẫn quản trị.
-        rule.onNodeWithText("Sao lưu cloud").performScrollTo().performClick()
         rule.onAllNodesWithContentDescription("Giải thích")[0].performScrollTo().performClick()
         rule.onNodeWithText("Xem hướng dẫn đầy đủ ›").performClick()
         assertEquals(4, opened)

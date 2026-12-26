@@ -47,10 +47,10 @@ class TodayNameTest {
         assertEquals(Seed.DEFAULT_ID, Plan.of(ctx, today).main.program.runOf)
         val src = db.programs().get(Seed.DEFAULT_ID)!!
         oldName = src.name
-        db.programs().update(src.copy(name = "Tên mới của chương trình"))
+        db.programs().update(src.copy(name = "Tên mới của mẫu khóa"))
         val now = Plan.of(ctx, today).main
-        assertTrue(now.title, now.title.contains("Tên mới của chương trình"))
-        assertEquals("Tên mới của chương trình", now.courseName)
+        assertTrue(now.title, now.title.contains("Tên mới của mẫu khóa"))
+        assertEquals("Tên mới của mẫu khóa", now.courseName)
     }
 
     /** Việc 22: dòng dưới tên chỉ còn ngày, không còn chữ "Chế độ mặc định". */

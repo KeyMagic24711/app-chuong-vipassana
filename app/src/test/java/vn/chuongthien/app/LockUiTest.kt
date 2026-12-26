@@ -118,8 +118,6 @@ class LockUiTest {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
         rule.waitUntil(10_000) { runBlocking { Admin.current(ctx) } == pw }
         rule.waitForIdle(); Thread.sleep(500); rule.waitForIdle()
-        rule.onNodeWithText("Mã PIN").performClick()
-        rule.waitForIdle()
     }
 
     @Test fun passwordFieldIsPrefilledHiddenAndEyeTogglesWithOneTap() {
@@ -204,7 +202,6 @@ class LockUiTest {
         Prefs(ctx).askPassword = false
         try {
             rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-            rule.onNodeWithText("Mã PIN").performClick()
             rule.onNodeWithText("Đặt mã PIN").assertExists()
             rule.onAllNodesWithText("Mở Quản trị cần mật khẩu quản trị.").assertCountEquals(0)
         } finally {
@@ -212,18 +209,15 @@ class LockUiTest {
         }
     }
 
-    /** Bản 1.6: Quản trị còn 4 ô; Cài đặt tuyệt đối không nhắc chữ Quản trị và không có dòng Đổi mật khẩu. */
+    /** Bản 1.6: Quản trị hiện hết ra một màn (1.6d); Cài đặt tuyệt đối không nhắc chữ Quản trị và không có dòng Đổi mật khẩu. */
     @Test fun adminHasThreeBlocksAndSettingsHasNoChangePassword() {
         Lang.set(ctx, Lang.VI)
         Prefs(ctx).askPassword = true
         val screen = androidx.compose.runtime.mutableIntStateOf(0)
         rule.setContent { ChuongTheme(1) { if (screen.intValue == 0) AdminScreen(onBack = {}) else SettingsScreen({}, 0, {}, {}) } }
-        listOf("Mã PIN", "Điều khiển từ xa", "Sao lưu cloud", "Hướng dẫn quản trị")
+        listOf("Mã PIN của Chống bấm nhầm", "Điều khiển từ xa", "Sao lưu cloud", "Hướng dẫn quản trị")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
-        rule.onNodeWithText("Mã PIN").performScrollTo().performClick()
         rule.onNodeWithText("Chưa đặt mã PIN.").performScrollTo().assertExists()
-        rule.onNodeWithContentDescription("Quay lại").performClick()
-        rule.onNodeWithText("Sao lưu cloud").performScrollTo().performClick()
         rule.onNodeWithText("Các bản tự sao lưu trên máy này").performScrollTo().assertExists()
         rule.runOnIdle { screen.intValue = 1 }
         rule.onAllNodesWithText("Quản trị", substring = true, ignoreCase = true).assertCountEquals(0)
@@ -254,8 +248,8 @@ class LockUiTest {
         val same = runBlocking { TodayEdit.state(ctx, main) }
         rule.setContent { ChuongTheme(1) { TodayMenu(main, same, rememberGate(), {}) } }
         rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
-        rule.onNodeWithText("Cập nhật ngày này vào lịch gốc").assertIsNotEnabled()
-        rule.onNodeWithText("Khôi phục ngày này theo lịch gốc").assertIsNotEnabled()
+        rule.onNodeWithText("Cập nhật ngày này vào mẫu khóa").assertIsNotEnabled()
+        rule.onNodeWithText("Khôi phục ngày này theo mẫu khóa").assertIsNotEnabled()
     }
 
     @Test fun todayMenuEnabledAfterTodayEdit() {
@@ -269,8 +263,8 @@ class LockUiTest {
         }
         rule.setContent { ChuongTheme(1) { TodayMenu(main, st, rememberGate(), {}) } }
         rule.onNodeWithContentDescription("Tùy chọn màn hình \"Hôm nay\"").performClick()
-        rule.onNodeWithText("Cập nhật ngày này vào lịch gốc").assertIsEnabled().tap()
-        rule.onNodeWithText("Cập nhật ngày này vào lịch gốc?").assertExists()
+        rule.onNodeWithText("Cập nhật ngày này vào mẫu khóa").assertIsEnabled().tap()
+        rule.onNodeWithText("Cập nhật ngày này vào mẫu khóa?").assertExists()
     }
 
     /** Bản 1.3-thu5 (mockup M7a): Tạm tắt chuông nằm đầu menu ⋮ của màn hình "Hôm nay", Tìm hiểu ở cuối; bấm Tạm tắt thì mở hộp chọn thời gian. */

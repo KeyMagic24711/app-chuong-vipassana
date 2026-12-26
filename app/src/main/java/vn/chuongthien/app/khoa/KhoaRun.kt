@@ -25,7 +25,7 @@ enum class St { WAIT, DUE, LATE, PLAY, PAUSE, LOST, DONE, END }
 /**
  * Một ngày hướng dẫn đang chạy. [items]: lịch của riêng hôm nay (sửa giữa chừng chỉ đổi ở đây). [i]: bài đang hiện, [nxt]: bài chưa tới lượt đầu tiên sau nó
  * (đang phát lại bài trước thì là bài phải quay về). [mode]: [TAY] tự bấm hay [DONG] tự động. [pos], [ms]: chỗ đang phát và độ dài.
- * [from]: lúc bấm phát. [held]: mốc tính 5 phút giữ bài. [prev], [prevPos]: bài trước và chỗ dừng của nó (−1: chưa phát, 0: đã phát hết).
+ * [from]: lúc bấm phát. [held]: mốc tính 5 phút giữ bài (lúc phát xong hay lúc tạm dừng). [prev], [prevPos]: bài trước và chỗ dừng của nó (−1: chưa phát, 0: đã phát hết).
  * [light]: người dùng đổi sang nền sáng, chỉ cho lần chạy này. [kick]: quyền vừa bị thu, hết bài này thì đóng.
  */
 data class Run(
@@ -101,7 +101,7 @@ object KhoaRun {
         ).let { it.copy(ms = o.optLong("ms")) }
         kh = Khoa.list(ctx).firstOrNull { it.id == r.khoa }
         if (day(now()) != r.date || kh == null) { sp(ctx).edit().remove("run").commit(); return null }
-        _state.value = r.copy(st = if (r.st == St.PLAY || r.st == St.LOST) St.PAUSE else r.st, ms = len(ctx, r))
+        _state.value = r.copy(st = if (r.st == St.PLAY || r.st == St.LOST) St.PAUSE else r.st, ms = len(ctx, r), held = if (r.st == St.PLAY) now() else r.held)
         return _state.value
     }
 
@@ -200,7 +200,13 @@ object KhoaRun {
         val x = r.cur
         when {
             x != null && r.st == St.WAIT && t >= at(r, x) -> if (!r.auto) save(app, r.copy(st = St.DUE)) else if (t - at(r, x) <= grace) begin(app, r, 0) else save(app, r.copy(st = St.LATE))
-            // Đang tạm dừng mà tới giờ bài kế: để Tự động thì phát bài kế, để Tự bấm thì ở nguyên.
+            // Đang tạm dừng mà tới giờ bài kế: để Tự động thì phát bài kế, để Tự bấm thì chuyển sang bài kế và chờ bấm (D14).
+            r.stopped && !r.auto && r.items.getOrNull(r.nxt)?.let { n -> at(r, n).let { t >= if (r.held < it) it else r.held + HOLD_MS } } == true -> {
+                player.stop(app)
+                r = show(app, r, r.nxt, t)
+                save(app, if (r.cur?.let { t >= at(r, it) } == true) r.copy(st = St.DUE) else r)
+                player.refresh(app)
+            }
             r.stopped && r.auto && grace >= 0 -> (r.nxt until r.items.size).firstOrNull { t - at(r, r.items[it]) in 0..grace }?.let { go(app, r, it) }
             r.st == St.PLAY -> player.pos().let { p -> if (p > 0 && kotlin.math.abs(p - r.pos) >= 500) _state.value = r.copy(pos = p) }
         }
@@ -248,7 +254,7 @@ object KhoaRun {
         val p = player.pos()
         player.pause()
         if (r.kick) { close(app); return }
-        save(app, r.copy(st = if (lost) St.LOST else St.PAUSE, pos = if (p > 0) p else r.pos))
+        save(app, r.copy(st = if (lost) St.LOST else St.PAUSE, pos = if (p > 0) p else r.pos, held = now()))
         arm(app)
         player.refresh(app)
     }
@@ -258,7 +264,7 @@ object KhoaRun {
         if (r.st != St.END) {
             val to = ms.coerceIn(0, (r.ms - 1000).coerceAtLeast(0))
             if (r.st == St.PLAY) player.seek(to)
-            save(app, r.copy(pos = to, held = if (r.st == St.DONE) now() else r.held))
+            save(app, r.copy(pos = to, held = if (r.st == St.DONE || r.stopped) now() else r.held))
         }
     }
 
@@ -298,7 +304,7 @@ object KhoaRun {
     @Synchronized fun undo(ctx: Context, old: Run) = act(ctx) { app, r ->
         if (r.khoa == old.khoa && r.date == old.date) {
             if (r.busy) player.stop(app)
-            if (old.st == St.PLAY) begin(app, old.copy(st = St.PAUSE), old.pos) else save(app, old)
+            if (old.st == St.PLAY) begin(app, old.copy(st = St.PAUSE), old.pos) else save(app, if (old.stopped) old.copy(held = now()) else old)
         }
     }
 

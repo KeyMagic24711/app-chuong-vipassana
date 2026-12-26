@@ -31,7 +31,7 @@ fun CoursesScreen(
     onOpenProgram: (Long) -> Unit, onCreate: () -> Unit,
 ) {
     val header: @Composable () -> Unit = {
-        Column(Modifier.background(pal.bg)) {
+        Column(Modifier.background(pal.page)) {
             TopBar(tr("Khóa thiền", "Courses"), help = if (tab == 0) scheduleHelp() else programsHelp(), guide = if (tab == 0) 4 else 3)
             Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp)) {
                 Segmented(listOf(tr("Lịch", "Schedule"), tr("Mẫu khóa", "Templates")), tab, onTab)

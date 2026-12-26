@@ -43,7 +43,7 @@ class MatKhauPhienTest {
     @get:Rule val rule = createComposeRule()
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
     private val prog = Program(id = 98, name = "Thử mật khẩu phiên", isCourse = true, dayCount = 1, protect = true)
-    private val other = Program(id = 99, name = "Chương trình khác", isCourse = false, dayCount = 1, protect = true)
+    private val other = Program(id = 99, name = "Mẫu khóa khác", isCourse = false, dayCount = 1, protect = true)
     private val today = LocalDate.now()
 
     @Before fun setUp() {
@@ -107,7 +107,7 @@ class MatKhauPhienTest {
         Session.at(Session.Scope.program(prog.id))
         assertFalse(tryProgram(gate))
         var done = false
-        gate.require(Act.PROGRAM_DELETE, "Xóa chương trình") { done = true }
+        gate.require(Act.PROGRAM_DELETE, "Xóa mẫu khóa") { done = true }
         assertFalse(done)
         assertNull(gate.pending!!.note)
     }
@@ -137,7 +137,7 @@ class MatKhauPhienTest {
         val gate = Gate(ctx)
         Session.at(Session.Scope.program(prog.id))
         gate.requireProgram(prog, "Cần mật khẩu") {}
-        assertEquals("Không hỏi lại cho tới khi rời chương trình này hoặc tắt màn hình.", gate.pending!!.note)
+        assertEquals("Không hỏi lại cho tới khi rời mẫu khóa này hoặc tắt màn hình.", gate.pending!!.note)
         gate.clear()
         Session.at(null)
         gate.requireProgram(prog, "Cần mật khẩu") {}
@@ -177,7 +177,6 @@ class MatKhauPhienTest {
 
     @Test fun adminHasNoRememberSwitch() {
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onNodeWithText("Mã PIN").performClick()
         rule.onNodeWithText("Đặt mã PIN").performScrollTo().assertExists()
         rule.onAllNodesWithText("Nhớ mật khẩu 10 phút").assertCountEquals(0)
     }

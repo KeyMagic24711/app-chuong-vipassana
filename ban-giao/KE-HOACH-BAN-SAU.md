@@ -70,23 +70,23 @@ Bell Remote
 - C17. Khóa Bell Remote: tắt khóa phải nhập mật mã; sai 5 lần thì chờ 30 giây.
 - C18. **Bỏ, chủ dự án không cần (26/12/2026).** Xem Lịch sử chuông của máy từ Bell Remote. Cần thêm lệnh mới ở cả hai app.
 
-## D. Bản tiếp theo sau 1.6c (chủ dự án chốt nội dung 26/12/2026, CHƯA có lệnh code)
+## D. Bản 1.6d (chủ dự án chốt nội dung và cho toàn quyền làm tới khi ra APK, 26/12/2026; đang code)
 
 versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì mới sửa mã.
 
 **Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). **Đã duyệt hết 26/12/2026:** chủ dự án duyệt mọi mẫu từ 95 trở xuống, mỗi màn lấy mẫu vẽ sau cùng. Trang chốt: Mẫu 103 (Mẫu 102 là danh sách thay đổi, có hình so trước và sau). Gồm D1 đến D10, D13, D14, D15, thêm E1, E2, E4, E5, E6, E7, E10, E11 ở mục E (chốt ở Lần 164, mục đổi giao diện còn chờ vẽ mẫu); D11, D12, Mẫu 96 trở lên (trừ hai trang tổng hợp) không thuộc bản này. Hai chỗ không lấy hình mới nhất vì ý của Mẫu 94 (một màn dùng chung) đã bị Mẫu 95 thay: trang của một máy lấy 90.8 và 88.6 (không có dòng sao của 94.3), nút ba chấm chỉ có Bỏ quyền chủ (không có Máy đã cài app của 94.6). Mẫu 103 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
 
-- [ ] **D1 (từ C1). Bài phát thêm chưa tải về thì im, không đánh 1 tiếng chuông thay.**
+- [x] **D1 (từ C1). Bài phát thêm chưa tải về thì im, không đánh 1 tiếng chuông thay.**
   - Hiện trạng: `RingService.startRing` cho mọi bài trong `tl.segs` dùng chung `fallback`, nên bài phát thêm thiếu cũng đánh 1 tiếng.
   - Cách làm: bài phát thêm thiếu file thì bỏ qua, đi tiếp bài sau. Lịch sử chuông ghi tên bài chưa tải về, không phát. Chuông chính thiếu nhạc vẫn đánh 1 tiếng như cũ.
   - Kiểm: test chuông chính đủ, bài thêm thiếu thì không có tiếng thay và có dòng lịch sử; chuông chính thiếu thì vẫn đánh 1 tiếng.
-- [ ] **D2 (từ C2). Chuông trễ quá 10 phút thì không kêu, ghi là chuông lỡ.**
+- [x] **D2 (từ C2). Chuông trễ quá 10 phút thì không kêu, ghi là chuông lỡ.**
   - Hiện trạng: `RingService.startRing` chỉ ghi "Kêu trễ … phút" rồi vẫn kêu.
   - Cách làm: trễ quá 10 phút thì không phát, ghi lịch sử "missed" kèm số phút trễ, báo Bell Remote như chuông lỡ, vẫn hẹn chuông kế tiếp, không ghi trùng. Trễ tới 10 phút vẫn kêu như cũ. Không áp dụng cho Đánh chuông ngay, Đánh bù và phát thử.
   - Kiểm: test mốc 10 phút và quá 10 phút; chuông kế tiếp vẫn được hẹn; lịch sử chỉ có một dòng.
   - Đã chốt 26/12/2026: chuông có bài phát thêm là một khối. Trễ quá 10 phút (tính từ giờ bắt đầu của chuông) thì bỏ cả khối, kể cả bài thêm chưa tới giờ. Test thêm trường hợp này.
-- [ ] **D3 (từ C4). Dọn mã không dùng** theo danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`. Tìm lại chỗ gọi trước khi xóa; phần có test gọi thì giữ test, không xóa test. Không đổi gì người dùng thấy.
-- [ ] **D4. Cổ điển nền tối chuyển từ xanh navy sang đen như bộ Hiện đại (Bình Minh), cả hai app.** **Duyệt 26/12/2026: Mẫu 76, cách B (như ảnh Mẫu 79).** Bảng so màu của Mẫu 74: Mẫu 75.
+- [x] **D3 (từ C4). Dọn mã không dùng** theo danh sách ở Lần 82 của `BAN-GIAO-v1.4.md`. Tìm lại chỗ gọi trước khi xóa; phần có test gọi thì giữ test, không xóa test. Không đổi gì người dùng thấy.
+- [x] **D4. Cổ điển nền tối chuyển từ xanh navy sang đen như bộ Hiện đại (Bình Minh), cả hai app.** **Duyệt 26/12/2026: Mẫu 76, cách B (như ảnh Mẫu 79).** Bảng so màu của Mẫu 74: Mẫu 75.
   - Theo ảnh app tối chủ dự án gửi: nền trung tính, khung sáng rõ hơn nền nên không cần viền, chữ trắng dịu, chữ phụ xám, màu nhấn bớt gắt.
   - `Theme.kt`, `ClassicDark`: bg 0B0B0B, surface 1F1F1F, surface2 2F2F2F, line 333333, line2 và segOn 4A4A4A, ink F0F0F0, ink2 A6A6A6, ink3 929292, title F3ECDD, primary, gold, fab CFB072, onPrimary, onFab 17130A, chip 39321F, onChip F0E2BF, danger EF9A92, dangerBg 3A2422, ok 9CCDAA, okBg 22342A, swOff 5C5C5C.
   - Chuông kế tiếp (cách B): next 3D341D, onNext F3E4BC.
@@ -94,24 +94,24 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - `RingActivity.ringPal` (nền tối): nền dùng `pal.bg`, vòng sáng 1C2340 đổi thành 1F1F1F. Giữ nguyên bố cục màn chuông.
   - `values-night/themes.xml`: thanh trạng thái, thanh điều hướng, nền mở app 0F1426 đổi thành 0B0B0B.
   - Cổ điển nền sáng và bộ Hiện đại không đổi. Kiểm: ảnh chụp các màn nền tối, độ tương phản chữ.
-- [ ] **D5. Mở lại app thì báo ngay chuông vừa lỡ (chủ dự án nhận 26/12/2026).**
+- [x] **D5. Mở lại app thì báo ngay chuông vừa lỡ (chủ dự án nhận 26/12/2026).**
   - Hiện trạng: app bị buộc dừng nên lỡ chuông 6:00, mở lại 6:07 thì `reschedule(PLAIN)` hẹn chuông kế tiếp, 6:00 không kêu; chuông lỡ chỉ được ghi khi chuông sau kêu (`onFired`).
   - Cách làm: lúc mở app ghi chuông lỡ ngay để dòng báo hiện ở Hôm nay (kiểu ở D6, không có nút đánh bù). Không tự kêu. Phải tránh ghi nhầm chuông đang được hệ thống giao tới cùng lúc.
   - Kiểm: lỡ 6:00, mở 6:07 thì có dòng "Chuông 06:00 không kêu" vuốt hoặc bấm X bỏ được, app không tự kêu; chuông sau kêu không ghi trùng; đang tạm tắt chuông thì không báo lỡ.
-- [ ] **D6. Cảnh báo ở Hôm nay đóng khung, việc cần làm thành nút.** **Duyệt 26/12/2026: Mẫu 79** (sửa từ Mẫu 77, 78).
+- [x] **D6. Cảnh báo ở Hôm nay đóng khung, việc cần làm thành nút.** **Duyệt 26/12/2026: Mẫu 79** (sửa từ Mẫu 77, 78).
   - `StatusLine` (`TodayScreen.kt`) khi có lỗi và có nút: khung bo 18 nền `dangerBg`, biểu tượng `danger`, chữ `ink`; nút tô `danger` chữ `bg`, cao từ 44, vùng chạm 48. Đo chữ: đứng cạnh nút mà quá 2 dòng thì nút xuống dưới, rộng bằng khung. Mã thử đã chụp mẫu: `ban-1.6b/mockup/mau-79-ma-thu.diff` (bỏ `swipeDemo`, đó chỉ để chụp ảnh).
   - Chuông lỡ: bỏ nút Đánh bù, Bỏ qua trên App chuông. Vuốt ngang hai chiều hoặc bấm X thì `Missed.clear`, không hiện lại; Lịch sử vẫn ghi. Trình đọc màn hình có hành động "Bỏ thông báo". Sang ngày mới tự mất như hiện nay.
   - Máy hạn chế app, có Khắc phục: không vuốt, không có X, hiện tới khi sửa xong.
   - Bell Remote giữ Đánh bù, nên `makeUp` và lệnh "missed" không xóa.
   - Áp dụng: máy hạn chế app, chuông không kêu, thiếu bài nhạc, thiếu bài Doha. Dòng "Thiếu … bài" trong thẻ mẫu khóa giữ như cũ.
   - Kiểm: hai bộ màu, sáng, tối, cỡ chữ rất lớn; test vuốt, bấm X, Khắc phục vẫn còn sau khi bỏ chuông lỡ.
-- [ ] **D7. Thứ tự danh sách mẫu khóa.** **Đã duyệt Mẫu 80** (26/12/2026). Hiện `ProgramDao` xếp `isCourse DESC, createdAt, id`.
+- [x] **D7. Thứ tự danh sách mẫu khóa.** **Đã duyệt Mẫu 80** (26/12/2026). Hiện `ProgramDao` xếp `isCourse DESC, createdAt, id`.
   - Thứ tự: Chế độ mặc định; Khóa 10 ngày; Satipatthana; khóa ngắn (3 ngày, 3 ngày tự tu, 1 ngày); trẻ em; khóa dài tăng dần (20, 30, 45, 60); mục "Khác" gồm Nhạc thiền chung rồi mẫu tự tạo theo lúc tạo.
   - Nhận loại khóa theo tên (Việt và Anh) bằng một hàm chung; không đổi cơ sở dữ liệu. Không nhận ra thì vào "Khác". Không có mẫu nào ở "Khác" thì ẩn chữ đó.
   - Áp dụng: các mẫu đã tải về máy ở màn Mẫu khóa (chủ dự án nhắc rõ, kể cả mẫu tải từ trước khi lên bản mới; cả hai app), danh sách Mẫu có sẵn, chọn khóa khi bắt đầu hoặc xếp lịch (`ScheduleScreens.kt`, chỉ có khóa thiền nên không có dòng mặc định).
   - Mã thử: `ban-1.6b/mockup/mau-80-ma-thu.diff` (bỏ `demoOld`, `demoOpen`; giữ `NeedLine`). Khi thử, `defaultId` đọc xong sau danh sách làm màn cuộn lệch, che dòng đầu: phải mở ở đầu danh sách, nhưng không cuộn về đầu khi người dùng đang xem.
   - Kiểm: test hàm xếp với tên Việt, Anh, bản sao, tên tự đặt; đổi mặc định thì mẫu mới lên đầu.
-- [ ] **D8. Quản trị hiện hết ra một màn, bỏ 4 ô.** **Duyệt 26/12/2026: Mẫu 81.** `AdminScreen.kt`.
+- [x] **D8. Quản trị hiện hết ra một màn, bỏ 4 ô.** **Duyệt 26/12/2026: Mẫu 81.** `AdminScreen.kt`.
   - Các dòng `SettingRow` trong `SettingGroup`: Điều khiển từ xa (kèm trạng thái, mở `TuXaScreen` như cũ); Mã PIN (PIN đang dùng có hình con mắt, Đặt mã PIN khác, Bỏ mã PIN); Sao lưu cloud (tải lên, tải về, bản tự sao lưu); Hướng dẫn quản trị. Bỏ màn con `pw` và `cloud`.
   - Giữ đủ: chưa đặt PIN thì chỉ hiện Đặt mã PIN; PIN từ bản trước thì có Nhập PIN đang dùng; mật khẩu cũ và danh sách thao tác vẫn hiện khi máy chưa có PIN; tiến trình tải lên, nút hủy, báo lỗi; nút ? của Sao lưu.
   - Bỏ mã PIN hiện chạy ngay khi bấm; nằm ở màn ngoài thì hỏi lại trước khi bỏ.
@@ -188,10 +188,10 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Giữ quy tắc "Không ghi đè chương trình chuông người dùng đang có": máy đã tự sửa lịch thì giữ nguyên và hỏi tại máy. Máy tắt "Cho phép điều khiển từ xa" thì không gửi. Máy tự sao lưu trước khi đổi.
   - App bản sau phải có sẵn phần nhận (bộ mặc định, lệnh gửi, hỏi tại máy, lấy lại bản cũ), vì máy ở bản 1.6c không hiểu lệnh mới. Web làm sau cũng được.
   - Quy mô ước tính, chưa đo: khoảng 29.000 lượt ghi D1 mỗi ngày cho 100 máy chuông, nên trần 100.000 lượt mỗi ngày của gói miễn phí hết ở khoảng 350 máy. Quá trần thì D1 báo lỗi tới 00:00 UTC, điều khiển từ xa ngừng, chuông đã hẹn trong máy vẫn kêu. Gói trả phí từ 5 USD mỗi tháng gồm 50 triệu lượt ghi mỗi tháng (tài liệu Cloudflare đọc 26/12/2026). Thử giả lập 600 máy chuông và 1.000 Bell Remote trước khi mở rộng. Danh sách phải phân trang ở máy chủ, gọi máy chia đợt dưới 50.
-- [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
-- [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
+- [x] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
+- [x] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
 
-- [ ] **D13. Màn phát bài của Khóa ngắn ngày, dọc và ngang** (chủ dự án yêu cầu 26/12/2026, **đã duyệt Mẫu 108** cùng ngày; Mẫu 105 đến 107 là bản trước). `KhoaRunUi.kt`.
+- [x] **D13. Màn phát bài của Khóa ngắn ngày, dọc và ngang** (chủ dự án yêu cầu 26/12/2026, **đã duyệt Mẫu 108** cùng ngày; Mẫu 105 đến 107 là bản trước). `KhoaRunUi.kt`.
   - Tua 10 giây là vòng tròn có mũi tên và số 10, không dùng chữ; có ở cả khung dọc và ngang.
   - Số cuối thanh là tổng thời gian của bài. Số đầu là đã phát; bấm thì thành còn lại, ghi "-3:03"; bấm lần nữa thì về đã phát. Hai số to, đậm; số đầu màu nhấn.
   - Khung dọc có dòng Đang phát, Đang tạm dừng. Bỏ "Bấm phát lúc…" ở cả hai khung.
@@ -199,13 +199,13 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
   - Giờ phải phát in màu nhấn, có dấu gạch: "16:10 - Tên bài" (chủ dự án chọn 26/12/2026), cả khung dọc.
   - Cổ điển nền tối của màn này (`nightPal`, `khoaPal` trong `KhoaUi.kt`) có bảng màu riêng, D4 phải đổi cả ở đây.
 
-- [ ] **D14. Khóa ngắn ngày, chế độ Tự bấm: đang tạm dừng mà tới giờ bài kế thì tự chuyển sang bài kế** (chủ dự án quyết định 26/12/2026: chạy theo lịch trình khóa, người ta có thể đã phát bằng thiết bị khác). Thay ý "để Tự bấm thì ở nguyên" của Mục AQ bản 1.6b.
+- [x] **D14. Khóa ngắn ngày, chế độ Tự bấm: đang tạm dừng mà tới giờ bài kế thì tự chuyển sang bài kế** (chủ dự án quyết định 26/12/2026: chạy theo lịch trình khóa, người ta có thể đã phát bằng thiết bị khác). Thay ý "để Tự bấm thì ở nguyên" của Mục AQ bản 1.6b.
   - `KhoaRun.step`: `r.stopped && !r.auto` và tới giờ `items[nxt]` thì `player.stop` rồi `show(app, r, r.nxt, t)`: hiện bài kế, "Đến giờ, bấm để phát", không tự phát. Tính cả lúc mất loa (LOST).
   - Tạm dừng sau khi đã quá giờ bài kế (bài trước phát lố giờ): đợi 5 phút (`HOLD_MS`) rồi mới chuyển, để dừng một lát không bị mất bài. Cần ghi lúc tạm dừng, hiện `pause` chưa ghi (dùng `held` hay trường mới).
   - Chỗ nghe dở không mất: `show` đã nhớ `prev`, `prevPos`, nút ba chấm có "Phát tiếp bài trước". Bài đang phát thì không cắt ngang, như cũ.
   - Test Mục AQ trong `KhoaTest` đổi theo, thêm ca phát lố giờ, mất loa, phát tiếp bài trước.
 
-- [ ] **D15. Bộ màu thứ ba, tên "Bầu trời"** (chủ dự án yêu cầu 26/12/2026: Bình minh đơn điệu; muốn màu nhạt, dịu, không đậm, không chói; màu đổi dần trong ngày; cùng lúc cả giao diện một tông, không mỗi ô một màu; mặt trời mọc trái lặn phải; các màn khác đổi theo). Mẫu 111, **đã duyệt 26/12/2026, thuộc bản 1.6d**. Phần Bell Remote và Khóa ngắn ngày: Mẫu 112, **chờ duyệt**. Mẫu 109, 110 không chọn.
+- [x] **D15. Bộ màu thứ ba, tên "Bầu trời"** (chủ dự án yêu cầu 26/12/2026: Bình minh đơn điệu; muốn màu nhạt, dịu, không đậm, không chói; màu đổi dần trong ngày; cùng lúc cả giao diện một tông, không mỗi ô một màu; mặt trời mọc trái lặn phải; các màn khác đổi theo). Mẫu 111, **đã duyệt 26/12/2026, thuộc bản 1.6d**. Phần Bell Remote và Khóa ngắn ngày: Mẫu 112, **chờ duyệt**. Mẫu 109, 110 không chọn.
   - Màu tính theo phút của máy: trước bình minh xanh đêm nhạt, bình minh cam đào, sáng sớm mật ong, gần trưa và trưa xanh trời, chiều mật ong, hoàng hôn cam đào, tối xanh đêm nhạt; giữa các mốc trộn dần. Không dùng tím, hồng, xanh lá. Nút chính (Lưu, Dừng, +) vàng nắng nhạt `#FBDD8B`.
   - Đầu màn Hôm nay thêm khoảng 74dp cho cảnh trời (mặt trời 5:30 đến 18:00, sau đó mặt trăng), vẽ bằng mã. Chữ chính, phụ đã tính ở mọi phút, đạt từ 4,5:1 (chữ trên nền trời lúc đêm thấp nhất 4,5:1).
   - Khi làm: `ThemeSet` thêm số 2, `Prefs.themeSet` nới `coerceIn(0, 2)` (kể cả khôi phục sao lưu), thẻ thứ ba ở `ThemeSetPicker`; màu thanh trạng thái theo màu trời; đo việc tính lại màu mỗi phút; chụp cỡ chữ lớn và máy nhỏ; đo tương phản các màu mới của Mẫu 112.
@@ -218,20 +218,20 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
 Mới đọc mã, chưa chạy thử: khi làm thì viết test tái hiện E1, E2, E5 trước. Mục đổi giao diện (E1, E6, E7, E10, E11) phải vẽ mẫu (từ Mẫu 104) cho chủ dự án duyệt trước khi code.
 
 Nên sửa (lỗi, logic)
-- [ ] **E1.** Chạy thử nhanh cắt ngang chuông thật đang kêu (`RingService`, `ACTION_QUICK`; `ACTION_PREVIEW` và `ACTION_NOW` đã chặn). Bấm là kêu cả loạt ngay, không hỏi lại, không hỏi PIN. Sửa: chuông thật đang kêu thì không chạy và báo; hỏi lại trước khi chạy; đã đặt PIN thì hỏi PIN.
-- [ ] **E2.** App bị máy tắt lúc chuông đang kêu: `recover()` ghi "interrupted" không kèm `bellId`, `bellResult` tính vào `RANG` nên Hôm nay ghi "Đã kêu"; Bell Remote không được báo (`Events.missed` không gọi). Sửa: ghi "Bị ngắt giữa chừng", báo Bell Remote.
+- [x] **E1.** Chạy thử nhanh cắt ngang chuông thật đang kêu (`RingService`, `ACTION_QUICK`; `ACTION_PREVIEW` và `ACTION_NOW` đã chặn). Bấm là kêu cả loạt ngay, không hỏi lại, không hỏi PIN. Sửa: chuông thật đang kêu thì không chạy và báo; hỏi lại trước khi chạy; đã đặt PIN thì hỏi PIN.
+- [x] **E2.** App bị máy tắt lúc chuông đang kêu: `recover()` ghi "interrupted" không kèm `bellId`, `bellResult` tính vào `RANG` nên Hôm nay ghi "Đã kêu"; Bell Remote không được báo (`Events.missed` không gọi). Sửa: ghi "Bị ngắt giữa chừng", báo Bell Remote.
 - E3. **Bỏ (26/12/2026).** Chọn "Chỉ loa Bluetooth, tai nghe" mà loa mất kết nối: Hôm nay chỉ đổi chữ "Kêu ra: Loa điện thoại", vẫn màu xanh; Bell Remote, Kiểm tra máy, dòng Loa luôn đánh dấu tốt (`checkRows`). Sửa: khung đỏ kiểu D6 ở Hôm nay, dòng Loa báo lỗi, báo Bell Remote. Máy dùng "Loa điện thoại" thì không báo.
-- [ ] **E4.** Ba việc ghi đè không có Hoàn tác: Sao chép chuông sang ngày khác (`ProgramOps.copyDay`), Cập nhật ngày này vào lịch gốc (`TodayEdit.saveToSource`), Khôi phục ngày này (`TodayEdit.restore`).
-- [ ] **E5.** Bấm Đánh chuông ngay hoặc nghe thử khi chuông khác đang kêu: không có gì xảy ra, không báo. Sửa: báo "Đang có chuông kêu".
+- [x] **E4.** Ba việc ghi đè không có Hoàn tác: Sao chép chuông sang ngày khác (`ProgramOps.copyDay`), Cập nhật ngày này vào lịch gốc (`TodayEdit.saveToSource`), Khôi phục ngày này (`TodayEdit.restore`).
+- [x] **E5.** Bấm Đánh chuông ngay hoặc nghe thử khi chuông khác đang kêu: không có gì xảy ra, không báo. Sửa: báo "Đang có chuông kêu".
 
 Nên bỏ bớt, gộp
-- [ ] **E6.** Lời hỏi ghi "cần mật khẩu" (40 chỗ) trong khi bảng hỏi là "Nhập mã PIN". Khóa Bell Remote gọi "mật mã". Thống nhất: "mã PIN" cho Vipassana Bell. "Mẫu khóa", "chương trình", "lịch gốc" chỉ cùng một thứ: thống nhất "mẫu khóa".
-- [ ] **E7.** Sửa lịch khóa: bỏ nút đỏ to "Xóa lịch này" nằm sát nút Lưu; dòng ở danh sách đã có hình thùng rác.
+- [x] **E6.** Lời hỏi ghi "cần mật khẩu" (40 chỗ) trong khi bảng hỏi là "Nhập mã PIN". Khóa Bell Remote gọi "mật mã". Thống nhất: "mã PIN" cho Vipassana Bell. "Mẫu khóa", "chương trình", "lịch gốc" chỉ cùng một thứ: thống nhất "mẫu khóa".
+- [x] **E7.** Sửa lịch khóa: bỏ nút đỏ to "Xóa lịch này" nằm sát nút Lưu; dòng ở danh sách đã có hình thùng rác.
 - E8. **Bỏ (26/12/2026).** Gộp, tách ngày có ở hai chỗ (⋮ của mẫu và ⋮ của từng kiểu ngày): giữ chỗ kiểu ngày, bỏ mục trong ⋮ của mẫu.
 - E9. **Bỏ (26/12/2026).** Màn hình chính và Ghim màn hình: gộp một mục "Giữ máy ở app chuông", chọn một trong hai cách.
 
 Nên thêm
 - [ ] **E10.** Báo máy chuông tắt hẳn: chỉ báo khi bật "Máy này luôn có mạng", mặc định tắt, nằm trong Cài đặt Bell Remote. Hỏi một lần ngay sau khi ghép máy.
-- [ ] **E11.** Pin yếu ban ngày: máy chuông chỉ nhắc lúc 20:00 (Bell Remote đã báo khi dưới 20%). Thêm khung ở Hôm nay khi dưới 20% và chưa cắm sạc.
+- [x] **E11.** Pin yếu ban ngày: máy chuông chỉ nhắc lúc 20:00 (Bell Remote đã báo khi dưới 20%). Thêm khung ở Hôm nay khi dưới 20% và chưa cắm sạc.
 - E12. **Bỏ (26/12/2026).** Âm lượng dưới 30%: Bell Remote đã báo, máy chuông thì không. Thêm vào Kiểm tra máy và lần tự kiểm chiều trước khóa.
 - E13. **Bỏ (26/12/2026).** Lịch sử chuông phải qua Cài đặt, Kiểm tra máy. Đưa ra Cài đặt; chạm khung chuông lỡ (D6) thì mở Lịch sử.

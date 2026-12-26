@@ -145,6 +145,8 @@ object Scheduler {
     enum class Mode {
         /** Chỉ hẹn lại, không đụng tới sổ chuông lỡ */
         PLAIN,
+        /** Vừa mở app: ghi ngay chuông đã lỡ để màn Hôm nay báo (1.6d, D5), trừ chuông mới tới giờ chưa đầy [OPEN_GRACE] */
+        OPEN,
         /** Người dùng vừa sửa chuông: các chuông trước giờ này không tính là lỡ */
         EDITED,
         /** Sau khởi động máy hoặc đổi giờ: ghi những chuông đã lỡ */
@@ -159,7 +161,7 @@ object Scheduler {
         scope.launch { reschedule(app, mode) }
     }
 
-    suspend fun reschedule(ctx: Context, mode: Mode) = lock.withLock {
+    suspend fun reschedule(ctx: Context, mode: Mode): Unit = lock.withLock {
         // Bản 1.4 (lớp tác động): Bell Remote sửa bản dữ liệu của một máy chuông, không hẹn báo thức hay ghi chuông lỡ
         // trên điện thoại; chỉ đánh dấu có thay đổi chưa gửi.
         if (BuildConfig.REMOTE) { Effects.edited(ctx); return@withLock }
@@ -174,11 +176,41 @@ object Scheduler {
                 p.lastCheckedAt = now
             }
             Mode.SYSTEM -> recordMissedUpTo(ctx, now)
+            Mode.OPEN -> {
+                recordMissedUpTo(ctx, now - OPEN_GRACE)
+                // Chuông vừa tới giờ có thể đang được hệ thống giao tới: để nguyên báo thức của nó, hết khoảng đó mới xét lại.
+                val app = ctx.applicationContext
+                if (p.armedAt in (now - OPEN_GRACE + 1)..now && p.lastCheckedAt < p.armedAt) {
+                    scope.launch { kotlinx.coroutines.delay(OPEN_GRACE + 1000); reschedule(app, Mode.OPEN) }
+                    return@withLock
+                }
+            }
             Mode.PLAIN -> if (p.lastCheckedAt == 0L) p.lastCheckedAt = now
         }
         schedule(ctx, computeNext(ctx, now))
         // Bản 1.4: sửa tại chỗ thì gửi gói dữ liệu mới cho Bell Remote sau ít giây (việc nền, không chờ, lỗi bỏ qua).
         if (mode == Mode.EDITED) vn.chuongthien.app.tuxa.Wake.now(ctx, 10_000)
+    }
+
+    /** Mở app khi chuông mới tới giờ chừng này thì chưa vội ghi là lỡ. */
+    const val OPEN_GRACE = 60_000L
+
+    /** Báo thức tới trễ quá chừng này so với giờ bắt đầu chuông thì không kêu nữa, bỏ cả bài phát thêm (1.6d, D2). */
+    const val TOO_LATE = 10 * 60_000L
+
+    fun tooLate(bellId: Long, at: Long, now: Long = System.currentTimeMillis()) = bellId != TEST_BELL_ID && now - at > TOO_LATE
+
+    /** Chuông [bellId] lúc [at] được giao tới quá trễ: ghi là lỡ kèm số phút trễ, báo Bell Remote, rồi hẹn chuông kế tiếp. */
+    suspend fun onTooLate(ctx: Context, at: Long, bellId: Long) = lock.withLock {
+        startedCopies(ctx)
+        val now = System.currentTimeMillis()
+        val p = Prefs(ctx)
+        recordMissedUpTo(ctx, at, late = (now - at) / 60_000)
+        if (p.firedAt <= at) { p.firedAt = at; p.firedBell = Long.MAX_VALUE }
+        val next = computeNext(ctx, now)
+        schedule(ctx, next)
+        if (bellId > 0) Maint.afterBell(ctx, at, bellId, next)
+        vn.chuongthien.app.tuxa.Wake.now(ctx)
     }
 
     /** Gọi khi chuông lúc [at] kêu: ghi các chuông bị lỡ trước đó rồi hẹn chuông kế tiếp. */
@@ -201,7 +233,8 @@ object Scheduler {
         try { Courses.ensureCopies(ctx) } catch (e: Exception) { android.util.Log.w("Scheduler", "Không tạo được bản chạy riêng", e) }
     }
 
-    private suspend fun recordMissedUpTo(ctx: Context, to: Long) {
+    /** [late] > 0: chuông lúc [to] được máy giao tới trễ chừng ấy phút. */
+    private suspend fun recordMissedUpTo(ctx: Context, to: Long, late: Long = 0) {
         val p = Prefs(ctx)
         val db = AppDb.get(ctx)
         val now = System.currentTimeMillis()
@@ -219,7 +252,7 @@ object Scheduler {
                 val b = n.bell ?: return@forEach
                 if (n.paused) db.history().insert(HistoryEntry(bellId = b.id, bellName = b.name, scheduledAt = n.at, status = "off", detail = vn.chuongthien.app.both { tr("Đang tạm tắt chuông", "Bells paused") }))
                 else {
-                    val why = vn.chuongthien.app.both { missedReason(n.at, bootAt) }
+                    val why = vn.chuongthien.app.both { if (late > 0 && n.at == to) tr("Máy gọi app trễ %d phút nên chuông không kêu", "The phone woke the app %d min late, so the bell did not ring").format(late) else missedReason(n.at, bootAt) }
                     db.history().insert(HistoryEntry(bellId = b.id, bellName = b.name, scheduledAt = n.at, status = "missed", detail = why))
                     vn.chuongthien.app.tuxa.Events.missed(ctx, n.at, b.name, why, b.id)
                 }

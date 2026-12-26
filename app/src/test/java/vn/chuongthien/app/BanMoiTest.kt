@@ -65,8 +65,10 @@ class BanMoiTest {
     private fun contrast(a: Color, b: Color): Float { val x = a.luminance(); val y = b.luminance(); return (maxOf(x, y) + .05f) / (minOf(x, y) + .05f) }
 
     @Test fun textIsReadableInAllFourPalettes() {
-        for (set in listOf(ThemeSet.CLASSIC, ThemeSet.MODERN)) for (dark in listOf(false, true)) {
-            val p = palette(set, dark)
+        // 1.6d: thêm bộ Bầu trời, màu đổi theo giờ nên xét mỗi 15 phút, kể cả nền tối của màn chạy khóa.
+        val fixed = listOf(ThemeSet.CLASSIC, ThemeSet.MODERN).flatMap { set -> listOf(false, true).map { "bộ $set, tối=$it" to palette(set, it) } }
+        val sky = (0 until 1440 step 15).flatMap { m -> listOf("trời $m sáng" to vn.chuongthien.app.ui.softPal(m, false), "trời $m tối" to vn.chuongthien.app.ui.softPal(m, true), "trời $m đêm" to vn.chuongthien.app.ui.softNight(m)) }
+        for ((name, p) in fixed + sky) {
             val pairs = mapOf(
                 "chữ trên nền" to (p.ink to p.bg), "chữ trên khối" to (p.ink to p.surface), "chữ trên khối đậm" to (p.ink to p.surface2),
                 "chữ phụ trên nền" to (p.ink2 to p.bg), "chữ phụ trên khối" to (p.ink2 to p.surface), "chữ phụ trên khối đậm" to (p.ink2 to p.surface2),
@@ -76,7 +78,7 @@ class BanMoiTest {
                 "chuông kế tiếp" to (p.onNext to p.next), "vàng trên khối" to (p.gold to p.surface),
             )
             val low = pairs.mapValues { contrast(it.value.first, it.value.second) }.filterValues { it < 4.5f }
-            assertTrue("bộ $set, tối=$dark: $low", low.isEmpty())
+            assertTrue("$name: $low", low.isEmpty())
         }
     }
 
@@ -189,7 +191,7 @@ class BanMoiTest {
         val r = times(run.id)
         assertTrue("ngày đã qua giữ nguyên", r.take(now).all { it == 240 })
         assertTrue("từ hôm nay đến hết khóa", r.drop(now).all { it == 255 })
-        assertTrue("lịch gốc chưa đổi", times(src).all { it == 240 })
+        assertTrue("mẫu khóa chưa đổi", times(src).all { it == 240 })
 
         BellScope.apply(ctx, mine(), mine().copy(minute = 0), BellScope.REST)
         BellScope.apply(ctx, mine(), mine().copy(minute = 20), BellScope.ALL)

@@ -324,9 +324,6 @@ interface HistoryDao {
     @Query("UPDATE history SET handled = 1 WHERE id = :id")
     suspend fun markHandled(id: Long)
 
-    @Query("UPDATE history SET handled = 0 WHERE id = :id")
-    suspend fun unhandle(id: Long)
-
     /** Mọi dòng có giờ chuông trong [from, to). */
     @Query("SELECT * FROM history WHERE scheduledAt >= :from AND scheduledAt < :to ORDER BY scheduledAt, id")
     suspend fun range(from: Long, to: Long): List<HistoryEntry>

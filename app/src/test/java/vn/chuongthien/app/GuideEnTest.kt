@@ -37,9 +37,9 @@ class GuideEnTest {
     /** Lời tiếng Anh trong app đúng nguyên văn bản anh đã duyệt ở ban-giao/huong-dan. */
     @Test fun englishAssetsAreTheApprovedText() {
         for ((approved, inApp) in listOf(
-            "huong-dan-su-dung-v1.6c-en.md" to "huong-dan-su-dung-en.md",
-            "huong-dan-quan-tri-v1.6c-en.md" to "huong-dan-quan-tri-en.md",
-            "huong-dan-quan-tri-v1.6c.md" to "huong-dan-quan-tri.md",
+            "huong-dan-su-dung-v1.6d-en.md" to "huong-dan-su-dung-en.md",
+            "huong-dan-quan-tri-v1.6d-en.md" to "huong-dan-quan-tri-en.md",
+            "huong-dan-quan-tri-v1.6d.md" to "huong-dan-quan-tri.md",
         )) assertEquals(approved, File("../ban-giao/huong-dan/$approved").readText(), File("src/main/assets/$inApp").readText())
     }
 

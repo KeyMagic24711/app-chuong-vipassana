@@ -1,4 +1,4 @@
-# Vipassana Bell 1.6c User guide
+# Vipassana Bell 1.6d User guide
 
 ## 1. Quick start
 
@@ -10,24 +10,24 @@ The first time you open the app there are 3 steps, and each one has **Later**:
 2. **Listen to one bell:** put the phone where it will be used and listen. Turn it up if it is too quiet.
 3. **Is a course running now?** If so, tap **Yes, choose the course** and choose which day today is. If not, tap **No, open the app**.
 
-In the app, the bells follow the **default mode** (the program that runs every day when there is no course). For an upcoming course, schedule it under **Courses** (section 4).
+In the app, the bells follow the **default mode** (the template that runs every day when there is no course). For an upcoming course, schedule it under **Courses** (section 4).
 
 Before the first bell: plug in the charger, connect the speaker, then run **Test a bell in 2 minutes** in **Settings › Phone check**.
 
 Image: the First setup screen.
 
 - The bar at the bottom has 3 items: **Today**, **Courses**, **Settings**. The round **+** button next to it adds a bell, a course or a template, depending on where you are.
-- Colours: **Settings › Display** has 2 sets, **Classic** and **Modern**, each with **Light**, **Dark** and **Auto**. Text size, language (Tiếng Việt, English) and **Time format** (24-hour or 12-hour AM/PM) are there too.
+- Colours: **Settings › Display** has 3 sets, **Classic**, **Modern** and **Sky** (the background and the sun follow the time of day), each with **Light**, **Dark** and **Auto**. Text size, language (Tiếng Việt, English) and **Time format** (24-hour or 12-hour AM/PM) are there too.
 
 ## 2. The "Today" screen
 
 The main screen lists the bells of the day: the course's bells when a course is running, otherwise those of the default mode. The next bell is coloured. Bells already passed are gathered in one line; tap **Show** to see them. When the day's bells are over, tomorrow's bells follow. The **Plays on** line shows which speaker the bell will use.
 
-> **Changes on the "Today" screen apply to the current day only. From tomorrow, bells follow the original program again.**
+> **Changes on the "Today" screen apply to the current day only. From tomorrow, bells follow the template again.**
 
 - **Change time, name, sound:** tap the bell, tap the time and type it (1850 is 18:50). A bell with an empty name is called **Bell**.
   *Example: the evening sitting moves from 18:50 to 19:15 for one day. Tap the 18:50 bell, type 1915, tap Save. Tomorrow the bell still rings at 18:50.*
-- **Which days the change applies to:** the app asks when you tap **Save**. While a course runs: **Today only** or **Today and later days** (to the end of this course). On ordinary days: **Today only** or **Every ordinary day**. Adding and deleting a bell ask the same. Later courses do not change; to change them, edit the program in **Templates**.
+- **Which days the change applies to:** the app asks when you tap **Save**. While a course runs: **Today only** or **Today and later days** (to the end of this course). On ordinary days: **Today only** or **Every ordinary day**. Adding and deleting a bell ask the same. Later courses do not change; to change them, edit the template in **Templates**.
 - **A bell that has already rung:** you can still tap it to edit; the change starts tomorrow. The app asks **Tomorrow only** or **All later days**.
 - **Turn a bell on or off:** use the switch on the bell; it applies to today only. A bell that has already rung has no switch.
 - **Copy, delete:** long-press the bell, choose **Copy** or **Delete**.
@@ -58,28 +58,29 @@ Tap ⋮ › **Ring now**, choose 1, 3, 6 or 9 strikes, then hold the button for 
 ### Also in the ⋮ menu
 
 - **Start a course now:** runs a course from today (section 4). While a course runs it reads **See the running course**.
-- **Save this day to the original program:** keeps the day's changes for later days.
-- **Restore this day from the original program:** discards the day's changes.
+- **Save this day to the template:** keeps the day's changes for later days.
+- **Restore this day from the template:** discards the day's changes. If you did either by mistake, tap **Undo** right away.
 
 ### Lines you may see
 
-- **"The … bell did not ring"** (red): a bell was missed. Tap **Ring it now**, or **Skip**. Once handled it does not come back.
+- **"The … bell did not ring"** (red): a bell was missed. Tap **✕** or swipe sideways to dismiss it. To ring it late, use **⋮ › Ring now**, or ring it from Bell Remote.
+- **"Battery at …%, not charging"**: the battery is below 20%. The line goes away once the phone is charging.
 - **"The phone restricts the app; bells may be late"**: tap **Fix** (section 9).
 - **"Editing is locked"**: the edit lock is on. Tap **Unlock** and enter the PIN (section 8).
-- **"Changed for this day"**: the day differs from the original program.
+- **"Changed for this day"**: the day differs from the template.
 - **"Course over · tomorrow morning starts …"**: today is the last day of the course.
-- **"… sounds are not on this phone yet"**: some bells use sounds that are not on the phone (usually after a restore or after adding a built-in template). Tap **Download now** (section 5, Online sound library). If a sound is not downloaded by bell time, the app plays "1 bell strike" instead.
+- **"… sounds are not on this phone yet"**: some bells use sounds that are not on the phone (usually after a restore or after adding a built-in template). Tap **Download now** (section 5, Online sound library). If a sound is not downloaded by bell time, the app plays "1 bell strike" instead; an extra song (such as the morning Doha) is skipped without a sound.
 
-## 3. Bell programs
+## 3. Templates
 
-A bell program is a set of bell times, divided by day. It can be used in two ways:
+A template is a set of bell times, divided by day. It can be used in two ways:
 
 - **Default mode:** rings every day when there is no course.
 - **Use for courses:** rings only when scheduled as a course.
 
-### Create a program
+### Create a template
 
-All programs are under **Courses › Templates**, including the one for ordinary days.
+All templates are under **Courses › Templates**, including the one for ordinary days.
 
 1. Open **Courses › Templates**, tap the round **+** button.
 2. Type a name and the **Number of days** (1 to 60).
@@ -92,34 +93,34 @@ Image: the New template screen.
 
 At the end of the **Templates** list there is a **Built-in templates** line. Tap **Show** to see them: Between courses, 10-day course, 3-day course, 3-day self-course, 1-day course, Satipatthana course, 1-day children's course and Group sitting audio.
 
-Tap **Add** to put a template in your own list, ready to use and edit. Your existing programs are not replaced; if the name is taken, the new one gets a number at the end, for example 10-day course (2). A template already on the phone is marked **Added**; tapping it again asks before adding a second copy.
+Tap **Add** to put a template in your own list, ready to use and edit. Your existing templates are not replaced; if the name is taken, the new one gets a number at the end, for example 10-day course (2). A template already on the phone is marked **Added**; tapping it again asks before adding a second copy.
 
 If a template uses sounds that are not on the phone, the app offers to download them. You can do it later: the template and the schedule show a red **… missing** line; tap **Download now**, or tap the line to see each sound and the day it is needed.
 
 > **Phones updated from 1.6a:** the templates already on the phone stay as they are and ring as before. To get the 14:30 or 14:00 choice, the morning Doha switch and the last day going back to ordinary bells, tap **Add** on the 10-day course under Built-in templates and schedule new courses with it.
 
-One-day program: tap **+ Add bell** to add more bells to that day. The program becomes a multi-day program only when you add a day.
+One-day template: tap **+ Add bell** to add more bells to that day. The template becomes a multi-day template only when you add a day.
 
-**Other actions:** long-press a program in the list to set or remove the **default mode**, **Rename program**, **Copy program**, **Add or remove days**, **Merge or split days**, **Delete**, or open **Program options**.
+**Other actions:** long-press a template in the list to set or remove the **default mode**, **Rename template**, **Copy template**, **Add or remove days**, **Merge or split days**, **Delete**, or open **Template options**.
 
 *Example for a holiday schedule: copy Between courses, name the copy Holiday, change the times in the copy. On the holiday set Holiday as the default mode; afterwards set Between courses back.*
 
-> **Note:** deleting a program deletes all its days and bells. If it was a mistake, tap **Undo** right after deleting; later they can only be recovered from a backup file (section 7).
+> **Note:** deleting a template deletes all its days and bells. If it was a mistake, tap **Undo** right after deleting; later they can only be recovered from a backup file (section 7).
 
-### Multi-day programs
+### Multi-day templates
 
-Each day has its own bells. As the default mode, the program runs Day 1, Day 2… to the end, then goes back to Day 1.
+Each day has its own bells. As the default mode, the template runs Day 1, Day 2… to the end, then goes back to Day 1.
 
-*Example: a 3-day program set as the default on a Tuesday: Tuesday is Day 1, Wednesday Day 2, Thursday Day 3, Friday back to Day 1.*
+*Example: a 3-day template set as the default on a Tuesday: Tuesday is Day 1, Wednesday Day 2, Thursday Day 3, Friday back to Day 1.*
 
-Open the program, then:
+Open the template, then:
 
 - **Add or remove days:** ⋮ at the top › **Add or remove days**, tap **+1** or **−1**. Days are added and removed at the end. Tap the new day to add bells.
 - **Insert a day in the middle:** ⋮ on a day › **Insert day before** or **Insert day after**.
 - **Add a note to a day:** ⋮ › **Add label**.
 - **Name a day** (Number days automatically off): ⋮ › **Rename day**.
 - **Copy bells to other days:** ⋮ on the model day › **Copy bells to…**, choose the days. The old bells of those days are all replaced.
-- **The program is running the wrong day:** ⋮ on the right day › **Set as current day**.
+- **The template is running the wrong day:** ⋮ on the right day › **Set as current day**.
 
 Image: a list of 3 days.
 
@@ -128,7 +129,7 @@ Image: a list of 3 days.
 
 ### Day types
 
-In a multi-day program, the app gathers days with the same bells in one line under **Day types**, for example **Day 1 to Day 3**. Edit once and every day of that type changes.
+In a multi-day template, the app gathers days with the same bells in one line under **Day types**, for example **Day 1 to Day 3**. Edit once and every day of that type changes.
 
 - **One day must differ:** ⋮ on that line › **Split off one day to edit it alone**, choose the day.
 - **Join again:** ⋮ on the day › **Merge with other days**, choose the days. If their bells differ, the app asks which bells to keep. Merged or split by mistake: tap **Undo** right away.
@@ -143,7 +144,7 @@ Open a course template and tap the **Last day** line: choose **Everyday bells fr
 
 A bell's real playing time includes **Ends at** and the length of the sound. If two bells on the same day overlap, the one that plays later cuts off the earlier one.
 
-- Both bells have a red **⚠** next to their switch, on the program screen and on the "Today" screen. Tap it to read, for example: *Plays 04:55–05:10, overlaps Morning sitting (05:00) — the bell that plays later will cut off the earlier one.* A sound shorter than 1 minute shows only its start time. If a bell overlaps several bells, each one gets its own line.
+- Both bells have a red **⚠** next to their switch, on the template screen and on the "Today" screen. Tap it to read, for example: *Plays 04:55–05:10, overlaps Morning sitting (05:00) — the bell that plays later will cut off the earlier one.* A sound shorter than 1 minute shows only its start time. If a bell overlaps several bells, each one gets its own line.
 - When you tap **Save** on a bell that overlaps another, the app asks, for example: *This bell plays 04:55–05:10 and overlaps Morning sitting (05:00). When two bells overlap, the bell that plays later will cut off the earlier one.* Tap **Change time** to go back and edit, **Save anyway** to keep it.
 - **Bell history** says which bell cut it off: *Cut off by the 05:00 Morning sitting bell at 05:00*.
 - The app also compares with the bells of the day before and the day after: a last sound that runs past 0:00 into the next morning's bell also gets the **⚠** mark, with *(day before)* or *(next day)* after the other bell's name.
@@ -151,10 +152,10 @@ A bell's real playing time includes **Ends at** and the length of the sound. If 
 
 ### When the app does not allow it
 
-- **Use for courses cannot be turned on:** the program is the default mode. Remove the default mode first.
-- **The program cannot be deleted or stop being used for courses:** it is scheduled. Remove that course from the schedule first.
+- **Use for courses cannot be turned on:** the template is the default mode. Remove the default mode first.
+- **The template cannot be deleted or stop being used for courses:** it is scheduled. Remove that course from the schedule first.
 - **The bell cannot be saved:** same minute as another bell on the same day.
-- **No course, yet no bell rings:** no program is set as the default mode.
+- **No course, yet no bell rings:** no template is set as the default mode.
 
 ## 4. Course schedule
 
@@ -163,7 +164,7 @@ Schedule a course once. On the arrival day the app runs the course bells by itse
 ### Add a course to the schedule
 
 1. Open **Courses › Schedule**, tap a free day on the month calendar (or tap the round **+** button).
-2. Choose the course (only programs with **Use for courses** on).
+2. Choose the course (only templates with **Use for courses** on).
 3. Choose the **Arrival day** (Day 0) on the calendar, or type day, month and year, for example 03/02/2027. The app shows the start and end days.
 4. Turn **Remind before the course starts** on or off (reminder at 20:00 the evening before), tap **Save**.
 
@@ -277,7 +278,7 @@ Notes:
 
 ## 7. Backup and new phone
 
-A backup file contains the bell programs, course schedule, added sounds and settings. It does not contain the PIN, the password or the phone's permissions. Sounds from the online library are listed by name only, not copied into the file: after a restore, download the missing ones again (the "Today" screen has a **Download now** button).
+A backup file contains the templates, course schedule, added sounds and settings. It does not contain the PIN, the password or the phone's permissions. Sounds from the online library are listed by name only, not copied into the file: after a restore, download the missing ones again (the "Today" screen has a **Download now** button).
 
 > **Note:** importing a file or restoring replaces all the data on the phone. Before that, the app keeps a copy of the current data in **Restore an auto backup** (marked **Before a restore**); if it was a mistake, restore that copy.
 
@@ -286,7 +287,7 @@ Go to **Settings › Backup and new phone**:
 - **Daily backup:** turn on **Daily auto backup**, choose a folder. Every day after 0:00 the app saves a new copy only when the data has changed, keeping the 30 newest.
 - **Save a file now:** **Export backup file**, choose where to save it.
 - **Recover from an auto backup:** **Restore an auto backup**, tap **Restore** on a copy. To delete a copy you no longer need: tap the trash icon.
-- **Recover from a file:** **Import from file**, choose the file, check the number of programs, bells and courses in it, tap **Import**.
+- **Recover from a file:** **Import from file**, choose the file, check the number of templates, bells and courses in it, tap **Import**.
 
 ### Move to a new phone
 
@@ -341,11 +342,13 @@ Image: the Phone check screen.
 
 **Settings › Phone check › Bell history** records each bell of the last 30 days: **Rang**, **Missed**, **Stopped**, **Failed** or **Off**, with the speaker it played through. Tap **Missed, failed, cut off** at the top to see only bells with a problem.
 
+If the phone wakes the app more than 10 minutes late, that bell no longer rings; it is recorded as **Missed** with the number of minutes. If the phone closes the app while a bell is ringing, it is recorded as **Cut off**.
+
 *Example: the 4:00 bell shows Missed, with a line saying the phone came back on at 4:12: the battery ran out. Charge the phone overnight and do Test a bell in 2 minutes again.*
 
 ### Check before the arrival day
 
-**Settings › Phone check** › **Quick test of one day**: the app plays every bell of one day in turn, 5 seconds each, in the right order and through the right speaker.
+**Settings › Phone check** › **Quick test of one day**: the app plays every bell of one day in turn, 5 seconds each, in the right order and through the right speaker. The app asks before it starts, and it does not run while a bell is ringing.
 
 ### More checks
 
@@ -361,7 +364,7 @@ The app checks for a new version once a day. It never downloads by itself: when 
 2. Tap **Download and install**. While downloading it shows a percentage; tap **✕** to cancel.
 3. When the download finishes, Android opens its installer: tap **Update** (or **Install**). If a bell is coming up (within 10 minutes) or is ringing, the app asks first, because the app stops for a few seconds while installing: better install after the bell.
 
-Your data in the app (programs, bells, schedule, sounds, settings) stays when you update.
+Your data in the app (templates, bells, schedule, sounds, settings) stays when you update.
 
 ### The first update
 

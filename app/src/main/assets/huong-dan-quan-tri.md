@@ -1,4 +1,4 @@
-# Hướng dẫn quản trị Vipassana Bell 1.6c
+# Hướng dẫn quản trị Vipassana Bell 1.6d
 
 ## 1. Màn hình chính
 
@@ -119,7 +119,7 @@ Ghi chú:
 
 Mã PIN 4 số dùng cho **Chống bấm nhầm** (Hướng dẫn sử dụng, mục 8). Bật hay tắt ở **Cài đặt › Chống bấm nhầm**.
 
-- **Người dùng quên mã:** vào **Quản trị › Mã PIN**, bấm hình con mắt để xem **PIN đang dùng**, hoặc bấm **Đặt mã PIN khác**. Không cần mã cũ. PIN đặt từ bản trước thì nhập đúng một lần rồi mới xem được.
+- **Người dùng quên mã:** vào **Quản trị**, bấm hình con mắt ở dòng **PIN đang dùng**, hoặc bấm **Đặt mã PIN khác**. Không cần mã cũ. PIN đặt từ bản trước thì nhập đúng một lần rồi mới xem được.
 - **Thôi dùng mã:** bấm **Bỏ mã PIN**. Chống bấm nhầm tắt theo.
 - Đã đặt mã PIN thì mọi việc sửa đều hỏi mã, một lần cho tới khi rời app. Xem lịch và nút **DỪNG** không bao giờ hỏi.
 - File sao lưu không chứa mã PIN. Nhập file sang máy khác không đổi mã của máy đó.
@@ -128,42 +128,42 @@ Mã PIN 4 số dùng cho **Chống bấm nhầm** (Hướng dẫn sử dụng, m
 
 Máy cập nhật từ bản 1.5 trở về trước, đang bật **Yêu cầu mật khẩu**, vẫn khóa bằng mật khẩu cũ như trước. Đặt mã PIN là chuyển hẳn sang cách mới.
 
-- **Xem mật khẩu:** trong **Quản trị › Mã PIN**, bấm hình con mắt ở ô mật khẩu.
+- **Xem mật khẩu:** trong **Quản trị**, bấm hình con mắt ở ô mật khẩu.
 - **Đổi mật khẩu:** nhập mật khẩu mới vào ô (ít nhất 4 ký tự), bấm **Lưu**.
 - **Danh sách thao tác cần mật khẩu:** việc được chọn thì phải nhập mật khẩu, bỏ chọn thì làm luôn. Bấm **Về mặc định** để trả danh sách về như ban đầu.
-- Công tắc **Bảo vệ bằng mật khẩu** của từng chương trình chỉ dùng cho máy khóa bằng mật khẩu cũ.
+- Công tắc **Bảo vệ bằng mật khẩu** của từng mẫu khóa chỉ dùng cho máy khóa bằng mật khẩu cũ.
 
 ## 3. Các bản tự sao lưu
 
 Khi bật **Tự sao lưu mỗi ngày** (Cài đặt › Sao lưu và đổi máy), mỗi ngày sau 0:00 app lưu một bản vào thư mục đã chọn, chỉ khi dữ liệu có thay đổi. App lưu bằng việc chạy nền của Android nên có thể trễ vài phút.
 
-- Giữ 30 bản mới nhất; có bản thứ 31 thì bản cũ nhất bị xóa. Lưu không được (chưa chọn thư mục, app mất quyền ghi vào thư mục) thì Cài đặt › Sao lưu và đổi máy ghi lỗi màu đỏ. Dòng **Các bản tự sao lưu trên máy này** trong Quản trị › Sao lưu cloud ghi số bản, dung lượng và thư mục.
+- Giữ 30 bản mới nhất; có bản thứ 31 thì bản cũ nhất bị xóa. Lưu không được (chưa chọn thư mục, app mất quyền ghi vào thư mục) thì Cài đặt › Sao lưu và đổi máy ghi lỗi màu đỏ. Dòng **Các bản tự sao lưu trên máy này** trong Quản trị ghi số bản, dung lượng và thư mục.
 - **Xóa bớt bản cũ:** bấm vào dòng đó, hoặc vào Cài đặt › Sao lưu và đổi máy › **Khôi phục bản tự sao lưu**, bấm thùng rác ở bản cần xóa.
 - **Khôi phục một bản:** Cài đặt › Sao lưu và đổi máy › **Khôi phục bản tự sao lưu**.
 - Trước mỗi lần cài bản sao lưu từ cloud (mục 4), nhập file hay khôi phục, máy tự lưu một bản trong bộ nhớ riêng của app (giữ 3 bản mới nhất). Nếu làm nhầm, khôi phục bản đó.
 
 ## 4. Sao lưu trên cloud
 
-Dùng khi soạn chương trình chuông trên một máy rồi cài sang các máy khác, ở đâu cũng được (cần mạng). Bản trên cloud là một bản sao lưu như **Xuất file sao lưu**, nhưng nhạc tự thêm được tải lên riêng từng bài.
+Dùng khi soạn mẫu khóa trên một máy rồi cài sang các máy khác, ở đâu cũng được (cần mạng). Bản trên cloud là một bản sao lưu như **Xuất file sao lưu**, nhưng nhạc tự thêm được tải lên riêng từng bài.
 
-### Tải bản sao lưu lên cloud (máy đã soạn chương trình)
+### Tải bản sao lưu lên cloud (máy đã soạn mẫu khóa)
 
-1. Vào **Quản trị › Sao lưu cloud › Tải bản sao lưu lên cloud**.
-2. Kiểm tra số chương trình, chuông, lịch khóa thiền và bài nhạc tự thêm, bấm **Tải lên**.
+1. Vào **Quản trị › Tải bản sao lưu lên cloud**.
+2. Kiểm tra số mẫu khóa, chuông, lịch khóa thiền và bài nhạc tự thêm, bấm **Tải lên**.
 3. Bài nhạc tự thêm nào chưa có trên cloud được tải lên trước, có phần trăm; bấm **✕** để hủy. Mất mạng giữa chừng thì tải lên lại: bài đã lên không phải tải lại.
 4. Xong, app ghi **Đã tải lên cloud lúc …**. Dòng **Tải bản sao lưu lên cloud** ghi lần tải lên cuối của máy này.
 
 - Cloud giữ 7 bản mới nhất. Tải lên bản thứ 8 thì bản cũ nhất bị xóa.
 - Mỗi bài nhạc tự thêm tối đa 95 MB. Bài có dung lượng lớn hơn thì app báo, không tải lên gì; thay bằng file nhỏ hơn rồi tải lên lại.
-- Bản tải lên gồm: chương trình chuông, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và danh sách việc cần mật khẩu. Không gồm: mã PIN, mật khẩu, thư mục tự sao lưu, cài đặt riêng của máy (ngôn ngữ, cỡ chữ, màu sắc, loa và kênh phát, âm lượng). Bài trong kho âm thanh chỉ ghi tên.
+- Bản tải lên gồm: mẫu khóa, chuông, lịch khóa thiền, nhạc tự thêm, Chế độ mặc định và danh sách việc cần mật khẩu. Không gồm: mã PIN, mật khẩu, thư mục tự sao lưu, cài đặt riêng của máy (ngôn ngữ, cỡ chữ, màu sắc, loa và kênh phát, âm lượng). Bài trong kho âm thanh chỉ ghi tên.
 
 ### Tải bản sao lưu từ cloud (máy cần cài)
 
 1. Nên bật **Tự sao lưu mỗi ngày** và chọn thư mục trước (Cài đặt › Sao lưu và đổi máy), để máy lưu được bản đang có trước khi cài.
-2. Vào **Quản trị › Sao lưu cloud › Tải bản sao lưu từ cloud**. Mỗi bản ghi ngày giờ, tên máy đã tải lên, số chương trình, chuông, bài tự thêm.
+2. Vào **Quản trị › Tải bản sao lưu từ cloud**. Mỗi bản ghi ngày giờ, tên máy đã tải lên, số mẫu khóa, chuông, bài tự thêm.
 3. Bấm **Cài** ở bản cần dùng, rồi **Cài bản này**.
 4. App tự lưu bản đang có, cài bản đã chọn, rồi báo **Đã cài bản …**.
-5. Bài nhạc chưa có trên máy: đang dùng Wi-Fi thì app tự tải; dữ liệu di động thì app hỏi trước. Chưa tải xong thì màn hình "Hôm nay" ghi **Còn … bài nhạc chưa tải về máy**, bấm **Tải ngay**. Nếu đến giờ mà bài chưa tải xong, app phát 1 tiếng chuông thay thế.
+5. Bài nhạc chưa có trên máy: đang dùng Wi-Fi thì app tự tải; dữ liệu di động thì app hỏi trước. Chưa tải xong thì màn hình "Hôm nay" ghi **Còn … bài nhạc chưa tải về máy**, bấm **Tải ngay**. Nếu đến giờ mà bài chưa tải xong, app phát 1 tiếng chuông thay thế; riêng bài phát thêm thì bỏ qua, không kêu.
 
 Cài đặt riêng của máy, mã PIN, mật khẩu và danh sách việc cần mật khẩu giữ nguyên sau khi cài.
 
