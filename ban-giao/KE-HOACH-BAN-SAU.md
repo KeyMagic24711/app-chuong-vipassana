@@ -172,6 +172,11 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
     - Ít máy: không ô tìm, không mục, không "Xem thêm"; máy chưa cho phép đứng trước, máy có sao đứng trên. Nhiều máy: Mẫu 96.
     - Hai kiểu dùng chung nguồn dữ liệu, dòng máy, thao tác và phần Máy đã xóa, chỉ khác cách xếp. Test cả hai kiểu và lúc vượt mốc 20 máy.
     - Đổi kiểu chỉ đổi cách hiện. Gửi hàng loạt và nhóm trung tâm (D12), việc tăng tốc máy chủ cho 100 máy vẫn là việc riêng.
+  - **Giao diện web: Mẫu 100, chờ duyệt.** Chủ dự án chốt 26/12/2026: web theo chuẩn UI UX cho web, không theo ngôn ngữ thiết kế của app Android. Mẫu 100 thay phần hình web của Mẫu 97, 98 và 99; tính năng ở D11 giữ nguyên.
+    - Khung: thanh bên, đầu trang có nút việc chính, bảng dày, ô chi tiết bên phải. Chữ Be Vietnam Pro, nền trắng trung tính, một màu nhấn xanh tím, có nền tối. Bộ `ui-ux-pro-max` gợi ý khung và phông; màu chọn riêng.
+    - Máy chuông: dòng thời gian cả ngày của mọi máy, đường chỉ giờ hiện tại, bấm máy để điều khiển ở ô bên phải. Trạng thái có cả hình và chữ, không chỉ màu.
+    - Lịch chuông: một bảng cho cả khóa, hàng là chuông, cột là ngày; sửa một ngày hoặc Ngày 1 đến Ngày 10; ô đã sửa đổi màu, có Hoàn tác, gửi một lần. Cùng bảng này sửa được mẫu mặc định.
+    - Cho phép: bảng máy và khóa, tích ô. Khóa ngắn ngày và Kho âm thanh: kéo thả file. Nút đổi Ít máy, Nhiều máy ở đầu màn Máy chuông.
 - [ ] **D12. Quản trị toàn hệ thống (để tương lai).** Mẫu 98 (bấm thử được, giao diện Hiện đại), chờ duyệt. Mở rộng D11. Chủ dự án nêu 26/12/2026: hàng trăm trung tâm trên thế giới, mỗi nơi 2 đến 3 máy chuông và vài Bell Remote; web phải tải được âm thanh, thêm chuông mặc định, đổi giao diện mặc định, đổi kho âm thanh, đổi lịch cho các máy đang dùng.
   - Trung tâm: thêm một lớp nhóm máy (tên, nước, múi giờ). Máy chuông và Bell Remote đã ghép thì gợi ý vào chung; máy chưa rõ để ở "Chưa xếp". Mọi giờ hiện theo giờ của trung tâm.
   - Bộ mặc định có số bản trên máy chủ: 8 chương trình, âm thanh mặc định, giao diện, nền, ngôn ngữ, âm lượng. Máy mới cài lấy bản mới nhất; không có mạng thì dùng bản đóng trong app như hiện nay.
