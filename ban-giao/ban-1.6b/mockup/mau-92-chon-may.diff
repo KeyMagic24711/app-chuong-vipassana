@@ -1,0 +1,12 @@
+diff --git a/app/src/remote/java/vn/chuongthien/app/remote/ControlScreen.kt b/app/src/remote/java/vn/chuongthien/app/remote/ControlScreen.kt
+index d65a26f..7b2269a 100644
+--- a/app/src/remote/java/vn/chuongthien/app/remote/ControlScreen.kt
++++ b/app/src/remote/java/vn/chuongthien/app/remote/ControlScreen.kt
+@@ -456,6 +456,7 @@ fun DevicesSheet(current: String, onDismiss: () -> Unit, onPick: (RemoteCore.Dev
+                 }
+             }
+         }
++        if (d == null) SheetGroup { SheetRow("Máy đã cài app", {}, Ico.Star, "26 máy, bấm sao để đưa lên đây", right = { Icon(Ico.Chev, null, tint = pal.ink3, modifier = Modifier.size(18.dp)) }) }
+         if (d == null) {
+             if (gone.isNotEmpty()) GoneBar(gone.size, showGone) { showGone = !showGone }
+             if (showGone && gone.isNotEmpty()) {

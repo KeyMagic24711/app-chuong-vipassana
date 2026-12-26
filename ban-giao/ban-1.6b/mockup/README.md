@@ -479,6 +479,12 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 91: Đánh dấu sao để chọn máy hiện ở màn chính
 
-**Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-91.html`](mau-91.html).
+**Đã thay bằng Mẫu 92.** Mở: [`mau-91.html`](mau-91.html).
 
 <a href="anh/mau-91.jpg"><img src="anh/mau-91.jpg" width="780" alt="Mẫu 91, dấu sao ở danh sách máy đã cài"></a>
+
+## Mẫu 92: Dấu sao máy chuông, dựng trên màn thật đã duyệt
+
+**Chờ duyệt, chưa code.** Mục D10 của `KE-HOACH-BAN-SAU.md`, thay Mẫu 91. Màn chính giữ như Mẫu 44 và 72. Mở: [`mau-92.html`](mau-92.html).
+
+<a href="anh/mau-92.jpg"><img src="anh/mau-92.jpg" width="780" alt="Mẫu 92, màn chính, bảng chọn máy và danh sách máy đã cài"></a>
