@@ -1,6 +1,6 @@
 # Câu lệnh tiếp quản bản 1.6c
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 26/12/2026 (Lần 132, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 26/12/2026 (Lần 133, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.6c.
@@ -8,7 +8,7 @@ Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.4. Đang phát hành: 1.6c (release v1.6c, versionCode 149). Bản sau từ 150 trở lên.
 
 === TÌNH TRẠNG: BẢN 1.6c ĐÃ PHÁT HÀNH, PHÊ DUYỆT CỦA BẢN 1.6c ĐÃ HẾT, VIỆC MỚI PHẢI HỎI TÔI TRƯỚC ===
-- Bản 1.6c ra ngày 25/12/2026 (versionCode 149). Kế hoạch: ban-giao/KE-HOACH-v1.6c.md. Việc đã chốt cho bản tiếp theo: mục D của ban-giao/KE-HOACH-BAN-SAU.md (D1, D2, D3, D5; D4 đã duyệt Mẫu 76 cách B, D6 đã duyệt Mẫu 79, D7 chờ duyệt Mẫu 80). C3 và C18 đã bỏ, không làm. CHƯA ĐƯỢC SỬA MÃ cho tới khi tôi duyệt.
+- Bản 1.6c ra ngày 25/12/2026 (versionCode 149). Kế hoạch: ban-giao/KE-HOACH-v1.6c.md. Việc đã chốt cho bản tiếp theo: mục D của ban-giao/KE-HOACH-BAN-SAU.md (D1, D2, D3, D5; D4 đã duyệt Mẫu 76 cách B, D6 đã duyệt Mẫu 79, D7 chờ duyệt Mẫu 80, D8 chờ duyệt Mẫu 81). C3 và C18 đã bỏ, không làm. CHƯA ĐƯỢC SỬA MÃ cho tới khi tôi duyệt.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
 Các bước:

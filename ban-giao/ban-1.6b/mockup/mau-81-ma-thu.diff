@@ -1,0 +1,44 @@
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/AdminScreen.kt b/app/src/main/java/vn/chuongthien/app/ui/AdminScreen.kt
+index dfba627..f392610 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/AdminScreen.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/AdminScreen.kt
+@@ -185,21 +185,26 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
+             }
+         }
+         else -> PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {
+-            Muted(tr("Cách mở: chạm 10 lần vào dòng Phiên bản ở cuối Cài đặt.",
+-                "To open: tap the version line at the bottom of Settings 10 times."), size = 13)
+-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+-                AdminTile(Ico.Key, tr("Mã PIN", "PIN"), when {
+-                    pinSet -> tr("Đã đặt", "Set")
+-                    hasPw -> tr("Đang dùng mật khẩu cũ", "Using the old password")
+-                    else -> tr("Chưa đặt", "Not set")
+-                }, Modifier.weight(1f)) { sub = "pw" }
+-                AdminTile(Ico.Globe, tr("Điều khiển từ xa", "Remote control"), if (remoteOn) tr("Đang cho phép", "Allowed") else tr("Đang tắt", "Off"), Modifier.weight(1f)) { onOpenRemote() }
++            SettingGroup(null) {
++                SettingRow(Ico.Globe, tr("Điều khiển từ xa", "Remote control"), sub = if (remoteOn) tr("Đang cho phép", "Allowed") else tr("Đang tắt", "Off"), onClick = onOpenRemote)
+             }
+-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+-                AdminTile(Ico.Upload, tr("Sao lưu cloud", "Cloud backup"),
+-                    if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) else tr("Chưa tải lên", "Not uploaded"), Modifier.weight(1f)) { sub = "cloud" }
+-                AdminTile(Ico.Info, tr("Hướng dẫn quản trị", "Admin guide"), tr("5 mục", "5 sections"), Modifier.weight(1f)) { onGuide?.invoke(0) }
++            SettingGroup(tr("Mã PIN của Chống bấm nhầm", "Edit lock PIN")) {
++                if (pinSet) {
++                    var shown by remember { mutableStateOf(false) }
++                    SettingRow(Ico.Lock, tr("PIN đang dùng", "Current PIN"), trailing = {
++                        Text(if (shown) "2 5 8 0" else "• • • •", color = pal.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
++                        IconBtn(if (shown) Ico.EyeOff else Ico.Eye, tr("Hiện mã PIN", "Show the PIN"), { shown = !shown }, tint = pal.ink2, size = 20.dp)
++                    })
++                }
++                SettingRow(Ico.Key, if (pinSet) tr("Đặt mã PIN khác", "Set a different PIN") else tr("Đặt mã PIN", "Set a PIN"), onClick = { makePin = true })
++                if (pinSet) SettingRow(Ico.X, tr("Bỏ mã PIN", "Remove the PIN"), danger = true, trailing = {}, onClick = {})
++            }
++            SettingGroup(tr("Sao lưu cloud", "Cloud backup")) {
++                SettingRow(Ico.Upload, tr("Tải bản sao lưu lên cloud", "Upload a backup to the cloud"), sub = tr("Máy này chưa tải lên bản nào", "Not uploaded from this phone yet"), onClick = {})
++                SettingRow(Ico.Download, tr("Tải bản sao lưu từ cloud", "Download a backup from the cloud"), sub = tr("Chọn 1 trong 7 bản mới nhất để cài", "Pick one of the 7 latest copies to install"), onClick = onOpenCloud)
++                SettingRow(Ico.ListI, tr("Các bản tự sao lưu trên máy này", "Auto backups on this phone"), sub = tr("Cài nhầm thì khôi phục bản cũ ở đây", "Restore an old copy here"), onClick = onOpenBackups)
+             }
++            SettingGroup(null) { SettingRow(Ico.Info, tr("Hướng dẫn quản trị", "Admin guide"), sub = tr("5 mục", "5 sections"), onClick = { onGuide?.invoke(0) }) }
+         }
+     }
+     if (makePin) NewPinSheet({ makePin = false }) { makePin = false; pinSet = true; ask = true }
