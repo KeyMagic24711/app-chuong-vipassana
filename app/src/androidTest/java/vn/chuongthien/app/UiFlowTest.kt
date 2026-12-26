@@ -25,6 +25,7 @@ import vn.chuongthien.app.data.Prefs
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.text.TextRange
 import vn.chuongthien.app.ui.MainActivity
+import vn.chuongthien.app.ui.ThemeSet
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -363,6 +364,22 @@ class UiFlowTest {
         Scheduler.reschedule(ctx, Scheduler.Mode.EDITED)
         val next = ctx.getSystemService(AlarmManager::class.java).nextAlarmClock
         assertTrue("Chưa hẹn chuông", next != null && next.triggerTime - System.currentTimeMillis() in 0..180_000)
+    }
+
+    /** Bản 1.6d: bộ màu Bầu trời vẽ được bằng bộ vẽ thật ở mọi màn chính, nền sáng và nền tối (test Robolectric không chạy qua bộ vẽ của máy). */
+    @Test fun skyThemeOnMainScreens() {
+        val old = Prefs(ctx).themeSet; val mode = Prefs(ctx).themeMode
+        fun set(set: Int, m: Int) = InstrumentationRegistry.getInstrumentation().runOnMainSync { Prefs(ctx).themeMode = m; ThemeSet.set(ctx, set) }
+        try {
+            for (m in 1..2) {
+                set(ThemeSet.SKY, m)
+                launch().use {
+                    waitText("Ngày không có khóa thiền"); screencap("bau-troi-hom-nay-$m")
+                    menu("Mẫu khóa"); waitText("Khóa 10 ngày"); rule.waitForIdle()
+                    menu("Cài đặt"); waitText("Âm lượng chuông"); screencap("bau-troi-cai-dat-$m")
+                }
+            }
+        } finally { set(old, mode) }
     }
 
     @Test fun survivesRotation() {

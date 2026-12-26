@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 180, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 181, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
 
 **ĐANG LÀM BẢN 1.6d (từ 26/12/2026).** Chủ dự án cho phép (nguyên văn): "Toàn quyền duyệt cho ra bản APK. Bản APK này sẽ là 1.6d". Gồm sửa mã hai app và Worker, triển khai Worker, dựng và phát hành v1.6d (versionCode từ 150). Quyền hết khi 1.6d ra. Nội dung: mục D và E của `KE-HOACH-BAN-SAU.md` (không làm D11, D12, E3, E8, E9, E12, E13). Đã xong mã mọi mục, Worker đã triển khai; còn chờ Kiểm thử trên GitHub xanh rồi dựng và phát hành.
 
@@ -1280,3 +1280,9 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 
 - Việc máy ảo của 1.6c chạy lại hôm nay vẫn qua đủ. Vậy phần mới của 1.6d làm máy ảo tắt. Nghi thẻ "Bầu trời" ở Cài đặt (`ThemeSetPicker`), chưa chắc.
 - Tệp TẠM `.github/workflows/tam-chan-doan.yml` và `.github/tam/bien-the.py`: chạy 4 biến thể của màn Cài đặt để khoanh chỗ. **Phải xóa cả hai trước khi dựng v1.6d.**
+
+## Lần 181, 26/12/2026: tìm ra chỗ làm máy ảo tắt và sửa
+
+- 4 biến thể (run 51997057477): giữ nguyên và bỏ viền trắng thì sập; bỏ dải màu hoặc bỏ thẻ thì qua. Thủ phạm: `horizontalGradient` 4 màu cách đều trên thẻ Bầu trời (`ThemeSetPicker`). Đổi sang 4 mốc lệch nhau (0, .3, .7, 1), cùng kiểu dải màu bộ Hiện đại đang chạy được; chờ máy ảo xác nhận. Chưa biết điện thoại thật có bị không. Từ nay không dùng dải 4 màu cách đều.
+- Thêm bài máy ảo `skyThemeOnMainScreens`: bộ Bầu trời, sáng và tối, qua Hôm nay, Mẫu khóa, Cài đặt. Đã xóa hai tệp chẩn đoán tạm.
+- Kiểm thử run 51997057354: "Nâng cấp từ v1.5" trượt vì kho Maven trả 429 lúc tải thư viện, chưa chạy tới app.
