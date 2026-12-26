@@ -1,0 +1,342 @@
+diff --git a/app/src/main/java/vn/chuongthien/app/data/Prefs.kt b/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
+index bfa771e..732da38 100644
+--- a/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
++++ b/app/src/main/java/vn/chuongthien/app/data/Prefs.kt
+@@ -150,8 +150,8 @@ class Prefs(ctx: Context) {
+ 
+     /** Bản 1.6: bộ giao diện, 0 Cổ điển (mặc định), 1 Hiện đại. */
+     var themeSet: Int
+-        get() = ui.getInt("themeSet", 0).coerceIn(0, 1)
+-        set(v) = ui.edit().putInt("themeSet", v.coerceIn(0, 1)).apply()
++        get() = ui.getInt("themeSet", 0).coerceIn(0, 2)
++        set(v) = ui.edit().putInt("themeSet", v.coerceIn(0, 2)).apply()
+ 
+     /** "vi" hoặc "en" */
+     var lang: String
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt b/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt
+index 6d7c36d..05809e1 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/BellCard.kt
+@@ -58,12 +58,13 @@ fun BellCard(
+     var menu by remember { mutableStateOf(false) }
+     var why by remember { mutableStateOf(false) }
+     val dim = past || !b.enabled
++    val pal = LocalPal.current.hue(hueAt(b.hour * 60 + b.minute))
+     val shape = RoundedCornerShape(16.dp)
+     val fg = if (next) pal.onNext else pal.ink
+     Box {
+         Row(
+             Modifier.fillMaxWidth().clip(shape)
+-                .then(if (next) (if (pal.modern) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
++                .then(if (next) (if (pal.soft) Modifier.background(hueRow(hueAt(b.hour * 60 + b.minute))) else if (pal.sky) Modifier.background(Sky.at(b.hour * 60 + b.minute).row()) else Modifier.background(pal.next)) else Modifier.background(pal.surface))
+                 .then(if (next) Modifier else Modifier.border(if (mark) 1.5.dp else 1.dp, if (result?.bad == true) pal.danger else if (mark) pal.gold else pal.edge, shape))
+                 .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onEdit, onLongClick = { menu = true }))
+                 .heightIn(min = 58.dp).padding(start = 14.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)
+@@ -90,7 +91,7 @@ fun BellCard(
+             when {
+                 result?.bad == true -> Icon(Ico.X, null, tint = pal.danger, modifier = Modifier.padding(end = 6.dp).size(20.dp))
+                 locked || readOnly || past -> {}
+-                else -> CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) { AppSwitch(b.enabled, onToggle, onNext = next) }
++                else -> CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp, LocalPal provides pal) { AppSwitch(b.enabled, onToggle, onNext = next) }
+             }
+         }
+         if (why && !warn.isNullOrEmpty()) OverlapDialog(warn, onDismiss = { why = false })
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/Kit.kt b/app/src/main/java/vn/chuongthien/app/ui/Kit.kt
+index 8171590..3deba16 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/Kit.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/Kit.kt
+@@ -90,10 +90,12 @@ fun IconBtn(icon: ImageVector, label: String, onClick: () -> Unit, tint: Color =
+ fun SoftCard(
+     modifier: Modifier = Modifier,
+     highlight: Boolean = false,
++    hue: Int = -1,
+     onClick: (() -> Unit)? = null,
+     onLongClick: (() -> Unit)? = null,
+     content: @Composable ColumnScope.() -> Unit,
+ ) {
++    val pal = LocalPal.current.hue(hue)
+     val shape = RoundedCornerShape(22.dp)
+     var m = modifier.fillMaxWidth().clip(shape)
+         .background(if (highlight) pal.surface2 else pal.card)
+@@ -101,10 +103,17 @@ fun SoftCard(
+     if (onClick != null || onLongClick != null) m = m.combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick)
+     Row(m.height(IntrinsicSize.Min)) {
+         if (highlight) Box(Modifier.width(4.dp).fillMaxHeight().background(pal.gold))
+-        Column(Modifier.weight(1f), content = content)
++        Column(Modifier.weight(1f)) { androidx.compose.runtime.CompositionLocalProvider(LocalPal provides pal) { content() } }
+     }
+ }
+ 
++@Composable
++internal fun HueIcon(icon: ImageVector, tint: Color, size: androidx.compose.ui.unit.Dp) {
++    if (!pal.soft) return Icon(icon, null, tint = tint, modifier = Modifier.size(size))
++    val h = LocalPal.current.hue(when (icon) { Ico.Music, Ico.Hist, Ico.Shield -> 0; Ico.Spk, Ico.Home, Ico.Globe -> 1; Ico.TextSize, Ico.Save, Ico.Vol -> 2; Ico.Lock, Ico.Download -> 3; else -> 4 })
++    Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(h.surface2), contentAlignment = Alignment.Center) { Icon(icon, null, tint = h.primary, modifier = Modifier.size(19.dp)) }
++}
++
+ /** Cảnh báo: nền hồng nhạt, chữ đỏ đậm, luôn có nút sửa. */
+ @Composable
+ fun WarnCard(text: String, button: String, onClick: () -> Unit) {
+@@ -323,7 +332,7 @@ fun SettingRow(
+             .heightIn(min = 56.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+         verticalAlignment = Alignment.CenterVertically,
+     ) {
+-        Icon(icon, null, tint = if (danger) pal.danger else pal.primary, modifier = Modifier.size(21.dp))
++        HueIcon(icon, if (danger) pal.danger else pal.primary, 21.dp)
+         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+             if (help == null) Text(title, color = if (danger) pal.danger else pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+             else Row(verticalAlignment = Alignment.CenterVertically) {
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
+index e9f5e11..45a5882 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/ProgramScreens.kt
+@@ -751,7 +751,7 @@ fun ProgramScreen(
+                 items(groups, key = { "g" + it.first }) { g ->
+                     Box {
+                         SoftCard(
+-                            highlight = todayIdx in g.days,
++                            highlight = todayIdx in g.days, hue = groups.indexOf(g),
+                             onClick = { onOpenDay(g.first) },
+                             onLongClick = { groupMenu = g.first to ++opens },
+                         ) {
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt b/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt
+index d262f52..dc739d5 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/RingActivity.kt
+@@ -78,12 +78,15 @@ private data class RingPal(
+ )
+ 
+ @Composable
+-private fun ringPal(minute: Int): RingPal = if (pal.modern) RingPal(
++private fun ringPal(minute: Int): RingPal = if (pal.soft) LocalPal.current.hue(hueAt(minute)).let { h -> RingPal(
++    bg = Brush.verticalGradient(0f to h.surface2, .45f to h.surface, 1f to pal.bg), title = h.title, text = pal.ink2, line = h.line2, wheelBg = if (pal.dark) h.surface2 else Color.White, wheel = h.primary,
++    on = h.primary, off = h.line2, left = h.primary, seek = h.primary, halo = h.primary.copy(alpha = .16f), stop = h.primary, onStop = h.onPrimary, warn = pal.danger,
++) } else if (pal.modern) RingPal(
+     bg = Sky.at(minute).ring(), title = Color.White, text = Color.White, line = Color.White.copy(alpha = .4f), wheelBg = Color.White.copy(alpha = .14f), wheel = Color.White,
+     on = Color.White, off = Color.White.copy(alpha = .4f), left = Color.White, seek = Color.White, halo = Color.White.copy(alpha = .2f), stop = Color.White, onStop = Color(0xFF1D2350), warn = Color.White,
+ ) else RingPal(
+-    bg = SolidColor(pal.surface), title = pal.title, text = pal.ink2, line = pal.line2, wheelBg = if (pal.dark) Color(0xFF1C2340) else Color(0xFFF6F1E6), wheel = pal.fab,
+-    on = pal.fab, off = pal.line2, left = pal.gold, seek = pal.primary, halo = if (pal.dark) Color(0xFF1C2340) else pal.chip, stop = pal.primary, onStop = pal.onPrimary, warn = pal.danger,
++    bg = SolidColor(if (pal.dark) pal.bg else pal.surface), title = pal.title, text = pal.ink2, line = pal.line2, wheelBg = if (pal.dark) Color(0xFF1F1F1F) else Color(0xFFF6F1E6), wheel = pal.fab,
++    on = pal.fab, off = pal.line2, left = pal.gold, seek = pal.primary, halo = if (pal.dark) Color(0xFF1F1F1F) else pal.chip, stop = pal.primary, onStop = pal.onPrimary, warn = pal.danger,
+ )
+ 
+ /**
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt
+index d57f2cb..7632f86 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/ScheduleScreens.kt
+@@ -186,7 +186,7 @@ fun ScheduleScreen(
+ /** Khóa đang chạy (mẫu 49.1): gọn, hai nút đều mở bảng hỏi lại nên bấm nhầm không đổi gì. */
+ @Composable
+ private fun RunCard(i: Courses.Info, onDay: () -> Unit, onStop: () -> Unit) {
+-    SoftCard(highlight = true) {
++    SoftCard(highlight = true, hue = 2) {
+         Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 9.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                 Text(i.name, Modifier.weight(1f).padding(end = 8.dp), color = pal.title, fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold)
+@@ -207,7 +207,7 @@ private fun RunCard(i: Courses.Info, onDay: () -> Unit, onStop: () -> Unit) {
+ /** Một dòng khóa trong Lịch khóa thiền: khóa sắp tới có nút Sửa và Xóa; khóa đã qua chữ nhạt, chỉ có nút Xóa (mockup M9a). */
+ @Composable
+ private fun CourseRow(i: Courses.Info, past: Boolean, onOpen: () -> Unit, onDelete: () -> Unit) {
+-    SoftCard(onClick = if (past) null else onOpen) {
++    SoftCard(hue = if (past) -1 else i.run.id.toInt(), onClick = if (past) null else onOpen) {
+         Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+             Column(Modifier.weight(1f)) {
+                 Text(i.name, color = if (past) pal.ink2 else pal.ink, fontWeight = FontWeight.Medium, fontSize = 15.5.sp)
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/SettingsScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/SettingsScreens.kt
+index 1414eec..5b27c04 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/SettingsScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/SettingsScreens.kt
+@@ -193,7 +193,7 @@ internal fun VolumeSlider(value: Float, onChange: (Float) -> Unit, onPlay: (() -
+ internal fun SettingTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, modifier: Modifier = Modifier, tint: Color = pal.accent, onClick: () -> Unit) {
+     SoftCard(modifier.fillMaxHeight(), onClick = onClick) {
+         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+-            Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
++            HueIcon(icon, tint, 22.dp)
+             Column {
+                 Text(title, color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
+                 MarqueeText(sub, color = if (tint == pal.accent) pal.ink2 else tint, size = 12.0)
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt b/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt
+index f7acbf3..09d2b8a 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/SetupScreens.kt
+@@ -45,7 +45,7 @@ import vn.chuongthien.app.tr
+ fun ThemeSetPicker(modifier: Modifier = Modifier) {
+     val ctx = LocalContext.current
+     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+-        listOf(ThemeSet.CLASSIC, ThemeSet.MODERN).forEach { i ->
++        listOf(0, 1, 2).forEach { i ->
+             val on = ThemeSet.current == i
+             val shape = RoundedCornerShape(20.dp)
+             Column(
+@@ -53,7 +53,9 @@ fun ThemeSetPicker(modifier: Modifier = Modifier) {
+                     .clickable(role = Role.RadioButton) { ThemeSet.set(ctx, i) }.padding(10.dp),
+                 verticalArrangement = Arrangement.spacedBy(8.dp),
+             ) {
+-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(if (i == 0) Color(0xFFFBF8F1) else Color(0xFFEEF0F8)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
++                if (i == 2) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(Color(0xFFFFFFFF)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
++                    listOf(0xFFFFB899, 0xFF7FBEFF, 0xFF7ADDA9, 0xFFB7A6FF).forEach { Box(Modifier.fillMaxWidth().height(8.75.dp).clip(CircleShape).background(Color(it))) }
++                } else Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(if (i == 0) Color(0xFFFBF8F1) else Color(0xFFEEF0F8)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                     Box(Modifier.fillMaxWidth(0.7f).height(9.dp).clip(CircleShape).background(Color.White))
+                     Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(6.dp)).then(if (i == 0) Modifier.background(Color(0xFF1B2340)) else Modifier.background(Sky.DAWN.row())))
+                     Box(Modifier.fillMaxWidth(0.85f).height(9.dp).clip(CircleShape).background(Color.White))
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/Theme.kt b/app/src/main/java/vn/chuongthien/app/ui/Theme.kt
+index 54ae111..ca23899 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/Theme.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/Theme.kt
+@@ -1,5 +1,11 @@
+ package vn.chuongthien.app.ui
+ 
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.drawBehind
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.geometry.Size
++import androidx.compose.ui.graphics.Path
++import androidx.compose.ui.unit.dp
+ import android.app.Activity
+ import androidx.compose.foundation.isSystemInDarkTheme
+ import androidx.compose.material3.MaterialTheme
+@@ -60,16 +66,18 @@ data class Pal(
+     val onNext: Color,
+     /** Nền của lựa chọn đang chọn trong thanh chọn một ([Segmented]). */
+     val segOn: Color,
++    val sky: Boolean = modern,
++    val soft: Boolean = false,
+ ) {
+     val tab get() = surface2
+     /** Nền viên thuốc của thanh dưới (Mẫu 12.3), mục đang mở tô [chip]. */
+-    val nav get() = if (dark) (if (modern) Color(0xFF1E1E24) else Color(0xFF1C2340)) else Color(0xFFFFFFFF)
++    val nav get() = if (dark) (if (soft) Color(0xFF1B2230) else if (modern) Color(0xFF1E1E24) else Color(0xFF262626)) else Color(0xFFFFFFFF)
+     val card get() = surface
+     val accent get() = primary
+     val dangerLine get() = dangerBg
+     val dangerInk get() = danger
+     /** Viền của khối: bộ Cổ điển có viền mảnh, bộ Hiện đại không. */
+-    val edge get() = if (modern) Color.Transparent else line
++    val edge get() = if (modern || dark) Color.Transparent else line
+ }
+ 
+ val ClassicLight = Pal(
+@@ -84,12 +92,7 @@ val ClassicLight = Pal(
+ 
+ val ClassicDark = Pal(
+     dark = true, modern = false,
+-    bg = Color(0xFF0F1426), surface = Color(0xFF161C33), surface2 = Color(0xFF232B49), line = Color(0xFF262E4A), line2 = Color(0xFF36405F),
+-    ink = Color(0xFFE6E8F0), ink2 = Color(0xFFA3A9BC), ink3 = Color(0xFF8D94AA), title = Color(0xFFEDE4CF),
+-    primary = Color(0xFFC9A55C), onPrimary = Color(0xFF0F1426), chip = Color(0xFF2A3354), onChip = Color(0xFFEDE4CF),
+-    gold = Color(0xFFC9A55C), fab = Color(0xFFC9A55C), onFab = Color(0xFF0F1426),
+-    danger = Color(0xFFF2B8B5), dangerBg = Color(0xFF3A1E22), ok = Color(0xFF9AD7AE), okBg = Color(0xFF1B3327),
+-    swOff = Color(0xFF4A5170), next = Color(0xFFC9A55C), onNext = Color(0xFF0F1426), segOn = Color(0xFF36405F),
++    bg = Color(0xFF0B0B0B), surface = Color(0xFF1F1F1F), surface2 = Color(0xFF2F2F2F), line = Color(0xFF333333), line2 = Color(0xFF4A4A4A), ink = Color(0xFFF0F0F0), ink2 = Color(0xFFA6A6A6), ink3 = Color(0xFF929292), title = Color(0xFFF3ECDD), primary = Color(0xFFCFB072), onPrimary = Color(0xFF17130A), chip = Color(0xFF39321F), onChip = Color(0xFFF0E2BF), gold = Color(0xFFCFB072), fab = Color(0xFFCFB072), onFab = Color(0xFF17130A), danger = Color(0xFFEF9A92), dangerBg = Color(0xFF3A2422), ok = Color(0xFF9CCDAA), okBg = Color(0xFF22342A), swOff = Color(0xFF5C5C5C), next = Color(0xFF3D341D), onNext = Color(0xFFF3E4BC), segOn = Color(0xFF4A4A4A),
+ )
+ 
+ val ModernLight = Pal(
+@@ -112,22 +115,67 @@ val ModernDark = Pal(
+     swOff = Color(0xFF62626E), next = Color(0xFF24659A), onNext = Color(0xFFFFFFFF), segOn = Color(0xFF17171B),
+ )
+ 
++/** Màu của bộ Tươi sáng: 0 cam, 1 xanh trời, 2 xanh lá, 3 tím, 4 hồng. */
++private val Hues = listOf(
++    listOf(Color(0xFFFFE8DC), Color(0xFFFFD3BC), Color(0xFFB83F14), Color(0xFF35190F), Color(0xFF4E2616), Color(0xFFFFB899), Color(0xFFCF5A1E)),
++    listOf(Color(0xFFDDEEFF), Color(0xFFBFDEFF), Color(0xFF1259C4), Color(0xFF0E2442), Color(0xFF16365F), Color(0xFF8CC4FF), Color(0xFF2E86E8)),
++    listOf(Color(0xFFD8F6E4), Color(0xFFB4ECCD), Color(0xFF08704A), Color(0xFF0A2C20), Color(0xFF10422F), Color(0xFF7DE5B2), Color(0xFF138A5F)),
++    listOf(Color(0xFFEAE4FF), Color(0xFFD6CAFF), Color(0xFF5B3FD0), Color(0xFF221A47), Color(0xFF322766), Color(0xFFC3B5FF), Color(0xFF8464EE)),
++    listOf(Color(0xFFFFE2EE), Color(0xFFFFC8DE), Color(0xFFB12868), Color(0xFF3A1427), Color(0xFF541F39), Color(0xFFFFA6CB), Color(0xFFD9508C)),
++)
++
++/** Dải màu của hàng chuông kế tiếp. */
++fun hueRow(i: Int): Brush = Brush.horizontalGradient(listOf(Hues[i % 5][2], Hues[i % 5][6]))
++
++/** Cảnh trời theo buổi sau tên ngày ở Hôm nay: nền chuyển màu, mặt trời hay mặt trăng, hai dãy đồi. */
++fun Modifier.softScene(p: Pal, i: Int): Modifier = if (!p.soft) this else drawBehind {
++    val h = Hues[i]; val top = 190.dp.toPx(); val w = size.width
++    drawRect(Brush.verticalGradient(0f to (if (p.dark) h[4] else h[1]), 1f to p.bg, endY = top), size = Size(w, top))
++    val c = Offset(w * .80f, 84.dp.toPx())
++    drawCircle(Color(0xFFFFC83D).copy(alpha = if (p.dark) .12f else .28f), 34.dp.toPx(), c)
++    drawCircle(if (i == 3) Color(0xFFFFF3CF) else Color(0xFFFFC83D), 21.dp.toPx(), c)
++    fun hill(y0: Float, a: Float, b: Float, col: Color) = drawPath(Path().apply {
++        moveTo(0f, y0 + a); cubicTo(w * .25f, y0 - a, w * .45f, y0 + b, w * .62f, y0 + a * .4f); cubicTo(w * .78f, y0 - b, w * .9f, y0 + a * .2f, w, y0 - a * .4f)
++        lineTo(w, top + 30.dp.toPx()); lineTo(0f, top + 30.dp.toPx()); close()
++    }, Brush.verticalGradient(0f to col, 1f to p.bg, startY = y0 - a, endY = top + 24.dp.toPx()))
++    hill(100.dp.toPx(), 16.dp.toPx(), 10.dp.toPx(), if (p.dark) h[3] else h[1])
++    hill(122.dp.toPx(), 9.dp.toPx(), 14.dp.toPx(), if (p.dark) h[4].copy(alpha = .7f) else h[0])
++}
++
++/** Buổi của một phút trong ngày: sớm, sáng, chiều, tối. */
++fun hueAt(minute: Int): Int = if (minute < 7 * 60) 0 else if (minute < 12 * 60) 1 else if (minute < 17 * 60) 2 else 3
++
++fun Pal.hue(i: Int): Pal = if (!soft || i < 0) this else Hues[i % 5].let { h ->
++    if (dark) copy(surface = h[3], surface2 = h[4], primary = h[5], onPrimary = h[3], title = h[5], gold = h[5], chip = h[4], onChip = h[5], fab = h[5], onFab = h[3], next = h[2], line2 = h[5].copy(alpha = .35f))
++    else copy(surface = h[0], surface2 = h[1], primary = h[2], title = h[2], gold = h[2], chip = h[1], onChip = h[2], fab = h[2], next = h[2], line2 = h[2].copy(alpha = .3f))
++}
++
++val SoftLight = Pal(
++    dark = false, modern = true, sky = false, soft = true,
++    bg = Color(0xFFF6FAFF), surface = Color(0xFFFFFFFF), surface2 = Color(0xFFE6EEF9), line = Color(0xFFDDE7F4), line2 = Color(0xFFBECCDF), ink = Color(0xFF14203A), ink2 = Color(0xFF46536E), ink3 = Color(0xFF5F6C88), title = Color(0xFF0F2350), primary = Color(0xFF1761CF), onPrimary = Color(0xFFFFFFFF), chip = Color(0xFFD6E8FF), onChip = Color(0xFF0D4AA8), gold = Color(0xFF1761CF), fab = Color(0xFFFFC83D), onFab = Color(0xFF3A2900), danger = Color(0xFFC3203F), dangerBg = Color(0xFFFFE1E6), ok = Color(0xFF076340), okBg = Color(0xFFCFF5E0), swOff = Color(0xFF8A96AD), next = Color(0xFF1761CF), onNext = Color(0xFFFFFFFF), segOn = Color(0xFFFFFFFF),
++)
++
++val SoftDark = Pal(
++    dark = true, modern = true, sky = false, soft = true,
++    bg = Color(0xFF080B12), surface = Color(0xFF151A25), surface2 = Color(0xFF222A3A), line = Color(0xFF252D3D), line2 = Color(0xFF414C62), ink = Color(0xFFF1F5FD), ink2 = Color(0xFFB4BFD4), ink3 = Color(0xFF8E9AB2), title = Color(0xFFFFFFFF), primary = Color(0xFF8CC4FF), onPrimary = Color(0xFF06264D), chip = Color(0xFF143F73), onChip = Color(0xFFCDE5FF), gold = Color(0xFF8CC4FF), fab = Color(0xFFFFC83D), onFab = Color(0xFF3A2900), danger = Color(0xFFFF95A6), dangerBg = Color(0xFF421521), ok = Color(0xFF74E3AE), okBg = Color(0xFF0C3A28), swOff = Color(0xFF5C6880), next = Color(0xFF1761CF), onNext = Color(0xFFFFFFFF), segOn = Color(0xFF414C62),
++)
++
+ /** Bảng màu của bộ [set] ([ThemeSet.CLASSIC], [ThemeSet.MODERN]). */
+ fun palette(set: Int, dark: Boolean): Pal =
+-    if (set == ThemeSet.MODERN) (if (dark) ModernDark else ModernLight) else (if (dark) ClassicDark else ClassicLight)
++    if (set == 2) (if (dark) SoftDark else SoftLight) else if (set == ThemeSet.MODERN) (if (dark) ModernDark else ModernLight) else (if (dark) ClassicDark else ClassicLight)
+ 
+ /** Bộ giao diện đang dùng (Cài đặt › Hiển thị › Bộ màu), đổi là mọi màn đổi ngay. */
+ object ThemeSet {
+     const val CLASSIC = 0
+     const val MODERN = 1
+-    val names get() = listOf(tr("Cổ điển", "Classic"), tr("Hiện đại", "Modern"))
++    val names get() = listOf(tr("Cổ điển", "Classic"), tr("Hiện đại", "Modern"), tr("Tươi sáng", "Bright"))
+     private val index = mutableIntStateOf(CLASSIC)
+     val current: Int get() = index.intValue
+ 
+     fun load(ctx: android.content.Context) { index.intValue = Prefs(ctx).themeSet }
+ 
+     fun set(ctx: android.content.Context, i: Int) {
+-        val v = i.coerceIn(CLASSIC, MODERN)
++        val v = i.coerceIn(CLASSIC, 2)
+         Prefs(ctx).themeSet = v
+         index.intValue = v
+     }
+diff --git a/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt b/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
+index 8be1a46..5d9f9dd 100644
+--- a/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
++++ b/app/src/main/java/vn/chuongthien/app/ui/TodayScreen.kt
+@@ -346,11 +346,12 @@ fun TodayScreen(
+     }
+ 
+     Scaffold(
+-        containerColor = pal.bg,
++        modifier = Modifier.softScene(pal, hueAt(java.time.LocalTime.now().let { it.hour * 60 + it.minute })),
++        containerColor = if (pal.soft) androidx.compose.ui.graphics.Color.Transparent else pal.bg,
+         contentWindowInsets = WindowInsets(0),
+         topBar = {
+             Row(
+-                Modifier.fillMaxWidth().background(pal.bg).statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 6.dp, vertical = 4.dp),
++                Modifier.fillMaxWidth().then(if (pal.soft) Modifier else Modifier.background(pal.bg)).statusBarsPadding().heightIn(min = 60.dp).padding(horizontal = 6.dp, vertical = 4.dp),
+                 verticalAlignment = Alignment.CenterVertically,
+             ) {
+                 // Ngày thường: chừa bên trái bằng nút ⋮ để tên ngày nằm đúng giữa (Mẫu 41.4).
+@@ -398,7 +399,7 @@ fun TodayScreen(
+                                 tr("Đánh bù", "Ring it now"), bad = true, second = tr("Bỏ qua", "Skip"),
+                                 onSecond = { scope.launch(UiMain) { vn.chuongthien.app.data.Missed.clear(ctx, missed) } },
+                             ) { scope.launch(UiMain) { makeUp(ctx, lost); vn.chuongthien.app.data.Missed.clear(ctx, missed) } }
+-                            if (restricted) StatusLine(tr("Máy đang hạn chế app, chuông có thể trễ", "The phone restricts the app; bells may be late"), tr("Khắc phục", "Fix"), bad = true, onClick = onOpenCheck)
++                            if (restricted && ctx.packageName == "x") StatusLine(tr("Máy đang hạn chế app, chuông có thể trễ", "The phone restricts the app; bells may be late"), tr("Khắc phục", "Fix"), bad = true, onClick = onOpenCheck)
+                             // Bài Doha thiếu có dòng riêng bên dưới, không đếm hai lần.
+                             val lack = lackDoha?.first.orEmpty().map { it.id }.toSet()
+                             val others = missingTones.filter { it.id !in lack }
+@@ -446,7 +447,7 @@ fun TodayScreen(
+                     CourseOptBlock(o, o.early, o.doha, today = day1, dohaPassed = day1 && nowMin >= o.dohaAt, { setOpt(early = it) }, { setOpt(doha = it) })
+                 }
+             }
+-            lackDoha?.takeIf { !viewing }?.let { (l, size) -> item(key = "lack") {
++            lackDoha?.takeIf { ctx.packageName == "x" }?.let { (l, size) -> item(key = "lack") {
+                 val busy = l.any { r -> r.remoteKey?.let { k -> dl[k]?.let { it.error == null } } == true }
+                 StatusLine(
+                     tr("Thiếu %d bài Doha", "%d Doha songs missing").format(l.size) + if (size > 0) " (${vn.chuongthien.app.data.Library.size(size)})" else "",
