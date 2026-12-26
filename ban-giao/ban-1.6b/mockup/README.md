@@ -419,6 +419,6 @@ Bảng tra màu cho mục D4, không phải màn mới. Mở: [`mau-75.html`](ma
 
 ## Mẫu 81: Quản trị hiện hết ra một màn
 
-**Chờ duyệt, chưa code.** Mục D8 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-81.html`](mau-81.html).
+**Đã duyệt, chưa code.** Mục D8 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-81.html`](mau-81.html).
 
 <a href="anh/mau-81.jpg"><img src="anh/mau-81.jpg" width="780" alt="Mẫu 81, màn Quản trị trước và sau"></a>
