@@ -74,7 +74,7 @@ Bell Remote
 
 versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì mới sửa mã.
 
-**Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). **Đã duyệt hết 26/12/2026:** chủ dự án duyệt mọi mẫu từ 95 trở xuống, mỗi màn lấy mẫu vẽ sau cùng. Trang chốt: Mẫu 103 (Mẫu 102 là danh sách thay đổi, có hình so trước và sau). Gồm D1 đến D10, thêm E1, E2, E4, E5, E6, E7, E10, E11 ở mục E (chốt ở Lần 164, mục đổi giao diện còn chờ vẽ mẫu); D11, D12, Mẫu 96 trở lên (trừ hai trang tổng hợp) không thuộc bản này. Hai chỗ không lấy hình mới nhất vì ý của Mẫu 94 (một màn dùng chung) đã bị Mẫu 95 thay: trang của một máy lấy 90.8 và 88.6 (không có dòng sao của 94.3), nút ba chấm chỉ có Bỏ quyền chủ (không có Máy đã cài app của 94.6). Mẫu 103 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
+**Tên bản: 1.6d** (chủ dự án gọi 26/12/2026; versionCode từ 150). **Đã duyệt hết 26/12/2026:** chủ dự án duyệt mọi mẫu từ 95 trở xuống, mỗi màn lấy mẫu vẽ sau cùng. Trang chốt: Mẫu 103 (Mẫu 102 là danh sách thay đổi, có hình so trước và sau). Gồm D1 đến D10, D13, D14, thêm E1, E2, E4, E5, E6, E7, E10, E11 ở mục E (chốt ở Lần 164, mục đổi giao diện còn chờ vẽ mẫu); D11, D12, Mẫu 96 trở lên (trừ hai trang tổng hợp) không thuộc bản này. Hai chỗ không lấy hình mới nhất vì ý của Mẫu 94 (một màn dùng chung) đã bị Mẫu 95 thay: trang của một máy lấy 90.8 và 88.6 (không có dòng sao của 94.3), nút ba chấm chỉ có Bỏ quyền chủ (không có Máy đã cài app của 94.6). Mẫu 103 chỉ gom hình; chi tiết kỹ thuật theo từng mục dưới đây.
 
 - [ ] **D1 (từ C1). Bài phát thêm chưa tải về thì im, không đánh 1 tiếng chuông thay.**
   - Hiện trạng: `RingService.startRing` cho mọi bài trong `tl.segs` dùng chung `fallback`, nên bài phát thêm thiếu cũng đánh 1 tiếng.
@@ -191,7 +191,7 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
 - [ ] Test `ScreenshotTest.today[rat-lon]` phụ thuộc giờ máy: chờ chữ "05:00", chạy ngay sau 5:00 thì không thấy (gặp ngày 26/12/2026). Cho giờ cố định, không bỏ test.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
 
-- [ ] **D13. Màn phát bài của Khóa ngắn ngày, dọc và ngang** (chủ dự án yêu cầu 26/12/2026, Mẫu 108, **chờ duyệt**; Mẫu 105 đến 107 là bản trước). `KhoaRunUi.kt`.
+- [ ] **D13. Màn phát bài của Khóa ngắn ngày, dọc và ngang** (chủ dự án yêu cầu 26/12/2026, **đã duyệt Mẫu 108** cùng ngày; Mẫu 105 đến 107 là bản trước). `KhoaRunUi.kt`.
   - Tua 10 giây là vòng tròn có mũi tên và số 10, không dùng chữ; có ở cả khung dọc và ngang.
   - Số cuối thanh là tổng thời gian của bài. Số đầu là đã phát; bấm thì thành còn lại, ghi "-3:03"; bấm lần nữa thì về đã phát. Hai số to, đậm; số đầu màu nhấn.
   - Khung dọc có dòng Đang phát, Đang tạm dừng. Bỏ "Bấm phát lúc…" ở cả hai khung.
