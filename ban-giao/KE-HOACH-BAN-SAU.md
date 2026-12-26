@@ -87,6 +87,10 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
 - [ ] **D4. Cổ điển nền tối chuyển từ xanh navy sang đen như bộ Hiện đại (Bình Minh), cả hai app.** Mẫu 74 đã vẽ, chờ duyệt.
   - `Theme.kt`, `ClassicDark`: bg 0B0B0D, surface 17171B, surface2 25252C, line 2C2C33, line2 và segOn 45454F, ink F4F4F6, ink2 B9B9C2, ink3 8E8E99, chip 332B1A, swOff 62626E, onPrimary, onFab, onNext 0B0B0D. Giữ vàng C9A55C và tiêu đề EDE4CF.
   - `RingActivity.ringPal` (nền tối): nền dùng `pal.bg`, vòng sáng 1C2340 đổi thành 25252C. Giữ nguyên bố cục màn chuông.
+  - `Pal.nav` (nền thanh dưới) đang ghi cứng 1C2340 cho Cổ điển tối: đổi thành 1E1E24 như bộ Hiện đại.
   - `values-night/themes.xml`: thanh trạng thái, thanh điều hướng, nền mở app 0F1426 đổi thành 0B0B0D.
   - Cổ điển nền sáng và bộ Hiện đại không đổi. Kiểm: ảnh chụp các màn nền tối, độ tương phản chữ.
+- [ ] **D5 (đề xuất, chờ chủ dự án chọn). Mở lại app thì báo ngay chuông vừa lỡ.**
+  - Hiện trạng: app bị buộc dừng nên lỡ chuông 6:00, mở lại 6:07 thì `reschedule(PLAIN)` hẹn chuông kế tiếp, 6:00 không kêu; chuông lỡ chỉ được ghi khi chuông sau kêu (`onFired`).
+  - Đề xuất: lúc mở app ghi chuông lỡ ngay để dòng báo có nút đánh bù hiện ở Hôm nay. Không tự kêu. Phải tránh ghi nhầm chuông đang được hệ thống giao tới cùng lúc.
 - [ ] Sửa hướng dẫn trong app (Việt, Anh) theo D1, D2.
