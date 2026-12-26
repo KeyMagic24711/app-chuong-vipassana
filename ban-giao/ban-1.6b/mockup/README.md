@@ -557,7 +557,7 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 
 ## Mẫu 105: Màn phát bài, dọc và ngang
 
-**Bản trước, đã thay bằng Mẫu 108.** Làm lại màn phát của phần Khóa ngắn ngày. Số 104 để dành cho các mục E1, E6, E7, E10, E11. Mở: [`mau-105.html`](mau-105.html). Mã đã chụp: `mau-105-ma-thu.diff.txt` (chỉ để tham khảo).
+**Bản trước, đã thay bằng Mẫu 108.** Làm lại màn phát của phần Khóa ngắn ngày. Mẫu 104 ở cuối trang này. Mở: [`mau-105.html`](mau-105.html). Mã đã chụp: `mau-105-ma-thu.diff.txt` (chỉ để tham khảo).
 
 <a href="anh/mau-105.jpg"><img src="anh/mau-105.jpg" width="780" alt="Mẫu 105, màn phát bài dọc và ngang"></a>
 
@@ -599,6 +599,12 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 
 ## Mẫu 112: Bầu trời cho Bell Remote và Khóa ngắn ngày
 
-**Chờ duyệt, chưa code.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-112.html`](mau-112.html). Mã đã chụp, gồm cả Mẫu 76, 108 và 111: `mau-112-ma-thu.diff.txt` (chỉ để tham khảo).
+**Đã duyệt 26/12/2026, có trong bản 1.6d.** Mục D15 của `KE-HOACH-BAN-SAU.md`. Mở: [`mau-112.html`](mau-112.html). Mã đã chụp, gồm cả Mẫu 76, 108 và 111: `mau-112-ma-thu.diff.txt` (chỉ để tham khảo).
 
 <a href="anh/mau-112.jpg"><img src="anh/mau-112.jpg" width="780" alt="Mẫu 112, Bầu trời cho Bell Remote và Khóa ngắn ngày"></a>
+
+## Mẫu 104: Năm chỗ sửa nhỏ của bản 1.6d
+
+Mục E1, E6, E7, E10, E11 của `KE-HOACH-BAN-SAU.md`, ảnh chụp từ mã 1.6d (chủ dự án cho toàn quyền bản này). Mở: [`mau-104.html`](mau-104.html).
+
+<a href="anh/mau-104.jpg"><img src="anh/mau-104.jpg" width="780" alt="Mẫu 104, năm chỗ sửa nhỏ của bản 1.6d"></a>

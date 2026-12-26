@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 176, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 177, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
 
 **ĐANG LÀM BẢN 1.6d (từ 26/12/2026).** Chủ dự án cho phép (nguyên văn): "Toàn quyền duyệt cho ra bản APK. Bản APK này sẽ là 1.6d". Gồm sửa mã hai app và Worker, triển khai Worker, dựng và phát hành v1.6d (versionCode từ 150). Quyền hết khi 1.6d ra. Nội dung: mục D và E của `KE-HOACH-BAN-SAU.md` (không làm D11, D12, E3, E8, E9, E12, E13). Đã xong mã mọi mục, Worker đã triển khai; còn chờ Kiểm thử trên GitHub xanh rồi dựng và phát hành.
 
@@ -1259,3 +1259,8 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - **Worker đã triển khai:** đổi `khoa.js` (ee6bb9e0…) và `remote.js` (5cac80d3…), SHA-256 cả ba file khớp kho; đủ 7 binding, cron 15 phút; bảng mới `sao`, `k_noi`, `k_lai` đã có trên D1. Dùng đường `PUT …/scripts/vipassana-bell-api/content` nên binding không bị đụng tới.
 - Hướng dẫn `huong-dan-bell-remote-v1.6d{,-en}.md`.
 - Test tại chỗ: App chuông 659, Bell Remote 84, Worker 61, đạt hết.
+
+## Lần 177, 26/12/2026: Mẫu 104, chờ Kiểm thử
+
+- Mẫu 104 (E1, E6, E7, E10, E11) chụp từ mã 1.6d. README của kho ghi 3 bộ màu. Mã app không đổi so với `150a891`.
+- Kiểm thử run 51992158756 trên `150a891`: việc máy ảo trượt ở bài đầu (`switchLanguageBothWays`), log ghi "device 'emulator-5554' not found", 12 bài sau chưa chạy. Chưa thấy lỗi của app trong log; chạy lại việc này để biết chắc. Xanh đủ 6 việc mới dựng v1.6d.
