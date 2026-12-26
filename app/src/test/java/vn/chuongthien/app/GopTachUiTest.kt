@@ -64,7 +64,7 @@ class GopTachUiTest {
         rule.onNodeWithContentDescription(d).tap()
     }
     private fun open() = rule.setContent { ChuongTheme(1) { Box(Modifier.fillMaxSize().background(pal.bg)) { ProgramScreen(id, {}, {}, {}, { _, _ -> }, {}, {}) } } }
-    private fun tool() { rule.waitMain { rule.onAllNodesWithContentDescription("Tùy chọn chương trình").fetchSemanticsNodes().isNotEmpty() }; rule.onNodeWithContentDescription("Tùy chọn chương trình").tap(); press("Gộp, tách ngày"); rule.waitMain { has("Hoặc gõ ngày") } }
+    private fun tool() { rule.waitMain { rule.onAllNodesWithContentDescription("Tùy chọn mẫu khóa").fetchSemanticsNodes().isNotEmpty() }; rule.onNodeWithContentDescription("Tùy chọn mẫu khóa").tap(); press("Gộp, tách ngày"); rule.waitMain { has("Hoặc gõ ngày") } }
 
     @Test fun splitThenJoinFromTheRow() {
         open()

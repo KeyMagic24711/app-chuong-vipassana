@@ -346,11 +346,29 @@ class KhoaTest {
         KhoaRun.next(ctx); assertEquals(St.DONE, st.st); assertEquals(at(10, 58), alarm())
     }
 
-    /** Mục AQ: tạm dừng qua giờ bài kế, để Tự bấm thì ở nguyên, để Tự động thì phát bài kế. */
+    /** D14 (1.6d): để Tự bấm, đang tạm dừng mà tới giờ bài kế thì hiện bài kế và chờ bấm, không tự phát; bài cũ giữ chỗ dừng. */
+    @Test fun byHandPausedMovesOnAtNextTime() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx)
+        // Bài đang phát lấn giờ thì không bị ngắt.
+        go(10, 1); assertEquals(St.PLAY, st.st)
+        // Tạm dừng khi đã quá giờ bài kế: giữ lại 5 phút rồi mới chuyển.
+        player.at = 60_000; KhoaRun.pause(ctx)
+        go(10, 5); assertEquals(0, st.i); assertEquals(St.PAUSE, st.st)
+        val n = player.log.count { it.startsWith("play") }
+        go(10, 6); assertEquals(1, st.i); assertEquals(St.DUE, st.st); assertEquals(n, player.log.count { it.startsWith("play") })
+        KhoaRun.playPrev(ctx); assertEquals("play ${ids[0]} 60000", player.log.last())
+        // Tạm dừng vì mất loa cũng vậy.
+        KhoaRun.finish(ctx)
+        now = at(8, 50); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx); player.at = 30_000; KhoaRun.pause(ctx, lost = true)
+        go(9, 59); assertEquals(St.LOST, st.st)
+        go(10, 0); assertEquals(1, st.i); assertEquals(St.DUE, st.st); assertEquals(30_000L, st.prevPos)
+    }
+
+    /** Mục AQ: tạm dừng qua giờ bài kế, để Tự bấm thì chuyển sang bài kế và chờ bấm, để Tự động thì phát bài kế. */
     @Test fun pausedPastNext() = runBlocking {
         ready(); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx); player.at = 60_000; KhoaRun.pause(ctx)
-        go(10, 1); assertEquals(0, st.i); assertEquals(St.PAUSE, st.st)
-        KhoaRun.playNext(ctx); assertEquals("play ${ids[1]} 0", player.log.last()); assertEquals(60_000L, st.prevPos)
+        go(10, 1); assertEquals(1, st.i); assertEquals(St.DUE, st.st)
+        KhoaRun.play(ctx); assertEquals("play ${ids[1]} 0", player.log.last()); assertEquals(60_000L, st.prevPos)
         player.at = 5_000; KhoaRun.pause(ctx); KhoaRun.mode(ctx, Run.DONG); assertEquals(at(10, 58), alarm())
         go(10, 58); assertEquals("play ${ids[2]} 0", player.log.last())
         player.at = 7_000; KhoaRun.pause(ctx); KhoaRun.playFromStart(ctx); assertEquals("play ${ids[2]} 0", player.log.last())
@@ -553,10 +571,11 @@ class KhoaTest {
         rule.onNodeWithText("Về chỗ cũ 1:00").tap(); assertEquals("seek 60000", player.log.last())
         rule.onNodeWithContentDescription("Tạm dừng").tap(); wait("Phát từ đầu"); assertEquals(1, aux())
         tick(9, 56); wait("Phát luôn bài tiếp theo"); assertEquals(1, aux()); assertTrue(sees("Sắp đến"))
-        tick(10, 1); wait("Đã đến giờ")
+        // D14: tới giờ bài kế thì hiện bài kế, chờ bấm.
+        tick(10, 1); wait("Đến giờ, bấm để phát"); assertTrue(sees("Bài giữa"))
         // Danh sách bài: chọn rồi bấm nút mới đổi.
         rule.onNodeWithContentDescription("Danh sách bài").tap(); wait("Thay bằng bài này")
-        rule.onNodeWithText("Bài cuối").tap(); assertEquals(ids[0], st.cur!!.b)
+        rule.onNodeWithText("Bài cuối").tap(); assertEquals(ids[1], st.cur!!.b)
         rule.onNodeWithText("Thay bằng bài này").tap(); rule.waitMain { st.cur!!.b == ids[2] }
         wait("Hoàn tác")
     }
@@ -626,10 +645,10 @@ class KhoaTest {
                 }
             }
         }
-        for (set in 0..1) for (i in listOf(0, 8).flatMap { b -> (from until to).map { b + it } }) {
+        for (set in 0..2) for (i in listOf(0, 8).flatMap { b -> (from until to).map { b + it } }) {
             ThemeSet.set(ctx, set); step.intValue = i
             repeat(3) { rule.waitForIdle(); Thread.sleep(60) }
-            captureScreenRoboImage("$dir/${if (land) "ngang-" else ""}${if (set == 0) "co-dien" else "hien-dai"}-${if (i < 8) "sang" else "toi"}-${i % 8}.png")
+            captureScreenRoboImage("$dir/${if (land) "ngang-" else ""}${listOf("co-dien", "hien-dai", "bau-troi")[set]}-${if (i < 8) "sang" else "toi"}-${i % 8}.png")
         }
     }
 

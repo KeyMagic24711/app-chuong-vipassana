@@ -76,7 +76,7 @@ class SoSanhTest {
     @Test fun holdProgram() = shot("giu-lau-chuong-trinh", { hold("Khóa 10 ngày") }) {
         ProgramsScreen(n, {}, n)
     }
-    @Test fun programOptions() = shot("tuy-chon-chuong-trinh", { rule.onNodeWithContentDescription("Tùy chọn chương trình").performClick() }) {
+    @Test fun programOptions() = shot("tuy-chon-chuong-trinh", { rule.onNodeWithContentDescription("Tùy chọn mẫu khóa").performClick() }) {
         ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {})
     }
     @Test fun pause() = shot("tam-tat") { PauseSheet(n) }
@@ -100,7 +100,7 @@ class SoSanhTest {
     @Test fun settings() = shot("cai-dat") { SettingsScreen(n, 0, {}, {}) }
     @Test fun admin() = shot("quan-tri") { AdminScreen(n) }
     @Test fun adminOpen() = shot("quan-tri-mo-danh-sach", {
-        rule.onNodeWithText("Mã PIN").performClick()
+        rule.waitForIdle()
     }) { AdminScreen(n) }
     @Test fun check() = shot("khac-phuc") { CheckScreen(n, false) }
     @Test fun add() = shot("them-chuong") { EditBellScreen(EditTarget(programId = 1), n, {}) }

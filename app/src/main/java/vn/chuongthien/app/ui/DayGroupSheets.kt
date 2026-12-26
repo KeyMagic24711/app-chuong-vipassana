@@ -87,7 +87,7 @@ internal fun SplitDaySheet(
                 if (idx > 0) HorizontalDivider(color = pal.line)
                 SheetRow(p.fullDayName(d), {
                     onDismiss()
-                    gate.requireProgram(p, tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa.", "This program is password protected. Enter the password to edit it.")) {
+                    gate.requireProgram(p, tr("Mẫu khóa này đang khóa sửa. Nhập mã PIN để sửa.", "This template is locked for editing. Enter the PIN to edit it.")) {
                         scope.launch(UiMain) {
                             val snap = EditUndo.programs(ctx, listOf(p.id))
                             DayGroups.splitDays(ctx, p.id, listOf(d))
@@ -147,7 +147,7 @@ internal fun JoinDaysSheet(
         val sideList = DayGroups.sides(all, bells)
         if (sideList.size < 2) {
             onDismiss()
-            gate.requireProgram(p, tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa.", "This program is password protected. Enter the password to edit it.")) {
+            gate.requireProgram(p, tr("Mẫu khóa này đang khóa sửa. Nhập mã PIN để sửa.", "This template is locked for editing. Enter the PIN to edit it.")) {
                 scope.launch(UiMain) {
                     val snap = EditUndo.programs(ctx, listOf(p.id))
                     DayGroups.mergeDays(ctx, p.id, all, all.first())
@@ -249,7 +249,7 @@ internal fun ChooseSideSheet(
             PrimaryButton(tr("Gộp %d ngày", "Merge %d days").format(targetDays.size), {
                 val srcDay = sideList.getOrNull(selectedIdx)?.firstOrNull() ?: return@PrimaryButton
                 onDismiss()
-                gate.requireProgram(p, tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa.", "This program is password protected. Enter the password to edit it.")) {
+                gate.requireProgram(p, tr("Mẫu khóa này đang khóa sửa. Nhập mã PIN để sửa.", "This template is locked for editing. Enter the PIN to edit it.")) {
                     scope.launch(UiMain) {
                         val snap = EditUndo.programs(ctx, listOf(p.id))
                         DayGroups.mergeDays(ctx, p.id, targetDays, srcDay)
@@ -359,7 +359,7 @@ internal fun MergeSplitSheet(
                         val sides = DayGroups.sides(sel, bells)
                         if (sides.size < 2) {
                             onDismiss()
-                            gate.requireProgram(p, tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa.", "This program is password protected. Enter the password to edit it.")) {
+                            gate.requireProgram(p, tr("Mẫu khóa này đang khóa sửa. Nhập mã PIN để sửa.", "This template is locked for editing. Enter the PIN to edit it.")) {
                                 scope.launch(UiMain) {
                                     val snap = EditUndo.programs(ctx, listOf(p.id))
                                     DayGroups.mergeDays(ctx, p.id, sel, sel.first())
@@ -378,7 +378,7 @@ internal fun MergeSplitSheet(
                     onClick = {
                         val cut = splittable
                         onDismiss()
-                        gate.requireProgram(p, tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa.", "This program is password protected. Enter the password to edit it.")) {
+                        gate.requireProgram(p, tr("Mẫu khóa này đang khóa sửa. Nhập mã PIN để sửa.", "This template is locked for editing. Enter the PIN to edit it.")) {
                             scope.launch(UiMain) {
                                 val snap = EditUndo.programs(ctx, listOf(p.id))
                                 DayGroups.splitDays(ctx, p.id, cut)
@@ -451,7 +451,7 @@ internal fun MergeSplitSheet(
                     icon = Ico.Hist,
                     onClick = {
                         onDismiss()
-                        gate.requireProgram(p, tr("Chương trình này được bảo vệ bằng mật khẩu. Nhập mật khẩu để sửa.", "This program is password protected. Enter the password to edit it.")) {
+                        gate.requireProgram(p, tr("Mẫu khóa này đang khóa sửa. Nhập mã PIN để sửa.", "This template is locked for editing. Enter the PIN to edit it.")) {
                             scope.launch(UiMain) {
                                 val snap = EditUndo.programs(ctx, listOf(p.id))
                                 DayGroups.resetAuto(ctx, p.id)

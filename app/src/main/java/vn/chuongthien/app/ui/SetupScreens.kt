@@ -40,12 +40,12 @@ import vn.chuongthien.app.tr
 
 /* ---------- Bộ màu ---------- */
 
-/** Hai thẻ xem trước của bộ Cổ điển và Hiện đại; chạm là đổi ngay. Dùng cho cả hai app. */
+/** Ba thẻ xem trước của bộ Cổ điển, Hiện đại và Bầu trời; chạm là đổi ngay. Dùng cho cả hai app. */
 @Composable
 fun ThemeSetPicker(modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        listOf(ThemeSet.CLASSIC, ThemeSet.MODERN).forEach { i ->
+        listOf(ThemeSet.CLASSIC, ThemeSet.MODERN, ThemeSet.SKY).forEach { i ->
             val on = ThemeSet.current == i
             val shape = RoundedCornerShape(20.dp)
             Column(
@@ -53,7 +53,9 @@ fun ThemeSetPicker(modifier: Modifier = Modifier) {
                     .clickable(role = Role.RadioButton) { ThemeSet.set(ctx, i) }.padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(if (i == 0) Color(0xFFFBF8F1) else Color(0xFFEEF0F8)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                if (i == ThemeSet.SKY) Box(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(13.dp)).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color(0xFFF9D2BD), Color(0xFFFBE8BE), Color(0xFFC4E1F7), Color(0xFFB4C6DC))))) {
+                    Box(Modifier.align(Alignment.Center).size(24.dp).clip(CircleShape).background(Color(0xFFFFD877)).border(2.dp, Color.White, CircleShape))
+                } else Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(if (i == 0) Color(0xFFFBF8F1) else Color(0xFFEEF0F8)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Box(Modifier.fillMaxWidth(0.7f).height(9.dp).clip(CircleShape).background(Color.White))
                     Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(6.dp)).then(if (i == 0) Modifier.background(Color(0xFF1B2340)) else Modifier.background(Sky.DAWN.row())))
                     Box(Modifier.fillMaxWidth(0.85f).height(9.dp).clip(CircleShape).background(Color.White))

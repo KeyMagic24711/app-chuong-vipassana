@@ -58,8 +58,8 @@ object Notify {
         val bell = e.optString("bell"); val at = e.optLong("at"); val name = d.optString("name")
         val now = System.currentTimeMillis()
         return when (e.optString("type")) {
-            "missed" -> Note("$bell-missed", tr("Chuông %s không kêu", "The %s bell did not ring").format(dayHm(at)), listOf(name, shown(d.optString("why"))).filter { it.isNotBlank() }.joinToString(". "),
-                if (now - at in 0..LATE_MS) listOf(
+            "missed" -> Note("$bell-missed", (if (d.optBoolean("cut")) tr("Chuông %s bị ngắt giữa chừng", "The %s bell was cut off") else tr("Chuông %s không kêu", "The %s bell did not ring")).format(dayHm(at)), listOf(name, shown(d.optString("why"))).filter { it.isNotBlank() }.joinToString(". "),
+                if (now - at in 0..LATE_MS && !d.optBoolean("cut")) listOf(
                     Button(tr("Đánh bù", "Ring it now"), "missed", JSONObject().put("at", at).put("do", "ring")),
                     Button(tr("Bỏ qua", "Skip"), "missed", JSONObject().put("at", at).put("do", "skip")),
                 ) else emptyList())

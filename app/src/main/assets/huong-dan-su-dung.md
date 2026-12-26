@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng Vipassana Bell 1.6c
+# Hướng dẫn sử dụng Vipassana Bell 1.6d
 
 ## 1. Bắt đầu nhanh
 
@@ -10,20 +10,20 @@ Mở app lần đầu có 3 bước, bước nào cũng bấm **Để sau** đư
 2. **Nghe thử một tiếng chuông:** đặt máy ở chỗ sẽ dùng rồi nghe. Nhỏ quá thì kéo to lên.
 3. **Trung tâm đang có khóa thiền không?** Đang có thì bấm **Đang có khóa, chọn khóa** và chọn hôm nay là ngày mấy. Chưa có thì bấm **Chưa có, vào app**.
 
-Vào app rồi, chuông kêu theo **Chế độ mặc định** (chương trình chạy hằng ngày khi không có khóa thiền). Có khóa sắp tới thì xếp lịch ở **Khóa thiền** (mục 4).
+Vào app rồi, chuông kêu theo **Chế độ mặc định** (mẫu khóa chạy hằng ngày khi không có khóa thiền). Có khóa sắp tới thì xếp lịch ở **Khóa thiền** (mục 4).
 
 Trước giờ chuông đầu tiên: cắm sạc, kết nối sẵn loa, rồi làm **Thử chuông sau 2 phút** ở **Cài đặt › Kiểm tra máy**.
 
 Ảnh: màn Thiết lập ban đầu.
 
 - Thanh dưới có 3 mục: **Hôm nay**, **Khóa thiền**, **Cài đặt**. Nút tròn **+** bên cạnh để thêm chuông, thêm khóa hoặc tạo mẫu khóa, tùy đang ở mục nào.
-- Màu sắc: **Cài đặt › Hiển thị** có 2 bộ màu **Cổ điển** và **Hiện đại**, mỗi bộ có **Sáng**, **Tối**, **Theo máy**. Cỡ chữ, ngôn ngữ (Tiếng Việt, English) và **Kiểu giờ** (24 giờ hoặc 12 giờ AM/PM) cũng ở đó.
+- Màu sắc: **Cài đặt › Hiển thị** có 3 bộ màu **Cổ điển**, **Hiện đại** và **Bầu trời** (màu nền và mặt trời đổi theo giờ trong ngày), mỗi bộ có **Sáng**, **Tối**, **Theo máy**. Cỡ chữ, ngôn ngữ (Tiếng Việt, English) và **Kiểu giờ** (24 giờ hoặc 12 giờ AM/PM) cũng ở đó.
 
 ## 2. Màn "Hôm nay"
 
 Màn chính, hiện các chuông trong ngày: của khóa thiền nếu đang có khóa, không thì của Chế độ mặc định. Chuông kế tiếp được tô màu. Chuông đã qua gom thành một dòng, bấm **Hiện** để xem. Hết chuông trong ngày thì hiện tiếp các chuông của ngày mai. Dòng **Kêu ra** cho biết chuông sẽ phát ở loa nào.
 
-> **Thay đổi trên màn hình "Hôm nay" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo lịch gốc.**
+> **Thay đổi trên màn hình "Hôm nay" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo mẫu khóa.**
 
 - **Sửa giờ, tên, nhạc:** chạm vào chuông, chạm vào giờ rồi nhập số (1850 là 18:50). Để trống tên thì chuông có tên **Chuông**.
   *Ví dụ: thiền tối dời từ 18:50 sang 19:15 trong ngày. Chạm chuông 18:50, nhập 1915, bấm Lưu. Ngày mai chuông vẫn kêu 18:50.*
@@ -58,32 +58,33 @@ Bấm ⋮ › **Đánh chuông ngay**, chọn 1, 3, 6 hoặc 9 tiếng, rồi gi
 ### Việc khác trong menu ⋮
 
 - **Bắt đầu khóa thiền:** chạy một khóa ngay hôm nay (mục 4). Đang có khóa thì là **Xem khóa đang chạy**.
-- **Cập nhật ngày này vào lịch gốc:** giữ thay đổi trong ngày cho các ngày sau.
-- **Khôi phục ngày này theo lịch gốc:** bỏ mọi thay đổi trong ngày.
+- **Cập nhật ngày này vào mẫu khóa:** giữ thay đổi trong ngày cho các ngày sau.
+- **Khôi phục ngày này theo mẫu khóa:** bỏ mọi thay đổi trong ngày. Làm nhầm hai việc này thì bấm **Hoàn tác** ngay sau đó.
 
 ### Các dòng có thể hiện
 
-- **"Chuông … không kêu"** (màu đỏ): có chuông bị lỡ. Bấm **Đánh bù** để đánh ngay, hoặc **Bỏ qua**. Xử lý xong thì không nhắc lại.
+- **"Chuông … không kêu"** (màu đỏ): có chuông bị lỡ. Xem xong thì bấm **✕** hoặc vuốt ngang để bỏ. Muốn đánh bù thì bấm **⋮ › Đánh chuông ngay**, hoặc đánh từ Bell Remote.
+- **"Pin còn …%, chưa cắm sạc"**: pin dưới 20%. Cắm sạc là dòng này tự mất.
 - **"Máy đang hạn chế app, chuông có thể trễ"**: bấm **Khắc phục** (mục 9).
 - **"Đang khóa sửa"**: máy đang bật Chống bấm nhầm. Bấm **Mở khóa** rồi nhập mã PIN (mục 8).
-- **"Đã sửa riêng trong ngày"**: ngày này khác lịch gốc.
+- **"Đã sửa riêng trong ngày"**: ngày này khác mẫu khóa.
 - **"Hết khóa · sáng mai bắt đầu …"**: hôm nay là ngày cuối khóa.
-- **"Còn … bài nhạc chưa tải về máy"**: có chuông dùng bài chưa có trên máy (thường sau khi khôi phục hoặc tải một mẫu có sẵn). Bấm **Tải ngay** (mục 5, Kho âm thanh trên mạng). Nếu đến giờ mà bài chưa tải xong, app phát "1 tiếng chuông" thay thế.
+- **"Còn … bài nhạc chưa tải về máy"**: có chuông dùng bài chưa có trên máy (thường sau khi khôi phục hoặc tải một mẫu có sẵn). Bấm **Tải ngay** (mục 5, Kho âm thanh trên mạng). Nếu đến giờ mà bài chưa tải xong, app phát "1 tiếng chuông" thay thế; riêng bài phát thêm (ví dụ Doha buổi sáng) thì bỏ qua, không kêu.
 
-## 3. Chương trình chuông
+## 3. Mẫu khóa
 
-Chương trình chuông là một bộ giờ chuông, chia theo ngày. Có hai cách dùng:
+Mẫu khóa là một bộ giờ chuông, chia theo ngày. Có hai cách dùng:
 
 - **Chế độ mặc định:** kêu hằng ngày khi không có khóa thiền.
 - **Dùng cho khóa thiền:** chỉ kêu khi được xếp vào lịch.
 
-### Tạo chương trình
+### Tạo mẫu khóa
 
-Mọi chương trình nằm ở **Khóa thiền › Mẫu khóa**, kể cả chương trình ngày thường.
+Mọi mẫu khóa nằm ở **Khóa thiền › Mẫu khóa**, kể cả mẫu khóa ngày thường.
 
 1. Mở **Khóa thiền › Mẫu khóa**, bấm nút tròn **+**.
 2. Nhập tên và **Số ngày** (1 đến 60).
-3. Chương trình cho khóa thiền thì bật **Dùng cho khóa thiền**: chỉ kêu khi được xếp vào lịch, các ngày đánh số từ Ngày 0 (ngày nhập khóa). Chương trình ngày thường thì tắt. Bấm **Tạo**.
+3. Mẫu khóa cho khóa thiền thì bật **Dùng cho khóa thiền**: chỉ kêu khi được xếp vào lịch, các ngày đánh số từ Ngày 0 (ngày nhập khóa). Mẫu khóa ngày thường thì tắt. Bấm **Tạo**.
 4. Bấm **+ Thêm chuông**, nhập giờ (1850 là 18:50), chọn nhạc, bấm **Lưu**.
 
 Ảnh: màn Tạo mẫu khóa.
@@ -92,34 +93,34 @@ Mọi chương trình nằm ở **Khóa thiền › Mẫu khóa**, kể cả ch�
 
 Ở cuối danh sách **Mẫu khóa** có dòng **Mẫu có sẵn**, bấm **Hiện** để xem: Ngày không có khóa thiền, Khóa 10 ngày, Khóa 3 ngày, Khóa 3 ngày tự tu, Khóa 1 ngày, Khóa Satipatthana, Khóa thiền trẻ em 1 ngày và Nhạc thiền chung.
 
-Bấm **Tải về** thì mẫu được thêm vào danh sách của máy để dùng và sửa. Chương trình đang có không bị thay; trùng tên thì mẫu mới có thêm số ở cuối, ví dụ Khóa 10 ngày (2). Mẫu nào có trong máy rồi thì ghi **Đã tải**, bấm lần nữa app hỏi trước khi thêm bản thứ hai.
+Bấm **Tải về** thì mẫu được thêm vào danh sách của máy để dùng và sửa. Mẫu khóa đang có không bị thay; trùng tên thì mẫu mới có thêm số ở cuối, ví dụ Khóa 10 ngày (2). Mẫu nào có trong máy rồi thì ghi **Đã tải**, bấm lần nữa app hỏi trước khi thêm bản thứ hai.
 
 Mẫu dùng bài nhạc chưa có trên máy thì app hỏi **Tải nhạc cho mẫu này?**. Để sau cũng được: ở mẫu khóa và ở lịch có dòng đỏ **Thiếu … bài nhạc**, bấm **Tải ngay** để tải, chạm vào dòng để xem từng bài và ngày nào cần.
 
 > **Máy cập nhật từ bản 1.6a:** các mẫu đang có trên máy giữ nguyên, vẫn chạy như cũ. Muốn có phần chọn thiền chung 14:30 hoặc 14:00, bật tắt Doha buổi sáng và ngày cuối tự về chuông ngày thường thì bấm **Tải về** ở Khóa 10 ngày trong Mẫu có sẵn, rồi xếp khóa mới bằng mẫu vừa tải.
 
-Chương trình một ngày: bấm **+ Thêm chuông** để thêm tiếp vào ngày đó. Chỉ khi thêm ngày thì chương trình mới thành nhiều ngày.
+Mẫu khóa một ngày: bấm **+ Thêm chuông** để thêm tiếp vào ngày đó. Chỉ khi thêm ngày thì mẫu khóa mới thành nhiều ngày.
 
-**Việc khác:** giữ lâu một chương trình trong danh sách để đặt hoặc bỏ **Chế độ mặc định**, **Đổi tên**, **Tạo bản sao chương trình**, **Thêm, bớt ngày**, **Gộp, tách ngày**, **Xóa**, hoặc mở **Tùy chọn chương trình**.
+**Việc khác:** giữ lâu một mẫu khóa trong danh sách để đặt hoặc bỏ **Chế độ mặc định**, **Đổi tên**, **Tạo bản sao mẫu khóa**, **Thêm, bớt ngày**, **Gộp, tách ngày**, **Xóa**, hoặc mở **Tùy chọn mẫu khóa**.
 
 *Ví dụ lịch ngày lễ: tạo bản sao Ngày không có khóa thiền, đặt tên Ngày lễ, sửa giờ trong bản sao. Đến lễ đặt Ngày lễ làm Chế độ mặc định, qua lễ đặt lại Ngày không có khóa thiền.*
 
-> **Chú ý:** xóa chương trình là mất mọi ngày và chuông của nó. Nếu nhầm, bấm **Hoàn tác** ngay sau khi xóa; sau đó chỉ lấy lại được từ file sao lưu (mục 7).
+> **Chú ý:** xóa mẫu khóa là mất mọi ngày và chuông của nó. Nếu nhầm, bấm **Hoàn tác** ngay sau khi xóa; sau đó chỉ lấy lại được từ file sao lưu (mục 7).
 
-### Chương trình nhiều ngày
+### Mẫu khóa nhiều ngày
 
-Mỗi ngày có bộ chuông riêng. Khi là Chế độ mặc định, chương trình chạy Ngày 1, Ngày 2… đến hết rồi quay lại Ngày 1.
+Mỗi ngày có bộ chuông riêng. Khi là Chế độ mặc định, mẫu khóa chạy Ngày 1, Ngày 2… đến hết rồi quay lại Ngày 1.
 
-*Ví dụ: chương trình 3 ngày đặt làm mặc định vào Thứ Ba thì Thứ Ba là Ngày 1, Thứ Tư Ngày 2, Thứ Năm Ngày 3, Thứ Sáu quay lại Ngày 1.*
+*Ví dụ: mẫu khóa 3 ngày đặt làm mặc định vào Thứ Ba thì Thứ Ba là Ngày 1, Thứ Tư Ngày 2, Thứ Năm Ngày 3, Thứ Sáu quay lại Ngày 1.*
 
-Mở chương trình, rồi:
+Mở mẫu khóa, rồi:
 
 - **Thêm, bớt ngày:** ⋮ ở góc trên › **Thêm, bớt ngày**, bấm **+1** hoặc **−1**. App thêm và bớt ở cuối. Chạm ngày mới để thêm chuông.
 - **Chèn ngày vào giữa:** ⋮ ở một ngày › **Chèn ngày trước** hoặc **Chèn ngày sau**.
 - **Ghi chú cho một ngày:** ⋮ › **Thêm nhãn**.
 - **Đặt tên ngày** (đã tắt Đánh số ngày tự động): ⋮ › **Đổi tên ngày**.
 - **Chép chuông sang ngày khác:** ⋮ ở ngày mẫu › **Sao chép chuông sang…**, chọn các ngày cần chép. Chuông cũ của các ngày đó bị thay hết.
-- **Chương trình chạy sai ngày:** ⋮ ở ngày đúng › **Đặt làm ngày hiện tại**.
+- **Mẫu khóa chạy sai ngày:** ⋮ ở ngày đúng › **Đặt làm ngày hiện tại**.
 
 Ảnh: danh sách 3 ngày.
 
@@ -128,7 +129,7 @@ Mở chương trình, rồi:
 
 ### Kiểu ngày
 
-Trong một chương trình nhiều ngày, app tự gom các ngày có chuông giống nhau thành một dòng ở **Kiểu ngày**, ví dụ **Ngày 1 đến Ngày 3**. Sửa một lần là đổi mọi ngày cùng kiểu.
+Trong một mẫu khóa nhiều ngày, app tự gom các ngày có chuông giống nhau thành một dòng ở **Kiểu ngày**, ví dụ **Ngày 1 đến Ngày 3**. Sửa một lần là đổi mọi ngày cùng kiểu.
 
 - **Một ngày cần khác đi:** ⋮ ở dòng đó › **Tách một ngày ra sửa riêng**, chọn ngày.
 - **Gộp lại:** ⋮ ở ngày cần gộp › **Gộp với ngày khác**, chọn ngày. Hai bên khác chuông thì app hỏi lấy chuông theo bên nào. Gộp hay tách nhầm thì bấm **Hoàn tác** ngay.
@@ -143,7 +144,7 @@ Mở một mẫu khóa, bấm dòng **Ngày cuối**: chọn **Từ … chạy l
 
 Giờ phát thật của chuông tính cả **Kết thúc lúc** và độ dài bài. Hai chuông cùng ngày có giờ phát thật trùng nhau thì chuông phát sau ngắt chuông trước.
 
-- Cả hai chuông có dấu **⚠** đỏ cạnh công tắc, ở màn chương trình và màn hình "Hôm nay". Bấm dấu để xem, ví dụ: *Phát 04:55–05:10, trùng với Thiền sáng (05:00) — chuông phát sau sẽ tự ngắt chuông trước.* Bài dưới 1 phút chỉ ghi giờ bắt đầu. Trùng nhiều chuông thì mỗi chuông một dòng.
+- Cả hai chuông có dấu **⚠** đỏ cạnh công tắc, ở màn mẫu khóa và màn hình "Hôm nay". Bấm dấu để xem, ví dụ: *Phát 04:55–05:10, trùng với Thiền sáng (05:00) — chuông phát sau sẽ tự ngắt chuông trước.* Bài dưới 1 phút chỉ ghi giờ bắt đầu. Trùng nhiều chuông thì mỗi chuông một dòng.
 - Bấm **Lưu** một chuông trùng giờ chuông khác thì app hỏi, ví dụ: *Chuông này phát 04:55–05:10, trùng giờ với Thiền sáng (05:00). Khi hai chuông trùng giờ, chuông phát sau sẽ tự ngắt chuông trước.* Bấm **Sửa giờ** để quay lại sửa, **Vẫn lưu** để lưu như vậy.
 - **Lịch sử chuông** ghi rõ chuông bị ngắt: *Bị chuông 05:00 Thiền sáng ngắt lúc 05:00*.
 - App so cả với chuông ngày trước và ngày sau: bài cuối ngày chạy qua 0:00 trùng chuông sáng hôm sau thì cũng có dấu **⚠**, tên chuông kia ghi thêm *(hôm trước)* hoặc *(hôm sau)*.
@@ -151,10 +152,10 @@ Giờ phát thật của chuông tính cả **Kết thúc lúc** và độ dài 
 
 ### Khi app không cho làm
 
-- **Không bật được Dùng cho khóa thiền:** chương trình đang là Chế độ mặc định. Bỏ Chế độ mặc định trước.
-- **Không xóa được chương trình, không tắt được Dùng cho khóa thiền:** chương trình đang có trong lịch. Hãy xóa khóa đó khỏi lịch trước.
+- **Không bật được Dùng cho khóa thiền:** mẫu khóa đang là Chế độ mặc định. Bỏ Chế độ mặc định trước.
+- **Không xóa được mẫu khóa, không tắt được Dùng cho khóa thiền:** mẫu khóa đang có trong lịch. Hãy xóa khóa đó khỏi lịch trước.
 - **Không lưu được chuông:** trùng phút với một chuông khác cùng ngày.
-- **Không có khóa thiền mà không chuông nào kêu:** chưa đặt chương trình nào làm Chế độ mặc định.
+- **Không có khóa thiền mà không chuông nào kêu:** chưa đặt mẫu khóa nào làm Chế độ mặc định.
 
 ## 4. Lịch khóa thiền
 
@@ -163,7 +164,7 @@ Xếp khóa vào lịch một lần. Đến ngày nhập khóa, app tự chạy 
 ### Thêm khóa vào lịch
 
 1. Mở **Khóa thiền › Lịch**, chạm vào một ngày trống trên tờ lịch tháng (hoặc bấm nút tròn **+**).
-2. Chọn khóa thiền (chỉ có các chương trình đã bật **Dùng cho khóa thiền**).
+2. Chọn khóa thiền (chỉ có các mẫu khóa đã bật **Dùng cho khóa thiền**).
 3. Chọn **Ngày nhập khóa** (Ngày 0) trên tờ lịch, hoặc gõ ngày, tháng, năm, ví dụ 03/02/2027. App hiện ngày bắt đầu và kết thúc.
 4. Bật hoặc tắt **Nhắc trước khi khóa bắt đầu** (nhắc 20:00 tối hôm trước), bấm **Lưu**.
 
@@ -277,7 +278,7 @@ Ghi chú:
 
 ## 7. Sao lưu và đổi máy
 
-File sao lưu gồm chương trình chuông, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Không gồm mã PIN, mật khẩu và quyền của máy. Bài tải từ kho âm thanh trên mạng chỉ ghi tên, không chép vào file: khôi phục xong, bài nào chưa có thì tải lại (màn hình "Hôm nay" có nút **Tải ngay**).
+File sao lưu gồm mẫu khóa, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Không gồm mã PIN, mật khẩu và quyền của máy. Bài tải từ kho âm thanh trên mạng chỉ ghi tên, không chép vào file: khôi phục xong, bài nào chưa có thì tải lại (màn hình "Hôm nay" có nút **Tải ngay**).
 
 > **Chú ý:** nhập file hoặc khôi phục sẽ thay toàn bộ dữ liệu đang có trên máy. Trước khi thay, app tự giữ một bản dữ liệu đang có trong **Khôi phục bản tự sao lưu** (ghi **Trước khi khôi phục**); nhầm thì khôi phục bản đó.
 
@@ -286,7 +287,7 @@ Vào **Cài đặt › Sao lưu và đổi máy**:
 - **Tự sao lưu hằng ngày:** bật **Tự sao lưu mỗi ngày**, chọn thư mục. Mỗi ngày sau 0:00 app chỉ lưu bản mới khi dữ liệu thay đổi, giữ 30 bản mới nhất.
 - **Lưu một file ngay:** **Xuất file sao lưu**, chọn nơi lưu.
 - **Lấy lại từ bản tự sao lưu:** **Khôi phục bản tự sao lưu**, bấm **Khôi phục** ở một bản. Bản không cần nữa: bấm thùng rác để xóa.
-- **Lấy lại từ file:** **Nhập từ file**, chọn file, kiểm tra số chương trình, chuông, lịch trong file, bấm **Nhập file**.
+- **Lấy lại từ file:** **Nhập từ file**, chọn file, kiểm tra số mẫu khóa, chuông, lịch trong file, bấm **Nhập file**.
 
 ### Chuyển sang điện thoại mới
 
@@ -341,11 +342,13 @@ Chuông kêu trễ hoặc không kêu thường do máy hạn chế app để ti
 
 **Cài đặt › Kiểm tra máy › Lịch sử chuông** ghi mỗi chuông trong 30 ngày: **Đã kêu**, **Bị lỡ**, **Đã dừng**, **Không kêu** hoặc **Đã tắt**, kèm loa đã phát. Bấm **Lỡ, không kêu, bị ngắt** ở đầu màn để chỉ xem các chuông có lỗi.
 
+Máy gọi app trễ quá 10 phút thì chuông đó không kêu nữa, ghi là **Bị lỡ** kèm số phút trễ. Máy tắt app khi chuông đang kêu thì ghi **Bị ngắt giữa chừng**.
+
 *Ví dụ: chuông 4:00 ghi Bị lỡ, kèm dòng máy mở lại lúc 4:12: máy hết pin. Cắm sạc qua đêm, làm lại Thử chuông sau 2 phút.*
 
 ### Kiểm tra trước ngày nhập khóa
 
-**Cài đặt › Kiểm tra máy** › **Chạy thử nhanh một ngày**: app phát lần lượt mọi chuông của một ngày, mỗi chuông 5 giây, đúng thứ tự và đúng loa.
+**Cài đặt › Kiểm tra máy** › **Chạy thử nhanh một ngày**: app phát lần lượt mọi chuông của một ngày, mỗi chuông 5 giây, đúng thứ tự và đúng loa. App hỏi lại trước khi chạy; đang có chuông kêu thì không chạy được.
 
 ### Kiểm tra thêm
 
@@ -361,7 +364,7 @@ Mỗi ngày app tự kiểm tra một lần có bản mới không. App không t
 2. Bấm **Tải và cài**. Đang tải có phần trăm; bấm **✕** để hủy.
 3. Tải xong, Android mở màn cài: bấm **Cập nhật** (hoặc **Cài đặt**). Sắp có chuông (trong 10 phút) hoặc chuông đang kêu thì app hỏi lại trước, vì lúc cài app tắt vài giây: nên cài sau khi chuông kêu xong.
 
-Dữ liệu trong app (chương trình, chuông, lịch, nhạc, cài đặt) giữ nguyên khi cập nhật.
+Dữ liệu trong app (mẫu khóa, chuông, lịch, nhạc, cài đặt) giữ nguyên khi cập nhật.
 
 ### Lần đầu cập nhật
 

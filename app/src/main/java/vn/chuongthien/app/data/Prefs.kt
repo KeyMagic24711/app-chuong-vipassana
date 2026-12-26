@@ -106,6 +106,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString("ringingName", "").orEmpty()
         set(v) { sp.edit().putString("ringingName", v).commit() }
 
+    /** Id của chuông đang kêu; 0 là không phải chuông theo lịch. */
+    var ringingBell: Long
+        get() = sp.getLong("ringingBell", 0L)
+        set(v) { sp.edit().putLong("ringingBell", v).commit() }
+
     var ringingAt: Long
         get() = sp.getLong("ringingAt", 0L)
         set(v) { sp.edit().putLong("ringingAt", v).commit() }
@@ -150,8 +155,8 @@ class Prefs(ctx: Context) {
 
     /** Bản 1.6: bộ giao diện, 0 Cổ điển (mặc định), 1 Hiện đại. */
     var themeSet: Int
-        get() = ui.getInt("themeSet", 0).coerceIn(0, 1)
-        set(v) = ui.edit().putInt("themeSet", v.coerceIn(0, 1)).apply()
+        get() = ui.getInt("themeSet", 0).coerceIn(0, 2)
+        set(v) = ui.edit().putInt("themeSet", v.coerceIn(0, 2)).apply()
 
     /** "vi" hoặc "en" */
     var lang: String

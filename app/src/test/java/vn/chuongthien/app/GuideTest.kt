@@ -32,7 +32,7 @@ class GuideTest {
 
     /** Lời trong app phải đúng nguyên văn bản ở ban-giao/huong-dan (bản 1.3: AI soạn thêm theo ủy quyền 17/12, anh soát trên bản thử). */
     @Test fun assetIsTheApprovedTextVerbatim() {
-        val approved = File("../ban-giao/huong-dan/huong-dan-su-dung-v1.6c.md")
+        val approved = File("../ban-giao/huong-dan/huong-dan-su-dung-v1.6d.md")
         val inApp = File("src/main/assets/huong-dan-su-dung.md")
         assertTrue(approved.absolutePath, approved.exists())
         assertEquals(approved.readText(), inApp.readText())
@@ -45,8 +45,8 @@ class GuideTest {
         assertEquals("Cập nhật ứng dụng", s[9].title)
         assertTrue(s[4].lines.contains("### Kho âm thanh trên mạng"))
         assertEquals("Bắt đầu nhanh", s[0].title)
-        assertEquals("Chương trình chuông", s[2].title)
-        assertTrue(s[2].lines.contains("### Chương trình nhiều ngày"))
+        assertEquals("Mẫu khóa", s[2].title)
+        assertTrue(s[2].lines.contains("### Mẫu khóa nhiều ngày"))
         assertEquals("Lịch khóa thiền", s[3].title)
         assertEquals("Máy đặt cố định và chống bấm nhầm", s[7].title)
         assertTrue(s[7].lines.contains("### Ghim màn hình"))
@@ -67,7 +67,7 @@ class GuideTest {
         val expected = mapOf(
             "AdminScreen.kt" to (admin to setOf("Vào Quản trị và mã PIN", "Sao lưu trên cloud")),
             "UpdateScreen.kt" to (user to setOf("Cập nhật ứng dụng")),
-            "ProgramScreens.kt" to (user to setOf("Chương trình chuông")),
+            "ProgramScreens.kt" to (user to setOf("Mẫu khóa")),
             "ScheduleScreens.kt" to (user to setOf("Lịch khóa thiền")),
             "SettingsScreens.kt" to (user to setOf("Sao lưu và đổi máy", "Chuông kêu ở đâu")),
             "SetupScreens.kt" to (user to setOf("Máy đặt cố định và chống bấm nhầm")),
@@ -114,7 +114,7 @@ class GuideTest {
     @Test fun sectionShowsNoMarkdownSymbols() {
         Lang.set(ctx, Lang.VI)
         rule.setContent { ChuongTheme(1) { GuideScreen(Guide.USER, "Hướng dẫn sử dụng", 2, onBack = {}, onOpen = {}) } }
-        rule.onNodeWithText("Thay đổi trên màn hình \"Hôm nay\" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo lịch gốc.").assertExists()
+        rule.onNodeWithText("Thay đổi trên màn hình \"Hôm nay\" chỉ áp dụng trong ngày. Từ ngày mai, chuông chạy lại theo mẫu khóa.").assertExists()
         rule.onAllNodesWithText("**", substring = true).assertCountEquals(0)
         rule.onAllNodesWithText("> ", substring = true).assertCountEquals(0)
         // Dòng "Ảnh: ..." không hiện chữ: có ảnh thì hiện ảnh (Bước 11), không có thì ẩn.

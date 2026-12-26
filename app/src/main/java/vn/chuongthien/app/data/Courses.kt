@@ -425,7 +425,7 @@ object Courses {
         val now = System.currentTimeMillis()
         db.history().insert(HistoryEntry(
             bellName = vn.chuongthien.app.both { runLabel(i.run.name) }, scheduledAt = now, status = "program", at = now,
-            detail = vn.chuongthien.app.both { tr("Đã áp dụng chương trình gốc cho khóa đang chạy, từ %s", "Original program applied to the running course from %s").format(src.dayName(days.first)) },
+            detail = vn.chuongthien.app.both { tr("Đã áp dụng mẫu khóa cho khóa đang chạy, từ %s", "Template applied to the running course from %s").format(src.dayName(days.first)) },
         ))
         return days.count()
     }

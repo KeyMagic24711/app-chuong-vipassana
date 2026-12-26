@@ -104,7 +104,7 @@ class SuaGiaoDienTest {
     /** C1: danh sách Chương trình chuông không còn dòng chữ mờ, chỉ còn dấu ?. */
     @Test fun programsListHasNoIntroLine() {
         rule.setContent { ChuongTheme(1) { ProgramsScreen({}, {}, {}) } }
-        rule.onAllNodesWithText("Mỗi chương trình là một bộ giờ chuông", substring = true).assertCountEquals(0)
+        rule.onAllNodesWithText("Mỗi mẫu khóa là một bộ giờ chuông", substring = true).assertCountEquals(0)
         rule.onNodeWithContentDescription("Giải thích").assertExists()
     }
 
@@ -113,7 +113,7 @@ class SuaGiaoDienTest {
         val db = AppDb.get(ctx)
         val pid = runBlocking { db.programs().insert(Program(name = "Thiền buổi tối", isCourse = false, dayCount = 1)) }
         val many = runBlocking {
-            val id2 = db.programs().insert(Program(name = "Chương trình nhiều chuông", isCourse = false, dayCount = 1))
+            val id2 = db.programs().insert(Program(name = "Mẫu khóa nhiều chuông", isCourse = false, dayCount = 1))
             db.bells().insertAll((1..10).map { Bell(hour = 5 + it, minute = 0, name = "Chuông thử $it", ringtoneId = 0, programId = id2) })
             id2
         }
@@ -152,21 +152,19 @@ class SuaGiaoDienTest {
         rule.onNodeWithText("app tự chạy chuông của khóa", substring = true).assertExists()
     }
 
-    /** E1 đến E5: Quản trị bản 1.6 còn 4 ô; Màn hình chính chuyển sang Cài đặt › Màn trực; khối mật khẩu cũ nằm trong ô Mã PIN khi máy còn mật khẩu cũ. */
+    /** E1 đến E5: Quản trị bản 1.6d hiện hết ra một màn; khối mật khẩu cũ chỉ có khi máy còn mật khẩu cũ. */
     @Test fun adminTextsAndPasswordSwitchGraysTheTwoRows() {
         vn.chuongthien.app.data.Admin.secretKey = { javax.crypto.spec.SecretKeySpec(ByteArray(16) { it.toByte() }, "AES") }
         runBlocking { vn.chuongthien.app.data.Admin.set(ctx, "matkhau1") }
         Prefs(ctx).askPassword = false
         rule.setContent { ChuongTheme(1) { AdminScreen(onBack = {}) } }
-        rule.onNodeWithText("Cách mở: chạm 10 lần vào dòng Phiên bản ở cuối Cài đặt.").assertExists()
+        rule.onNodeWithText("Cách mở: chạm 10 lần vào dòng Phiên bản ở cuối Cài đặt.").assertDoesNotExist()
         rule.onAllNodesWithText("Không hỏi mật khẩu", substring = true).assertCountEquals(0)
         rule.onAllNodesWithText("Màn hình chính").assertCountEquals(0)
         rule.onAllNodesWithText("Màn hình chính và Ghim").assertCountEquals(0)
         rule.onAllNodesWithText("Công tắc").assertCountEquals(0)
-        listOf("Mã PIN", "Điều khiển từ xa", "Sao lưu cloud", "Hướng dẫn quản trị")
+        listOf("Mã PIN của Chống bấm nhầm", "Điều khiển từ xa", "Sao lưu cloud", "Hướng dẫn quản trị")
             .forEach { rule.onNodeWithText(it).performScrollTo().assertExists() }
-        // Mở ô Mã PIN để kiểm tra Yêu cầu mật khẩu và Danh sách thao tác cần mật khẩu.
-        rule.onNodeWithText("Mã PIN").performScrollTo().performClick()
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performScrollTo().assertIsNotEnabled()
         rule.onAllNodesWithText("Nhớ mật khẩu 10 phút").assertCountEquals(0)
         rule.onNodeWithText("Danh sách thao tác cần mật khẩu").performClick()

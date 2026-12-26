@@ -17,12 +17,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -77,11 +84,10 @@ fun hintText(r: Run, now: Long, ready: Boolean): String? {
 /** Dòng tình trạng ở khung ngang. */
 fun statusText(r: Run, now: Long, ready: Boolean): String {
     val x = r.cur ?: return tr("Hết bài hôm nay", "Done for today")
-    val from = if (r.from > 0) " · " + tr("Bấm phát lúc %s", "Started at %s").format(Hours.hm(KhoaRun.minuteAt(r.from))) else ""
     return when (r.st) {
-        St.PLAY -> tr("Đang phát", "Playing") + from
-        St.PAUSE -> tr("Đang tạm dừng", "Paused") + from
-        St.DONE -> tr("Đã phát xong", "Finished") + from
+        St.PLAY -> tr("Đang phát", "Playing")
+        St.PAUSE -> tr("Đang tạm dừng", "Paused")
+        St.DONE -> tr("Đã phát xong", "Finished")
         St.WAIT -> if (r.auto && ready) tr("Tự phát lúc %s", "Plays at %s").format(Hours.hm(x.t)) else hintText(r, now, ready).orEmpty()
         else -> hintText(r, now, ready).orEmpty()
     }
@@ -99,6 +105,8 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
     var origin by remember { mutableStateOf<Long?>(null) }
     var pulls by remember { mutableIntStateOf(0) }
     LaunchedEffect(origin != null, pulls) { if (origin != null) { delay(BACK_MS); origin = null } }
+    /** Số đầu thanh: bấm để đổi giữa đã phát và còn lại. */
+    var back by rememberSaveable { mutableStateOf(false) }
     val who = "${r.i}/${r.cur?.b}"
     var was by remember { mutableStateOf(who) }
     if (was != who) { was = who; origin = null; drag = null }
@@ -124,10 +132,14 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
             }
             drag = null
         }
-        Row(Modifier.fillMaxWidth()) {
-            Text(clockText(at), color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.weight(1f))
-            Text(tr("còn %s", "%s left").format(clockText((r.ms - at).coerceAtLeast(0))), color = pal.ink, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold)
+    }
+    val times = @Composable { mid: (@Composable () -> Unit)? ->
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            Text(if (back) "-" + clockText((r.ms - at).coerceAtLeast(0)) else clockText(at),
+                Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = if (back) tr("Hiện thời gian đã phát", "Show time played") else tr("Hiện thời gian còn lại", "Show time left")) { back = !back }.testTag("so-dau").heightIn(min = 44.dp).widthIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 6.dp),
+                color = pal.gold, fontSize = 23.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Box(Modifier.weight(1f).padding(top = 10.dp), Alignment.TopCenter) { mid?.invoke() }
+            Text(clockText(r.ms), Modifier.widthIn(min = 64.dp).padding(horizontal = 4.dp, vertical = 6.dp), color = pal.ink, fontSize = 23.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.End)
         }
     }
     /** Mỗi lúc nhiều nhất một nút phụ. */
@@ -139,6 +151,14 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
         r.stopped && r.pos > 0 -> ({ Pill(tr("Phát từ đầu", "Play from the start")) { fromStart() } })
         else -> null
     }
+    val more = @Composable { IconBtn(Ico.More, tr("Tùy chọn của khóa", "Course options"), { sheet = Sheet.MENU }, tint = pal.ink) }
+    val keys = @Composable { big: Dp, gap: Dp ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Ten(false) { KhoaRun.seek(ctx, pos - 10_000) }
+            Box(Modifier.padding(horizontal = gap)) { Big(r, ready, big) }
+            Ten(true) { KhoaRun.seek(ctx, pos + 10_000) }
+        }
+    }
     val list = @Composable { IconBtn(Ico.Menu, tr("Danh sách bài", "Track list"), { sheet = Sheet.LIST }, tint = pal.ink) }
 
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -147,32 +167,30 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
             IconBtn(Ico.Rotate, if (wide) tr("Khung dọc", "Portrait") else tr("Khung ngang", "Landscape"),
                 { ctx.activity()?.requestedOrientation = if (wide) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE }, tint = pal.ink)
         }
-        if (wide) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = this.maxHeight).padding(horizontal = 22.dp, vertical = 10.dp), Arrangement.SpaceBetween) {
+        if (wide) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).heightIn(min = this.maxHeight).padding(start = 22.dp, end = 22.dp, top = 6.dp, bottom = 30.dp), Arrangement.SpaceBetween) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Hours.hm(KhoaRun.minuteAt(now)), Modifier.testTag("dong-ho"), color = pal.ink, fontSize = 38.sp, lineHeight = 42.sp, fontWeight = FontWeight.Light, maxLines = 1)
                 Column(Modifier.weight(1f).padding(horizontal = 18.dp)) {
-                    if (x != null) { Text(title(x), color = pal.ink, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold); Muted(b?.file.orEmpty(), size = 13) }
+                    if (x != null) { val gold = pal.gold; Text(buildAnnotatedString { withStyle(SpanStyle(color = gold)) { append(Hours.hm(x.t)) }; append(" - " + b?.title.orEmpty()) }, color = pal.ink, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold); Muted(b?.file.orEmpty(), size = 13) }
                 }
                 if (nx != null) Column(Modifier.widthIn(max = 260.dp), horizontalAlignment = Alignment.End) {
                     Muted(tr("Tiếp theo", "Next"), size = 13)
                     Text(title(nx), color = pal.ink, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
                 }
                 Spacer(Modifier.width(8.dp))
-                if (x != null) list()
                 turn()
+                if (x != null) list()
+                more()
             }
             if (x == null) Text(done(r), Modifier.fillMaxWidth().padding(24.dp), color = pal.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(statusText(r, now, ready), color = pal.ink, fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                     slider()
+                    times { Text(statusText(r, now, ready), color = pal.ink, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) }
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f).padding(end = 14.dp)) { extra?.invoke() }
-                    Ten(tr("−10 giây", "−10 sec")) { KhoaRun.seek(ctx, pos - 10_000) }
-                    Box(Modifier.padding(horizontal = 18.dp)) { Big(r, ready, 84.dp) }
-                    Ten(tr("+10 giây", "+10 sec")) { KhoaRun.seek(ctx, pos + 10_000) }
-                    Spacer(Modifier.weight(1f))
+                Box(Modifier.fillMaxWidth(), Alignment.Center) {
+                    Box(Modifier.align(Alignment.CenterStart).widthIn(max = 222.dp)) { extra?.invoke() }
+                    keys(84.dp, 36.dp)
                 }
             }
         }
@@ -180,7 +198,7 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
             Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 6.dp), Arrangement.End, Alignment.CenterVertically) {
                 turn()
                 if (x != null) list()
-                IconBtn(Ico.More, tr("Tùy chọn của khóa", "Course options"), { sheet = Sheet.MENU }, tint = pal.ink)
+                more()
             }
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(Hours.hm(KhoaRun.minuteAt(now)), Modifier.padding(top = 14.dp).testTag("dong-ho"), color = pal.ink, fontSize = 62.sp, lineHeight = 68.sp, fontWeight = FontWeight.Light, maxLines = 1)
@@ -190,14 +208,15 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
                     if (r.day < r.days - 1) { Spacer(Modifier.height(24.dp)); PrimaryButton(tr("Sang ngày %d", "Go to day %d").format(r.day + 2), { onDay(r.day + 1) }, fill = false) }
                 } else {
                     val gold = pal.gold
-                    Text(buildAnnotatedString { withStyle(SpanStyle(color = gold)) { append(Hours.hm(x.t)) }; append("  " + b?.title.orEmpty()) }, color = pal.ink, fontSize = 22.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                    Muted(b?.file.orEmpty(), Modifier.padding(top = 6.dp), size = 13)
+                    Text(buildAnnotatedString { withStyle(SpanStyle(color = gold)) { append(Hours.hm(x.t)) }; append(" - " + b?.title.orEmpty()) }, color = pal.ink, fontSize = 22.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    Text(b?.file.orEmpty(), Modifier.padding(top = 6.dp), color = pal.ink2, fontSize = 13.sp, lineHeight = 18.sp, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(26.dp))
                     slider()
-                    Spacer(Modifier.height(30.dp))
-                    Big(r, ready, 132.dp)
+                    times(null)
+                    Spacer(Modifier.height(18.dp))
+                    keys(132.dp, 22.dp)
                     // Chừa sẵn chỗ cho chữ và nút phụ để màn không xô lệch.
-                    Box(Modifier.heightIn(min = 34.dp).padding(top = 10.dp), Alignment.Center) { hintText(r, now, ready)?.let { Text(it, color = pal.ink, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) } }
+                    Box(Modifier.heightIn(min = 34.dp).padding(top = 10.dp), Alignment.Center) { (hintText(r, now, ready) ?: statusText(r, now, ready)).let { Text(it, color = pal.ink, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center) } }
                     Box(Modifier.heightIn(min = 66.dp).padding(top = 14.dp), Alignment.Center) { extra?.invoke() }
                     Spacer(Modifier.height(8.dp))
                 }
@@ -260,10 +279,10 @@ private fun Big(r: Run, ready: Boolean, size: Dp) {
     val play = r.st == St.PLAY
     val line = r.st == St.WAIT || r.st == St.DONE || !ready && !play
     val again = r.st == St.DONE && r.pos >= r.ms - 1000
-    Box(Modifier.size(size).clip(CircleShape).background(if (line) pal.surface else pal.primary).then(if (line) Modifier.border(3.dp, pal.primary, CircleShape) else Modifier)
+    Box(Modifier.size(size).clip(CircleShape).background(if (line) pal.surface else if (pal.soft) pal.fab else pal.primary).then(if (line) Modifier.border(3.dp, pal.primary, CircleShape) else Modifier)
         .clickable(enabled = ready || play, role = Role.Button) { if (play) KhoaRun.pause(ctx) else KhoaRun.play(ctx) }
         .semantics { contentDescription = if (play) tr("Tạm dừng", "Pause") else if (again) tr("Phát lại", "Play again") else tr("Phát", "Play") }, contentAlignment = Alignment.Center) {
-        Icon(if (play) Ico.Pause else if (again) Ico.Replay else Ico.Play, null, Modifier.size(size * .36f), tint = if (line) pal.primary else pal.onPrimary)
+        Icon(if (play) Ico.Pause else if (again) Ico.Replay else Ico.Play, null, Modifier.size(size * .36f), tint = if (line) pal.primary else if (pal.soft) pal.onFab else pal.onPrimary)
     }
 }
 
@@ -276,11 +295,22 @@ private fun Pill(text: String, icon: androidx.compose.ui.graphics.vector.ImageVe
         Text(text, color = c, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 
+/** Tua 10 giây: vòng tròn có mũi tên, số 10 ở giữa. */
 @Composable
-private fun Ten(text: String, onClick: () -> Unit) =
-    Box(Modifier.clip(CircleShape).background(pal.surface).border(1.dp, pal.line, CircleShape).clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
-        Text(text, color = pal.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+private fun Ten(ahead: Boolean, onClick: () -> Unit) {
+    val c = pal.ink
+    Box(Modifier.size(64.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick)
+        .semantics { contentDescription = if (ahead) tr("Tới 10 giây", "Forward 10 seconds") else tr("Lùi 10 giây", "Back 10 seconds") }, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(48.dp)) {
+            val u = size.width / 48f
+            val d = { x: Float -> (if (ahead) 48f - x else x) * u }
+            val st = Stroke(2.6f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            drawArc(c, -90f, if (ahead) -290f else 290f, false, Offset(6 * u, 8 * u), Size(36 * u, 36 * u), style = st)
+            drawPath(Path().apply { moveTo(d(29f), 2.5f * u); lineTo(d(23f), 8 * u); lineTo(d(29f), 13.5f * u) }, c, style = st)
+        }
+        Text("10", Modifier.padding(top = 4.dp), color = c, fontSize = with(LocalDensity.current) { 15.dp.toSp() }, lineHeight = with(LocalDensity.current) { 18.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1)
     }
+}
 
 /** Thanh nhạc: nút tròn to, phần đã qua và phần còn lại đều nổi trên nền tối. */
 @OptIn(ExperimentalMaterial3Api::class)

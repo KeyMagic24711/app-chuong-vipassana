@@ -65,7 +65,7 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     var pinTick by remember { mutableIntStateOf(0) }
     var backups by remember { mutableStateOf<String?>(null) }
     var askPush by remember { mutableStateOf<Cloud.Summary?>(null) }
-    var sub by rememberSaveable { mutableStateOf<String?>(null) }
+    var askClear by remember { mutableStateOf(false) }
     val resume = rememberResumeTick()
     MainEffect(resume) { HomeMode.refresh(ctx) }
     MainEffect(Unit) { current = withContext(Dispatchers.Default) { Admin.current(ctx) } }
@@ -81,84 +81,79 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
     val ps by Cloud.pushState.collectAsState(UiMain)
     val lastPush = remember(ps) { prefs.cloudLastPush }
 
-    androidx.activity.compose.BackHandler(enabled = sub != null) { sub = null }
-
-    // Bố cục Quản trị 6 ô theo việc (ảnh 16): mỗi ô mở màn con tương ứng, giữ trọn toàn bộ tính năng.
-    when (sub) {
-        "pw" -> PageScaffold(tr("Mã PIN", "PIN"), { sub = null }, bg = pal.bg) {
-            // Bản 1.6: mã PIN 4 số thay mật khẩu; vào từ Quản trị nên đặt lại được mà không cần mã cũ (khi người dùng quên mã).
-            AdminBlock(Ico.Lock, tr("Mã PIN của Chống bấm nhầm", "Edit lock PIN")) {
-                if (pinSet) PinNow(pinTick) { pinTick++ } else Muted(tr("Chưa đặt mã PIN.", "No PIN is set."), size = 13)
-                PrimaryButton(if (pinSet) tr("Đặt mã PIN khác", "Set a different PIN") else tr("Đặt mã PIN", "Set a PIN"), { makePin = true })
-                if (pinSet) {
-                    OutlineButton(tr("Bỏ mã PIN", "Remove the PIN"), {
-                        vn.chuongthien.app.data.Pin.clear(ctx); prefs.askPassword = false; prefs.dutyPin = false; pinSet = false; ask = false
-                    }, danger = true)
-                    Muted(tr("Bật hay tắt ở Cài đặt › Chống bấm nhầm.", "Turn it on or off in Settings › Edit lock."), size = 13)
+    // 1.6d (Mẫu 81): mọi việc nằm trên một màn, không còn màn con.
+    PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.page) {
+        SettingGroup(null) {
+            SettingRow(Ico.Globe, tr("Điều khiển từ xa", "Remote control"), sub = if (remoteOn) tr("Đang cho phép", "Allowed") else tr("Đang tắt", "Off"), onClick = onOpenRemote)
+        }
+        // Bản 1.6: mã PIN 4 số thay mật khẩu; vào từ Quản trị nên đặt lại được mà không cần mã cũ (khi người dùng quên mã).
+        SettingGroup(tr("Mã PIN của Chống bấm nhầm", "Edit lock PIN")) {
+            if (pinSet) PinNow(pinTick) { pinTick++ }
+            SettingRow(Ico.Key, if (pinSet) tr("Đặt mã PIN khác", "Set a different PIN") else tr("Đặt mã PIN", "Set a PIN"),
+                sub = if (pinSet) tr("Bật hay tắt ở Cài đặt › Chống bấm nhầm.", "Turn it on or off in Settings › Edit lock.") else tr("Chưa đặt mã PIN.", "No PIN is set."), onClick = { makePin = true })
+            if (pinSet) SettingRow(Ico.X, tr("Bỏ mã PIN", "Remove the PIN"), danger = true, trailing = {}, onClick = { askClear = true })
+        }
+        // Mật khẩu cũ và danh sách thao tác chỉ còn khi máy chưa đặt PIN.
+        if (!pinSet && hasPw) AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), guide = 2, help = tr(
+            "Đây là mật khẩu đang dùng.\nMuốn đổi, sửa trực tiếp tại ô này (ít nhất 4 ký tự) và bấm Lưu.",
+            "This is the password in use.\nTo change it, edit it right in this field (at least 4 characters) and tap Save.")) {
+            OutlinedTextField(
+                value = field, onValueChange = { typed = it; msg = null }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(if (hasPw) tr("Đã đặt mật khẩu (nhập mật khẩu mới để đổi)", "Password is set (type a new one to change it)") else tr("Chưa đặt mật khẩu", "No password set")) },
+                visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = pal.surface, focusedContainerColor = pal.surface),
+                trailingIcon = {
+                    IconButton(onClick = { show = !show }) {
+                        Icon(if (show) Ico.EyeOff else Ico.Eye, if (show) tr("Ẩn mật khẩu", "Hide the password") else tr("Hiện mật khẩu", "Show the password"), tint = pal.ink3)
+                    }
+                },
+            )
+            if (changed && field.length < 4) Text(tr("Mật khẩu cần ít nhất 4 ký tự", "At least 4 characters"), color = pal.danger, fontSize = 13.sp)
+            msg?.let { Text(it, color = pal.ok, fontSize = 14.sp) }
+            if (changed && field.length >= 4) PrimaryButton(tr("Lưu", "Save"), {
+                scope.launch(UiMain) {
+                    withContext(Dispatchers.Default) { Admin.set(ctx, field) }
+                    current = field; typed = null
+                    msg = tr("Đã lưu mật khẩu mới.", "New password saved.")
                 }
-            }
-            // Mật khẩu cũ và danh sách thao tác chỉ còn khi máy chưa đặt PIN.
-            if (!pinSet && hasPw)             AdminBlock(Ico.Key, tr("Mật khẩu", "Password"), guide = 2, help = tr(
-                "Đây là mật khẩu đang dùng.\nMuốn đổi, sửa trực tiếp tại ô này (ít nhất 4 ký tự) và bấm Lưu.",
-                "This is the password in use.\nTo change it, edit it right in this field (at least 4 characters) and tap Save.")) {
-                OutlinedTextField(
-                    value = field, onValueChange = { typed = it; msg = null }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(if (hasPw) tr("Đã đặt mật khẩu (nhập mật khẩu mới để đổi)", "Password is set (type a new one to change it)") else tr("Chưa đặt mật khẩu", "No password set")) },
-                    visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = pal.surface, focusedContainerColor = pal.surface),
-                    trailingIcon = {
-                        IconButton(onClick = { show = !show }) {
-                            Icon(if (show) Ico.EyeOff else Ico.Eye, if (show) tr("Ẩn mật khẩu", "Hide the password") else tr("Hiện mật khẩu", "Show the password"), tint = pal.ink3)
-                        }
-                    },
-                )
-                if (changed && field.length < 4) Text(tr("Mật khẩu cần ít nhất 4 ký tự", "At least 4 characters"), color = pal.danger, fontSize = 13.sp)
-                msg?.let { Text(it, color = pal.ok, fontSize = 14.sp) }
-                if (changed && field.length >= 4) PrimaryButton(tr("Lưu", "Save"), {
-                    scope.launch(UiMain) {
-                        withContext(Dispatchers.Default) { Admin.set(ctx, field) }
-                        current = field; typed = null
-                        msg = tr("Đã lưu mật khẩu mới.", "New password saved.")
+            })
+            SwitchLine(
+                tr("Yêu cầu mật khẩu", "Require password"),
+                help = tr("Khi bật, các thao tác trong danh sách dưới đây cần mật khẩu để thực hiện.",
+                    "When on, the actions in the list below need the password."),
+                checked = ask, guide = 2, onChange = { ask = it; prefs.askPassword = it },
+            )
+            ActsHeader(actsOpen && ask, locked.size, { actsOpen = !actsOpen }, enabled = ask, guide = 2, help = tr(
+                "Bỏ chọn thao tác nào thì thao tác đó không cần mật khẩu.",
+                "Unselect an action to allow it without the password."))
+            if (actsOpen && ask) {
+                ActGroups.forEach { (g, title, help) ->
+                    Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, Modifier.weight(1f, fill = false).padding(vertical = if (help == null) 12.dp else 0.dp), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        if (help != null) HelpButton(title, help, guide = 2)
                     }
-                })
-                SwitchLine(
-                    tr("Yêu cầu mật khẩu", "Require password"),
-                    help = tr("Khi bật, các thao tác trong danh sách dưới đây cần mật khẩu để thực hiện.",
-                        "When on, the actions in the list below need the password."),
-                    checked = ask, guide = 2, onChange = { ask = it; prefs.askPassword = it },
-                )
-                ActsHeader(actsOpen && ask, locked.size, { actsOpen = !actsOpen }, enabled = ask, guide = 2, help = tr(
-                    "Bỏ chọn thao tác nào thì thao tác đó không cần mật khẩu.",
-                    "Unselect an action to allow it without the password."))
-                if (actsOpen && ask) {
-                    ActGroups.forEach { (g, title, help) ->
-                        Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(title, Modifier.weight(1f, fill = false).padding(vertical = if (help == null) 12.dp else 0.dp), color = pal.title, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                            if (help != null) HelpButton(title, help, guide = 2)
-                        }
-                        Act.entries.filter { it.group == g }.forEach { a ->
-                            val (t, h) = actText(a)
-                            CheckLine(t, h, a in locked) { on ->
-                                locked = if (on) locked + a else locked - a
-                                prefs.locked = locked
-                            }
+                    Act.entries.filter { it.group == g }.forEach { a ->
+                        val (t, h) = actText(a)
+                        CheckLine(t, h, a in locked) { on ->
+                            locked = if (on) locked + a else locked - a
+                            prefs.locked = locked
                         }
                     }
-                    TextButton(onClick = { locked = Act.DEFAULTS; prefs.locked = locked }, enabled = locked != Act.DEFAULTS) {
-                        Text(tr("Về mặc định", "Reset to defaults"))
-                    }
+                }
+                TextButton(onClick = { locked = Act.DEFAULTS; prefs.locked = locked }, enabled = locked != Act.DEFAULTS) {
+                    Text(tr("Về mặc định", "Reset to defaults"))
                 }
             }
         }
-        "cloud" -> PageScaffold(tr("Sao lưu cloud", "Cloud backup"), { sub = null }, bg = pal.bg) {
-            AdminBlock(Ico.Save, tr("Sao lưu", "Backup"), guide = 4, help = tr(
-                "- Tải bản sao lưu lên cloud: dùng ở máy đã soạn chương trình; cloud giữ 7 bản mới nhất.\n- Tải bản sao lưu từ cloud: máy khác chọn một bản để cài; cài đặt riêng của máy và mật khẩu giữ nguyên.\n- Các bản tự sao lưu trên máy này: khôi phục bản trước khi cài nhầm.",
-                "- Upload a backup to the cloud: use it on the phone with the programs; the cloud keeps the 7 latest copies.\n- Download a backup from the cloud: another phone picks a copy to install; its own settings and the password stay.\n- Auto backups on this phone: go back to the copy saved before a wrong install.")) {
-                SettingRow(Ico.Upload, tr("Tải bản sao lưu lên cloud", "Upload a backup to the cloud"),
-                    sub = if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) + prefs.cloudLastDevice.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
-                    else tr("Máy này chưa tải lên bản nào", "Not uploaded from this phone yet"),
-                    onClick = { if (ps !is Cloud.PushState.Running) scope.launch(UiMain) { askPush = withContext(Dispatchers.IO) { Cloud.summary(ctx) } } })
+        SettingGroup(tr("Sao lưu cloud", "Cloud backup")) {
+            SettingRow(Ico.Upload, tr("Tải bản sao lưu lên cloud", "Upload a backup to the cloud"), guide = 4, help = tr(
+                "- Tải bản sao lưu lên cloud: dùng ở máy đã soạn mẫu khóa; cloud giữ 7 bản mới nhất.\n- Tải bản sao lưu từ cloud: máy khác chọn một bản để cài; cài đặt riêng của máy và mật khẩu giữ nguyên.\n- Các bản tự sao lưu trên máy này: khôi phục bản trước khi cài nhầm.",
+                "- Upload a backup to the cloud: use it on the phone with the templates; the cloud keeps the 7 latest copies.\n- Download a backup from the cloud: another phone picks a copy to install; its own settings and the password stay.\n- Auto backups on this phone: go back to the copy saved before a wrong install."),
+                sub = if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) + prefs.cloudLastDevice.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+                else tr("Máy này chưa tải lên bản nào", "Not uploaded from this phone yet"),
+                onClick = { if (ps !is Cloud.PushState.Running) scope.launch(UiMain) { askPush = withContext(Dispatchers.IO) { Cloud.summary(ctx) } } })
+            Column(Modifier.padding(horizontal = 14.dp)) {
                 when (val st = ps) {
                     is Cloud.PushState.Running -> SoftCard {
                         Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -176,52 +171,27 @@ private fun AdminContent(onBack: () -> Unit, onOpenBackups: () -> Unit, onGuide:
                     is Cloud.PushState.Error -> Text(st.message, color = pal.danger, fontSize = 13.sp)
                     null -> {}
                 }
-                SettingRow(Ico.Download, tr("Tải bản sao lưu từ cloud", "Download a backup from the cloud"),
-                    sub = tr("Chọn 1 trong 7 bản mới nhất để cài", "Pick one of the 7 latest copies to install"), onClick = onOpenCloud)
-                SettingRow(Ico.ListI, tr("Các bản tự sao lưu trên máy này", "Auto backups on this phone"),
-                    backups ?: tr("Chưa chọn thư mục sao lưu", "No backup folder chosen"), onOpenBackups)
-                Muted(tr("Máy tự lưu một bản trước mỗi lần cài từ cloud. Nếu cài nhầm, khôi phục bản cũ ở đây.",
-                    "The phone saves a copy before each cloud install. If you installed the wrong one, restore the old copy here."), size = 12)
             }
+            SettingRow(Ico.Download, tr("Tải bản sao lưu từ cloud", "Download a backup from the cloud"),
+                sub = tr("Chọn 1 trong 7 bản mới nhất để cài", "Pick one of the 7 latest copies to install"), onClick = onOpenCloud)
+            SettingRow(Ico.ListI, tr("Các bản tự sao lưu trên máy này", "Auto backups on this phone"),
+                sub = (backups ?: tr("Chưa chọn thư mục sao lưu", "No backup folder chosen")) + "\n" +
+                    tr("Máy tự lưu một bản trước mỗi lần cài từ cloud. Nếu cài nhầm, khôi phục bản cũ ở đây.",
+                        "The phone saves a copy before each cloud install. If you installed the wrong one, restore the old copy here."), onClick = onOpenBackups)
         }
-        else -> PageScaffold(tr("Quản trị", "Admin"), onBack, bg = pal.bg) {
-            Muted(tr("Cách mở: chạm 10 lần vào dòng Phiên bản ở cuối Cài đặt.",
-                "To open: tap the version line at the bottom of Settings 10 times."), size = 13)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AdminTile(Ico.Key, tr("Mã PIN", "PIN"), when {
-                    pinSet -> tr("Đã đặt", "Set")
-                    hasPw -> tr("Đang dùng mật khẩu cũ", "Using the old password")
-                    else -> tr("Chưa đặt", "Not set")
-                }, Modifier.weight(1f)) { sub = "pw" }
-                AdminTile(Ico.Globe, tr("Điều khiển từ xa", "Remote control"), if (remoteOn) tr("Đang cho phép", "Allowed") else tr("Đang tắt", "Off"), Modifier.weight(1f)) { onOpenRemote() }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AdminTile(Ico.Upload, tr("Sao lưu cloud", "Cloud backup"),
-                    if (lastPush > 0) tr("Lần cuối ", "Last ") + adminFmt.format(java.util.Date(lastPush)) else tr("Chưa tải lên", "Not uploaded"), Modifier.weight(1f)) { sub = "cloud" }
-                AdminTile(Ico.Info, tr("Hướng dẫn quản trị", "Admin guide"), tr("5 mục", "5 sections"), Modifier.weight(1f)) { onGuide?.invoke(0) }
-            }
-        }
+        SettingGroup(null) { SettingRow(Ico.Info, tr("Hướng dẫn quản trị", "Admin guide"), sub = tr("5 mục", "5 sections"), onClick = { onGuide?.invoke(0) }) }
     }
+    if (askClear) AppDialog(tr("Bỏ mã PIN?", "Remove the PIN?"), { askClear = false }, confirm = tr("Bỏ mã PIN", "Remove the PIN"), danger = true, onConfirm = {
+        askClear = false
+        vn.chuongthien.app.data.Pin.clear(ctx); prefs.askPassword = false; prefs.dutyPin = false; pinSet = false; ask = false
+    }) { Muted(tr("Chống bấm nhầm tắt theo, ai cầm máy cũng sửa được chuông.", "The edit lock turns off too, so anyone holding the phone can change the bells.")) }
     if (makePin) NewPinSheet({ makePin = false }) { makePin = false; pinSet = true; ask = true }
     askPush?.let { sm ->
         AppDialog(tr("Tải bản sao lưu lên cloud?", "Upload a backup to the cloud?"), { askPush = null }, confirm = tr("Tải lên", "Upload"),
             onConfirm = { askPush = null; Cloud.startPush(ctx) }) {
-            Muted(tr("Gồm %d chương trình, %d chuông, %d lịch khóa thiền và %d bài nhạc tự thêm. Bài nào chưa có trên cloud sẽ được tải lên trước. Cloud giữ 7 bản mới nhất; bản cũ nhất sẽ bị xóa.",
-                "Includes %d programs, %d bells, %d course schedules and %d added sounds. Sounds not yet in the cloud are uploaded first. The cloud keeps the 7 latest copies; the oldest is removed.")
+            Muted(tr("Gồm %d mẫu khóa, %d chuông, %d lịch khóa thiền và %d bài nhạc tự thêm. Bài nào chưa có trên cloud sẽ được tải lên trước. Cloud giữ 7 bản mới nhất; bản cũ nhất sẽ bị xóa.",
+                "Includes %d templates, %d bells, %d course schedules and %d added sounds. Sounds not yet in the cloud are uploaded first. The cloud keeps the 7 latest copies; the oldest is removed.")
                 .format(sm.programs, sm.bells, sm.runs, sm.own))
-        }
-    }
-}
-
-@Composable
-private fun AdminTile(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    SoftCard(modifier = modifier, onClick = onClick) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, null, tint = pal.accent, modifier = Modifier.size(21.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                Muted(sub, size = 12)
-            }
         }
     }
 }
@@ -281,8 +251,8 @@ private fun CheckLine(title: String, help: String?, checked: Boolean, onChange: 
 private val ActGroups get() = listOf<Triple<Int, String, String?>>(
     Triple(0, tr("Màn hình \"Hôm nay\"", "The \"Today\" screen"), null),
     Triple(1, tr("Lịch khóa thiền", "Course schedule"), null),
-    Triple(2, tr("Chương trình chuông", "Bell programs"), tr("Sửa chương trình có bật Bảo vệ bằng mật khẩu.",
-        "Changing a program that has password protection on.")),
+    Triple(2, tr("Mẫu khóa", "Templates"), tr("Sửa mẫu khóa có bật Bảo vệ bằng mật khẩu.",
+        "Changing a template that has password protection on.")),
     Triple(3, tr("Nhạc chuông", "Bell sounds"), null),
     Triple(4, tr("Cài đặt và dữ liệu", "Settings and data"), null),
 )
@@ -290,11 +260,11 @@ private val ActGroups get() = listOf<Triple<Int, String, String?>>(
 /** Tên và lời giải thích của từng thao tác (song ngữ); null: tên đã đủ rõ, không có nút ?. */
 private fun actText(a: Act): Pair<String, String?> = when (a) {
     Act.TODAY_BELLS -> tr("Sửa chuông trên màn hình \"Hôm nay\"", "Change bells on the \"Today\" screen") to tr(
-        "Sửa chuông trên màn hình \"Hôm nay\" chỉ áp dụng trong ngày.\nMuốn áp dụng cho các ngày sau: ⋮ › Cập nhật ngày này vào lịch gốc.",
-        "Changing bells on the \"Today\" screen applies to the current day only.\nTo apply it to later days: ⋮ › Save this day to the original program.")
-    Act.TODAY_TO_SOURCE -> tr("Cập nhật ngày này vào lịch gốc", "Save this day to the original program") to tr(
-        "Thay chuông của ngày đó trong lịch gốc bằng chuông trên màn hình \"Hôm nay\". Các ngày và khóa thiền sau dùng lịch gốc này sẽ kêu theo chuông mới.",
-        "Replaces that day's bells in the original program with the bells on the \"Today\" screen. Later days and courses using it ring with the new bells.")
+        "Sửa chuông trên màn hình \"Hôm nay\" chỉ áp dụng trong ngày.\nMuốn áp dụng cho các ngày sau: ⋮ › Cập nhật ngày này vào mẫu khóa.",
+        "Changing bells on the \"Today\" screen applies to the current day only.\nTo apply it to later days: ⋮ › Save this day to the template.")
+    Act.TODAY_TO_SOURCE -> tr("Cập nhật ngày này vào mẫu khóa", "Save this day to the template") to tr(
+        "Thay chuông của ngày đó trong mẫu khóa bằng chuông trên màn hình \"Hôm nay\". Các ngày và khóa thiền sau dùng mẫu khóa này sẽ kêu theo chuông mới.",
+        "Replaces that day's bells in the template with the bells on the \"Today\" screen. Later days and courses using it ring with the new bells.")
     Act.PAUSE -> tr("Tạm tắt chuông và bật lại", "Pause and resume bells") to null
     Act.COURSE_SCHEDULE -> tr("Xếp lịch, sửa lịch, bắt đầu khóa", "Schedule, edit or start a course") to null
     Act.COURSE_STOP -> tr("Dừng khóa đang chạy", "Stop the running course") to null
@@ -303,12 +273,12 @@ private fun actText(a: Act): Pair<String, String?> = when (a) {
         "Khóa đang chạy chuyển sang ngày khác của khóa, tính từ ngày hiện tại (ví dụ từ Ngày 3 sang Ngày 5). Ngày kết thúc khóa dời theo cho đủ số ngày còn lại.",
         "From the current day, the running course moves to the chosen day (for example from Day 3 to Day 5). The course's end date moves too, to cover the days left.")
     Act.DEFAULT_MODE -> tr("Đặt, đổi, bỏ Chế độ mặc định", "Set, change or remove the default mode") to tr(
-        "Chế độ mặc định là chương trình tự kêu mỗi ngày khi không có khóa thiền. Thao tác này gồm đặt, đổi, bỏ chương trình đó và cả mục \"Đặt làm ngày hiện tại\" (đổi ngày đang chạy của chương trình nhiều ngày).",
-        "The default mode is the program that rings by itself every day when no course runs. This covers setting, changing or removing that program, and also \"Set as current day\" (changing the current day of a multi-day program).")
+        "Chế độ mặc định là mẫu khóa tự kêu mỗi ngày khi không có khóa thiền. Thao tác này gồm đặt, đổi, bỏ mẫu khóa đó và cả mục \"Đặt làm ngày hiện tại\" (đổi ngày đang chạy của mẫu khóa nhiều ngày).",
+        "The default mode is the template that rings by itself every day when no course runs. This covers setting, changing or removing that template, and also \"Set as current day\" (changing the current day of a multi-day template).")
     // Bước 6 (Q6) bỏ hai việc này, thay bằng công tắc Bảo vệ bằng mật khẩu của từng chương trình.
-    Act.PROGRAM_DELETE -> tr("Xóa chương trình", "Delete a program") to tr(
-        "Không xóa được chương trình đang chạy hoặc đã xếp trong Lịch khóa thiền.",
-        "A program that is running or already in the course schedule cannot be deleted.")
+    Act.PROGRAM_DELETE -> tr("Xóa mẫu khóa", "Delete a template") to tr(
+        "Không xóa được mẫu khóa đang chạy hoặc đã xếp trong Lịch khóa thiền.",
+        "A template that is running or already in the course schedule cannot be deleted.")
     Act.RINGTONE_EDIT -> tr("Thêm, sửa nhạc chuông", "Add or edit sounds") to tr(
         "Thêm nhạc từ máy, đổi tên hoặc thay file nhạc đã thêm. Tải bài từ kho âm thanh trên mạng không cần mật khẩu.",
         "Adding a sound from the phone, renaming it or replacing its file. Downloading from the online sound library needs no password.")
@@ -353,14 +323,11 @@ private fun PinNow(tick: Int, onKnown: () -> Unit) {
     var ask by remember { mutableStateOf(false) }
     MainEffect(tick) { pin = withContext(Dispatchers.Default) { vn.chuongthien.app.data.Pin.current(ctx) }; read = true }
     val p = pin
-    if (p != null) Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Muted(tr("PIN đang dùng", "Current PIN"), size = 12)
-            Text((if (show) p else "••••").toList().joinToString(" "), color = pal.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold,
-                style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
-        }
+    if (p != null) SettingRow(Ico.Lock, tr("PIN đang dùng", "Current PIN"), trailing = {
+        Text((if (show) p else "••••").toList().joinToString(" "), color = pal.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
         IconBtn(if (show) Ico.EyeOff else Ico.Eye, if (show) tr("Ẩn mã PIN", "Hide the PIN") else tr("Hiện mã PIN", "Show the PIN"), { show = !show }, tint = pal.ink)
-    } else if (read) {
+    }) else if (read) Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Muted(tr("PIN này đặt từ bản trước nên chưa xem được. Nhập đúng một lần là xem được.", "This PIN was set in an earlier version, so it cannot be shown yet. Enter it correctly once to see it."), size = 13)
         OutlineButton(tr("Nhập PIN đang dùng", "Enter the current PIN"), { ask = true })
     }

@@ -65,6 +65,9 @@ class GuideShotsTest {
         rule.waitForIdle()
     }
 
+    @org.junit.Before fun fixClock() { vn.chuongthien.app.ui.clock = { java.time.LocalDate.now().atTime(4, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() } }
+    @org.junit.After fun realClock() { vn.chuongthien.app.ui.clock = System::currentTimeMillis }
+
     private fun capture(asset: String) {
         repeat(4) { rule.waitForIdle(); Thread.sleep(150) }
         val rel = asset.removePrefix("guide/")

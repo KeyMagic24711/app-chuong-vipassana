@@ -53,7 +53,7 @@ import java.util.Locale
 /** Màn có cột cuộn, nền [bg] (mặc định là nền của bảng màu, bộ Cổ điển là trắng), thanh tiêu đề có nút quay lại. */
 @Composable
 fun PageScaffold(
-    title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, bg: Color = pal.bg,
+    title: String, onBack: (() -> Unit)? = null, openDrawer: (() -> Unit)? = null, bg: Color = pal.page,
     help: String? = null, guide: Int? = null, titleMod: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -232,7 +232,7 @@ fun ChoiceDialog(title: String, options: List<String>, selected: Int, onDismiss:
     }
 }
 
-private fun soundSettingReason() = tr("Đổi âm lượng hoặc loa phát cần mật khẩu.", "Changing the volume or output needs the password.")
+private fun soundSettingReason() = tr("Đổi âm lượng hoặc loa phát cần mã PIN.", "Changing the volume or output needs the PIN.")
 
 /** Loa và tai nghe: Tắt loa ngoài, loa đang nối, phát thử 1 tiếng chuông. */
 @Composable
@@ -313,12 +313,6 @@ internal fun wakeLabel(ms: Int) = when (ms) {
 internal fun channelHelp() = tr(
     "Chỉ có tác dụng khi chọn Chỉ loa Bluetooth, tai nghe và điện thoại đang kết nối tai nghe hoặc loa Bluetooth. Chọn cách phát chuông ra tai nghe hoặc loa đó.\n- Kênh nhạc (mặc định): chuông phát giống như khi nghe nhạc. Âm thanh chỉ ra tai nghe hoặc loa Bluetooth, loa điện thoại im hoàn toàn.\n- Kênh báo thức: chuông phát giống như đồng hồ báo thức. Chuông vẫn kêu khi máy bật Không làm phiền. Tuy vậy, một số máy sẽ kêu cùng lúc cả ở loa điện thoại.\nNên bấm Phát thử với từng kênh, nghe xem loa nào kêu rồi chọn kênh phù hợp.\nKhi chọn Loa điện thoại, hoặc khi không có tai nghe hay loa Bluetooth, chuông luôn phát ra loa điện thoại theo kênh báo thức.",
     "Works only when Bluetooth speaker or headphones only is chosen and headphones or a Bluetooth speaker are connected. Chooses how the bell plays through them.\n- Media channel (default): the bell plays like music. Sound comes only from the headphones or Bluetooth speaker; the phone speaker stays completely silent.\n- Alarm channel: the bell plays like an alarm clock. It still rings with Do Not Disturb on. However, some phones also ring on the phone speaker at the same time.\nTap Play test with each channel, listen to which speaker rings, then choose.\nWhen Phone speaker is chosen, or no headphones or Bluetooth speaker are connected, the bell always plays on the phone speaker using the alarm channel.",
-)
-
-/** Lời nút ? của Đánh thức loa Bluetooth (bản chữ mới, mục Q6). */
-internal fun wakeHelp() = tr(
-    "Phát một khoảng lặng ngắn trước chuông để loa Bluetooth sẵn sàng, không mất tiếng đầu. Mặc định 1 giây; loa nào vẫn mất tiếng đầu thì chọn 2 giây.\nChỉ có tác dụng khi chọn Chỉ loa Bluetooth, tai nghe và đang phát ra loa Bluetooth.",
-    "Plays a short silence before the bell so the Bluetooth speaker is ready and the start is not lost. Default 1 second; if a speaker still loses the start, choose 2 seconds.\nWorks only when Bluetooth speaker or headphones only is chosen and the bell plays on a Bluetooth speaker.",
 )
 
 /** Dòng phụ thụt vào dưới Tắt loa ngoài (mockup M7b, M7c): tên ngắn, nút ?, ô sổ xuống bên phải; mờ và không bấm được khi [enabled] = false. */
@@ -449,8 +443,8 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
         if (prefs.lastBackupError.isNotEmpty()) Text(prefs.lastBackupError, color = pal.danger, fontSize = 13.sp)
         msg?.let { Text(it, color = pal.gold, fontSize = 13.sp, fontWeight = FontWeight.Medium) }
         Muted(
-            tr("File sao lưu gồm mọi chương trình chuông, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Khi đổi máy: cài app rồi chọn Nhập từ file.",
-                "The backup holds every bell program, course schedule, added sound and setting. On a new phone install the app and import the file."),
+            tr("File sao lưu gồm mọi mẫu khóa, lịch khóa thiền, nhạc chuông đã thêm và cài đặt. Khi đổi máy: cài app rồi chọn Nhập từ file.",
+                "The backup holds every template, course schedule, added sound and setting. On a new phone install the app and import the file."),
             Modifier.padding(horizontal = 6.dp), size = 12,
         )
     }
@@ -458,7 +452,7 @@ fun BackupScreen(onBack: () -> Unit, onOpenRestore: () -> Unit) {
     importAsk?.let { (uri, s) ->
         ImportDialog(s, onDismiss = { importAsk = null }) {
             importAsk = null
-            gate.require(Act.BACKUP_RESTORE, tr("Nhập file sao lưu cần mật khẩu.", "Importing a backup needs the password.")) {
+            gate.require(Act.BACKUP_RESTORE, tr("Nhập file sao lưu cần mã PIN.", "Importing a backup needs the PIN.")) {
                 scope.launch(UiMain) {
                     msg = try {
                         withContext(Dispatchers.IO) { Backup.restore(ctx, uri) }
@@ -477,12 +471,12 @@ private fun ImportDialog(s: Backup.Summary, onDismiss: () -> Unit, onOk: () -> U
     AppDialog(tr("Nhập file sao lưu?", "Import the backup?"), onDismiss, confirm = tr("Nhập file", "Import"), onConfirm = onOk) {
         Muted(
             tr("File lưu lúc ", "Saved at ") + (if (s.createdAt > 0) backupFmt.format(Date(s.createdAt)) else "?") + ": " +
-                tr("${s.programs} chương trình, ${s.bells} chuông, ${s.runs} lịch khóa thiền, ${s.music} nhạc đã thêm.",
-                    "${s.programs} programs, ${s.bells} bells, ${s.runs} courses, ${s.music} added sounds."),
+                tr("${s.programs} mẫu khóa, ${s.bells} chuông, ${s.runs} lịch khóa thiền, ${s.music} nhạc đã thêm.",
+                    "${s.programs} templates, ${s.bells} bells, ${s.runs} courses, ${s.music} added sounds."),
         )
         Text(
-            tr("Toàn bộ chương trình, lịch khóa thiền, nhạc đã thêm và cài đặt trên máy sẽ được thay bằng nội dung file.",
-                "All programs, courses, added sounds and settings on this phone will be replaced by the file."),
+            tr("Toàn bộ mẫu khóa, lịch khóa thiền, nhạc đã thêm và cài đặt trên máy sẽ được thay bằng nội dung file.",
+                "All templates, courses, added sounds and settings on this phone will be replaced by the file."),
             color = pal.danger, fontSize = 13.sp,
         )
         // Rà soát thu5, A3 (mockup M8f): như khi cài từ cloud, máy giữ một bản dữ liệu đang có trước khi thay.
@@ -532,7 +526,7 @@ fun RestoreScreen(onBack: () -> Unit) {
     delAsk?.let { item ->
         AppDialog(tr("Xóa bản sao lưu?", "Delete this backup?"), { delAsk = null }, confirm = tr("Xóa", "Delete"), danger = true, onConfirm = {
             delAsk = null
-            gate.require(Act.BACKUP_RESTORE, tr("Xóa bản sao lưu cần mật khẩu.", "Deleting a backup needs the password.")) {
+            gate.require(Act.BACKUP_RESTORE, tr("Xóa bản sao lưu cần mã PIN.", "Deleting a backup needs the PIN.")) {
                 scope.launch(UiMain) {
                     val ok = withContext(Dispatchers.IO) { Backup.deleteAuto(ctx, item) }
                     msg = if (ok) tr("Đã xóa bản %s.", "Deleted the copy of %s.").format(backupFmt.format(Date(item.at)))
@@ -549,7 +543,7 @@ fun RestoreScreen(onBack: () -> Unit) {
     ask?.let { (item, s) ->
         ImportDialog(s, onDismiss = { ask = null }) {
             ask = null
-            gate.require(Act.BACKUP_RESTORE, tr("Khôi phục bản sao lưu cần mật khẩu.", "Restoring needs the password.")) {
+            gate.require(Act.BACKUP_RESTORE, tr("Khôi phục bản sao lưu cần mã PIN.", "Restoring needs the PIN.")) {
                 scope.launch(UiMain) {
                     msg = try {
                         withContext(Dispatchers.IO) { Backup.restore(ctx, item.uri) }

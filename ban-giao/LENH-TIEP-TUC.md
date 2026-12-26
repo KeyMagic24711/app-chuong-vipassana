@@ -1,13 +1,14 @@
-# Câu lệnh tiếp quản bản 1.6c
+# Câu lệnh tiếp quản bản 1.6d
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 26/12/2026 (Lần 174, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 26/12/2026 (Lần 175, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.6c.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
 Nhánh làm việc: ban-1.4. Đang phát hành: 1.6c (release v1.6c, versionCode 149). Bản sau từ 150 trở lên.
 
-=== TÌNH TRẠNG: BẢN 1.6c ĐÃ PHÁT HÀNH, PHÊ DUYỆT CỦA BẢN 1.6c ĐÃ HẾT, VIỆC MỚI PHẢI HỎI TÔI TRƯỚC ===
+=== TÌNH TRẠNG: ĐANG LÀM BẢN 1.6d, TÔI ĐÃ CHO TOÀN QUYỀN (26/12/2026) TỚI KHI RA APK 1.6d ===
+- Lời cho phép: "Toàn quyền duyệt cho ra bản APK. Bản APK này sẽ là 1.6d". Mọi mẫu của 1.6d (kể cả 111, 112) đã duyệt; mục E chưa có mẫu thì tự chọn cách trình bày. Việc còn lại là các ô chưa đánh dấu ở mục D và E của ban-giao/KE-HOACH-BAN-SAU.md (trừ D11, D12), xem "Lần" mới nhất ở BAN-GIAO-v1.4.md. Quyền hết khi 1.6d ra.
 - Bản 1.6c ra ngày 25/12/2026 (versionCode 149). Kế hoạch: ban-giao/KE-HOACH-v1.6c.md. Việc đã chốt cho bản tiếp theo, tên 1.6d (đã duyệt hết, giao diện chốt ở Mẫu 103, chờ lệnh code): mục D của ban-giao/KE-HOACH-BAN-SAU.md (D1, D2, D3, D5; D4 đã duyệt Mẫu 76 cách B, D6 đã duyệt Mẫu 79, D7 đã duyệt Mẫu 80, D8 đã duyệt Mẫu 81, D9 đã duyệt Mẫu 89 và 90, D10 đã duyệt Mẫu 95 (96 và 99 để sau), D11 (web quản trị) TẠM HOÃN, D12 (Mẫu 98) để tương lai). D13 (màn phát bài) đã duyệt Mẫu 108; D15 (bộ màu thứ ba "Bầu trời") đã duyệt Mẫu 111, phần Bell Remote và Khóa ngắn ngày chờ duyệt Mẫu 112; D14 (tạm dừng mà tới giờ bài kế thì tự chuyển) đã chốt; Mẫu 104 để dành cho mục E, vẽ sau. Bản 1.6d thêm E1, E2, E4, E5, E6, E7, E10, E11 ở mục E; E1, E6, E7, E10, E11 phải vẽ mẫu cho tôi duyệt trước. C3, C18, E3, E8, E9, E12, E13 đã bỏ, không làm. CHƯA ĐƯỢC SỬA MÃ cho tới khi tôi duyệt.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 

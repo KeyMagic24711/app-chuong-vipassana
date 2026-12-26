@@ -59,6 +59,10 @@ class ScreenshotTest(private val variant: String, private val dark: Boolean, pri
 
     private val n = {}
 
+    /** Cố định 4 giờ sáng: mọi chuông còn ở phía trước, ảnh không đổi theo giờ chạy test. */
+    @org.junit.Before fun fixClock() { vn.chuongthien.app.ui.clock = { java.time.LocalDate.now().atTime(4, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() } }
+    @org.junit.After fun realClock() { vn.chuongthien.app.ui.clock = System::currentTimeMillis }
+
     @Test fun today() = shot("01-hom-nay", ready = "05:00") { TodayScreen(n, {}, n, n, n, n, {}) }
     @Test fun programs() = shot("02-chuong-trinh") { ProgramsScreen(n, {}, n) }
     @Test fun program10() = shot("03-khoa-10-ngay") { ProgramScreen(2, n, {}, {}, { _, _ -> }, {}, {}) }

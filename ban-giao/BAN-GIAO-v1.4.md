@@ -2,7 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 174, ĐÃ PHÁT HÀNH 1.6c, HẾT QUYỀN SỬA MÃ, VIỆC MỚI PHẢI HỎI CHỦ DỰ ÁN)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 175, ĐANG LÀM BẢN 1.6d, ĐÃ ĐƯỢC TOÀN QUYỀN TỚI KHI RA APK)
+
+**ĐANG LÀM BẢN 1.6d (từ 26/12/2026).** Chủ dự án cho phép (nguyên văn): "Toàn quyền duyệt cho ra bản APK. Bản APK này sẽ là 1.6d". Gồm sửa mã hai app và Worker, triển khai Worker, dựng và phát hành v1.6d (versionCode từ 150). Quyền hết khi 1.6d ra. Nội dung: mục D và E của `KE-HOACH-BAN-SAU.md` (không làm D11, D12, E3, E8, E9, E12, E13). Đã xong mã phần chuông và giao diện (các ô đã đánh dấu); còn D9, D10, E10, hướng dẫn Bell Remote, rồi kiểm thử đủ và phát hành.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1240,3 +1242,10 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 ## Lần 174, 26/12/2026: duyệt Mẫu 111, vẽ Mẫu 112
 
 - Chủ dự án duyệt Mẫu 111, đưa bộ màu Bầu trời (D15) vào bản 1.6d. Mẫu 112 vẽ bộ màu này cho Bell Remote và Khóa ngắn ngày, chờ duyệt. Mã app và Worker chưa đổi.
+
+## Lần 175, 26/12/2026: được lệnh làm 1.6d, xong phần chuông và giao diện
+
+- Chủ dự án duyệt Mẫu 112 và cho toàn quyền làm bản 1.6d tới khi ra APK.
+- Đã code: D1 đến D8, D13, D14, D15, E1, E2, E4, E5, E6, E7, E11; hướng dẫn trong app và `huong-dan/*-v1.6d*.md` của Vipassana Bell. Test mới: `Ban16dTest`, `Ban16dUiTest`. `ScreenshotTest`, `GuideShotsTest` cố định giờ 04:00 qua `TodayScreen.clock`.
+- Mẹo: test giao diện nối nhau trong một máy ảo phải chờ `Scheduler.reschedule` (chạy trên UiMain) xong hẳn ở `@After`, không thì bài sau đứng chờ khóa (xem `Ban16dUiTest.clean`).
+- Chưa làm: D9, D10, E10 (máy chủ, Bell Remote, Worker), hướng dẫn Bell Remote 1.6d. Chưa chạy đủ bộ test, chưa dựng.

@@ -41,9 +41,6 @@ data class Ext(val mode: Int, val parts: List<Part>) {
 
     fun uses(id: Long) = parts.any { p -> p.items.any { it.contains(id) } }
 
-    /** Các nhạc đang thật sự được dùng (bỏ qua phần đã tắt, vd Doha đang tắt). */
-    fun usesActive(id: Long) = parts.any { p -> !p.disabled && p.items.any { it.contains(id) } }
-
     /** Các phần đổi theo ngày đã lên mục của hôm [day] (gọi khi chuông thật sự kêu). */
     fun played(day: Long) = copy(parts = parts.map { if (it.rotate) it.played(day) else it })
 
@@ -132,14 +129,16 @@ object Timeline {
         val startMs get() = segs.firstOrNull()?.startMs ?: 0L
         val endMs get() = segs.lastOrNull()?.let { it.startMs + it.durMs } ?: 0L
         /** Cả bộ như một file âm thanh (bản 1.2, việc 19). */
-        fun whole() = Whole(segs.map { it.startMs - startMs }, segs.map { it.durMs })
+        fun whole() = Whole(segs.map { it.startMs - startMs }, segs.map { it.durMs }, main)
+        /** Số bài thuộc nhạc chuông chính (phần đầu); các bài sau là bài phát thêm. */
+        val main get() = segs.count { it.part == segs.first().part }
     }
 
     /**
      * Chuông kết hợp coi như một file: [rel] là chỗ bắt đầu từng bài tính từ đầu bộ, [dur] là độ dài từng bài (mili giây).
-     * Tổng thời gian gồm cả các khoảng lặng giữa các phần.
+     * Tổng thời gian gồm cả các khoảng lặng giữa các phần. [main]: số bài đầu thuộc nhạc chuông chính.
      */
-    data class Whole(val rel: List<Long>, val dur: List<Long>) {
+    data class Whole(val rel: List<Long>, val dur: List<Long>, val main: Int = rel.size) {
         val total: Long get() = if (rel.isEmpty()) 0L else rel.last() + dur.last()
 
         /** Tua tới [x]: phát bài [index] từ [offset]; rơi vào khoảng lặng thì [offset] = null, chờ [waitMs] rồi phát bài [index]. */

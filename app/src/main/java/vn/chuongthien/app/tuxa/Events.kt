@@ -81,9 +81,9 @@ object Events {
         true
     }
 
-    /** Chuông [name] lúc [at] không kêu. */
-    fun missed(ctx: Context, at: Long, name: String, why: String, id: Long = 0) =
-        add(ctx, MISSED, at, JSONObject().put("name", name).put("why", why).put("bell", id))
+    /** Chuông [name] lúc [at] không kêu; [cut]: đang kêu thì bị máy tắt app. */
+    fun missed(ctx: Context, at: Long, name: String, why: String, id: Long = 0, cut: Boolean = false) =
+        add(ctx, MISSED, at, JSONObject().put("name", name).put("why", why).put("bell", id).apply { if (cut) put("cut", true) })
 
     /** Pin dưới [LOW]% mà chưa cắm sạc: báo một lần cho tới khi cắm sạc hay pin lên lại. */
     fun battery(ctx: Context, b: Maint.Battery = Maint.battery(ctx)) {

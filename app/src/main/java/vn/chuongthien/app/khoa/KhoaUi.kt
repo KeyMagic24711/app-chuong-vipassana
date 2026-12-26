@@ -109,15 +109,11 @@ fun KhoaHost(content: @Composable () -> Unit) {
     }
 }
 
-/** Màu của phần này: bộ Cổ điển theo Mẫu 14, bộ Hiện đại dùng luôn màu của app. */
+/** Màu của phần này: bộ Cổ điển nền sáng theo Mẫu 14, còn lại dùng luôn màu của app. */
 fun khoaPal(set: Int, dark: Boolean): Pal {
     val p = palette(set, dark)
     if (set == ThemeSet.MODERN) return p
-    return if (dark) p.copy(
-        bg = Color(0xFF0B1020), surface = Color(0xFF161C30), surface2 = Color(0xFF27304A), line = Color(0xFF2B3450), line2 = Color(0xFF57503C),
-        ink = Color(0xFFE9E4D8), ink2 = Color(0xFFA8A9B4), ink3 = Color(0xFFA8A9B4), title = Color(0xFFE9E4D8), primary = Color(0xFFEDBE72), onPrimary = Color(0xFF17120A),
-        chip = Color(0xFF1D1E2C), onChip = Color(0xFFEDBE72), gold = Color(0xFFEDBE72), danger = Color(0xFFF4AB97), dangerBg = Color(0xFF38261E), swOff = Color(0xFF434C68), segOn = Color(0xFF27304A),
-    ) else p.copy(
+    return if (dark) p else p.copy(
         bg = Color.White, surface = Color(0xFFFAF6EC), surface2 = Color(0xFFEDE5D2), line = Color(0xFFE9E1CE), line2 = Color(0xFFDCCB9F),
         ink = Color(0xFF16203F), ink2 = Color(0xFF565B70), ink3 = Color(0xFF565B70), title = Color(0xFF16203F), primary = Color(0xFF1E2B58), onPrimary = Color.White,
         chip = Color(0xFFF6ECD6), onChip = Color(0xFF84590F), gold = Color(0xFF84590F), danger = Color(0xFFA5231B), dangerBg = Color(0xFFFBE9E3), swOff = Color(0xFFA9A9B2),
@@ -132,9 +128,9 @@ fun nightPal(set: Int): Pal {
         ink = Color(0xFFF4F4F6), ink2 = Color(0xFFB9B9C2), ink3 = Color(0xFFB9B9C2), title = Color(0xFFF4F4F6), primary = Color(0xFF8AF0D2), onPrimary = Color(0xFF04211A),
         gold = Color(0xFF8AF0D2), chip = Color(0xFF123B31), onChip = Color(0xFFA6F0DA), swOff = Color(0xFF73737F),
     ) else p.copy(
-        bg = Color(0xFF080B16), surface = Color(0xFF121830), surface2 = Color(0xFF222B4C), line = Color(0xFF56618C), line2 = Color(0xFF56618C),
-        ink = Color(0xFFF1EFE8), ink2 = Color(0xFFB4BACD), ink3 = Color(0xFFB4BACD), title = Color(0xFFF1EFE8), primary = Color(0xFFF0C661), onPrimary = Color(0xFF0B0F1E),
-        gold = Color(0xFFF0C661), chip = Color(0xFF3A3320), onChip = Color(0xFFFFDF94), swOff = Color(0xFF5E6993),
+        bg = Color(0xFF060607), surface = Color(0xFF161616), surface2 = Color(0xFF282828), line = Color(0xFF666666), line2 = Color(0xFF666666),
+        ink = Color(0xFFF4F4F4), ink2 = Color(0xFFBBBBBB), ink3 = Color(0xFFBBBBBB), title = Color(0xFFF1EFE8), primary = Color(0xFFF0C661), onPrimary = Color(0xFF0B0F1E),
+        gold = Color(0xFFF0C661), chip = Color(0xFF3A3320), onChip = Color(0xFFFFDF94), swOff = Color(0xFF757575),
     )
 }
 
@@ -147,6 +143,7 @@ fun KhoaTheme(run: Run? = null, content: @Composable () -> Unit) {
     val outer = pal
     var own by remember { mutableStateOf(Khoa.dark(ctx)) }
     val p = when {
+        ThemeSet.current == ThemeSet.SKY -> softNow().let { m -> if (run == null) softPal(m, own ?: outer.dark) else if (run.light) softPal(m, false) else softNight(m) }
         run == null -> khoaPal(ThemeSet.current, own ?: outer.dark)
         run.light -> khoaPal(ThemeSet.current, false).copy(swOff = Color(0xFF7480A8))
         else -> nightPal(ThemeSet.current)
@@ -157,14 +154,14 @@ fun KhoaTheme(run: Run? = null, content: @Composable () -> Unit) {
         onDispose { bars(view.context, view, outer) }
     }
     CompositionLocalProvider(LocalPal provides p, LocalFlip provides { if (run != null) KhoaRun.light(ctx, p.dark) else { own = !p.dark; Khoa.setDark(ctx, !p.dark) } }) {
-        Box(Modifier.fillMaxSize().background(p.bg).pointerInput(Unit) {}) { content() }
+        Box(Modifier.fillMaxSize().then(if (run != null && p.dark) Modifier.background(p.bg) else Modifier.softScene(p, false)).pointerInput(Unit) {}) { content() }
     }
 }
 
 @Suppress("DEPRECATION")
 private fun bars(ctx: Context, view: android.view.View, p: Pal) {
     val w = (ctx as? Activity)?.window ?: return
-    w.statusBarColor = p.bg.toArgb(); w.navigationBarColor = p.bg.toArgb()
+    w.statusBarColor = p.bar.toArgb(); w.navigationBarColor = p.bg.toArgb()
     WindowCompat.getInsetsController(w, view).let { it.isAppearanceLightStatusBars = !p.dark; it.isAppearanceLightNavigationBars = !p.dark }
 }
 

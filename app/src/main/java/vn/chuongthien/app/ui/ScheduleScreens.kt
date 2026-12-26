@@ -73,7 +73,7 @@ fun ScheduleScreen(
     var delete by remember { mutableStateOf<Courses.Info?>(null) }
 
     Scaffold(
-        containerColor = pal.bg,
+        containerColor = pal.page,
         topBar = { header?.invoke() ?: TopBar(tr("Lịch khóa thiền", "Course schedule"), help = scheduleHelp(), guide = 4) },
         floatingActionButton = { AddFab(tr("Xếp khóa thiền", "Schedule a course"), onAdd) },
     ) { pad ->
@@ -169,7 +169,7 @@ fun ScheduleScreen(
             confirm = tr("Xóa lịch", "Delete"), danger = true, dismiss = tr("Không xóa", "Keep"),
             onConfirm = {
                 delete = null
-                gate.require(Act.COURSE_DELETE, tr("Xóa lịch khóa thiền cần mật khẩu.", "Deleting a course needs the password.")) {
+                gate.require(Act.COURSE_DELETE, tr("Xóa lịch khóa thiền cần mã PIN.", "Deleting a course needs the PIN.")) {
                     scope.launch(UiMain) { deleteRun(ctx, undo, i.run) }
                 }
             },
@@ -268,7 +268,7 @@ fun ChangeDayDialog(i: Courses.Info, onDismiss: () -> Unit) {
         },
         confirmButton = {
             Button(enabled = sel != i.dayNow && conflict == null, onClick = {
-                gate.require(Act.COURSE_DAY, tr("Đổi ngày hiện tại của khóa cần mật khẩu.", "Changing the current day of a course needs the password.")) {
+                gate.require(Act.COURSE_DAY, tr("Đổi ngày hiện tại của khóa cần mã PIN.", "Changing the current day of a course needs the PIN.")) {
                     scope.launch(UiMain) {
                         conflict = Courses.changeDayConflict(ctx, i, sel)
                         if (conflict != null) return@launch
@@ -305,7 +305,7 @@ fun StopRunDialog(i: Courses.Info, defName: String, onDismiss: () -> Unit) {
             Button(
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 onClick = {
-                    gate.require(Act.COURSE_STOP, tr("Dừng khóa cần mật khẩu.", "Stopping a course needs the password.")) {
+                    gate.require(Act.COURSE_STOP, tr("Dừng khóa cần mã PIN.", "Stopping a course needs the PIN.")) {
                         scope.launch(UiMain) {
                             // Rà soát thu5, B5: dừng nhầm thì Hoàn tác, khóa chạy tiếp đúng như trước.
                             val snap = Undo.snapRun(ctx, i.run)
@@ -332,7 +332,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
     val scope = rememberCoroutineScope()
     val programs by db.programs().observeAll().collectAsState(emptyList(), UiMain)
     val allBells by db.bells().observeAll().collectAsState(emptyList(), UiMain)
-    val courses = programs.filter { it.isCourse }
+    val courses = sortPrograms(programs.filter { it.isCourse })
     var run by remember { mutableStateOf<CourseRun?>(null) }
     var programId by remember { mutableLongStateOf(0L) }
     var start by remember { mutableLongStateOf(if (startDay > 0) startDay else Courses.today() + 1) }
@@ -365,7 +365,6 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
     }
     val overlap = clash?.takeIf { it.kind != Courses.SHARE && offers.isEmpty() }
     var pickProg by remember { mutableStateOf(false) }
-    var askDelete by remember { mutableStateOf(false) }
     var askPast by remember { mutableStateOf(false) }
     var askLeave by remember { mutableStateOf(false) }
     // Sửa lịch đã có mà đổi gì đó rồi bấm quay lại: hỏi trước khi bỏ thay đổi.
@@ -393,22 +392,21 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
         SoundAsk.ask(ctx, programId)
         onBack()
     }
-    fun save() = gate.require(Act.COURSE_SCHEDULE, tr("Xếp lịch hoặc sửa lịch khóa thiền cần mật khẩu.", "Scheduling or editing a course needs the password.")) { saveNow() }
+    fun save() = gate.require(Act.COURSE_SCHEDULE, tr("Xếp lịch hoặc sửa lịch khóa thiền cần mã PIN.", "Scheduling or editing a course needs the PIN.")) { saveNow() }
 
     var others by remember { mutableStateOf<List<CalRun>>(emptyList()) }
     MainEffect(runId) { others = Courses.list(ctx).filter { it.run.id != runId && it.state != Courses.DONE }.map { CalRun(it.shownFirst, it.last, false) } }
     val next = { if (first <= today) askPast = true else save() }
     SheetPage(if (runId > 0) tr("Sửa lịch khóa thiền", "Edit course") else tr("Xếp khóa thiền", "Schedule a course"), { leave() }, footer = {
         if (loaded && courses.isNotEmpty()) {
-            if (run != null) PrimaryButton(tr("Xóa lịch này", "Delete this course"), { askDelete = true }, danger = true)
             PrimaryButton(tr("Lưu", "Save"), { if (offers.isNotEmpty()) askCut = true else next() }, enabled = prog != null && typed is DateInput.Ok && overlap == null && last >= today)
         }
     }) {
         if (!loaded) return@SheetPage
-        FieldTitle(tr("Chương trình chuông", "Bell program"))
+        FieldTitle(tr("Mẫu khóa", "Template"))
         if (courses.isEmpty()) {
-            WarnCard(tr("Chưa có chương trình nào bật Dùng cho khóa thiền. Vào Khóa thiền › Mẫu khóa, mở một mẫu và bật mục này.",
-                "No program has Use for courses on yet. Open a template in Courses › Templates and turn it on."), tr("Đóng", "Close"), onBack)
+            WarnCard(tr("Chưa có mẫu khóa nào bật Dùng cho khóa thiền. Vào Khóa thiền › Mẫu khóa, mở một mẫu và bật mục này.",
+                "No template has Use for courses on yet. Open a template in Courses › Templates and turn it on."), tr("Đóng", "Close"), onBack)
             return@SheetPage
         }
         PickCard(prog?.label ?: tr("Chọn khóa thiền", "Choose a course"), prog?.let { courseLine(it) }) { pickProg = true }
@@ -450,7 +448,7 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
     if (pickProg) {
         var sel by remember { mutableLongStateOf(programId) }
         AppDialog(tr("Chọn khóa thiền", "Choose a course"), { pickProg = false }, confirm = tr("Chọn", "Choose"), onConfirm = { programId = sel; pickProg = false }) {
-            Muted(tr("Chương trình dùng cho khóa thiền", "Programs used for courses"), size = 13)
+            Muted(tr("Mẫu dùng cho khóa thiền", "Templates used for courses"), size = 13)
             courses.forEach { p -> RadioCard(p.id == sel, p.label, programSub(p, allBells.filter { it.programId == p.id })) { sel = p.id } }
         }
     }
@@ -475,22 +473,6 @@ fun AddRunScreen(runId: Long, onBack: () -> Unit, startDay: Long = 0) {
             )
             Muted(tr("Chuông theo %s ngay từ chuông kế tiếp. Các chuông đã qua sẽ không kêu lại.", "Bells follow %s from the next bell. Past bells do not ring again.").format(n))
         }
-    }
-    if (askDelete) {
-        val r = run
-        AppDialog(
-            tr("Xóa lịch %s %s?", "Delete %s %s?").format(Courses.runLabel(r?.name.orEmpty()), Courses.dm(start)), { askDelete = false },
-            confirm = tr("Xóa lịch", "Delete"), danger = true, dismiss = tr("Không xóa", "Keep"),
-            onConfirm = {
-                askDelete = false
-                if (r != null) gate.require(Act.COURSE_DELETE, tr("Xóa lịch khóa thiền cần mật khẩu.", "Deleting a course needs the password.")) {
-                    scope.launch(UiMain) {
-                        deleteRun(ctx, undo, r)
-                        onBack()
-                    }
-                }
-            },
-        ) { Muted(tr("Khóa này sẽ không chạy vào những ngày đó nữa.", "The course will no longer run on those days.")) }
     }
 }
 
@@ -638,7 +620,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
     val gate = rememberGate()
     val programs by db.programs().observeAll().collectAsState(emptyList(), UiMain)
     val allBells by db.bells().observeAll().collectAsState(emptyList(), UiMain)
-    val courses = programs.filter { it.isCourse }
+    val courses = sortPrograms(programs.filter { it.isCourse })
     var programId by rememberSaveable { mutableLongStateOf(0L) }
     var index by rememberSaveable { mutableIntStateOf(-1) }
     MainEffect(courses) { if (courses.none { it.id == programId }) courses.firstOrNull()?.let { programId = it.id; index = -1 } }
@@ -670,11 +652,11 @@ fun StartCourseScreen(onBack: () -> Unit) {
         if (p != null) PrimaryButton(tr("Bắt đầu khóa", "Start course"), { if (ask.isNotEmpty()) askCut = true else confirm = true }, enabled = overlap == null)
     }) {
         if (courses.isEmpty()) {
-            WarnCard(tr("Chưa có chương trình nào bật Dùng cho khóa thiền. Vào Khóa thiền › Mẫu khóa, mở một mẫu và bật mục này.",
-                "No program has Use for courses on yet. Open a template in Courses › Templates and turn it on."), tr("Đóng", "Close"), onBack)
+            WarnCard(tr("Chưa có mẫu khóa nào bật Dùng cho khóa thiền. Vào Khóa thiền › Mẫu khóa, mở một mẫu và bật mục này.",
+                "No template has Use for courses on yet. Open a template in Courses › Templates and turn it on."), tr("Đóng", "Close"), onBack)
             return@SheetPage
         }
-        FieldTitle(tr("Chương trình chuông", "Bell program"))
+        FieldTitle(tr("Mẫu khóa", "Template"))
         PickCard(p?.label ?: tr("Chọn khóa thiền", "Choose a course"), p?.let { courseLine(it) }) { pickProg = true }
         if (p != null) {
             // Mockup B1, B1a, B1b (anh duyệt 16/12): mặc định hôm nay là ngày bắt đầu khóa; chọn ngày khác thu gọn
@@ -710,7 +692,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
     if (pickProg) {
         var sel by remember { mutableLongStateOf(programId) }
         AppDialog(tr("Chọn khóa thiền", "Choose a course"), { pickProg = false }, confirm = tr("Chọn", "Choose"), onConfirm = { programId = sel; index = -1; pickProg = false }) {
-            Muted(tr("Chương trình dùng cho khóa thiền", "Programs used for courses"), size = 13)
+            Muted(tr("Mẫu dùng cho khóa thiền", "Templates used for courses"), size = 13)
             courses.forEach { c -> RadioCard(c.id == sel, c.label, programSub(c, allBells.filter { it.programId == c.id })) { sel = c.id } }
         }
     }
@@ -720,7 +702,7 @@ fun StartCourseScreen(onBack: () -> Unit) {
         val lack = need?.missing.orEmpty()
         fun go(load: Boolean) {
             confirm = false
-            gate.require(Act.COURSE_SCHEDULE, tr("Bắt đầu khóa cần mật khẩu.", "Starting a course needs the password.")) {
+            gate.require(Act.COURSE_SCHEDULE, tr("Bắt đầu khóa cần mã PIN.", "Starting a course needs the PIN.")) {
                 scope.launch(UiMain) {
                     Courses.applyCuts(ctx, offers)
                     Courses.startNow(ctx, p.id, p.num(idx), CourseRun(programId = p.id, name = "", startDay = zero)

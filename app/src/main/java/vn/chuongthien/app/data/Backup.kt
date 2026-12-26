@@ -176,7 +176,7 @@ object Backup {
         }
         if (!d.has("program") || !d.has("bell")) {
             tmp.deleteRecursively()
-            throw IllegalArgumentException(tr("File sao lưu thiếu dữ liệu chương trình chuông", "The backup is missing bell program data"))
+            throw IllegalArgumentException(tr("File sao lưu thiếu dữ liệu mẫu khóa", "The backup is missing template data"))
         }
         return Loaded(d, tmp)
     }

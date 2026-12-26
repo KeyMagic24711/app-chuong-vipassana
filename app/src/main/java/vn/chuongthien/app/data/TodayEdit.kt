@@ -72,7 +72,7 @@ object TodayEdit {
             // Chế độ mặc định: hôm nay giờ đã giống lịch gốc, bỏ bản riêng.
             if (p.forDay != null) Courses.dropProgram(db, p.id)
         }
-        log(ctx, { src.dayName(day.day) + " · " + src.label }) { tr("Đã cập nhật ngày này vào lịch gốc", "Saved this day to the original program") }
+        log(ctx, { src.dayName(day.day) + " · " + src.label }) { tr("Đã cập nhật ngày này vào mẫu khóa", "Saved this day to the template") }
         return true
     }
 
@@ -94,7 +94,7 @@ object TodayEdit {
                 }
             }
         }
-        log(ctx, { src.dayName(day.day) + " · " + src.label }) { tr("Đã khôi phục ngày này theo lịch gốc", "Restored this day from the original program") }
+        log(ctx, { src.dayName(day.day) + " · " + src.label }) { tr("Đã khôi phục ngày này theo mẫu khóa", "Restored this day from the template") }
         return true
     }
 

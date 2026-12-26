@@ -380,7 +380,6 @@ class Ctl(private val ctx: Context, dev: RemoteCore.Dev, private val scope: Coro
 
     fun seenMissed(ids: List<Long>) = quick("missed", JSONObject().put("ids", JSONArray(ids))) { null }
     fun lowDone() { conf.setLowSeen(dev.id, true); lowSeen = true }
-    fun dismissRingFailed() { ringFailed = false }
 
     /** Hết giờ kêu: bỏ khung "đang kêu"; chuông do mình đánh thì báo đã kêu xong. */
     fun tick() {

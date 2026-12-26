@@ -102,8 +102,8 @@ object Session {
         s == null || current != s -> null
         s.today -> vn.chuongthien.app.tr("Không hỏi lại khi sửa chuông hôm nay, cho tới khi rời màn Hôm nay hoặc tắt màn hình.",
             "Not asked again for today's bells until you leave Today or the screen turns off.")
-        else -> vn.chuongthien.app.tr("Không hỏi lại cho tới khi rời chương trình này hoặc tắt màn hình.",
-            "Not asked again until you leave this program or the screen turns off.")
+        else -> vn.chuongthien.app.tr("Không hỏi lại cho tới khi rời mẫu khóa này hoặc tắt màn hình.",
+            "Not asked again until you leave this template or the screen turns off.")
     }
 
     /** App ra nền (tắt màn hình, bấm Home, chuyển app, màn chuông kêu che app): khóa lại. */

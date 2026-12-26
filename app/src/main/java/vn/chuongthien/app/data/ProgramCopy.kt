@@ -30,7 +30,7 @@ object ProgramCopy {
     fun merge(src: JSONObject, programId: Long, dst: JSONObject): Result {
         val out = JSONObject(dst.toString())
         val prog = list(arr(src, "program")).firstOrNull { it.optLong("id") == programId }
-            ?: throw IllegalArgumentException("Không có chương trình $programId")
+            ?: throw IllegalArgumentException("Không có mẫu khóa $programId")
         val bells = list(arr(src, "bell")).filter { it.optLong("programId") == programId }
         val srcRings = list(arr(src, "ringtone")).associateBy { it.optLong("id") }
 
