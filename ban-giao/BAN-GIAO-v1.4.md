@@ -1330,3 +1330,6 @@ Chủ dự án cho toàn quyền code và đưa web lên tới khi chạy đư�
 - Cloudflare: thêm binding `EMAIL` (send_email), `CF_ACCOUNT_ID`; đã onboard Email Sending. Chưa có secret `CF_EMAIL_TOKEN` (chủ dự án tự tạo nếu muốn web tự thêm email mới).
 - Triển khai: trong `execute`, đọc từng file từ raw GitHub ở đúng commit qua Browser Rendering `/content`, kiểm SHA-256, tải lên giữ secret (`keep_bindings`).
 - Để sau (đợt 2, cần app mới): sửa mẫu khóa từ xa, mã hóa khi tải, tạo nhóm nhạc.
+
+Cùng Lần 187, phần còn lại: thêm chuông lỡ (đánh bù, bỏ qua), hoàn tác, sao lưu máy, cập nhật app, tự đăng xuất khi không chạm 30 phút; CI gọi thử `https://admin.nguyenanhviet.ap.vn/` (chạy 52171674415: đạt). Đã gửi thư báo địa chỉ tới email khôi phục. Chưa có trên web: tùy chọn nhanh khóa đang chạy, bật mã PIN, xóa máy, đánh sao (làm trên Bell Remote). Đang chờ chủ dự án dùng thử.
+
