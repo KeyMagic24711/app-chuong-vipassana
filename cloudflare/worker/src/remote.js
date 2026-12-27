@@ -94,6 +94,8 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS gone(bell TEXT NOT NULL, remote TEXT NOT NULL, at INTEGER NOT NULL, ignored INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(bell, remote))",
   // Bản 1.6d: máy chuông hay dùng của máy chủ. Dòng bell = '' là dấu đã dùng sao; chưa có dấu (app chủ bản cũ) thì máy chủ nhận tin từ mọi máy.
   "CREATE TABLE IF NOT EXISTS sao(bell TEXT PRIMARY KEY, at INTEGER NOT NULL)",
+  // Web quản trị: mật khẩu đổi trên web (một mật khẩu cho web và cho Bell Remote). Chưa đổi thì dùng MASTER_KEY_SHA256.
+  "CREATE TABLE IF NOT EXISTS web_mk(k INTEGER PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, at INTEGER NOT NULL)",
 ];
 
 const ready = new WeakSet();
@@ -202,6 +204,8 @@ export async function wake(env, ctx, id, type) {
 // ───────── Danh tính và quyền ─────────
 
 export async function auth(request, env) {
+  // ACTOR chỉ do web.js đặt sau khi đã kiểm phiên đăng nhập; yêu cầu từ ngoài không đặt được.
+  if (env.ACTOR) return { id: env.ACTOR, kind: "remote" };
   const h = request.headers.get("authorization") || "";
   const m = /^Device ([0-9a-f]{16})\.([A-Za-z0-9_-]{20,100})$/.exec(h.trim());
   if (!m) return null;
@@ -212,6 +216,7 @@ export async function auth(request, env) {
 }
 
 export async function masterId(env) {
+  if (env.ACTOR) return env.ACTOR;
   const r = await env.DB.prepare("SELECT remote FROM master WHERE k = 1").first();
   return r ? r.remote : null;
 }
@@ -380,6 +385,14 @@ export async function tick(env, ctx) {
   return { lost };
 }
 
+/** Mật khẩu chủ: đã đổi trên web thì theo bảng web_mk, chưa thì theo secret. null: chưa đặt. */
+export async function checkMaster(env, code) {
+  const r = await env.DB.prepare("SELECT salt, hash FROM web_mk WHERE k = 1").first();
+  if (r) return !!code && sameText(await sha256Hex(r.salt + code), r.hash);
+  if (!env.MASTER_KEY_SHA256) return null;
+  return !!code && sameText(await sha256Hex(code), env.MASTER_KEY_SHA256.trim().toLowerCase());
+}
+
 async function masterActivate(request, env, d) {
   if (d.kind !== "remote") return err(403, "Chỉ Bell Remote");
   const o = await body(request, 1024);
@@ -391,8 +404,9 @@ async function masterActivate(request, env, d) {
   const all = await fails(env, "master", t - HOUR);
   if (all.n >= R.masterGlobalFails) return err(429, "Nhập sai nhiều lần", { minutes: Math.max(1, Math.ceil((all.first + HOUR - t) / 60000)) });
   const code = typeof o.code === "string" ? o.code.trim() : "";
-  if (!env.MASTER_KEY_SHA256) return err(503, "Chưa đặt mã chủ");
-  if (!code || !sameText(await sha256Hex(code), env.MASTER_KEY_SHA256.trim().toLowerCase())) {
+  const right = await checkMaster(env, code);
+  if (right === null) return err(503, "Chưa đặt mã chủ");
+  if (!right) {
     await noteFail(env, "master:" + d.id);
     await noteFail(env, "master");
     return err(403, "Mã chủ không đúng", { left: Math.max(0, R.masterFails - mine.n - 1) });

@@ -11,6 +11,7 @@
  * Mọi đường khác trả 404. Đọc công khai âm thanh và APK vẫn đi thẳng R2 (audio.nguyenanhviet.ap.vn, r2.dev).
  */
 
+import { web } from "./web.js";
 import { khoa, khoaTick } from "./khoa.js";
 import { remote, tick } from "./remote.js";
 
@@ -293,6 +294,7 @@ export default {
       try { return decodeURIComponent(s); } catch (_) { return "\u0000"; }
     });
     const m = request.method;
+    if (p[0] === "quan-tri") return web(request, env, ctx, p.slice(1));
     if (p[0] !== "v1") return err(404, "Không có");
     const [, a, b, c] = p;
 
