@@ -608,3 +608,9 @@ Trang tổng hợp mục D1 đến D10 của `KE-HOACH-BAN-SAU.md`, hình lấy 
 Mục E1, E6, E7, E10, E11 của `KE-HOACH-BAN-SAU.md`, ảnh chụp từ mã 1.6d (chủ dự án cho toàn quyền bản này). Mở: [`mau-104.html`](mau-104.html).
 
 <a href="anh/mau-104.jpg"><img src="anh/mau-104.jpg" width="780" alt="Mẫu 104, năm chỗ sửa nhỏ của bản 1.6d"></a>
+
+## Mẫu 113: Web quản trị, tông Cổ điển
+
+**Chờ duyệt, chưa làm.** Theo yêu cầu 27/12/2026, mục D11 của `KE-HOACH-BAN-SAU.md`: điều khiển máy như Bell Remote, sửa lịch mẫu từ xa, tải âm thanh lên và chọn bài mã hóa khi tải về. Số liệu là ví dụ. Màn "Cho phép" chưa vẽ lại. Mở: [`mau-113.html`](mau-113.html).
+
+<a href="anh/mau-113.jpg"><img src="anh/mau-113.jpg" width="700" alt="Mẫu 113, năm màn của web quản trị tông Cổ điển"></a>

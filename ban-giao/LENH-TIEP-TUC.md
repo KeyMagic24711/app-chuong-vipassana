@@ -1,6 +1,6 @@
 # Câu lệnh tiếp quản sau bản 1.6d
 
-Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 26/12/2026 (Lần 185, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
+Khi AI đang làm hết lượt giữa chừng, chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 26/12/2026 (Lần 186, nhánh `ban-1.4`). Câu lệnh của các bản trước xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.6d.
@@ -10,7 +10,7 @@ Nhánh làm việc: ban-1.4. Đang phát hành: 1.6d (release v1.6d, versionCode
 === TÌNH TRẠNG: ĐÃ PHÁT HÀNH 1.6d (26/12/2026), KHÔNG CÓ VIỆC ĐANG LÀM DỞ ===
 - Quyền làm 1.6d đã hết. Chưa được sửa mã cho bản sau tới khi tôi duyệt.
 - Để sau, chưa làm: D11 (web quản trị, tạm hoãn), D12 (Mẫu 98), Mẫu 96 và 99. Đã bỏ hẳn, đừng đề xuất lại: C3, C18, E3, E8, E9, E12, E13. Xem ban-giao/KE-HOACH-BAN-SAU.md.
-- Tôi còn phải thử 1.6d trên máy thật. Mẫu vẽ mới đánh số từ 113.
+- Tôi còn phải thử 1.6d trên máy thật. Mẫu vẽ mới đánh số từ 114. Mẫu 113 (web quản trị, D11) đang chờ tôi duyệt, chưa được code.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
 Các bước:

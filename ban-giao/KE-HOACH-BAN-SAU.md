@@ -180,6 +180,9 @@ versionCode từ 150. Còn nhận thêm việc; chủ dự án duyệt làm thì
     - Máy chuông: dòng thời gian cả ngày của mọi máy, đường chỉ giờ hiện tại, bấm máy để điều khiển ở ô bên phải. Trạng thái có cả hình và chữ, không chỉ màu.
     - Lịch chuông: một bảng cho cả khóa, hàng là chuông, cột là ngày; sửa một ngày hoặc Ngày 1 đến Ngày 10; ô đã sửa đổi màu, có Hoàn tác, gửi một lần. Cùng bảng này sửa được mẫu mặc định.
     - Cho phép: bảng máy và khóa, tích ô. Khóa ngắn ngày và Kho âm thanh: kéo thả file. Nút đổi Ít máy, Nhiều máy ở đầu màn Máy chuông.
+  - **Nhắc lại ngày 27/12/2026 (hết tạm hoãn ở mức lập kế hoạch và vẽ mẫu, chưa được code).** Chủ dự án yêu cầu: web tải được âm thanh mới và chọn bài nào mã hóa khi tải về app; sắp xếp, chỉnh sửa lịch mẫu từ xa (máy đã tải giữ nguyên, lần tải sau mới nhận bản mới); điều khiển app như Bell Remote; tông màu Cổ điển. Mẫu 113 chờ duyệt.
+    - Cần bản app mới: nhận lịch mẫu từ máy chủ, và giải mã bài đánh dấu mã hóa trong kho chung. Máy ở 1.6d không có hai phần này.
+    - Chưa chốt: bài "mã hóa khi tải về" thì ai cũng tải được, hay chỉ máy được cho phép. Bài mã hóa không được để ở kho công khai, nếu không ai có đường dẫn vẫn tải được bản gốc.
 - [ ] **D12. Quản trị toàn hệ thống (để tương lai).** Mẫu 98 (bấm thử được, giao diện Hiện đại), chờ duyệt. Mở rộng D11. Chủ dự án nêu 26/12/2026: hàng trăm trung tâm trên thế giới, mỗi nơi 2 đến 3 máy chuông và vài Bell Remote; web phải tải được âm thanh, thêm chuông mặc định, đổi giao diện mặc định, đổi kho âm thanh, đổi lịch cho các máy đang dùng.
   - Trung tâm: thêm một lớp nhóm máy (tên, nước, múi giờ). Máy chuông và Bell Remote đã ghép thì gợi ý vào chung; máy chưa rõ để ở "Chưa xếp". Mọi giờ hiện theo giờ của trung tâm.
   - Bộ mặc định có số bản trên máy chủ: 8 chương trình, âm thanh mặc định, giao diện, nền, ngôn ngữ, âm lượng. Máy mới cài lấy bản mới nhất; không có mạng thì dùng bản đóng trong app như hiện nay.

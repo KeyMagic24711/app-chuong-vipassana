@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 26/12/2026, Lần 185, ĐÃ PHÁT HÀNH BẢN 1.6d)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 27/12/2026, Lần 186, ĐÃ PHÁT HÀNH BẢN 1.6d; web quản trị chờ duyệt Mẫu 113)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6d (26/12/2026).** Release `v1.6d` là Latest, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
 - App chuông: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
@@ -1314,3 +1314,8 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 - Đã tải hai APK về kiểm: versionCode 150, versionName 1.6d, cùng chứng chỉ ký `5b541fdcb0d2…` với 1.6c. SHA-256 khớp số ghi lúc dựng: App chuông `50eab840…` (13.432.045 byte), Bell Remote `06ad531a…` (13.887.442 byte).
 - Bốn kênh cập nhật (App chuông, Bell Remote, mỗi app có kênh thử), qua cả hai địa chỉ: đều trả versionCode 150.
 - Chưa thử trên điện thoại thật.
+
+## Lần 186, 27/12/2026: vẽ Mẫu 113, web quản trị
+
+- Chủ dự án nhắc lại web quản trị (D11). Đã vẽ Mẫu 113 tông Cổ điển và ghi yêu cầu mới vào D11. Chưa sửa mã; chờ duyệt.
+- Cũng hỏi về nền tối: chưa bộ màu nào đen 100% (`#0B0B0B`, `#0B0B0D`, màn phát bài `#060607`). Chủ dự án chưa quyết có đổi không.
