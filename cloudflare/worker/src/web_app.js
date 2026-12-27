@@ -160,7 +160,7 @@ function adminPage(K) {
   }
 
   // ───── Máy chuông ─────
-  var devices = [], devId = "", editing = null;
+  var devices = [], devId = "", editing = null, undo = null;
   function note(d) {
     var s = d.status || {};
     if (d.seen && Date.now() - d.seen > 3600000) return { note: "Mất liên lạc", bad: true };
@@ -194,7 +194,10 @@ function adminPage(K) {
   }
   async function control(type, data, done) {
     var r = await command(type, data, done);
-    if (r && r.state === "done") { await loadDevices(); draw(); }
+    if (r && r.state === "done") {
+      if (r.result.undo) undo = { dev: devId, id: r.result.undo, until: Date.now() + 60000 };
+      await loadDevices(); draw();
+    }
   }
   function deviceMain(d) {
     var s = d.status || {}, next = s.next;
@@ -219,9 +222,21 @@ function adminPage(K) {
         : [hours, button("Tạm tắt", function () { return control("pause", { until: Date.now() + Number(hours.value) * 3600000 }, "Đã tạm tắt"); })],
         next ? button("Bỏ qua chuông kế", function () { return confirm("Bỏ qua chuông " + clock(next.at) + "?") ? control("skip", { at: next.at }, "Đã bỏ qua") : null; }) : null,
         next ? button("Muộn 10 phút", function () { return control("shift", { delta: 10, all: false, at: next.at }, "Đã lùi 10 phút"); }) : null),
+      undo && undo.dev === d.id && undo.until > Date.now() ? h("div", { class: "note" }, button("Hoàn tác việc vừa làm", function () { var id = undo.id; undo = null; return control("undo", { id: id }, "Đã hoàn tác"); })) : null,
+      (s.missed || []).map(function (m) {
+        return h("div", { class: "note" }, "Chuông " + (m.name || "") + " lúc " + dayClock(m.at) + " không kêu ",
+          button("Đánh bù", function () { return control("missed", { id: m.id, "do": "ring" }, "Máy đang đánh bù"); }, "p"), " ",
+          button("Bỏ qua", function () { return control("missed", { id: m.id, "do": "skip" }, "Đã bỏ qua"); }));
+      }),
       h("div", { class: "btns" },
         button("Sửa lịch", function () { return openSchedule(d); }, "p"),
         s.missingSounds ? button("Tải " + s.missingSounds + " bài còn thiếu", function () { return control("sounds_get", null, "Máy đang tải nhạc"); }) : null,
+        button("Sao lưu máy", function () { return control("backup_now", null, "Máy đã sao lưu"); }),
+        button("Cập nhật app" + (d.app ? " (đang " + d.app + ")" : ""), async function () {
+          var r = await command("update", null, "Máy đã kiểm tra bản mới");
+          if (r && r.result.latest) toast("Máy đang dùng bản mới nhất");
+          else if (r && r.result.ready) toast("Máy đã tải bản " + r.result.version + ". Người ở máy chuông cần bấm cài.");
+        }),
         button("Đổi tên", async function () {
           var name = prompt("Tên máy", d.name || "");
           if (!name || !name.trim()) return;
@@ -583,8 +598,11 @@ function adminPage(K) {
     window.scrollTo(0, 0);
   }
   open("may");
-  // Màn điều khiển tự làm mới khi không sửa gì.
+  // Không chạm vào trang quá lâu thì tự đăng xuất; màn điều khiển tự làm mới không tính là đang dùng.
+  var used = Date.now();
+  ["pointerdown", "keydown"].forEach(function (n) { document.addEventListener(n, function () { used = Date.now(); }); });
   setInterval(async function () {
+    if (Date.now() - used > 30 * 60000) { await api("POST", "ra", {}); location.reload(); return; }
     var a = document.activeElement;
     if (tab !== "may" || editing || document.hidden || (a && (a.tagName === "INPUT" || a.tagName === "SELECT"))) return;
     await loadDevices(); if (tab === "may" && !editing) draw();

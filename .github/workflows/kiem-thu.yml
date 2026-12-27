@@ -185,6 +185,7 @@ jobs:
           set -e
           api=https://api.nguyenanhviet.ap.vn/v1
           curl -fsS --retry 3 "$api/ping"; echo
+          curl -fsS --retry 3 https://admin.nguyenanhviet.ap.vn/ | grep -q login.js && echo "trang quản trị: được"
           r1=$(curl -sS --retry 3 -H "Authorization: Bearer $K1" "$api/auth"); echo "khóa chương trình: $r1"
           r2=$(curl -sS --retry 3 -H "Authorization: Bearer $K2" "$api/auth"); echo "khóa APK: $r2"
           [ "$r1" = '{"role":"program"}' ] && [ "$r2" = '{"role":"apk"}' ]
