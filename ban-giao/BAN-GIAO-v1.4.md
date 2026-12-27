@@ -2,7 +2,7 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 27/12/2026, Lần 186, ĐÃ PHÁT HÀNH BẢN 1.6d; web quản trị chờ duyệt Mẫu 113)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 27/12/2026, Lần 187, ĐÃ PHÁT HÀNH BẢN 1.6d; web quản trị đợt 1 đã triển khai)
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6d (26/12/2026).** Release `v1.6d` là Latest, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
 - App chuông: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
@@ -1319,3 +1319,14 @@ Chủ dự án giao (nguyên văn, trích): "Lên kế haochj cho bane 1.6b … 
 
 - Chủ dự án nhắc lại web quản trị (D11). Đã vẽ Mẫu 113 tông Cổ điển và ghi yêu cầu mới vào D11. Chưa sửa mã; chờ duyệt.
 - Cũng hỏi về nền tối: chưa bộ màu nào đen 100% (`#0B0B0B`, `#0B0B0D`, màn phát bài `#060607`). Chủ dự án chưa quyết có đổi không.
+
+## Lần 187, 27/12/2026: web quản trị đợt 1
+
+Chủ dự án cho toàn quyền code và đưa web lên tới khi chạy được, gồm bật gửi thư cho tên miền và thêm email của chủ dự án làm địa chỉ nhận; sau đó yêu cầu địa chỉ ngắn `admin.…`. Đợt 1 không ra APK mới.
+
+- Địa chỉ: `https://admin.nguyenanhviet.ap.vn` (cùng Worker `vipassana-bell-api`; `/quan-tri` trên tên miền api vẫn mở được). Mã: `cloudflare/worker/src/web.js`, `web_app.js`; test `test/web.test.mjs`.
+- Đăng nhập `admin` + mã chủ; đổi mật khẩu trên web thì Bell Remote dùng cùng mật khẩu (bảng `web_mk`). Quên mật khẩu: đường dẫn một lần, hạn 15 phút. Email mới phải bấm xác nhận.
+- Web gọi lại đường của `remote.js`, `khoa.js` qua `env.ACTOR` (chỉ web.js đặt, sau khi kiểm phiên).
+- Cloudflare: thêm binding `EMAIL` (send_email), `CF_ACCOUNT_ID`; đã onboard Email Sending. Chưa có secret `CF_EMAIL_TOKEN` (chủ dự án tự tạo nếu muốn web tự thêm email mới).
+- Triển khai: trong `execute`, đọc từng file từ raw GitHub ở đúng commit qua Browser Rendering `/content`, kiểm SHA-256, tải lên giữ secret (`keep_bindings`).
+- Để sau (đợt 2, cần app mới): sửa mẫu khóa từ xa, mã hóa khi tải, tạo nhóm nhạc.

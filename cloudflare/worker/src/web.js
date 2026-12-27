@@ -19,7 +19,7 @@ export const W = {
 };
 const MIN = 60000;
 const COOKIE = "qt";
-const SITE = "https://api.nguyenanhviet.ap.vn/quan-tri";
+const SITE = "https://admin.nguyenanhviet.ap.vn/";
 const FROM = "quantri@nguyenanhviet.ap.vn";
 const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[A-Za-z]{2,24}$/;
 const SONG = /^[A-Za-z0-9][A-Za-z0-9 _().&,-]{0,119}\.(mp3|m4a)$/;
@@ -55,7 +55,7 @@ const text = (s, type) => new Response(s, { headers: { ...HEADERS, "content-type
 const page = (script) => text('<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Đăng nhập</title><style>' +
   CSS + '</style></head><body><div id="app"></div><script src="/quan-tri/' + script + '"></script></body></html>', "text/html");
 
-const cookie = (value, seconds) => COOKIE + "=" + value + "; Path=/quan-tri; Max-Age=" + seconds + "; HttpOnly; Secure; SameSite=Strict";
+const cookie = (value, seconds) => COOKIE + "=" + value + "; Path=/; Max-Age=" + seconds + "; HttpOnly; Secure; SameSite=Strict";
 
 /** Băm của phiên đang dùng, hoặc null. */
 async function session(request, env) {

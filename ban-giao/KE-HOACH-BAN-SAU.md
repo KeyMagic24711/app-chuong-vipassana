@@ -238,3 +238,5 @@ Nên thêm
 - [x] **E11.** Pin yếu ban ngày: máy chuông chỉ nhắc lúc 20:00 (Bell Remote đã báo khi dưới 20%). Thêm khung ở Hôm nay khi dưới 20% và chưa cắm sạc.
 - E12. **Bỏ (26/12/2026).** Âm lượng dưới 30%: Bell Remote đã báo, máy chuông thì không. Thêm vào Kiểm tra máy và lần tự kiểm chiều trước khóa.
 - E13. **Bỏ (26/12/2026).** Lịch sử chuông phải qua Cài đặt, Kiểm tra máy. Đưa ra Cài đặt; chạm khung chuông lỡ (D6) thì mở Lịch sử.
+
+D11 (27/12/2026): đã duyệt và làm đợt 1, xem BAN-GIAO-v1.4.md Lần 187.

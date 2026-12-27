@@ -141,3 +141,11 @@ test("tạo khóa giữ kín và tải bài vào khóa", async () => {
   const up = await web(e, "PUT", "/api/khoa/khoa/" + id + "/bai/Bai.mp3?title=Bai&ms=1000", { cookie: c, raw: new Uint8Array(8) });
   assert.equal(up.status, 200, up.text);
 });
+
+test("tên miền admin mở thẳng trang quản trị ở gốc", async () => {
+  const { e } = await setup();
+  const c = (await login(e)).cookie;
+  const r = await worker.fetch(new Request("https://admin.test/", { headers: { cookie: c } }), e, {});
+  assert.match(await r.text(), /app\.js/);
+  assert.equal((await worker.fetch(new Request("https://api.test/"), e, {})).status, 404);
+});

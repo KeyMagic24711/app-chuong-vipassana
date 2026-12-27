@@ -294,6 +294,8 @@ export default {
       try { return decodeURIComponent(s); } catch (_) { return "\u0000"; }
     });
     const m = request.method;
+    // Tên miền admin.… mở thẳng trang quản trị ở gốc.
+    if (p.length === 0 && url.hostname.startsWith("admin.")) return web(request, env, ctx, []);
     if (p[0] === "quan-tri") return web(request, env, ctx, p.slice(1));
     if (p[0] !== "v1") return err(404, "Không có");
     const [, a, b, c] = p;
