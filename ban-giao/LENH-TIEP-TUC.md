@@ -1,11 +1,11 @@
-# Câu lệnh tiếp quản (web quản trị Studio, nhánh chính main, đang phát hành 1.6d)
+# Câu lệnh tiếp quản (web quản trị Studio, nhánh chính main, đang phát hành 2.0)
 
 Chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 28/12/2026 (Lần 194, bản 2.0, nhánh `main`). Câu lệnh cũ xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote).
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
-Nhánh làm việc duy nhất: main (đã gộp cả app, web quản trị cloudflare/worker/ và trang giới thiệu cloudflare/web/). Đang phát hành chính thức: 1.6d (release v1.6d, versionCode 150). Các bản 1.7/1.7.1 đã thu hồi khỏi phát hành chính thức do Google Play Protect đánh cờ bản APK mới dựng ngoài CH Play. Bản chính thức tiếp theo từ 155 trở lên.
+Nhánh làm việc duy nhất: main (đã gộp cả app, web quản trị cloudflare/worker/ và trang giới thiệu cloudflare/web/). Đang phát hành chính thức: 2.0 (release v2.0, versionCode 155). Các bản 1.7/1.7.1 đã thu hồi khỏi phát hành chính thức do Google Play Protect đánh cờ bản APK mới dựng ngoài CH Play. Bản chính thức tiếp theo từ 156 trở lên.
 
 === NỀN MÃ, ĐỌC TRƯỚC TIÊN ===
 - Mã trên main là bản 2.0, viết tiếp từ 1.6d (tag v1.6d). Kế hoạch và cách làm: ban-giao/KE-HOACH-v2.0.md.
@@ -16,7 +16,7 @@ Nhánh làm việc duy nhất: main (đã gộp cả app, web quản trị cloud
 === TÌNH TRẠNG (28/12/2026) ===
 - Tình trạng phát hành: xem "Đang ở đâu" trong ban-giao/BAN-GIAO-v1.4.md và release mới nhất trên GitHub.
 - Đọc ban-giao/KE-HOACH-v2.0.md, ban-giao/WEB-QUAN-TRI.md. Mẫu mới đánh số từ 120, không ghi đè mẫu cũ. TÔI DUYỆT MẪU RỒI MỚI CODE.
-- Play Protect: bản dựng lại từ đúng mã 1.6d vẫn bị báo đỏ (Lần 192), nên chưa chắc lỗi do mã 1.7. Tìm hướng xử lý và hỏi tôi trước khi ra bản mới.
+- Play Protect: bản dựng lại từ đúng mã 1.6d vẫn bị báo đỏ (Lần 192), nên chưa chắc lỗi do mã 1.7. Bản 2.0 chưa kiểm được trên máy thật có bị báo hay không: hỏi tôi kết quả.
 - Không có quyền nào đang mở: chưa được sửa mã, triển khai hay đổi Cloudflare tới khi tôi duyệt.
 - Để sau: D12, Mẫu 96, 98, 99. Đã bỏ hẳn, đừng đề xuất lại: C3, C18, E3, E8, E9, E12, E13.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.

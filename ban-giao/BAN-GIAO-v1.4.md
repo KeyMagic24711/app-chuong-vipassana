@@ -2,9 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 194)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 29/12/2026, Lần 195)
 
-**BẢN 2.0 (28/12/2026): mã đã xong trên `main`, viết tiếp từ 1.6d.** Kế hoạch: `KE-HOACH-v2.0.md`. Web quản trị viết lại theo Mẫu 118, app theo Mẫu 119. Tình trạng phát hành xem Lần 194 trở đi ở cuối file. Các dòng dưới đây về 1.6d và Mẫu 117 là ghi chép trước 2.0.
+**BẢN 2.0 (29/12/2026): đã phát hành chính thức (release v2.0, versionCode 155), web quản trị và máy chủ mới đã chạy. Viết tiếp từ 1.6d.** Kế hoạch: `KE-HOACH-v2.0.md`. Web quản trị viết lại theo Mẫu 118, app theo Mẫu 119. Tình trạng phát hành xem Lần 194 trở đi ở cuối file. Các dòng dưới đây về 1.6d và Mẫu 117 là ghi chép trước 2.0.
 
 **NỀN MÃ (chủ dự án chốt 28/12/2026): MỌI BẢN SAU LÀM TỪ MÃ 1.6d (tag `v1.6d`).**
 - Mã app trên `main` giống hệt 1.6d (đã đối chiếu, không khác file nào trong `app/`).
@@ -1397,3 +1397,11 @@ Chủ dự án: "Giao diện cũng chưa ổn lắm đau nhé hãy bàn giao l�
 - Chạy tại chỗ: `testChuongDebugUnitTest`, `testRemoteDebugUnitTest`, `lintChuongDebug` đạt; Worker 81/81.
 - Hai máy đang cài 1.7: gói dữ liệu gửi lên có `schema` 10 và đủ cột như 2.0 nên cài đè được, không phải gỡ app.
 - Mã PendingIntent mới: 123 (báo thức canh của gói `khoa/`).
+
+## Lần 195, 29/12/2026: thay máy chủ, web và phát hành 2.0
+
+- Commit `8ac9196`: Kiểm thử số 201 đạt cả 6 việc (có nâng cấp từ v1.4.1, v1.5, v1.6a trên máy ảo).
+- Worker `vipassana-bell-api`: 6 file từ `8ac9196`, đã so SHA-256 trước khi đưa lên. Đọc lại đủ 9 binding và cron `*/15 * * * *`; `/v1/ping` và trang đăng nhập chạy. Quay lại bản cũ: version `131dbe7a-a896-4f24-a0ef-94d06a2ef1c1` (mã giống `ff2b563`). D1 chỉ thêm bảng nên quay lại không phải sửa dữ liệu.
+- Dựng APK số 55: `VipassanaBell-2.0.apk` (SHA-256 `7b8f617c…`), `BellRemote-2.0.apk` (`96c9ec27…`), versionCode 155, cùng khóa ký với bản trước. Cả 4 kênh cập nhật đọc lại đúng 155.
+- Chưa kiểm được: chạy trên điện thoại thật (cuộc gọi, loa Bluetooth, máy tự tắt app), Play Protect có báo đỏ không, và web sau khi đăng nhập trên địa chỉ thật (mới bấm thử với dữ liệu giả).
+- App chỉ lấy lịch mẫu từ web sau khi chủ dự án bấm Phát hành lần đầu; trước đó dùng 8 mẫu đóng sẵn.
