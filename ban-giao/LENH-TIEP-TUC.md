@@ -14,6 +14,8 @@ Nhánh làm việc: ban-1.4. Đang phát hành: 1.6d (release v1.6d, versionCode
 - Để sau, cần bản app mới (đợt 2): sửa mẫu khóa từ xa, mã hóa khi tải về, tạo nhóm nhạc; D12, Mẫu 96, 98, 99. Đã bỏ hẳn, đừng đề xuất lại: C3, C18, E3, E8, E9, E12, E13.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
+Tự tư duy: bạn không phải làm theo mẫu và ghi chép cũ 100%. Thấy cách nào tốt hơn (bố cục, cách làm, thứ tự việc) thì đề xuất, nói rõ khác gì và vì sao, tôi duyệt rồi làm. Mẫu 113 là điểm tham khảo cho web. Các quy tắc an toàn (khóa, mật khẩu, dữ liệu, nhánh, duyệt trước khi code) vẫn giữ nguyên.
+
 Các bước:
 1. Đọc: ban-giao/WEB-QUAN-TRI.md, ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và Lần 187, 188), ban-giao/KE-HOACH-BAN-SAU.md (D11). Việc về app Android thì đọc thêm ban-giao/KE-HOACH-v1.6c.md, KE-HOACH-v1.6b.md, KE-HOACH-v1.6.md và mockup trong ban-giao/ban-1.6*/. Đọc mã liên quan trước khi sửa.
 2. Kiểm thực tế: git log nhánh ban-1.4, lượt Kiểm thử mới nhất, release mới nhất. Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
@@ -35,7 +37,7 @@ Mẹo kỹ thuật đã gặp (chi tiết trong các mục "Lần" của BAN-GIA
 Quy tắc chung:
 - Trả lời tôi bằng tiếng Việt, ngắn gọn, gọi tôi là "bạn". Tôi không phải lập trình viên: tôi đặt yêu cầu và duyệt. Tôi hỏi thì trả lời câu hỏi trước rồi mới làm.
 - Báo tiến độ ngắn mỗi khi xong một việc hoặc có kết quả Kiểm thử. Cần tôi làm gì thì báo ngay.
-- Web quản trị theo Mẫu 113 và các mẫu duyệt sau. App: giao diện đúng mẫu ở ban-giao/ban-1.6/mockup/ và, phần đã duyệt, ban-giao/ban-1.6b/mockup/. Màn mới hoặc đổi bố cục phải vẽ mẫu cho tôi duyệt trước; mẫu đánh số, không ghi đè mẫu cũ. Tính năng mới thì đề xuất riêng.
+- Web quản trị: tham khảo Mẫu 113, được đề xuất hướng khác. App: giao diện đúng mẫu ở ban-giao/ban-1.6/mockup/ và, phần đã duyệt, ban-giao/ban-1.6b/mockup/. Màn mới hoặc đổi bố cục phải vẽ mẫu cho tôi duyệt trước; mẫu đánh số, không ghi đè mẫu cũ. Tính năng mới thì đề xuất riêng.
 - Quản trị của app chuông không bao giờ hỏi mật khẩu; chỉ mở bằng chạm 10 lần dòng Phiên bản.
 - Không tự tạo khóa ký; dùng khóa trong secret của kho; 2 app ký cùng khóa. Không bao giờ hỏi khóa, mật khẩu, token hay mã chủ qua chat, không in giá trị khóa.
 - Đổi cấu trúc dữ liệu phải có migration Room, không xóa dữ liệu cũ; versionCode phải tăng.
