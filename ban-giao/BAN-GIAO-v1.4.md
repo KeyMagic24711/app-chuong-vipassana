@@ -2,7 +2,14 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 192)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 193)
+
+**NỀN MÃ (chủ dự án chốt 28/12/2026): MỌI BẢN SAU LÀM TỪ MÃ 1.6d (tag `v1.6d`).**
+- Mã app trên `main` giống hệt 1.6d (đã đối chiếu, không khác file nào trong `app/`).
+- Không lấy, không mở, không tham khảo mã 1.7, 1.7.1, 1.7.2-thu1, 1.7.2-thu2, kể cả trong lịch sử git. Tính năng nào của các bản đó được yêu cầu lại thì viết mới từ 1.6d.
+- Mẫu 114, 115, 116 đã bỏ, không tham khảo.
+- Web quản trị đang chạy (Đợt 2, Mẫu 114) chỉ để chạy tạm. Web mới lấy nền từ commit `016454c` (web đợt 1), không lấy `web.js`, `web_app.js` hiện có trên `main`.
+- Mục nào bên dưới (Lần 189 đến 192) nói khác thì theo các dòng này.
 
 **ĐANG PHÁT HÀNH CHÍNH THỨC BẢN 1.6d (26/12/2026) — NHÁNH LÀM VIỆC DUY NHẤT: `main`.**
 - Release `v1.6d` là Latest, versionCode 150: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
@@ -11,9 +18,9 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phươ
 - Các bản `v1.7`, `v1.7.1`, `v1.7.2-thu1`, `v1.7.2-thu2` đã thu hồi & xóa khỏi GitHub Releases và R2 theo quyết định của chủ dự án (do Google Play Protect chặn bản APK mới dựng ngoài CH Play; đã chứng minh bằng `1.7.2-thu2` dùng 100% mã `1.6d` vẫn bị báo đỏ). Mã app trên `main` hiện ở đúng mã `1.6d`; R2 `apk/latest.json` và `apk/remote/latest.json` đã trả về `1.6d`.
 - **Nhánh & kho mã:** Đã gộp `ban-1.4` và `trang-web-bell` (`cloudflare/web/`) vào **`main`**, xóa sạch 19 nhánh thừa (kho chỉ còn 1 nhánh duy nhất `main`). `build.yml` chỉ dựng APK khi bấm tay; `kiem-thu.yml` chạy trên `main`. Đã chuẩn hóa tác giả commit trên `main` về duy nhất `KeyMagic24711` (xóa toàn bộ `Co-Authored-By`).
 - Web quản trị đang chạy: `https://admin.nguyenanhviet.ap.vn` (Đợt 2, Mẫu 114). Trang giới thiệu: `bell.nguyenanhviet.ap.vn` (`cloudflare/web/`).
-- **VIỆC TIẾP THEO (CHƯA CODE, đang chờ kiểm thử / duyệt mẫu):** Chủ dự án muốn thiết kế lại Web quản trị theo hướng Studio (xem `ban-giao/WEB-QUAN-TRI.md` và 2 mockup tương tác **Mẫu 115**, **Mẫu 116** trong `ban-giao/ban-1.6b/mockup/`). Bản app chính thức sau có versionCode từ 155.
+- **VIỆC TIẾP THEO (CHƯA CODE):** thiết kế lại web quản trị, theo yêu cầu trong `ban-giao/WEB-QUAN-TRI.md`. Mẫu mới nhất: **Mẫu 117** (`ban-giao/ban-1.6b/mockup/mau-117.html`), chờ duyệt. Mẫu sau đánh số từ 118. Bản app sau có versionCode từ 155.
 
-**Ủy quyền "Bản APK này sẽ là 1.6d" đã hết:** việc của bản sau phải hỏi chủ dự án trước khi sửa mã. Còn chờ chủ dự án: thử trên máy thật (mở Cài đặt, bộ màu Bầu trời, chuông trễ, Bell Remote); chuyển kho sang riêng tư. Bản sau có versionCode từ 151.
+**Ủy quyền "Bản APK này sẽ là 1.6d" đã hết:** việc của bản sau phải hỏi chủ dự án trước khi sửa mã. Còn chờ chủ dự án: thử trên máy thật (mở Cài đặt, bộ màu Bầu trời, chuông trễ, Bell Remote); chuyển kho sang riêng tư. Bản sau có versionCode từ 155.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6b (25/12/2026).** Release `v1.6b` là Latest, versionCode 148, mã `278d696`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6b . Ủy quyền "đến khi ra file apk 1.6b" đã hết: việc của bản sau phải hỏi chủ dự án trước khi sửa mã. **Mọi việc cho bản sau gom ở `ban-giao/KE-HOACH-BAN-SAU.md`; chủ dự án duyệt xong mới được code.**
 
@@ -1371,6 +1378,10 @@ Chủ dự án: "Giao diện cũng chưa ổn lắm đau nhé hãy bàn giao l�
   - Gộp `ban-1.4` và `trang-web-bell` (`cloudflare/web/` — trang giới thiệu `bell.nguyenanhviet.ap.vn`) vào **`main`**, xóa sạch 19 nhánh thừa.
 - **Chuẩn hóa tác giả (Contributors):** Viết lại toàn bộ lịch sử tác giả/committer trên `main` về duy nhất `KeyMagic24711`, gỡ sạch các dòng `Co-Authored-By:` cũ (đối chiếu cây thư mục trước và sau giống hệt 100%). Thêm quy tắc vào `ban-giao/LENH-TIEP-TUC.md` cấm AI thêm `Co-Authored-By` hoặc đổi tác giả git.
 
+## Lần 193, 28/12/2026: chốt nền mã 1.6d, vẽ Mẫu 117 (chỉ tài liệu và mockup)
 
-
-
+- Chủ dự án chốt: các bản sau lấy mã 1.6d làm nền, không lấy và không tham khảo 1.7, 1.7.1 hay các bản 1.7 thử. Đã ghi ở đầu "Đang ở đâu", `LENH-TIEP-TUC.md`, `WEB-QUAN-TRI.md`; sửa chỗ còn ghi versionCode từ 151 thành 155.
+- Máy đã cài 1.7 hoặc 1.7.1 không cài đè 1.6d được (versionCode thấp hơn); chờ bản có versionCode từ 155, không gỡ app vì mất dữ liệu trong máy.
+- Play Protect: theo Lần 192, bản dựng lại từ mã 1.6d vẫn bị báo đỏ, nên bản sau cũng có thể bị. Nguyên nhân nêu ở Lần 192 là suy đoán, chưa được Google xác nhận. Cần chủ dự án chọn hướng xử lý trước khi ra bản mới.
+- Mẫu 117: web quản trị đủ các màn, bấm thử được. Đã thử 24 thao tác bằng trình duyệt tự động ở bề rộng máy tính, không lỗi JS; bố cục đã xem ở 1440, 820 và 390 điểm ảnh. Bố cục phát triển từ Mẫu 115, 116; khi code thì viết mã mới.
+- Không đổi mã app, web hay Cloudflare.

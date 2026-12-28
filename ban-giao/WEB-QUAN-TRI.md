@@ -1,12 +1,14 @@
-# Web quản trị: bàn giao (28/12/2026 — Đợt 2 đã chạy, Mẫu 115 & 116 đang chờ duyệt/tinh chỉnh)
+# Web quản trị: bàn giao (28/12/2026, Mẫu 117 đang chờ duyệt)
+
+**Nền mã:** app lấy từ 1.6d; web mới lấy nền từ commit `016454c` (web đợt 1). Không tham khảo mã 1.7 trở đi, mã web Đợt 2, Mẫu 114, 115, 116.
 
 ## Tình trạng đang chạy thật
 - Địa chỉ: `https://admin.nguyenanhviet.ap.vn` (và `/quan-tri` trên tên miền api).
-- Bản đang chạy trên Cloudflare Worker `vipassana-bell-api`: **Đợt 2 (Mẫu 114)**, đồng bộ với bản app chính thức **v1.7** (`versionCode 151`).
+- Bản đang chạy trên Cloudflare Worker `vipassana-bell-api`: **Đợt 2 (Mẫu 114)**. Chỉ để chạy tạm. App đang phát hành là 1.6d: lịch mẫu và chế độ mã hóa sửa trên web này không có tác dụng ở 1.6d.
   - Đã có API Worker Đợt 2 trong `cloudflare/worker/src/web.js`: `POST/PATCH /quan-tri/api/kho/nhom`, `PATCH /quan-tri/api/kho/item`, `GET/PUT /quan-tri/api/mau`; đã nạp sẵn `presets/chuong_mau.json` lên R2 `vipassana-bell-data`.
   - Test Worker: 71/71 đạt (`node --test cloudflare/worker/test/*.test.mjs`).
 
-## Yêu cầu thiết kế lại mới của chủ dự án (28/12/2026 — CHƯA CODE, đang ở bước Mẫu 115 & 116)
+## Yêu cầu thiết kế lại mới của chủ dự án (28/12/2026 — CHƯA CODE, đang ở bước Mẫu 117)
 Chủ dự án thấy giao diện Mẫu 114 vẫn còn gò bó (khung hẹp, thao tác nhiều bước như điện thoại, chưa tận dụng chuột & bàn phím) và muốn thiết kế lại toàn bộ Web theo tư duy UX/UI hiện đại, không phụ thuộc tông màu cũ:
 1. **Bố cục Studio rộng toàn màn hình (Desktop-first + Mobile responsive):**
    - Thanh điều hướng trái + vùng làm việc rộng + ngăn chi tiết (Inspector) trượt bên phải; hỗ trợ Sáng / Tối Studio; phím tắt `Ctrl+K` (tìm nhanh), `Space` (nghe thử), sửa trực tiếp trên dòng (inline edit), bỏ `prompt()`/`confirm()` trình duyệt.
@@ -22,10 +24,19 @@ Chủ dự án thấy giao diện Mẫu 114 vẫn còn gò bó (khung hẹp, tha
 6. **Tab "Hướng dẫn thiền" (chỉ hiện sau khi đăng nhập web):**
    - Tạo khóa mới, quản lý Bản nháp / Đang mở, thiết kế thời khóa biểu phát bài theo từng ngày trực tiếp bằng bảng, tải & nghe thử kho bài riêng, xem/thu hồi danh sách máy được cấp khóa đó ngay cột phải.
 
-## Mẫu mới đã vẽ (không ghi đè mẫu cũ; mẫu tiếp theo đánh số từ 117)
-- `ban-giao/ban-1.6b/mockup/mau-115.html`: bản xem trước tương tác Desktop/Mobile, Sáng/Tối Studio cho **Máy chuông**, **Lịch mẫu (Nháp/Phát hành/Thu hồi)**, **Kho âm thanh Studio (hàng đợi tải lên, chọn nhiều, thanh phát đáy)**, `Ctrl+K`.
-- `ban-giao/ban-1.6b/mockup/mau-116.html`: bản xem trước tương tác bổ sung **Tất cả thiết bị + Inspector thao tác sâu**, **Bộ ghép chuông nhiều phần không giới hạn**, và **Soạn khóa Hướng dẫn thiền**.
+## Mẫu mới đã vẽ (không ghi đè mẫu cũ; mẫu tiếp theo đánh số từ 118)
+- (đã bỏ) `ban-giao/ban-1.6b/mockup/mau-115.html`: bản xem trước tương tác Desktop/Mobile, Sáng/Tối Studio cho **Máy chuông**, **Lịch mẫu (Nháp/Phát hành/Thu hồi)**, **Kho âm thanh Studio (hàng đợi tải lên, chọn nhiều, thanh phát đáy)**, `Ctrl+K`.
+- (đã bỏ) `ban-giao/ban-1.6b/mockup/mau-116.html`: bản xem trước tương tác bổ sung **Tất cả thiết bị + Inspector thao tác sâu**, **Bộ ghép chuông nhiều phần không giới hạn**, và **Soạn khóa Hướng dẫn thiền**.
+
+### Mẫu 117 (chờ duyệt): `ban-giao/ban-1.6b/mockup/mau-117.html`
+- Mỗi màn một nút chính. Lịch mẫu tự lưu nháp; "Thu hồi về nháp" nằm trong menu ⋯. Phát hành và Gửi tới máy đều hiện danh sách chỗ sửa trước.
+- Đánh chuông: chọn số tiếng rồi mới bấm đánh.
+- Ghép nhiều phần trong ngăn phải, có hình trình tự theo thời gian; phần bị đè báo đỏ, nói rõ giờ cần dời tới, và chặn phát hành.
+- Giờ 24 giờ, sửa tại dòng. Lịch máy và lịch mẫu dùng chung một bộ sửa chuông.
+- Việc lấy lại được có Hoàn tác; chỉ hỏi lại khi ảnh hưởng tới máy hoặc lịch đang phát hành.
+- Trình phát chỉ hiện khi đang nghe. Điện thoại: bảng thành danh sách, ngăn chi tiết trượt từ dưới, 5 mục ở đáy.
+- Cần thêm khi code: máy chủ có trạng thái nháp cho lịch mẫu và khóa riêng, thùng rác âm thanh, thay file giữ liên kết; app (từ 1.6d) nhận lịch mẫu từ xa và mã hóa bài khi tải.
 
 ## Mã hiện tại & triển khai
-- `cloudflare/worker/src/web.js`, `web_app.js`: bản Đợt 2 (Mẫu 114). Nếu làm lại theo Mẫu 115–116, có thể tách mã giao diện thành thư mục nguồn `cloudflare/web/` rồi đóng gói tự động ra `web_app.js` (vẫn giữ quy tắc không dùng dấu ` hay `${`, chạy trên đúng 1 Worker `vipassana-bell-api`).
+- `cloudflare/worker/src/web.js`, `web_app.js`: bản Đợt 2 (Mẫu 114), không dùng làm nền. Khi làm web mới có thể tách mã giao diện thành thư mục nguồn riêng (`cloudflare/web/` đã dùng cho trang giới thiệu) rồi đóng gói tự động ra `web_app.js` (vẫn giữ quy tắc không dùng dấu ` hay `${`, chạy trên đúng 1 Worker `vipassana-bell-api`).
 - Binding bắt buộc giữ đủ: `APK_KEY_SHA256`, `BUCKET`, `CF_ACCOUNT_ID`, `DB`, `EMAIL`, `FCM_SERVICE_ACCOUNT`, `KHOA`, `MASTER_KEY_SHA256`, `PROGRAM_KEY_SHA256`. Cron `*/15 * * * *`.

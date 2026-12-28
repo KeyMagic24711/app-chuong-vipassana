@@ -614,3 +614,15 @@ Mục E1, E6, E7, E10, E11 của `KE-HOACH-BAN-SAU.md`, ảnh chụp từ mã 1.
 **Chờ duyệt, chưa làm.** Theo yêu cầu 27/12/2026, mục D11 của `KE-HOACH-BAN-SAU.md`: điều khiển máy như Bell Remote, sửa lịch mẫu từ xa, tải âm thanh lên và chọn bài mã hóa khi tải về. Số liệu là ví dụ. Màn "Cho phép" chưa vẽ lại. Mở: [`mau-113.html`](mau-113.html).
 
 <a href="anh/mau-113.jpg"><img src="anh/mau-113.jpg" width="700" alt="Mẫu 113, năm màn của web quản trị tông Cổ điển"></a>
+
+## Mẫu 114, 115, 116: Web quản trị (đã bỏ)
+
+**Đã bỏ 28/12/2026, không tham khảo.** Giữ file để xem lại: [`mau-114.html`](mau-114.html), [`mau-115.html`](mau-115.html), [`mau-116.html`](mau-116.html).
+
+## Mẫu 117: Web quản trị
+
+**Chờ duyệt, chưa code.** Đủ năm mục và Cài đặt, bấm thử được, nền sáng và tối, tự đổi bố cục theo máy tính, máy tính bảng, điện thoại. Giờ chuông và tên bài lấy từ `chuong_mau.json`; tên máy là ví dụ. Mở: [`mau-117.html`](mau-117.html).
+
+<a href="anh/mau-117.jpg"><img src="anh/mau-117.jpg" width="780" alt="Mẫu 117 trên máy tính"></a>
+
+<a href="anh/mau-117-dien-thoai.jpg"><img src="anh/mau-117-dien-thoai.jpg" width="520" alt="Mẫu 117 trên điện thoại"></a>
