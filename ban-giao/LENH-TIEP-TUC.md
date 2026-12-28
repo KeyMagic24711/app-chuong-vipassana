@@ -1,14 +1,14 @@
-# Câu lệnh tiếp quản (web quản trị Studio, sau bản 1.7.1)
+# Câu lệnh tiếp quản (web quản trị Studio, đang phát hành 1.6d)
 
-Chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 28/12/2026 (Lần 191, nhánh `ban-1.4`). Câu lệnh cũ xem lịch sử git của file này.
+Chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 28/12/2026 (Lần 192, nhánh `ban-1.4`). Câu lệnh cũ xem lịch sử git của file này.
 
 ```
-Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.7.1.
+Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote).
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
-Nhánh làm việc: ban-1.4. Đang phát hành: 1.7.1 (release v1.7.1, versionCode 152). Bản sau từ 153 trở lên.
+Nhánh làm việc: ban-1.4. Đang phát hành chính thức: 1.6d (release v1.6d, versionCode 150). Các bản 1.7/1.7.1 đã thu hồi khỏi phát hành chính thức do Google Play Protect đánh cờ bản APK mới dựng ngoài CH Play. Bản chính thức tiếp theo từ 155 trở lên.
 
 === TÌNH TRẠNG (28/12/2026) ===
-- App: 1.7.1 đã phát hành (đồng bộ lịch mẫu từ xa, nhóm nhạc động, mã hóa khi tải về tách riêng khỏi luồng cập nhật APK). Web quản trị Đợt 2 (Mẫu 114) đang chạy ở https://admin.nguyenanhviet.ap.vn
+- App: Đang giữ nguyên phát hành chính thức 1.6d (mã app trên nhánh ban-1.4 cũng đang ở đúng mã 1.6d; R2 latest.json và GitHub Latest đều đã đưa về 1.6d). Web quản trị Đợt 2 (Mẫu 114) đang chạy ở https://admin.nguyenanhviet.ap.vn
 - VIỆC TIẾP THEO: Chủ dự án muốn thiết kế lại Web quản trị theo hướng Studio rộng toàn màn hình, tối ưu chuột & bàn phím, có Nháp/Phát hành/Thu hồi lịch mẫu, Kho âm thanh kiểu Studio, Tất cả thiết bị (phiên bản, liên hệ cuối, trạng thái Hướng dẫn thiền + Inspector sâu), Ghép chuông nhiều phần không giới hạn, và Soạn khóa Hướng dẫn thiền.
 - Đọc ban-giao/WEB-QUAN-TRI.md và xem 2 mockup tương tác mới: ban-giao/ban-1.6b/mockup/mau-115.html và mau-116.html. Kiểm thử, góp ý hoặc điều chỉnh mẫu (mẫu mới đánh số từ 117, không ghi đè mẫu cũ). TÔI DUYỆT MẪU RỒI MỚI CODE.
 - Không có quyền nào đang mở: chưa được sửa mã, triển khai hay đổi Cloudflare tới khi tôi duyệt.
