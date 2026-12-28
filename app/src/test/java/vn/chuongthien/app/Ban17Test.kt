@@ -76,37 +76,6 @@ class Ban17Test {
     }
 
     @Test
-    fun encryptedDownloadDecryptsAndCleansUpOnDelete() = runBlocking {
-        val plain = ByteArray(4096) { (it * 31 + 7).toByte() }
-        val key = "audio/thien-toi/secret.mp3"
-        val s = FakeServer { FakeServer.Resp(200, plain) }
-        server = s
-        Library.bases = listOf("http://127.0.0.1:${s.port}/pub/")
-
-        val item = Library.Item("thien-toi", 1, "Bài mã hóa", key, plain.size.toLong(), 12_000L, encrypted = true)
-        val ring = Library.download(ctx, item)
-        assertTrue(Library.isEncrypted(ctx, ring.uri))
-        val onDisk = Library.file(ctx, key).readBytes()
-        assertEquals(plain.size, onDisk.size)
-        assertFalse("File trên máy không được là bản gốc", plain.contentEquals(onDisk))
-
-        val src = Library.encryptedSource(ctx, ring.uri)
-        assertNotNull(src)
-        val out = ByteArray(plain.size)
-        src!!.use {
-            assertEquals(plain.size, it.readAt(0, out, 0, plain.size))
-            assertArrayEquals(plain, out)
-            val mid = ByteArray(100)
-            assertEquals(100, it.readAt(123, mid, 0, 100))
-            assertArrayEquals(plain.copyOfRange(123, 223), mid)
-        }
-
-        BellOps.deleteRingtone(ctx, ring, deleteFile = true)
-        assertFalse(Library.file(ctx, key).exists())
-        assertFalse(Library.isEncrypted(ctx, ring.uri))
-    }
-
-    @Test
     fun remotePresetsSyncAndDirectCloudAudioWithoutTouchingExisting() = runBlocking {
         val db = AppDb.get(ctx)
         val beforePrograms = db.programs().all()

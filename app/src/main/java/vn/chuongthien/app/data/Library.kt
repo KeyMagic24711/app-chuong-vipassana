@@ -192,34 +192,10 @@ object Library {
     /** Chừa thêm chỗ trống (để máy không đầy hẳn). */
     private const val SPARE = 50L * 1024 * 1024
 
-    private fun encDir(ctx: Context) = File(ctx.applicationContext.noBackupFilesDir, "kho_k").apply { mkdirs() }
-    internal fun encMeta(ctx: Context, name: String) = File(encDir(ctx), "$name.ek")
-
-    fun isEncrypted(ctx: Context, uri: String): Boolean =
-        uri.startsWith("file:") && encMeta(ctx, uri.removePrefix("file:")).exists()
-
-    fun deleteEncMeta(ctx: Context, uri: String) {
-        if (uri.startsWith("file:")) encMeta(ctx, uri.removePrefix("file:")).delete()
-    }
-
-    /** Nguồn giải mã tại chỗ cho bài kho được đánh dấu mã hóa khi tải về (bản 1.7). */
-    fun encryptedSource(ctx: Context, uri: String): vn.chuongthien.app.khoa.KhoaFile.Source? {
-        if (!uri.startsWith("file:")) return null
-        val name = uri.removePrefix("file:")
-        val meta = encMeta(ctx, name).takeIf { it.exists() } ?: return null
-        val f = File(RingService.musicDir(ctx), name).takeIf { it.exists() } ?: return null
-        return try {
-            val s = vn.chuongthien.app.khoa.KhoaFile.vault.unwrap(JSONObject(meta.readText()).getString("k"))
-            vn.chuongthien.app.khoa.KhoaFile.Source(f, s.copyOf(32), s.copyOfRange(32, 48))
-        } catch (_: Exception) {
-            null
-        }
-    }
-
     /**
      * Tải một bài về máy, ghi vào danh sách nhạc chuông (hoặc cập nhật dòng đã có, vd sau khi khôi phục sao lưu).
-     * Tải dở thì lần sau tải tiếp từ chỗ dở. Bài có [Item.encrypted] được mã hóa AES-CTR ngay khi ghi xuống máy,
-     * không bao giờ ghi bản gốc ra bộ nhớ (bản 1.7).
+     * Tải dở thì lần sau tải tiếp từ chỗ dở. Chỉ coi là xong khi đủ số byte của danh sách (bài kho) hoặc đúng mã băm
+     * trong tên (nhạc tự thêm trên cloud, Q11). [progress]: số byte đã có và tổng số byte (0 nếu chưa biết).
      */
     suspend fun download(ctx: Context, item: Item, progress: (Long, Long) -> Unit = { _, _ -> }): Ringtone = withContext(Dispatchers.IO) {
         val dest = file(ctx, item.key)
@@ -227,26 +203,10 @@ object Library {
         val free = dest.parentFile?.usableSpace ?: Long.MAX_VALUE
         if (item.size > 0 && free < item.size - part.length() + SPARE)
             throw Failure(tr("Máy không đủ chỗ trống để tải bài này (cần khoảng %s).", "Not enough free space for this sound (about %s needed).").format(size(item.size)))
-        val encKeyFile = File(encDir(ctx), dest.name + ".pek")
-        val encMaterial: ByteArray? = if (item.encrypted) {
-            val existing = runCatching { JSONObject(encKeyFile.readText()).getString("k") }.getOrNull()
-                ?.let { runCatching { vn.chuongthien.app.khoa.KhoaFile.vault.unwrap(it) }.getOrNull() }
-                ?.takeIf { it.size == 48 && part.exists() }
-            existing ?: run {
-                part.delete()
-                val raw = ByteArray(48).also { java.security.SecureRandom().nextBytes(it) }
-                encKeyFile.writeText(JSONObject().put("k", vn.chuongthien.app.khoa.KhoaFile.vault.wrap(raw)).toString())
-                raw
-            }
-        } else {
-            encKeyFile.delete()
-            null
-        }
         var lastError: Exception? = null
         for (b in bases) {
             try {
-                if (encMaterial != null) vn.chuongthien.app.khoa.KhoaFile.fetchEncrypted(url(b, item.key), part, encMaterial, progress)
-                else fetchTo(url(b, item.key), part, progress)
+                fetchTo(url(b, item.key), part, progress)
                 lastError = null
                 break
             } catch (e: Failure) {
@@ -258,35 +218,21 @@ object Library {
         if (lastError != null) throw Failure(tr("Không tải được. Kiểm tra mạng rồi thử lại.", "Could not download. Check the connection and try again."))
         if (item.size > 0 && part.length() != item.size) {
             part.delete()
-            encKeyFile.delete()
             throw Failure(tr("File tải về bị thiếu, đã xóa. Hãy tải lại.", "The downloaded file was incomplete and was discarded. Try again."))
         }
         val want = if (item.key == OpenGs.KEY) OpenGs.SHA else if (item.key.startsWith(OWN_PREFIX)) item.key.removePrefix(OWN_PREFIX).substringBefore('.') else null
-        if (!item.encrypted && want != null && sha256(part) != want) {
+        if (want != null && sha256(part) != want) {
             part.delete()
             throw Failure(tr("File tải về không đúng, đã bỏ. Thử tải lại.", "The downloaded file was damaged and was discarded. Try again."))
         }
         dest.delete()
         if (!part.renameTo(dest)) throw Failure(tr("Không lưu được file.", "Could not save the file."))
-        val finalMeta = encMeta(ctx, dest.name)
-        finalMeta.delete()
-        if (item.encrypted) {
-            if (!encKeyFile.renameTo(finalMeta)) {
-                dest.delete()
-                encKeyFile.delete()
-                throw Failure(tr("Không lưu được khóa mã hóa.", "Could not save the encryption key."))
-            }
-        }
         var dur = 0L
         runCatching {
             val m = MediaMetadataRetriever()
-            try {
-                if (item.encrypted) encryptedSource(ctx, "file:" + dest.name)?.use { m.setDataSource(it) }
-                else m.setDataSource(dest.absolutePath)
-                dur = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-            } finally {
-                m.release()
-            }
+            m.setDataSource(dest.absolutePath)
+            dur = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            m.release()
         }
         if (dur <= 0) dur = item.durationMs
         val dao = AppDb.get(ctx).ringtones()

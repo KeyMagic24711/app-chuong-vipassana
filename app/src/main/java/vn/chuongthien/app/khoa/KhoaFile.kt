@@ -192,49 +192,6 @@ object KhoaFile {
         @Synchronized override fun close() = r.close()
     }
 
-    /** Tải file từ [url] về [part] và mã hóa AES-CTR ngay khi ghi (dùng cho bài kho đánh dấu mã hóa, tách khỏi luồng tải APK). */
-    internal suspend fun fetchEncrypted(
-        url: String,
-        part: File,
-        encMaterial: ByteArray,
-        progress: (Long, Long) -> Unit,
-    ) {
-        val have = part.length()
-        val c = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
-            connectTimeout = 15_000
-            readTimeout = 30_000
-            if (have > 0) setRequestProperty("Range", "bytes=$have-")
-        }
-        try {
-            val code = c.responseCode
-            if (code == 416 && have > 0) { progress(have, have); return }
-            if (code !in 200..299) throw java.io.IOException("HTTP $code")
-            val append = code == 206 && have > 0
-            var done = if (append) have else 0L
-            val len = c.contentLengthLong
-            val total = if (len > 0) done + len else 0L
-            progress(done, total)
-            val x = cipher(encMaterial.copyOf(32), encMaterial.copyOfRange(32, 48), done)
-            c.inputStream.use { input ->
-                FileOutputStream(part, append).use { out ->
-                    val buf = ByteArray(64 * 1024)
-                    var shown = done
-                    while (true) {
-                        coroutineContext.ensureActive()
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(x.update(buf, 0, n))
-                        done += n
-                        if (done - shown >= 256 * 1024) { shown = done; progress(done, total) }
-                    }
-                }
-            }
-            progress(done, total)
-        } finally {
-            c.disconnect()
-        }
-    }
-
     /** Xóa bài không còn thuộc khóa nào app được dùng (trừ bài đang phát). */
     fun sweep(ctx: Context) {
         val keep = Khoa.list(ctx).flatMap { it.bai }.map { it.id }.toMutableSet()

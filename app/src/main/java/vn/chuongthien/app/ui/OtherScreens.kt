@@ -175,8 +175,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
             ) {
                 Row(Modifier.padding(start = 14.dp, end = 4.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(r.label, Modifier.weight(1f), color = pal.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
-                    val encLabel = if (Library.isEncrypted(ctx, r.uri)) tr("Mã hóa · ", "Encrypted · ") else ""
-                    Muted(encLabel + Timeline.length(r.durationMs), size = 13)
+                    Muted(Timeline.length(r.durationMs), size = 13)
                     IconBtn(if (playing) Ico.Stop else Ico.Play, if (playing) tr("Dừng nghe thử", "Stop") else tr("Nghe thử", "Listen"),
                         { if (playing) RingService.stop(ctx) else RingService.preview(ctx, listOf(r.id), r.label) }, size = 18.dp)
                     if (own) IconBtn(Ico.Edit, tr("Sửa", "Edit"), { gate.require(Act.RINGTONE_EDIT, soundReason()) { edit = r } }, size = 18.dp)
@@ -204,11 +203,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
             Row(Modifier.padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp).heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(item.title, color = pal.ink2, fontSize = 15.5.sp, fontWeight = FontWeight.Medium)
-                    Muted(listOfNotNull(
-                        item.durationMs.takeIf { it > 0 }?.let { Timeline.length(it) },
-                        item.size.takeIf { it > 0 }?.let { Library.size(it) },
-                        if (item.encrypted) tr("Mã hóa", "Encrypted") else null,
-                    ).joinToString(" · "), size = 13)
+                    Muted(listOfNotNull(item.durationMs.takeIf { it > 0 }?.let { Timeline.length(it) }, item.size.takeIf { it > 0 }?.let { Library.size(it) }).joinToString(" · "), size = 13)
                     if (p?.error != null) Text(p.error, color = pal.danger, fontSize = 13.sp)
                 }
                 when {

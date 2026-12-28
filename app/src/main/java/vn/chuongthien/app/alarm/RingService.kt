@@ -748,9 +748,7 @@ class RingService : Service() {
         val mp = MediaPlayer()
         mp.setAudioAttributes(attrs)
         val ok = try {
-            val encSrc = if (!opening) vn.chuongthien.app.data.Library.encryptedSource(this, uri) else null
             if (opening) mp.setDataSource(vn.chuongthien.app.data.OpenGs.source(this))
-            else if (encSrc != null) mp.setDataSource(encSrc)
             else mp.setDataSource(this, uriFor(this, uri) ?: throw IllegalStateException("missing"))
             mp.prepare()
             true
