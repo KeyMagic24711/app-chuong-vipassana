@@ -1,8 +1,6 @@
 name: Dựng APK
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       chi_kiem_tra_khoa:
