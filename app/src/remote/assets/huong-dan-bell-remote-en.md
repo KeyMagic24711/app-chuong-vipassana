@@ -1,4 +1,4 @@
-# Bell Remote 1.6d guide
+# Bell Remote 2.0 guide
 
 ## 1. Pair a bell device
 

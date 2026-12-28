@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng Vipassana Bell 1.6d
+# Hướng dẫn sử dụng Vipassana Bell 2.0
 
 ## 1. Bắt đầu nhanh
 
@@ -92,6 +92,8 @@ Mọi mẫu khóa nằm ở **Khóa thiền › Mẫu khóa**, kể cả mẫu k
 ### Mẫu có sẵn
 
 Ở cuối danh sách **Mẫu khóa** có dòng **Mẫu có sẵn**, bấm **Hiện** để xem: Ngày không có khóa thiền, Khóa 10 ngày, Khóa 3 ngày, Khóa 3 ngày tự tu, Khóa 1 ngày, Khóa Satipatthana, Khóa thiền trẻ em 1 ngày và Nhạc thiền chung.
+
+Danh sách này lấy từ trên mạng: người quản lý thêm hay sửa mẫu thì lần sau mở ra là thấy bản mới. Mẫu bạn đã tải về máy không bao giờ tự đổi theo; muốn dùng bản mới thì tải thêm một lần nữa. Không có mạng thì hiện danh sách của lần trước.
 
 Bấm **Tải về** thì mẫu được thêm vào danh sách của máy để dùng và sửa. Mẫu khóa đang có không bị thay; trùng tên thì mẫu mới có thêm số ở cuối, ví dụ Khóa 10 ngày (2). Mẫu nào có trong máy rồi thì ghi **Đã tải**, bấm lần nữa app hỏi trước khi thêm bản thứ hai.
 
@@ -232,7 +234,7 @@ Chuông có 3 phần trở lên, chuông đổi bài theo ngày hoặc chuông k
 
 Cần tìm một bài: gõ vài chữ vào ô **Tìm nhạc chuông** ở đầu màn, không cần gõ dấu.
 
-**Cài đặt › Nhạc chuông** chia nhóm: **Chuông** (4 nhạc có sẵn), 4 nhóm của kho trên mạng (**Morning Chantings**, **Dohas**, **Special Chantings**, **Group Sittings**) và **Tự thêm**.
+**Cài đặt › Nhạc chuông** chia nhóm: **Chuông** (4 nhạc có sẵn), các nhóm của kho trên mạng (**Morning Chantings**, **Dohas**, **Special Chantings**, **Group Sittings** và nhóm do người quản lý thêm) và **Tự thêm**.
 
 1. Bấm tên nhóm để mở. Bên phải ghi số bài đã tải.
 2. Bấm **Tải về** ở bài cần dùng. Đang tải có phần trăm; bấm **✕** để hủy. Mất mạng giữa chừng thì bấm **Thử lại**, app tải tiếp từ chỗ dở. Cần cả nhóm thì bấm **Tải hết** ở đầu nhóm, có ghi số bài và dung lượng.
@@ -241,6 +243,7 @@ Cần tìm một bài: gõ vài chữ vào ô **Tìm nhạc chuông** ở đầu
 - Đang dùng dữ liệu di động thì app hỏi trước khi tải. Có Wi-Fi thì không hỏi.
 - Ô chọn nhạc khi thêm, sửa chuông chỉ hiện bài đã tải; còn bài chưa tải thì cuối danh sách có nút **Tải thêm**. Danh sách nằm trong khung cao khoảng nửa màn hình, kéo lên xuống để chọn; mở ra tự cuộn tới bài đang chọn.
 - Dòng dưới nhóm Chuông ghi số bài đã tải và dung lượng. Máy đầy thì xóa bớt bài không dùng (thùng rác), cần thì tải lại.
+- Người quản lý đổi tên một bài thì tên trên máy đổi theo. Bài được thay file mới thì máy tự tải lại khi có Wi-Fi và không có khóa đang chạy; chưa tải xong thì vẫn phát file cũ. Bài bị bỏ khỏi kho thì bài đã tải trên máy vẫn giữ.
 - Không có mạng: danh sách kho vẫn hiện theo lần tải trước, chỉ chưa tải được bài mới.
 
 ### Mở đầu thiền chung

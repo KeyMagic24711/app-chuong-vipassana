@@ -749,6 +749,7 @@ class RingService : Service() {
         mp.setAudioAttributes(attrs)
         val ok = try {
             if (opening) mp.setDataSource(vn.chuongthien.app.data.OpenGs.source(this))
+            else if (vn.chuongthien.app.data.Sealed.isSealed(uri)) mp.setDataSource(vn.chuongthien.app.data.Sealed.source(this, uri))
             else mp.setDataSource(this, uriFor(this, uri) ?: throw IllegalStateException("missing"))
             mp.prepare()
             true

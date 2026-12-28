@@ -184,9 +184,9 @@ internal fun rememberToneGroups(ringtones: List<Ringtone>, selected: Long?): Lis
     return remember(ringtones, selected, cloud) {
         val shown = if (remote) ringtones else ringtones.filter { it.id == selected || Library.downloaded(ctx, it) }
         val keys = shown.mapNotNull { it.remoteKey }.toSet()
-        val extra = cloud.associate { g -> g.id to g.items.filter { it.key !in keys } }
-        (Library.ORDER + shown.map { Library.groupOf(it) } + extra.keys).distinct().mapNotNull { gid ->
-            val rs = shown.filter { Library.groupOf(it) == gid }.let { if (it.any { r -> r.remoteKey != null }) it.sortedBy { r -> r.remoteKey } else it }
+        val extra = cloud.associate { g -> g.id to g.items.filter { i -> i.key !in keys && i.was.none { it in keys } } }
+        (Library.order() + shown.map { Library.groupOf(it) } + extra.keys).distinct().mapNotNull { gid ->
+            val rs = shown.filter { Library.groupOf(it) == gid }.let { if (it.any { r -> r.remoteKey != null }) it.sortedWith(compareBy({ r -> r.remoteKey?.let(Library::known)?.order ?: Int.MAX_VALUE }, { r -> r.remoteKey })) else it }
                 .map { PickTone(it.id, it.label, it.durationMs, it.remoteKey) }
             (rs + extra[gid].orEmpty().map { PickTone(null, it.title, it.durationMs, it.key, it) }).takeIf { it.isNotEmpty() }?.let { ToneGroup(gid, it) }
         }

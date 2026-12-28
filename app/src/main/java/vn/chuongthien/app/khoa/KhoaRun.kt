@@ -19,25 +19,30 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Tình trạng của bài đang hiện. [DONE]: vừa phát hết, giữ lại 5 phút để phát lại được. */
-enum class St { WAIT, DUE, LATE, PLAY, PAUSE, LOST, DONE, END }
+/**
+ * Tình trạng của bài đang hiện. [DONE]: vừa phát hết, giữ lại 5 phút để phát lại được.
+ * [LOST]: mất loa, loa nối lại thì tự phát tiếp. [CALL]: đang có cuộc gọi, ngắt máy thì tự phát tiếp (bản 2.0).
+ */
+enum class St { WAIT, DUE, LATE, PLAY, PAUSE, LOST, CALL, DONE, END }
 
 /**
  * Một ngày hướng dẫn đang chạy. [items]: lịch của riêng hôm nay (sửa giữa chừng chỉ đổi ở đây). [i]: bài đang hiện, [nxt]: bài chưa tới lượt đầu tiên sau nó
  * (đang phát lại bài trước thì là bài phải quay về). [mode]: [TAY] tự bấm hay [DONG] tự động. [pos], [ms]: chỗ đang phát và độ dài.
  * [from]: lúc bấm phát. [held]: mốc tính 5 phút giữ bài (lúc phát xong hay lúc tạm dừng). [prev], [prevPos]: bài trước và chỗ dừng của nó (−1: chưa phát, 0: đã phát hết).
- * [light]: người dùng đổi sang nền sáng, chỉ cho lần chạy này. [kick]: quyền vừa bị thu, hết bài này thì đóng.
+ * [called]: cuộc gọi kéo qua giờ nên đã sang bài này. [light]: người dùng đổi sang nền sáng, chỉ cho lần chạy này. [kick]: quyền vừa bị thu, hết bài này thì đóng.
  */
 data class Run(
     val khoa: String, val day: Int, val days: Int, val date: Long, val mode: Int, val items: List<Muc>, val i: Int = 0, val st: St = St.WAIT,
     val pos: Long = 0, val ms: Long = 0, val kick: Boolean = false, val nxt: Int = i + 1, val from: Long = 0, val held: Long = 0,
-    val prev: Int = -1, val prevPos: Long = -1, val light: Boolean = false,
+    val prev: Int = -1, val prevPos: Long = -1, val light: Boolean = false, val called: Boolean = false,
 ) {
     val cur: Muc? get() = items.getOrNull(i)
     val auto: Boolean get() = mode == DONG
     /** Chưa phát: chờ, đến giờ hay trễ giờ. */
     val idle: Boolean get() = st == St.WAIT || st == St.DUE || st == St.LATE
-    val stopped: Boolean get() = st == St.PAUSE || st == St.LOST
+    /** Bị ngắt giữa bài, hết chuyện thì tự phát tiếp. */
+    val cut: Boolean get() = st == St.LOST || st == St.CALL
+    val stopped: Boolean get() = st == St.PAUSE || cut
     val busy: Boolean get() = st == St.PLAY || stopped
 
     companion object { const val TAY = 0; const val DONG = 1 }
@@ -52,6 +57,8 @@ interface Player {
     fun pos(): Long
     /** Trạng thái phần này vừa đổi: cập nhật thông báo, dịch vụ nền. */
     fun refresh(ctx: Context) {}
+    /** Điện thoại đang đổ chuông hay đang có cuộc gọi (kể cả Zalo, Messenger). */
+    fun inCall(ctx: Context): Boolean = false
 }
 
 /**
@@ -68,11 +75,20 @@ object KhoaRun {
     const val EARLY_MS = 2 * 60_000L
     /** Còn chừng này tới giờ bài kế thì mới nhắc bài kế. */
     const val SOON_MS = 5 * 60_000L
+    /** Máy tắt app giữa bài: app sống lại trong khoảng này thì tự phát tiếp, lùi lại [REWIND_MS] cho khỏi hụt. */
+    const val KILL_MS = 10 * 60_000L
+    const val REWIND_MS = 3_000L
+    /** Đang phát thì cứ chừng này ghi chỗ đang phát một lần, và hẹn một báo thức canh [WATCH_MS] phòng khi app bị tắt. */
+    const val BEAT_MS = 5_000L
+    const val WATCH_MS = 60_000L
 
     @Volatile var player: Player = KhoaService.Main
     private val _state = MutableStateFlow<Run?>(null)
     val state: StateFlow<Run?> = _state
     @Volatile private var loaded = false
+    /** App vừa bị tắt giữa bài (không phải người dùng tạm dừng): [revive] được phép phát tiếp. */
+    @Volatile private var killed = false
+    private fun boot(ctx: Context) = runCatching { android.provider.Settings.Global.getInt(ctx.contentResolver, android.provider.Settings.Global.BOOT_COUNT, 0) }.getOrDefault(0)
     /** Khóa của buổi đang chạy, giữ lại để vẫn có tên bài khi quyền vừa bị thu mà bài chưa phát hết. */
     @Volatile var kh: KhoaHoc? = null
         private set
@@ -97,21 +113,51 @@ object KhoaRun {
             o.getString("khoa"), o.getInt("day"), o.getInt("days"), o.getLong("date"), o.getInt("mode"),
             List(a.length()) { a.getJSONObject(it).let { x -> Muc(x.getInt("t"), x.getString("b")) } },
             o.getInt("i"), runCatching { St.valueOf(o.getString("st")) }.getOrDefault(St.WAIT), o.optLong("pos"),
-            nxt = o.optInt("nxt", o.getInt("i") + 1), from = o.optLong("from"), held = o.optLong("held"), prev = o.optInt("prev", -1), prevPos = o.optLong("prevPos", -1), light = o.optBoolean("light"),
+            nxt = o.optInt("nxt", o.getInt("i") + 1), from = o.optLong("from"), held = o.optLong("held"), prev = o.optInt("prev", -1), prevPos = o.optLong("prevPos", -1), light = o.optBoolean("light"), called = o.optBoolean("called"),
         ).let { it.copy(ms = o.optLong("ms")) }
         kh = Khoa.list(ctx).firstOrNull { it.id == r.khoa }
         if (day(now()) != r.date || kh == null) { sp(ctx).edit().remove("run").commit(); return null }
-        _state.value = r.copy(st = if (r.st == St.PLAY || r.st == St.LOST) St.PAUSE else r.st, ms = len(ctx, r), held = if (r.st == St.PLAY) now() else r.held)
+        killed = (r.st == St.PLAY || r.st == St.CALL) && now() - o.optLong("seen") in 0..KILL_MS && o.optInt("boot", -1) == boot(ctx)
+        _state.value = r.copy(st = if (r.st == St.PLAY || r.cut) St.PAUSE else r.st, ms = len(ctx, r), held = if (r.st == St.PLAY) now() else r.held)
         return _state.value
     }
 
     private fun save(ctx: Context, r: Run?) {
+        val old = _state.value
         _state.value = r
+        killed = false
+        write(ctx, r)
+        if (old?.st != r?.st || old?.i != r?.i) player.refresh(ctx.applicationContext)
+    }
+
+    @Volatile private var beatAt = 0L
+
+    /** Đang phát: nhớ chỗ đang phát để app có bị tắt cũng phát tiếp gần chỗ đó. Dịch vụ phát gọi mỗi giây. */
+    @Synchronized fun beat(ctx: Context) {
+        val r = _state.value?.takeIf { it.st == St.PLAY } ?: return
+        val p = player.pos()
+        if (p <= 0 || now() - beatAt in 0 until BEAT_MS) return
+        beatAt = now()
+        r.copy(pos = p).let { _state.value = it; write(ctx.applicationContext, it) }
+    }
+
+    /** App vừa sống lại sau khi bị máy tắt giữa bài: phát tiếp gần chỗ dừng. false: không có gì để phát tiếp. */
+    @Synchronized fun revive(ctx: Context): Boolean {
+        val app = ctx.applicationContext
+        val r = restore(app) ?: return false
+        if (!killed || r.st != St.PAUSE) return false
+        begin(app, r, (r.pos - REWIND_MS).coerceAtLeast(0))
+        arm(app)
+        return true
+    }
+
+    private fun write(ctx: Context, r: Run?) {
         if (r == null) { sp(ctx).edit().remove("run").commit(); return }
         val a = JSONArray(r.items.map { x -> JSONObject().put("t", x.t).put("b", x.b) })
         sp(ctx).edit().putString("run", JSONObject().put("khoa", r.khoa).put("day", r.day).put("days", r.days).put("date", r.date).put("mode", r.mode)
             .put("items", a).put("i", r.i).put("st", r.st.name).put("pos", r.pos).put("ms", r.ms)
-            .put("nxt", r.nxt).put("from", r.from).put("held", r.held).put("prev", r.prev).put("prevPos", r.prevPos).put("light", r.light).toString()).commit()
+            .put("nxt", r.nxt).put("from", r.from).put("held", r.held).put("prev", r.prev).put("prevPos", r.prevPos).put("light", r.light)
+            .put("called", r.called).put("seen", now()).put("boot", boot(ctx)).toString()).commit()
     }
 
     /** Độ dài bài đang hiện của [r]. */
@@ -130,7 +176,7 @@ object KhoaRun {
         val i = if (n >= r.items.size) r.items.size else near(r, n, t)
         // Bỏ qua mấy bài liền thì "bài trước" là bài đứng ngay trước bài đang hiện.
         val o = if (i > n && n < r.items.size) r.copy(prev = i - 1, prevPos = -1) else r.copy(prev = r.i.coerceAtMost(r.items.size - 1), prevPos = back)
-        return o.copy(i = i, nxt = i + 1, pos = 0, st = if (i >= r.items.size) St.END else St.WAIT, held = 0, from = 0).let { it.copy(ms = len(app, it)) }
+        return o.copy(i = i, nxt = i + 1, pos = 0, st = if (i >= r.items.size) St.END else St.WAIT, held = 0, from = 0, called = false).let { it.copy(ms = len(app, it)) }
     }
 
     /** Bắt đầu ngày [day] của khóa, ở bài gần giờ hiện tại nhất. Bài người dùng đã tắt thì không có trong buổi này. */
@@ -182,7 +228,14 @@ object KhoaRun {
     fun active(ctx: Context): Boolean = restore(ctx) != null || !BuildConfig.REMOTE && Prefs(ctx).held(now())
 
     /** Đến giờ thì đổi trạng thái; bài tự động thì phát. Gọi mỗi khi có báo thức và mỗi nửa giây khi màn đang mở. */
-    @Synchronized fun tick(ctx: Context, boot: Boolean = false) = step(ctx.applicationContext, if (boot) -1 else GRACE_MS)
+    @Synchronized fun tick(ctx: Context, boot: Boolean = false) {
+        booting = boot
+        try { step(ctx.applicationContext, if (boot) -1 else GRACE_MS) } finally { booting = false }
+    }
+
+    /** Máy vừa khởi động lại: Android 15 cấm mở dịch vụ phát từ đây, tới giờ bài kế báo thức mới mở. */
+    @Volatile internal var booting = false
+        private set
 
     /** [grace]: bài tự động trễ chừng này vẫn tự phát; −1 là không tự phát gì (máy vừa khởi động lại). */
     private fun step(app: Context, grace: Long) {
@@ -203,9 +256,15 @@ object KhoaRun {
             // Đang tạm dừng mà tới giờ bài kế: để Tự động thì phát bài kế, để Tự bấm thì chuyển sang bài kế và chờ bấm (D14).
             r.stopped && !r.auto && r.items.getOrNull(r.nxt)?.let { n -> at(r, n).let { t >= if (r.held < it) it else r.held + HOLD_MS } } == true -> {
                 player.stop(app)
+                val call = r.st == St.CALL
                 r = show(app, r, r.nxt, t)
-                save(app, if (r.cur?.let { t >= at(r, it) } == true) r.copy(st = St.DUE) else r)
+                save(app, if (r.cur?.let { t >= at(r, it) } == true) r.copy(st = St.DUE, called = call) else r)
                 player.refresh(app)
+            }
+            // Để Tự động mà đang có cuộc gọi hay đang mất loa: tới giờ bài kế thì chuyển sang bài kế, hết chuyện là phát luôn bài đó.
+            r.cut && r.auto -> (r.nxt until r.items.size).lastOrNull { at(r, r.items[it]) in r.held + 1..t }?.let { n ->
+                player.stop(app)
+                save(app, r.copy(i = n, nxt = n + 1, prev = r.i, prevPos = r.pos, pos = 0, held = t, from = 0).let { it.copy(ms = len(app, it)) })
             }
             r.stopped && r.auto && grace >= 0 -> (r.nxt until r.items.size).firstOrNull { t - at(r, r.items[it]) in 0..grace }?.let { go(app, r, it) }
             r.st == St.PLAY -> player.pos().let { p -> if (p > 0 && kotlin.math.abs(p - r.pos) >= 500) _state.value = r.copy(pos = p) }
@@ -219,17 +278,35 @@ object KhoaRun {
         begin(app, r.copy(i = n, nxt = n + 1, prev = r.i, prevPos = if (r.st == St.DONE) 0 else r.pos), 0)
     }
 
-    private fun begin(app: Context, r: Run, from: Long) {
+    /** [force]: người dùng bấm phát thêm lần nữa khi đang có cuộc gọi, hoặc cuộc gọi vừa hết. */
+    private fun begin(app: Context, r: Run, from: Long, force: Boolean = false) {
         val x = r.cur ?: return
         val ms = len(app, r)
         if (!KhoaFile.playable(app, x.b)) { save(app, r.copy(st = if (r.auto) St.LATE else St.DUE, pos = 0, ms = ms, nxt = r.i + 1)); return }
         val at = if (ms > 0 && from >= ms - 1000) 0 else from
-        save(app, r.copy(st = St.PLAY, pos = at, ms = ms, from = if (r.stopped && at > 0) r.from else now(), held = 0))
+        // Android bắt mọi app im tiếng lúc đang gọi: chờ hết cuộc gọi rồi tự phát, không để mất phần đầu bài.
+        if (!force && player.inCall(app)) { if (r.busy) player.stop(app); save(app, r.copy(st = St.CALL, pos = at, ms = ms, held = now(), called = false)); return }
+        save(app, r.copy(st = St.PLAY, pos = at, ms = ms, from = if (r.stopped && at > 0) r.from else now(), held = 0, called = false))
+        beatAt = now()
         player.play(app, x.b, at)
     }
 
     /** Bấm phát: từ chỗ đang đặt trên thanh nhạc; bài vừa phát hết thì phát lại từ đầu. */
-    @Synchronized fun play(ctx: Context) = act(ctx) { app, r -> if (r.st != St.PLAY && r.st != St.END) begin(app, r, r.pos) }
+    @Synchronized fun play(ctx: Context) = act(ctx) { app, r -> if (r.st != St.PLAY && r.st != St.END) begin(app, r, r.pos, force = r.st == St.CALL) }
+
+    /** Cuộc gọi vừa hết: phát tiếp đúng chỗ, hoặc phát bài kế khi để Tự động mà đã qua giờ. */
+    @Synchronized fun callEnded(ctx: Context) = back(ctx, St.CALL)
+
+    /** Loa vừa nối lại. */
+    @Synchronized fun speakerBack(ctx: Context) = back(ctx, St.LOST)
+
+    private fun back(ctx: Context, st: St) {
+        val app = ctx.applicationContext
+        if (_state.value?.st != st) return
+        step(app, GRACE_MS)
+        _state.value?.takeIf { it.st == st }?.let { begin(app, it, it.pos, force = st == St.CALL) }
+        arm(app)
+    }
 
     @Synchronized fun playFromStart(ctx: Context) = act(ctx) { app, r -> if (r.st != St.END) { if (r.busy) player.stop(app); begin(app, r, 0) } }
 
@@ -247,14 +324,16 @@ object KhoaRun {
         arm(app)
     }
 
-    @Synchronized fun pause(ctx: Context, lost: Boolean = false) {
+    @Synchronized fun pause(ctx: Context, lost: Boolean = false, call: Boolean = false) {
         val r = _state.value ?: return
-        if (r.st != St.PLAY) return
         val app = ctx.applicationContext
+        // Đang chờ hết cuộc gọi hay chờ loa mà bấm Tạm dừng: đứng yên, không tự phát nữa.
+        if (r.cut && !lost && !call) { save(app, r.copy(st = St.PAUSE, held = now())); arm(app); return }
+        if (r.st != St.PLAY) return
         val p = player.pos()
         player.pause()
         if (r.kick) { close(app); return }
-        save(app, r.copy(st = if (lost) St.LOST else St.PAUSE, pos = if (p > 0) p else r.pos, held = now()))
+        save(app, r.copy(st = if (call) St.CALL else if (lost) St.LOST else St.PAUSE, pos = if (p > 0) p else r.pos, held = now()))
         arm(app)
         player.refresh(app)
     }
@@ -370,13 +449,28 @@ object KhoaRun {
 
     private fun pending(ctx: Context) = PendingIntent.getBroadcast(ctx, 120, Intent(ctx, KhoaAlarm::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    private fun cancelAlarm(ctx: Context) = ctx.getSystemService(AlarmManager::class.java).cancel(pending(ctx))
+    private fun watch(ctx: Context) = PendingIntent.getBroadcast(ctx, 123, Intent(ctx, KhoaAlarm::class.java).setAction(KhoaAlarm.WATCH), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    private fun cancelAlarm(ctx: Context) = ctx.getSystemService(AlarmManager::class.java).let { it.cancel(pending(ctx)); it.cancel(watch(ctx)); watchAt = 0 }
+
+    @Volatile private var watchAt = 0L
+
+    /** Đang phát: luôn có một báo thức chờ sẵn. App còn sống thì nó bị dời đi mãi; app bị tắt thì nó gọi app dậy phát tiếp. */
+    private fun armWatch(ctx: Context, am: AlarmManager, on: Boolean) {
+        if (!on) { if (watchAt != 0L) { am.cancel(watch(ctx)); watchAt = 0 }; return }
+        val t = now() + WATCH_MS
+        if (t - watchAt in 0 until WATCH_MS / 3) return
+        watchAt = t
+        try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, watch(ctx)) }
+        catch (e: SecurityException) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, watch(ctx)) }
+    }
 
     /** Hẹn đúng giờ bài tự động kế tiếp (kể cả khi bài đang hiện bị lỡ, tạm dừng hay vừa phát xong), để điện thoại đang ngủ vẫn phát. */
     fun arm(ctx: Context) {
         val r = _state.value
         val am = ctx.getSystemService(AlarmManager::class.java)
         val now = now()
+        armWatch(ctx, am, r?.st == St.PLAY || r?.st == St.CALL)
         val t = r?.takeIf { it.auto && it.st != St.PLAY }?.let { x -> x.items.drop(if (x.idle) x.i else x.nxt).map { at(x, it) }.firstOrNull { it > now } }
         if (t == null) { am.cancel(pending(ctx)); return }
         try { am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pending(ctx)) }
@@ -384,10 +478,16 @@ object KhoaRun {
     }
 
     /** Test: quên trạng thái trong bộ nhớ như khi app vừa mở lại. */
-    internal fun forget() { loaded = false; _state.value = null; kh = null }
+    internal fun forget() { loaded = false; killed = false; watchAt = 0; beatAt = 0; _state.value = null; kh = null }
 }
 
 /** Tới giờ bài tự động; máy vừa khởi động lại hay app vừa cập nhật thì hẹn lại giờ (Android không cho tự phát ngay lúc khởi động). */
 class KhoaAlarm : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = KhoaRun.tick(context.applicationContext, boot = intent.action != null)
+    override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext
+        if (intent.action == WATCH && KhoaRun.revive(app)) return
+        KhoaRun.tick(app, boot = intent.action != null && intent.action != WATCH)
+    }
+
+    companion object { const val WATCH = "vn.chuongthien.app.kh.CANH" }
 }

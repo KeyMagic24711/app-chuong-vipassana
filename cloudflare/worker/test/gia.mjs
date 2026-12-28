@@ -26,15 +26,16 @@ export class FakeD1 {
 }
 
 export class FakeBucket {
-  constructor() { this.m = new Map(); }
-  async head(k) { const o = this.m.get(k); return o ? { key: k, size: o.body.length, customMetadata: o.customMetadata } : null; }
+  constructor() { this.m = new Map(); this.n = 0; }
+  async head(k) { const o = this.m.get(k); return o ? { key: k, size: o.body.length, etag: o.etag, customMetadata: o.customMetadata } : null; }
   async get(k, opt = {}) {
-    const o = this.m.get(k);
-    return o ? { key: k, size: o.body.length, body: new Response(o.body.slice((opt.range && opt.range.offset) || 0)).body } : null;
+    const o = this.m.get(k), r = opt.range || {}, from = r.offset || 0;
+    return o ? { key: k, size: o.body.length, etag: o.etag, body: new Response(o.body.slice(from, r.length === undefined ? undefined : from + r.length)).body } : null;
   }
   async put(k, body, opt = {}) {
     const b = body instanceof Uint8Array ? body : typeof body === "string" ? new TextEncoder().encode(body) : new Uint8Array(await new Response(body).arrayBuffer());
-    this.m.set(k, { body: b, customMetadata: opt.customMetadata || {} });
+    if (opt.onlyIf && opt.onlyIf.etagMatches !== (this.m.get(k) || {}).etag) return null;
+    this.m.set(k, { body: b, etag: "e" + ++this.n, customMetadata: opt.customMetadata || {} });
     return { key: k, size: b.length };
   }
   async list({ prefix }) {

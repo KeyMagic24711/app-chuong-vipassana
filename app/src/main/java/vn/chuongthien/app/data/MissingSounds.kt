@@ -52,6 +52,8 @@ object MissingSounds {
         Library.missingUsed(ctx).forEach { more[it.id] = it }
         val want = wanted(ctx)
         val done = want.filter { id -> val p = db.programs().get(id); val m = p?.let { Need.of(ctx, it).missing }.orEmpty(); m.forEach { more[it.id] = it }; m.isEmpty() }
+        // Bài đã thay file trên web (bản 2.0): chỉ tải lại khi có Wi-Fi và không có khóa đang chạy.
+        if (!Library.metered(ctx)) Library.stale(ctx).forEach { more[it.id] = it }
         if (done.isNotEmpty()) setWanted(ctx, wanted(ctx) - done.toSet())
         return more.values.toList()
     }

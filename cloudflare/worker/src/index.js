@@ -12,6 +12,7 @@
  */
 
 import { web } from "./web.js";
+import { khoApp, khoTick } from "./kho.js";
 import { khoa, khoaTick } from "./khoa.js";
 import { remote, tick } from "./remote.js";
 
@@ -330,6 +331,7 @@ export default {
       }
     }
     if (a === "khoa") return khoa(request, env, ctx, p.slice(2));
+    if (a === "kho" && p.length > 2) return khoApp(request, env, p.slice(2));
     if (a === "remote") return remote(request, env, ctx, p.slice(2), async (r, e) => (await role(r, e)) === "apk");
     if (a === "apk" && m === "PUT" && p.length === 4) {
       if ((await role(request, env)) !== "apk") return err(401, "Khóa không đúng");
@@ -342,5 +344,6 @@ export default {
   async scheduled(event, env, ctx) {
     await tick(env, ctx);
     await khoaTick(env);
+    await khoTick(env);
   },
 };

@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.Hours
 import vn.chuongthien.app.tr
 import vn.chuongthien.app.ui.*
@@ -73,10 +74,11 @@ fun hintText(r: Run, now: Long, ready: Boolean): String? {
     val at = r.pos.takeIf { it > 0 && it < r.ms - 1000 }?.let { tr("Phát từ %s", "Play from %s").format(clockText(it)) }
     return when (r.st) {
         St.WAIT -> at ?: tr("Chưa đến giờ", "Not time yet")
-        St.DUE -> at ?: tr("Đến giờ, bấm để phát", "It is time, tap to play")
+        St.DUE -> at ?: if (r.called) tr("Cuộc gọi kéo qua giờ, đã sang bài này.\nBấm để phát.", "The call ran past the time, so this track is up.\nTap to play.") else tr("Đến giờ, bấm để phát", "It is time, tap to play")
         St.LATE -> at ?: ((now - KhoaRun.at(r, x)) / 60_000).toInt().let { m -> if (m <= 0) tr("Bấm để phát", "Tap to play") else tr("Đã quá giờ %d phút, bấm để phát", "%d minutes late, tap to play").format(m) }
         St.DONE -> at ?: tr("Phát lại", "Play again")
-        St.LOST -> tr("Mất loa nên đã tạm dừng. Nối lại loa rồi bấm phát.", "Speaker lost, so it paused. Reconnect it, then tap play.")
+        St.LOST -> tr("Mất loa nên đang chờ.\nLoa nối lại là tự phát tiếp.", "Speaker lost, so it is waiting.\nIt resumes when the speaker is back.")
+        St.CALL -> tr("Đang có cuộc gọi.\nHết cuộc gọi tự phát tiếp.", "You are on a call.\nIt resumes after the call.")
         St.PLAY, St.PAUSE, St.END -> null
     }
 }
@@ -89,7 +91,7 @@ fun statusText(r: Run, now: Long, ready: Boolean): String {
         St.PAUSE -> tr("Đang tạm dừng", "Paused")
         St.DONE -> tr("Đã phát xong", "Finished")
         St.WAIT -> if (r.auto && ready) tr("Tự phát lúc %s", "Plays at %s").format(Hours.hm(x.t)) else hintText(r, now, ready).orEmpty()
-        else -> hintText(r, now, ready).orEmpty()
+        else -> hintText(r, now, ready).orEmpty().replace('\n', ' ')
     }
 }
 
@@ -145,10 +147,13 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
     /** Mỗi lúc nhiều nhất một nút phụ. */
     val extra: (@Composable () -> Unit)? = when {
         x == null -> null
+        r.st == St.LOST && ready -> ({ Pill(tr("Phát bằng loa điện thoại", "Use the phone speaker")) { KhoaRun.play(ctx) } })
+        r.called && r.idle && r.prevPos > 0 && r.items.getOrNull(r.prev)?.let { KhoaFile.playable(ctx, it.b) } == true ->
+            ({ Pill(tr("Phát tiếp bài trước từ %s", "Resume the previous track from %s").format(clockText(r.prevPos))) { KhoaRun.playPrev(ctx) } })
         !ready -> ({ Pill(loading?.takeIf { it.now == x.b }?.let { tr("Đang tải %d%%", "Downloading %d%%").format(it.pct) } ?: tr("Tải về", "Download")) { if (b != null && loading == null) fetchOne(ctx, b) } })
         r.st == St.PLAY && origin != null -> ({ val o = origin ?: 0; Pill(tr("Về chỗ cũ %s", "Back to %s").format(clockText(o)), Ico.Replay, warm = true) { KhoaRun.seek(ctx, o); origin = null } })
-        r.stopped && left != null && left <= KhoaRun.SOON_MS -> ({ Pill(tr("Phát luôn bài tiếp theo", "Play the next track now")) { KhoaRun.playNext(ctx) } })
-        r.stopped && r.pos > 0 -> ({ Pill(tr("Phát từ đầu", "Play from the start")) { fromStart() } })
+        r.st == St.PAUSE && left != null && left <= KhoaRun.SOON_MS -> ({ Pill(tr("Phát luôn bài tiếp theo", "Play the next track now")) { KhoaRun.playNext(ctx) } })
+        r.st == St.PAUSE && r.pos > 0 -> ({ Pill(tr("Phát từ đầu", "Play from the start")) { fromStart() } })
         else -> null
     }
     val more = @Composable { IconBtn(Ico.More, tr("Tùy chọn của khóa", "Course options"), { sheet = Sheet.MENU }, tint = pal.ink) }
@@ -260,7 +265,7 @@ internal fun MainView(r: Run, k: KhoaHoc?, now: Long, undo: UndoState, onFix: ()
         }
         Sheet.MODE -> {
             var m by remember { mutableIntStateOf(r.mode) }
-            AppSheet(tr("Cách phát", "How it plays"), { sheet = null }, footer = { PrimaryButton(tr("Xong", "Done"), { sheet = null; if (m != r.mode) { if (m == Run.DONG) awake(ctx); KhoaRun.mode(ctx, m) } }) }) {
+            AppSheet(tr("Cách phát", "How it plays"), { sheet = null }, footer = { PrimaryButton(tr("Xong", "Done"), { sheet = null; if (m != r.mode) { if (m == Run.DONG && !BuildConfig.REMOTE) awake(ctx); KhoaRun.mode(ctx, m) } }) }) {
                 ModeCards(m) { m = it }
                 if (r.st == St.PLAY) Muted(tr("Bài đang phát không bị ảnh hưởng.", "The track playing now is not affected."), Modifier.padding(horizontal = 6.dp), size = 13)
             }

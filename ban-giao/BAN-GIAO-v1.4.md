@@ -2,7 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 193)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 194)
+
+**BẢN 2.0 (28/12/2026): mã đã xong trên `main`, viết tiếp từ 1.6d.** Kế hoạch: `KE-HOACH-v2.0.md`. Web quản trị viết lại theo Mẫu 118, app theo Mẫu 119. Tình trạng phát hành xem Lần 194 trở đi ở cuối file. Các dòng dưới đây về 1.6d và Mẫu 117 là ghi chép trước 2.0.
 
 **NỀN MÃ (chủ dự án chốt 28/12/2026): MỌI BẢN SAU LÀM TỪ MÃ 1.6d (tag `v1.6d`).**
 - Mã app trên `main` giống hệt 1.6d (đã đối chiếu, không khác file nào trong `app/`).
@@ -1385,3 +1387,13 @@ Chủ dự án: "Giao diện cũng chưa ổn lắm đau nhé hãy bàn giao l�
 - Play Protect: theo Lần 192, bản dựng lại từ mã 1.6d vẫn bị báo đỏ, nên bản sau cũng có thể bị. Nguyên nhân nêu ở Lần 192 là suy đoán, chưa được Google xác nhận. Cần chủ dự án chọn hướng xử lý trước khi ra bản mới.
 - Mẫu 117: web quản trị đủ các màn, bấm thử được. Đã thử 24 thao tác bằng trình duyệt tự động ở bề rộng máy tính, không lỗi JS; bố cục đã xem ở 1440, 820 và 390 điểm ảnh. Bố cục phát triển từ Mẫu 115, 116; khi code thì viết mã mới.
 - Không đổi mã app, web hay Cloudflare.
+
+## Lần 194, 28/12/2026: viết bản 2.0 (web quản trị, máy chủ, hai app)
+
+- Chủ dự án duyệt làm 2.0 từ 1.6d, web theo bố cục và tính năng của Mẫu 116 cho hiện đại hơn (Mẫu 118), app theo Mẫu 119, và cho phép đẩy `main`, thay web và máy chủ (lưu bản cũ), phát hành hai APK 2.0 khi mọi bài thử đạt (nguyên văn: "Cho làm cả ba").
+- Nội dung: `KE-HOACH-v2.0.md`. Không mở mã 1.7.
+- Test mới: `Ban20KhoTest` (nhóm, đổi tên, thay file, bài cần bảo vệ, 8 mẫu trên web ra đúng như mẫu đóng sẵn), `KhoaServiceTest` (dịch vụ phát thật trên máy phát giả lập), thêm vào `KhoaTest`, `ChuTest`; Worker thêm `kho.test.mjs`.
+- Test sửa theo quyết định mới: vào khóa thiếu nhạc thì hỏi chứ không tự tải (`KhoaTest.holdingTitle`), nút Bắt đầu vẫn bấm được và báo phải tải xong (`KhoaTest.scheduleScreen`).
+- Chạy tại chỗ: `testChuongDebugUnitTest`, `testRemoteDebugUnitTest`, `lintChuongDebug` đạt; Worker 81/81.
+- Hai máy đang cài 1.7: gói dữ liệu gửi lên có `schema` 10 và đủ cột như 2.0 nên cài đè được, không phải gỡ app.
+- Mã PendingIntent mới: 123 (báo thức canh của gói `khoa/`).

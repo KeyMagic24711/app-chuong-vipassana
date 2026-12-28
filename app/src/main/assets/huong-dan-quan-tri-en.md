@@ -1,4 +1,4 @@
-# Vipassana Bell 1.6d Admin guide
+# Vipassana Bell 2.0 Admin guide
 
 ## 1. Home screen
 

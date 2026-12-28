@@ -242,7 +242,11 @@ fun RingtonesScreen(onBack: () -> Unit) {
             val q = query.trim()
             val fq = Guide.fold(q)
             val match = { t: String -> q.isEmpty() || Guide.fold(t).contains(fq) }
-            val byKey = list.filter { it.remoteKey != null }.associateBy { it.remoteKey!! }
+            // Bài đã thay file trên web mà máy còn dòng của file cũ thì vẫn là một bài.
+            val byKey = HashMap<String, Ringtone>().also { m ->
+                list.forEach { r -> r.remoteKey?.let { k -> Library.known(k)?.takeIf { i -> i.key != k }?.let { i -> m[i.key] = r } } }
+                list.forEach { r -> r.remoteKey?.let { k -> m[k] = r } }
+            }
             // Bản 1.3 (việc 12, 13): chia nhóm Chuông, 4 nhóm kho âm thanh, Tự thêm; nhóm trống thì ẩn.
             listing?.takeIf { it.offline }?.let { l ->
                 item(key = "offline") {
@@ -253,7 +257,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            Library.ORDER.forEach { gid ->
+            Library.order().forEach { gid ->
                 if (gid == Library.BELLS || gid == Library.OWN) {
                     val rs = list.filter { Library.groupOf(it) == gid && match(it.label) }
                     if (rs.isEmpty()) return@forEach
@@ -267,7 +271,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
                 } else {
                     val g = listing?.groups?.firstOrNull { it.id == gid }
                     val fromList = g?.items.orEmpty()
-                    val extra = list.filter { Library.groupOf(it) == gid && fromList.none { i -> i.key == it.remoteKey } }
+                    val extra = list.filter { Library.groupOf(it) == gid && fromList.none { i -> i.key == it.remoteKey } && it.remoteKey !in fromList.flatMap { i -> i.was } }
                     val total = fromList.size + extra.size
                     if (total == 0) return@forEach
                     val showList = fromList.filter { match(byKey[it.key]?.label ?: it.title) }

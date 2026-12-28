@@ -268,7 +268,10 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
     val gate = rememberGate()
     // Bản 1.6b (mục B, Mẫu 19.1–19.2): danh sách 8 mẫu có sẵn thu gọn ở cuối, bấm Hiện mới xổ ra.
     var presetsOpen by rememberSaveable { mutableStateOf(false) }
-    val presets = remember { Presets.all(ctx).sortedBy { if (it.id == Presets.ID_NO_COURSE) -1 else courseRank(it.name, it.isCourse) } }
+    var presetsAt by remember { mutableIntStateOf(0) }
+    // Bản 2.0: lịch mẫu sửa trên web. Mở màn này thì hỏi bản mới; không có mạng thì dùng bản đang có.
+    MainEffect(Unit) { if (Presets.refresh(ctx)) presetsAt++ }
+    val presets = remember(presetsAt) { Presets.all(ctx).sortedBy { if (it.id == Presets.ID_NO_COURSE) -1 else courseRank(it.name, it.isCourse) } }
     val owned = remember(programs) { Presets.installed(programs, presets) }
     var again by remember { mutableStateOf<Presets.Template?>(null) }
     fun addPreset(t: Presets.Template) {

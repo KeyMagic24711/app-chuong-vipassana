@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu 119 tải nhạc và quyền</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#dadbe1,#1c1c20);--pt:light-dark(#141418,#f3f3f5);--pm:light-dark(#55565f,#aeaeb8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--page);color:var(--pt);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:36px 20px 60px}h1{font-size:34px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}h2{font-size:22px;margin:44px 0 16px}.lead{color:var(--pm);max-width:66ch;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:start}button:disabled{cursor:default}:focus-visible{outline:3px solid #c08a2a;outline-offset:2px}
+.sw{display:flex;gap:8px;margin-top:18px}.sw button{min-height:44px;padding:0 18px;border-radius:22px;background:light-dark(#fff,#2c2c32);font-weight:600}.sw .on{background:var(--pt);color:var(--page)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:34px 26px}.c h3{font-size:16.5px;margin:0}.c>p{margin:2px 0 14px;color:var(--pm);font-size:14.5px;min-height:44px}
+.ph{--bg:#fff;--s:#faf6ec;--s2:#ede5d2;--l:#e9e1ce;--i:#16203f;--m:#565b70;--p:#1e2b58;--op:#fff;--ch:#f6ecd6;--oc:#84590f;--gd:#84590f;--bad:#a5231b;--bb:#fbe9e3;--ok:#1d6b43;--okb:#e4f3ea;
+width:100%;max-width:350px;height:700px;border:8px solid #101012;border-radius:44px;background:var(--bg);color:var(--i);overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 14px 34px rgb(0 0 0/.2)}
+.toi .ph,.ph.dem{--bg:#0d1226;--s:#171e38;--s2:#232c4d;--l:#2d3760;--i:#f3efe4;--m:#b4b8ca;--p:#f0c661;--op:#0b0f1e;--ch:#3a3320;--oc:#ffdf94;--gd:#f0c661;--bad:#ffb0a6;--bb:#40201d;--ok:#8fe0b4;--okb:#15382a}
+.ph.dem{--bg:#060607;--s:#161616;--s2:#282828;--l:#444;--i:#f4f4f4;--m:#bbb}
+.st{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;color:var(--m);padding:9px 24px 0}.hd{display:flex;align-items:center;gap:8px;padding:12px 14px 8px;font-size:20px;font-weight:800}.hd span{flex:1}
+.bd{flex:1;overflow:auto;padding:4px 14px 12px;display:grid;gap:8px;align-content:start}.ft{padding:10px 14px 16px;display:grid;gap:9px}
+.b{min-height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;padding:0 18px;width:100%;text-align:center}.b.p{background:var(--p);color:var(--op)}.b.o{border:1.5px solid var(--l);background:var(--bg)}.b:disabled{opacity:.42}
+.tk{background:var(--s2);border-radius:18px;padding:9px 16px}.tk small,.r small{display:block;color:var(--m);font-size:13px;font-weight:500}.tk b{font-size:17px}
+.r{display:flex;align-items:center;gap:12px;background:var(--s);border:1px solid var(--l);border-radius:18px;padding:9px 12px 9px 14px;min-height:58px;font-weight:600;font-size:15px;line-height:1.3}.r>b{font-size:18px;font-weight:800}.r>div{flex:1}.t{width:42px;height:25px;border-radius:13px;background:var(--p);position:relative;flex:none}.t::after{content:"";position:absolute;right:3px;top:3px;width:19px;height:19px;border-radius:50%;background:var(--op)}
+.r .no{color:var(--bad)}.sh{position:absolute;inset:0;background:rgb(6 8 18/.55);display:flex;align-items:flex-end}.sh>div{background:var(--bg);border-radius:28px 28px 0 0;padding:22px 18px 18px;width:100%;display:grid;gap:12px}.sh h4{margin:0;font-size:20px;line-height:1.3}.sh p{margin:0;color:var(--m);font-size:15px}
+.nt{font-size:14px;color:var(--m);padding:0 4px;margin:0}.nt.r2{display:flex;align-items:center;gap:8px;color:var(--bad);font-weight:600}.nt.r2 span{flex:1}.lk{color:var(--gd);font-weight:700;min-height:44px;padding:0 8px}
+.pr{height:8px;border-radius:4px;background:var(--l);overflow:hidden}.pr i{display:block;height:100%;background:var(--gd);transition:width .3s}
+.q{background:var(--s);border:1px solid var(--l);border-radius:20px;padding:13px 14px;display:grid;gap:5px}.q b{font-size:16px;line-height:1.3}.q p{margin:0;font-size:14px;color:var(--m);line-height:1.42}.q .row{display:flex;gap:8px;margin-top:6px}.q .b{min-height:44px;font-size:14.5px;width:auto;padding:0 18px}.q.ok{background:var(--okb);border-color:transparent}.q.ok b::after{content:"Đã bật";float:right;color:var(--ok);font-size:14px}.q.ok .row{display:none}
+.pl{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px 20px 0;text-align:center}.ck{font-size:60px;font-weight:300;line-height:1.1}.tt{font-size:20px;font-weight:700;margin-top:30px;line-height:1.35}.tt em{font-style:normal;color:var(--gd)}.br{width:100%;height:9px;border-radius:5px;background:#757575;margin:34px 0 10px;position:relative}.br i{position:absolute;inset:0 auto 0 0;background:var(--gd);border-radius:5px}.br u{position:absolute;top:-11px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--gd)}
+.tm{display:flex;justify-content:space-between;width:100%;font-weight:700;font-size:20px}.tm span:first-child{color:var(--gd)}.big{width:118px;height:118px;border-radius:50%;background:var(--p);color:var(--op);display:grid;place-items:center;margin:30px 0 20px}.big svg{width:44px;height:44px;fill:currentColor}.ss{font-weight:600;font-size:15.5px;line-height:1.45}.pillb{margin-top:16px;border:1px solid var(--l);background:var(--s);border-radius:26px;min-height:50px;padding:0 20px;font-weight:700;font-size:15px}
+.nx{margin:14px;border:1px solid var(--l);background:var(--s);border-radius:20px;padding:14px 16px;font-size:14.5px;display:flex;gap:12px}.nx b{white-space:nowrap}
+table{border-collapse:collapse;width:100%;max-width:880px;font-size:15.5px}th,td{text-align:start;padding:11px 12px 11px 0;border-bottom:1px solid light-dark(#c3c4cc,#3a3a42);vertical-align:top}th{color:var(--pm);font-weight:600}
+@media(max-width:600px){main{padding:24px 14px}h1{font-size:28px}.g{grid-template-columns:minmax(0,1fr);justify-items:center}.c{width:100%;max-width:350px}td,th{font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><main>
+<h1>Mẫu 119: hỏi tải nhạc, trang xin quyền</h1>
+<p class="lead">Dùng cho Khóa ngắn ngày, chưa viết vào app. Bấm thử được ở 119.1 và 119.4. Tên bài và dung lượng là ví dụ.</p>
+<div class="sw" id="sw"><button class="on" data-n="">Nền sáng</button><button data-n="toi">Nền tối</button></div>
+<h2>Vào khóa mà nhạc chưa tải</h2>
+<div class="g" id="g1"></div>
+<h2>Bell Remote: trang xin quyền</h2>
+<div class="g" id="g2"></div>
+<h2>Đang phát mà bị chen ngang</h2>
+<div class="g" id="g3"></div>
+<h2>Gặp gì thì app làm gì</h2>
+<table><thead><tr><th>Chuyện xảy ra</th><th>App làm</th></tr></thead><tbody id="tb"></tbody></table>
+</main>
+<script>
+{
+const $=q=>document.querySelector(q),L=[['09:00','Hướng dẫn Anapana','44:45'],['10:00','Hướng dẫn thiền chung','3:03'],['10:58','Kết thúc thời thiền','1:00'],['11:10','Hướng dẫn Vipassana','49:55'],['14:30','Bắt đầu thiền chung','4:56']];
+const ph=(b,c='',t='08:20')=>`<div class="ph ${c}"><div class="st"><span>${t}</span><span>64%</span></div>${b}</div>`,card=(n,h,s,b)=>`<div class="c" id="m${n.replace('.','')}"><h3>${n}. ${h}</h3><p>${s}</p>${b}</div>`;
+let dl='ask',pc=0,tm;
+const lich=(s,over='')=>ph(`<div class="hd"><span>Khóa 1 ngày</span></div><div class="bd"><div class="tk"><small>Thời khóa biểu</small><b>Bắt đầu 9:00</b></div>${L.map((x,i)=>`<div class="r"><b>${x[0]}</b><div>${x[1]}<small class="${s=='ok'||pc>i*20+19?'':'no'}">${s=='ok'||pc>i*20+19?'♪ '+x[2]:'Chưa tải'}</small></div><span class="t"></span></div>`).join('')}</div>
+<div class="ft">${s=='ok'?'':s=='run'?`<p class="nt">Đang tải ${Math.min(5,Math.floor(pc/20)+1)}/5, ${pc}%. Bạn cứ dùng app bình thường.</p><div class="pr"><i style="width:${pc}%"></i></div>`:`<p class="nt r2"><span>Chưa tải 5 bài, 168 MB</span><button class="lk" data-a="go">Tải về</button></p>`}<button class="b p" data-a="start" ${s=='run'?'disabled':''}>Bắt đầu khóa thiền</button></div>${over}`);
+const ask=(h,p,b2)=>`<div class="sh"><div><h4>${h}</h4><p>${p}</p><button class="b p" data-a="go">Tải ngay</button><button class="b o" data-a="later">${b2}</button></div></div>`;
+const draw1=()=>{const m={ask:lich('no',ask('Tải âm thanh cho Khóa 1 ngày?','5 bài, 168 MB. Máy đang dùng Wi-Fi. Để sau thì vẫn xem và sửa lịch được.','Để sau')),need:lich('no',ask('Tải xong mới bắt đầu được','Còn 5 bài của hôm nay chưa có trên máy, 168 MB.','Chưa bắt đầu')),later:lich('no'),run:lich('run'),ok:lich('ok')}[dl];
+$('#g1').innerHTML=card('119.1','Vừa vào khóa','App hỏi, không tự tải. Bấm thử Tải ngay hoặc Để sau.',m)+card('119.2','Đã chọn Để sau','App không tự tải ngầm. Nút Tải về nằm sẵn ở dưới.',(()=>{const k=pc;pc=0;const r=lich('no');pc=k;return r})())+card('119.3','Dùng 4G thì nói rõ','Hỏi thêm để khỏi tốn tiền mạng.',(()=>{const k=pc;pc=0;const r=lich('no',`<div class="sh"><div><h4>Tải bằng 4G?</h4><p>5 bài, 168 MB sẽ trừ vào gói mạng của bạn.</p><button class="b p" data-a="go">Đợi có Wi-Fi rồi tự tải</button><button class="b o" data-a="go">Tải luôn bằng 4G</button><button class="b" data-a="later">Để sau</button></div></div>`);pc=k;return r})())};
+const Q=[['Cho chạy khi tắt màn hình','Tắt phần tiết kiệm pin cho app này. Nếu không, điện thoại có thể tắt nhạc giữa bài sau khi khóa màn hình.','Cho phép'],['Hiện thông báo','Để có dòng Đang phát và nút Tạm dừng ngoài màn hình khóa, và báo ngay khi nhạc bị ngắt.','Cho phép'],['Tự khởi chạy (Xiaomi)','Máy hãng này hay dọn app chạy nền. Bật mục này để bài sau vẫn tự phát. Hãng khác có câu riêng hoặc không hiện mục này.','Mở cài đặt',1]];let ok=[0,0,0],op=0;
+const perm=(o)=>ph(`<div class="hd"><span>Để âm thanh không bị ngắt</span></div><div class="bd"><p class="nt">Bật đủ ${o.length} mục dưới đây, chỉ làm một lần. App không đọc tin nhắn, cuộc gọi hay danh bạ.</p>${Q.map((x,i)=>`<div class="q ${o[i]?'ok':''}"><b>${x[0]}</b><p>${x[1]}</p><div class="row"><button class="b p" data-p="${i}">${x[3]&&op?'Đã bật xong':x[2]}</button></div></div>`).join('')}</div><div class="ft"><button class="b p" ${o.every(Boolean)?'':'disabled'}>${o.every(Boolean)?'Vào khóa':`Còn ${o.filter(v=>!v).length} mục chưa bật`}</button>${o.every(Boolean)?'':'<button class="lk" style="text-align:center">Vẫn vào, chấp nhận có thể bị ngắt</button>'}</div>`);
+const draw2=()=>$('#g2').innerHTML=card('119.4','Lần đầu vào khóa','Mỗi quyền ghi rõ để làm gì. Bấm thử từng nút.',perm(ok))+card('119.5','Còn thiếu mà bấm Bắt đầu','Nhắc lại mỗi lần, tới khi bật đủ.',lich('ok',`<div class="sh"><div><h4>Nhạc có thể bị ngắt</h4><p>Điện thoại chưa cho app chạy khi tắt màn hình. Bật một lần là xong.</p><button class="b p">Bật ngay</button><button class="b o">Vẫn bắt đầu</button></div></div>`));
+const I={pause:'<path d="M6 4h5v16H6zM14 4h5v16h-5z"/>',play:'<path d="M7 3.5v17l14-8.5z"/>'},run=(t,h,n,p,a,z,ic,s,ex='',nx='')=>ph(`<div class="pl"><div class="ck">${t}</div><div class="tt"><em>${h}</em> - ${n}</div><div class="br"><i style="width:${p}%"></i><u style="left:${p}%"></u></div><div class="tm"><span>${a}</span><span>${z}</span></div><div class="big"><svg viewBox="0 0 24 24">${I[ic]}</svg></div><div class="ss">${s}</div>${ex}</div>${nx}`,'dem',t);
+const draw3=()=>$('#g3').innerHTML=card('119.6','Đang có cuộc gọi','Nhạc nghỉ, giữ đúng chỗ. Ngắt máy là tự phát tiếp.',run('11:24','11:10','Hướng dẫn Vipassana',28,'14:04','49:55','play','Đang có cuộc gọi.<br>Hết cuộc gọi tự phát tiếp.'))+card('119.7','Gọi lâu, qua giờ bài sau','Theo lịch của khóa: sang bài sau. Bài dở nằm ở nút phụ.',run('14:33','14:30','Bắt đầu thiền chung',0,'0:00','4:56','play','Cuộc gọi kéo qua giờ, đã sang bài này.<br>Bấm để phát.','<button class="pillb">Phát tiếp bài trước từ 14:04</button>'))+card('119.8','Mất loa Bluetooth','Không kêu bằng loa điện thoại. Loa nối lại là tự phát tiếp.',run('11:24','11:10','Hướng dẫn Vipassana',28,'14:04','49:55','play','Mất loa nên đang chờ.<br>Loa nối lại là tự phát tiếp.','<button class="pillb">Phát bằng loa điện thoại</button>'));
+$('#tb').innerHTML=[['App khác mở nhạc, video','Vẫn phát, không dừng. Hai tiếng sẽ chồng nhau, app không tắt được tiếng của app khác.'],['Có cuộc gọi thường, Zalo, Messenger','Tạm nghỉ, hết cuộc gọi tự phát tiếp từ đúng chỗ. Android bắt buộc im tiếng lúc đang gọi.'],['Gọi lâu, qua giờ bài sau','Để Tự động: phát luôn bài sau. Để Tự bấm: hiện bài sau, chờ bấm.'],['Bạn tự bấm Tạm dừng','Đứng yên, chỉ phát khi bạn bấm.'],['Tắt màn hình, tiết kiệm pin','Vẫn phát khi đã bật đủ quyền ở 119.4.'],['Máy tắt app giữa bài','Tự mở lại và phát tiếp gần chỗ dừng, nếu máy cho phép.'],['Hết pin, tắt nguồn, bấm Buộc dừng','Không app nào phát được. Mở lại app thì có sẵn chỗ đang phát dở.']].map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('');
+const go=()=>{clearInterval(tm);dl='run';pc=0;tm=setInterval(()=>{pc+=5;if(pc>=100){clearInterval(tm);dl='ok';pc=100}draw1()},220);draw1()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.n!=null){document.body.className=b.dataset.n;document.querySelectorAll('#sw button').forEach(x=>x.classList.toggle('on',x==b))}
+else if(b.dataset.a&&b.closest('#m1191')){const a=b.dataset.a;if(a=='go')go();if(a=='later'){dl='later';pc=0;draw1()}if(a=='start'&&dl!='ok'){dl='need';draw1()}else if(a=='start'){dl='ask';pc=0;draw1()}}
+else if(b.dataset.p!=null){const i=+b.dataset.p;if(i==2&&!op)op=1;else ok[i]=1;draw2()}});
+draw1();draw2();draw3();
+}
+</script></body></html>

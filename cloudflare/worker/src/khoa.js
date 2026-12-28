@@ -13,6 +13,7 @@
  */
 
 import { EMULATOR, auth, body, clean, dropSql, err, fcmSend, hideSql, init as initRemote, json, masterId, now, randomHex, sameText, sha256Hex, wake } from "./remote.js";
+import { stream } from "./kho.js";
 
 export const K = {
   newPerHour: 200, // app lạ báo mã lần đầu, cả hệ thống
@@ -52,6 +53,8 @@ const SCHEMA = [
   // Bản 1.6d: app này là máy nào ở phần điều khiển từ xa; app đã xóa mà mở lại thì hiện lại như máy mới (quyền cũ còn ở k_xoa để lấy lại).
   "CREATE TABLE IF NOT EXISTS k_noi(app TEXT PRIMARY KEY, device TEXT NOT NULL, at INTEGER NOT NULL)",
   "CREATE INDEX IF NOT EXISTS k_noi_device ON k_noi(device)",
+  // Bản 2.0: khóa có tên ở đây là bản nháp, chưa app nào thấy. Khóa có từ trước là đang mở.
+  "CREATE TABLE IF NOT EXISTS k_nhap(khoa TEXT PRIMARY KEY, at INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS k_lai(app TEXT PRIMARY KEY, at INTEGER NOT NULL)",
   // Bản 1.6d bỏ mã kích hoạt 6 số: app đã được cấp mà còn chờ mã thì dùng được luôn.
   "UPDATE k_app SET active = 1 WHERE active = 0 AND id IN (SELECT app FROM k_quyen)",
@@ -140,8 +143,8 @@ async function wakeApp(env, ctx, ids) {
 
 async function stateOf(env, a, master) {
   const q = master
-    ? await rows(env, "SELECT k.* FROM k_khoa k WHERE EXISTS(SELECT 1 FROM k_bai b WHERE b.khoa = k.id) ORDER BY k.sort, k.at")
-    : await rows(env, "SELECT k.* FROM k_quyen q JOIN k_khoa k ON k.id = q.khoa WHERE q.app = ? ORDER BY k.sort, k.at", a.id);
+    ? await rows(env, "SELECT k.* FROM k_khoa k WHERE EXISTS(SELECT 1 FROM k_bai b WHERE b.khoa = k.id) AND k.id NOT IN (SELECT khoa FROM k_nhap) ORDER BY k.sort, k.at")
+    : await rows(env, "SELECT k.* FROM k_quyen q JOIN k_khoa k ON k.id = q.khoa WHERE q.app = ? AND k.id NOT IN (SELECT khoa FROM k_nhap) ORDER BY k.sort, k.at", a.id);
   if (!q.length) return { state: "none" };
   if (!master && !a.active) return { state: "wait" };
   const khoa = [];
@@ -256,7 +259,7 @@ async function activate(request, env, me) {
 /** App đang dùng được khóa này không (đã kích hoạt và còn quyền, hoặc là máy chủ). */
 async function allowed(env, me, khoa) {
   if (me.master) return !!(await first(env, "SELECT 1 AS x FROM k_khoa WHERE id = ?", khoa));
-  return !!(await first(env, "SELECT 1 AS x FROM k_app a JOIN k_quyen q ON q.app = a.id WHERE a.id = ? AND a.active = 1 AND q.khoa = ?", me.id, khoa));
+  return !!(await first(env, "SELECT 1 AS x FROM k_app a JOIN k_quyen q ON q.app = a.id WHERE a.id = ? AND a.active = 1 AND q.khoa = ? AND q.khoa NOT IN (SELECT khoa FROM k_nhap)", me.id, khoa));
 }
 
 async function putLich(request, env, me, khoa) {
@@ -367,6 +370,7 @@ async function machines(env, d, from) {
   const put = (o, at) => (at == null ? items.push(o) : at >= old && gone.push({ ...o, at }));
   for (const a of apps.slice(0, K.page)) {
     if (a.device === d.id) continue; // chính máy chủ
+    if (EMULATOR.test(a.model || "") && !a.khoa && !a.name) continue; // máy ảo của các lần thử
     const b = a.kind !== "bell" ? null : byId.get(a.device) || (a.token && byToken.get(a.token)) || null;
     const del = a.xat != null && a.lat == null;
     const o = {
@@ -636,7 +640,8 @@ async function chu(request, env, ctx, p) {
   if (a === "khoa") {
     if (m === "GET" && p.length === 1) {
       const out = [];
-      for (const k of await rows(env, "SELECT * FROM k_khoa ORDER BY sort, at")) out.push(await khoaView(env, k));
+      const nhap = new Set((await rows(env, "SELECT khoa FROM k_nhap")).map((x) => x.khoa));
+      for (const k of await rows(env, "SELECT * FROM k_khoa ORDER BY sort, at")) out.push({ ...(await khoaView(env, k)), nhap: nhap.has(k.id) });
       return json({ items: out });
     }
     if (m === "POST" && p.length === 1) {
@@ -646,6 +651,7 @@ async function chu(request, env, ctx, p) {
       const id = "k" + randomHex(4);
       const s = await first(env, "SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM k_khoa");
       await run(env, "INSERT INTO k_khoa(id, name, days, lich, sort, ver, at) VALUES(?, ?, ?, ?, ?, 1, ?)", id, name, days, JSON.stringify(cleanLich([], days)), s.n, now(env));
+      if (o.nhap === true) await run(env, "INSERT OR REPLACE INTO k_nhap(khoa, at) VALUES(?, ?)", id, now(env));
       return json(await khoaView(env, await first(env, "SELECT * FROM k_khoa WHERE id = ?", id)));
     }
     const k = KID.test(b || "") ? await first(env, "SELECT * FROM k_khoa WHERE id = ?", b) : null;
@@ -663,10 +669,17 @@ async function chu(request, env, ctx, p) {
       const l = await baiOf(env, k.id);
       const u = await users(env, k.id);
       if (env.KHOA) for (const x of l) await env.KHOA.delete(k.id + "/" + x.file);
-      await env.DB.batch(["k_bai", "k_quyen", "k_lich", "k_tkb", "k_rieng"].map((t) => env.DB.prepare("DELETE FROM " + t + " WHERE khoa = ?").bind(k.id))
+      await env.DB.batch(["k_bai", "k_quyen", "k_lich", "k_tkb", "k_rieng", "k_nhap"].map((t) => env.DB.prepare("DELETE FROM " + t + " WHERE khoa = ?").bind(k.id))
         .concat(env.DB.prepare("DELETE FROM k_khoa WHERE id = ?").bind(k.id)));
       await wakeApp(env, ctx, u);
       return json({ removed: k.id });
+    }
+    if (m === "PUT" && c === "nhap" && p.length === 3) {
+      const o = await body(request, 256);
+      if (o.nhap === true) await run(env, "INSERT OR REPLACE INTO k_nhap(khoa, at) VALUES(?, ?)", k.id, now(env));
+      else await run(env, "DELETE FROM k_nhap WHERE khoa = ?", k.id);
+      await wakeApp(env, ctx, await users(env, k.id));
+      return json({ nhap: o.nhap === true });
     }
     if (c === "tkb" && p.length <= 4) return await tkb(request, env, ctx, k, e);
     if (m === "PUT" && c === "bai" && p.length === 4) return await putBai(request, env, url, k.id, decodeURIComponent(e));
@@ -674,6 +687,7 @@ async function chu(request, env, ctx, p) {
   if (a === "bai" && p.length === 2 && BID.test(b || "")) {
     const x = await first(env, "SELECT * FROM k_bai WHERE id = ?", b);
     if (!x) return err(404, "Không có bài này");
+    if (m === "GET") return env.KHOA ? await stream(env.KHOA, x.khoa + "/" + x.file, request, x.file) : err(503, "Chưa gắn kho");
     if (m === "PATCH") {
       const o = await body(request, 1024);
       await run(env, "UPDATE k_bai SET title = ? WHERE id = ?", clean(o.title, 120) || x.title, x.id);

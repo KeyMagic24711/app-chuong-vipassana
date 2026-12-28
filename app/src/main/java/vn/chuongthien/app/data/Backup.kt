@@ -371,7 +371,7 @@ object Backup {
         db.query("SELECT id, remoteKey FROM ringtone WHERE remoteKey IS NOT NULL").use { c ->
             while (c.moveToNext()) {
                 val key = c.getString(1)
-                if (Library.file(ctx, key).exists()) fix += c.getLong(0) to "file:" + Library.fileName(key)
+                Library.local(ctx, key)?.let { fix += c.getLong(0) to "file:" + it.name }
             }
         }
         fix.forEach { (id, u) -> db.execSQL("UPDATE ringtone SET uri = ? WHERE id = ?", arrayOf<Any>(u, id)) }

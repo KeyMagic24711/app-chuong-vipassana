@@ -89,8 +89,10 @@ object Wake {
 /** Việc nền hỏi Worker: lấy lệnh, gửi trạng thái. Đang reo thì hẹn làm lại sau 1 phút. */
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
-        val r = try { BellLink.sync(applicationContext) } catch (e: Exception) { return Result.success() }
-        if (r.waiting) Wake.now(applicationContext, 60_000)
+        val r = try { BellLink.sync(applicationContext) } catch (e: Exception) { null }
+        if (r?.waiting == true) Wake.now(applicationContext, 60_000)
+        // Bản 2.0: nhân lúc có mạng, hỏi lại danh sách kho và lịch mẫu sửa trên web (nhiều nhất 6 tiếng một lần).
+        try { vn.chuongthien.app.data.Library.refresh(applicationContext) } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e }
         return Result.success()
     }
 }

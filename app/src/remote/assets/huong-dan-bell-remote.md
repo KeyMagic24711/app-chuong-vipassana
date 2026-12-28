@@ -1,4 +1,4 @@
-# Hướng dẫn Bell Remote 1.6d
+# Hướng dẫn Bell Remote 2.0
 
 ## 1. Ghép máy chuông
 

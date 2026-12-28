@@ -179,7 +179,7 @@ private fun bars(ctx: Context, view: android.view.View, p: Pal) {
     WindowCompat.getInsetsController(w, view).let { it.isAppearanceLightStatusBars = !p.dark; it.isAppearanceLightNavigationBars = !p.dark }
 }
 
-private enum class V { ACT, PASS, NET, TWO, LOAD, LICH, SOAN }
+private enum class V { ACT, PASS, NET, PERM, TWO, LICH, SOAN }
 
 @Composable
 fun KhoaScreen(door: Khoa.Door, onExit: () -> Unit) {
@@ -204,11 +204,12 @@ fun KhoaScreen(door: Khoa.Door, onExit: () -> Unit) {
     fun enter(x: KhoaHoc) {
         id = x.id
         day = KhoaRun.suggest(ctx, x)
-        val miss = KhoaFile.missing(ctx, x)
-        v = if (miss.isNotEmpty() && x.bai.none { KhoaFile.playable(ctx, it.id) }) V.LOAD else V.LICH
+        v = V.LICH
     }
+    /** Xong trang quyền thì đi tiếp vào đâu. */
+    fun pick() { val l = Khoa.list(ctx); if (l.size == 1) enter(l[0]) else v = V.TWO }
     /** Đã vào được: một khóa thì mở luôn, nhiều khóa thì chọn. */
-    fun inside() { askWakeOnce(ctx); val l = Khoa.list(ctx); if (l.size == 1) enter(l[0]) else v = V.TWO }
+    fun inside() { if (KhoaQuyen.firstTime(ctx)) v = V.PERM else pick() }
 
     LaunchedEffect(Unit) {
         if (door == Khoa.Door.IN) inside()
@@ -230,12 +231,12 @@ fun KhoaScreen(door: Khoa.Door, onExit: () -> Unit) {
         V.ACT -> ActivateView(onBack = onExit, onOpen = { told = BuildConfig.REMOTE; if (!BuildConfig.REMOTE && !Khoa.hasVao(ctx)) v = V.PASS else inside() }, onGone = onExit)
         V.PASS -> PasswordView(onBack = onExit, onOpen = ::inside)
         V.NET -> Message(tr("Cần nối mạng", "Internet needed"), tr("Bật Wi-Fi hoặc 4G một lát rồi thử lại", "Turn on Wi-Fi or mobile data for a moment, then try again"), onExit) {
-            if (k != null) v = V.LOAD
-            else scope.launch(UiMain) { when (Khoa.knock(ctx)) { null -> onExit(); Khoa.Door.ACTIVATE -> v = V.ACT; Khoa.Door.PASSWORD -> v = V.PASS; Khoa.Door.IN -> inside(); Khoa.Door.NET -> {} } }
+            scope.launch(UiMain) { when (Khoa.knock(ctx)) { null -> onExit(); Khoa.Door.ACTIVATE -> v = V.ACT; Khoa.Door.PASSWORD -> v = V.PASS; Khoa.Door.IN -> inside(); Khoa.Door.NET -> {} } }
         }
-        V.TWO -> TwoView(list, onExit, ::enter)
-        V.LOAD -> if (k != null) LoadView(k, onExit) { ok -> v = if (ok) V.LICH else V.NET }
+        V.TWO -> TwoView(list, { v = V.PERM }, onExit, ::enter)
+        V.PERM -> QuyenView(onExit) { KhoaQuyen.seen(ctx); if (k != null) v = V.LICH else pick() }
         V.LICH -> if (k != null) LichView(k, day.coerceIn(0, (k.days - 1).coerceAtLeast(0)), { day = it }, undo, { if (list.size > 1) v = V.TWO else onExit() },
+            onQuyen = { v = V.PERM },
             onSoan = if (Khoa.chu(ctx) && KhoaLink.edit != null) ({ v = V.SOAN }) else null) { m -> KhoaRun.start(ctx, k, day, m) }
         V.SOAN -> KhoaLink.edit?.invoke(id) { v = V.LICH; val c = ctx.applicationContext; vn.chuongthien.app.alarm.Scheduler.scope.launch { Khoa.hello(c) } }
     }
@@ -394,33 +395,11 @@ private fun Message(title: String, sub: String, onExit: () -> Unit, onRetry: () 
 }
 
 @Composable
-private fun LoadView(k: KhoaHoc, onExit: () -> Unit, onDone: (Boolean) -> Unit) {
-    val ctx = LocalContext.current
-    val l by KhoaFile.loading.collectAsState(UiMain)
-    val n = remember { KhoaFile.missing(ctx, k).size }
-    MainEffect(Unit) { onDone(KhoaFile.fetch(ctx, k)) }
-    Column(Modifier.fillMaxSize()) {
-        KTop(Ico.X, tr("Thoát", "Close"), onExit)
-        Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.Center, Alignment.CenterHorizontally) {
-            val f = l?.let { (it.done + it.pct / 100f) / it.total } ?: 0f
-            val bg = pal.line; val fg = pal.gold
-            Canvas(Modifier.size(230.dp)) {
-                val s = Stroke(7.dp.toPx(), cap = StrokeCap.Round)
-                drawArc(bg, 0f, 360f, false, style = s)
-                if (f > 0f) drawArc(fg, -90f, 360f * f, false, style = s)
-            }
-            Text(tr("Đang tải %d bài", "Downloading %d tracks").format(l?.total ?: n), Modifier.padding(top = 26.dp), color = pal.ink, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            Text(tr("Chỉ lần đầu cần mạng", "Internet is needed only the first time"), Modifier.padding(top = 3.dp), color = pal.ink2, fontSize = 14.5.sp)
-        }
-    }
-}
-
-@Composable
-private fun TwoView(list: List<KhoaHoc>, onExit: () -> Unit, onPick: (KhoaHoc) -> Unit) {
+private fun TwoView(list: List<KhoaHoc>, onQuyen: () -> Unit, onExit: () -> Unit, onPick: (KhoaHoc) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         KTop(Ico.Back, tr("Quay lại", "Back"), onExit, tr("Chọn khóa thiền", "Choose a course"))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            WakeNote()
+            WakeNote(onQuyen)
             val shape = RoundedCornerShape(24.dp)
             list.forEach { k ->
                 Column(Modifier.fillMaxWidth().clip(shape).background(pal.surface).border(1.dp, pal.edge, shape).clickable(role = Role.Button) { onPick(k) }.heightIn(min = 74.dp).padding(horizontal = 18.dp, vertical = 14.dp),
@@ -471,7 +450,7 @@ internal fun ResetDialog(k: KhoaHoc, onDone: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     AppDialog(tr("Đặt về lịch mặc định?", "Reset to the default schedule?"), onDone, confirm = tr("Đặt về mặc định", "Reset"), dismiss = tr("Giữ lịch của tôi", "Keep mine"),
-        onConfirm = { Khoa.resetMine(ctx, k); val c = ctx.applicationContext; vn.chuongthien.app.alarm.Scheduler.scope.launch { Khoa.push(c); Khoa.hello(c); Khoa.list(c).firstOrNull { it.id == k.id }?.let { KhoaFile.fetch(c, it) } }; onDone() }) {
+        onConfirm = { Khoa.resetMine(ctx, k); val c = ctx.applicationContext; vn.chuongthien.app.alarm.Scheduler.scope.launch { Khoa.push(c); Khoa.hello(c); Khoa.list(c).firstOrNull { it.id == k.id }?.let { if (KhoaFile.auto(c, it) && !vn.chuongthien.app.data.Library.metered(c)) KhoaFile.fetch(c, it) } }; onDone() }) {
         Muted(tr("App lấy lịch mặc định mới nhất. Những chỗ bạn đã sửa sẽ mất.", "The app takes the newest default schedule. Your changes will be lost."))
     }
 }
@@ -485,24 +464,16 @@ internal fun awake(ctx: Context) {
 
 internal fun canWake(ctx: Context): Boolean = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
 
-/** Bell Remote (bản 1.6c, B1): lần đầu vào sau khi được bật thì xin quyền không bị cho ngủ, chỉ tự hỏi một lần. App chuông đã xin từ đầu. */
-private fun askWakeOnce(ctx: Context) {
-    val s = Khoa.sp(ctx)
-    if (!BuildConfig.REMOTE || s.getBoolean("askWake", false)) return
-    s.edit().putBoolean("askWake", true).apply()
-    awake(ctx)
-}
-
-/** Còn chưa cho thì có dòng nhắc, bấm là hỏi lại. */
+/** Bell Remote còn quyền chưa bật thì có dòng nhắc, bấm là mở trang quyền. App chuông có màn Kiểm tra độ tin cậy riêng. */
 @Composable
-internal fun WakeNote() {
+internal fun WakeNote(onOpen: () -> Unit) {
     val ctx = LocalContext.current
     val t = rememberResumeTick()
-    if (!BuildConfig.REMOTE || remember(t) { canWake(ctx) }) return
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.chip).clickable(role = Role.Button) { awake(ctx) }.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp).testTag("wake"), verticalAlignment = Alignment.CenterVertically) {
+    if (!BuildConfig.REMOTE || remember(t) { KhoaQuyen.lack(ctx).isEmpty() }) return
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.chip).clickable(role = Role.Button, onClick = onOpen).heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp).testTag("wake"), verticalAlignment = Alignment.CenterVertically) {
         Icon(Ico.Warn, null, tint = pal.onChip, modifier = Modifier.size(18.dp))
-        Text(tr("Điện thoại có thể cho app ngủ giữa buổi, bài sau không tự phát.", "The phone may put the app to sleep, and the next track will not start."), Modifier.weight(1f).padding(horizontal = 10.dp), color = pal.onChip, fontSize = 13.sp, lineHeight = 18.sp)
-        Text(tr("Cho phép", "Allow"), color = pal.onChip, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold)
+        Text(tr("Chưa bật đủ quyền, âm thanh có thể bị ngắt giữa buổi.", "Some permissions are off, so the audio may stop during the course."), Modifier.weight(1f).padding(horizontal = 10.dp), color = pal.onChip, fontSize = 13.sp, lineHeight = 18.sp)
+        Text(tr("Bật", "Turn on"), color = pal.onChip, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold)
     }
 }
 

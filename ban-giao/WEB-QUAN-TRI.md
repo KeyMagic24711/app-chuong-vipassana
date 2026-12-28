@@ -1,4 +1,20 @@
-# Web quản trị: bàn giao (28/12/2026, Mẫu 117 đang chờ duyệt)
+# Web quản trị: bàn giao (28/12/2026, bản 2.0 theo Mẫu 118)
+
+**Nền mã:** web 2.0 viết lại theo Mẫu 118 (`ban-giao/ban-2.0/mockup/mau-118.html`), không lấy mã web Đợt 2. Kế hoạch: `ban-giao/KE-HOACH-v2.0.md`.
+
+## Mã và cách sửa
+- Nguồn giao diện: `cloudflare/worker/web/` (`app.js`, `login.js`, `style.css`). Sửa xong chạy `node cloudflare/worker/tools/dung-web.mjs` để gói ra `src/web_app.js`. Không sửa thẳng `web_app.js`.
+- Máy chủ: `src/web.js` (đăng nhập, phiên, các lệnh), `src/kho.js` (kho âm thanh, thùng rác, lịch mẫu), `src/khoa.js` (khóa ngắn ngày), `src/remote.js` (điều khiển máy chuông).
+- Xem thử với dữ liệu giả: `node cloudflare/worker/tools/xem-thu.mjs`, mở `http://localhost:8799/quan-tri`.
+- Test: `node --test cloudflare/worker/test/*.test.mjs`.
+
+## Triển khai
+- Một Worker `vipassana-bell-api`, các file: `index.js`, `remote.js`, `khoa.js`, `kho.js`, `web.js`, `web_app.js`. Lưu bản đang chạy trước khi thay. Mã không có dấu ` hay chuỗi `${`. Kiểm SHA-256 của mã tải lên khớp file trong kho.
+- Binding bắt buộc giữ đủ: `APK_KEY_SHA256`, `BUCKET`, `CF_ACCOUNT_ID`, `DB`, `EMAIL`, `FCM_SERVICE_ACCOUNT`, `KHOA`, `MASTER_KEY_SHA256`, `PROGRAM_KEY_SHA256`. Cron `*/15 * * * *`. Xong đọc lại binding và gọi `/v1/ping`.
+
+---
+
+# Ghi chép cũ trước bản 2.0 (để tra cứu)
 
 **Nền mã:** app lấy từ 1.6d; web mới lấy nền từ commit `016454c` (web đợt 1). Không tham khảo mã 1.7 trở đi, mã web Đợt 2, Mẫu 114, 115, 116.
 

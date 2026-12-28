@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -98,6 +99,39 @@ object KhoaFile {
     private val _loading = MutableStateFlow<Loading?>(null)
     val loading: StateFlow<Loading?> = _loading
     private val one = Mutex()
+    /** Lần tải vừa rồi đứt giữa chừng (mất mạng, máy chủ bận); về false khi tải lại. */
+    private val _failed = MutableStateFlow(false)
+    val failed: StateFlow<Boolean> = _failed
+
+    // ───────── Hỏi trước khi tải (bản 2.0, Mẫu 119) ─────────
+
+    const val ASK = ""
+    const val LATER = "sau"
+    const val AUTO = "tai"
+
+    /** Người dùng đã chọn gì cho khóa [id]: [AUTO] cho tự tải khi có Wi-Fi, [LATER] để sau, [ASK] chưa hỏi. */
+    fun choice(ctx: Context, id: String): String = Khoa.sp(ctx).getString("tai-$id", ASK) ?: ASK
+    fun choose(ctx: Context, id: String, c: String) { Khoa.sp(ctx).edit().putString("tai-$id", c).commit(); Khoa.changed() }
+
+    /** Được tự tải ngầm bài của [k] không. Máy lên từ bản cũ đã tải sẵn đủ bài thì vẫn tự tải bài được thay, như trước. */
+    fun auto(ctx: Context, k: KhoaHoc): Boolean = when (choice(ctx, k.id)) { AUTO -> true; LATER -> false; else -> k.bai.any { playable(ctx, it.id) } }
+
+    /** Bắt đầu tải ngay với mạng đang có, không dừng khi rời màn; đứt giữa chừng thì tự tải nốt khi có Wi-Fi. */
+    fun start(ctx: Context, k: KhoaHoc) {
+        val app = ctx.applicationContext
+        choose(app, k.id, AUTO)
+        vn.chuongthien.app.alarm.Scheduler.scope.launch(Dispatchers.IO) { if (!fetch(app, k)) wifi(app) }
+    }
+
+    /** Tự tải khi có Wi-Fi. */
+    fun wait(ctx: Context, k: KhoaHoc) { choose(ctx, k.id, AUTO); wifi(ctx) }
+
+    private fun wifi(ctx: Context) {
+        runCatching {
+            WorkManager.getInstance(ctx.applicationContext).enqueueUniqueWork("kh-wifi", ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<KhoaWorker>().setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build()).build())
+        }
+    }
 
     /** Bài có trong các thời khóa biểu mà chưa có trên máy. */
     fun missing(ctx: Context, k: KhoaHoc): List<Bai> = k.tkb.flatMap { it.use }.flatten().map { it.b }.distinct().mapNotNull { k.find(it) }.filter { !has(ctx, it) }
@@ -111,10 +145,11 @@ object KhoaFile {
     private suspend fun fetch(ctx: Context, what: () -> List<Bai>): Boolean = one.withLock {
         val need = what()
         if (need.isEmpty()) return@withLock true
+        _failed.value = false
         try {
             need.forEachIndexed { i, b ->
                 _loading.value = Loading(i, need.size, b.id)
-                if (!download(ctx, b) { p -> _loading.value = Loading(i, need.size, b.id, p) }) return@withLock false
+                if (!download(ctx, b) { p -> _loading.value = Loading(i, need.size, b.id, p) }) { _failed.value = true; return@withLock false }
             }
             true
         } finally { _loading.value = null; Khoa.changed() }
@@ -177,13 +212,14 @@ object KhoaFile {
         return Source(f, s.copyOf(32), s.copyOfRange(32, 48))
     }
 
-    class Source(f: File, private val key: ByteArray, private val iv: ByteArray) : MediaDataSource() {
+    /** [skip]: số byte đầu file không thuộc bài (phần đầu chứa khóa của [vn.chuongthien.app.data.Sealed]). */
+    class Source(f: File, private val key: ByteArray, private val iv: ByteArray, private val skip: Int = 0) : MediaDataSource() {
         private val r = RandomAccessFile(f, "r")
-        private val len = r.length()
+        private val len = (r.length() - skip).coerceAtLeast(0)
         @Synchronized override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
             if (position >= len) return -1
             if (size == 0) return 0
-            r.seek(position)
+            r.seek(position + skip)
             val n = r.read(buffer, offset, minOf(size.toLong(), len - position).toInt())
             if (n > 0) cipher(key, iv, position).update(buffer, offset, n, buffer, offset)
             return n
@@ -222,7 +258,7 @@ class KhoaWorker(ctx: Context, p: WorkerParameters) : CoroutineWorker(ctx, p) {
         try {
             if (!Khoa.hello(applicationContext)) return if (runAttemptCount < 3) Result.retry() else Result.success()
             if (Khoa.state(applicationContext) == Khoa.ON) KhoaFile.daily(applicationContext)
-            if (!vn.chuongthien.app.data.Library.metered(applicationContext)) Khoa.list(applicationContext).forEach { KhoaFile.fetch(applicationContext, it) }
+            if (!vn.chuongthien.app.data.Library.metered(applicationContext)) Khoa.list(applicationContext).filter { KhoaFile.auto(applicationContext, it) }.forEach { KhoaFile.fetch(applicationContext, it) }
         } catch (_: java.io.IOException) {}
         return Result.success()
     }

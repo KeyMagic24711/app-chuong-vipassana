@@ -84,6 +84,8 @@ class KhoaTest {
         override fun seek(ms: Long) { log += "seek $ms"; at = ms }
         override fun stop(ctx: android.content.Context) { log += "stop"; at = 0 }
         override fun pos() = at
+        @Volatile var call = false
+        override fun inCall(ctx: android.content.Context) = call
     }
     private val player = Fake()
     @Volatile private var now = 0L
@@ -91,6 +93,7 @@ class KhoaTest {
 
     @Before fun up() {
         Lang.set(ctx, Lang.VI)
+        ctx.getSystemService(android.app.AlarmManager::class.java).let { am -> org.robolectric.Shadows.shadowOf(am).scheduledAlarms.toList().forEach { a -> a.operation?.let(am::cancel) } }
         Khoa.sp(ctx).edit().clear().commit()
         File(ctx.noBackupFilesDir, "kh").deleteRecursively()
         Prefs(ctx).apply { holdFrom = 0; holdUntil = 0; pauseUntil = 0 }
@@ -295,6 +298,7 @@ class KhoaTest {
 
     private val st get() = KhoaRun.state.value!!
     private fun go(h: Int, m: Int, s: Int = 0) { now = at(h, m) + s * 1000; KhoaRun.tick(ctx) }
+    private fun alarm(want: Long): Long? = org.robolectric.Shadows.shadowOf(ctx.getSystemService(android.app.AlarmManager::class.java)).scheduledAlarms.firstOrNull { it.triggerAtTime == want }?.triggerAtTime
     private fun alarm(): Long? = org.robolectric.Shadows.shadowOf(ctx.getSystemService(android.app.AlarmManager::class.java)).scheduledAlarms
         .firstOrNull { a -> org.robolectric.Shadows.shadowOf(a.operation).savedIntent.component?.className == KhoaAlarm::class.java.name }?.triggerAtTime
 
@@ -357,11 +361,117 @@ class KhoaTest {
         val n = player.log.count { it.startsWith("play") }
         go(10, 6); assertEquals(1, st.i); assertEquals(St.DUE, st.st); assertEquals(n, player.log.count { it.startsWith("play") })
         KhoaRun.playPrev(ctx); assertEquals("play ${ids[0]} 60000", player.log.last())
-        // Tạm dừng vì mất loa cũng vậy.
+        // Đang chờ loa cũng vậy.
         KhoaRun.finish(ctx)
         now = at(8, 50); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx); player.at = 30_000; KhoaRun.pause(ctx, lost = true)
         go(9, 59); assertEquals(St.LOST, st.st)
         go(10, 0); assertEquals(1, st.i); assertEquals(St.DUE, st.st); assertEquals(30_000L, st.prevPos)
+    }
+
+    // ───────── Bản 2.0: cuộc gọi, mất loa, app bị tắt (Mẫu 119.6 tới 119.8) ─────────
+
+    private fun plays() = player.log.count { it.startsWith("play") }
+
+    @Test fun callPausesThenResumes() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx)
+        player.at = 60_000; player.call = true; KhoaRun.pause(ctx, call = true)
+        assertEquals(St.CALL, st.st); assertEquals(60_000, st.pos); assertEquals("pause", player.log.last())
+        assertTrue(hintText(st, now, true)!!.contains("Hết cuộc gọi tự phát tiếp"))
+        go(9, 20); assertEquals(St.CALL, st.st)
+        player.call = false; KhoaRun.callEnded(ctx)
+        assertEquals("play ${ids[0]} 60000", player.log.last()); assertEquals(St.PLAY, st.st)
+        // Tự bấm Tạm dừng thì hết cuộc gọi cũng đứng yên.
+        KhoaRun.pause(ctx); val n = plays(); KhoaRun.callEnded(ctx); KhoaRun.speakerBack(ctx); assertEquals(n, plays()); assertEquals(St.PAUSE, st.st)
+        // Đang chờ hết cuộc gọi mà bấm Tạm dừng: không tự phát nữa.
+        KhoaRun.play(ctx); player.call = true; KhoaRun.pause(ctx, call = true); KhoaRun.pause(ctx); assertEquals(St.PAUSE, st.st)
+        player.call = false; val m = plays(); KhoaRun.callEnded(ctx); assertEquals(m, plays())
+    }
+
+    @Test fun longCallAutoPlaysNext() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.DONG); go(9, 0); player.at = 60_000
+        player.call = true; now = at(9, 20); KhoaRun.pause(ctx, call = true)
+        assertEquals("trong cuộc gọi vẫn hẹn bài kế", at(10, 0), alarm(at(10, 0)))
+        val n = plays(); go(10, 0); assertEquals("đang gọi thì không phát", n, plays()); assertEquals(1, st.i); assertEquals(St.CALL, st.st)
+        player.call = false; now = at(10, 7); KhoaRun.callEnded(ctx)
+        assertEquals("play ${ids[1]} 0", player.log.last()); assertEquals(60_000L, st.prevPos)
+        // Máy ngủ cả cuộc gọi, không nhịp nào chạy: hết cuộc gọi vẫn chọn đúng bài đã tới giờ.
+        player.at = 5_000; KhoaRun.pause(ctx, call = true); now = at(10, 59); KhoaRun.callEnded(ctx)
+        assertEquals("play ${ids[2]} 0", player.log.last())
+    }
+
+    @Test fun longCallByHandWaits() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx); player.at = 844_000
+        player.call = true; now = at(9, 40); KhoaRun.pause(ctx, call = true)
+        val n = plays(); go(10, 3); player.call = false; KhoaRun.callEnded(ctx)
+        assertEquals(1, st.i); assertEquals(St.DUE, st.st); assertTrue(st.called); assertEquals(n, plays())
+        assertTrue(hintText(st, now, true)!!.startsWith("Cuộc gọi kéo qua giờ"))
+        KhoaRun.playPrev(ctx); assertEquals("play ${ids[0]} 844000", player.log.last()); assertFalse(st.called)
+    }
+
+    @Test fun startDuringCallWaits() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.DONG); player.call = true
+        go(9, 0); assertEquals(St.CALL, st.st); assertEquals(0, plays())
+        player.call = false; now = at(9, 4); KhoaRun.callEnded(ctx); assertEquals("play ${ids[0]} 0", player.log.last())
+        // Bấm phát thêm lần nữa trong lúc gọi thì vẫn phát.
+        player.at = 9_000; player.call = true; KhoaRun.pause(ctx, call = true); KhoaRun.play(ctx); assertEquals("play ${ids[0]} 9000", player.log.last()); assertEquals(St.PLAY, st.st)
+    }
+
+    @Test fun speakerBackResumes() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.DONG); go(9, 0); player.at = 30_000
+        KhoaRun.pause(ctx, lost = true); assertEquals(St.LOST, st.st)
+        KhoaRun.callEnded(ctx); assertEquals(St.LOST, st.st)
+        KhoaRun.speakerBack(ctx); assertEquals("play ${ids[0]} 30000", player.log.last())
+        // Mất loa qua giờ bài kế: không tự kêu bằng loa điện thoại, loa về thì phát bài kế.
+        player.at = 40_000; KhoaRun.pause(ctx, lost = true); val n = plays()
+        go(10, 0); assertEquals(1, st.i); assertEquals(St.LOST, st.st); assertEquals(n, plays())
+        KhoaRun.speakerBack(ctx); assertEquals("play ${ids[1]} 0", player.log.last())
+        // Bấm Phát bằng loa điện thoại.
+        player.at = 7_000; KhoaRun.pause(ctx, lost = true); KhoaRun.play(ctx); assertEquals("play ${ids[1]} 7000", player.log.last())
+    }
+
+    @Test fun killedMidTrackResumes() = runBlocking {
+        ready(); KhoaRun.start(ctx, k, 0, Run.TAY); go(9, 0); KhoaRun.play(ctx)
+        player.at = 100_000; now += 6_000; KhoaRun.beat(ctx)
+        player.at = 101_000; now += 1_000; KhoaRun.beat(ctx)
+        assertNotNull("luôn có báo thức canh khi đang phát", alarm())
+        KhoaRun.forget(); now += 50_000
+        assertTrue(KhoaRun.revive(ctx)); assertEquals("play ${ids[0]} 97000", player.log.last()); assertEquals(St.PLAY, st.st)
+        // Mở lại app sau quá 10 phút, hay sau khi khởi động lại máy: có sẵn chỗ đang phát dở, chờ bấm.
+        KhoaRun.forget(); now += 11 * 60_000; val n = plays(); assertFalse(KhoaRun.revive(ctx)); assertEquals(St.PAUSE, st.st); assertEquals(97_000, st.pos); assertEquals(n, plays())
+        // Người dùng tự tạm dừng rồi app bị tắt: không tự phát.
+        KhoaRun.play(ctx); KhoaRun.pause(ctx); KhoaRun.forget(); assertFalse(KhoaRun.revive(ctx))
+        assertNull("tạm dừng thì thôi canh", alarm())
+    }
+
+    @Test fun notificationWords() {
+        val r = Run("x", 0, 1, 0, Run.DONG, listOf(Muc(540, "a"), Muc(600, "b")))
+        val t = St.entries.associateWith { KhoaService.notifTitle(r.copy(st = it)) }
+        assertEquals("Đang phát", t[St.PLAY]); assertEquals("Bài kế lúc 09:00", t[St.WAIT]); assertEquals("Bài kế lúc 10:00", t[St.DONE])
+        assertTrue(t[St.CALL]!!.contains("cuộc gọi")); assertTrue(t[St.LOST]!!.contains("Mất loa"))
+    }
+
+    // ───────── Bản 2.0: hỏi trước khi tải (Mẫu 119.1 tới 119.3) ─────────
+
+    @Test fun laterMeansNoSilentDownload() = runBlocking {
+        on()
+        assertFalse("chưa hỏi thì chưa tự tải", KhoaFile.auto(ctx, k))
+        KhoaFile.choose(ctx, "khoa-thu", KhoaFile.LATER); assertFalse(KhoaFile.auto(ctx, k))
+        KhoaFile.wait(ctx, k); assertTrue(KhoaFile.auto(ctx, k))
+        // Lên từ bản cũ: đã có sẵn nhạc thì vẫn tự cập nhật như trước.
+        KhoaFile.choose(ctx, "khoa-thu", KhoaFile.ASK); assertTrue(KhoaFile.fetch(ctx, k)); assertTrue(KhoaFile.auto(ctx, k))
+    }
+
+    @Test fun askSheetLaterThenDownload() {
+        on()
+        rule.setContent { ChuongTheme(1) { KhoaTheme { KhoaScreen(Khoa.Door.IN) {} } } }
+        wait("Tải bằng 4G?"); rule.onNodeWithText("Để sau").tap()
+        rule.waitMain { KhoaFile.choice(ctx, "khoa-thu") == KhoaFile.LATER && !sees("Tải bằng 4G?") }
+        wait("Chưa tải 3 bài, 586 KB"); assertFalse(calls.any { it.startsWith("GET bai/") })
+        // Vẫn xem, sửa lịch được. Mất mạng giữa chừng thì báo và cho thử lại.
+        cut = 1; rule.onNodeWithText("Tải về").tap(); wait("Tải luôn bằng 4G"); rule.onNodeWithText("Tải luôn bằng 4G").tap()
+        wait("Chưa tải xong, còn 3 bài")
+        rule.onNodeWithText("Thử lại").tap(); wait("Tải luôn bằng 4G"); rule.onNodeWithText("Tải luôn bằng 4G").tap()
+        rule.waitMain { KhoaFile.missing(ctx, k).isEmpty() }; rule.waitMain { !sees("Chưa tải") }
     }
 
     /** Mục AQ: tạm dừng qua giờ bài kế, để Tự bấm thì chuyển sang bài kế và chờ bấm, để Tự động thì phát bài kế. */
@@ -519,8 +629,10 @@ class KhoaTest {
         rule.onNodeWithText("Lưu và vào").tap(); wait("Hai lần nhập chưa giống nhau.")
         rule.onNodeWithContentDescription("Nhập lại").performTextReplacement("metta10")
         rule.onNodeWithText("Lưu và vào").tap()
-        // Lần đầu: tải bài rồi tới lịch của khóa (bản 1.6b: chọn cách phát ở bảng Bắt đầu).
-        wait("Bắt đầu khóa thiền")
+        // Bản 2.0: vào khóa mà chưa có nhạc thì hỏi, không tự tải. Máy thử đang dùng mạng tính tiền.
+        wait("Tải bằng 4G?"); assertTrue(sees("Đợi có Wi-Fi rồi tự tải")); assertFalse(calls.any { it.startsWith("GET bai/") })
+        rule.onNodeWithText("Tải luôn bằng 4G").tap()
+        rule.waitMain { KhoaFile.missing(ctx, k).isEmpty() }; rule.waitMain { !sees("Đang tải") }
         rule.onNodeWithText("Bắt đầu khóa thiền").tap()
         wait("Đến giờ app tự phát"); assertFalse(Prefs(ctx).held(now))
         rule.onNodeWithText("Bắt đầu").tap()
@@ -610,9 +722,11 @@ class KhoaTest {
         rule.onNodeWithContentDescription("Muộn hơn 15 phút").tap(); rule.onNodeWithText("Tạo").tap()
         rule.waitMain { k.cur.title == "Bắt đầu 9:15" && k.day(0)[0].t == 555 }
         File(ctx.noBackupFilesDir, "kh/${ids[1]}.d").delete(); Khoa.changed()
-        wait("Thiếu 1 file"); rule.onNodeWithText("Bắt đầu khóa thiền").assertIsNotEnabled()
-        rule.onNodeWithText("Tải về").tap(); rule.waitMain { KhoaFile.playable(ctx, ids[1]) }
-        rule.waitMain { !sees("Thiếu 1 file") }
+        // Bản 2.0, Mẫu 119.1: thiếu nhạc thì bấm Bắt đầu mới báo và cho tải.
+        wait("Chưa tải 1 bài"); rule.onNodeWithText("Bắt đầu khóa thiền").tap()
+        wait("Tải xong mới bắt đầu được"); assertTrue(sees("Còn 1 bài, 195 KB của hôm nay chưa có trên máy."))
+        rule.onNodeWithText("Tải luôn bằng 4G").tap(); rule.waitMain { KhoaFile.playable(ctx, ids[1]) }
+        rule.waitMain { !sees("Chưa tải") && !sees("Đang tải") }
     }
 
     @OptIn(ExperimentalRoborazziApi::class)
@@ -649,6 +763,34 @@ class KhoaTest {
             ThemeSet.set(ctx, set); step.intValue = i
             repeat(3) { rule.waitForIdle(); Thread.sleep(60) }
             captureScreenRoboImage("$dir/${if (land) "ngang-" else ""}${listOf("co-dien", "hien-dai", "bau-troi")[set]}-${if (i < 8) "sang" else "toi"}-${i % 8}.png")
+        }
+    }
+
+    /** Mẫu 119: các màn mới của bản 2.0. */
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test fun shots20() {
+        ready()
+        val dir = (System.getProperty("shots.dir") ?: "build/shots") + "/khoa20"
+        val step = mutableIntStateOf(0)
+        val day = LocalDate.now().toEpochDay()
+        val base = Run("khoa-thu", 0, 1, day, Run.TAY, k.day(0), 0, St.CALL, 844_000, lens[0])
+        rule.setContent {
+            val s = step.intValue
+            androidx.compose.runtime.key(s) {
+                ChuongTheme(1) {
+                    val undo = rememberUndoState()
+                    val run = when (s) { 0 -> base; 1 -> base.copy(i = 1, nxt = 2, st = St.DUE, called = true, prev = 0, prevPos = 844_000, pos = 0, ms = lens[1]); 2 -> base.copy(st = St.LOST); else -> null }
+                    KhoaTheme(run) { if (run != null) MainView(run, k, at(9, 40), undo, {}, {}, {}) else LichView(k, 0, {}, undo, {}, null) {} }
+                }
+            }
+        }
+        for (i in 0..5) {
+            if (i == 3) { File(ctx.noBackupFilesDir, "kh").deleteRecursively(); KhoaFile.choose(ctx, "khoa-thu", KhoaFile.LATER) }
+            step.intValue = minOf(i, 3)
+            if (i == 4) wait("Tải bằng 4G?")
+            if (i == 5) { rule.onNodeWithText("Để sau").tap(); rule.waitMain { !sees("Tải bằng 4G?") }; rule.onNodeWithText("Bắt đầu khóa thiền").tap(); wait("Tải xong mới bắt đầu được") }
+            repeat(3) { rule.waitForIdle(); Thread.sleep(80) }
+            captureScreenRoboImage("$dir/$i.png")
         }
     }
 

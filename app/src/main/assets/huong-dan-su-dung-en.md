@@ -1,4 +1,4 @@
-# Vipassana Bell 1.6d User guide
+# Vipassana Bell 2.0 User guide
 
 ## 1. Quick start
 
@@ -92,6 +92,8 @@ Image: the New template screen.
 ### Built-in templates
 
 At the end of the **Templates** list there is a **Built-in templates** line. Tap **Show** to see them: Between courses, 10-day course, 3-day course, 3-day self-course, 1-day course, Satipatthana course, 1-day children's course and Group sitting audio.
+
+This list comes from the internet: when the manager adds or edits a template, you see the new version the next time you open it. Templates already in your own list never change by themselves; add the template again to use the new version. Without a connection the list shows as last loaded.
 
 Tap **Add** to put a template in your own list, ready to use and edit. Your existing templates are not replaced; if the name is taken, the new one gets a number at the end, for example 10-day course (2). A template already on the phone is marked **Added**; tapping it again asks before adding a second copy.
 
@@ -232,7 +234,7 @@ Bells with 3 or more parts, bells that change sound by day and bells that end at
 
 To find a sound, type a few letters in **Search sounds** at the top; accents are not needed.
 
-**Settings › Bell sounds** is split into groups: **Bells** (the 4 built-in sounds), the 4 groups of the online library (**Morning Chantings**, **Dohas**, **Special Chantings**, **Group Sittings**) and **Added by you**.
+**Settings › Bell sounds** is split into groups: **Bells** (the 4 built-in sounds), the groups of the online library (**Morning Chantings**, **Dohas**, **Special Chantings**, **Group Sittings** and any the manager adds) and **Added by you**.
 
 1. Tap a group name to open it. The right side shows how many sounds are downloaded.
 2. Tap **Download** on the sound you need. While downloading it shows a percentage; tap **✕** to cancel. If the connection drops, tap **Try again** and the app continues where it stopped. For a whole group tap **Download all** at the top of the group; it shows the number of sounds and their size.
@@ -241,6 +243,7 @@ To find a sound, type a few letters in **Search sounds** at the top; accents are
 - On mobile data the app asks before downloading. On Wi-Fi it does not ask.
 - The sound box when adding or editing a bell only lists downloaded sounds; if others are not downloaded, **Get more** is at the end. The list sits in a box about half the screen high; scroll it to choose. It opens scrolled to the selected sound.
 - The line under the Bells group shows how many sounds are downloaded and their size. If the phone is full, delete sounds you do not use (trash icon) and download them again when needed.
+- If the manager renames a sound, its name changes on the phone too. If a sound gets a new file, the phone downloads it again on Wi-Fi when no course is running; until then the old file plays. If a sound is removed from the library, the copy on the phone stays.
 - Without a connection the library list still shows as last loaded; only new downloads wait.
 
 ### Group sitting opening

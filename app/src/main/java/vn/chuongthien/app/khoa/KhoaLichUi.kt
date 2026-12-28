@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import vn.chuongthien.app.BuildConfig
 import vn.chuongthien.app.Hours
+import vn.chuongthien.app.data.Library
 import vn.chuongthien.app.tr
 import vn.chuongthien.app.ui.*
 
@@ -45,7 +46,7 @@ internal fun MucRow(x: Muc, b: Bai?, over: Int, lack: Boolean, tag: String, past
             style = TextStyle(fontSize = 18.5.sp, fontWeight = FontWeight.ExtraBold, fontFeatureSettings = "tnum"))
         Column(Modifier.weight(1f).padding(start = 8.dp, end = 6.dp)) {
             Text(b?.title ?: tr("Bài đã xóa", "Deleted track"), color = if (now) pal.onChip else pal.ink, fontSize = 14.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
-            Muted(if (lack) tr("Chưa tải về", "Not downloaded") else "♪ " + clockText(b?.ms ?: 0) + if (x.off) tr(" · đang tắt", " · off") else "", size = 12, color = if (lack) pal.danger else if (now) pal.onChip else pal.ink2)
+            Muted(if (lack) tr("Chưa tải", "Not downloaded") else "♪ " + clockText(b?.ms ?: 0) + if (x.off) tr(" · đang tắt", " · off") else "", size = 12, color = if (lack) pal.danger else if (now) pal.onChip else pal.ink2)
             if (over > 0) Text(tr("Chồng %d phút với bài trước", "Overlaps the previous one by %d min").format(over), color = pal.danger, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
         if (onToggle != null) AppSwitch(!x.off, onToggle)
@@ -61,11 +62,11 @@ internal fun aboutTkb(t: Tkb, days: Int, ms: (String) -> Long): String {
     else tr("%d bài, từ %s đến %s", "%d tracks, %s to %s").format(n, Hours.hm(d.minOf { it.t }), Hours.hm(d.maxOf { it.t + Lich.minutes(ms(it.b)) }))
 }
 
-private enum class Sh { PICK, ADD, START, MENU, NAME, RESET, DROP, END }
+private enum class Sh { PICK, ADD, START, MENU, NAME, RESET, DROP, END, GET, NEED, PERM }
 
 /** Lịch của khóa (Mẫu 40, 41): thời khóa biểu, các bài trong ngày, file âm thanh và nút bắt đầu. [onSoan]: chỉ máy chủ có. */
 @Composable
-internal fun LichView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, undo: UndoState, onBack: () -> Unit, onSoan: (() -> Unit)?, onStart: (Int) -> Unit) {
+internal fun LichView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, undo: UndoState, onBack: () -> Unit, onSoan: (() -> Unit)?, onQuyen: () -> Unit = {}, onStart: (Int) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val tick by Khoa.tick.collectAsState(UiMain)
@@ -78,6 +79,7 @@ internal fun LichView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, undo: UndoStat
     var files by remember { mutableStateOf(false) }
     val ready = remember(k, tick, loading == null) { k.bai.filter { KhoaFile.has(ctx, it) }.map { it.id }.toSet() }
     val lack = remember(k, tick, loading == null) { KhoaFile.missing(ctx, k) }
+    val broken by KhoaFile.failed.collectAsState(UiMain)
     val need = items.filter { x -> !x.off && !KhoaFile.playable(ctx, x.b) }.distinctBy { it.b }
     val holding = !BuildConfig.REMOTE && KhoaRun.active(ctx)
 
@@ -95,12 +97,18 @@ internal fun LichView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, undo: UndoStat
         Khoa.saveMine(ctx, k, k.use.pad(k.days).with(day, l)); push()
         if (said != null) undo.offer(UndoState.Item(said, undo = { back(old) }))
     }
+    // Mỗi lần vào khóa mà còn thiếu nhạc thì hỏi, không tự tải (Mẫu 119.1). Đã cho tự tải thì tải tiếp khi có Wi-Fi.
+    MainEffect(k.id) {
+        if (KhoaFile.missing(ctx, k).isEmpty() || KhoaFile.loading.value != null) return@MainEffect
+        if (KhoaFile.auto(ctx, k)) { if (!Library.metered(ctx)) KhoaFile.start(ctx, k) else KhoaFile.wait(ctx, k) }
+        else if (sheet == null) sheet = Sh.GET
+    }
     MainEffect(k.id, tick) { if (Khoa.lost(ctx, k)) undo.offer(UndoState.Item(tr("Thời khóa biểu bạn chọn đã bị xóa, đang dùng %s", "Your timetable was removed; now using %s").format(k.tkb[0].title), undo = {})) }
 
     Column(Modifier.fillMaxSize()) {
         KTop(Ico.Back, tr("Quay lại", "Back"), onBack, k.name) { IconBtn(Ico.More, tr("Tùy chọn của khóa", "Course options"), { sheet = Sh.MENU }, tint = pal.ink) }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            item(key = "wake") { WakeNote() }
+            item(key = "wake") { WakeNote(onQuyen) }
             item(key = "tkb") {
                 Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(18.dp)).background(pal.surface2).clickable(role = Role.Button) { sheet = Sh.PICK }.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag("tkb"),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -145,14 +153,23 @@ internal fun LichView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, undo: UndoStat
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (need.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                val l = loading
-                Text(if (l != null) tr("Đang tải %d/%d · %d%%", "Downloading %d/%d · %d%%").format(l.done + 1, l.total, l.pct) else tr("Thiếu %d file, tải về rồi mới bắt đầu được.", "%d files missing. Download them before starting.").format(need.size),
-                    Modifier.weight(1f), color = if (l != null) pal.ink2 else pal.danger, fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
-                if (l == null) LinkText(tr("Tải về", "Download")) { val c = ctx.applicationContext; vn.chuongthien.app.alarm.Scheduler.scope.launch { KhoaFile.fetch(c, k) } }
+            val l = loading
+            if (lack.isNotEmpty() || l != null) Column(Modifier.fillMaxWidth().padding(start = 6.dp).testTag("tai")) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        when {
+                            l != null -> tr("Đang tải %d/%d, %d%%. Bạn cứ dùng app bình thường.", "Downloading %d/%d, %d%%. You can keep using the app.").format(l.done + 1, l.total, ((l.done * 100 + l.pct) / l.total.coerceAtLeast(1)))
+                            broken -> tr("Chưa tải xong, còn %d bài. Kiểm tra mạng rồi thử lại.", "Not finished, %d tracks left. Check the internet and try again.").format(lack.size)
+                            else -> tr("Chưa tải %s", "Not downloaded: %s").format(amount(lack)) + if (Library.metered(ctx) && KhoaFile.choice(ctx, k.id) == KhoaFile.AUTO) tr(". Có Wi-Fi sẽ tự tải.", ". Downloads on Wi-Fi.") else ""
+                        },
+                        Modifier.weight(1f), color = if (l == null && broken) pal.danger else pal.ink2, fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+                    if (l == null) LinkText(if (broken) tr("Thử lại", "Try again") else tr("Tải về", "Download")) { if (Library.metered(ctx)) sheet = Sh.GET else KhoaFile.start(ctx, k) }
+                }
+                if (l != null) androidx.compose.material3.LinearProgressIndicator({ (l.done + l.pct / 100f) / l.total.coerceAtLeast(1) },
+                    Modifier.fillMaxWidth().padding(top = 8.dp, end = 6.dp).height(6.dp), color = pal.gold, trackColor = pal.line, drawStopIndicator = {})
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PrimaryButton(tr("Bắt đầu khóa thiền", "Start the course"), { sheet = Sh.START }, Modifier.weight(1f), enabled = need.isEmpty() && items.any { !it.off }, icon = Ico.Play)
+                PrimaryButton(tr("Bắt đầu khóa thiền", "Start the course"), { sheet = if (need.isNotEmpty()) Sh.NEED else if (KhoaQuyen.lack(ctx).isNotEmpty()) Sh.PERM else Sh.START }, Modifier.weight(1f), enabled = (need.isEmpty() || loading == null) && items.any { !it.off }, icon = Ico.Play)
                 Spacer(Modifier.width(10.dp))
                 GoldFab("", { edit = items.size }, tr("Thêm chuông", "Add a bell"))
             }
@@ -176,7 +193,13 @@ internal fun LichView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, undo: UndoStat
             val id = Khoa.addTkb(ctx, k, name, l); push()
             undo.offer(UndoState.Item(tr("Đã thêm %s", "Added %s").format(name), undo = { fresh()?.let { Khoa.dropTkb(ctx, it, id); Khoa.pick(ctx, it, old.cur.id) }; push() }))
         }
-        Sh.START -> StartSheet(k, { sheet = null }) { m -> sheet = null; if (m == Run.DONG) awake(ctx); onStart(m) }
+        Sh.GET -> GetSheet(k, tr("Tải âm thanh cho %s?", "Download the audio for %s?").format(k.name), lack, null) { sheet = null }
+        Sh.NEED -> GetSheet(k, tr("Tải xong mới bắt đầu được", "Download first, then start"), lack, need) { sheet = null }
+        Sh.PERM -> AppSheet(tr("Âm thanh có thể bị ngắt", "The audio may stop"), { sheet = null }, footer = {
+            PrimaryButton(tr("Bật ngay", "Turn on now"), { sheet = null; onQuyen() })
+            OutlineButton(tr("Vẫn bắt đầu", "Start anyway"), { sheet = Sh.START })
+        }) { Muted(KhoaQuyen.lack(ctx).firstOrNull()?.risk.orEmpty() + " " + tr("Bật một lần là xong.", "You only do this once."), Modifier.padding(horizontal = 6.dp)) }
+        Sh.START -> StartSheet(k, { sheet = null }) { m -> sheet = null; if (m == Run.DONG && !BuildConfig.REMOTE) awake(ctx); onStart(m) }
         Sh.MENU -> AppSheet(k.name, { sheet = null }) {
             val flip = LocalFlip.current
             if (items.isNotEmpty()) {
@@ -206,6 +229,32 @@ internal fun LichView(k: KhoaHoc, day: Int, onDay: (Int) -> Unit, undo: UndoStat
         Sh.RESET -> ResetDialog(k) { sheet = null }
         Sh.END -> EndDialog({ sheet = null }) { sheet = null; KhoaRun.finish(ctx); onBack() }
         null -> {}
+    }
+}
+
+/** "5 bài, 168 MB". */
+internal fun amount(l: List<Bai>) = tr("%d bài, %s", "%d tracks, %s").format(l.size, Library.size(l.sumOf { it.size }))
+
+/**
+ * Hỏi tải âm thanh (Mẫu 119.1, 119.3). [need] khác null: đang bấm Bắt đầu mà bài của hôm nay chưa đủ. Dùng dữ liệu di động thì nói rõ và
+ * đưa cách đợi Wi-Fi lên trước. Bấm Để sau hay vuốt bảng xuống thì app không tự tải ngầm.
+ */
+@Composable
+private fun GetSheet(k: KhoaHoc, title: String, lack: List<Bai>, need: List<Muc>?, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val metered = remember { Library.metered(ctx) }
+    val later = { if (need == null) KhoaFile.choose(ctx, k.id, KhoaFile.LATER); onClose() }
+    AppSheet(if (metered && need == null) tr("Tải bằng 4G?", "Download over mobile data?") else title, later, footer = {
+        if (metered) PrimaryButton(tr("Đợi có Wi-Fi rồi tự tải", "Wait for Wi-Fi, then download"), { KhoaFile.wait(ctx, k); onClose() })
+        if (metered) OutlineButton(tr("Tải luôn bằng 4G", "Download over mobile data now"), { KhoaFile.start(ctx, k); onClose() })
+        else PrimaryButton(tr("Tải ngay", "Download now"), { KhoaFile.start(ctx, k); onClose() })
+        OutlineButton(if (need != null) tr("Chưa bắt đầu", "Not yet") else tr("Để sau", "Later"), later)
+    }) {
+        Muted(when {
+            need != null -> tr("Còn %s của hôm nay chưa có trên máy.", "%s for today are not on this phone yet.").format(amount(need.mapNotNull { k.find(it.b) }.distinctBy { it.id })) + if (metered) " " + tr("Máy đang dùng 4G, tải luôn sẽ trừ vào gói mạng.", "You are on mobile data; downloading now uses your data plan.") else ""
+            metered -> tr("%s sẽ trừ vào gói mạng của bạn.", "%s will use your data plan.").format(amount(lack))
+            else -> tr("%s. Máy đang dùng Wi-Fi. Để sau thì vẫn xem và sửa lịch được.", "%s. You are on Wi-Fi. If you choose Later you can still view and edit the schedule.").format(amount(lack))
+        }, Modifier.padding(horizontal = 6.dp))
     }
 }
 

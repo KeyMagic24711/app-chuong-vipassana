@@ -35,6 +35,8 @@ class App : Application() {
             try { Maint.run(app) } catch (_: Exception) {}
             Scheduler.reschedule(app, Scheduler.Mode.PLAIN)
         }
+        // Bản 2.0: danh sách kho và lịch mẫu sửa trên web; lỗi mạng thì dùng bản đã lưu.
+        Scheduler.scope.launch(kotlinx.coroutines.Dispatchers.IO) { try { vn.chuongthien.app.data.Library.warm(app) } catch (_: Exception) {} }
         watchDevices(this)
         // Bản 1.4: điều khiển từ xa: hỏi Worker mỗi 15 phút và ngay lúc mở app (chạy nền, lỗi mạng không ảnh hưởng chuông).
         vn.chuongthien.app.tuxa.Wake.schedule(this)

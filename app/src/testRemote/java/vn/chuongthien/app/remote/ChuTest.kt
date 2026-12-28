@@ -38,6 +38,7 @@ import java.util.Collections
 class ChuTest {
     @get:Rule val rule = createComposeRule()
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
+    @get:Rule val name = org.junit.rules.TestName()
     private lateinit var server: FakeServer
     private val calls = Collections.synchronizedList(ArrayList<Pair<String, JSONObject>>())
     private val me = "0123456789abcdef"
@@ -70,6 +71,8 @@ class ChuTest {
 
     @Before fun up() {
         Khoa.sp(ctx).edit().clear().commit()
+        // Trang xin quyền có test riêng; các test khác coi như đã qua trang đó.
+        if (name.methodName != "permissionPage") vn.chuongthien.app.khoa.KhoaQuyen.seen(ctx)
         Lang.set(ctx, Lang.VI)
         ctx.getSharedPreferences("chu", 0).edit().clear().commit()
         khoaOf.clear(); active.clear(); vao = null; stars.clear(); coSao = true; more = false; gone.clear()
@@ -392,5 +395,37 @@ class ChuTest {
         shot("bao-cho-vao")
         rule.onNodeWithText("Đã hiểu").tap()
         rule.waitMain { !sees("Lần sau vào") }
+    }
+
+    /** Bản 2.0, Mẫu 119.4: trang quyền ghi rõ từng quyền để làm gì, bật đủ mới sáng nút, bỏ qua được. */
+    @Test fun permissionPage() {
+        val q = vn.chuongthien.app.khoa.KhoaQuyen
+        val pm = org.robolectric.Shadows.shadowOf(ctx.getSystemService(android.os.PowerManager::class.java))
+        val was = q.brand
+        try {
+            q.brand = { vn.chuongthien.app.alarm.Checks.Brand.XIAOMI }
+            pm.setIgnoringBatteryOptimizations(ctx.packageName, false)
+            org.robolectric.Shadows.shadowOf(ctx as android.app.Application).denyPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+            granted = true; activated = true
+            runBlocking { RemoteCore.ensure(ctx); assertTrue(Khoa.hello(ctx)) }
+            assertEquals(listOf("BATTERY", "NOTIF", "AUTOSTART"), q.lack(ctx).map { it.kind.name })
+            assertTrue(q.firstTime(ctx))
+            rule.setContent { ChuongTheme(1) { vn.chuongthien.app.khoa.KhoaTheme { vn.chuongthien.app.khoa.KhoaScreen(Khoa.Door.IN) {} } } }
+            wait("Để âm thanh không bị ngắt"); wait("Còn 3 mục chưa bật"); assertTrue(sees("App không đọc tin nhắn, cuộc gọi hay danh bạ."))
+            shot("quyen")
+            // Mục app không tự đọc được: mở cài đặt rồi bấm Đã bật xong.
+            rule.onNodeWithText("Mở cài đặt").performScrollTo().tap(); wait("Đã bật xong")
+            rule.onNodeWithText("Đã bật xong").performScrollTo().tap(); wait("Còn 2 mục chưa bật")
+            rule.onNodeWithText("Vẫn vào, chấp nhận có thể bị ngắt").tap()
+            rule.waitMain { !sees("Còn 2 mục") }; assertFalse("lần sau không chặn nữa", q.firstTime(ctx))
+            // Vẫn còn dải nhắc, bấm là mở lại trang quyền.
+            wait("Chưa bật đủ quyền"); shot("hoi-tai")
+            pm.setIgnoringBatteryOptimizations(ctx.packageName, true)
+            org.robolectric.Shadows.shadowOf(ctx as android.app.Application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+            assertTrue(q.lack(ctx).isEmpty())
+        } finally {
+            q.brand = was
+            pm.setIgnoringBatteryOptimizations(ctx.packageName, false); Khoa.sp(ctx).edit().clear().commit()
+        }
     }
 }

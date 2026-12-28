@@ -18,7 +18,10 @@ object Presets {
     const val DOHA_START_SEC = 6 * 3600 + 34 * 60
 
     data class AudioMeta(val key: String, val title: String, val size: Long, val durationMs: Long)
-    data class BellSpec(val hour: Int, val minute: Int, val name: String, val sound: String)
+    /** [parts]: lịch mẫu lấy từ web (bản 2.0) ghi rõ từng phần; mẫu đóng sẵn trong app dùng mã [sound]. */
+    data class BellSpec(val hour: Int, val minute: Int, val name: String, val sound: String, val on: Boolean = true, val parts: List<PartSpec>? = null)
+    /** [items]: mỗi mục là một hay nhiều bài phát nối tiếp, ghi bằng "raw:bell_n" hoặc đường dẫn kho. [at]: giây trong ngày. */
+    data class PartSpec(val items: List<List<String>>, val end: Boolean, val at: Int?, val rotate: Boolean, val byDay: Boolean)
     data class DaySpec(val name: String, val label: String, val bells: List<BellSpec>)
     data class Template(
         val id: String,
@@ -101,14 +104,103 @@ object Presets {
         return Catalog(root.optInt("phienBan", 7), audio, lists, templates)
     }
 
-    fun all(ctx: Context): List<Template> = load(ctx).templates
+    /** Các lịch mẫu để chọn: bản mới nhất đã phát hành trên web, chưa có thì 8 mẫu đóng sẵn trong app. */
+    fun all(ctx: Context): List<Template> = online(ctx) ?: load(ctx).templates
 
-    fun byId(ctx: Context, id: String): Template? = load(ctx).templates.firstOrNull { it.id == id }
+    fun byId(ctx: Context, id: String): Template? = all(ctx).firstOrNull { it.id == id } ?: load(ctx).templates.firstOrNull { it.id == id }
+
+    // ───────── Lịch mẫu sửa trên web (bản 2.0) ─────────
+
+    const val WEB_KEY = "presets/mau-2.json"
+    private fun webFile(ctx: Context) = java.io.File(ctx.applicationContext.filesDir, "mau-2.json")
+    /** Bản đã đọc, kèm dấu của file để đổi file là đọc lại. */
+    @Volatile private var web: Pair<String, List<Template>?>? = null
+
+    private fun online(ctx: Context): List<Template>? {
+        val f = webFile(ctx)
+        val mark = f.path + ":" + f.lastModified() + ":" + f.length()
+        web?.let { if (it.first == mark) return it.second }
+        val l = if (f.exists()) runCatching { parseWeb(f.readText()) }.getOrNull()?.takeIf { it.isNotEmpty() } else null
+        web = mark to l
+        return l
+    }
+
+    /** Lấy lịch mẫu mới từ mạng. Trả về true khi danh sách vừa đổi. Mẫu đã lấy về máy không bao giờ bị sửa theo. */
+    suspend fun refresh(ctx: Context): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val t = Library.bases.firstNotNullOfOrNull { b -> runCatching { Library.fetchText(Library.url(b, WEB_KEY)) }.getOrNull()?.takeIf { runCatching { parseWeb(it) }.isSuccess } }
+            ?: return@withContext false
+        val f = webFile(ctx)
+        if (runCatching { f.readText() }.getOrNull() == t) return@withContext false
+        val tmp = java.io.File(f.path + ".moi")
+        runCatching { tmp.writeText(t); tmp.renameTo(f) }.getOrDefault(false)
+    }
+
+    internal fun parseWeb(json: String): List<Template> {
+        val root = JSONObject(json)
+        require(root.getInt("v") == 2)
+        val a = root.getJSONArray("templates")
+        return List(a.length()) { i ->
+            val o = a.getJSONObject(i)
+            val days = o.getJSONArray("days").let { d ->
+                List(d.length()) { di ->
+                    val x = d.getJSONObject(di)
+                    val bells = x.getJSONArray("bells")
+                    DaySpec(x.optString("name"), x.optString("label"), List(bells.length()) { bi -> bellOf(bells.getJSONObject(bi)) })
+                }
+            }
+            require(days.isNotEmpty())
+            val meta = (o.optJSONObject("meta") ?: JSONObject()).apply { if (optString("presetId").isBlank()) put("presetId", o.getString("id")) }
+            Template(o.getString("id"), o.getString("name"), o.optBoolean("course"), o.optInt("startIndex").coerceIn(days.indices), o.optBoolean("seek"), o.optString("dayGroups"), meta.toString(), days)
+        }
+    }
+
+    private fun min(t: String): Int { val (h, m) = t.split(':').map { it.toInt() }; require(h in 0..23 && m in 0..59); return h * 60 + m }
+
+    private fun bellOf(o: JSONObject): BellSpec {
+        val t = min(o.getString("t"))
+        val p = o.getJSONArray("p")
+        val parts = List(p.length()) { i ->
+            val x = p.getJSONObject(i)
+            val items = x.getJSONArray("items").let { a -> List(a.length()) { k -> a.getJSONArray(k).let { l -> List(l.length()) { n -> l.getString(n) } } } }
+            require(items.isNotEmpty() && items.all { it.isNotEmpty() })
+            PartSpec(items, x.optString("when") == "end", x.optString("at").takeIf { it.isNotBlank() }?.let { min(it) * 60 }, x.optBoolean("rotate"), x.optBoolean("byDay"))
+        }
+        require(parts.isNotEmpty())
+        return BellSpec(t / 60, t % 60, o.getString("n"), "", o.optBoolean("on", true), parts)
+    }
+
+    /** Các bài mà chuông [b] dùng, bỏ phần mở đầu khi app không có khóa của bài đó. */
+    private fun partsOf(b: BellSpec): List<PartSpec>? = b.parts?.map { p ->
+        if (OpenGs.on) p else p.copy(items = p.items.map { l -> l.filter { it != OpenGs.KEY } }.filter { it.isNotEmpty() })
+    }?.filter { it.items.isNotEmpty() }
+
+    /** Dựng chuông từ [BellSpec.parts]: (phút trong ngày, nhạc chính, cài đặt mở rộng). */
+    private fun build(b: BellSpec, id: (String) -> Long): Triple<Int, Long, String?> {
+        val at = b.hour * 60 + b.minute
+        val l = partsOf(b).orEmpty()
+        val head = l.firstOrNull() ?: return Triple(at, id("raw:bell_3"), null)
+        // Phần đầu vừa bị bỏ thì phần kế lên thay, theo giờ riêng của nó.
+        val moved = head !== b.parts!!.first() && b.parts.first().items.flatten().all { it == OpenGs.KEY }
+        val time = if (moved && head.at != null) head.at / 60 else at
+        val parts = l.mapIndexed { i, p ->
+            Part(
+                items = p.items.map { x -> x.map(id) }, rotate = p.rotate, byDay = p.byDay,
+                timing = if (p.end) Part.END else if (i == 0 || p.at != null) Part.START else Part.AFTER,
+                sec = if (i == 0) 0 else p.at ?: 0,
+            )
+        }
+        val first = parts[0].items[0][0]
+        val one = parts.size == 1
+        val plain = one && !parts[0].rotate && !parts[0].byDay && parts[0].items.size == 1 && parts[0].items[0].size == 1 && parts[0].timing == Part.START
+        val mode = if (!one || parts[0].byDay) Ext.COMBO else if (parts[0].rotate) Ext.ROTATE else Ext.ONE
+        return Triple(time, first, if (plain) null else Ext(mode, parts).toJson())
+    }
 
     /** Chuỗi mô tả ngắn cho mỗi mẫu trong danh sách "Mẫu có sẵn" (Mẫu 19.2). */
     fun subtitle(t: Template, alreadyHave: Boolean): String {
-        val base = if (t.id == ID_GROUP_SITTING) {
-            tr("5:30, 13:30 và 19:00 mỗi ngày", "5:30, 13:30 and 19:00 every day")
+        val base = if (t.id == ID_GROUP_SITTING && t.days.size == 1) {
+            val l = t.days[0].bells.map { b -> partsOf(b)?.let { build(b) { 0L }.first } ?: if (b.sound == "CHANTING_SANG_END" && OpenGs.on) OpenGs.AT else b.hour * 60 + b.minute }.sorted().map { "%d:%02d".format(it / 60, it % 60) }
+            tr("%s mỗi ngày", "%s every day").format(if (l.size < 2) l.joinToString() else l.dropLast(1).joinToString(", ") + tr(" và ", " and ") + l.last())
         } else {
             val counts = t.days.map { it.bells.size }
             val a = counts.minOrNull() ?: 0
@@ -266,8 +358,8 @@ object Presets {
      */
     suspend fun install(ctx: Context, presetId: String): Pair<Long, String> {
         val cat = load(ctx)
-        val t = cat.templates.firstOrNull { it.id == presetId }
-            ?: throw IllegalArgumentException("Không có mẫu: $presetId")
+        val t = byId(ctx, presetId) ?: throw IllegalArgumentException("Không có mẫu: $presetId")
+        Library.warm(ctx)
         val db = AppDb.get(ctx)
         return db.withTransaction {
             val rings = db.ringtones().all()
@@ -284,14 +376,19 @@ object Presets {
                     }
                 }
             }
+            t.days.forEach { d -> d.bells.forEach { b -> partsOf(b)?.forEach { p -> p.items.flatten().filterNotTo(neededKeys) { it.startsWith("raw:") } } } }
             for (k in neededKeys) {
+                // Bài đã thay file trên web: dùng dòng nhạc của file mới, hoặc của file cũ mà máy đang có.
+                val now = Library.known(k)
+                if (k !in cloud && now != null) (listOf(now.key) + now.was).firstNotNullOfOrNull { cloud[it] }?.let { cloud[k] = it }
                 if (k !in cloud) {
                     val m = cat.audio[k]
-                    val title = m?.title ?: if (k == OpenGs.KEY) OpenGs.item.title else k.substringAfterLast('/').substringBeforeLast('.')
-                    val dur = m?.durationMs ?: if (k == OpenGs.KEY) OpenGs.MS else 0L
+                    val title = now?.title ?: m?.title ?: if (k == OpenGs.KEY) OpenGs.item.title else k.substringAfterLast('/').substringBeforeLast('.')
+                    val dur = now?.durationMs?.takeIf { it > 0 } ?: m?.durationMs ?: if (k == OpenGs.KEY) OpenGs.MS else 0L
                     cloud[k] = db.ringtones().insert(
-                        Ringtone(name = title, uri = "file:" + Library.fileName(k), durationMs = dur, builtIn = false, remoteKey = k),
+                        Ringtone(name = title, uri = "file:" + (now?.let(Library::localName) ?: Library.fileName(k)), durationMs = dur, builtIn = false, remoteKey = now?.key ?: k),
                     )
+                    if (now != null) cloud[now.key] = cloud.getValue(k)
                 }
             }
             val taken = db.programs().all().map { it.name }
@@ -314,6 +411,11 @@ object Presets {
             val bells = ArrayList<Bell>(t.bellCount)
             t.days.forEachIndexed { dayIdx, d ->
                 d.bells.forEach { b ->
+                    if (b.parts != null) {
+                        val (at, rid, parts) = build(b) { k -> if (k.startsWith("raw:")) builtIn[k] ?: 0L else cloud[k] ?: 0L }
+                        bells += Bell(hour = at / 60, minute = at % 60, name = b.name, ringtoneId = rid, enabled = b.on, programId = pid, day = dayIdx, parts = parts)
+                        return@forEach
+                    }
                     val (rid, parts) = resolveSound(b.sound, cat, { builtIn[it] ?: 0L }, { cloud[it] ?: 0L })
                     // Có bài mở đầu thì chuông bắt đầu 5:30; không có thì chỉ tụng, hết đúng giờ ghi trong mẫu.
                     val open = b.sound == "CHANTING_SANG_END" && OpenGs.on

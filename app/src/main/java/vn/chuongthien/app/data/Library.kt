@@ -47,30 +47,58 @@ object Library {
     const val OWN_PREFIX = "audio/own/"
     val ORDER = listOf(BELLS, "morning-chantings", "dohas", "special-chantings", "group-sittings", OWN)
 
+    /** Danh sách kho đọc gần nhất (bản 2.0): nhóm, tên nhóm, thứ tự và chỗ của từng bài do web quản trị đặt. */
+    private class Known(val groups: List<Group>) {
+        val at = HashMap<String, Item>().also { m ->
+            groups.forEach { g -> g.items.forEach { i -> i.was.forEach { k -> m.putIfAbsent(k, i) } } }
+            groups.forEach { g -> g.items.forEach { i -> m[i.key] = i } }
+        }
+    }
+    @Volatile private var known: Known? = null
+
+    /** Bài của đường dẫn [key] trong danh sách gần nhất; [key] có thể là đường dẫn cũ của bài đã thay file. */
+    fun known(key: String): Item? = known?.at?.get(key)
+
+    private fun remember(groups: List<Group>) { known = Known(groups) }
+
+    /** Đọc danh sách đã lưu lên bộ nhớ, để biết nhóm của từng bài ngay cả khi chưa có mạng. */
+    fun warm(ctx: Context) { if (known == null) saved(ctx).takeIf { it.isNotEmpty() }?.let(::remember) }
+
+    private fun saved(ctx: Context): List<Group> = runCatching { parse(cache(ctx).readText()) }.getOrNull().orEmpty()
+
+    /** Thứ tự nhóm để hiện: Chuông, các nhóm của kho đúng thứ tự trên web, rồi Tự thêm. */
+    fun order(): List<String> = known?.let { k -> (listOf(BELLS) + k.groups.map { it.id } + ORDER.drop(1).dropLast(1) + OWN).distinct() } ?: ORDER
+
     /** Tên nhóm (Q3 anh chốt): 4 nhóm kho giữ tên tiếng Anh như Album; Chuông và Tự thêm đổi theo ngôn ngữ app. */
     fun groupName(id: String, fallback: String? = null): String = when (id) {
         BELLS -> tr("Chuông", "Bells")
         OWN -> tr("Tự thêm", "Added by you")
+        else -> fallback ?: known?.groups?.firstOrNull { it.id == id }?.name ?: usual(id)
+    }
+
+    private fun usual(id: String): String = when (id) {
         "morning-chantings" -> "Morning Chantings"
         "dohas" -> "Dohas"
         "special-chantings" -> "Special Chantings"
         "group-sittings" -> "Group Sittings"
-        else -> fallback ?: id
+        else -> id
     }
 
-    /** Nhóm của một nhạc: nhạc có sẵn là Chuông, bài kho theo thư mục trong kho, còn lại là Tự thêm. */
+    /** Nhóm của một nhạc: nhạc có sẵn là Chuông, bài kho theo danh sách trên mạng (không có thì theo thư mục trong kho), còn lại là Tự thêm. */
     fun groupOf(r: Ringtone): String = when {
         r.builtIn -> BELLS
         r.remoteKey != null -> groupOfKey(r.remoteKey)
         else -> OWN
     }
 
-    fun groupOfKey(key: String): String = key.split('/').getOrNull(1)?.takeIf { it.isNotBlank() } ?: OWN
+    fun groupOfKey(key: String): String = if (key.startsWith(OWN_PREFIX)) OWN else known(key)?.group ?: key.split('/').getOrNull(1)?.takeIf { it.isNotBlank() } ?: OWN
 
     /** Nhạc người dùng tự thêm (kể cả bài đã đẩy lên cloud hay lấy từ cloud về): sửa tên, thay file được. */
     fun isOwn(r: Ringtone): Boolean = !r.builtIn && (r.remoteKey == null || r.remoteKey.startsWith(OWN_PREFIX))
 
-    data class Item(val group: String, val order: Int, val title: String, val key: String, val size: Long, val durationMs: Long)
+    /** [was]: các đường dẫn cũ của bài đã thay file; [sealed]: bài cần bảo vệ, tải qua máy chủ và cất mã hóa trên máy (bản 2.0). */
+    data class Item(val group: String, val order: Int, val title: String, val key: String, val size: Long, val durationMs: Long,
+        val was: List<String> = emptyList(), val sealed: Boolean = false)
     data class Group(val id: String, val name: String, val items: List<Item>)
 
     /** "33:21" hoặc "1:23:45" thành mili giây; sai dạng là 0. */
@@ -100,6 +128,8 @@ object Library {
                     title = it.optString("title").ifBlank { key.substringAfterLast('/').substringBeforeLast('.') },
                     key = key, size = it.optLong("size_bytes", 0),
                     durationMs = parseDuration(if (it.isNull("duration")) null else it.optString("duration")),
+                    was = it.optJSONArray("was")?.let { a -> List(a.length()) { n -> a.optString(n) }.filter { k -> k.isNotBlank() && k != key } }.orEmpty(),
+                    sealed = it.optBoolean("encrypted"),
                 )
             }.sortedBy { it.order }
             if (list.isEmpty()) null else Group(id, g.optString("name").ifBlank { id }, list)
@@ -118,6 +148,12 @@ object Library {
 
     fun file(ctx: Context, key: String) = File(RingService.musicDir(ctx), fileName(key))
 
+    /** Tên file bài [i] sẽ nằm trên máy: bài cần bảo vệ có đuôi riêng và nội dung mã hóa. */
+    fun localName(i: Item): String = fileName(i.key) + if (i.sealed) Sealed.EXT else ""
+
+    /** File đang có trên máy của bài [key], thường hay mã hóa; null là chưa có. */
+    fun local(ctx: Context, key: String): File? = file(ctx, key).let { f -> f.takeIf { it.exists() } ?: File(f.path + Sealed.EXT).takeIf { it.exists() } }
+
     /** Bài kho đã có file trên máy (khôi phục sao lưu ở máy khác thì có dòng mà chưa có file). */
     fun downloaded(ctx: Context, r: Ringtone): Boolean =
         r.remoteKey == null || BellOps.musicFile(ctx, r)?.exists() != false
@@ -128,8 +164,9 @@ object Library {
      */
     suspend fun ensureRemoteEntry(ctx: Context, item: Item): Long = withContext(Dispatchers.IO) {
         val dao = AppDb.get(ctx).ringtones()
-        dao.all().firstOrNull { it.remoteKey == item.key }?.id
-            ?: dao.insert(Ringtone(name = item.title, uri = "file:" + fileName(item.key), builtIn = false, durationMs = item.durationMs, remoteKey = item.key))
+        val all = dao.all()
+        (all.firstOrNull { it.remoteKey == item.key } ?: all.firstOrNull { it.remoteKey != null && it.remoteKey in item.was })?.id
+            ?: dao.insert(Ringtone(name = item.title, uri = "file:" + localName(item), builtIn = false, durationMs = item.durationMs, remoteKey = item.key))
     }
 
     private fun cache(ctx: Context) = File(ctx.filesDir, "kho-list.json")
@@ -141,12 +178,63 @@ object Library {
     suspend fun load(ctx: Context): Listing = withContext(Dispatchers.IO) {
         val fresh = bases.firstNotNullOfOrNull { b -> runCatching { fetchText(url(b, LIST_KEY)) }.getOrNull()?.takeIf { runCatching { parse(it) }.isSuccess } }
         if (fresh != null) {
+            val groups = parse(fresh)
             runCatching { cache(ctx).writeText(fresh) }
-            Listing(OpenGs.into(parse(fresh)), offline = false)
+            remember(groups)
+            try { follow(ctx, groups) } catch (e: Exception) { if (e is kotlinx.coroutines.CancellationException) throw e }
+            Listing(OpenGs.into(groups), offline = false)
         } else {
-            val old = runCatching { cache(ctx).readText() }.getOrNull()
-            Listing(OpenGs.into(old?.let { runCatching { parse(it) }.getOrNull() }.orEmpty()), offline = true)
+            val groups = saved(ctx)
+            if (groups.isNotEmpty()) remember(groups)
+            Listing(OpenGs.into(groups), offline = true)
         }
+    }
+
+    /**
+     * Bản 2.0: danh sách trên web vừa đổi thì nhạc trên máy đổi theo. Đổi tên bài: đổi tên dòng nhạc. Thay file: dòng nhạc trỏ sang
+     * bài mới, file cũ vẫn phát tới khi tải xong file mới ([stale]). Bài bị bỏ khỏi kho thì dòng nhạc và file đã tải giữ nguyên.
+     * Bell Remote không tự đổi: nó hiện đúng dữ liệu của máy chuông.
+     */
+    internal suspend fun follow(ctx: Context, groups: List<Group>) {
+        if (vn.chuongthien.app.BuildConfig.REMOTE) return
+        val dao = AppDb.get(ctx).ringtones()
+        val k = Known(groups).at
+        val all = dao.all()
+        val keys = all.mapNotNull { it.remoteKey }.toSet()
+        for (r in all) {
+            if (r.builtIn || r.remoteKey == null || r.remoteKey.startsWith(OWN_PREFIX) || r.remoteKey == OpenGs.KEY) continue
+            val i = k[r.remoteKey] ?: continue
+            // Máy đã có sẵn dòng của file mới thì để yên cả hai.
+            val move = i.key != r.remoteKey && i.key !in keys
+            val have = downloaded(ctx, r)
+            val n = r.copy(
+                name = i.title,
+                remoteKey = if (move) i.key else r.remoteKey,
+                uri = if (move && !have) "file:" + localName(i) else r.uri,
+                durationMs = if (i.durationMs > 0 && (r.durationMs <= 0 || move && !have)) i.durationMs else r.durationMs,
+            )
+            if (n != r) dao.update(n)
+        }
+    }
+
+    /** Bài đã thay file trên web mà máy còn giữ file cũ. Không đổi khi có khóa đang chạy, để giữa khóa nhạc không đổi. */
+    suspend fun stale(ctx: Context): List<Ringtone> = withContext(Dispatchers.IO) {
+        if (Courses.list(ctx).any { it.state == Courses.RUNNING }) return@withContext emptyList()
+        AppDb.get(ctx).ringtones().all().filter { r ->
+            r.remoteKey != null && !r.remoteKey.startsWith(OWN_PREFIX) && r.remoteKey != OpenGs.KEY && known(r.remoteKey) != null &&
+                r.uri != "file:" + fileName(r.remoteKey) && r.uri != "file:" + fileName(r.remoteKey) + Sealed.EXT && downloaded(ctx, r)
+        }
+    }
+
+    /** Hỏi lại danh sách kho và lịch mẫu trên mạng, nhiều nhất [gapMs] một lần (chạy nền lúc app sống dậy). */
+    suspend fun refresh(ctx: Context, gapMs: Long = 6 * 3600_000L) {
+        val sp = ctx.applicationContext.getSharedPreferences("kho", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - sp.getLong("at", 0) in 0 until gapMs) return
+        if (load(ctx).offline) return
+        Presets.refresh(ctx)
+        sp.edit().putLong("at", now).apply()
+        if (stale(ctx).isNotEmpty()) MissingSounds.scheduleWifi(ctx)
     }
 
     private fun open(url: String, from: Long = 0): HttpURLConnection =
@@ -156,7 +244,11 @@ object Library {
             if (from > 0) setRequestProperty("Range", "bytes=$from-")
         }
 
-    private fun fetchText(url: String): String {
+    /** Test chạy trên máy dựng không được đọc kho thật: nội dung kho đổi theo web thì test sẽ lúc đạt lúc trượt. */
+    private val inTest = android.os.Build.FINGERPRINT.orEmpty().contains("robolectric", ignoreCase = true)
+
+    internal fun fetchText(url: String): String {
+        if (inTest && (url.startsWith(PRIMARY) || url.startsWith(FALLBACK))) throw IOException("test")
         val c = open(url)
         try {
             if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode}")
@@ -185,13 +277,15 @@ object Library {
      * trong tên (nhạc tự thêm trên cloud, Q11). [progress]: số byte đã có và tổng số byte (0 nếu chưa biết).
      */
     suspend fun download(ctx: Context, item: Item, progress: (Long, Long) -> Unit = { _, _ -> }): Ringtone = withContext(Dispatchers.IO) {
-        val dest = file(ctx, item.key)
+        val dest = File(RingService.musicDir(ctx), localName(item))
         val part = File(dest.parentFile, dest.name + ".part")
         val free = dest.parentFile?.usableSpace ?: Long.MAX_VALUE
         if (item.size > 0 && free < item.size - part.length() + SPARE)
             throw Failure(tr("Máy không đủ chỗ trống để tải bài này (cần khoảng %s).", "Not enough free space for this sound (about %s needed).").format(size(item.size)))
         var lastError: Exception? = null
-        for (b in bases) {
+        if (item.sealed) {
+            try { Sealed.fetch(ctx, item, part, progress) } catch (e: IOException) { lastError = e }
+        } else for (b in bases) {
             try {
                 fetchTo(url(b, item.key), part, progress)
                 lastError = null
@@ -203,7 +297,7 @@ object Library {
             }
         }
         if (lastError != null) throw Failure(tr("Không tải được. Kiểm tra mạng rồi thử lại.", "Could not download. Check the connection and try again."))
-        if (item.size > 0 && part.length() != item.size) {
+        if (item.size > 0 && part.length() != item.size + if (item.sealed) Sealed.HEAD else 0) {
             part.delete()
             throw Failure(tr("File tải về bị thiếu, đã xóa. Hãy tải lại.", "The downloaded file was incomplete and was discarded. Try again."))
         }
@@ -217,16 +311,20 @@ object Library {
         var dur = 0L
         runCatching {
             val m = MediaMetadataRetriever()
-            m.setDataSource(dest.absolutePath)
+            if (item.sealed) m.setDataSource(Sealed.source(dest)) else m.setDataSource(dest.absolutePath)
             dur = m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
             m.release()
         }
         if (dur <= 0) dur = item.durationMs
         val dao = AppDb.get(ctx).ringtones()
-        val old = dao.byKey(item.key)
+        val old = dao.byKey(item.key) ?: item.was.firstNotNullOfOrNull { dao.byKey(it) }
         val r = Ringtone(id = old?.id ?: 0, name = old?.name ?: item.title, uri = "file:" + dest.name, durationMs = dur, remoteKey = item.key,
             createdAt = old?.createdAt ?: System.currentTimeMillis())
-        if (old != null) { dao.update(r); r } else r.copy(id = dao.insert(r))
+        if (old == null) return@withContext r.copy(id = dao.insert(r))
+        dao.update(r)
+        // File mới đã thay chỗ: bỏ file cũ của bài, trừ khi nhạc khác còn dùng.
+        if (old.uri != r.uri && isLibraryFile(old.uri.removePrefix("file:")) && dao.all().none { it.uri == old.uri }) BellOps.musicFile(ctx, old)?.delete()
+        r
     }
 
     /** Tải về [part], tiếp từ chỗ dở nếu máy chủ cho (206); máy chủ gửi lại từ đầu (200) thì ghi lại từ đầu. */
@@ -281,8 +379,8 @@ object Library {
     fun itemFor(ctx: Context, r: Ringtone): Item? {
         val key = r.remoteKey ?: return null
         if (key == OpenGs.KEY) return OpenGs.item.takeIf { OpenGs.on }
-        val known = runCatching { parse(cache(ctx).readText()) }.getOrNull().orEmpty().flatMap { it.items }.firstOrNull { it.key == key }
-        return known ?: Item(groupOf(r), 0, r.label, key, 0, r.durationMs)
+        warm(ctx)
+        return known(key) ?: Item(groupOf(r), 0, r.label, key, 0, r.durationMs)
     }
 
     /**
@@ -313,8 +411,8 @@ object Library {
 
     /** B11: số bài kho (theo danh sách đã lưu, chưa có thì theo mẫu có sẵn) chưa có file trên máy. */
     suspend fun notHere(ctx: Context): Int = withContext(Dispatchers.IO) {
-        val listed = runCatching { parse(cache(ctx).readText()) }.getOrNull().orEmpty().flatMap { it.items }.map { it.key }.ifEmpty { Presets.load(ctx).audio.values.map { it.key } }
-        (listed + AppDb.get(ctx).ringtones().all().mapNotNull { it.remoteKey }).toSet().count { !file(ctx, it).exists() }
+        val listed = saved(ctx).flatMap { it.items }.map { it.key }.ifEmpty { Presets.load(ctx).audio.values.map { it.key } }
+        (listed + AppDb.get(ctx).ringtones().all().mapNotNull { it.remoteKey }).toSet().count { local(ctx, it) == null }
     }
 
     /** Nhạc của các chuông đang bật trong [programs] (phần đang tắt thì không tính). */
@@ -376,7 +474,7 @@ object Library {
                 download(app, item) { done, total -> put(item.key, Progress(done, if (item.size > 0) item.size else total)) }
                 put(item.key, null)
             } catch (e: kotlinx.coroutines.CancellationException) {
-                File(file(app, item.key).path + ".part").delete()
+                File(RingService.musicDir(app), localName(item) + ".part").delete()
                 put(item.key, null)
                 throw e
             } catch (e: Exception) {
