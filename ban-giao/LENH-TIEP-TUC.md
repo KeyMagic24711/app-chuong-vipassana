@@ -44,7 +44,7 @@ Quy tắc chung:
 - Đổi cấu trúc dữ liệu phải có migration Room, không xóa dữ liệu cũ; versionCode phải tăng.
 - Không tắt, bỏ qua hay xóa test để cho xanh. Test của tính năng bị bỏ theo quyết định thì thay bằng test mới và ghi rõ lý do trong mục "Lần N".
 - Lời hướng dẫn trong ban-giao/huong-dan/ dùng nguyên văn trong app; app và file phải khớp nhau (GuideTest, GuideEnTest, HomeModeTest so sánh).
-- Không ghi thông tin cá nhân của tôi vào kho mã; trong tài liệu gọi tôi là "chủ dự án". Không ghi tên mô hình AI vào commit.
+- Không ghi thông tin cá nhân của tôi vào kho mã; trong tài liệu gọi tôi là "chủ dự án". Không ghi tên mô hình AI vào commit, không thêm dòng Co-Authored-By và không đổi tác giả git (luôn giữ tác giả là KeyMagic24711).
 
 Cấm: không xóa nhánh main và các tag từ v1.1a trở về trước (và 3 tag CI: v1.4.1, v1.5, v1.6a). Không commit APK, keystore, khóa, mật khẩu, file cấu hình Firebase (google-services.json), khóa tài khoản dịch vụ, mã chủ hay mã băm của mã chủ. Không xóa release nếu chưa được chủ dự án duyệt.
 ```
