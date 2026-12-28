@@ -2,13 +2,13 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 190)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 191)
 
-**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.7 (28/12/2026) VÀ WEB QUẢN TRỊ ĐỢT 2 (MẪU 114).** Release `v1.7` là Latest, versionCode 151, mã `fec03e3`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.7
-- App chuông (`vn.chuongthien.app`, SHA-256 `d834de9a…`, 13.445.853 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7/VipassanaBell-1.7.apk
-- Bell Remote (`vn.vipassanabell.remote`, SHA-256 `babc0727…`, 13.901.254 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7/BellRemote-1.7.apk
-- Web quản trị đang chạy: `https://admin.nguyenanhviet.ap.vn` (đủ 9 binding, cron 15 phút, đã nạp sẵn `presets/chuong_mau.json` lên R2).
-- **VIỆC TIẾP THEO (CHƯA CODE, đang chờ kiểm thử / duyệt mẫu):** Chủ dự án muốn thiết kế lại Web quản trị theo hướng Studio rộng toàn màn hình, tối ưu chuột & bàn phím, có Nháp/Phát hành/Thu hồi lịch mẫu, Kho âm thanh kiểu Studio, Tất cả thiết bị + Inspector sâu, Ghép chuông nhiều phần không giới hạn, và Soạn khóa Hướng dẫn thiền. Đã đẩy 2 mockup tương tác **Mẫu 115** (`ban-giao/ban-1.6b/mockup/mau-115.html`) và **Mẫu 116** (`ban-giao/ban-1.6b/mockup/mau-116.html`); chi tiết ở `ban-giao/WEB-QUAN-TRI.md`. Bản app sau có versionCode từ 152.
+**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.7.1 (28/12/2026).** Release `v1.7.1` là Latest, versionCode 152, mã `df9bbf5`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.7.1
+- App chuông (`vn.chuongthien.app`, SHA-256 `320bc492…`, 13.445.853 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7.1/VipassanaBell-1.7.1.apk
+- Bell Remote (`vn.vipassanabell.remote`, SHA-256 `d474f6c3…`, 13.901.250 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7.1/BellRemote-1.7.1.apk
+- Cùng chứng chỉ ký `5b541fdcb0d2…` với 1.6d/1.7; SHA-256 khớp `latest.json` cả 2 kênh. Web quản trị đang chạy: `https://admin.nguyenanhviet.ap.vn`.
+- **VIỆC TIẾP THEO (CHƯA CODE, đang chờ kiểm thử / duyệt mẫu):** Chủ dự án muốn thiết kế lại Web quản trị theo hướng Studio (xem `ban-giao/WEB-QUAN-TRI.md` và 2 mockup tương tác **Mẫu 115**, **Mẫu 116** trong `ban-giao/ban-1.6b/mockup/`). Bản app sau có versionCode từ 153.
 
 **Bản trước:** Đã phát hành chính thức bản 1.6d (26/12/2026). Release `v1.6d`, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
 - App chuông: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
