@@ -2,7 +2,9 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 27/12/2026, Lần 187, ĐÃ PHÁT HÀNH BẢN 1.6d; web quản trị đợt 1 đã triển khai)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 188)
+
+**Web quản trị đợt 1 đang chạy nhưng chủ dự án chưa ưng giao diện. Đọc `ban-giao/WEB-QUAN-TRI.md`.** Không có việc đang làm dở; sửa tiếp phải được duyệt.
 
 **ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6d (26/12/2026).** Release `v1.6d` là Latest, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
 - App chuông: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
@@ -1333,3 +1335,6 @@ Chủ dự án cho toàn quyền code và đưa web lên tới khi chạy đư�
 
 Cùng Lần 187, phần còn lại: thêm chuông lỡ (đánh bù, bỏ qua), hoàn tác, sao lưu máy, cập nhật app, tự đăng xuất khi không chạm 30 phút; CI gọi thử `https://admin.nguyenanhviet.ap.vn/` (chạy 52171674415: đạt). Đã gửi thư báo địa chỉ tới email khôi phục. Chưa có trên web: tùy chọn nhanh khóa đang chạy, bật mã PIN, xóa máy, đánh sao (làm trên Bell Remote). Đang chờ chủ dự án dùng thử.
 
+## Lần 188, 28/12/2026: bàn giao cho AI khác
+
+Chủ dự án: "Giao diện cũng chưa ổn lắm đau nhé hãy bàn giao lại hết lên githun rồi tạo câu lệnh để cho AI khác tiếp quan và làm việc tiếp". Thêm `ban-giao/WEB-QUAN-TRI.md`, công cụ xem thử `cloudflare/worker/tools/xem-thu.mjs`, viết lại `LENH-TIEP-TUC.md`. Không đổi mã đang chạy.
