@@ -46,9 +46,8 @@ object Library {
     /** Nhạc tự thêm đã đẩy lên cloud (Q11): "audio/own/<sha256>.<đuôi>"; nhóm vẫn là Tự thêm. */
     const val OWN_PREFIX = "audio/own/"
     val ORDER = listOf(BELLS, "morning-chantings", "dohas", "special-chantings", "group-sittings", OWN)
-    @Volatile private var groupNames: Map<String, String> = emptyMap()
 
-    /** Tên nhóm (Q3 anh chốt): 4 nhóm kho giữ tên tiếng Anh như Album; Chuông và Tự thêm đổi theo ngôn ngữ app; nhóm mới lấy tên từ list.json. */
+    /** Tên nhóm (Q3 anh chốt): 4 nhóm kho giữ tên tiếng Anh như Album; Chuông và Tự thêm đổi theo ngôn ngữ app. */
     fun groupName(id: String, fallback: String? = null): String = when (id) {
         BELLS -> tr("Chuông", "Bells")
         OWN -> tr("Tự thêm", "Added by you")
@@ -56,13 +55,7 @@ object Library {
         "dohas" -> "Dohas"
         "special-chantings" -> "Special Chantings"
         "group-sittings" -> "Group Sittings"
-        else -> fallback ?: groupNames[id] ?: id
-    }
-
-    /** Thứ tự nhóm gồm cả nhóm nhạc mới tạo từ web quản trị (bản 1.7). */
-    fun groupOrder(groups: List<Group>, rings: List<Ringtone>): List<String> {
-        val mid = (ORDER.filter { it != BELLS && it != OWN } + groups.map { it.id } + rings.map { groupOf(it) }.filter { it != BELLS && it != OWN }).distinct()
-        return listOf(BELLS) + mid + listOf(OWN)
+        else -> fallback ?: id
     }
 
     /** Nhóm của một nhạc: nhạc có sẵn là Chuông, bài kho theo thư mục trong kho, còn lại là Tự thêm. */
@@ -77,7 +70,7 @@ object Library {
     /** Nhạc người dùng tự thêm (kể cả bài đã đẩy lên cloud hay lấy từ cloud về): sửa tên, thay file được. */
     fun isOwn(r: Ringtone): Boolean = !r.builtIn && (r.remoteKey == null || r.remoteKey.startsWith(OWN_PREFIX))
 
-    data class Item(val group: String, val order: Int, val title: String, val key: String, val size: Long, val durationMs: Long, val encrypted: Boolean = false)
+    data class Item(val group: String, val order: Int, val title: String, val key: String, val size: Long, val durationMs: Long)
     data class Group(val id: String, val name: String, val items: List<Item>)
 
     /** "33:21" hoặc "1:23:45" thành mili giây; sai dạng là 0. */
@@ -95,12 +88,9 @@ object Library {
     fun parse(json: String): List<Group> {
         val o = JSONObject(json)
         val arr = o.optJSONArray("groups") ?: return emptyList()
-        val names = LinkedHashMap<String, String>()
-        val out = (0 until arr.length()).mapNotNull { gi ->
+        return (0 until arr.length()).mapNotNull { gi ->
             val g = arr.getJSONObject(gi)
             val id = g.optString("id").ifBlank { return@mapNotNull null }
-            val name = g.optString("name").ifBlank { id }
-            names[id] = name
             val items = g.optJSONArray("items") ?: return@mapNotNull null
             val list = (0 until items.length()).mapNotNull { ii ->
                 val it = items.getJSONObject(ii)
@@ -110,13 +100,10 @@ object Library {
                     title = it.optString("title").ifBlank { key.substringAfterLast('/').substringBeforeLast('.') },
                     key = key, size = it.optLong("size_bytes", 0),
                     durationMs = parseDuration(if (it.isNull("duration")) null else it.optString("duration")),
-                    encrypted = it.optBoolean("encrypted", false),
                 )
             }.sortedBy { it.order }
-            if (list.isEmpty()) null else Group(id, name, list)
+            if (list.isEmpty()) null else Group(id, g.optString("name").ifBlank { id }, list)
         }
-        if (names.isNotEmpty()) groupNames = names
-        return out
     }
 
     /** Link tải = địa chỉ gốc + đường dẫn, mỗi đoạn mã hóa (dấu cách thành %20, & thành %26...). */

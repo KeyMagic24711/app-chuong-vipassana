@@ -243,7 +243,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
             val fq = Guide.fold(q)
             val match = { t: String -> q.isEmpty() || Guide.fold(t).contains(fq) }
             val byKey = list.filter { it.remoteKey != null }.associateBy { it.remoteKey!! }
-            // Bản 1.3 (việc 12, 13) + bản 1.7: chia nhóm Chuông, các nhóm kho âm thanh (kể cả nhóm mới tạo trên web), Tự thêm; nhóm trống thì ẩn.
+            // Bản 1.3 (việc 12, 13): chia nhóm Chuông, 4 nhóm kho âm thanh, Tự thêm; nhóm trống thì ẩn.
             listing?.takeIf { it.offline }?.let { l ->
                 item(key = "offline") {
                     InfoCard(
@@ -253,7 +253,7 @@ fun RingtonesScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            Library.groupOrder(listing?.groups.orEmpty(), list).forEach { gid ->
+            Library.ORDER.forEach { gid ->
                 if (gid == Library.BELLS || gid == Library.OWN) {
                     val rs = list.filter { Library.groupOf(it) == gid && match(it.label) }
                     if (rs.isEmpty()) return@forEach

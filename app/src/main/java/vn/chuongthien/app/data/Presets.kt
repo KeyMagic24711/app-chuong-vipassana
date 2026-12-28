@@ -41,45 +41,11 @@ object Presets {
         val templates: List<Template>,
     )
 
-    const val REMOTE_KEY = "presets/chuong_mau.json"
-
     @Volatile private var cached: Catalog? = null
 
-    private fun remoteCache(ctx: Context) = java.io.File(ctx.applicationContext.filesDir, "chuong_mau_remote.json")
-
-    internal fun clearCache() { cached = null }
-
-    private fun loadBundled(ctx: Context): Catalog =
-        parse(ctx.applicationContext.assets.open("chuong_mau.json").bufferedReader().use { it.readText() })
-
     fun load(ctx: Context): Catalog = cached ?: synchronized(this) {
-        cached ?: run {
-            val bundled = loadBundled(ctx)
-            val remote = runCatching { remoteCache(ctx).takeIf { it.exists() }?.readText()?.let(::parse) }
-                .getOrNull()?.takeIf { it.templates.isNotEmpty() && it.version >= bundled.version }
-            (remote ?: bundled).also { cached = it }
-        }
-    }
-
-    /** Bản 1.7: tải bộ mẫu khóa mới nhất từ máy chủ; máy đã tải mẫu cũ giữ nguyên lịch đang dùng. */
-    suspend fun sync(ctx: Context): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val bundled = loadBundled(ctx)
-        val fresh = Library.bases.firstNotNullOfOrNull { b ->
-            runCatching {
-                val c = (java.net.URL(Library.url(b, REMOTE_KEY)).openConnection() as java.net.HttpURLConnection).apply {
-                    connectTimeout = 10_000; readTimeout = 15_000
-                }
-                try {
-                    if (c.responseCode !in 200..299) null else c.inputStream.bufferedReader().use { it.readText() }
-                } finally { c.disconnect() }
-            }.getOrNull()
-        } ?: return@withContext false
-        val parsed = runCatching { parse(fresh) }.getOrNull()?.takeIf { it.templates.isNotEmpty() && it.version >= bundled.version }
-            ?: return@withContext false
-        val prev = cached?.version ?: bundled.version
-        runCatching { remoteCache(ctx).writeText(fresh) }
-        cached = parsed
-        parsed.version != prev || parsed.templates.size != bundled.templates.size
+        cached ?: parse(ctx.applicationContext.assets.open("chuong_mau.json").bufferedReader().use { it.readText() })
+            .also { cached = it }
     }
 
     internal fun parse(json: String): Catalog {
@@ -223,7 +189,7 @@ object Presets {
             val ext = Ext(mode = Ext.ROTATE, parts = listOf(Part(items = items, rotate = true, timing = Part.START)))
             first to ext.toJson()
         }
-        else -> if (sound.startsWith("audio/")) cloudId(sound) to null else builtInId("raw:bell_3") to null
+        else -> builtInId("raw:bell_3") to null
     }
 
     /**
@@ -315,7 +281,6 @@ object Presets {
                         "3+DOHA" -> neededKeys += cat.lists["DOHA_K10"].orEmpty()
                         "CHANTING_SANG_END" -> { if (OpenGs.on) neededKeys += OpenGs.KEY; neededKeys += cat.lists["CHANTING_SANG"].orEmpty() }
                         "THIEN_CHUNG_A", "THIEN_CHUNG_B" -> neededKeys += cat.lists[b.sound].orEmpty()
-                        else -> if (b.sound.startsWith("audio/")) neededKeys += b.sound
                     }
                 }
             }
