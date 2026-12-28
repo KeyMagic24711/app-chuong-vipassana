@@ -1,24 +1,31 @@
-# Web quản trị: bàn giao (28/12/2026 — Đợt 2, Mẫu 114)
+# Web quản trị: bàn giao (28/12/2026 — Đợt 2 đã chạy, Mẫu 115 & 116 đang chờ duyệt/tinh chỉnh)
 
-## Tình trạng
-- Đang chạy: `https://admin.nguyenanhviet.ap.vn` (và `/quan-tri` trên tên miền api).
-- **Đã làm lại toàn bộ giao diện theo Mẫu 114** (`ban-giao/ban-1.6b/mockup/mau-114.html`) và hoàn thiện **Đợt 2** khớp với app bản `1.7` (versionCode ≥ 151):
-  - **Máy chuông:** 1 hàng 4 nút chính (`Đánh chuông`, `Dừng`, `Âm lượng`, `Sửa lịch`) + ngăn `⋯ Thêm` gọn (`Tạm tắt`, `Bỏ qua / Muộn 10p`, `Đặt/Bỏ mã PIN`, `Sao lưu`, `Cập nhật app`, `Đổi tên`, `Xóa máy`), nút đánh dấu `★ Hay dùng` trực tiếp ở tiêu đề.
-  - **Sửa lịch máy chuông:** danh sách gọn, bấm `Sửa` mới mở dòng đó; hiện nhãn `Đã đổi từ HH:MM` / `Mới thêm`, nút `Bỏ thay đổi`.
-  - **Lịch mẫu (mới):** sửa bộ mẫu khóa từ xa (`presets/chuong_mau.json` trên R2, sao lưu bản trước ở `presets/chuong_mau.truoc.json`), thêm mẫu mới, thêm ngày, chọn nhạc chuông hoặc bài kho, tự tăng `phienBan`. Máy đã tải giữ nguyên lịch đang dùng; lần tải sau nhận bản mới.
-  - **Âm thanh (mới):** khung kéo thả file lớn, nút `+ Tạo nhóm mới` và `Đổi tên nhóm`, công tắc từng bài `Để thường | Mã hóa khi tải về`, tuỳ chọn mã hóa ngay khi tải lên.
-  - **Cho phép:** thêm ô tìm kiếm máy, mục `Máy đã xóa` thu gọn có nút `Lấy lại`.
-  - **Di động:** tự chuyển danh sách bên thành ô chọn gọn khi màn hình ≤ 760px.
+## Tình trạng đang chạy thật
+- Địa chỉ: `https://admin.nguyenanhviet.ap.vn` (và `/quan-tri` trên tên miền api).
+- Bản đang chạy trên Cloudflare Worker `vipassana-bell-api`: **Đợt 2 (Mẫu 114)**, đồng bộ với bản app chính thức **v1.7** (`versionCode 151`).
+  - Đã có API Worker Đợt 2 trong `cloudflare/worker/src/web.js`: `POST/PATCH /quan-tri/api/kho/nhom`, `PATCH /quan-tri/api/kho/item`, `GET/PUT /quan-tri/api/mau`; đã nạp sẵn `presets/chuong_mau.json` lên R2 `vipassana-bell-data`.
+  - Test Worker: 71/71 đạt (`node --test cloudflare/worker/test/*.test.mjs`).
 
-## Mã
-- `cloudflare/worker/src/web.js`: thêm `POST/PATCH /quan-tri/api/kho/nhom`, `PATCH /quan-tri/api/kho/item`, `GET/PUT /quan-tri/api/mau`; hỗ trợ `?enc=1` khi tải bài; vẫn không dùng dấu ` hay `${`.
-- `cloudflare/worker/src/web_app.js`: giao diện mới theo Mẫu 114; giữ CSP chặt (`default-src 'none'`), không tải font/script ngoài.
-- `cloudflare/worker/tools/xem-thu.mjs`: cập nhật dữ liệu giả có sẵn Lịch mẫu và bài đánh dấu mã hóa.
+## Yêu cầu thiết kế lại mới của chủ dự án (28/12/2026 — CHƯA CODE, đang ở bước Mẫu 115 & 116)
+Chủ dự án thấy giao diện Mẫu 114 vẫn còn gò bó (khung hẹp, thao tác nhiều bước như điện thoại, chưa tận dụng chuột & bàn phím) và muốn thiết kế lại toàn bộ Web theo tư duy UX/UI hiện đại, không phụ thuộc tông màu cũ:
+1. **Bố cục Studio rộng toàn màn hình (Desktop-first + Mobile responsive):**
+   - Thanh điều hướng trái + vùng làm việc rộng + ngăn chi tiết (Inspector) trượt bên phải; hỗ trợ Sáng / Tối Studio; phím tắt `Ctrl+K` (tìm nhanh), `Space` (nghe thử), sửa trực tiếp trên dòng (inline edit), bỏ `prompt()`/`confirm()` trình duyệt.
+2. **Lịch mẫu có vòng đời Bản nháp → Phát hành → Thu hồi về nháp:**
+   - Lưu nháp thoải mái trên web không ảnh hưởng máy chuông; bấm **Phát hành** mới xuất ra `presets/chuong_mau.json` cho app tải về; bấm **Thu hồi về nháp** để ẩn khỏi *Mẫu có sẵn* (máy đã tải giữ nguyên lịch đang chạy).
+3. **Chuông kết hợp nhiều phần KHÔNG GIỚI HẠN số phần:**
+   - Bộ ghép nhiều phần (Combo Composer) dùng được cho cả Lịch mẫu và Sửa lịch máy chuông: thêm/xóa/đổi thứ tự không giới hạn số phần; mỗi phần chọn độc lập (1 bài cố định / Xoay vòng nhóm / Mỗi ngày 1 bài) và cách tính giờ (Nối tiếp / Bắt đầu lúc / Kết thúc đúng lúc), có thanh xem trước trình tự phát.
+4. **Kho âm thanh kiểu Media Studio (có thể thiết kế lại cả cấu trúc kho):**
+   - Thanh nghe thử cố định ở đáy màn hình, hàng đợi tải lên nhiều file (kéo thả, đổi tên/chọn nhóm/bật mã hóa hàng loạt), tìm kiếm & lọc (`Để thường` / `Mã hóa` / `Chưa dùng`), chọn nhiều thao tác hàng loạt, hiển thị bài đang dùng ở mẫu nào, **thay file mới giữ nguyên liên kết**, **Thùng rác (xóa mềm)**.
+5. **Tab "Tất cả thiết bị" (toàn bộ app đã cài):**
+   - Xem hết mọi app *Vipassana Bell* và *Bell Remote* (mọi phiên bản cũ/mới): phiên bản đang cài, bao lâu chưa liên hệ, trạng thái bật **Hướng dẫn thiền (phần giữ kín)**.
+   - Bấm vào từng máy mở Inspector để thao tác sâu tại chỗ: cấp/thu hồi quyền Hướng dẫn thiền, đặt/đổi mật khẩu vào, đặt/bỏ mã PIN, sao lưu, đẩy cập nhật app, đổi tên, xóa tạm/lấy lại.
+6. **Tab "Hướng dẫn thiền" (chỉ hiện sau khi đăng nhập web):**
+   - Tạo khóa mới, quản lý Bản nháp / Đang mở, thiết kế thời khóa biểu phát bài theo từng ngày trực tiếp bằng bảng, tải & nghe thử kho bài riêng, xem/thu hồi danh sách máy được cấp khóa đó ngay cột phải.
 
-## Kiểm
-- `node --test cloudflare/worker/test/*.test.mjs` (71 test, gồm 2 bài mới cho Đợt 2).
-- CI job "Test Worker Cloudflare" kiểm trang thật `https://admin.nguyenanhviet.ap.vn/`.
+## Mẫu mới đã vẽ (không ghi đè mẫu cũ; mẫu tiếp theo đánh số từ 117)
+- `ban-giao/ban-1.6b/mockup/mau-115.html`: bản xem trước tương tác Desktop/Mobile, Sáng/Tối Studio cho **Máy chuông**, **Lịch mẫu (Nháp/Phát hành/Thu hồi)**, **Kho âm thanh Studio (hàng đợi tải lên, chọn nhiều, thanh phát đáy)**, `Ctrl+K`.
+- `ban-giao/ban-1.6b/mockup/mau-116.html`: bản xem trước tương tác bổ sung **Tất cả thiết bị + Inspector thao tác sâu**, **Bộ ghép chuông nhiều phần không giới hạn**, và **Soạn khóa Hướng dẫn thiền**.
 
-## Triển khai
-- Cập nhật Worker qua `PUT /accounts/{id}/workers/scripts/vipassana-bell-api/content` (không chạm binding hay cron), so SHA-256 trước khi đẩy, đọc lại 9 binding và cron `*/15 * * * *`, kiểm `/v1/ping`.
-- Nạp `presets/chuong_mau.json` khởi tạo từ `app/src/main/assets/chuong_mau.json` lên bucket `vipassana-bell-data`.
+## Mã hiện tại & triển khai
+- `cloudflare/worker/src/web.js`, `web_app.js`: bản Đợt 2 (Mẫu 114). Nếu làm lại theo Mẫu 115–116, có thể tách mã giao diện thành thư mục nguồn `cloudflare/web/` rồi đóng gói tự động ra `web_app.js` (vẫn giữ quy tắc không dùng dấu ` hay `${`, chạy trên đúng 1 Worker `vipassana-bell-api`).
+- Binding bắt buộc giữ đủ: `APK_KEY_SHA256`, `BUCKET`, `CF_ACCOUNT_ID`, `DB`, `EMAIL`, `FCM_SERVICE_ACCOUNT`, `KHOA`, `MASTER_KEY_SHA256`, `PROGRAM_KEY_SHA256`. Cron `*/15 * * * *`.

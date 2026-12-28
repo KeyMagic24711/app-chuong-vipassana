@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu 115 — Web quản trị Chuông Thiền (Studio UX/UI mới)</title>
+<style>
+:root{
+  --bg:#F4F5F7;--surface:#FFFFFF;--rail:#F8F9FB;--panel:#FAFBFD;
+  --line:#E5E7EB;--line2:#D1D5DB;
+  --ink:#111827;--ink2:#4B5563;--ink3:#9CA3AF;
+  --accent:#3730A3;--accent-h:#312E81;--accent-soft:#EEF2FF;--accent-ink:#3730A3;
+  --ok:#15803D;--ok-bg:#ECFDF5;--ok-line:#A7F3D0;
+  --warn:#B45309;--warn-bg:#FFFBEB;--warn-line:#FDE68A;
+  --bad:#B91C1C;--bad-bg:#FEF2F2;--bad-line:#FECACA;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+  --shadow-lg:0 16px 40px rgba(15,23,42,.14);
+}
+[data-theme="dark"]{
+  --bg:#0B0D12;--surface:#141720;--rail:#0F1219;--panel:#181C27;
+  --line:#242938;--line2:#333A4D;
+  --ink:#F3F4F6;--ink2:#9CA3AF;--ink3:#6B7280;
+  --accent:#818CF8;--accent-h:#6366F1;--accent-soft:rgba(129,140,248,.14);--accent-ink:#C7D2FE;
+  --ok:#34D399;--ok-bg:rgba(52,211,153,.12);--ok-line:rgba(52,211,153,.28);
+  --warn:#FBBF24;--warn-bg:rgba(251,191,36,.12);--warn-line:rgba(251,191,36,.28);
+  --bad:#F87171;--bad-bg:rgba(248,113,113,.12);--bad-line:rgba(248,113,113,.28);
+  --shadow:0 1px 3px rgba(0,0,0,.35);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.55);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* Preview banner (chỉ có trong bản Mẫu 115 để chuyển Desktop/Mobile và Sáng/Tối) */
+.demo-bar{display:flex;align-items:center;gap:10px;padding:7px 16px;background:#111827;color:#E5E7EB;font-size:12.5px;flex:none;border-bottom:1px solid #1F2937}
+.demo-bar b{color:#fff;font-weight:600}
+.demo-pill{display:inline-flex;background:#1F2937;border-radius:8px;padding:2px;gap:2px}
+.demo-pill button{border:0;background:none;color:#9CA3AF;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500}
+.demo-pill button.on{background:#374151;color:#fff}
+.demo-hint{margin-left:auto;color:#9CA3AF;font-size:12px}
+.demo-hint kbd{background:#1F2937;border:1px solid #374151;border-radius:4px;padding:1px 5px;color:#E5E7EB;font-size:11px}
+
+/* Viewport frame */
+.stage{flex:1;min-height:0;display:flex;justify-content:center;overflow:hidden;background:var(--bg)}
+.app{width:100%;height:100%;display:flex;flex-direction:column;background:var(--surface);overflow:hidden;transition:width .2s}
+.stage.mobile{padding:16px;overflow:auto;background:#1F2937}
+.stage.mobile .app{width:390px;height:780px;border-radius:26px;border:6px solid #111827;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+
+/* Main Studio Shell */
+.shell{flex:1;min-height:0;display:flex;overflow:hidden}
+.rail{width:228px;flex:none;background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;gap:4px}
+.brand{display:flex;align-items:center;gap:9px;padding:6px 10px 12px;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.brand-dot{width:24px;height:24px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px}
+.k-search{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font-size:13px;margin-bottom:10px;text-align:left}
+.k-search:hover{border-color:var(--line2)}
+.k-search kbd{margin-left:auto;font-size:11px;padding:1px 5px;border-radius:4px;background:var(--rail);border:1px solid var(--line);color:var(--ink3)}
+.nav-it{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:none;color:var(--ink2);font-weight:500;text-align:left;font-size:13.5px}
+.nav-it:hover{background:var(--surface);color:var(--ink)}
+.nav-it.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.nav-it .cnt{margin-left:auto;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--ink2)}
+.nav-it.on .cnt{background:var(--accent);color:#fff}
+.rail-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+
+/* Content area */
+.work{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--surface)}
+.topbar{height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid var(--line);background:var(--surface)}
+.topbar h1{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.topbar .sp{margin-left:auto;display:flex;align-items:center;gap:8px}
+.split{flex:1;min-height:0;display:flex;overflow:hidden}
+.subside{width:264px;flex:none;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;overflow-y:auto;padding:12px}
+.canvas{flex:1;min-width:0;overflow-y:auto;padding:22px 26px}
+.inspector{width:300px;flex:none;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:18px}
+
+/* Buttons & badges */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:500;font-size:13px;min-height:34px;transition:all .12s}
+.btn:hover{border-color:var(--line2);background:var(--rail)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.p:hover{background:var(--accent-h)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.btn.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn);font-weight:600}
+.btn.bad{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad);font-weight:600}
+.btn.ghost{border-color:transparent;background:none}
+.btn.ghost:hover{background:var(--rail)}
+.btn.sm{padding:4px 9px;min-height:28px;font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid transparent}
+.pill.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad-line)}
+.pill.muted{background:var(--rail);color:var(--ink2);border-color:var(--line)}
+.pill.accent{background:var(--accent-soft);color:var(--accent-ink)}
+.dot{width:7px;height:7px;border-radius:99px;display:inline-block;flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+
+/* Sidebar list items */
+.s-item{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border-radius:9px;border:1px solid transparent;background:none;text-align:left;margin-bottom:3px}
+.s-item:hover{background:var(--surface)}
+.s-item.on{background:var(--surface);border-color:var(--line2);box-shadow:var(--shadow)}
+.s-item .t{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-item .sub{font-size:12px;color:var(--ink2)}
+.s-item .r{margin-left:auto;text-align:right;font-size:12px;color:var(--ink2)}
+.chips{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.chip{padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--ink2);font-weight:500}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Cards & Hero */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.hero-clock{font-size:54px;font-weight:700;letter-spacing:-.03em;line-height:1.05;color:var(--ink)}
+.hero-name{font-size:20px;font-weight:600;color:var(--ink);margin-left:14px}
+.sec-h{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin:14px 0 8px}
+.sec-h:first-child{margin-top:0}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.qbtn{padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.qbtn:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.qbtn span{font-size:11.5px;font-weight:400;color:var(--ink2)}
+
+/* Inline Spreadsheet Table */
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:var(--panel)}
+.cell-in{width:100%;border:1px solid transparent;background:transparent;padding:5px 7px;border-radius:6px}
+.cell-in:hover{border-color:var(--line)}
+.cell-in:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
+.time-in{width:96px;font-weight:600;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:var(--rail);border:1px solid var(--line);border-radius:7px;padding:2px}
+.seg button{border:0;background:none;padding:3px 9px;border-radius:5px;font-size:12px;color:var(--ink2);font-weight:500}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button.on.enc{background:var(--accent);color:#fff}
+
+/* Upload dropzone & bulk bar */
+.drop{border:1.5px dashed var(--line2);border-radius:12px;background:var(--panel);padding:18px;display:flex;align-items:center;gap:14px;margin-bottom:16px;transition:all .15s}
+.drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+.bulk{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;background:var(--accent);color:#fff;margin-bottom:12px;font-size:13px;font-weight:500}
+.bulk .btn{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25);color:#fff}
+.bulk .btn:hover{background:rgba(255,255,255,.25)}
+
+/* Sticky Audio Player Bar */
+.player{height:58px;flex:none;border-top:1px solid var(--line);background:var(--rail);display:flex;align-items:center;gap:14px;padding:0 20px}
+.play-btn{width:34px;height:34px;border-radius:99px;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.scrub{flex:1;max-width:420px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.bar-track{flex:1;height:5px;border-radius:99px;background:var(--line);overflow:hidden;cursor:pointer}
+.bar-fill{height:100%;background:var(--accent);border-radius:99px;width:36%}
+
+/* Modal & Command Palette */
+.backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:30}
+.backdrop.show{display:flex}
+.modal{width:480px;max-width:92vw;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden}
+.modal-h{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.modal-b{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.modal-f{padding:12px 18px;border-top:1px solid var(--line);background:var(--panel);display:flex;justify-content:flex-end;gap:8px}
+.cmd-in{width:100%;border:0;padding:14px 18px;font-size:15px;background:transparent;border-bottom:1px solid var(--line);outline:none}
+.cmd-it{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;cursor:pointer;font-size:13.5px}
+.cmd-it:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.toast{position:fixed;right:20px;bottom:72px;background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;box-shadow:var(--shadow-lg);display:none;z-index:40}
+
+/* Mobile adaptation inside preview */
+.stage.mobile .rail{display:none}
+.stage.mobile .subside{display:none}
+.stage.mobile .inspector{display:none}
+.stage.mobile .canvas{padding:14px}
+.stage.mobile .topbar{padding:0 12px}
+.stage.mobile .hero-clock{font-size:40px}
+.stage.mobile .quick-grid{grid-template-columns:repeat(2,1fr)}
+.mob-tabs{display:none;border-top:1px solid var(--line);background:var(--rail);padding:6px;gap:4px}
+.stage.mobile .mob-tabs{display:flex}
+.mob-tabs button{flex:1;border:0;background:none;padding:7px 4px;border-radius:8px;font-size:11.5px;color:var(--ink2);font-weight:600}
+.mob-tabs button.on{background:var(--accent-soft);color:var(--accent-ink)}
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <b>Mẫu 115 · Studio UX/UI mới</b>
+  <div class="demo-pill">
+    <button id="vp-desk" class="on" onclick="setVp('desktop')">Máy tính rộng</button>
+    <button id="vp-mob" onclick="setVp('mobile')">Điện thoại (390px)</button>
+  </div>
+  <div class="demo-pill">
+    <button id="th-light" class="on" onclick="setTheme('light')">Sáng</button>
+    <button id="th-dark" onclick="setTheme('dark')">Tối Studio</button>
+  </div>
+  <span class="demo-hint">Bấm thử mọi nút · Phím tắt <kbd>Ctrl+K</kbd> tìm nhanh · <kbd>Space</kbd> nghe thử</span>
+</div>
+
+<div class="stage" id="stage">
+  <div class="app">
+    <div class="shell">
+      <aside class="rail">
+        <div class="brand"><div class="brand-dot">C</div>Quản trị chuông</div>
+        <button class="k-search" onclick="openCmd()"><span>Tìm nhanh…</span><kbd>Ctrl K</kbd></button>
+        <button class="nav-it on" data-tab="may" onclick="go('may')">Máy chuông <span class="cnt">4</span></button>
+        <button class="nav-it" data-tab="mau" onclick="go('mau')">Lịch mẫu <span class="cnt" id="cnt-mau">4</span></button>
+        <button class="nav-it" data-tab="am" onclick="go('am')">Kho âm thanh <span class="cnt">34</span></button>
+        <button class="nav-it" data-tab="phep" onclick="go('phep')">Cho phép <span class="cnt">6</span></button>
+        <div class="rail-foot">
+          <button class="nav-it" data-tab="cai" onclick="go('cai')">Cài đặt & Bảo mật</button>
+        </div>
+      </aside>
+      <main class="work" id="work"></main>
+    </div>
+
+    <div class="player" id="player">
+      <button class="play-btn" id="pbtn" onclick="togglePlay()">▶</button>
+      <div style="min-width:160px">
+        <div style="font-weight:600;font-size:13px" id="pname">D1 Atanatiya Sutta (short)</div>
+        <div style="font-size:11.5px;color:var(--ink2)" id="pgroup">Morning Chantings · Nghe thử trên trình duyệt</div>
+      </div>
+      <div class="scrub">
+        <span class="tnum" id="pcur">11:54</span>
+        <div class="bar-track" onclick="seekBar(event)"><div class="bar-fill" id="pfill"></div></div>
+        <span class="tnum" id="pdur">33:21</span>
+      </div>
+      <span class="pill accent" id="penc" style="margin-left:auto">Để thường</span>
+    </div>
+
+    <div class="mob-tabs">
+      <button class="on" data-tab="may" onclick="go('may')">Máy chuông</button>
+      <button data-tab="mau" onclick="go('mau')">Lịch mẫu</button>
+      <button data-tab="am" onclick="go('am')">Âm thanh</button>
+      <button data-tab="phep" onclick="go('phep')">Cho phép</button>
+    </div>
+  </div>
+</div>
+
+<!-- Command Palette -->
+<div class="backdrop" id="cmd-bg" onclick="if(event.target===this)closeCmd()">
+  <div class="modal">
+    <input class="cmd-in" id="cmd-in" placeholder="Gõ tên máy, khóa mẫu, bài nhạc hoặc thao tác…" oninput="renderCmd()">
+    <div id="cmd-list" style="max-height:300px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<!-- Upload Queue Modal -->
+<div class="backdrop" id="up-bg" onclick="if(event.target===this)closeModal('up-bg')">
+  <div class="modal" style="width:560px">
+    <div class="modal-h"><span>Hàng đợi tải âm thanh lên</span><button class="btn ghost sm" onclick="closeModal('up-bg')">✕</button></div>
+    <div class="modal-b">
+      <div class="drop" style="margin:0;justify-content:center;flex-direction:column;gap:4px;cursor:pointer" onclick="toast('Đã thêm 2 file vào hàng đợi (mô phỏng)')">
+        <b>Kéo thả nhiều file MP3 / M4A vào đây</b>
+        <span style="font-size:12.5px;color:var(--ink2)">Tự đọc thời lượng & dung lượng · Sửa tên và chọn mã hóa ngay trước khi tải</span>
+      </div>
+      <div style="border:1px solid var(--line);border-radius:10px;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)">
+          <div style="flex:1"><input class="cell-in" value="Bài tụng tối mới" style="font-weight:600"><div style="font-size:11.5px;color:var(--ink2);padding-left:7px">14:20 · 13 MB · Đang tải 72%</div></div>
+          <select class="cell-in" style="width:140px"><option>Thiền buổi tối</option><option>Morning Chantings</option></select>
+          <span class="pill accent">Mã hóa</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px">
+          <div style="flex:1"><input class="cell-in" value="Chuông lớn 9 tiếng (chuẩn)" style="font-weight:600"><div style="font-size:11.5px;color:var(--ink2);padding-left:7px">0:48 · 1.2 MB · Chờ tải</div></div>
+          <select class="cell-in" style="width:140px"><option>Thiền buổi tối</option><option>Dohas</option></select>
+          <span class="pill muted">Thường</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('up-bg')">Đóng</button>
+      <button class="btn p" onclick="closeModal('up-bg');toast('Đã tải xong 2 bài vào kho')">Tải lên ngay (2 file)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Unpublish Modal -->
+<div class="backdrop" id="unpub-bg" onclick="if(event.target===this)closeModal('unpub-bg')">
+  <div class="modal" style="width:440px">
+    <div class="modal-h"><span>Thu hồi khóa mẫu về bản nháp?</span><button class="btn ghost sm" onclick="closeModal('unpub-bg')">✕</button></div>
+    <div class="modal-b">
+      <p style="color:var(--ink2)">Khóa <b id="unpub-name" style="color:var(--ink)"></b> sẽ chuyển về trạng thái <b>Bản nháp</b> và ẩn khỏi mục <i>Mẫu có sẵn</i> trên các app.</p>
+      <p style="font-size:12.5px;color:var(--ink2)">Các máy chuông đã tải khóa này trước đó vẫn giữ nguyên lịch đang dùng, không bị gián đoạn.</p>
+    </div>
+    <div class="modal-f">
+      <button class="btn" onclick="closeModal('unpub-bg')">Giữ nguyên</button>
+      <button class="btn warn" onclick="confirmUnpublish()">Thu hồi về nháp</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const S = {
+  tab: 'may', dev: 'd1', devFilter: 'all',
+  tpl: 'k10', tplDay: 0,
+  grp: 'morning', songFilter: 'all', selectedSongs: new Set(),
+  playing: false,
+  devices: [
+    { id: 'd1', name: 'Thiền đường nam', star: true, online: true, seen: 'vừa xong', bat: 88, chg: true, vol: 80, next: '11:00', nextName: 'Ăn trưa', inMin: 'Còn 42 phút', later: [['12:50','Báo thiền','3 tiếng'],['14:20','Báo thiền chung','3 tiếng'],['17:00','Nghỉ trà','3 tiếng'],['18:00','Thiền buổi tối','3 tiếng']] },
+    { id: 'd2', name: 'Thiền đường nữ', star: true, online: true, seen: '2 phút trước', bat: 76, chg: false, vol: 75, next: '11:00', nextName: 'Ăn trưa', inMin: 'Còn 42 phút', later: [['12:50','Báo thiền','3 tiếng'],['14:20','Báo thiền chung','3 tiếng']] },
+    { id: 'd3', name: 'Phòng trẻ em', star: false, online: true, seen: '5 phút trước', bat: 14, chg: false, vol: 65, next: '14:00', nextName: 'Thiền chiều', inMin: 'Còn 3 giờ', later: [['16:30','Kết thúc','3 tiếng']] },
+    { id: 'd4', name: 'Nhà ăn', star: false, online: false, seen: '3 giờ trước', bat: 52, chg: false, vol: 70, next: '11:00', nextName: 'Ăn trưa', inMin: 'Mất mạng', later: [] }
+  ],
+  templates: [
+    { id: 'k10', name: 'Khóa 10 ngày', status: 'dirty', ver: 8, days: ['Ngày 0 · Nhập khóa','Ngày 1','Ngày 2–9','Ngày 10 · Metta','Ngày 11 · Kết thúc'], bells: [
+      ['04:00','Thức chúng','3 tiếng',true],['04:30','Thiền buổi sáng','3 tiếng',true],['06:30','Ăn sáng','3 tiếng + Doha',true],['08:00','Thiền chung sáng','3 tiếng',true],['11:00','Ăn trưa','3 tiếng',true]
+    ]},
+    { id: 'nt', name: 'Ngày không có khóa', status: 'published', ver: 8, days: ['Hằng ngày'], bells: [
+      ['04:00','Thức dậy','3 tiếng',true],['04:30','Thiền sáng','3 tiếng',true],['19:00','Thiền tối','3 tiếng',true]
+    ]},
+    { id: 'k3', name: 'Khóa 3 ngày (Bản thử mới)', status: 'draft', ver: 0, days: ['Ngày 0','Ngày 1','Ngày 2','Ngày 3'], bells: [
+      ['04:30','Thức chúng','3 tiếng',true],['05:00','Thiền sáng','D1 Atanatiya Sutta',true],['11:00','Ăn trưa','3 tiếng',true]
+    ]},
+    { id: 'sati', name: 'Satipatthana', status: 'published', ver: 8, days: ['Ngày 0','Ngày 1–7','Ngày 8'], bells: [
+      ['04:00','Thức chúng','3 tiếng',true],['08:00','Thiền chung','3 tiếng',true]
+    ]}
+  ],
+  groups: [
+    { id: 'all', name: 'Tất cả bài', count: 5 },
+    { id: 'morning', name: 'Morning Chantings', count: 2 },
+    { id: 'dohas', name: 'Dohas', count: 1 },
+    { id: 'toi', name: 'Thiền buổi tối', count: 2 }
+  ],
+  songs: [
+    { id: 's1', grp: 'morning', title: 'D1 Atanatiya Sutta (short)', dur: '33:21', size: '31 MB', enc: false, used: 'Khóa 10 ngày, Khóa 3 ngày' },
+    { id: 's2', grp: 'morning', title: 'D2 Ratana Sutta', dur: '30:02', size: '28 MB', enc: true, used: 'Khóa 10 ngày' },
+    { id: 's3', grp: 'dohas', title: 'D10 Awakening & Inspiring Dohas', dur: '44:18', size: '41 MB', enc: false, used: 'Khóa 10 ngày' },
+    { id: 's4', grp: 'toi', title: 'Hướng dẫn thiền tối (bản mới)', dur: '18:45', size: '17 MB', enc: true, used: 'Chưa dùng' },
+    { id: 's5', grp: 'toi', title: 'Chuông tịnh tâm 6 tiếng', dur: '0:34', size: '820 KB', enc: false, used: 'Chưa dùng' }
+  ]
+};
+
+function setVp(v){
+  document.getElementById('stage').className = v === 'mobile' ? 'stage mobile' : 'stage';
+  document.getElementById('vp-desk').className = v === 'desktop' ? 'on' : '';
+  document.getElementById('vp-mob').className = v === 'mobile' ? 'on' : '';
+}
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('th-light').className = t === 'light' ? 'on' : '';
+  document.getElementById('th-dark').className = t === 'dark' ? 'on' : '';
+}
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(window._tt); window._tt = setTimeout(() => el.style.display = 'none', 3200);
+}
+function go(t){
+  S.tab = t;
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  render();
+}
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function openCmd(){
+  document.getElementById('cmd-bg').classList.add('show');
+  const inp = document.getElementById('cmd-in'); inp.value = ''; inp.focus(); renderCmd();
+}
+function closeCmd(){ closeModal('cmd-bg'); }
+function renderCmd(){
+  const q = document.getElementById('cmd-in').value.toLowerCase();
+  const items = [
+    ...S.devices.map(d => ({ l: 'Máy chuông · ' + d.name, s: d.next, fn: () => { S.dev = d.id; go('may'); } })),
+    ...S.templates.map(t => ({ l: 'Lịch mẫu · ' + t.name, s: statusText(t.status), fn: () => { S.tpl = t.id; go('mau'); } })),
+    ...S.songs.map(s => ({ l: 'Âm thanh · ' + s.title, s: s.dur, fn: () => { playSong(s.id); go('am'); } })),
+    { l: 'Tải âm thanh lên kho…', s: 'Upload', fn: () => { go('am'); document.getElementById('up-bg').classList.add('show'); } }
+  ].filter(x => !q || x.l.toLowerCase().includes(q));
+  document.getElementById('cmd-list').innerHTML = items.map((x,i) => `<div class="cmd-it" onclick="window._cmds[${i}]()"><span>${x.l}</span><span style="color:var(--ink3);font-size:12px">${x.s}</span></div>`).join('');
+  window._cmds = items.map(x => () => { closeCmd(); x.fn(); });
+}
+function statusText(st){ return st==='published'?'Đã phát hành':st==='dirty'?'Có sửa nháp':'Bản nháp'; }
+function statusPill(st){
+  if(st==='published') return '<span class="pill ok">● Đã phát hành</span>';
+  if(st==='dirty') return '<span class="pill warn">● Có sửa nháp</span>';
+  return '<span class="pill muted">○ Bản nháp</span>';
+}
+function togglePlay(){
+  S.playing = !S.playing;
+  document.getElementById('pbtn').textContent = S.playing ? '❚❚' : '▶';
+}
+function playSong(id){
+  const s = S.songs.find(x => x.id === id); if(!s) return;
+  document.getElementById('pname').textContent = s.title;
+  document.getElementById('pgroup').textContent = (S.groups.find(g=>g.id===s.grp)?.name || '') + ' · Nghe thử trên trình duyệt';
+  document.getElementById('pdur').textContent = s.dur;
+  document.getElementById('penc').textContent = s.enc ? 'Mã hóa khi tải về' : 'Để thường';
+  S.playing = true; document.getElementById('pbtn').textContent = '❚❚';
+  toast('Đang phát thử: ' + s.title);
+}
+function seekBar(e){
+  const r = e.currentTarget.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(100, Math.round((e.clientX - r.left) / r.width * 100)));
+  document.getElementById('pfill').style.width = pct + '%';
+}
+
+function publishTpl(){
+  const t = S.templates.find(x => x.id === S.tpl);
+  t.status = 'published'; t.ver = Math.max(8, t.ver + 1);
+  toast('Đã phát hành "' + t.name + '" (bản ' + t.ver + ') tới các app!');
+  render();
+}
+function askUnpublish(){
+  const t = S.templates.find(x => x.id === S.tpl);
+  document.getElementById('unpub-name').textContent = t.name;
+  document.getElementById('unpub-bg').classList.add('show');
+}
+function confirmUnpublish(){
+  const t = S.templates.find(x => x.id === S.tpl);
+  t.status = 'draft'; closeModal('unpub-bg');
+  toast('Đã thu hồi "' + t.name + '" về bản nháp');
+  render();
+}
+
+function render(){
+  const w = document.getElementById('work');
+  if (S.tab === 'may') {
+    const d = S.devices.find(x => x.id === S.dev) || S.devices[0];
+    const list = S.devices.filter(x => S.devFilter==='all' || (S.devFilter==='star'&&x.star) || (S.devFilter==='warn'&&(!x.online||x.bat<20)));
+    w.innerHTML = `
+      <div class="topbar">
+        <h1>Máy chuông</h1>
+        <span class="pill ${d.online?'ok':'bad'}">${d.online?'Đang kết nối · '+d.seen:'Mất mạng · '+d.seen}</span>
+        <div class="sp">
+          <button class="btn" onclick="toast('Đã sao lưu cấu hình máy '+ '${d.name}')">Sao lưu</button>
+          <button class="btn p" onclick="toast('Mở bảng sửa lịch trực tiếp của '+ '${d.name}')">Sửa lịch máy này</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="subside">
+          <div class="chips">
+            <button class="chip ${S.devFilter==='all'?'on':''}" onclick="S.devFilter='all';render()">Tất cả</button>
+            <button class="chip ${S.devFilter==='star'?'on':''}" onclick="S.devFilter='star';render()">★ Hay dùng</button>
+            <button class="chip ${S.devFilter==='warn'?'on':''}" onclick="S.devFilter='warn';render()">Cảnh báo</button>
+          </div>
+          ${list.map(x => `
+            <button class="s-item ${x.id===d.id?'on':''}" onclick="S.dev='${x.id}';render()">
+              <span class="dot ${!x.online?'bad':x.bat<20?'warn':'ok'}"></span>
+              <div style="min-width:0;flex:1"><div class="t">${x.star?'★ ':''}${x.name}</div><div class="sub">${x.online?'Pin '+x.bat+'% · Âm '+x.vol+'%':'Mất mạng'}</div></div>
+              <div class="r tnum">${x.next}</div>
+            </button>`).join('')}
+        </div>
+        <div class="canvas">
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+              <span style="font-size:13px;color:var(--ink2);font-weight:500">${d.name} · Chuông kế tiếp</span>
+              <button class="pill ${d.star?'warn':'muted'}" onclick="d_star('${d.id}')">${d.star?'★ Hay dùng':'☆ Đánh dấu hay dùng'}</button>
+            </div>
+            <div style="display:flex;align-items:baseline;flex-wrap:wrap">
+              <span class="hero-clock tnum">${d.next}</span>
+              <span class="hero-name">${d.nextName}</span>
+            </div>
+            <div style="font-size:13px;color:var(--ink2);margin-top:4px">${d.inMin} · Pin ${d.bat}% ${d.chg?'(đang sạc)':''}</div>
+            <div class="quick-grid">
+              <button class="qbtn" onclick="toast('Đánh 1 tiếng ở ${d.name}')">1 tiếng<span>Đánh ngay</span></button>
+              <button class="qbtn" onclick="toast('Đánh 3 tiếng ở ${d.name}')">3 tiếng<span>Phổ biến</span></button>
+              <button class="qbtn" onclick="toast('Đánh 6 tiếng ở ${d.name}')">6 tiếng<span>Đánh ngay</span></button>
+              <button class="qbtn" style="color:var(--bad)" onclick="toast('Đã dừng chuông ở ${d.name}')">Dừng<span>Ngắt tiếng</span></button>
+            </div>
+          </div>
+          <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+            <div style="font-weight:600;min-width:90px">Âm lượng</div>
+            <input type="range" min="10" max="100" step="5" value="${d.vol}" style="flex:1;min-width:140px;accent-color:var(--accent)" oninput="this.nextElementSibling.textContent=this.value+'%'">
+            <b class="tnum" style="width:42px">${d.vol}%</b>
+            <button class="btn p sm" onclick="toast('Đã đặt âm lượng cho ${d.name}')">Áp dụng</button>
+          </div>
+          <div class="card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <span style="font-weight:600;margin-right:auto">Điều chỉnh nhanh</span>
+            <button class="btn sm" onclick="toast('Lùi chuông kế 10 phút')">Muộn 10 phút</button>
+            <button class="btn sm" onclick="toast('Bỏ qua chuông ${d.next}')">Bỏ qua chuông kế</button>
+            <button class="btn sm" onclick="toast('Mở bảng tạm tắt')">Tạm tắt…</button>
+            <button class="btn sm" onclick="toast('Mở cài đặt mã PIN')">Mã PIN</button>
+          </div>
+        </div>
+        <div class="inspector">
+          <div class="sec-h">Chuông sắp tới hôm nay</div>
+          ${d.later.length ? d.later.map(b => `
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
+              <b class="tnum" style="width:46px;color:var(--accent-ink)">${b[0]}</b>
+              <div style="flex:1"><div style="font-weight:500">${b[1]}</div><div style="font-size:12px;color:var(--ink2)">${b[2]}</div></div>
+            </div>`).join('') : '<div style="color:var(--ink2);font-size:13px">Không còn chuông nào hôm nay.</div>'}
+          <div class="sec-h" style="margin-top:20px">Trạng thái máy</div>
+          <div style="font-size:12.5px;color:var(--ink2);display:flex;flex-direction:column;gap:6px">
+            <div>Phiên bản app: <b style="color:var(--ink)">1.7</b></div>
+            <div>Cập nhật trạng thái: <b style="color:var(--ink)">${d.seen}</b></div>
+          </div>
+        </div>
+      </div>`;
+  } else if (S.tab === 'mau') {
+    const t = S.templates.find(x => x.id === S.tpl) || S.templates[0];
+    w.innerHTML = `
+      <div class="topbar">
+        <h1>Lịch mẫu</h1>
+        ${statusPill(t.status)}
+        <span style="font-size:12.5px;color:var(--ink2)">${t.ver ? 'Đang phát hành bản '+t.ver : 'Chưa từng phát hành'}</span>
+        <div class="sp">
+          <button class="btn" onclick="toast('Đã lưu bản nháp (chưa gửi ra app)')">Lưu nháp</button>
+          ${t.status!=='draft' ? '<button class="btn warn" onclick="askUnpublish()">Thu hồi về nháp</button>' : ''}
+          <button class="btn ok" onclick="publishTpl()">${t.status==='published'?'Cập nhật phát hành':'Phát hành ra app'}</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="subside">
+          <button class="btn p" style="width:100%;margin-bottom:12px" onclick="toast('Đã tạo khóa mẫu mới ở trạng thái Bản nháp')">+ Tạo khóa mẫu mới</button>
+          ${S.templates.map(x => `
+            <button class="s-item ${x.id===t.id?'on':''}" onclick="S.tpl='${x.id}';S.tplDay=0;render()">
+              <span class="dot ${x.status==='published'?'ok':x.status==='dirty'?'warn':''}" style="${x.status==='draft'?'background:var(--ink3)':''}"></span>
+              <div style="min-width:0;flex:1"><div class="t">${x.name}</div><div class="sub">${statusText(x.status)}${x.ver?' · bản '+x.ver:''}</div></div>
+            </button>`).join('')}
+        </div>
+        <div class="canvas">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+            <input class="cell-in" value="${t.name}" style="font-size:19px;font-weight:700;max-width:340px" onchange="t_rename(this.value)">
+            <div style="margin-left:auto;display:flex;gap:6px">
+              <button class="btn sm" onclick="toast('Đã nhân bản ngày đang xem')">Nhân bản ngày</button>
+              <button class="btn sm" onclick="toast('Chọn nhiều ngày để áp dụng cùng lúc')">Áp dụng nhiều ngày…</button>
+            </div>
+          </div>
+          <div class="chips" style="margin-bottom:16px">
+            ${t.days.map((dn, i) => `<button class="chip ${i===S.tplDay?'on':''}" onclick="S.tplDay=${i};render()">${dn}</button>`).join('')}
+            <button class="chip" onclick="toast('Đã thêm ngày mới')">+ Thêm ngày</button>
+          </div>
+          <div class="card" style="padding:0;overflow:hidden">
+            <table>
+              <thead><tr><th style="width:110px">Giờ</th><th>Tên chuông (bấm sửa trực tiếp)</th><th style="width:200px">Âm thanh</th><th style="width:64px">Bật</th><th style="width:70px"></th></tr></thead>
+              <tbody>
+                ${t.bells.map((b, i) => `
+                  <tr>
+                    <td><input type="time" class="cell-in time-in" value="${b[0]}" onchange="t_dirty()"></td>
+                    <td><input class="cell-in" value="${b[1]}" onchange="t_dirty()"></td>
+                    <td><select class="cell-in" onchange="t_dirty()"><option ${b[2]==='3 tiếng'?'selected':''}>3 tiếng</option><option ${b[2]==='3 tiếng + Doha'?'selected':''}>3 tiếng + Doha</option><option ${b[2]==='D1 Atanatiya Sutta'?'selected':''}>D1 Atanatiya Sutta</option></select></td>
+                    <td><input type="checkbox" ${b[3]?'checked':''} onchange="t_dirty()" style="width:16px;height:16px;accent-color:var(--accent)"></td>
+                    <td style="text-align:right"><button class="btn ghost sm" title="Xóa" onclick="toast('Đã xóa chuông (nháp)')">✕</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+            <div style="padding:10px 14px;background:var(--panel);display:flex;justify-content:space-between;align-items:center">
+              <button class="btn sm" onclick="toast('Đã thêm dòng chuông mới')">+ Thêm chuông</button>
+              <span style="font-size:12px;color:var(--ink2)">Mọi sửa đổi chỉ nằm ở <b>Bản nháp</b> cho đến khi bạn bấm <b>Phát hành ra app</b>.</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  } else if (S.tab === 'am') {
+    const list = S.songs.filter(s => (S.grp==='all' || s.grp===S.grp) && (S.songFilter==='all' || (S.songFilter==='enc'&&s.enc) || (S.songFilter==='plain'&&!s.enc) || (S.songFilter==='unused'&&s.used==='Chưa dùng')));
+    w.innerHTML = `
+      <div class="topbar">
+        <h1>Kho âm thanh</h1>
+        <input class="cell-in" placeholder="Tìm nhanh tên bài…" style="width:220px;border-color:var(--line);background:var(--panel)">
+        <div class="sp">
+          <button class="btn" onclick="toast('Tạo nhóm nhạc mới')">+ Nhóm mới</button>
+          <button class="btn p" onclick="document.getElementById('up-bg').classList.add('show')">+ Tải bài lên</button>
+        </div>
+      </div>
+      <div class="split">
+        <div class="subside">
+          <div class="sec-h">Nhóm công khai</div>
+          ${S.groups.map(g => `
+            <button class="s-item ${g.id===S.grp?'on':''}" onclick="S.grp='${g.id}';render()">
+              <div style="flex:1" class="t">${g.name}</div><span class="r tnum">${g.count}</span>
+            </button>`).join('')}
+          <div class="sec-h" style="margin-top:16px">Riêng tư & Khác</div>
+          <button class="s-item" onclick="toast('Khu vực khóa giữ kín')"><div style="flex:1" class="t">Khóa giữ kín</div><span class="r">2 khóa</span></button>
+          <button class="s-item" onclick="toast('Thùng rác: giữ 30 ngày trước khi xóa hẳn')"><div style="flex:1" class="t">Thùng rác</div><span class="r">2</span></button>
+        </div>
+        <div class="canvas">
+          <div class="drop" onclick="document.getElementById('up-bg').classList.add('show')" style="cursor:pointer">
+            <div style="width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-size:18px">↑</div>
+            <div><b>Kéo thả nhiều file âm thanh vào đây</b><div style="font-size:12.5px;color:var(--ink2)">Hoặc bấm để mở Hàng đợi tải lên · Sửa tên, chọn nhóm, bật mã hóa hàng loạt</div></div>
+          </div>
+          <div class="chips" style="margin-bottom:12px">
+            <button class="chip ${S.songFilter==='all'?'on':''}" onclick="S.songFilter='all';render()">Tất cả</button>
+            <button class="chip ${S.songFilter==='enc'?'on':''}" onclick="S.songFilter='enc';render()">Mã hóa khi tải về</button>
+            <button class="chip ${S.songFilter==='plain'?'on':''}" onclick="S.songFilter='plain';render()">Để thường</button>
+            <button class="chip ${S.songFilter==='unused'?'on':''}" onclick="S.songFilter='unused';render()">Chưa dùng trong mẫu</button>
+          </div>
+          ${S.selectedSongs.size ? `
+            <div class="bulk">
+              <span>Đã chọn ${S.selectedSongs.size} bài</span>
+              <button class="btn sm" onclick="toast('Chuyển nhóm hàng loạt')">Chuyển nhóm</button>
+              <button class="btn sm" onclick="bulkEnc(true)">Bật mã hóa</button>
+              <button class="btn sm" onclick="bulkEnc(false)">Tắt mã hóa</button>
+              <button class="btn sm" style="margin-left:auto" onclick="S.selectedSongs.clear();render()">Bỏ chọn</button>
+            </div>` : ''}
+          <div class="card" style="padding:0;overflow:hidden">
+            <table>
+              <thead><tr><th style="width:36px"></th><th style="width:40px"></th><th>Tên bài</th><th style="width:82px">Thời lượng</th><th style="width:170px">Đang dùng ở</th><th style="width:190px">Chế độ tải về</th><th style="width:90px"></th></tr></thead>
+              <tbody>
+                ${list.map(s => `
+                  <tr>
+                    <td><input type="checkbox" ${S.selectedSongs.has(s.id)?'checked':''} onchange="toggleSel('${s.id}')" style="width:16px;height:16px;accent-color:var(--accent)"></td>
+                    <td><button class="btn ghost sm" onclick="playSong('${s.id}')" title="Nghe thử">▶</button></td>
+                    <td><div style="font-weight:600">${s.title}</div><div style="font-size:11.5px;color:var(--ink2)">${s.size}</div></td>
+                    <td class="tnum">${s.dur}</td>
+                    <td style="font-size:12.5px;color:${s.used==='Chưa dùng'?'var(--ink3)':'var(--ink2)'}">${s.used}</td>
+                    <td>
+                      <div class="seg">
+                        <button class="${!s.enc?'on':''}" onclick="setEnc('${s.id}',false)">Thường</button>
+                        <button class="${s.enc?'on enc':''}" onclick="setEnc('${s.id}',true)">Mã hóa</button>
+                      </div>
+                    </td>
+                    <td style="text-align:right"><button class="btn ghost sm" onclick="toast('Thay file âm thanh mới (giữ nguyên liên kết lịch mẫu)')">Thay file</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  } else if (S.tab === 'phep') {
+    w.innerHTML = `
+      <div class="topbar"><h1>Cho phép dùng phần giữ kín</h1><div class="sp"><input class="cell-in" placeholder="Tìm theo tên hoặc mã 4 ký tự…" style="width:240px;border-color:var(--line);background:var(--panel)"></div></div>
+      <div class="canvas">
+        <div class="card" style="padding:0;overflow:hidden">
+          <table>
+            <thead><tr><th>Máy</th><th>Loại</th><th>Khóa 1 ngày</th><th>Khóa 3 ngày</th><th style="width:90px"></th></tr></thead>
+            <tbody>
+              <tr><td><b>Thiền đường nam</b><div style="font-size:12px;color:var(--ink2)">A7K2 · vừa xong</div></td><td>Máy chuông</td><td><input type="checkbox" checked style="width:17px;height:17px;accent-color:var(--accent)"></td><td><input type="checkbox" checked style="width:17px;height:17px;accent-color:var(--accent)"></td><td style="text-align:right"><button class="btn ghost sm">Xóa</button></td></tr>
+              <tr><td><b>Điện thoại phụ trách 1</b><div style="font-size:12px;color:var(--ink2)">M4P9 · 10 phút trước</div></td><td>Bell Remote</td><td><input type="checkbox" checked style="width:17px;height:17px;accent-color:var(--accent)"></td><td><input type="checkbox" style="width:17px;height:17px;accent-color:var(--accent)"></td><td style="text-align:right"><button class="btn ghost sm">Xóa</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  } else {
+    w.innerHTML = `
+      <div class="topbar"><h1>Cài đặt & Bảo mật</h1></div>
+      <div class="canvas" style="max-width:680px">
+        <div class="card"><b>Đổi mật khẩu quản trị</b><p style="font-size:13px;color:var(--ink2);margin:4px 0 12px">Dùng chung cho Web quản trị và quyền máy chủ trên Bell Remote.</p><button class="btn p">Đổi mật khẩu</button></div>
+        <div class="card"><b>Email khôi phục</b><p style="font-size:13px;color:var(--ink2);margin:4px 0 12px">Dùng để lấy lại mật khẩu khi quên.</p><button class="btn">Cập nhật email</button></div>
+      </div>`;
+  }
+}
+
+function d_star(id){ const d = S.devices.find(x=>x.id===id); d.star=!d.star; render(); }
+function t_dirty(){ const t = S.templates.find(x=>x.id===S.tpl); if(t.status==='published') t.status='dirty'; render(); }
+function t_rename(v){ const t = S.templates.find(x=>x.id===S.tpl); if(v.trim()){ t.name=v.trim(); t_dirty(); } }
+function toggleSel(id){ S.selectedSongs.has(id)?S.selectedSongs.delete(id):S.selectedSongs.add(id); render(); }
+function setEnc(id, v){ const s = S.songs.find(x=>x.id===id); s.enc=v; toast(v?'Đã bật mã hóa khi tải về':'Đã chuyển về để thường'); render(); }
+function bulkEnc(v){ S.songs.forEach(s => { if(S.selectedSongs.has(s.id)) s.enc=v; }); toast('Đã cập nhật ' + S.selectedSongs.size + ' bài'); render(); }
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+  if (e.key === 'Escape') { closeCmd(); closeModal('up-bg'); closeModal('unpub-bg'); }
+  if (e.code === 'Space' && !['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName)) { e.preventDefault(); togglePlay(); }
+});
+render();
+</script>
+</body>
+</html>

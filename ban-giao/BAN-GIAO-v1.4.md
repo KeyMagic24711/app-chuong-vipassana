@@ -2,13 +2,13 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 189)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 190)
 
-**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.7 (28/12/2026) VÀ ĐƯA WEB QUẢN TRỊ MẪU 114 LÊN CLOUDFLARE.** Release `v1.7` là Latest, versionCode 151, mã `fec03e3`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.7
+**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.7 (28/12/2026) VÀ WEB QUẢN TRỊ ĐỢT 2 (MẪU 114).** Release `v1.7` là Latest, versionCode 151, mã `fec03e3`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.7
 - App chuông (`vn.chuongthien.app`, SHA-256 `d834de9a…`, 13.445.853 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7/VipassanaBell-1.7.apk
 - Bell Remote (`vn.vipassanabell.remote`, SHA-256 `babc0727…`, 13.901.254 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7/BellRemote-1.7.apk
-- Web quản trị Đợt 2 (Mẫu 114): `https://admin.nguyenanhviet.ap.vn` (đủ 9 binding, cron 15 phút, đã nạp sẵn `presets/chuong_mau.json` lên R2).
-- Cùng chứng chỉ ký `5b541fdcb0d2…` với 1.6d, cài đè giữ nguyên dữ liệu; `latest.json` cả 2 kênh khớp SHA-256. Kiểm thử run `52287698406` xanh đủ 6/6 việc; dựng run `52289960234` thành công. Bản sau có versionCode từ 152.
+- Web quản trị đang chạy: `https://admin.nguyenanhviet.ap.vn` (đủ 9 binding, cron 15 phút, đã nạp sẵn `presets/chuong_mau.json` lên R2).
+- **VIỆC TIẾP THEO (CHƯA CODE, đang chờ kiểm thử / duyệt mẫu):** Chủ dự án muốn thiết kế lại Web quản trị theo hướng Studio rộng toàn màn hình, tối ưu chuột & bàn phím, có Nháp/Phát hành/Thu hồi lịch mẫu, Kho âm thanh kiểu Studio, Tất cả thiết bị + Inspector sâu, Ghép chuông nhiều phần không giới hạn, và Soạn khóa Hướng dẫn thiền. Đã đẩy 2 mockup tương tác **Mẫu 115** (`ban-giao/ban-1.6b/mockup/mau-115.html`) và **Mẫu 116** (`ban-giao/ban-1.6b/mockup/mau-116.html`); chi tiết ở `ban-giao/WEB-QUAN-TRI.md`. Bản app sau có versionCode từ 152.
 
 **Bản trước:** Đã phát hành chính thức bản 1.6d (26/12/2026). Release `v1.6d`, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
 - App chuông: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
@@ -1351,4 +1351,11 @@ Chủ dự án: "Giao diện cũng chưa ổn lắm đau nhé hãy bàn giao l�
   - `Library.kt`, `OtherScreens.kt`, `BellOps.kt`, `RingService.kt`, `Maint.kt`: hỗ trợ nhóm nhạc động từ `list.json` (`Library.groupOrder`), tải bài có `encrypted: true` được mã hóa AES-CTR ngay khi ghi (khóa bọc bằng `KhoaFile.vault` / Android Keystore trong `noBackupFilesDir/kho_k/`), phát giải mã tại chỗ qua `MediaDataSource`, xóa bài tự dọn khóa, hiện nhãn `Mã hóa`.
   - `Presets.kt`, `ProgramScreens.kt`: đồng bộ `presets/chuong_mau.json` khi mở "Mẫu có sẵn" (máy đã tải mẫu cũ giữ nguyên, lần tải sau nhận bản mới), hỗ trợ gán trực tiếp bài kho `audio/...` trong lịch mẫu.
   - Test mới: `Ban17Test.kt`.
+- **Phát hành v1.7** (run `52287698406` Kiểm thử xanh 6/6, run `52289960234` Dựng APK thành công): `VipassanaBell-1.7.apk` & `BellRemote-1.7.apk` (`versionCode 151`, cùng chứng chỉ ký `5b541fdcb0d2…`, SHA-256 khớp `latest.json`), Worker triển khai giữ đủ 9 binding + cron 15 phút, đã nạp sẵn `presets/chuong_mau.json` lên R2.
+
+## Lần 190, 28/12/2026: vẽ Mẫu 115 & Mẫu 116 (Web quản trị Studio), đẩy bàn giao
+
+- Chủ dự án thấy giao diện Web Mẫu 114 vẫn gò bó và muốn thiết kế lại hoàn toàn theo tư duy UX/UI Studio rộng toàn màn hình, tối ưu chuột & bàn phím, không phụ thuộc tông màu cũ; bổ sung: Bản nháp / Phát hành / Thu hồi cho Lịch mẫu; Kho âm thanh kiểu Studio; màn Tất cả thiết bị (mọi app đã cài, phiên bản, bao lâu chưa liên hệ, trạng thái Hướng dẫn thiền + Inspector thao tác sâu đổi mật khẩu/PIN/quyền); Bộ ghép chuông nhiều phần không giới hạn; và màn Soạn khóa Hướng dẫn thiền.
+- Đã tạo 2 mockup tương tác: `ban-giao/ban-1.6b/mockup/mau-115.html` và `ban-giao/ban-1.6b/mockup/mau-116.html`; cập nhật `ban-giao/WEB-QUAN-TRI.md` và `ban-giao/LENH-TIEP-TUC.md`. **Chỉ tài liệu & mockup, chưa sửa mã app hay Worker.**
+
 

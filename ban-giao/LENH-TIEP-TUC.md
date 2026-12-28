@@ -1,21 +1,21 @@
-# Câu lệnh tiếp quản (web quản trị, sau bản 1.6d)
+# Câu lệnh tiếp quản (web quản trị Studio, sau bản 1.7)
 
-Chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 28/12/2026 (Lần 188, nhánh `ban-1.4`). Câu lệnh cũ xem lịch sử git của file này.
+Chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 28/12/2026 (Lần 190, nhánh `ban-1.4`). Câu lệnh cũ xem lịch sử git của file này.
 
 ```
-Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.6d.
+Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote) sau khi đã phát hành bản 1.7.
 Repo: github.com/KeyMagic24711/app-chuong-vipassana
-Nhánh làm việc: ban-1.4. Đang phát hành: 1.6d (release v1.6d, versionCode 150). Bản sau từ 151 trở lên.
+Nhánh làm việc: ban-1.4. Đang phát hành: 1.7 (release v1.7, versionCode 151). Bản sau từ 152 trở lên.
 
 === TÌNH TRẠNG (28/12/2026) ===
-- App: 1.6d đã phát hành. Web quản trị đợt 1 đang chạy ở https://admin.nguyenanhviet.ap.vn
-- VIỆC TIẾP THEO: giao diện web tôi chưa ưng. Đọc ban-giao/WEB-QUAN-TRI.md, mở thử web (cloudflare/worker/tools/xem-thu.mjs), hỏi tôi chưa ưng chỗ nào rồi vẽ mẫu mới (đánh số từ 114, không ghi đè mẫu cũ), gửi ảnh cả bản máy tính và điện thoại. TÔI DUYỆT MẪU RỒI MỚI CODE. Giao diện gọn, ít nút, không rối.
-- VIỆC TIẾP THEO NỮA: làm bản mới cho CẢ HAI app (app chuông và Bell Remote, versionCode từ 151), đi cùng web. Nội dung lấy từ đợt 2 (sửa mẫu khóa từ xa, mã hóa khi tải về, tạo nhóm nhạc) cộng đề xuất của bạn; lập kế hoạch và mẫu, tôi duyệt rồi code và ra 2 APK.
+- App: 1.7 đã phát hành (đồng bộ lịch mẫu từ xa, nhóm nhạc động, mã hóa khi tải về). Web quản trị Đợt 2 (Mẫu 114) đang chạy ở https://admin.nguyenanhviet.ap.vn
+- VIỆC TIẾP THEO: Chủ dự án muốn thiết kế lại Web quản trị theo hướng Studio rộng toàn màn hình, tối ưu chuột & bàn phím, có Nháp/Phát hành/Thu hồi lịch mẫu, Kho âm thanh kiểu Studio, Tất cả thiết bị (phiên bản, liên hệ cuối, trạng thái Hướng dẫn thiền + Inspector sâu), Ghép chuông nhiều phần không giới hạn, và Soạn khóa Hướng dẫn thiền.
+- Đọc ban-giao/WEB-QUAN-TRI.md và xem 2 mockup tương tác mới: ban-giao/ban-1.6b/mockup/mau-115.html và mau-116.html. Kiểm thử, góp ý hoặc điều chỉnh mẫu (mẫu mới đánh số từ 117, không ghi đè mẫu cũ). TÔI DUYỆT MẪU RỒI MỚI CODE.
 - Không có quyền nào đang mở: chưa được sửa mã, triển khai hay đổi Cloudflare tới khi tôi duyệt.
 - Để sau: D12, Mẫu 96, 98, 99. Đã bỏ hẳn, đừng đề xuất lại: C3, C18, E3, E8, E9, E12, E13.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
-Tự tư duy: bạn không phải làm theo mẫu và ghi chép cũ 100%. Thấy cách nào tốt hơn (bố cục, cách làm, thứ tự việc) thì đề xuất, nói rõ khác gì và vì sao, tôi duyệt rồi làm. Mẫu 113 là điểm tham khảo cho web. Các quy tắc an toàn (khóa, mật khẩu, dữ liệu, nhánh, duyệt trước khi code) vẫn giữ nguyên.
+Tự tư duy: bạn không phải làm theo mẫu và ghi chép cũ 100%. Thấy cách nào tốt hơn (bố cục, kiến trúc kho, cách làm) thì đề xuất, nói rõ khác gì và vì sao, tôi duyệt rồi làm. Mẫu 115 và 116 là điểm tham khảo mới nhất cho web. Các quy tắc an toàn (khóa, mật khẩu, dữ liệu, nhánh, duyệt trước khi code) vẫn giữ nguyên.
 
 Các bước:
 1. Đọc: ban-giao/WEB-QUAN-TRI.md, ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và Lần 187, 188), ban-giao/KE-HOACH-BAN-SAU.md (D11). Việc về app Android thì đọc thêm ban-giao/KE-HOACH-v1.6c.md, KE-HOACH-v1.6b.md, KE-HOACH-v1.6.md và mockup trong ban-giao/ban-1.6*/. Đọc mã liên quan trước khi sửa.
