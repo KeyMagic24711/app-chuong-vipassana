@@ -10,8 +10,9 @@ Nhánh làm việc: ban-1.4. Đang phát hành: 1.6d (release v1.6d, versionCode
 === TÌNH TRẠNG (28/12/2026) ===
 - App: 1.6d đã phát hành. Web quản trị đợt 1 đang chạy ở https://admin.nguyenanhviet.ap.vn
 - VIỆC TIẾP THEO: giao diện web tôi chưa ưng. Đọc ban-giao/WEB-QUAN-TRI.md, mở thử web (cloudflare/worker/tools/xem-thu.mjs), hỏi tôi chưa ưng chỗ nào rồi vẽ mẫu mới (đánh số từ 114, không ghi đè mẫu cũ), gửi ảnh cả bản máy tính và điện thoại. TÔI DUYỆT MẪU RỒI MỚI CODE. Giao diện gọn, ít nút, không rối.
+- VIỆC TIẾP THEO NỮA: làm bản mới cho CẢ HAI app (app chuông và Bell Remote, versionCode từ 151), đi cùng web. Nội dung lấy từ đợt 2 (sửa mẫu khóa từ xa, mã hóa khi tải về, tạo nhóm nhạc) cộng đề xuất của bạn; lập kế hoạch và mẫu, tôi duyệt rồi code và ra 2 APK.
 - Không có quyền nào đang mở: chưa được sửa mã, triển khai hay đổi Cloudflare tới khi tôi duyệt.
-- Để sau, cần bản app mới (đợt 2): sửa mẫu khóa từ xa, mã hóa khi tải về, tạo nhóm nhạc; D12, Mẫu 96, 98, 99. Đã bỏ hẳn, đừng đề xuất lại: C3, C18, E3, E8, E9, E12, E13.
+- Để sau: D12, Mẫu 96, 98, 99. Đã bỏ hẳn, đừng đề xuất lại: C3, C18, E3, E8, E9, E12, E13.
 - Secret OPEN_GS_KEY tôi đã thêm trên GitHub. Lúc dựng báo thiếu thì nhắc tôi, không hỏi giá trị.
 
 Tự tư duy: bạn không phải làm theo mẫu và ghi chép cũ 100%. Thấy cách nào tốt hơn (bố cục, cách làm, thứ tự việc) thì đề xuất, nói rõ khác gì và vì sao, tôi duyệt rồi làm. Mẫu 113 là điểm tham khảo cho web. Các quy tắc an toàn (khóa, mật khẩu, dữ liệu, nhánh, duyệt trước khi code) vẫn giữ nguyên.
