@@ -149,3 +149,51 @@ test("tên miền admin mở thẳng trang quản trị ở gốc", async () => 
   assert.match(await r.text(), /app\.js/);
   assert.equal((await worker.fetch(new Request("https://api.test/"), e, {})).status, 404);
 });
+
+test("đợt 2: tạo nhóm nhạc, đổi tên nhóm, đánh dấu mã hóa khi tải về", async () => {
+  const { e } = await setup();
+  await e.BUCKET.put("audio/list.json", JSON.stringify({ groups: [{ id: "dohas", name: "Dohas", items: [{ order: 1, title: "Cu", key: "audio/dohas/Cu.mp3" }] }] }));
+  const c = (await login(e)).cookie;
+  assert.equal((await web(e, "POST", "/api/kho/nhom", { cookie: c, body: { name: "" } })).status, 400);
+  assert.equal((await web(e, "POST", "/api/kho/nhom", { cookie: c, body: { name: "Chuông", id: "bells" } })).status, 400);
+  const made = await web(e, "POST", "/api/kho/nhom", { cookie: c, body: { name: "Thiền tối" } });
+  assert.equal(made.status, 200, made.text);
+  assert.equal(made.j.id, "thien-toi");
+  assert.equal((await web(e, "POST", "/api/kho/nhom", { cookie: c, body: { name: "Thiền tối" } })).status, 409);
+  assert.equal((await web(e, "PATCH", "/api/kho/nhom/thien-toi", { cookie: c, body: { name: "Thiền buổi tối" } })).status, 200);
+  const up = await web(e, "PUT", "/api/kho/thien-toi/Bai1.mp3?title=Bai%201&ms=12000&enc=1", { cookie: c, raw: new Uint8Array(12) });
+  assert.equal(up.status, 200, up.text);
+  assert.equal(up.j.encrypted, true);
+  const tog = await web(e, "PATCH", "/api/kho/item", { cookie: c, body: { key: "audio/dohas/Cu.mp3", encrypted: true, title: "Bài cũ" } });
+  assert.equal(tog.status, 200, tog.text);
+  assert.equal(tog.j.encrypted, true);
+  assert.equal(tog.j.title, "Bài cũ");
+  const off = await web(e, "PATCH", "/api/kho/item", { cookie: c, body: { key: "audio/dohas/Cu.mp3", encrypted: false } });
+  assert.equal(off.status, 200);
+  assert.equal(off.j.encrypted, false);
+  const list = (await web(e, "GET", "/api/kho", { cookie: c })).j;
+  assert.equal(list.groups.length, 2);
+  assert.equal(list.groups[1].name, "Thiền buổi tối");
+  assert.equal(list.groups[1].items[0].encrypted, true);
+  assert.equal("encrypted" in list.groups[0].items[0], false);
+});
+
+test("đợt 2: lịch mẫu từ xa (đọc, kiểm tra lỗi, tăng phiên bản, giữ bản trước)", async () => {
+  const { e } = await setup();
+  const c = (await login(e)).cookie;
+  assert.equal((await web(e, "GET", "/api/mau", { cookie: c })).j.exists, false);
+  assert.equal((await web(e, "PUT", "/api/mau", { cookie: c, body: { chuongTrinh: [] } })).status, 400);
+  assert.equal((await web(e, "PUT", "/api/mau", { cookie: c, body: { chuongTrinh: [{ id: "k1", ten: "K1", dungChoKhoaThien: true, ngay: [{ ten: "N1", nhan: "", chuong: [["25:00", "Sai", "3"]] }] }] } })).status, 400);
+  const sample = { phienBan: 7, khoAmThanh: {}, danhSachDoiTheoNgay: {}, chuongTrinh: [{ id: "ngay-thuong", ten: "Ngày thường", dungChoKhoaThien: false, ngay: [{ ten: "Ngày 1", nhan: "", chuong: [["04:00", "Thức dậy", "3"]] }] }] };
+  const s1 = await web(e, "PUT", "/api/mau", { cookie: c, body: sample });
+  assert.equal(s1.status, 200, s1.text);
+  assert.equal(s1.j.phienBan, 8);
+  const got = await web(e, "GET", "/api/mau", { cookie: c });
+  assert.equal(got.j.exists, true);
+  assert.equal(got.j.catalog.phienBan, 8);
+  const s2 = await web(e, "PUT", "/api/mau", { cookie: c, body: sample });
+  assert.equal(s2.status, 200);
+  assert.equal(s2.j.phienBan, 9);
+  assert.equal((await e.BUCKET.head("presets/chuong_mau.truoc.json")) !== null, true);
+});
+

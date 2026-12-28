@@ -145,6 +145,13 @@ object Maint {
 
     fun durationOf(ctx: Context, uri: String): Long {
         if (uri == vn.chuongthien.app.data.OpenGs.URI) return vn.chuongthien.app.data.OpenGs.MS
+        vn.chuongthien.app.data.Library.encryptedSource(ctx, uri)?.let { src ->
+            val mmr = MediaMetadataRetriever()
+            return try {
+                mmr.setDataSource(src)
+                mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.coerceAtLeast(0) ?: 0L
+            } catch (_: Exception) { 0L } finally { runCatching { mmr.release() }; runCatching { src.close() } }
+        }
         val u = RingService.uriFor(ctx, uri) ?: return 0
         return playableDuration(ctx, u)?.coerceAtLeast(0) ?: 0
     }

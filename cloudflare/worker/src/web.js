@@ -224,7 +224,21 @@ async function library(env) {
   return o ? JSON.parse(await new Response(o.body).text()) : { groups: [] };
 }
 
-/** Thêm một bài thường vào nhóm đang có. Không ghi đè bài cũ; giữ một bản list.json trước khi sửa. */
+const RESERVED_GROUPS = new Set(["bells", "own", "kin"]);
+const HHMM = /^([01]?\d|2[0-3]):[0-5]\d$/;
+
+function slugify(s) {
+  return String(s || "").replace(/đ/g, "d").replace(/Đ/g, "D").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+}
+
+async function saveLibrary(env, list) {
+  const before = await env.BUCKET.get("audio/list.json");
+  if (before) await env.BUCKET.put("audio/list.truoc.json", await new Response(before.body).text(), { httpMetadata: { contentType: "application/json" } });
+  await env.BUCKET.put("audio/list.json", JSON.stringify(list, null, 2), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } });
+}
+
+/** Thêm một bài vào nhóm đang có. Không ghi đè bài cũ; giữ một bản list.json trước khi sửa. */
 async function addSong(request, env, url, group, file) {
   if (!GROUP.test(group) || !SONG.test(file)) return err(400, "Tên nhóm hoặc tên file lạ");
   const n = Number(request.headers.get("content-length"));
@@ -239,12 +253,103 @@ async function addSong(request, env, url, group, file) {
   const ms = Math.max(0, Math.round(Number(url.searchParams.get("ms")) || 0));
   const s = Math.round(ms / 1000), two = (x) => String(x).padStart(2, "0");
   const duration = s ? (s >= 3600 ? Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + two(s % 60) : null;
-  const before = await env.BUCKET.get("audio/list.json");
-  if (before) await env.BUCKET.put("audio/list.truoc.json", await new Response(before.body).text(), { httpMetadata: { contentType: "application/json" } });
   g.items = g.items || [];
-  g.items.push({ order: g.items.reduce((m, i) => Math.max(m, Number(i.order) || 0), 0) + 1, title: clean(url.searchParams.get("title"), 120) || file.replace(/\.[^.]+$/, ""), key, size_bytes: o.size, duration });
-  await env.BUCKET.put("audio/list.json", JSON.stringify(list, null, 2), { httpMetadata: { contentType: "application/json" } });
-  return json({ key });
+  const item = { order: g.items.reduce((m, i) => Math.max(m, Number(i.order) || 0), 0) + 1, title: clean(url.searchParams.get("title"), 120) || file.replace(/\.[^.]+$/, ""), key, size_bytes: o.size, duration };
+  if (url.searchParams.get("enc") === "1") item.encrypted = true;
+  g.items.push(item);
+  await saveLibrary(env, list);
+  return json({ key, encrypted: !!item.encrypted });
+}
+
+/** Đợt 2: tạo nhóm nhạc mới trong audio/list.json. */
+async function createGroup(request, env) {
+  const o = await body(request, 2048);
+  const name = clean(o.name, 60);
+  if (!name) return err(400, "Chưa đặt tên nhóm");
+  const id = typeof o.id === "string" && o.id.trim() ? o.id.trim().toLowerCase() : slugify(name);
+  if (!GROUP.test(id) || RESERVED_GROUPS.has(id)) return err(400, "Mã nhóm không hợp lệ");
+  const list = await library(env);
+  list.groups = list.groups || [];
+  if (list.groups.some((g) => g.id === id)) return err(409, "Đã có nhóm này");
+  list.groups.push({ id, name, items: [] });
+  await saveLibrary(env, list);
+  return json({ id, name });
+}
+
+async function renameGroup(request, env, id) {
+  if (!GROUP.test(id)) return err(400, "Mã nhóm không hợp lệ");
+  const o = await body(request, 2048);
+  const name = clean(o.name, 60);
+  if (!name) return err(400, "Chưa đặt tên nhóm");
+  const list = await library(env);
+  const g = (list.groups || []).find((x) => x.id === id);
+  if (!g) return err(404, "Không có nhóm này");
+  g.name = name;
+  await saveLibrary(env, list);
+  return json({ id, name });
+}
+
+/** Đợt 2: bật/tắt mã hóa khi tải về hoặc đổi tên một bài trong audio/list.json. */
+async function updateSongItem(request, env) {
+  const o = await body(request, 4096);
+  const key = typeof o.key === "string" ? o.key.trim() : "";
+  if (!key) return err(400, "Thiếu mã bài");
+  const list = await library(env);
+  let found = null;
+  for (const g of list.groups || []) {
+    for (const it of g.items || []) if (it.key === key) { found = it; break; }
+    if (found) break;
+  }
+  if (!found) return err(404, "Không thấy bài này");
+  if (typeof o.encrypted === "boolean") {
+    if (o.encrypted) found.encrypted = true;
+    else delete found.encrypted;
+  }
+  if (typeof o.title === "string") {
+    const t = clean(o.title, 120);
+    if (t) found.title = t;
+  }
+  await saveLibrary(env, list);
+  return json({ ok: true, key, encrypted: !!found.encrypted, title: found.title });
+}
+
+// ───────── Lịch mẫu từ xa (Đợt 2) ─────────
+
+const PRESETS_KEY = "presets/chuong_mau.json";
+
+async function getPresets(env) {
+  const o = await env.BUCKET.get(PRESETS_KEY);
+  if (!o) return json({ exists: false, catalog: null });
+  return json({ exists: true, catalog: JSON.parse(await new Response(o.body).text()) });
+}
+
+async function putPresets(request, env) {
+  const o = await body(request, 2 * 1024 * 1024);
+  if (!Array.isArray(o.chuongTrinh) || o.chuongTrinh.length === 0) return err(400, "Danh sách mẫu khóa trống");
+  const seen = new Set();
+  for (const t of o.chuongTrinh) {
+    if (!t || typeof t.id !== "string" || !GROUP.test(t.id) || seen.has(t.id)) return err(400, "Mã mẫu khóa không hợp lệ hoặc trùng");
+    seen.add(t.id);
+    if (!clean(t.ten, 80)) return err(400, "Mẫu khóa thiếu tên");
+    if (!Array.isArray(t.ngay) || t.ngay.length === 0 || t.ngay.length > 60) return err(400, "Số ngày của mẫu không hợp lệ");
+    for (const d of t.ngay) {
+      if (!d || !Array.isArray(d.chuong)) return err(400, "Ngày thiếu danh sách chuông");
+      for (const b of d.chuong) {
+        if (!Array.isArray(b) || b.length < 3 || !HHMM.test(String(b[0]))) return err(400, "Giờ chuông không đúng định dạng HH:MM");
+      }
+    }
+  }
+  let oldVer = 7;
+  const before = await env.BUCKET.get(PRESETS_KEY);
+  if (before) {
+    const raw = await new Response(before.body).text();
+    try { oldVer = Math.max(oldVer, Number(JSON.parse(raw).phienBan) || 7); } catch (_) {}
+    await env.BUCKET.put("presets/chuong_mau.truoc.json", raw, { httpMetadata: { contentType: "application/json" } });
+  }
+  o.phienBan = Math.max(oldVer, Number(o.phienBan) || 7) + 1;
+  o.loai = o.loai || "chuong-trinh-chuong-mau";
+  await env.BUCKET.put(PRESETS_KEY, JSON.stringify(o, null, 2), { httpMetadata: { contentType: "application/json", cacheControl: "no-cache" } });
+  return json({ ok: true, phienBan: o.phienBan });
 }
 
 /** p là phần sau "quan-tri". */
@@ -278,7 +383,14 @@ export async function web(request, env, ctx, p) {
     if (b === "doimk" && m === "POST") return await changePassword(request, env, phien);
     if (b === "email" && m === "POST") return await changeEmail(request, env);
     if (b === "kho" && m === "GET" && p.length === 2) return json(await library(env));
+    if (b === "kho" && c === "nhom" && m === "POST" && p.length === 3) return await createGroup(request, env);
+    if (b === "kho" && c === "nhom" && m === "PATCH" && p.length === 4) return await renameGroup(request, env, p[3]);
+    if (b === "kho" && c === "item" && m === "PATCH" && p.length === 3) return await updateSongItem(request, env);
     if (b === "kho" && m === "PUT" && p.length === 4) return await addSong(request, env, url, c, p[3]);
+    if (b === "mau" && p.length === 2) {
+      if (m === "GET") return await getPresets(env);
+      if (m === "PUT") return await putPresets(request, env);
+    }
     const actor = { ...env, ACTOR: "web" };
     if (b === "dk" && (c === "devices" || c === "gone")) return await remote(request, actor, ctx, p.slice(2), async () => false);
     if (b === "khoa") return await khoa(request, actor, ctx, ["chu", ...p.slice(2)]);

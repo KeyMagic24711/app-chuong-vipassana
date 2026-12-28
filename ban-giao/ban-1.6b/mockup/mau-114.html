@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu 114 — Web quản trị Chuông Thiền (Desktop + Mobile, Đợt 2)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#EAE6DC;color:#1C2541;padding:28px;max-width:1180px;margin:0 auto;line-height:1.45}
+h1{font-size:22px;color:#1F2D5C;margin-bottom:6px}
+.sub{color:#5F6474;font-size:14px;margin-bottom:24px}
+h2{font-size:16px;color:#1F2D5C;margin:26px 0 10px;display:flex;align-items:baseline;gap:10px}
+h2 small{font-weight:400;color:#5F6474;font-size:13px}
+.frame{background:#FFFFFF;border:1px solid #D6CFBF;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(30,43,88,.06);margin-bottom:28px}
+.top{display:flex;align-items:center;gap:6px;padding:12px 20px;border-bottom:1px solid #E7E2D7;background:#FFFFFF}
+.brand{font-weight:700;color:#1E2B58;font-size:16px;margin-right:18px;letter-spacing:-.01em}
+.nav{display:flex;gap:4px;flex:1}
+.tab{padding:8px 14px;border-radius:99px;font-size:14px;color:#5F6474;font-weight:500}
+.tab.on{background:#1E2B58;color:#FFFFFF;font-weight:600}
+.gear{padding:7px 12px;border-radius:99px;font-size:13px;color:#5F6474;border:1px solid #E7E2D7}
+.body{display:flex;min-height:460px}
+.side{width:264px;flex:none;background:#FAF7F0;border-right:1px solid #E7E2D7;padding:14px 12px;display:flex;flex-direction:column;gap:4px}
+.it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;font-size:14px;font-weight:600;color:#1C2541;border:1px solid transparent}
+.it.on{background:#FFFFFF;border-color:#DCCB9F;box-shadow:0 1px 3px rgba(30,43,88,.06)}
+.it span{font-size:12px;font-weight:500;color:#5F6474;font-variant-numeric:tabular-nums}
+.it .bad{color:#A5231B;font-weight:600}
+.it .add{color:#84590F;font-weight:600}
+.main{flex:1;padding:26px 32px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#F1ECE0;color:#5F6474}
+.pill.ok{background:#E8F3EC;color:#1F6E3D}
+.pill.gold{background:#F6ECD6;color:#84590F}
+.pill.bad{background:#FBE8E7;color:#A5231B}
+.hero{display:flex;align-items:baseline;gap:14px;margin:8px 0 4px}
+.clock{font-size:56px;font-weight:700;color:#1E2B58;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bname{font-size:21px;font-weight:600;color:#1C2541}
+.lab{font-size:13px;color:#5F6474}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px;align-items:center}
+.b{padding:10px 18px;border-radius:11px;font-size:14px;font-weight:600;background:#F1ECE0;color:#1C2541;border:1px solid transparent}
+.b.p{background:#1E2B58;color:#FFFFFF}
+.b.g{background:#FFFFFF;border-color:#D6CFBF;color:#1C2541}
+.b.d{background:#FBE8E7;color:#A5231B}
+.note{background:#F6ECD6;color:#7A510D;border-radius:12px;padding:12px 15px;font-size:13.5px;margin-bottom:16px;border:1px solid #EAD9B3}
+.sec{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#5F6474;margin:18px 0 8px}
+.row{display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid #ECE7DC;font-size:15px}
+.row b{width:56px;font-size:16px;color:#1E2B58;font-variant-numeric:tabular-nums}
+.row .r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.row .act{color:#84590F;font-size:13.5px;font-weight:600}
+.drop{border:2px dashed #DCCB9F;border-radius:14px;background:#FAF7F0;padding:24px;text-align:center;margin-bottom:18px}
+.seg{display:inline-flex;background:#F1ECE0;border-radius:99px;padding:3px;font-size:12.5px}
+.seg i{font-style:normal;padding:5px 11px;border-radius:99px;color:#5F6474;font-weight:500}
+.seg i.on{background:#1E2B58;color:#FFFFFF;font-weight:600}
+.mobile-grid{display:flex;gap:24px;flex-wrap:wrap}
+.phone{width:360px;background:#FFFFFF;border:1px solid #D6CFBF;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(30,43,88,.08)}
+.phone .top{padding:10px 12px;flex-wrap:wrap;gap:6px}
+.phone .nav{width:100%;overflow-x:auto}
+.phone .tab{padding:6px 10px;font-size:13px;white-space:nowrap}
+.phone .main{padding:16px}
+.phone .clock{font-size:44px}
+.phone .bname{font-size:18px}
+</style>
+</head>
+<body>
+<h1>Mẫu 114 — Web quản trị Chuông Thiền (Đợt 2)</h1>
+<p class="sub">Tông Cổ điển (Navy #1E2B58 · Gold #84590F · Kem #FAF7F0). Gọn, 1 hàng 4 nút chính, thao tác phụ vào "Thêm…", sửa lịch bấm từng dòng, thêm Lịch mẫu từ xa, tạo nhóm nhạc &amp; mã hóa khi tải về.</p>
+
+<h2>1. Máy chuông (Desktop) <small>1 hàng 4 nút chính, thao tác phụ gọn trong "Thêm…"</small></h2>
+<div class="frame">
+  <div class="top">
+    <span class="brand">Quản trị chuông</span>
+    <div class="nav">
+      <span class="tab on">Máy chuông</span>
+      <span class="tab">Lịch mẫu</span>
+      <span class="tab">Âm thanh</span>
+      <span class="tab">Cho phép</span>
+    </div>
+    <span class="gear">Cài đặt</span>
+  </div>
+  <div class="body">
+    <div class="side">
+      <div class="it on">★ Thiền đường nam<span>11:00</span></div>
+      <div class="it">★ Thiền đường nữ<span>11:00</span></div>
+      <div class="it">Nhà ăn<span class="bad">Mất mạng</span></div>
+      <div class="it">Phòng trẻ em<span class="bad">Pin 12%</span></div>
+    </div>
+    <div class="main">
+      <div class="meta">
+        <span class="pill ok">Vừa liên lạc</span>
+        <span class="pill">Pin 82%</span>
+        <span class="pill">Âm lượng 80%</span>
+        <span class="pill gold">★ Hay dùng</span>
+      </div>
+      <div class="hero"><span class="clock">11:00</span><span class="bname">Ăn trưa</span></div>
+      <div class="lab">Thiền đường nam · Chuông kế tiếp hôm nay lúc 11:00</div>
+      <div class="bar">
+        <span class="b p">Đánh chuông</span>
+        <span class="b">Dừng</span>
+        <span class="b">Âm lượng</span>
+        <span class="b">Sửa lịch</span>
+        <span class="b g">⋯ Thêm</span>
+      </div>
+      <div class="sec">Sau đó</div>
+      <div class="row"><b>12:50</b><span>Báo thiền</span><span class="r lab">3 tiếng chuông</span></div>
+      <div class="row"><b>14:20</b><span>Báo thiền chung</span><span class="r lab">3 tiếng chuông</span></div>
+      <div class="row"><b>17:00</b><span>Nghỉ trà</span><span class="r lab">3 tiếng chuông</span></div>
+    </div>
+  </div>
+</div>
+
+<h2>2. Sửa lịch của một máy <small>Danh sách gọn, bấm "Sửa" mới mở dòng đó</small></h2>
+<div class="frame">
+  <div class="top">
+    <span class="brand">Quản trị chuông</span>
+    <div class="nav">
+      <span class="tab on">Máy chuông</span>
+      <span class="tab">Lịch mẫu</span>
+      <span class="tab">Âm thanh</span>
+      <span class="tab">Cho phép</span>
+    </div>
+    <span class="gear">Cài đặt</span>
+  </div>
+  <div class="body">
+    <div class="side">
+      <div class="it on">★ Thiền đường nam<span>11:00</span></div>
+      <div class="it">★ Thiền đường nữ<span>11:00</span></div>
+    </div>
+    <div class="main">
+      <div class="lab" style="margin-bottom:10px">← Quay lại · Lịch của Thiền đường nam</div>
+      <div class="bar" style="margin-top:4px;margin-bottom:12px">
+        <span class="b g">Đang chạy: Khóa 10 ngày ▾</span>
+        <span class="b g">Ngày 2 ▾</span>
+      </div>
+      <div class="row"><b>04:00</b><span>Thức chúng</span><span class="r"><span class="lab">3 tiếng</span><span class="act">Sửa</span></span></div>
+      <div class="row"><b>13:00</b><span>Báo thiền</span><span class="r"><span class="pill gold">Đã đổi từ 12:50</span><span class="act">Sửa</span></span></div>
+      <div class="row"><b>14:20</b><span>Báo thiền chung</span><span class="r"><span class="lab">3 tiếng</span><span class="act">Sửa</span></span></div>
+      <div class="bar">
+        <span class="b">+ Thêm chuông</span>
+        <span class="b p">Gửi tới máy (1 thay đổi)</span>
+        <span class="b g">Bỏ thay đổi</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>3. Lịch mẫu (Đợt 2) <small>Sửa từ xa, máy đã tải giữ nguyên, lần tải sau nhận bản mới</small></h2>
+<div class="frame">
+  <div class="top">
+    <span class="brand">Quản trị chuông</span>
+    <div class="nav">
+      <span class="tab">Máy chuông</span>
+      <span class="tab on">Lịch mẫu</span>
+      <span class="tab">Âm thanh</span>
+      <span class="tab">Cho phép</span>
+    </div>
+    <span class="gear">Cài đặt</span>
+  </div>
+  <div class="body">
+    <div class="side">
+      <div class="it">Ngày không có khóa<span>bản 8</span></div>
+      <div class="it on">Khóa 10 ngày<span>bản 8</span></div>
+      <div class="it">Satipatthana<span>bản 8</span></div>
+      <div class="it">Khóa 3 ngày<span>bản 8</span></div>
+      <div class="it"><span class="add">+ Thêm mẫu mới</span></div>
+    </div>
+    <div class="main">
+      <div class="note">Máy đã tải mẫu này giữ nguyên lịch đang dùng. Ai tải sau khi bạn lưu mới nhận bản mới.</div>
+      <div class="bar" style="margin-top:0">
+        <span class="b p">Ngày 0</span>
+        <span class="b">Ngày 1</span>
+        <span class="b">Ngày 2</span>
+        <span class="b">…</span>
+        <span class="b">Ngày 11</span>
+      </div>
+      <div class="row"><b>04:00</b><span>Thức chúng</span><span class="r"><span class="lab">3 tiếng</span><span class="act">Sửa</span></span></div>
+      <div class="row"><b>04:30</b><span>Thiền buổi sáng</span><span class="r"><span class="lab">3 tiếng</span><span class="act">Sửa</span></span></div>
+      <div class="row"><b>06:30</b><span>Ăn sáng</span><span class="r"><span class="lab">3+DOHA</span><span class="act">Sửa</span></span></div>
+      <div class="bar">
+        <span class="b">+ Thêm chuông</span>
+        <span class="b p">Lưu thành bản 9</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>4. Âm thanh (Đợt 2) <small>Kéo thả tải lên, tạo nhóm mới, chọn Để thường / Mã hóa khi tải về</small></h2>
+<div class="frame">
+  <div class="top">
+    <span class="brand">Quản trị chuông</span>
+    <div class="nav">
+      <span class="tab">Máy chuông</span>
+      <span class="tab">Lịch mẫu</span>
+      <span class="tab on">Âm thanh</span>
+      <span class="tab">Cho phép</span>
+    </div>
+    <span class="gear">Cài đặt</span>
+  </div>
+  <div class="body">
+    <div class="side">
+      <div class="it on">Morning Chantings<span>11</span></div>
+      <div class="it">Dohas<span>10</span></div>
+      <div class="it">Special Chantings<span>6</span></div>
+      <div class="it">Group Sittings<span>3</span></div>
+      <div class="it"><span class="add">+ Tạo nhóm mới</span></div>
+      <div class="it" style="margin-top:8px;border-top:1px solid #E7E2D7;border-radius:0;padding-top:12px">Giữ kín<span>2 khóa</span></div>
+    </div>
+    <div class="main">
+      <div class="drop"><b>Kéo file vào đây để tải lên</b><div class="lab" style="margin-top:4px">hoặc bấm để chọn · mp3 hoặc m4a (tối đa 95 MB)</div></div>
+      <div class="row"><span>Bài tụng sáng 1</span><span class="lab">33:21</span><span class="r"><span class="seg"><i class="on">Để thường</i><i>Mã hóa khi tải về</i></span></span></div>
+      <div class="row"><span>Bài mới tải lên</span><span class="lab">09:40</span><span class="r"><span class="seg"><i>Để thường</i><i class="on">Mã hóa khi tải về</i></span></span></div>
+    </div>
+  </div>
+</div>
+
+<h2>5. Bản điện thoại (360px) <small>Gọn, cuộn dọc thoải mái, vùng chạm ≥ 44px</small></h2>
+<div class="mobile-grid">
+  <div class="phone">
+    <div class="top">
+      <span class="brand">Quản trị chuông</span>
+      <span class="gear" style="margin-left:auto">Cài đặt</span>
+      <div class="nav">
+        <span class="tab on">Máy chuông</span>
+        <span class="tab">Lịch mẫu</span>
+        <span class="tab">Âm thanh</span>
+        <span class="tab">Cho phép</span>
+      </div>
+    </div>
+    <div class="main">
+      <div class="b g" style="width:100%;margin-bottom:14px">★ Thiền đường nam (11:00) ▾</div>
+      <div class="meta"><span class="pill ok">Vừa liên lạc</span><span class="pill">Pin 82%</span><span class="pill">80%</span></div>
+      <div class="hero"><span class="clock">11:00</span><span class="bname">Ăn trưa</span></div>
+      <div class="bar">
+        <span class="b p" style="flex:1;text-align:center">Đánh chuông</span>
+        <span class="b" style="flex:1;text-align:center">Dừng</span>
+      </div>
+      <div class="bar" style="margin-top:-10px">
+        <span class="b" style="flex:1;text-align:center">Âm lượng</span>
+        <span class="b" style="flex:1;text-align:center">Sửa lịch</span>
+        <span class="b g">⋯</span>
+      </div>
+      <div class="sec">Sau đó</div>
+      <div class="row"><b>12:50</b><span>Báo thiền</span></div>
+      <div class="row"><b>14:20</b><span>Báo thiền chung</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

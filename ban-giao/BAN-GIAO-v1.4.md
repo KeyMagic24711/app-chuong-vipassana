@@ -2,11 +2,11 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 188)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 189)
 
-**Web quản trị đợt 1 đang chạy nhưng chủ dự án chưa ưng giao diện. Đọc `ban-giao/WEB-QUAN-TRI.md`.** Không có việc đang làm dở; sửa tiếp phải được duyệt.
+**Đợt 2 (Web quản trị Mẫu 114 + App 1.7 cho cả Vipassana Bell và Bell Remote):** Đã hoàn thiện mã web quản trị (Mẫu 114), API Worker Đợt 2 (sửa mẫu khóa từ xa, tạo nhóm nhạc, đánh dấu mã hóa khi tải về) và mã cả 2 app khớp với web (đồng bộ `presets/chuong_mau.json`, giải mã AES-CTR bằng Keystore cho bài đánh dấu `encrypted`, nhóm nhạc động từ `list.json`). Đang chạy Kiểm thử CI, triển khai Worker và dựng phát hành v1.7.
 
-**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.6d (26/12/2026).** Release `v1.6d` là Latest, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
+**Bản trước:** Đã phát hành chính thức bản 1.6d (26/12/2026). Release `v1.6d`, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
 - App chuông: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
 - Bell Remote: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/BellRemote-1.6d.apk
 
@@ -1338,3 +1338,13 @@ Cùng Lần 187, phần còn lại: thêm chuông lỡ (đánh bù, bỏ qua), h
 ## Lần 188, 28/12/2026: bàn giao cho AI khác
 
 Chủ dự án: "Giao diện cũng chưa ổn lắm đau nhé hãy bàn giao lại hết lên githun rồi tạo câu lệnh để cho AI khác tiếp quan và làm việc tiếp". Thêm `ban-giao/WEB-QUAN-TRI.md`, công cụ xem thử `cloudflare/worker/tools/xem-thu.mjs`, viết lại `LENH-TIEP-TUC.md`. Không đổi mã đang chạy.
+
+## Lần 189, 28/12/2026: Web quản trị Mẫu 114 + Đợt 2 cho cả hai app (bản 1.7)
+
+- **Mẫu 114** (`ban-giao/ban-1.6b/mockup/mau-114.html`): thiết kế lại web quản trị tông Cổ điển, gọn 1 hàng 4 nút chính (`Đánh chuông`, `Dừng`, `Âm lượng`, `Sửa lịch`) + ngăn `⋯ Thêm` (Tạm tắt, Bỏ qua/Muộn 10p, PIN, Sao lưu, Cập nhật, Đổi tên, Xóa máy), nút đánh dấu `★ Hay dùng`, sửa lịch bấm từng dòng hiện nhãn `Đã đổi từ HH:MM`, kéo thả âm thanh, bản di động gọn.
+- **Worker Đợt 2** (`cloudflare/worker/src/web.js`, `web_app.js`, `test/web.test.mjs`): thêm `POST/PATCH /quan-tri/api/kho/nhom` (tạo/đổi tên nhóm nhạc), `PATCH /quan-tri/api/kho/item` (bật/tắt `encrypted` và đổi tên bài), `GET/PUT /quan-tri/api/mau` (lịch mẫu từ xa `presets/chuong_mau.json`, tự tăng `phienBan`, lưu bản trước `presets/chuong_mau.truoc.json`). Test Worker: 71/71 đạt.
+- **App chuông & Bell Remote (bản 1.7):**
+  - `Library.kt`, `OtherScreens.kt`, `BellOps.kt`, `RingService.kt`, `Maint.kt`: hỗ trợ nhóm nhạc động từ `list.json` (`Library.groupOrder`), tải bài có `encrypted: true` được mã hóa AES-CTR ngay khi ghi (khóa bọc bằng `KhoaFile.vault` / Android Keystore trong `noBackupFilesDir/kho_k/`), phát giải mã tại chỗ qua `MediaDataSource`, xóa bài tự dọn khóa, hiện nhãn `Mã hóa`.
+  - `Presets.kt`, `ProgramScreens.kt`: đồng bộ `presets/chuong_mau.json` khi mở "Mẫu có sẵn" (máy đã tải mẫu cũ giữ nguyên, lần tải sau nhận bản mới), hỗ trợ gán trực tiếp bài kho `audio/...` trong lịch mẫu.
+  - Test mới: `Ban17Test.kt`.
+

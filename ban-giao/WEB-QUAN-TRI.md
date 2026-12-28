@@ -1,40 +1,24 @@
-# Web quản trị: bàn giao (28/12/2026)
+# Web quản trị: bàn giao (28/12/2026 — Đợt 2, Mẫu 114)
 
 ## Tình trạng
-- Đang chạy: `https://admin.nguyenanhviet.ap.vn` (và `/quan-tri` trên tên miền api). Đợt 1 đã triển khai.
-- **Chủ dự án chưa ưng giao diện** (nguyên văn 28/12: "Giao diện cũng chưa ổn lắm đau nhé"). Chưa nói cụ thể chỗ nào: hỏi, hoặc vẽ mẫu mới (đánh số từ 114) cho duyệt **trước khi code**.
-- Quyền "toàn quyền làm web" đã xong việc. Sửa tiếp phải được duyệt.
-
-## Web đang khác Mẫu 113 (đã duyệt) ở đâu (AI tự đối chiếu, chưa phải ý chủ dự án)
-Mẫu: `ban-giao/ban-1.6b/mockup/mau-113.html`, ảnh `anh/mau-113.jpg`.
-- Máy chuông: mẫu có 1 hàng 4 nút (Đánh chuông, Dừng, Âm lượng, Sửa lịch) rồi danh sách giờ; web có 4 đến 5 hàng nút, rối.
-- Sửa lịch: mẫu là danh sách gọn, mỗi dòng có chữ "Sửa", dòng đổi ghi "Đã đổi từ 12:50", có "Bỏ thay đổi"; web để mọi ô nhập mở sẵn.
-- Âm thanh: mẫu có ô kéo thả lớn; web chỉ có ô chọn file.
-- Thứ tự mục: mẫu là Máy chuông, Lịch mẫu, Âm thanh, Cho phép; web là Máy chuông, Cho phép, Âm thanh, Cài đặt (Lịch mẫu là đợt 2).
-- Chữ: mẫu dùng Be Vietnam Pro; web dùng chữ hệ thống.
+- Đang chạy: `https://admin.nguyenanhviet.ap.vn` (và `/quan-tri` trên tên miền api).
+- **Đã làm lại toàn bộ giao diện theo Mẫu 114** (`ban-giao/ban-1.6b/mockup/mau-114.html`) và hoàn thiện **Đợt 2** khớp với app bản `1.7` (versionCode ≥ 151):
+  - **Máy chuông:** 1 hàng 4 nút chính (`Đánh chuông`, `Dừng`, `Âm lượng`, `Sửa lịch`) + ngăn `⋯ Thêm` gọn (`Tạm tắt`, `Bỏ qua / Muộn 10p`, `Đặt/Bỏ mã PIN`, `Sao lưu`, `Cập nhật app`, `Đổi tên`, `Xóa máy`), nút đánh dấu `★ Hay dùng` trực tiếp ở tiêu đề.
+  - **Sửa lịch máy chuông:** danh sách gọn, bấm `Sửa` mới mở dòng đó; hiện nhãn `Đã đổi từ HH:MM` / `Mới thêm`, nút `Bỏ thay đổi`.
+  - **Lịch mẫu (mới):** sửa bộ mẫu khóa từ xa (`presets/chuong_mau.json` trên R2, sao lưu bản trước ở `presets/chuong_mau.truoc.json`), thêm mẫu mới, thêm ngày, chọn nhạc chuông hoặc bài kho, tự tăng `phienBan`. Máy đã tải giữ nguyên lịch đang dùng; lần tải sau nhận bản mới.
+  - **Âm thanh (mới):** khung kéo thả file lớn, nút `+ Tạo nhóm mới` và `Đổi tên nhóm`, công tắc từng bài `Để thường | Mã hóa khi tải về`, tuỳ chọn mã hóa ngay khi tải lên.
+  - **Cho phép:** thêm ô tìm kiếm máy, mục `Máy đã xóa` thu gọn có nút `Lấy lại`.
+  - **Di động:** tự chuyển danh sách bên thành ô chọn gọn khi màn hình ≤ 760px.
 
 ## Mã
-- `cloudflare/worker/src/web.js`: đăng nhập, phiên (30 phút không dùng, tối đa 12 giờ), khóa khi sai nhiều, đổi và đặt lại mật khẩu, email khôi phục, tải bài vào kho chung; chuyển tiếp sang `remote.js`, `khoa.js` bằng `env.ACTOR`.
-- `cloudflare/worker/src/web_app.js`: toàn bộ giao diện (CSS và mã trình duyệt viết thành hàm, gửi bằng `toString()`). Sửa giao diện chỉ cần sửa file này. Không dùng dấu ` hay `${`.
-- Sửa `remote.js`: bảng `web_mk`, hàm `checkMaster` (một mật khẩu cho web và Bell Remote). Sửa `index.js`: đường `/quan-tri`, tên miền `admin.`.
-- Bảng D1 mới: `web_mk`, `web_phien`, `web_link`, `web_cai` (khóa `email`).
+- `cloudflare/worker/src/web.js`: thêm `POST/PATCH /quan-tri/api/kho/nhom`, `PATCH /quan-tri/api/kho/item`, `GET/PUT /quan-tri/api/mau`; hỗ trợ `?enc=1` khi tải bài; vẫn không dùng dấu ` hay `${`.
+- `cloudflare/worker/src/web_app.js`: giao diện mới theo Mẫu 114; giữ CSP chặt (`default-src 'none'`), không tải font/script ngoài.
+- `cloudflare/worker/tools/xem-thu.mjs`: cập nhật dữ liệu giả có sẵn Lịch mẫu và bài đánh dấu mã hóa.
 
 ## Kiểm
-- `node --test cloudflare/worker/test/*.test.mjs` (69 test, có `web.test.mjs`).
-- Xem thử giao diện với dữ liệu giả: `node cloudflare/worker/tools/xem-thu.mjs`, chụp bằng Playwright ở bề rộng 1100 và 390.
-- CI job "Test Worker Cloudflare" gọi thử trang thật.
+- `node --test cloudflare/worker/test/*.test.mjs` (71 test, gồm 2 bài mới cho Đợt 2).
+- CI job "Test Worker Cloudflare" kiểm trang thật `https://admin.nguyenanhviet.ap.vn/`.
 
-## Triển khai (không có token Cloudflare trong máy AI)
-1. Đẩy lên `ban-1.4`, lấy mã commit đầy đủ.
-2. Trong công cụ `execute` của connector Cloudflare: file đổi thì đọc từ raw.githubusercontent ở đúng commit qua `POST /accounts/{id}/browser-rendering/content` (lấy phần trong `<pre>`, giải mã `&lt; &gt; &quot; &amp;`); file không đổi lấy từ `GET /workers/scripts/vipassana-bell-api/content/v2`.
-3. So SHA-256 của cả 5 file với kho rồi mới `PUT` (multipart, `main_module: index.js`, liệt kê lại binding không phải secret, `keep_bindings: ["secret_text"]`). Đọc lại binding và cron.
-- Mỗi lần gọi `execute` tối đa 60 giây; gói miễn phí đọc được 1 trang mỗi 10 giây, nên nhiều file thì chia lượt.
-- Binding phải đủ: APK_KEY_SHA256, BUCKET, CF_ACCOUNT_ID, DB, EMAIL (send_email), FCM_SERVICE_ACCOUNT, KHOA, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256. Cron `*/15 * * * *`. Tên miền Worker: api. và admin.
-
-## Chưa kiểm trên đồ thật
-- Chủ dự án chưa báo kết quả: đăng nhập, đánh chuông vào máy thật, sửa lịch rồi gửi (chưa so gói web tạo với gói app tạo), tải bài thật, thư quên mật khẩu.
-
-## Còn thiếu
-- Trên web chưa có: tùy chọn nhanh khóa đang chạy, mã PIN, xóa máy chuông, đánh sao.
-- Đổi email khôi phục sang địa chỉ mới: cần secret `CF_EMAIL_TOKEN` (chủ dự án tự tạo và dán vào Cloudflare, chỉ quyền Email Routing Addresses), chưa có.
-- Đợt 2 (cần bản app mới, chưa được duyệt): sửa mẫu khóa từ xa, mã hóa khi tải về, tạo nhóm nhạc.
+## Triển khai
+- Cập nhật Worker qua `PUT /accounts/{id}/workers/scripts/vipassana-bell-api/content` (không chạm binding hay cron), so SHA-256 trước khi đẩy, đọc lại 9 binding và cron `*/15 * * * *`, kiểm `/v1/ping`.
+- Nạp `presets/chuong_mau.json` khởi tạo từ `app/src/main/assets/chuong_mau.json` lên bucket `vipassana-bell-data`.

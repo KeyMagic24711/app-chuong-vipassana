@@ -266,10 +266,15 @@ fun ProgramsScreen(openDrawer: () -> Unit, onOpen: (Long) -> Unit, onCreate: () 
     var opens by remember { mutableIntStateOf(0) }
     var tool by remember { mutableStateOf<Pair<Long, ProgramTool>?>(null) }
     val gate = rememberGate()
-    // Bản 1.6b (mục B, Mẫu 19.1–19.2): danh sách 8 mẫu có sẵn thu gọn ở cuối, bấm Hiện mới xổ ra.
+    // Bản 1.6b (mục B, Mẫu 19.1–19.2) + bản 1.7: danh sách mẫu có sẵn thu gọn ở cuối, mở ra thì tự cập nhật từ máy chủ nếu có mạng.
     var presetsOpen by rememberSaveable { mutableStateOf(false) }
-    val presets = remember { Presets.all(ctx).sortedBy { if (it.id == Presets.ID_NO_COURSE) -1 else courseRank(it.name, it.isCourse) } }
-    val owned = remember(programs) { Presets.installed(programs, presets) }
+    var presets by remember { mutableStateOf(Presets.all(ctx).sortedBy { if (it.id == Presets.ID_NO_COURSE) -1 else courseRank(it.name, it.isCourse) }) }
+    MainEffect(presetsOpen) {
+        if (presetsOpen && Presets.sync(ctx)) {
+            presets = Presets.all(ctx).sortedBy { if (it.id == Presets.ID_NO_COURSE) -1 else courseRank(it.name, it.isCourse) }
+        }
+    }
+    val owned = remember(programs, presets) { Presets.installed(programs, presets) }
     var again by remember { mutableStateOf<Presets.Template?>(null) }
     fun addPreset(t: Presets.Template) {
         scope.launch(UiMain) {

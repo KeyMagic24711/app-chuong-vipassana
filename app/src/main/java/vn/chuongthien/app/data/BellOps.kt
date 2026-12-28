@@ -74,7 +74,10 @@ object BellOps {
         val fallback = db.ringtones().all().firstOrNull { it.uri == RingService.FALLBACK_URI }?.id ?: 0
         replaceRingtone(ctx, r.id, fallback)
         db.ringtones().delete(r)
-        if (deleteFile) musicFile(ctx, r)?.delete()
+        if (deleteFile) {
+            musicFile(ctx, r)?.delete()
+            Library.deleteEncMeta(ctx, r.uri)
+        }
         return true
     }
 

@@ -20,7 +20,8 @@ await call(e, "PUT", "bell/snapshot", { dev: s.bell, body: { rev: 1, data: gzipS
 const status = (b, o) => e.DB.db.prepare("UPDATE device SET status = ?, seen = ? WHERE id = ?").run(JSON.stringify(o), now, b.id);
 status(s.bell, { battery: 82, volume: 80, next: { at: now + 3600000, name: "Thiền buổi chiều" }, later: [{ at: now + 7200000, name: "Uống trà" }] });
 status(s.bell2, { battery: 12, volume: 60 });
-await e.BUCKET.put("audio/list.json", JSON.stringify({ groups: [{ id: "bells", name: "Tiếng chuông", items: [{ order: 1, title: "Chuông lớn", key: "audio/bells/a.mp3", duration: "0:12" }] }, { id: "dohas", name: "Dohas", items: [] }] }));
+await e.BUCKET.put("audio/list.json", JSON.stringify({ groups: [{ id: "morning-chantings", name: "Morning Chantings", items: [{ order: 1, title: "D1 Atanatiya Sutta", key: "audio/morning-chantings/01.mp3", duration: "33:21", size_bytes: 32135646 }, { order: 2, title: "D2 Ratana Sutta", key: "audio/morning-chantings/02.mp3", duration: "30:02", size_bytes: 28935877, encrypted: true }] }, { id: "dohas", name: "Dohas", items: [] }] }));
+await e.BUCKET.put("presets/chuong_mau.json", JSON.stringify({ phienBan: 8, loai: "chuong-trinh-chuong-mau", khoAmThanh: {}, danhSachDoiTheoNgay: {}, chuongTrinh: [{ id: "ngay-thuong", ten: "Ngày không có khóa thiền", dungChoKhoaThien: false, startIndex: 0, hienThanhThoiGian: false, dayGroups: "", ngay: [{ ten: "Ngày 1", nhan: "", chuong: [["04:00", "Thức dậy", "3"], ["04:30", "Thiền buổi sáng", "3"], ["11:00", "Ăn trưa", "3"]] }] }, { id: "khoa-10-ngay", ten: "Khóa 10 ngày", dungChoKhoaThien: true, startIndex: 1, hienThanhThoiGian: false, dayGroups: "2", ngay: [{ ten: "Ngày 0", nhan: "Nhập khóa", chuong: [["19:00", "Phổ biến nội quy", "3"]] }, { ten: "Ngày 1", nhan: "", chuong: [["04:00", "Thức chúng", "3"], ["06:30", "Ăn sáng", "3+DOHA"]] }] }] }));
 
 http.createServer(async (q, r) => {
   const chunks = [];
