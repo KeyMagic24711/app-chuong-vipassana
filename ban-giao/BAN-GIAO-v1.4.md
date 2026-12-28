@@ -1358,4 +1358,10 @@ Chủ dự án: "Giao diện cũng chưa ổn lắm đau nhé hãy bàn giao l�
 - Chủ dự án thấy giao diện Web Mẫu 114 vẫn gò bó và muốn thiết kế lại hoàn toàn theo tư duy UX/UI Studio rộng toàn màn hình, tối ưu chuột & bàn phím, không phụ thuộc tông màu cũ; bổ sung: Bản nháp / Phát hành / Thu hồi cho Lịch mẫu; Kho âm thanh kiểu Studio; màn Tất cả thiết bị (mọi app đã cài, phiên bản, bao lâu chưa liên hệ, trạng thái Hướng dẫn thiền + Inspector thao tác sâu đổi mật khẩu/PIN/quyền); Bộ ghép chuông nhiều phần không giới hạn; và màn Soạn khóa Hướng dẫn thiền.
 - Đã tạo 2 mockup tương tác: `ban-giao/ban-1.6b/mockup/mau-115.html` và `ban-giao/ban-1.6b/mockup/mau-116.html`; cập nhật `ban-giao/WEB-QUAN-TRI.md` và `ban-giao/LENH-TIEP-TUC.md`. **Chỉ tài liệu & mockup, chưa sửa mã app hay Worker.**
 
+## Lần 191, 28/12/2026: bản 1.7.1 — tách phần mã hóa ra khỏi `Library.fetchTo`
+
+- Chủ dự án báo Play Protect cảnh báo nhầm Vipassana Bell 1.7 (Bell Remote 1.7 và 1.6d không bị). Đã tách hàm tải nhạc mã hóa sang `KhoaFile.fetchEncrypted`, trả `Library.fetchTo` (được `Updater.kt` dùng khi tải APK) về nguyên bản không dính `Cipher`.
+- Đang chạy Kiểm thử CI 6 việc trước khi dựng phát hành chính thức `v1.7.1` (versionCode 152).
+
+
 

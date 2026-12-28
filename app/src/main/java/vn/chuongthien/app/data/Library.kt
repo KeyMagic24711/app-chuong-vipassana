@@ -245,7 +245,8 @@ object Library {
         var lastError: Exception? = null
         for (b in bases) {
             try {
-                fetchTo(url(b, item.key), part, encMaterial, progress)
+                if (encMaterial != null) vn.chuongthien.app.khoa.KhoaFile.fetchEncrypted(url(b, item.key), part, encMaterial, progress)
+                else fetchTo(url(b, item.key), part, progress)
                 lastError = null
                 break
             } catch (e: Failure) {
@@ -296,9 +297,7 @@ object Library {
     }
 
     /** Tải về [part], tiếp từ chỗ dở nếu máy chủ cho (206); máy chủ gửi lại từ đầu (200) thì ghi lại từ đầu. */
-    internal suspend fun fetchTo(url: String, part: File, progress: (Long, Long) -> Unit) = fetchTo(url, part, null, progress)
-
-    internal suspend fun fetchTo(url: String, part: File, encMaterial: ByteArray?, progress: (Long, Long) -> Unit) {
+    internal suspend fun fetchTo(url: String, part: File, progress: (Long, Long) -> Unit) {
         val have = part.length()
         val c = open(url, have)
         try {
@@ -311,7 +310,6 @@ object Library {
             val len = c.contentLengthLong
             val total = if (len > 0) done + len else 0L
             progress(done, total)
-            val cipher = encMaterial?.let { vn.chuongthien.app.khoa.KhoaFile.cipher(it.copyOf(32), it.copyOfRange(32, 48), done) }
             c.inputStream.use { input ->
                 java.io.FileOutputStream(part, append).use { out ->
                     val buf = ByteArray(64 * 1024)
@@ -320,8 +318,7 @@ object Library {
                         coroutineContext.ensureActive()
                         val n = input.read(buf)
                         if (n < 0) break
-                        if (cipher != null) out.write(cipher.update(buf, 0, n))
-                        else out.write(buf, 0, n)
+                        out.write(buf, 0, n)
                         done += n
                         if (done - shown >= 256 * 1024) { shown = done; progress(done, total) }
                     }
