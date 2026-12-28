@@ -4,7 +4,11 @@ Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phươ
 
 ## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 189)
 
-**Đợt 2 (Web quản trị Mẫu 114 + App 1.7 cho cả Vipassana Bell và Bell Remote):** Đã hoàn thiện mã web quản trị (Mẫu 114), API Worker Đợt 2 (sửa mẫu khóa từ xa, tạo nhóm nhạc, đánh dấu mã hóa khi tải về) và mã cả 2 app khớp với web (đồng bộ `presets/chuong_mau.json`, giải mã AES-CTR bằng Keystore cho bài đánh dấu `encrypted`, nhóm nhạc động từ `list.json`). Đang chạy Kiểm thử CI, triển khai Worker và dựng phát hành v1.7.
+**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.7 (28/12/2026) VÀ ĐƯA WEB QUẢN TRỊ MẪU 114 LÊN CLOUDFLARE.** Release `v1.7` là Latest, versionCode 151, mã `fec03e3`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.7
+- App chuông (`vn.chuongthien.app`, SHA-256 `d834de9a…`, 13.445.853 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7/VipassanaBell-1.7.apk
+- Bell Remote (`vn.vipassanabell.remote`, SHA-256 `babc0727…`, 13.901.254 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7/BellRemote-1.7.apk
+- Web quản trị Đợt 2 (Mẫu 114): `https://admin.nguyenanhviet.ap.vn` (đủ 9 binding, cron 15 phút, đã nạp sẵn `presets/chuong_mau.json` lên R2).
+- Cùng chứng chỉ ký `5b541fdcb0d2…` với 1.6d, cài đè giữ nguyên dữ liệu; `latest.json` cả 2 kênh khớp SHA-256. Kiểm thử run `52287698406` xanh đủ 6/6 việc; dựng run `52289960234` thành công. Bản sau có versionCode từ 152.
 
 **Bản trước:** Đã phát hành chính thức bản 1.6d (26/12/2026). Release `v1.6d`, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
 - App chuông: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
