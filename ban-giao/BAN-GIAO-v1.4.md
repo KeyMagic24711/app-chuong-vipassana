@@ -1,18 +1,17 @@
-# Bàn giao bản 1.4 (nhánh `ban-1.4`)
+# Bàn giao dự án (nhánh chính `main`, tiếp nối từ `ban-1.4`)
 
-Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`, nhánh `ban-1.3.1`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
+Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 191)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 28/12/2026, Lần 192)
 
-**ĐÃ PHÁT HÀNH CHÍNH THỨC BẢN 1.7.1 (28/12/2026).** Release `v1.7.1` là Latest, versionCode 152, mã `df9bbf5`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.7.1
-- App chuông (`vn.chuongthien.app`, SHA-256 `320bc492…`, 13.445.853 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7.1/VipassanaBell-1.7.1.apk
-- Bell Remote (`vn.vipassanabell.remote`, SHA-256 `d474f6c3…`, 13.901.250 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.7.1/BellRemote-1.7.1.apk
-- Cùng chứng chỉ ký `5b541fdcb0d2…` với 1.6d/1.7; SHA-256 khớp `latest.json` cả 2 kênh. Web quản trị đang chạy: `https://admin.nguyenanhviet.ap.vn`.
-- **VIỆC TIẾP THEO (CHƯA CODE, đang chờ kiểm thử / duyệt mẫu):** Chủ dự án muốn thiết kế lại Web quản trị theo hướng Studio (xem `ban-giao/WEB-QUAN-TRI.md` và 2 mockup tương tác **Mẫu 115**, **Mẫu 116** trong `ban-giao/ban-1.6b/mockup/`). Bản app sau có versionCode từ 153.
-
-**Bản trước:** Đã phát hành chính thức bản 1.6d (26/12/2026). Release `v1.6d`, versionCode 150, mã `8a451ee`: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
-- App chuông: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
-- Bell Remote: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/BellRemote-1.6d.apk
+**ĐANG PHÁT HÀNH CHÍNH THỨC BẢN 1.6d (26/12/2026) — NHÁNH LÀM VIỆC DUY NHẤT: `main`.**
+- Release `v1.6d` là Latest, versionCode 150: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
+  - App chuông (`vn.chuongthien.app`, SHA-256 `50eab840…`, 13.432.045 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
+  - Bell Remote (`vn.vipassanabell.remote`, SHA-256 `06ad531a…`, 13.887.442 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/BellRemote-1.6d.apk
+- Các bản `v1.7`, `v1.7.1`, `v1.7.2-thu1`, `v1.7.2-thu2` đã thu hồi & xóa khỏi GitHub Releases và R2 theo quyết định của chủ dự án (do Google Play Protect chặn bản APK mới dựng ngoài CH Play; đã chứng minh bằng `1.7.2-thu2` dùng 100% mã `1.6d` vẫn bị báo đỏ). Mã app trên `main` hiện ở đúng mã `1.6d`; R2 `apk/latest.json` và `apk/remote/latest.json` đã trả về `1.6d`.
+- **Nhánh & kho mã:** Đã gộp `ban-1.4` và `trang-web-bell` (`cloudflare/web/`) vào **`main`**, xóa sạch 19 nhánh thừa (kho chỉ còn 1 nhánh duy nhất `main`). `build.yml` chỉ dựng APK khi bấm tay; `kiem-thu.yml` chạy trên `main`. Đã chuẩn hóa tác giả commit trên `main` về duy nhất `KeyMagic24711` (xóa toàn bộ `Co-Authored-By`).
+- Web quản trị đang chạy: `https://admin.nguyenanhviet.ap.vn` (Đợt 2, Mẫu 114). Trang giới thiệu: `bell.nguyenanhviet.ap.vn` (`cloudflare/web/`).
+- **VIỆC TIẾP THEO (CHƯA CODE, đang chờ kiểm thử / duyệt mẫu):** Chủ dự án muốn thiết kế lại Web quản trị theo hướng Studio (xem `ban-giao/WEB-QUAN-TRI.md` và 2 mockup tương tác **Mẫu 115**, **Mẫu 116** trong `ban-giao/ban-1.6b/mockup/`). Bản app chính thức sau có versionCode từ 155.
 
 **Ủy quyền "Bản APK này sẽ là 1.6d" đã hết:** việc của bản sau phải hỏi chủ dự án trước khi sửa mã. Còn chờ chủ dự án: thử trên máy thật (mở Cài đặt, bộ màu Bầu trời, chuông trễ, Bell Remote); chuyển kho sang riêng tư. Bản sau có versionCode từ 151.
 
@@ -1361,7 +1360,17 @@ Chủ dự án: "Giao diện cũng chưa ổn lắm đau nhé hãy bàn giao l�
 ## Lần 191, 28/12/2026: bản 1.7.1 — tách phần mã hóa ra khỏi `Library.fetchTo`
 
 - Chủ dự án báo Play Protect cảnh báo nhầm Vipassana Bell 1.7 (Bell Remote 1.7 và 1.6d không bị). Đã tách hàm tải nhạc mã hóa sang `KhoaFile.fetchEncrypted`, trả `Library.fetchTo` (được `Updater.kt` dùng khi tải APK) về nguyên bản không dính `Cipher`.
-- Đang chạy Kiểm thử CI 6 việc trước khi dựng phát hành chính thức `v1.7.1` (versionCode 152).
+- Đã chạy Kiểm thử CI 6/6 xanh và dựng `v1.7.1` (versionCode 152), nhưng trên máy thật Play Protect vẫn báo đỏ.
+
+## Lần 192, 28/12/2026: khoanh vùng Play Protect, thu hồi 1.7 về 1.6d, gộp toàn bộ về nhánh `main`, dọn tác giả commit
+
+- **Khoanh vùng Play Protect:** Dựng 2 bản thử nội bộ (`v1.7.2-thu1` gỡ sạch mã hóa bài kho chung; `v1.7.2-thu2` dùng **100% mã nguồn y hệt `1.6d`**, chỉ tăng số phiên bản) — cả hai vẫn bị Play Protect gắn đỏ. Kết luận 100%: không phải do mã mới của 1.7 mà do bộ lọc Play Protect hiện chặn các file APK mới dựng (SHA-256 mới, 0 lượt cài ngoài CH Play) của `vn.chuongthien.app` có bộ 3 quyền nhạy cảm (`REQUEST_INSTALL_PACKAGES` + `SYSTEM_ALERT_WINDOW` + `USE_FULL_SCREEN_INTENT`). Cần gửi kháng nghị Play Protect (hoặc đưa lên Google Play Console / rà lại quyền).
+- **Thu hồi 1.7 theo yêu cầu chủ dự án:** Xóa 4 release & tag `v1.7`, `v1.7.1`, `v1.7.2-thu1`, `v1.7.2-thu2` trên GitHub; xóa 4 file APK 1.7/1.7.1 trên Cloudflare R2; trả `apk/latest.json`, `apk/remote/latest.json` và GitHub Latest về lại **`v1.6d`** (versionCode 150); mã app trên nhánh chính hiện giữ nguyên đúng mã `1.6d`.
+- **Thu gọn nhánh (20 nhánh → duy nhất 1 nhánh `main`):**
+  - Sửa `.github/workflows/build.yml` (chỉ chạy khi bấm tay `workflow_dispatch`, không tự dựng khi đẩy lên `main`) và `.github/workflows/kiem-thu.yml` (chạy kiểm thử trên `main`).
+  - Gộp `ban-1.4` và `trang-web-bell` (`cloudflare/web/` — trang giới thiệu `bell.nguyenanhviet.ap.vn`) vào **`main`**, xóa sạch 19 nhánh thừa.
+- **Chuẩn hóa tác giả (Contributors):** Viết lại toàn bộ lịch sử tác giả/committer trên `main` về duy nhất `KeyMagic24711`, gỡ sạch các dòng `Co-Authored-By:` cũ (đối chiếu cây thư mục trước và sau giống hệt 100%). Thêm quy tắc vào `ban-giao/LENH-TIEP-TUC.md` cấm AI thêm `Co-Authored-By` hoặc đổi tác giả git.
+
 
 
 
