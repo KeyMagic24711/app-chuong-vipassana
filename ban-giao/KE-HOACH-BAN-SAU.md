@@ -240,3 +240,8 @@ Nên thêm
 - E13. **Bỏ (26/12/2026).** Lịch sử chuông phải qua Cài đặt, Kiểm tra máy. Đưa ra Cài đặt; chạm khung chuông lỡ (D6) thì mở Lịch sử.
 
 D11 (27/12/2026): đã duyệt và làm đợt 1, xem BAN-GIAO-v1.4.md Lần 187.
+
+## Sau bản 2.0 (đề xuất 01/01/2027, chờ chủ dự án duyệt, chưa code)
+
+- [ ] **F1. Đổi mã gói App chuông** `vn.chuongthien.app` thành `vn.vipassanabell.app`, Bell Remote giữ nguyên, vẫn dùng khóa ký cũ. Nên làm trước khi triển khai thật. Cần: chủ dự án đăng ký mã gói mới trong Firebase; sửa `applicationId`, `firebaseFields` và bước kiểm mã gói trong `build.yml`; máy thử gỡ app cũ, cài app mới, ghép lại Bell Remote và cấp lại quyền Hướng dẫn thiền. Các bài test nâng cấp từ bản cũ (v1.4.1, v1.5, v1.6a) không cài đè được qua mã gói mới: phải hỏi chủ dự án cách thay, không tự bỏ.
+- [ ] **F2. Tự mã hóa bài đã tải** khi web bật mã hóa bài đó: mã hóa file đang có, không tải lại, chỉ chạy khi không có khóa và không có chuông đang kêu; kiểm phát được rồi mới xóa file thường. Đề xuất một chiều: gỡ mã hóa trên web thì app để yên. Chủ dự án chưa chọn.

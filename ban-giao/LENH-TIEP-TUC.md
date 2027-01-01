@@ -1,10 +1,10 @@
 # Câu lệnh tiếp quản (web quản trị Studio, nhánh chính main, đang phát hành 2.0)
 
-Chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 28/12/2026 (Lần 194, bản 2.0, nhánh `main`). Câu lệnh cũ xem lịch sử git của file này.
+Chủ dự án chép nguyên khối dưới đây gửi cho AI khác. Viết lại ngày 01/01/2027 (Lần 196, bản 2.0, nhánh `main`). Câu lệnh cũ xem lịch sử git của file này.
 
 ```
 Tiếp quản app Android "Vipassana Bell" (Kotlin + Jetpack Compose, mã gói vn.chuongthien.app) và "Bell Remote" (vn.vipassanabell.remote).
-Repo: github.com/KeyMagic24711/app-chuong-vipassana
+Repo: github.com/KeyMagic24711/vipassana-bell (tên cũ: app-chuong-vipassana, link cũ tự chuyển; tên mới không mở được thì dùng tên cũ)
 Nhánh làm việc duy nhất: main (đã gộp cả app, web quản trị cloudflare/worker/ và trang giới thiệu cloudflare/web/). Đang phát hành chính thức: 2.0 (release v2.0, versionCode 155). Các bản 1.7/1.7.1 đã thu hồi khỏi phát hành chính thức do Google Play Protect đánh cờ bản APK mới dựng ngoài CH Play. Bản chính thức tiếp theo từ 156 trở lên.
 
 === NỀN MÃ, ĐỌC TRƯỚC TIÊN ===
@@ -13,7 +13,8 @@ Nhánh làm việc duy nhất: main (đã gộp cả app, web quản trị cloud
 - Web quản trị: theo Mẫu 118 (ban-giao/ban-2.0/mockup/mau-118.html). Mẫu 114, 115, 117 đã bỏ.
 - Tài liệu nào trong kho nói khác các dòng trên thì theo các dòng trên.
 
-=== TÌNH TRẠNG (28/12/2026) ===
+=== TÌNH TRẠNG (01/01/2027) ===
+- Dự án còn đang phát triển, chưa triển khai thật. Việc đề xuất cho bản sau: mục "Sau bản 2.0" cuối ban-giao/KE-HOACH-BAN-SAU.md (chờ tôi duyệt).
 - Tình trạng phát hành: xem "Đang ở đâu" trong ban-giao/BAN-GIAO-v1.4.md và release mới nhất trên GitHub.
 - Đọc ban-giao/KE-HOACH-v2.0.md, ban-giao/WEB-QUAN-TRI.md. Mẫu mới đánh số từ 120, không ghi đè mẫu cũ. TÔI DUYỆT MẪU RỒI MỚI CODE.
 - Play Protect: bản dựng lại từ đúng mã 1.6d vẫn bị báo đỏ (Lần 192), nên chưa chắc lỗi do mã 1.7. Bản 2.0 chưa kiểm được trên máy thật có bị báo hay không: hỏi tôi kết quả.
@@ -24,13 +25,13 @@ Nhánh làm việc duy nhất: main (đã gộp cả app, web quản trị cloud
 Tự tư duy: bạn không phải làm theo mẫu và ghi chép cũ 100%. Thấy cách nào tốt hơn (bố cục, kiến trúc kho, cách làm) thì đề xuất, nói rõ khác gì và vì sao, tôi duyệt rồi làm. Mẫu 118 là mẫu web đang dùng. Các quy tắc an toàn (khóa, mật khẩu, dữ liệu, nhánh, duyệt trước khi code) vẫn giữ nguyên.
 
 Các bước:
-1. Đọc: ban-giao/WEB-QUAN-TRI.md, ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và Lần 187, 192, 193), ban-giao/KE-HOACH-BAN-SAU.md (D11). Việc về app Android thì đọc thêm ban-giao/KE-HOACH-v1.6c.md, KE-HOACH-v1.6b.md, KE-HOACH-v1.6.md và mockup trong ban-giao/ban-1.6*/. Đọc mã liên quan trước khi sửa.
+1. Đọc: ban-giao/WEB-QUAN-TRI.md, ban-giao/BAN-GIAO-v1.4.md (mục "Đang ở đâu" và Lần 192 đến 196), ban-giao/KE-HOACH-BAN-SAU.md (D11). Việc về app Android thì đọc thêm ban-giao/KE-HOACH-v1.6c.md, KE-HOACH-v1.6b.md, KE-HOACH-v1.6.md và mockup trong ban-giao/ban-1.6*/. Đọc mã liên quan trước khi sửa.
 2. Kiểm thực tế: git log nhánh main, lượt Kiểm thử mới nhất, release mới nhất. Ghi chép khác với mã hoặc CI thì tin mã và CI, rồi sửa ghi chép.
 3. Cách test, làm sao cho ít tốn token: viết xong cả bước mới kiểm; chạy bộ test chính một lượt tại chỗ (./gradlew testChuongDebugUnitTest testRemoteDebugUnitTest), gom lỗi sửa một lần; xanh rồi mới đẩy, một lần cho mỗi bước, không cần ngồi chờ GitHub; máy Linux đặt LC_ALL=C.UTF-8 trước khi chạy, không thì test có tên file tiếng Việt trượt; chỉ đọc dòng báo lỗi. Dựng tại chỗ cần JDK 17, Android SDK 35, Gradle 8.11.1: ./gradlew assembleChuongDebug assembleRemoteDebug (Windows không có sẵn gradlew.bat: dùng Android Studio hoặc Gradle đã cài). Không dựng được tại chỗ thì đẩy lên cho GitHub dựng.
    Kiểm thử trên GitHub phải xanh cả 6 việc (kể cả các việc nâng cấp từ bản cũ) rồi mới dựng bản. Lượt đỏ thì gom hết lỗi, sửa một lần rồi chạy lại. Máy AI cần mở mạng tới dl.google.com mới dựng được app. Test Worker chạy tại chỗ: node --test cloudflare/worker/test/
 4. Mỗi lúc chỉ một AI làm trên nhánh main: git fetch trước khi bắt đầu và ngay trước khi đẩy, nhánh trên GitHub có commit lạ thì dừng lại hỏi tôi. Không force-push. Mỗi lần đẩy: chỉ nhánh main, một lượt. Đẩy giữa chừng thì ghi [skip ci] trong commit cuối. Đẩy chỉ có tài liệu trong ban-giao/ (trừ huong-dan/) thì Kiểm thử tự không chạy. Mỗi lần đẩy đều cập nhật "Đang ở đâu", thêm mục "Lần N", đánh dấu ô trong kế hoạch và sửa câu lệnh này nếu cần.
 5. Cloudflare: dùng công cụ API Cloudflare (connector) nếu có. Triển khai Worker phải giữ mọi binding cũ (APK_KEY_SHA256, BUCKET, CF_ACCOUNT_ID, EMAIL, FCM_SERVICE_ACCOUNT, MASTER_KEY_SHA256, PROGRAM_KEY_SHA256) D1 binding DB (vipassana-bell-remote, uuid ff728a69-e838-4888-a848-fc1d8b6378da) và R2 binding KHOA (vipassana-khoa-rieng), cron */15 * * * *; xong đọc lại binding và gọi /v1/ping. Không đổi, không đọc giá trị secret. Không xóa hay đổi đường dẫn cũ của Worker (app 1.3.1 đang dùng).
-6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 155, cùng chứng chỉ ký với 1.6d, SHA-256 khớp latest.json. Bản sau 2.0 phải có versionCode cao hơn 2.0.
+6. Không làm bản thử, ra thẳng bản chính thức. Kiểm 2 APK: versionCode từ 156, cùng chứng chỉ ký với 1.6d, SHA-256 khớp latest.json. Bản sau 2.0 phải có versionCode cao hơn 2.0.
 7. Bài Mở đầu thiền chung cần secret OPEN_GS_KEY do tôi tự thêm; không tạo khóa mới, không hỏi khóa qua chat, không ghi khóa vào mã, tài liệu hay log, không commit bản tài liệu có khóa. Chưa sửa list.json trên cloud.
 8. Giữ kín: Hướng dẫn thiền và app chủ (kế hoạch, mục 4 và 5) không được nhắc ở README của kho, Hướng dẫn trong app, ghi chú phát hành hay màn thường. Không đưa file nhạc của phần này lên GitHub. Code xong tôi sẽ chuyển kho sang riêng tư.
 

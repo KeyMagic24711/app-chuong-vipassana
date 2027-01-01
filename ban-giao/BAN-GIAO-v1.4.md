@@ -2,25 +2,27 @@
 
 Kế hoạch: `ban-giao/KE-HOACH-v1.4.md` (quy tắc, 13 quyết định, phương án kỹ thuật, các bước nhỏ). Bản 1.4 làm sau bản 1.3.1 (`ban-giao/BAN-GIAO-v1.3.1.md`). Câu lệnh tiếp quản: `ban-giao/LENH-TIEP-TUC.md`.
 
-## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 29/12/2026, Lần 195)
+## Đang ở đâu (cập nhật mỗi lần đẩy; lần cuối: 01/01/2027, Lần 196)
 
-**BẢN 2.0 (29/12/2026): đã phát hành chính thức (release v2.0, versionCode 155), web quản trị và máy chủ mới đã chạy. Viết tiếp từ 1.6d.** Kế hoạch: `KE-HOACH-v2.0.md`. Web quản trị viết lại theo Mẫu 118, app theo Mẫu 119. Tình trạng phát hành xem Lần 194 trở đi ở cuối file. Các dòng dưới đây về 1.6d và Mẫu 117 là ghi chép trước 2.0.
+**BẢN 2.0 (29/12/2026): đã phát hành chính thức (release v2.0, versionCode 155), web quản trị và máy chủ mới đã chạy. Viết tiếp từ 1.6d.** Kế hoạch: `KE-HOACH-v2.0.md`. Web quản trị viết lại theo Mẫu 118, app theo Mẫu 119. Tình trạng phát hành xem Lần 194 trở đi ở cuối file.
 
-**NỀN MÃ (chủ dự án chốt 28/12/2026): MỌI BẢN SAU LÀM TỪ MÃ 1.6d (tag `v1.6d`).**
-- Mã app trên `main` giống hệt 1.6d (đã đối chiếu, không khác file nào trong `app/`).
-- Không lấy, không mở, không tham khảo mã 1.7, 1.7.1, 1.7.2-thu1, 1.7.2-thu2, kể cả trong lịch sử git. Tính năng nào của các bản đó được yêu cầu lại thì viết mới từ 1.6d.
-- Mẫu 114, 115, 116 đã bỏ, không tham khảo.
-- Web quản trị đang chạy (Đợt 2, Mẫu 114) chỉ để chạy tạm. Web mới lấy nền từ commit `016454c` (web đợt 1), không lấy `web.js`, `web_app.js` hiện có trên `main`.
-- Mục nào bên dưới (Lần 189 đến 192) nói khác thì theo các dòng này.
+**NỀN MÃ:** mã trên `main` là bản 2.0, viết tiếp từ 1.6d (tag `v1.6d`). Bản sau làm tiếp từ `main`. Không lấy, không mở, không tham khảo mã 1.7, 1.7.1, 1.7.2-thu1, 1.7.2-thu2, kể cả trong lịch sử git; tính năng nào của các bản đó được yêu cầu lại thì viết mới. Mẫu 114, 115, 117 đã bỏ.
 
-**ĐANG PHÁT HÀNH CHÍNH THỨC BẢN 1.6d (26/12/2026) — NHÁNH LÀM VIỆC DUY NHẤT: `main`.**
-- Release `v1.6d` là Latest, versionCode 150: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
+**TRẠNG THÁI 01/01/2027:** dự án còn đang phát triển, chưa triển khai thật. Cả 47 bài trong kho đang bật mã hóa, máy dưới 2.0 không tải được. 4 trong 8 lịch mẫu đã phát hành. Từ khi ra 2.0 chưa thấy lệnh điều khiển từ web nào chạy xong trên máy thật, cần chủ dự án thử.
+
+**VIỆC TIẾP THEO (CHƯA CODE, CHỜ DUYỆT):** mục "Sau bản 2.0" ở cuối `KE-HOACH-BAN-SAU.md`. Bản app sau có versionCode từ 156. Mẫu mới đánh số từ 120.
+
+**TÊN KHO:** chủ dự án đổi từ `app-chuong-vipassana` sang `vipassana-bell` (01/01/2027). GitHub tự chuyển link cũ sang tên mới; không tạo kho khác mang tên cũ.
+
+*Từ đây xuống là ghi chép trước bản 2.0, để tra cứu.*
+
+**ĐÃ PHÁT HÀNH BẢN 1.6d (26/12/2026) — NHÁNH LÀM VIỆC DUY NHẤT: `main`.**
+- Release `v1.6d`, versionCode 150: https://github.com/KeyMagic24711/app-chuong-vipassana/releases/tag/v1.6d
   - App chuông (`vn.chuongthien.app`, SHA-256 `50eab840…`, 13.432.045 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/VipassanaBell-1.6d.apk
   - Bell Remote (`vn.vipassanabell.remote`, SHA-256 `06ad531a…`, 13.887.442 byte): https://github.com/KeyMagic24711/app-chuong-vipassana/releases/download/v1.6d/BellRemote-1.6d.apk
 - Các bản `v1.7`, `v1.7.1`, `v1.7.2-thu1`, `v1.7.2-thu2` đã thu hồi & xóa khỏi GitHub Releases và R2 theo quyết định của chủ dự án (do Google Play Protect chặn bản APK mới dựng ngoài CH Play; đã chứng minh bằng `1.7.2-thu2` dùng 100% mã `1.6d` vẫn bị báo đỏ). Mã app trên `main` hiện ở đúng mã `1.6d`; R2 `apk/latest.json` và `apk/remote/latest.json` đã trả về `1.6d`.
 - **Nhánh & kho mã:** Đã gộp `ban-1.4` và `trang-web-bell` (`cloudflare/web/`) vào **`main`**, xóa sạch 19 nhánh thừa (kho chỉ còn 1 nhánh duy nhất `main`). `build.yml` chỉ dựng APK khi bấm tay; `kiem-thu.yml` chạy trên `main`. Đã chuẩn hóa tác giả commit trên `main` về duy nhất `KeyMagic24711` (xóa toàn bộ `Co-Authored-By`).
 - Web quản trị đang chạy: `https://admin.nguyenanhviet.ap.vn` (Đợt 2, Mẫu 114). Trang giới thiệu: `bell.nguyenanhviet.ap.vn` (`cloudflare/web/`).
-- **VIỆC TIẾP THEO (CHƯA CODE):** thiết kế lại web quản trị, theo yêu cầu trong `ban-giao/WEB-QUAN-TRI.md`. Mẫu mới nhất: **Mẫu 117** (`ban-giao/ban-1.6b/mockup/mau-117.html`), chờ duyệt. Mẫu sau đánh số từ 118. Bản app sau có versionCode từ 155.
 
 **Ủy quyền "Bản APK này sẽ là 1.6d" đã hết:** việc của bản sau phải hỏi chủ dự án trước khi sửa mã. Còn chờ chủ dự án: thử trên máy thật (mở Cài đặt, bộ màu Bầu trời, chuông trễ, Bell Remote); chuyển kho sang riêng tư. Bản sau có versionCode từ 155.
 
@@ -1405,3 +1407,11 @@ Chủ dự án: "Giao diện cũng chưa ổn lắm đau nhé hãy bàn giao l�
 - Dựng APK số 55: `VipassanaBell-2.0.apk` (SHA-256 `7b8f617c…`), `BellRemote-2.0.apk` (`96c9ec27…`), versionCode 155, cùng khóa ký với bản trước. Cả 4 kênh cập nhật đọc lại đúng 155.
 - Chưa kiểm được: chạy trên điện thoại thật (cuộc gọi, loa Bluetooth, máy tự tắt app), Play Protect có báo đỏ không, và web sau khi đăng nhập trên địa chỉ thật (mới bấm thử với dữ liệu giả).
 - App chỉ lấy lịch mẫu từ web sau khi chủ dự án bấm Phát hành lần đầu; trước đó dùng 8 mẫu đóng sẵn.
+
+## Lần 196, 01/01/2027: kiểm tra sau bản 2.0, đổi tên kho (chỉ tài liệu)
+
+- Đã kiểm: mã Worker đang chạy khớp SHA-256 với `main`, đủ 9 binding, hai kênh cập nhật chính đọc lại đúng 2.0 (155), không có lỗi máy chủ từ 28/12; test Worker và web giới thiệu 87/87.
+- Bài đã tải rồi mới bật mã hóa: app giữ file thường và vẫn phát, `Library.stale` không tính trường hợp này. Gỡ mã hóa: file `.mh` trên máy giữ nguyên và vẫn phát.
+- Thêm mục "Sau bản 2.0" vào `KE-HOACH-BAN-SAU.md`; sửa các chỗ sổ và câu lệnh còn ghi theo 1.6d.
+- Chủ dự án yêu cầu đổi tên kho sang `vipassana-bell`. App, web và máy chủ không có chỗ nào trỏ vào tên kho.
+- Không đổi mã app, web hay Cloudflare.
